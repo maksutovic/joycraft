@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "source": "joycraft",
-  "tag": "payload-282dac61b5b9",
-  "commit": "282dac61b5b9006a27cdf9a8904367539d78244138b592159120f533923c336c",
+  "tag": "payload-11d68bb2ec57",
+  "commit": "11d68bb2ec576467d1fb1f0f02ce906f21a909538d4cdd7793c8fe3df494d0aa",
   "files": {
     ".agents/skills/joycraft-cleanup/SKILL.md": "28035726d1b5e87fb25c175d7caa81a510b867b8417820d10ef60d7ea0defef0",
     ".agents/skills/joycraft-context/SKILL.md": "8eb9374846b8f0d99280217b3fc73cfddac97d72f3ff6f3aca4a86af58dd8b85",
@@ -16,7 +16,7 @@
     ".agents/skills/joycraft-ui-slice/SKILL.md": "baf394edc4a31e582cb936c525d8ad28bea42a713ec3114f5921fa7e2bff833f",
     ".agents/skills/joycraft-ui-slice/scripts/serve.mjs": "c16858800b6fbe6f7a3a21b21e785ad70c9a89a3fe970bc08701fefeac5042fa",
     ".agents/skills/joycraft-verify/SKILL.md": "fc625129e1fd46ca8b664b28fd9dc52ebf2bdb7a5dc84a6bd9685a2a0ae46dc8",
-    ".claude/agents/joycraft-implementer.md": "8d99b18a3b4ab8ecd39630d1755821649665e8b15aedb71178268857c035d915",
+    ".claude/agents/joycraft-implementer.md": "c9f91e19b1907a978336ef9d87bf8f564d40f03caa780129f4b4d8167c71ad57",
     ".claude/agents/joycraft-look.md": "1e8677eecf9f981451af504437d151ae2c9ef5f3ff3829fe6c3a8ed8294c0885",
     ".claude/agents/joycraft-reviewer.md": "39687574504fcab9c9653540e2625b38b83647f9def8826bd0c234ee5d2b31e2",
     ".joycraft/assets/artifacts/diagrams.js": "0d6c07d64eba23ee2d2ed0d5c8d62183707b87a0d1dece0b807cfd404a206630",
@@ -63,7 +63,7 @@
     ".joycraft/runtime/coordinator.mjs": "64d86e4e932542cdfc47eb8c937cd99f2dd0a30a805cbc55f980812fe03c29e5",
     ".joycraft/runtime/delivery.mjs": "8169d25024d7b7970cbbc5b875c79fca4847c9572003e191475d7c54c849ca8e",
     ".joycraft/runtime/dispatch-preflight.mjs": "174eb238114db76bbd7c3131c14d3fb1417d07e3fcd9dca72b451f4b60d64345",
-    ".joycraft/runtime/dispatch-start.mjs": "86d68920cd58ffb5be099ca3f8132f65543d1e4f8cd935de1037dcaf5e130254",
+    ".joycraft/runtime/dispatch-start.mjs": "f3989a2ac00ab56055f6865802b5f4f5eb95655830ffded08b1d0971269cc472",
     ".joycraft/runtime/entry-check.mjs": "be376385558c0207deb883564eb3ca45191a466d41bf205ce09bcac607f74639",
     ".joycraft/runtime/evidence.mjs": "04937d981bbf8992b539f9b3dd17de2916e61c6c78cf4482c7a6640f1651d2be",
     ".joycraft/runtime/follow-ups.mjs": "6b05fb77e1f823acfe4362a639b27ed7e36bee17025f00042c21e10dfb608a68",

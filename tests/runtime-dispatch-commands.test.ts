@@ -205,6 +205,24 @@ describe('task startup commands', () => {
     expect(other.status).toBe(1);
     expect(other.stderr).toContain('Invalid startup argument: --helpme');
   });
+
+  // Spec: docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md
+  it('[AC:spec-7-1] implementer startup prints its own queue entry and no other spec entry', () => {
+    const project = fixture({ focused: 'pnpm test {files}' });
+    const queue = JSON.parse(readFileSync(join(project.root, queuePath), 'utf8'));
+    put(join(project.root, folder, 'specs/02-b.md'), '---\nid: 2\nstatus: todo\n---\n# B\n\n## acceptance\n\n- It works. Check: the tests pass.\n');
+    queue.specs.push({ ...queue.specs[0], id: 2, file: '02-b.md', depends_on: [1],
+      verification: { inputs: [{ path: `${folder}/specs/02-b.md`, kind: 'requirement' }, { path: 'src/other-spec.ts', kind: 'code' }], criteria: [] } });
+    put(join(project.root, queuePath), JSON.stringify(queue, null, 2));
+    put(join(project.root, 'src/other-spec.ts'), 'export const b = 2;\n');
+    git(project.root, 'add', '-A'); git(project.root, 'commit', '-q', '-m', 'second spec');
+    const implementer = start(project, 'implementer');
+    expect(implementer.status, implementer.stderr).toBe(0);
+    const own = queue.specs[0];
+    expect(implementer.output.queueEntry).toEqual({ id: own.id, file: own.file, depends_on: own.depends_on, verification: own.verification });
+    const printed = JSON.stringify(implementer.output);
+    for (const other of ['02-b.md', 'src/other-spec.ts']) expect(printed).not.toContain(other);
+  });
 });
 
 // Spec: .joycraft/local/loop/iter1/chair.md, sl1-03 (Git settled at setup; early plain refusal).

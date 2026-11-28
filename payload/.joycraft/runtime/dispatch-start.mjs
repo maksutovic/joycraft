@@ -281,7 +281,10 @@ export async function startDispatch(options, nativeEvent) {
       ...(outside.length ? { outside, note: 'No spec of this queue declares these changed files: file each `outside` path as a `note` finding; it is not a refusal. Do not file `siblings`.' } : {}) };
   }
   const next = options.role === 'implementer' ? commands.submit : commands.checkReport;
-  return { schemaVersion: 1, packetPath: outPath, packet, hooks, coordinator, ...review, ...(warnings.length ? { warnings } : {}), ...(trace ? { trace } : {}), ...(changes ? { testChanges: changes } : {}), ...(scope ? { scope } : {}), commands,
+  // The implementer reads its own entry here instead of opening the whole queue file.
+  const queueEntry = options.role === 'implementer'
+    ? { id: spec.id, file: spec.file, depends_on: spec.depends_on, verification: spec.verification } : undefined;
+  return { schemaVersion: 1, packetPath: outPath, packet, hooks, coordinator, ...(queueEntry ? { queueEntry } : {}), ...review, ...(warnings.length ? { warnings } : {}), ...(trace ? { trace } : {}), ...(changes ? { testChanges: changes } : {}), ...(scope ? { scope } : {}), commands,
     ready: !hookConfig.enabled || hooks.eligible === true, next };
 }
 
