@@ -49,6 +49,16 @@ describe('entry restates a long context dump before the brief', () => {
     expect(flat(ENTRY)).toContain('Plain chat with no decision is only for one quick yes/no or an open question with no options.');
   });
 
+  it('[AC:spec-8-4] only a choice between options becomes a brief decision; an optioned question still goes through the questions command', () => {
+    expect(flat(ENTRY)).toContain('When the user must choose between options, record each choice as a brief decision.');
+    expect(restate()).toMatch(/question with options still goes through the questions command/);
+  });
+
+  it('[AC:spec-8-2] an assumption that changes scope also triggers the restatement; doubt restates', () => {
+    expect(restate()).toMatch(/or you assumed something that changes scope/);
+    expect(restate()).toMatch(/when in doubt, restate/i);
+  });
+
   it('[AC:spec-8-5] the managed AGENTS.md block keeps the small-job path unchanged', () => {
     const block = spawnSync(process.execPath, [join(payload, '.joycraft/runtime/entry-check.mjs'), 'block'], { encoding: 'utf8' }).stdout;
     expect(block).toContain("the user's request word for word, then a \"Done when\" list with one group per goal.");
