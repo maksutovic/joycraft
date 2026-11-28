@@ -1,0 +1,345 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "d6e85028435dc29f677c9fba43383e2a0972b9f8",
+    "queuePath": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+    "specId": 7,
+    "specPath": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+    "criteria": [
+      {
+        "id": "spec-7-1",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-7-2",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-7-3",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "worker-start",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "0e4f8976ccb97295eaee03ee39b50587a692ffbcede8d0ecbb3d54f5b93fef07",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "ab7b79514f9c420a14cf6a0b8a8dbe81c91f2a8a33e7ba53f4bf7922e31b1d51",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+        "kind": "requirement",
+        "sha256": "e3a746d8e0ed6b3b612e04169cf584924abf0829b8471e1db76a992da252c7b1",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.claude/agents/joycraft-implementer.md",
+        "kind": "code",
+        "sha256": "c9f91e19b1907a978336ef9d87bf8f564d40f03caa780129f4b4d8167c71ad57",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/dispatch-start.mjs",
+        "kind": "code",
+        "sha256": "f3989a2ac00ab56055f6865802b5f4f5eb95655830ffded08b1d0971269cc472",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-dispatch-commands.test.ts",
+        "kind": "check",
+        "sha256": "3abb5e3053fbae6c8459bdd19a2c8d9d81035313144d95f182a2c73d514b8460",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-worker-start.test.ts",
+        "kind": "check",
+        "sha256": "3be956f8fef00d0f0cdeb8ea8df2646fe85b7c96291132eb877c2ab07e8b54c1",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          10,
+          11,
+          12
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+          "anchors": [
+            "worker-start",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "56f71cec0155912ce6de08440ed78acbe900229f196d7db879bbba37ecddbde0"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a84a67e666fd80c6b"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "FAIL",
+  "flows": [
+    {
+      "id": "flow-queue-entry",
+      "criteria": [
+        "spec-7-1"
+      ],
+      "subjectIdentity": "56f71cec0155912ce6de08440ed78acbe900229f196d7db879bbba37ecddbde0",
+      "representativeInput": "Implementer startup on a two-spec fixture queue; probe: real queue copy with spec 7 entry tampered (extra field naming another spec file), and --spec 999.",
+      "expected": "stdout carries queueEntry {id,file,depends_on,verification} for this spec only; nothing from other entries or extra fields.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator runs it in this tree.",
+        "Revert and probe runs used scratch copies outside the repo."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "[AC:spec-7-1] passes. Reverting the queueEntry spread in a scratch copy makes it fail (Received: undefined), exit 1. Probe with payload dispatch-start on the real queue copy: queueEntry holds the 4 fields of spec 7 only; extraNote, submitted, execution and mode do not appear; --spec 999 is refused (Spec 999 does not exist in queue).",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-focused-20261128T230531816Z-39028-1.log",
+              "sha256": "37d86bf13751071051a7f533d076eae29e6dae6a3d940743ee1d6dc535b6633d"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-revert-red.log",
+              "sha256": "3f52bf395a0c7dbf3b177923f9d3c3b37598564b5a0edcf8eb3e7abb5d67ffe0"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-probe-entry-5.log",
+              "sha256": "caf11b4d9cd0b75d1610a0f5d499bc034911817ea83ec480a70c260a21d97851"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-dispatch-commands.test.ts",
+              "tests/text-worker-start.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-agent-text",
+      "criteria": [
+        "spec-7-2"
+      ],
+      "subjectIdentity": "56f71cec0155912ce6de08440ed78acbe900229f196d7db879bbba37ecddbde0",
+      "representativeInput": "payload/.claude/agents/joycraft-implementer.md at d6e8502.",
+      "expected": "No skill or dispatch.md pointer; Skip the update check; inline dispatch-start command with flags; open other references only on refusal or a named step; queueEntry means no queue-file read.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator runs it in this tree.",
+        "Revert and probe runs used scratch copies outside the repo."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "[AC:spec-7-2] passes; each required sentence is present and both pointers are gone. Removing Skip the update check in a scratch copy fails the test, exit 1.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-focused-20261128T230531816Z-39028-1.log",
+              "sha256": "37d86bf13751071051a7f533d076eae29e6dae6a3d940743ee1d6dc535b6633d"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-revert-red.log",
+              "sha256": "3f52bf395a0c7dbf3b177923f9d3c3b37598564b5a0edcf8eb3e7abb5d67ffe0"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-dispatch-commands.test.ts",
+              "tests/text-worker-start.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-kept-rules",
+      "criteria": [
+        "spec-7-3"
+      ],
+      "subjectIdentity": "56f71cec0155912ce6de08440ed78acbe900229f196d7db879bbba37ecddbde0",
+      "representativeInput": "git show d6e8502^:payload/.claude/agents/joycraft-implementer.md against HEAD, rule by rule.",
+      "expected": "Shell-form, coordinator-only, test and finish rules of the old file all remain in meaning.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator runs it in this tree.",
+        "Revert and probe runs used scratch copies outside the repo."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "[AC:spec-7-3] passes. Manual diff: every rule the old file itself carried is still present in meaning (task prompt exactness, no invented identity, shell form plus the cd compound form, paste commands, coordinator-only, tests from spec, extend existing file, fails before code, AC tags, no run-state tests, test-only specs, never weaken, spec gap, render and inspect, testing.md tiers, focused only, submit, commit by file name, final message with commands and exit status). Only the description lost in a fresh context, which is not a rule.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-focused-20261128T230531816Z-39028-1.log",
+              "sha256": "37d86bf13751071051a7f533d076eae29e6dae6a3d940743ee1d6dc535b6633d"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-dispatch-commands.test.ts",
+              "tests/text-worker-start.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "b-look-lost",
+      "class": "blocking",
+      "origin": "new",
+      "at": "payload/.claude/agents/joycraft-implementer.md:35",
+      "summary": "Regression: the old worker followed joycraft-implement/SKILL.md, whose line 51 says Before submit on a spec that changes what a user sees, run the Look bullet in AGENTS.md. The new file drops the skill pointer and forbids other references unless a step names them, and no step names the Look; AGENTS.md has the Look only under Small job. A worker on a user-facing feature spec now submits without the Look. Reproduced: grep of the new file finds no Look rule (receipt spec-7-reviewer-lost-rules.log, exit 0, only match is looks wrong). Fix: add one line, e.g. Before submit on a spec that changes what a user sees, run the Look bullet in AGENTS.md."
+    },
+    {
+      "id": "f-counterpart-inputs",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-implement/SKILL.md:13",
+      "summary": "Lost from the worker path: for a change across state, data or producer/consumer boundaries, inspect the counterpart and add it to the verification inputs before review (skill line 13, dispatch.md Start a native dispatch). The reviewer scope check is a safety net, so not blocking."
+    },
+    {
+      "id": "f-assumptions-stop",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-implement/SKILL.md:11",
+      "summary": "Lost: record assumptions when context is missing; stop for a scope-changing contradiction or unresolved consequential decision. Report a spec gap covers only wrong criteria or tests."
+    },
+    {
+      "id": "f-tool-break",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.joycraft/references/dispatch.md",
+      "summary": "Lost: a worker that holds a spec for a tool break repairs once, leaves it in-review and reports spec, tool, cause and repair tried. The new final message (open gaps) does not ask for those four items."
+    },
+    {
+      "id": "f-test-add-rule",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-implement/SKILL.md:51",
+      "summary": "Lost: Add a test only when it can fail for a reason no existing test can."
+    },
+    {
+      "id": "n-coordinator-flag",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.claude/agents/joycraft-implementer.md:14",
+      "summary": "The inline command always passes --coordinator-session; dispatch.md says omit it only on an unclaimed queue. Startup accepts any value when there is no lease (dispatch-start.mjs:218), so no failure; the task prompt names the session."
+    },
+    {
+      "id": "n-installed-copy",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": ".joycraft/runtime/dispatch-start.mjs",
+      "summary": "The repo own installed runtime and .claude/agents copy still lack the change (grep queueEntry: 0) until pnpm build and update run; payload is the source, per AGENTS.md dogfood rule."
+    },
+    {
+      "id": "n-other-harness",
+      "class": "note",
+      "origin": "new",
+      "at": "src/payload.ts:63",
+      "summary": "No other-harness copy of the implementer file exists: .claude/agents/ installs for Claude Code only; PIN hashes for both changed files were regenerated."
+    },
+    {
+      "id": "n-tests",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/text-worker-start.test.ts:1",
+      "summary": "Test changes match class 1 as declared: one added case in runtime-dispatch-commands, a new text-worker-start file; no existing assertion changed. Revert run is red."
+    },
+    {
+      "id": "n-payload-guard",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/payload-guard.test.ts",
+      "summary": "Word caps not run by the reviewer (not the spec own test); the coordinator gate covers it. The new file is about the same length as the old."
+    },
+    {
+      "id": "n-probe-receipts",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-probe-entry.log",
+      "summary": "Probe receipts entry, -2, -3, -4 record scratch setup refusals (no lease, status mismatch, manifest check); -5 is the probe result."
+    },
+    {
+      "id": "n-outside",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Changed paths no spec declares: payload/PIN (regenerated), payload/.joycraft/runtime/cleanup.mjs, the queue file, faults, follow-ups.json, receipts and review reports of other specs."
+    }
+  ],
+  "createdAt": "2026-11-28T23:09:53.262Z"
+}

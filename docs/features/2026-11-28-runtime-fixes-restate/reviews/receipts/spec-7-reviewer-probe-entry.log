@@ -1,0 +1,5 @@
+Task startup stopped: Task startup requires --implementer-session, --native-session; native identities must come from the active host (--help lists each flag and its default)
+EXIT=1
+Task startup stopped: Task startup requires --implementer-session, --native-session; native identities must come from the active host (--help lists each flag and its default)
+EXIT=1
+joycraft-evidence: {"wallMs":117,"load":[5.724609375,5.724609375],"cores":14,"loaded":false,"argv":["sh","-c","cd /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/spec7-probe && node .joycraft/runtime/dispatch-start.mjs --queue docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json --spec 7 --role implementer --coordinator-session 5030ebbd-6f55-4385-ab22-00ecf5f22593; echo EXIT=$?; node .joycraft/runtime/dispatch-start.mjs --queue docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json --spec 999 --role implementer --coordinator-session 5030ebbd-6f55-4385-ab22-00ecf5f22593; echo EXIT=$?"],"exitCode":0,"timedOut":false,"revision":"d6e85028435dc29f677c9fba43383e2a0972b9f8","dirty":true}
