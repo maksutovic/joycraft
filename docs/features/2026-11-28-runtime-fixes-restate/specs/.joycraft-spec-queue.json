@@ -564,6 +564,10 @@
           {
             "path": "tests/text-worker-start.test.ts",
             "kind": "check"
+          },
+          {
+            "path": "payload/.joycraft/references/dispatch.md",
+            "kind": "code"
           }
         ],
         "criteria": [
