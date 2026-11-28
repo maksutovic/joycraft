@@ -324,7 +324,7 @@ export function main(argv = process.argv.slice(2)) {
   const result = checkGates(path.resolve(flags.root ?? '.'));
   const lines = [...(flags.verbose ? result.skipped.map(item => item.message) : []), ...result.failures.map(item => item.message)];
   process.exitCode = result.failures.length ? 2 : 0;
-  // Every stop is checked, also a repeated one; a repeated one only gets one more line.
+  // Every stop is checked, also a repeated one. A repeated stop lets the agent stop when every remaining problem needs a person; otherwise it still blocks.
   const write = () => { if (lines.length) process.stderr.write(`${lines.join('\n')}\n`); return result; };
   if (!result.failures.length) return write();
   return stopEvent().then(event => {

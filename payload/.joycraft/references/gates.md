@@ -26,8 +26,11 @@ A spec held at `in-review` is never a problem. Queues older than
 
 The hook is for Claude Code only for now. When it is on, Claude Code runs the
 gate check each time it is about to stop. On exit 2, the agent gets the
-message and must do the step it names. The hook is not a sandbox: a shell
-command can still write the queue file.
+message and must do the step it names. On a repeated stop where only a person
+can act (a pending-journal conflict, a missing or changed legacy decision file),
+the check exits 0 and Claude Code shows the problems to the user; every other
+problem still blocks. The hook is not a sandbox: a shell command can still
+write the queue file.
 
 ## Turn the gates on
 
