@@ -11,8 +11,8 @@ spec, the brief, spec and verification inputs. Skip the update check.
 Open another reference only when a command refuses or a step below names it.
 Record assumptions when context is missing. Stop for a scope-changing
 contradiction or an unresolved consequential decision. For a change across
-state, data or producer/consumer boundaries, add the counterpart code to the
-verification inputs before review.
+state, data or producer/consumer boundaries, inspect the counterpart code; name
+it in your final message.
 
 Before any edit, run `node .joycraft/runtime/dispatch-start.mjs --queue <queue>
 --spec <id> --role implementer --coordinator-session <id>` from your worker

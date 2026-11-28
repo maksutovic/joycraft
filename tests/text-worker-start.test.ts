@@ -16,7 +16,7 @@ describe('implementer start text', () => {
     expect(implementer).toContain("It prints this spec's `queueEntry`; do not open the queue file.");
   });
 
-  it('[AC:spec-7-3] the shell-form, coordinator-only, test and finish rules stay', () => {
+  it('[AC:spec-7-3] [AC:spec-13-1] the shell-form, coordinator-only, test and finish rules stay', () => {
     for (const kept of [
       "never `&&`, `;`, `|`, `$(git …)`, a heredoc, `source` or `cd` out of the root, which worktree isolation refuses. Paste the startup output's `commands`.",
       "When the task names a worker root that is not your shell's folder, run each command as `cd <worker-root> && <one command>`: no worktree isolation is active, so this is the one allowed compound form.",
@@ -34,10 +34,12 @@ describe('implementer start text', () => {
       'Keep the final message short: what changed, each command with its exit status, the commit, open gaps.',
       // Review b-look-lost and its follow-ups: rules the skill carried that the worker must keep.
       'Before submit on a spec that changes what a user sees, run the Look bullet in `AGENTS.md`.',
-      'For a change across state, data or producer/consumer boundaries, add the counterpart code to the verification inputs before review.',
+      // [AC:spec-13-1] the worker names the counterpart; the coordinator adds the input (the worker never opens the queue).
+      'For a change across state, data or producer/consumer boundaries, inspect the counterpart code; name it in your final message.',
       'Record assumptions when context is missing. Stop for a scope-changing contradiction or an unresolved consequential decision.',
       'If a tool break holds the spec, repair once, leave it in-review and report spec, tool, cause and repair tried.',
       'add a test only when it can fail for a reason no existing test can;',
     ]) expect(implementer).toContain(kept);
+    expect(implementer).not.toContain('add the counterpart code to the verification inputs');
   });
 });
