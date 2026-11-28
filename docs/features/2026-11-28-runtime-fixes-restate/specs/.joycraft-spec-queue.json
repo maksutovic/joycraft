@@ -528,7 +528,7 @@
         5,
         6
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -619,7 +619,11 @@
             "tests/text-worker-start.test.ts"
           ]
         }
-      ]
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-7-r3.report.json",
+        "sha256": "5ac4af74b717f4c6afe1a6bb6b291af8115ad4ca3763c47f7013442c4408857d"
+      }
     },
     {
       "id": 8,
@@ -971,7 +975,7 @@
       "depends_on": [
         7
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -1020,6 +1024,10 @@
       },
       "submitted": {
         "at": "2026-11-28T23:19:10.184Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-13.report.json",
+        "sha256": "0e4c9c281b660f10b9a0d680de42d926b1f340248f496742bab20cf7666693ac"
       }
     }
   ]
