@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// Spec: docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md
+// Spec: docs/archive/2026-11-28-runtime-fixes-restate/feature/specs/08-restate.md
 const payload = join(__dirname, '..', 'payload');
 const raw = (file: string) => readFileSync(join(payload, file), 'utf8');
 const flat = (file: string) => raw(file).replace(/\s+/g, ' ');

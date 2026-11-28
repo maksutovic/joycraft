@@ -206,7 +206,7 @@ describe('task startup commands', () => {
     expect(other.stderr).toContain('Invalid startup argument: --helpme');
   });
 
-  // Spec: docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md
+  // Spec: docs/archive/2026-11-28-runtime-fixes-restate/feature/specs/07-worker-start.md
   it('[AC:spec-7-1] implementer startup prints its own queue entry and no other spec entry', () => {
     const project = fixture({ focused: 'pnpm test {files}' });
     const queue = JSON.parse(readFileSync(join(project.root, queuePath), 'utf8'));

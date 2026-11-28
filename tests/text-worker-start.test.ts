@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// Spec: docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md
+// Spec: docs/archive/2026-11-28-runtime-fixes-restate/feature/specs/07-worker-start.md
 const root = join(__dirname, '..');
 const implementer = readFileSync(join(root, 'payload', '.claude', 'agents', 'joycraft-implementer.md'), 'utf8').replace(/\s+/g, ' ');
 

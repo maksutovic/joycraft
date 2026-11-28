@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { applyInstall, planInstall } from '../src/install-v1.js';
 
-// Spec: docs/features/2026-11-28-runtime-fixes-restate/specs/06-diff-paths.md
+// Spec: docs/archive/2026-11-28-runtime-fixes-restate/feature/specs/06-diff-paths.md
 const git = (cwd: string, ...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const put = (file: string, body: string) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, body); };
 const folder = 'docs/features/2026-11-28-f';

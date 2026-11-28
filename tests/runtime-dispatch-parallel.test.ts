@@ -145,7 +145,7 @@ describe('parallel worker startup', () => {
   }, 60000);
 });
 
-// Spec: docs/features/2026-11-28-runtime-fixes-restate/specs/01-linked-coordinator.md
+// Spec: docs/archive/2026-11-28-runtime-fixes-restate/feature/specs/01-linked-coordinator.md
 describe('a coordinator in a linked worktree ahead of main', () => {
   /** The project plus a linked coordinator tree with one commit main does not have. */
   function ahead() {
