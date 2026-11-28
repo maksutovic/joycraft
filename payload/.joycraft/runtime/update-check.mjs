@@ -34,7 +34,9 @@ const readJson = path => {
 export function sharedRoot(root) {
   try {
     const listing = execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: deadline });
-    const trees = [...listing.matchAll(/^worktree (.+)$/gm)].map(match => match[1]).filter(path => existsSync(path)).map(path => realpathSync(path));
+    const listed = [...listing.matchAll(/^worktree (.+)$/gm)].map(match => match[1]);
+    if (!listed.length || !existsSync(listed[0])) return root;
+    const trees = listed.filter(path => existsSync(path)).map(path => realpathSync(path));
     const here = realpathSync(root);
     const own = trees.filter(tree => here === tree || here.startsWith(`${tree}${sep}`)).sort((a, b) => b.length - a.length)[0];
     if (!own || own === trees[0]) return root;
@@ -46,7 +48,7 @@ export function sharedRoot(root) {
 
 /** Return the path of a file in base's .joycraft/local, or null when a parent is a link. */
 function localPath(base, name) {
-  let current = base;
+  let current = resolve(base);
   for (const part of ['.joycraft', 'local']) {
     current = join(current, part);
     try { if (!lstatSync(current).isDirectory()) return null; }
@@ -123,13 +125,13 @@ async function latestRelease(root, { fetcher, now }) {
 export async function check(root, { fetcher = fetch, now = Date.now(), base = sharedRoot(root) } = {}) {
   const installed = readJson(join(root, '.joycraft/installation.json')).joycraft;
   if (typeof installed !== 'string' || !stable.test(installed)) return null;
-  const { update = {} } = readPreferences(root, base);
+  const { update, snoozes } = updateSettings(root, base);
   const policy = policies.includes(update.policy) ? update.policy : 'notify';
   if (policy === 'off') return null;
   const cache = await latestRelease(base, { fetcher, now });
   const latest = cache?.version;
   if (typeof latest !== 'string' || !isNewer(latest, installed)) return null;
-  if (update.snoozed?.version === latest && now < update.snoozed.until) return null;
+  if (snoozes.some(snoozed => snoozed?.version === latest && now < snoozed.until)) return null;
   const kind = updateKind(latest, installed);
   const summary = cache.summary || 'See the changelog for what changed.';
   if (update.pin === true) return { action: 'note', installed, latest, kind, message: `Joycraft ${latest} is available. This project stays on ${installed} by choice.` };
@@ -153,12 +155,16 @@ function describe(releases) {
   return `${shown.join(' ')}${more > 0 ? ` and ${more} more.` : ''}`;
 }
 
-/** The shared preferences; ones saved earlier in this tree's own folder still count until the shared file exists. */
-function readPreferences(root, base) {
-  const shared = localPath(base, 'preferences.json');
-  if (!shared) return {};
-  const own = join(root, '.joycraft', 'local', 'preferences.json');
-  return base !== root && !existsSync(shared) && existsSync(own) ? readJson(own) : readJson(shared);
+/**
+ * The update settings for root. Every write goes to base's file and changes one key there.
+ * A linked worktree's own file is only read: it supplies each key that base's file does
+ * not set, and a snooze in either file holds. So a write changes the key it sets and no other.
+ */
+function updateSettings(root, base) {
+  const { update: shared = {} } = readJson(join(base, '.joycraft/local/preferences.json'));
+  if (base === root) return { update: shared, snoozes: [shared?.snoozed] };
+  const { update: own = {} } = readJson(join(root, '.joycraft/local/preferences.json'));
+  return { update: { ...own, ...shared }, snoozes: [shared?.snoozed, own?.snoozed] };
 }
 
 function savePreference(root, change) {

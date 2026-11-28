@@ -1,0 +1,126 @@
+
+> joycraft@1.10.3 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit
+> vitest tests/runtime-update-check.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit[39m
+
+ [31m❯[39m tests/runtime-update-check.test.ts [2m([22m[2m19 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 1391[2mms[22m[39m
+   [32m✓[39m update notice[2m > [22m[AC:sl2-04] two checks in a row with a newer stable release: one plain line, then nothing[32m 36[2mms[22m[39m
+   [32m✓[39m update notice[2m > [22m[AC:sl2-04] a minor release is a plain line too[32m 15[2mms[22m[39m
+   [32m✓[39m update notice[2m > [22m[AC:sl2-04] after 7 days the line prints again[32m 40[2mms[22m[39m
+   [32m✓[39m update notice[2m > [22m[AC:sl2-04] an auto-safe patch still returns action apply, as JSON, every time[32m 27[2mms[22m[39m
+   [32m✓[39m update notice[2m > [22m[AC:sl2-04] a migration keeps the JSON and asks[32m 14[2mms[22m[39m
+   [32m✓[39m update notice[2m > [22m[AC:sl2-04] policy off is silent and reads nothing[32m 13[2mms[22m[39m
+   [32m✓[39m update notice[2m > [22m[AC:sl2-04] a pinned project gets its note as one plain line, once[32m 22[2mms[22m[39m
+   [32m✓[39m update check across linked worktrees[2m > [22m[AC:spec-5-1] policy off in the main checkout silences a linked worktree with no fetch[32m 107[2mms[22m[39m
+   [32m✓[39m update check across linked worktrees[2m > [22m[AC:spec-5-2] a snooze and cache from the main checkout hold in a linked worktree[32m 121[2mms[22m[39m
+   [32m✓[39m update check across linked worktrees[2m > [22m[AC:spec-5-2] a snooze and cache from a linked worktree hold in the main checkout[32m 113[2mms[22m[39m
+   [32m✓[39m update check across linked worktrees[2m > [22m[AC:spec-5-3] a repo with no linked worktrees keeps its settings under its own root[32m 41[2mms[22m[39m
+   [32m✓[39m update check across linked worktrees[2m > [22m[AC:spec-5-3] a subfolder install with no linked worktree keeps reading its own settings[32m 69[2mms[22m[39m
+   [32m✓[39m update check when only some trees have Joycraft[2m > [22m[AC:spec-5-1] a linked worktree whose main checkout has no Joycraft leaves main clean[32m 120[2mms[22m[39m
+   [32m✓[39m update check when only some trees have Joycraft[2m > [22m[AC:spec-5-1] a subfolder install shares settings with the same subfolder in the main checkout[32m 115[2mms[22m[39m
+   [32m✓[39m update check when only some trees have Joycraft[2m > [22m[AC:spec-5-1] a policy saved earlier in a linked worktree is still read when main has none[32m 96[2mms[22m[39m
+[31m   [31m×[31m settings saved earlier in a linked worktree[2m > [22m[AC:spec-5-1] a pin saved earlier in a linked worktree survives the snooze its own note writes[39m[32m 120[2mms[22m[39m
+[31m     → expected [ Array(1) ] to deeply equal [ Array(1) ][39m
+[31m   [31m×[31m settings saved earlier in a linked worktree[2m > [22m[AC:spec-5-1] that pin survives a snooze from the main checkout and a policy change, and ends on unpin[39m[32m 119[2mms[22m[39m
+[31m     → expected [ Array(1) ] to deeply equal [ Array(1) ][39m
+[31m   [31m×[31m settings saved earlier in a linked worktree[2m > [22m[AC:spec-5-1] policy off saved earlier in a linked worktree holds after main writes, until main sets a policy[39m[32m 107[2mms[22m[39m
+[31m     → expected [ Array(1) ] to deeply equal [][39m
+[31m   [31m×[31m settings saved earlier in a linked worktree[2m > [22m[AC:spec-5-2] a snooze saved earlier in a linked worktree holds against an older shared snooze[39m[32m 95[2mms[22m[39m
+[31m     → expected [ Array(1) ] to deeply equal [][39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-update-check.test.ts[2m > [22msettings saved earlier in a linked worktree[2m > [22m[AC:spec-5-1] a pin saved earlier in a linked worktree survives the snooze its own note writes
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [ Array(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "Joycraft 1.9.5 is available. This project stays on 1.9.3 by choice.",[39m
+[31m+   "Joycraft 1.9.5 is available (you have 1.9.3). Say \"update Joycraft\" to update, or \"no Joycraft updates\" to turn this off.",[39m
+[2m  ][22m
+
+[36m [2m❯[22m tests/runtime-update-check.test.ts:[2m251:87[22m[39m
+    [90m249| [39m    expect((await check(linked, registry('1.9.4').fetcher, start)).pri…
+    [90m250| [39m    expect((await check(linked, registry('1.9.4').fetcher, start + 100…
+    [90m251| [39m    expect((await check(linked, registry('1.9.5').fetcher, start + 8 *…
+    [90m   | [39m                                                                                      [31m^[39m
+    [90m252| [39m    expect(JSON.parse(readFileSync(join(linked, '.joycraft', 'local', …
+    [90m253| [39m    expect(JSON.parse(readFileSync(join(main, '.joycraft', 'local', 'p…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-update-check.test.ts[2m > [22msettings saved earlier in a linked worktree[2m > [22m[AC:spec-5-1] that pin survives a snooze from the main checkout and a policy change, and ends on unpin
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [ Array(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "Joycraft 1.9.5 is available. This project stays on 1.9.3 by choice.",[39m
+[31m+   "Joycraft 1.9.5 is available (you have 1.9.3). Say \"update Joycraft\" to update, or \"no Joycraft updates\" to turn this off.",[39m
+[2m  ][22m
+
+[36m [2m❯[22m tests/runtime-update-check.test.ts:[2m260:87[22m[39m
+    [90m258| [39m    expect((await check(main, registry('1.9.4').fetcher, start)).print…
+    [90m259| [39m    [35mawait[39m [34mrun[39m([[32m'policy'[39m[33m,[39m [32m'notify'[39m][33m,[39m linked)[33m;[39m
+    [90m260| [39m    expect((await check(linked, registry('1.9.5').fetcher, start + 8 *…
+    [90m   | [39m                                                                                      [31m^[39m
+    [90m261| [39m    [35mawait[39m [34mrun[39m([[32m'unpin'[39m][33m,[39m linked)[33m;[39m
+    [90m262| [39m    expect((await check(linked, registry('1.9.6').fetcher, start + 16 …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-update-check.test.ts[2m > [22msettings saved earlier in a linked worktree[2m > [22m[AC:spec-5-1] policy off saved earlier in a linked worktree holds after main writes, until main sets a policy
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "Joycraft 1.9.5 is available (you have 1.9.3). Say \"update Joycraft\" to update, or \"no Joycraft updates\" to turn this off.",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m tests/runtime-update-check.test.ts:[2m269:75[22m[39m
+    [90m267| [39m    expect((await check(main, registry('1.9.4').fetcher, start)).print…
+    [90m268| [39m    [35mconst[39m quiet [33m=[39m [34mregistry[39m([32m'1.9.5'[39m)[33m;[39m
+    [90m269| [39m    expect((await check(linked, quiet.fetcher, start + 8 * day)).print…
+    [90m   | [39m                                                                          [31m^[39m
+    [90m270| [39m    [34mexpect[39m(quiet[33m.[39mcalls)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m271| [39m    [35mawait[39m [34mrun[39m([[32m'policy'[39m[33m,[39m [32m'notify'[39m][33m,[39m main)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-update-check.test.ts[2m > [22msettings saved earlier in a linked worktree[2m > [22m[AC:spec-5-2] a snooze saved earlier in a linked worktree holds against an older shared snooze
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "Joycraft 1.9.4 is available (you have 1.9.3). Say \"update Joycraft\" to update, or \"no Joycraft updates\" to turn this off.",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m tests/runtime-update-check.test.ts:[2m278:84[22m[39m
+    [90m276| [39m    const { main, linked } = legacy({ snoozed: { version: '1.9.4', unt…
+    [90m277| [39m    writeFileSync(join(main, '.joycraft', 'local', 'preferences.json')…
+    [90m278| [39m    expect((await check(linked, registry('1.9.4').fetcher, start + 100…
+    [90m   | [39m                                                                                   [31m^[39m
+    [90m279| [39m    expect((await check(linked, registry('1.9.4').fetcher, start + 7 *…
+    [90m280| [39m    expect((await check(linked, registry('1.9.4').fetcher, start + 7 *…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m15 passed[39m[22m[90m (19)[39m
+[2m   Start at [22m 14:41:58
+[2m   Duration [22m 1.57s[2m (transform 25ms, setup 0ms, collect 21ms, tests 1.39s, environment 0ms, prepare 43ms)[22m
+
+ ELIFECYCLE  Test failed. See above for more details.
+joycraft-evidence: {"wallMs":2237,"load":[6.984375,6.984375],"cores":14,"loaded":false,"argv":["pnpm","test","tests/runtime-update-check.test.ts"],"exitCode":1,"timedOut":false,"revision":"3440e52dde91d16c8f02a86f160964e14974f819","dirty":true}

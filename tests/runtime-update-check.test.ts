@@ -231,3 +231,59 @@ describe('update check when only some trees have Joycraft', () => {
     expect([printed, result, calls]).toEqual([[], null, []]);
   });
 });
+
+// Review round 2 (b-legacy-pin): settings a linked worktree saved in its own folder keep
+// holding there after any write to the shared file, until the shared file sets the same key.
+describe('settings saved earlier in a linked worktree', () => {
+  const pinNote = (latest: string) => `Joycraft ${latest} is available. This project stays on 1.9.3 by choice.`;
+
+  function legacy(update: Record<string, unknown>) {
+    const trees = repoWithWorktree('1.9.3');
+    mkdirSync(join(trees.linked, '.joycraft', 'local'), { recursive: true });
+    writeFileSync(join(trees.linked, '.joycraft', 'local', 'preferences.json'), JSON.stringify({ update }));
+    return trees;
+  }
+
+  it('[AC:spec-5-1] a pin saved earlier in a linked worktree survives the snooze its own note writes', async () => {
+    const { main, linked } = legacy({ pin: true });
+    expect((await check(linked, registry('1.9.4').fetcher, start)).printed).toEqual([pinNote('1.9.4')]);
+    expect((await check(linked, registry('1.9.4').fetcher, start + 1000)).printed).toEqual([]);
+    expect((await check(linked, registry('1.9.5').fetcher, start + 8 * day)).printed).toEqual([pinNote('1.9.5')]);
+    expect(JSON.parse(readFileSync(join(linked, '.joycraft', 'local', 'preferences.json'), 'utf8'))).toEqual({ update: { pin: true } });
+    expect(JSON.parse(readFileSync(join(main, '.joycraft', 'local', 'preferences.json'), 'utf8')).update.pin).toBeUndefined();
+  });
+
+  it('[AC:spec-5-1] that pin survives a snooze from the main checkout and a policy change, and ends on unpin', async () => {
+    const { main, linked } = legacy({ pin: true });
+    expect((await check(main, registry('1.9.4').fetcher, start)).printed).toEqual([expect.stringContaining('Say "update Joycraft"')]);
+    await run(['policy', 'notify'], linked);
+    expect((await check(linked, registry('1.9.5').fetcher, start + 8 * day)).printed).toEqual([pinNote('1.9.5')]);
+    await run(['unpin'], linked);
+    expect((await check(linked, registry('1.9.6').fetcher, start + 16 * day)).printed).toEqual([expect.stringContaining('Say "update Joycraft"')]);
+  });
+
+  it('[AC:spec-5-1] policy off saved earlier in a linked worktree holds after main writes, until main sets a policy', async () => {
+    const { main, linked } = legacy({ policy: 'off' });
+    expect((await check(main, registry('1.9.4').fetcher, start)).printed).toHaveLength(1);
+    const quiet = registry('1.9.5');
+    expect((await check(linked, quiet.fetcher, start + 8 * day)).printed).toEqual([]);
+    expect(quiet.calls).toEqual([]);
+    await run(['policy', 'notify'], main);
+    expect((await check(linked, registry('1.9.5').fetcher, start + 8 * day)).printed).toHaveLength(1);
+  });
+
+  it('[AC:spec-5-2] a snooze saved earlier in a linked worktree holds against an older shared snooze', async () => {
+    const { main, linked } = legacy({ snoozed: { version: '1.9.4', until: start + 7 * day } });
+    writeFileSync(join(main, '.joycraft', 'local', 'preferences.json'), JSON.stringify({ update: { snoozed: { version: '1.9.2', until: start + day } } }));
+    expect((await check(linked, registry('1.9.4').fetcher, start + 1000)).printed).toEqual([]);
+    expect((await check(linked, registry('1.9.4').fetcher, start + 7 * day)).printed).toHaveLength(1);
+    expect((await check(linked, registry('1.9.4').fetcher, start + 7 * day + 1000)).printed).toEqual([]);
+  });
+
+  it('[AC:spec-5-2] a long snooze of an older release saved earlier in a linked worktree does not repeat the line for a newer one', async () => {
+    const { linked } = legacy({ snoozed: { version: '1.9.4', until: start + 400 * day } });
+    expect((await check(linked, registry('1.9.5').fetcher, start)).printed).toHaveLength(1);
+    expect((await check(linked, registry('1.9.5').fetcher, start + 1000)).printed).toEqual([]);
+    expect((await check(linked, registry('1.9.5').fetcher, start + 2 * day)).printed).toEqual([]);
+  });
+});
