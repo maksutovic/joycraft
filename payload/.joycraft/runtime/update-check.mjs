@@ -4,7 +4,8 @@
 // plain line, then stays quiet about that version for seven days. An automatic update
 // or a migration prints JSON for the flow in references/update.md. The one request reads the public package document
 // (every version's metadata, about 25 KB compressed), never project data.
-import { lstatSync, mkdirSync, openSync, closeSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, lstatSync, mkdirSync, openSync, closeSync, readFileSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -26,9 +27,19 @@ const readJson = path => {
   } catch { return {}; }
 };
 
-/** Return the path of a file in .joycraft/local, or null when a parent is a link. */
+/** The main checkout of root's repo, so linked worktrees share settings, snooze and cache. */
+function mainTree(root) {
+  try {
+    const listing = execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: deadline });
+    const first = /^worktree (.+)$/m.exec(listing);
+    if (first && existsSync(first[1])) return realpathSync(first[1]);
+  } catch { /* not a Git repo */ }
+  return resolve(root);
+}
+
+/** Return the path of a file in the main checkout's .joycraft/local, or null when a parent is a link. */
 function localPath(root, name) {
-  let current = resolve(root);
+  let current = mainTree(root);
   for (const part of ['.joycraft', 'local']) {
     current = join(current, part);
     try { if (!lstatSync(current).isDirectory()) return null; }
@@ -105,7 +116,8 @@ async function latestRelease(root, { fetcher, now }) {
 export async function check(root, { fetcher = fetch, now = Date.now() } = {}) {
   const installed = readJson(join(root, '.joycraft/installation.json')).joycraft;
   if (typeof installed !== 'string' || !stable.test(installed)) return null;
-  const { update = {} } = readJson(join(root, '.joycraft/local/preferences.json'));
+  const preferences = localPath(root, 'preferences.json');
+  const { update = {} } = preferences ? readJson(preferences) : {};
   const policy = policies.includes(update.policy) ? update.policy : 'notify';
   if (policy === 'off') return null;
   const cache = await latestRelease(root, { fetcher, now });

@@ -1,4 +1,5 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -101,5 +102,65 @@ describe('update notice', () => {
     const { fetcher } = registry('1.9.4');
     expect((await check(root, fetcher, start)).printed).toEqual(['Joycraft 1.9.4 is available. This project stays on 1.9.3 by choice.']);
     expect((await check(root, fetcher, start + 1000)).printed).toEqual([]);
+  });
+});
+
+// spec-5: preferences, snooze and the fetch cache live in the main checkout, so a
+// linked worktree of the same repo shares them.
+const git = (cwd: string, ...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd, stdio: 'pipe' });
+
+function repoWithWorktree(installed: string) {
+  const main = project(installed);
+  writeFileSync(join(main, '.gitignore'), '.joycraft/local/\n');
+  git(main, 'init', '-q');
+  git(main, 'add', '.');
+  git(main, 'commit', '-qm', 'init');
+  const linked = join(mkdtempSync(join(tmpdir(), 'jc-update-wt-')), 'tree');
+  dirs.push(join(linked, '..'));
+  git(main, 'worktree', 'add', '-q', linked);
+  return { main, linked };
+}
+
+async function run(argv: string[], root: string) {
+  const { main } = await load();
+  return main(argv, root, { fetcher: registry('1.9.4').fetcher, now: start });
+}
+
+describe('update check across linked worktrees', () => {
+  it('[AC:spec-5-1] policy off in the main checkout silences a linked worktree with no fetch', async () => {
+    const { main, linked } = repoWithWorktree('1.9.3');
+    await run(['policy', 'off'], main);
+    const { fetcher, calls } = registry('1.9.4');
+    const { printed, result } = await check(linked, fetcher, start);
+    expect([printed, result, calls]).toEqual([[], null, []]);
+  });
+
+  it('[AC:spec-5-2] a snooze and cache from the main checkout hold in a linked worktree', async () => {
+    const { main, linked } = repoWithWorktree('1.9.3');
+    const { fetcher, calls } = registry('1.9.4');
+    expect((await check(main, fetcher, start)).printed).toHaveLength(1);
+    expect((await check(linked, fetcher, start + 1000)).printed).toEqual([]);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('[AC:spec-5-2] a snooze and cache from a linked worktree hold in the main checkout', async () => {
+    const { main, linked } = repoWithWorktree('1.9.3');
+    const { fetcher, calls } = registry('1.9.4');
+    expect((await check(linked, fetcher, start)).printed).toHaveLength(1);
+    expect((await check(main, fetcher, start + 1000)).printed).toEqual([]);
+    expect(calls).toHaveLength(1);
+    expect(existsSync(join(linked, '.joycraft', 'local', 'preferences.json'))).toBe(false);
+  });
+
+  it('[AC:spec-5-3] a repo with no linked worktrees keeps its settings under its own root', async () => {
+    const root = project('1.9.3');
+    git(root, 'init', '-q');
+    const { fetcher, calls } = registry('1.9.4');
+    expect((await check(root, fetcher, start)).printed).toHaveLength(1);
+    expect((await check(root, fetcher, start + 1000)).printed).toEqual([]);
+    expect(calls).toHaveLength(1);
+    const { update } = JSON.parse(readFileSync(join(root, '.joycraft', 'local', 'preferences.json'), 'utf8'));
+    expect(update.snoozed).toEqual({ version: '1.9.4', until: start + 7 * day });
+    expect(existsSync(join(root, '.joycraft', 'local', 'update-check.json'))).toBe(true);
   });
 });

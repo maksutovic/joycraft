@@ -1,0 +1,118 @@
+
+> joycraft@1.10.3 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit
+> vitest tests/runtime-update-check.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit[39m
+
+ [31m❯[39m tests/runtime-update-check.test.ts [2m([22m[2m11 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 322[2mms[22m[39m
+   [32m✓[39m update notice[2m > [22m[AC:sl2-04] two checks in a row with a newer stable release: one plain line, then nothing[32m 8[2mms[22m[39m
+   [32m✓[39m update notice[2m > [22m[AC:sl2-04] a minor release is a plain line too[32m 2[2mms[22m[39m
+   [32m✓[39m update notice[2m > [22m[AC:sl2-04] after 7 days the line prints again[32m 2[2mms[22m[39m
+   [32m✓[39m update notice[2m > [22m[AC:sl2-04] an auto-safe patch still returns action apply, as JSON, every time[32m 2[2mms[22m[39m
+   [32m✓[39m update notice[2m > [22m[AC:sl2-04] a migration keeps the JSON and asks[32m 1[2mms[22m[39m
+   [32m✓[39m update notice[2m > [22m[AC:sl2-04] policy off is silent and reads nothing[32m 1[2mms[22m[39m
+   [32m✓[39m update notice[2m > [22m[AC:sl2-04] a pinned project gets its note as one plain line, once[32m 2[2mms[22m[39m
+[31m   [31m×[31m update check across linked worktrees[2m > [22m[AC:spec-5-1] policy off in the main checkout silences a linked worktree with no fetch[39m[32m 104[2mms[22m[39m
+[31m     → expected [ …(3) ] to deeply equal [ [], null, [] ][39m
+[31m   [31m×[31m update check across linked worktrees[2m > [22m[AC:spec-5-2] a snooze and cache from the main checkout hold in a linked worktree[39m[32m 90[2mms[22m[39m
+[31m     → expected [ Array(1) ] to deeply equal [][39m
+[31m   [31m×[31m update check across linked worktrees[2m > [22m[AC:spec-5-2] a snooze and cache from a linked worktree hold in the main checkout[39m[32m 88[2mms[22m[39m
+[31m     → expected [ Array(1) ] to deeply equal [][39m
+   [32m✓[39m update check across linked worktrees[2m > [22m[AC:spec-5-3] a repo with no linked worktrees keeps its settings under its own root[32m 23[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-update-check.test.ts[2m > [22mupdate check across linked worktrees[2m > [22m[AC:spec-5-1] policy off in the main checkout silences a linked worktree with no fetch
+[31m[1mAssertionError[22m: expected [ …(3) ] to deeply equal [ [], null, [] ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   [],[39m
+[32m-   null,[39m
+[32m-   [],[39m
+[31m+   [[39m
+[31m+     "Joycraft 1.9.4 is available (you have 1.9.3). Say \"update Joycraft\" to update, or \"no Joycraft updates\" to turn this off.",[39m
+[31m+   ],[39m
+[31m+   {[39m
+[31m+     "action": "ask",[39m
+[31m+     "changelog": "https://github.com/maksutovic/joycraft/blob/main/CHANGELOG.md",[39m
+[31m+     "installed": "1.9.3",[39m
+[31m+     "kind": "patch",[39m
+[31m+     "latest": "1.9.4",[39m
+[31m+     "message": "Joycraft 1.9.4 is available (you have 1.9.3; patch). 1.9.4: Faster close. Changelog: https://github.com/maksutovic/joycraft/blob/main/CHANGELOG.md",[39m
+[31m+     "releases": [[39m
+[31m+       {[39m
+[31m+         "summary": "Faster close.",[39m
+[31m+         "version": "1.9.4",[39m
+[31m+       },[39m
+[31m+     ],[39m
+[31m+     "summary": "Faster close.",[39m
+[31m+   },[39m
+[31m+   [[39m
+[31m+     "https://registry.npmjs.org/joycraft",[39m
+[31m+   ],[39m
+[2m  ][22m
+
+[36m [2m❯[22m tests/runtime-update-check.test.ts:[2m135:38[22m[39m
+    [90m133| [39m    [35mconst[39m { fetcher[33m,[39m calls } [33m=[39m [34mregistry[39m([32m'1.9.4'[39m)[33m;[39m
+    [90m134| [39m    [35mconst[39m { printed[33m,[39m result } [33m=[39m [35mawait[39m [34mcheck[39m(linked[33m,[39m fetcher[33m,[39m start)[33m;[39m
+    [90m135| [39m    [34mexpect[39m([printed[33m,[39m result[33m,[39m calls])[33m.[39m[34mtoEqual[39m([[][33m,[39m [35mnull[39m[33m,[39m []])[33m;[39m
+    [90m   | [39m                                     [31m^[39m
+    [90m136| [39m  })[33m;[39m
+    [90m137| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-update-check.test.ts[2m > [22mupdate check across linked worktrees[2m > [22m[AC:spec-5-2] a snooze and cache from the main checkout hold in a linked worktree
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "Joycraft 1.9.4 is available (you have 1.9.3). Say \"update Joycraft\" to update, or \"no Joycraft updates\" to turn this off.",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m tests/runtime-update-check.test.ts:[2m142:66[22m[39m
+    [90m140| [39m    [35mconst[39m { fetcher[33m,[39m calls } [33m=[39m [34mregistry[39m([32m'1.9.4'[39m)[33m;[39m
+    [90m141| [39m    expect((await check(main, fetcher, start)).printed).toHaveLength(1…
+    [90m142| [39m    expect((await check(linked, fetcher, start + 1000)).printed).toEqu…
+    [90m   | [39m                                                                 [31m^[39m
+    [90m143| [39m    [34mexpect[39m(calls)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m144| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-update-check.test.ts[2m > [22mupdate check across linked worktrees[2m > [22m[AC:spec-5-2] a snooze and cache from a linked worktree hold in the main checkout
+[31m[1mAssertionError[22m: expected [ Array(1) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "Joycraft 1.9.4 is available (you have 1.9.3). Say \"update Joycraft\" to update, or \"no Joycraft updates\" to turn this off.",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m tests/runtime-update-check.test.ts:[2m150:64[22m[39m
+    [90m148| [39m    [35mconst[39m { fetcher[33m,[39m calls } [33m=[39m [34mregistry[39m([32m'1.9.4'[39m)[33m;[39m
+    [90m149| [39m    expect((await check(linked, fetcher, start)).printed).toHaveLength…
+    [90m150| [39m    expect((await check(main, fetcher, start + 1000)).printed).toEqual…
+    [90m   | [39m                                                               [31m^[39m
+    [90m151| [39m    [34mexpect[39m(calls)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m152| [39m    expect(existsSync(join(linked, '.joycraft', 'local', 'preferences.…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m8 passed[39m[22m[90m (11)[39m
+[2m   Start at [22m 14:28:33
+[2m   Duration [22m 501ms[2m (transform 21ms, setup 0ms, collect 18ms, tests 322ms, environment 0ms, prepare 31ms)[22m
+
+ ELIFECYCLE  Test failed. See above for more details.
+joycraft-evidence: {"wallMs":1076,"load":[6.99072265625,6.99072265625],"cores":14,"loaded":false,"argv":["pnpm","test","tests/runtime-update-check.test.ts"],"exitCode":1,"timedOut":false,"revision":"0491b5dbd338e741ef35c1da990fc19d35347012","dirty":true}
