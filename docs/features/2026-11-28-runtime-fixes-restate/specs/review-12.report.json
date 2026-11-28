@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "4935b8aa3f7f9c1d5270a356d4c781cc7cde484f",
+    "queuePath": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+    "specId": 12,
+    "specPath": "docs/features/2026-11-28-runtime-fixes-restate/specs/12-stop-hook-docs.md",
+    "criteria": [
+      {
+        "id": "spec-12-1",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/12-stop-hook-docs.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/context/decision-log.md",
+        "kind": "code",
+        "sha256": "5685e20855114de2cc2e70f8734f565e0fcc656b84a8df7bdb97f62e7cd72ff4",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "stop-hook",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "d80c6c5d3e4015e31ef2e8e83b9cd5fc0e1e9933f1065639938c14e15e493a4a",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "94fa01e63fbfca04bfbebda3f16ea3f0689c4d9693a6f86fc2194931564cad9f",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/12-stop-hook-docs.md",
+        "kind": "requirement",
+        "sha256": "b9a19888b52c86539ccea8ce57eac34771ebad35a7942cfdb1c9fd32961d43d4",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.joycraft/references/gates.md",
+        "kind": "code",
+        "sha256": "80e43266e6638db4688f18addd0fc52f05fcd65a5bf8580d90db156537f97824",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/gate.mjs",
+        "kind": "code",
+        "sha256": "639771ee6820e2b36bc20fc44cf15affc51251a4e547f54b0d269c214bd625f6",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-stop-hook-docs.test.ts",
+        "kind": "check",
+        "sha256": "37e97eff3beedde15f238ffb9d449acc98c3259ef39b50a55a5b2a4dd0160063",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          4,
+          10,
+          11,
+          12
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+          "anchors": [
+            "stop-hook",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "63374639cd971e78e0117802504c755691338a8155674a0f09cbab1b1a27ad5b"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a6aa3d4cdfb8a9f2a"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "FAIL",
+  "flows": [
+    {
+      "id": "flow-stop-hook-docs",
+      "criteria": [
+        "spec-12-1"
+      ],
+      "subjectIdentity": "63374639cd971e78e0117802504c755691338a8155674a0f09cbab1b1a27ad5b",
+      "representativeInput": "Focused run of tests/text-stop-hook-docs.test.ts at 4935b8a; scratch copies with origin/main gate.mjs and with origin/main gates.md; probe: gate.mjs check on a project whose legacy decision file is missing, with stop_hook_active true.",
+      "expected": "Gate comment, gates.md Stop hook section and decision-log row state the person-only release; gates.md names both a missing and a changed legacy decision file, as the criterion says and as gate.mjs does.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator ran it green (813 passed).",
+        "Word cap total measured at exactly 12,192 of 12,192: no headroom for the fix without another trim."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "FAIL",
+          "actual": "Focused test: 1 test pass, exit 0. Revert of the gate.mjs comment and revert of gates.md each make the test fail (exit 1), so the test can fail. Probe: a repeated stop with a MISSING legacy decision file exits 0 with a systemMessage. gates.md:29-30 lists only \"a changed legacy decision file\" as person-only and then says \"every other problem still blocks\", so it states that a missing decision file blocks, which is false; the criterion requires \"a missing or changed legacy decision file\". The test does not catch this (it matches only /legacy\\s+decision\\s+file/).",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-12-reviewer-focused-20261128T222054297Z-82881-1.log",
+              "sha256": "cd6e6ed37f3919ad859dceb6b965230d490cd24f7cae626e08f33b1407b07e15"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-12-reviewer-revert-gate-comment-red.log",
+              "sha256": "436311814a23f9c57b2687dd106774bcd6e735a1f972378d982fbd523989513f"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-12-reviewer-revert-gates-md-red.log",
+              "sha256": "ac4e357949f10e1e4f0296c6d4d192a0de4909e7ca236535d4505a8a3b8074fd"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-12-reviewer-probe-missing-decision.log",
+              "sha256": "bdcb0bec480c50158cc2ea0ab785a4280420648ab681999be00ccb287f616599"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    "gates.md Stop hook section omits the missing legacy decision file (criterion spec-12-1, second bullet)."
+  ],
+  "findings": [
+    {
+      "id": "b-missing-decision-file",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "spec-12-1",
+      "at": "payload/.joycraft/references/gates.md:29",
+      "summary": "gates.md says a repeated stop exits 0 for \"a changed legacy decision file\" and \"every other problem still blocks\"; gate.mjs marks a missing decision file person-only too (probe receipt spec-12-reviewer-probe-missing-decision.log: exit 0, systemMessage). The criterion text says \"a missing or changed legacy decision file\". Fix: add \"missing or\" (2 words; the every-spec total is at its 12,192 cap, so trim 2 words elsewhere) and tighten the test to match /missing or changed legacy decision file/."
+    },
+    {
+      "id": "n-trim-meaning",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/references/gates.md:3",
+      "summary": "Commit 4935b8a trims compared with origin/main: intro drops only the rationale (\"so it does not depend on the agent\"); \"that the message names\", \"statuses differ\", \"a queue or spec file\" (the dropped \"current\" is still covered by the schemaVersion-1 skip sentence), \"For now the hook is Claude Code only\" and \"can write the queue file\" keep each rule. No rule meaning lost."
+    },
+    {
+      "id": "n-test-changes",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/text-stop-hook-docs.test.ts:7",
+      "summary": "New class-1 text test matches its declaration; both revert runs went red."
+    },
+    {
+      "id": "f-journal-conflict-wording",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/gate.mjs:79",
+      "assumption": "On a repeated stop, a journal still pending after the first block is what the spec calls a conflict; the criterion mandates this wording.",
+      "summary": "gate.mjs marks any drift under a pending completion journal person-only, not only a recover conflict; gates.md and the decision log say \"a pending-journal conflict\". A repeated stop where recover would have succeeded is released too. Consider wording such as \"a completion journal still pending\"."
+    },
+    {
+      "id": "n-release-version",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/context/decision-log.md:15",
+      "summary": "Decision-log row says 1.11.0 while package.json is 1.10.3; the brief assumes 1.11.0 and the release fields belong to spec 9."
+    },
+    {
+      "id": "n-outside",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Changed paths no spec declares: fault patches and hash list, implementer/gate/reviewer receipts, follow-ups.json, the queue file, review reports and payload/PIN."
+    }
+  ],
+  "createdAt": "2026-11-28T22:22:43.874Z"
+}

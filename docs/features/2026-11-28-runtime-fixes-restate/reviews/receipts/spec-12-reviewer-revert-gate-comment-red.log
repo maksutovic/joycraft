@@ -1,0 +1,391 @@
+
+ RUN  v3.2.4 /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/spec12-revert
+
+ ❯ tests/text-stop-hook-docs.test.ts (1 test | 1 failed) 4ms
+   × stop-hook docs (2026-11-28 spec 12) > [AC:spec-12-1] the gate comment, gates.md and the decision log describe the person-only release on a repeated stop 3ms
+     → expected 'import { existsSync, mkdirSync, readF…' not to contain 'a repeated one only gets one more line'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/text-stop-hook-docs.test.ts > stop-hook docs (2026-11-28 spec 12) > [AC:spec-12-1] the gate comment, gates.md and the decision log describe the person-only release on a repeated stop
+AssertionError: expected 'import { existsSync, mkdirSync, readF…' not to contain 'a repeated one only gets one more line'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- a repeated one only gets one more line[39m
+[31m+ import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';[39m
+[31m+ import path from 'node:path';[39m
+[31m+ import { pathToFileURL } from 'node:url';[39m
+[31m+ import { isObject, localPath, parseJson, readLocal } from './identity.mjs';[39m
+[31m+ import { accepted, projectStatus } from './status.mjs';[39m
+[31m+[39m
+[31m+ // The gate answers one question for a hook, CI or a person: does every done[39m
+[31m+ // spec carry an acceptance, and do queue and spec frontmatter agree? A held[39m
+[31m+ // in-review spec is never a failure. Queues written before schemaVersion 1 are[39m
+[31m+ // skipped, so an old project does not block.[39m
+[31m+[39m
+[31m+ function legacySchema(queue) {[39m
+[31m+   if (!isObject(queue)) return false;[39m
+[31m+   const version = queue.schemaVersion;[39m
+[31m+   if (version === undefined || version === null) return true;[39m
+[31m+   if (typeof version === 'number') return version < 1;[39m
+[31m+   return typeof version === 'string' && version.trim() !== '' && Number(version) < 1;[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ // A file that does not parse has one next step: repair it and tell the user.[39m
+[31m+ const repair = (file, problem) => `Joycraft gate: ${file} does not parse: ${String(problem).replace(/\.$/, '')}. Repair ${file} and tell the user.`;[39m
+[31m+[39m
+[31m+ // Each drift kind in status.mjs has its own next step. status.mjs --fix repairs[39m
+[31m+ // only an accepted spec without a pending journal; a pending journal needs[39m
+[31m+ // completion.mjs recover and stops there; any other drift is set by hand to the queue's status,[39m
+[31m+ // which is the status authority. An unaccepted done goes back to in-review first.[39m
+[31m+ const setByHand = "set the spec frontmatter to the queue's status by hand and tell the user.";[39m
+[31m+ function driftStep(item, { queuePath, pendingJournal }) {[39m
+[31m+   if (pendingJournal) return `A completion journal is pending. Run node .joycraft/runtime/completion.mjs recover --queue ${queuePath}. If recovery reports a conflict or an invalid journal, stop and tell the user; do not edit a status.`;[39m
+[31m+   if (item.fixable) return 'The queue records an accepted completion. Run node .joycraft/runtime/status.mjs --fix';[39m
+[31m+   if (item.queue === 'done') return `The queue's done has no acceptance. First set the queue back to in-review, as the done line for this spec says. Then ${setByHand}`;[39m
+[31m+   return setByHand[0].toUpperCase() + setByHand.slice(1);[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ function readRaw(root, queuePath) {[39m
+[31m+   try { return parseJson(readLocal(root, queuePath), queuePath); } catch { return undefined; }[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ /** Gate findings for a project: unaccepted done specs, drift, and current-schema queues that do not parse. */[39m
+[31m+ export function checkGates(root = process.cwd()) {[39m
+[31m+   const status = projectStatus({ root });[39m
+[31m+   const failures = [];[39m
+[31m+   const skipped = [];[39m
+[31m+   for (const problem of status.problems) {[39m
+[31m+     if (problem.queuePath !== undefined) {[39m
+[31m+       const raw = readRaw(root, problem.queuePath);[39m
+[31m+       if (legacySchema(raw)) {[39m
+[31m+         skipped.push({ queuePath: problem.queuePath, schemaVersion: raw.schemaVersion ?? null,[39m
+[31m+           message: `Joycraft gate: skipped ${problem.queuePath}; ${raw.schemaVersion == null ? 'it has no schemaVersion' : `its schemaVersion ${JSON.stringify(raw.schemaVersion)} predates 1`}.` });[39m
+[31m+         continue;[39m
+[31m+       }[39m
+[31m+       failures.push({ kind: 'queue', queuePath: problem.queuePath, message: repair(problem.queuePath, problem.problem) });[39m
+[31m+     } else if (problem.specPath === undefined && problem.path !== undefined) {[39m
+[31m+       // A feature file such as follow-ups.json, keyed by its path.[39m
+[31m+       failures.push({ kind: 'file', file: problem.path, message: repair(problem.path, problem.problem) });[39m
+[31m+     } else {[39m
+[31m+       failures.push({ kind: 'spec', file: problem.specPath, message: repair(problem.specPath, problem.problem) });[39m
+[31m+     }[39m
+[31m+   }[39m
+[31m+   for (const feature of status.features) {[39m
+[31m+     const queue = parseJson(readLocal(root, feature.queuePath), feature.queuePath);[39m
+[31m+     for (const spec of queue.specs) {[39m
+[31m+       if (spec.status !== 'done' || accepted(spec)) continue;[39m
+[31m+       const file = path.posix.join(path.posix.dirname(feature.queuePath), spec.file);[39m
+[31m+       failures.push({ kind: 'unaccepted-done', feature: feature.feature, specId: spec.id, file, queuePath: feature.queuePath,[39m
+[31m+         message: `Joycraft gate: ${feature.feature} spec ${spec.id} (${file}) is done with no accepted report, owner acceptance or waiver. `[39m
+[31m+           + 'Set it back to in-review in the queue and spec. Do not ask the user: it restores the true status. '[39m
+[31m+           + 'With no current PASS report, get an independent review, then complete it with '[39m
+[31m+           + `node .joycraft/runtime/completion.mjs finalize-review --queue ${feature.queuePath} --spec ${spec.id} --report <file>` });[39m
+[31m+     }[39m
+[31m+   }[39m
+[31m+   for (const item of status.legacyDecisions) {[39m
+[31m+     failures.push({ kind: 'legacy-decision', feature: item.feature, specId: item.specId, file: item.file,[39m
+[31m+       message: `Joycraft gate: ${item.feature} spec ${item.specId} (${item.file}) was accepted as done before the gates, but its decision file ${item.path} is missing or changed. Restore it from git; if you cannot, stop and tell the user.` });[39m
+[31m+   }[39m
+[31m+   const owner = new Map(status.features.flatMap(feature => feature.specs.map(row => [row.file, feature])));[39m
+[31m+   for (const item of status.drift) {[39m
+[31m+     const step = driftStep(item, owner.get(item.file));[39m
+[31m+     failures.push({ kind: 'drift', feature: item.feature, specId: item.specId, file: item.file,[39m
+[31m+       message: `Joycraft gate: ${item.feature} spec ${item.specId} (${item.file}) drifted: queue says ${item.queue}, spec frontmatter says ${item.frontmatter}. ${step}` });[39m
+[31m+   }[39m
+[31m+   return { failures, skipped };[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ // The Claude Code Stop hook. `.claude/settings.json` is the user's file: the[39m
+[31m+ // hook subcommand edits its text in place, so every byte it does not own keeps[39m
+[31m+ // its value. Joycraft's hook is the one whose command is exactly hookCommand.[39m
+[31m+ // Claude Code sends the agent back only when a Stop hook exits 2, with the[39m
+[31m+ // reason on stderr; `check` does that. The exit code is the same when the[39m
+[31m+ // event says stop_hook_active; only one line is added to the reason.[39m
+[31m+ export const settingsFile = '.claude/settings.json';[39m
+[31m+ export const hookCommand = 'node "$CLAUDE_PROJECT_DIR"/.joycraft/runtime/gate.mjs check --root "$CLAUDE_PROJECT_DIR"';[39m
+[31m+ const hookGroup = { hooks: [{ type: 'command', command: hookCommand }] };[39m
+[31m+ // What `--on` changed, so `--off` restores the earlier bytes when nobody edited the file since.[39m
+[31m+ const stateFile = '.joycraft/local/gate-hook.json';[39m
+[31m+[39m
+[31m+ function claudeHost(root) {[39m
+[31m+   try {[39m
+[31m+     const manifest = JSON.parse(readFileSync(path.join(root, '.joycraft/installation.json'), 'utf8'));[39m
+[31m+     return (Array.isArray(manifest?.hosts) ? manifest.hosts : [manifest?.harness]).includes('claude');[39m
+[31m+   } catch { return false; }[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ // Offsets of every value in valid JSON text: objects and arrays keep their[39m
+[31m+ // entries ({ key, start, end, value }) so one entry can be cut or added.[39m
+[31m+ function locate(text) {[39m
+[31m+   let index = 0;[39m
+[31m+   const space = () => { while (index < text.length && /\s/.test(text[index])) index += 1; };[39m
+[31m+   const string = () => {[39m
+[31m+     const start = index;[39m
+[31m+     for (index += 1; text[index] !== '"'; index += text[index] === '\\' ? 2 : 1);[39m
+[31m+     index += 1;[39m
+[31m+     return JSON.parse(text.slice(start, index));[39m
+[31m+   };[39m
+[31m+   const value = () => {[39m
+[31m+     space();[39m
+[31m+     const start = index;[39m
+[31m+     const open = text[index];[39m
+[31m+     if (open === '{' || open === '[') {[39m
+[31m+       const entries = [];[39m
+[31m+       index += 1;[39m
+[31m+       space();[39m
+[31m+       while (text[index] !== (open === '{' ? '}' : ']')) {[39m
+[31m+         space();[39m
+[31m+         const entryStart = index;[39m
+[31m+         let key;[39m
+[31m+         if (open === '{') { key = string(); space(); index += 1; }[39m
+[31m+         const item = value();[39m
+[31m+         entries.push({ key, start: entryStart, end: item.end, value: item });[39m
+[31m+         space();[39m
+[31m+         if (text[index] === ',') index += 1;[39m
+[31m+         space();[39m
+[31m+       }[39m
+[31m+       index += 1;[39m
+[31m+       return { type: open === '{' ? 'object' : 'array', start, end: index, entries };[39m
+[31m+     }[39m
+[31m+     if (open === '"') { string(); return { type: 'string', start, end: index }; }[39m
+[31m+     while (index < text.length && !/[\s,\]}]/.test(text[index])) index += 1;[39m
+[31m+     return { type: 'literal', start, end: index };[39m
+[31m+   };[39m
+[31m+   return value();[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ const member = (node, key) => node.entries.findLast(entry => entry.key === key);[39m
+[31m+ const isOurs = (text, entry) => {[39m
+[31m+   const hook = JSON.parse(text.slice(entry.value.start, entry.value.end));[39m
+[31m+   return isObject(hook) && hook.type === 'command' && hook.command === hookCommand;[39m
+[31m+ };[39m
+[31m+[39m
+[31m+ /** Insert one entry at the end of a container, indented like the file. */[39m
+[31m+ function insert(text, container, value, key) {[39m
+[31m+   const eol = text.includes('\r\n') ? '\r\n' : '\n';[39m
+[31m+   const unit = /\n([ \t]+)\S/.exec(text)?.[1] ?? '  ';[39m
+[31m+   const lineStart = text.lastIndexOf('\n', container.start) + 1;[39m
+[31m+   const outer = /^[ \t]*/.exec(text.slice(lineStart))[0];[39m
+[31m+   const inner = outer + unit;[39m
+[31m+   const entry = `${key === undefined ? '' : `${JSON.stringify(key)}: `}${JSON.stringify(value, null, unit).split('\n').join(eol + inner)}`;[39m
+[31m+   const last = container.entries.at(-1);[39m
+[31m+   if (last) return text.slice(0, last.end) + `,${eol}${inner}${entry}` + text.slice(last.end);[39m
+[31m+   const at = container.start + 1;[39m
+[31m+   const closing = text.slice(at, container.end - 1).includes('\n') ? '' : eol + outer;[39m
+[31m+   return text.slice(0, at) + eol + inner + entry + closing + text.slice(at);[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ /** Cut one entry and its separator out of a container. */[39m
+[31m+ function cut(text, container, index) {[39m
+[31m+   const { entries } = container;[39m
+[31m+   if (index > 0) return text.slice(0, entries[index - 1].end) + text.slice(entries[index].end);[39m
+[31m+   if (entries.length > 1) return text.slice(0, entries[0].start) + text.slice(entries[1].start);[39m
+[31m+   return text.slice(0, container.start + 1) + text.slice(container.end - 1);[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ function readSettings(root) {[39m
+[31m+   const file = localPath(root, settingsFile, true);[39m
+[31m+   const before = existsSync(file) ? readFileSync(file, 'utf8') : null;[39m
+[31m+   const text = before ?? '{}\n';[39m
+[31m+   let data;[39m
+[31m+   try { data = JSON.parse(text.replace(/^﻿/, '')); } catch (error) { throw new Error(`${settingsFile} is not valid JSON (${error.message}); nothing was written`); }[39m
+[31m+   if (!isObject(data)) throw new Error(`${settingsFile} is not a JSON object; nothing was written`);[39m
+[31m+   return { file, before, text, data };[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ const hookOn = data => isObject(data.hooks) && Array.isArray(data.hooks.Stop)[39m
+[31m+   && data.hooks.Stop.some(group => Array.isArray(group?.hooks) && group.hooks.some(hook => hook?.type === 'command' && hook.command === hookCommand));[39m
+[31m+[39m
+[31m+ /** The settings text with Joycraft's Stop hook added; change is 'none' when it is already there. */[39m
+[31m+ export function planHook(root = process.cwd()) {[39m
+[31m+   const { file, before, text, data } = readSettings(root);[39m
+[31m+   if (hookOn(data)) return { file, before, after: before, change: 'none' };[39m
+[31m+   const tree = locate(text);[39m
+[31m+   const hooks = member(tree, 'hooks');[39m
+[31m+   let after;[39m
+[31m+   if (!hooks) after = insert(text, tree, { Stop: [hookGroup] }, 'hooks');[39m
+[31m+   else if (hooks.value.type !== 'object') throw new Error(`"hooks" in ${settingsFile} is not an object; nothing was written`);[39m
+[31m+   else {[39m
+[31m+     const stop = member(hooks.value, 'Stop');[39m
+[31m+     if (!stop) after = insert(text, hooks.value, [hookGroup], 'Stop');[39m
+[31m+     else if (stop.value.type !== 'array') throw new Error(`"hooks.Stop" in ${settingsFile} is not an array; nothing was written`);[39m
+[31m+     else after = insert(text, stop.value, hookGroup);[39m
+[31m+   }[39m
+[31m+   return { file, before, after, change: 'add' };[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ /** The settings text with every Joycraft Stop hook removed, and the containers it leaves empty, which `removed` names. */[39m
+[31m+ function withoutHook(text) {[39m
+[31m+   const removed = new Set();[39m
+[31m+   for (;;) {[39m
+[31m+     const tree = locate(text);[39m
+[31m+     const hooks = member(tree, 'hooks');[39m
+[31m+     const stop = hooks?.value.type === 'object' ? member(hooks.value, 'Stop') : undefined;[39m
+[31m+     if (stop?.value.type !== 'array') return { text, removed: [...removed] };[39m
+[31m+     const groups = stop.value.entries;[39m
+[31m+     const groupIndex = groups.findIndex(group => group.value.type === 'object' && member(group.value, 'hooks')?.value.type === 'array'[39m
+[31m+       && member(group.value, 'hooks').value.entries.some(entry => isOurs(text, entry)));[39m
+[31m+     if (groupIndex === -1) return { text, removed: [...removed] };[39m
+[31m+     const list = member(groups[groupIndex].value, 'hooks').value;[39m
+[31m+     const ours = list.entries.findIndex(entry => isOurs(text, entry));[39m
+[31m+     if (list.entries.length > 1) text = cut(text, list, ours);[39m
+[31m+     else if (groups.length > 1) text = cut(text, stop.value, groupIndex);[39m
+[31m+     else if (hooks.value.entries.length > 1) { text = cut(text, hooks.value, hooks.value.entries.indexOf(stop)); removed.add('the "hooks.Stop" list'); }[39m
+[31m+     else { text = cut(text, tree, tree.entries.indexOf(hooks)); removed.add('the "hooks.Stop" list').add('the "hooks" object'); }[39m
+[31m+   }[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ function writeState(root, value) {[39m
+[31m+   const local = path.join(root, '.joycraft/local');[39m
+[31m+   mkdirSync(local, { recursive: true });[39m
+[31m+   if (!existsSync(path.join(local, '.gitignore'))) writeFileSync(path.join(local, '.gitignore'), '*\n');[39m
+[31m+   writeFileSync(localPath(root, stateFile, true), `${JSON.stringify(value, null, 2)}\n`);[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ function readState(root) {[39m
+[31m+   try { return JSON.parse(readFileSync(localPath(root, stateFile), 'utf8')); } catch { return null; }[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ // A hook added over an open problem would refuse every stop until the problem is cleared.[39m
+[31m+ const clearFirst = 'Joycraft gate: nothing was written. Clear each problem above, then turn the gates on again.';[39m
+[31m+ // Turning the gates on is the one time the user is present for an unaccepted done spec.[39m
+[31m+ const askOnce = ' The user is here, so for the done specs with no acceptance ask one question instead: accept them as they are, or send them back for review.';[39m
+[31m+[39m
+[31m+ /** `hook --plan|--on|--off`: show, add or remove Joycraft's Stop hook in `.claude/settings.json`. */[39m
+[31m+ export function hook(root, action) {[39m
+[31m+   if (action !== 'off' && !claudeHost(root)) {[39m
+[31m+     return { change: 'none', claude: false,[39m
+[31m+       message: 'The gate hook is for Claude Code only for now. Nothing was written. On this host, session end runs the same check.' };[39m
+[31m+   }[39m
+[31m+   if (action === 'off') {[39m
+[31m+     const { file, before, data } = readSettings(root);[39m
+[31m+     const state = readState(root);[39m
+[31m+     if (before === null || !hookOn(data)) {[39m
+[31m+       if (state) rmSync(localPath(root, stateFile));[39m
+[31m+       return { file: settingsFile, change: 'none', message: `Joycraft's Stop hook is not in ${settingsFile}. Nothing was changed.` };[39m
+[31m+     }[39m
+[31m+     if (state?.after === before) {[39m
+[31m+       rmSync(localPath(root, stateFile));[39m
+[31m+       if (state.before === null) {[39m
+[31m+         rmSync(file);[39m
+[31m+         return { file: settingsFile, change: 'removed', message: `Removed ${settingsFile}: hook --on created it, and it held only Joycraft's Stop hook.` };[39m
+[31m+       }[39m
+[31m+       writeFileSync(file, state.before);[39m
+[31m+       return { file: settingsFile, change: 'removed', message: `Removed Joycraft's Stop hook from ${settingsFile}. Every other line is as it was.` };[39m
+[31m+     }[39m
+[31m+     // No usable record: say what was cut, and claim nothing about the bytes before --on.[39m
+[31m+     const { text: after, removed } = withoutHook(before);[39m
+[31m+     writeFileSync(file, after);[39m
+[31m+     if (state) rmSync(localPath(root, stateFile));[39m
+[31m+     const empty = removed.length ? ` Without the hook, ${removed.join(' and ')} ${removed.length > 1 ? 'were' : 'was'} empty, so the command removed ${removed.length > 1 ? 'them' : 'it'} too.` : '';[39m
+[31m+     return { file: settingsFile, change: 'removed', message: `Removed Joycraft's Stop hook from ${settingsFile}.${empty} No other setting was removed.` };[39m
+[31m+   }[39m
+[31m+   const plan = planHook(root);[39m
+[31m+   if (plan.change === 'none') return { file: settingsFile, change: 'none', message: `Joycraft's Stop hook is already in ${settingsFile}. Nothing was changed.` };[39m
+[31m+   const failures = checkGates(root).failures;[39m
+[31m+   const problems = failures.map(item => item.message);[39m
+[31m+   const ask = failures.some(item => item.kind === 'unaccepted-done') ? askOnce : '';[39m
+[31m+   if (action === 'plan') {[39m
+[31m+     return { file: settingsFile, change: 'add', command: hookCommand, ...(problems.length ? { problems } : {}), before: plan.before, after: plan.after,[39m
+[31m+       message: problems.length[39m
+[31m+         ? `Plan only; nothing was written. hook --on refuses until the gate check finds none. Clear each problem you can by its next step, tell the user what you changed, then plan again.${ask}`[39m
+[31m+         : `Plan only; nothing was written. Show this change to the user and run gate.mjs hook --on on their yes.` };[39m
+[31m+   }[39m
+[31m+   if (problems.length) return { file: settingsFile, change: 'none', problems, message: clearFirst + ask };[39m
+[31m+   mkdirSync(path.dirname(plan.file), { recursive: true });[39m
+[31m+   writeFileSync(localPath(root, settingsFile, true), plan.after);[39m
+[31m+   writeState(root, { file: settingsFile, before: plan.before, after: plan.after });[39m
+[31m+   return { file: settingsFile, change: 'added',[39m
+[31m+     message: `Added Joycraft's Stop hook to ${settingsFile}. Claude Code now runs the gate check each time it ends a reply. To turn it off, the user says "Turn off Joycraft's gates".` };[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ export function main(argv = process.argv.slice(2)) {[39m
+[31m+   const usage = 'Usage: gate.mjs check [--root <project>] [--verbose] | gate.mjs hook --plan|--on|--off [--root <project>]';[39m
+[31m+   if (argv[0] === 'hook') {[39m
+[31m+     const actions = { '--plan': 'plan', '--on': 'on', '--off': 'off' };[39m
+[31m+     let action;[39m
+[31m+     let root;[39m
+[31m+     for (let index = 1; index < argv.length; index += 1) {[39m
+[31m+       if (actions[argv[index]] && action === undefined) { action = actions[argv[index]]; continue; }[39m
+[31m+       if (argv[index] === '--root' && root === undefined && typeof argv[index + 1] === 'string' && !argv[index + 1].startsWith('--')) {[39m
+[31m+         root = argv[index + 1]; index += 1; continue;[39m
+[31m+       }[39m
+[31m+       throw new Error(usage);[39m
+[31m+     }[39m
+[31m+     if (action === undefined) throw new Error(usage);[39m
+[31m+     const result = hook(path.resolve(root ?? '.'), action);[39m
+[31m+     // --on over open problems: the same exit 2 and stderr lines as the check, then what to do.[39m
+[31m+     if (action === 'on' && result.problems) {[39m
+[31m+       process.stderr.write(`${[...result.problems, result.message].join('\n')}\n`);[39m
+[31m+       process.exitCode = 2;[39m
+[31m+       return result;[39m
+[31m+     }[39m
+[31m+     process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);[39m
+[31m+     process.exitCode = 0;[39m
+[31m+     return result;[39m
+[31m+   }[39m
+[31m+   if (argv[0] !== 'check') throw new Error(usage);[39m
+[31m+   const flags = {};[39m
+[31m+   for (let index = 1; index < argv.length; index += 1) {[39m
+[31m+     if (argv[index] === '--verbose' && !flags.verbose) { flags.verbose = true; continue; }[39m
+[31m+     if (argv[index] === '--root' && flags.root === undefined && typeof argv[index + 1] === 'string' && !argv[index + 1].startsWith('--')) {[39m
+[31m+       flags.root = argv[index + 1]; index += 1; continue;[39m
+[31m+     }[39m
+[31m+     throw new Error(usage);[39m
+[31m+   }[39m
+[31m+   const result = checkGates(path.resolve(flags.root ?? '.'));[39m
+[31m+   const lines = [...(flags.verbose ? result.skipped.map(item => item.message) : []), ...result.failures.map(item => item.message)];[39m
+[31m+   process.exitCode = result.failures.length ? 2 : 0;[39m
+[31m+   // Every stop is checked, also a repeated one; a repeated one only gets one more line.[39m
+[31m+   const write = () => { if (lines.length) process.stderr.write(`${lines.join('\n')}\n`); return result; };[39m
+[31m+   if (!result.failures.length) return write();[39m
+[31m+   return stopEvent().then(event => {[39m
+[31m+     if (event?.stop_hook_active === true) lines.push(blockedAgain);[39m
+[31m+     return write();[39m
+[31m+   });[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ const blockedAgain = 'Joycraft gate: this stop was blocked before for the same reason. Do the step now; do not ask the user again.';[39m
+[31m+[39m
+[31m+ /** The Stop event Claude Code writes on stdin, or null: no event within a short wait, a terminal, or not JSON. */[39m
+[31m+ function stopEvent(waitMs = 1000) {[39m
+[31m+   if (process.stdin.isTTY) return Promise.resolve(null);[39m
+[31m+   return new Promise(resolve => {[39m
+[31m+     let text = '';[39m
+[31m+     const done = value => { clearTimeout(timer); process.stdin.removeAllListeners(); process.stdin.destroy(); resolve(value); };[39m
+[31m+     const timer = setTimeout(() => done(null), waitMs);[39m
+[31m+     process.stdin.setEncoding('utf8');[39m
+[31m+     process.stdin.on('data', chunk => { text += chunk; });[39m
+[31m+     process.stdin.on('end', () => { try { done(JSON.parse(text)); } catch { done(null); } });[39m
+[31m+     process.stdin.on('error', () => done(null));[39m
+[31m+   });[39m
+[31m+ }[39m
+[31m+[39m
+[31m+ // Node runs the main module from its real path; a hook may name it through a symlinked project path.[39m
+[31m+ const invoked = (() => { try { return realpathSync(process.argv[1]); } catch { return null; } })();[39m
+[31m+ if (invoked && import.meta.url === pathToFileURL(invoked).href) {[39m
+[31m+   const prefix = process.argv[2] === 'hook' ? 'Gate hook stopped' : 'Gate check stopped';[39m
+[31m+   const stopped = error => { process.stderr.write(`${prefix}: ${error.message}\n`); process.exitCode = 1; };[39m
+[31m+   try { Promise.resolve(main()).catch(stopped); } catch (error) { stopped(error); }[39m
+[31m+ }[39m
+[31m+[39m
+
+ ❯ tests/text-stop-hook-docs.test.ts:9:22
+      7|   it('[AC:spec-12-1] the gate comment, gates.md and the decision log d…
+      8|     const gate = read('payload/.joycraft/runtime/gate.mjs');
+      9|     expect(gate).not.toContain('a repeated one only gets one more line…
+       |                      ^
+     10|     expect(gate).toMatch(/repeated stop lets the agent stop when every…
+     11| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  14:21:43
+   Duration  224ms (transform 43ms, setup 0ms, collect 39ms, tests 4ms, environment 0ms, prepare 39ms)
+

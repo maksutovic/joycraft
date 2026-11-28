@@ -23,12 +23,12 @@ A spec held at `in-review` is never a problem. Queues older than
 
 ## The Stop hook
 
-For now the hook is Claude Code only: it runs the gate check each time
+For now the hook is Claude Code only: it runs the gate check whenever
 Claude Code is about to stop. On exit 2, the agent gets the
 message and must do the step it names. A repeated stop where only a person
-can act (a pending-journal conflict, a changed legacy decision file) exits 0 and
-shows them to the user; every other problem still blocks. The hook is not a
-sandbox: a shell command can write the queue file.
+can act (a pending journal, a missing or changed legacy decision file) exits 0
+and shows them to the user; every other problem still blocks. The hook is not a
+sandbox: shell commands can write the queue file.
 
 ## Turn the gates on
 
