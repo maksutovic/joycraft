@@ -1,0 +1,69 @@
+probe: scratch copy; package.json version bumped to 1.11.1 alone (automatic patch bump with stale notes)
+$ npx vitest run tests/public-docs.test.ts
+npm warn Unknown user config "onlyBuiltDependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v3.2.4 /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/spec9-revert
+
+ ❯ tests/public-docs.test.ts (18 tests | 2 failed) 38ms
+   ✓ README.md — 1.0 prompt-first structure > opens with a paste-into-your-agent install prompt that plans first 1ms
+   ✓ README.md — 1.0 prompt-first structure > has an upgrading-from-0.7 box near the top 0ms
+   ✓ README.md — 1.0 prompt-first structure > says what Joycraft is and lists every host with its evidence 0ms
+   ✓ README.md — 1.0 prompt-first structure > names no Jev, no prototype and no absolute path 0ms
+   ✓ README.md — 1.0 prompt-first structure > links SECURITY.md 0ms
+   ✓ 1.0 guides > every prompt plans before it applies and asks for no keys, commits or publishing 0ms
+   ✓ 1.0 guides > the migration guide's kept list matches the migration code 30ms
+   × 1.0 release notes > [AC:release-fields] [AC:spec-9-1] [AC:spec-8-1] [AC:spec-6-1] [AC:spec-3-1] [AC:spec-4-1] the published summary belongs to this version and is one short line 3ms
+     → expected '1.11.0' to be '1.11.1' // Object.is equality
+   × 1.0 release notes > [AC:release-fields] [AC:spec-9-1] [AC:spec-8-1] [AC:spec-6-1] [AC:spec-3-1] [AC:spec-4-1] the release descriptor, changelog entry and payload tag agree 0ms
+     → expected '1.11.0' to be '1.11.1' // Object.is equality
+   ✓ 1.0 release notes > the changelog has a Breaking section and the feedback channel exists 0ms
+   ✓ SECURITY.md > exists at the repo root 0ms
+   ✓ SECURITY.md > states the execution model, how the agent is kept in bounds, and reporting 0ms
+   ✓ SECURITY.md > names only skills that ship 0ms
+   ✓ SECURITY.md > links to Claude Code documentation at the stable docs root 0ms
+   ✓ SECURITY.md > stays thin 0ms
+   ✓ intra-repo links resolve > README.md relative links all point at files that exist 0ms
+   ✓ intra-repo links resolve > SECURITY.md relative links all point at files that exist 0ms
+   ✓ intra-repo links resolve > every guide and reference page links to files that exist 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/public-docs.test.ts > 1.0 release notes > [AC:release-fields] [AC:spec-9-1] [AC:spec-8-1] [AC:spec-6-1] [AC:spec-3-1] [AC:spec-4-1] the published summary belongs to this version and is one short line
+AssertionError: expected '1.11.0' to be '1.11.1' // Object.is equality
+
+Expected: [32m"1.11.[7m1[27m"[39m
+Received: [31m"1.11.[7m0[27m"[39m
+
+ ❯ tests/public-docs.test.ts:81:34
+     79|   it('[AC:release-fields] [AC:spec-9-1] [AC:spec-8-1] [AC:spec-6-1] [A…
+     80|     const pkg = JSON.parse(read('package.json'));
+     81|     expect(pkg.joycraft.release).toBe(pkg.version);
+       |                                  ^
+     82|     expect(pkg.joycraft.summary.length).toBeLessThanOrEqual(300);
+     83|     expect(pkg.joycraft.summary).not.toMatch(/\n/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/public-docs.test.ts > 1.0 release notes > [AC:release-fields] [AC:spec-9-1] [AC:spec-8-1] [AC:spec-6-1] [AC:spec-3-1] [AC:spec-4-1] the release descriptor, changelog entry and payload tag agree
+AssertionError: expected '1.11.0' to be '1.11.1' // Object.is equality
+
+Expected: [32m"1.11.[7m1[27m"[39m
+Received: [31m"1.11.[7m0[27m"[39m
+
+ ❯ tests/public-docs.test.ts:88:74
+     86|   it('[AC:release-fields] [AC:spec-9-1] [AC:spec-8-1] [AC:spec-6-1] [A…
+     87|     const pkg = JSON.parse(read('package.json'));
+     88|     expect(JSON.parse(read('src/joycraft-release.json')).releaseVersio…
+       |                                                                          ^
+     89|     const changelog = read('CHANGELOG.md');
+     90|     const start = changelog.indexOf(`\n## ${pkg.joycraft.release} — `);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 16 passed (18)
+   Start at  15:50:51
+   Duration  223ms (transform 39ms, setup 0ms, collect 17ms, tests 38ms, environment 0ms, prepare 32ms)
+
+exit status: 1

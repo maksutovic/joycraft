@@ -29,8 +29,8 @@ before it was made.
 - **Dispatch checks only the role's files.** An edit to an unrelated skill, or a
   CRLF checkout, no longer refuses every dispatch. An edited role file still does.
 - **Test commands start on Windows.** `evidence.mjs` and the small-job close run
-  `.cmd` shims (`pnpm`, `npm`, `npx`) through `cmd.exe` with quoting; a timeout
-  stops the whole process tree.
+  `.cmd` shims (`pnpm`, `npm`, `npx`) through `cmd.exe` with quoting. In
+  `evidence.mjs`, a timeout stops the whole process tree.
 - **The Stop hook no longer loops on problems only a person can settle.** On a
   repeated stop where every problem needs the user (a pending completion journal,
   a missing or changed legacy decision file), the gate lets the agent stop and
@@ -46,9 +46,9 @@ before it was made.
 
 - **Implementers start lighter.** Implementer startup prints the spec's own
   queue entry, and the implementer agent no longer loads the whole implement
-  skill and `dispatch.md`; it keeps every worker rule.
-- **The suite's default test timeout is 20 s**, so process-spawning tests do not
-  time out on a loaded machine.
+  skill and `dispatch.md`. It carries the worker rules itself, skips the update
+  check, and names a cross-boundary counterpart in its final message for the
+  coordinator to add.
 
 ### Update notes
 
