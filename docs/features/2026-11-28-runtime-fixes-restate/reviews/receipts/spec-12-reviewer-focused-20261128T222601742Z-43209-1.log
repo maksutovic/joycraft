@@ -1,0 +1,15 @@
+
+> joycraft@1.10.3 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit
+> vitest tests/text-stop-hook-docs.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit[39m
+
+ [32m✓[39m tests/text-stop-hook-docs.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 14:26:21
+[2m   Duration [22m 195ms[2m (transform 13ms, setup 0ms, collect 12ms, tests 1ms, environment 0ms, prepare 31ms)[22m
+
+joycraft-evidence: {"wallMs":770,"load":[19.49267578125,18.171875],"cores":14,"loaded":true,"argv":["pnpm","test","tests/text-stop-hook-docs.test.ts"],"exitCode":0,"timedOut":false,"revision":"d4e8bcfc533e82adaf3aca5b1aa5543207e772e2","dirty":false}

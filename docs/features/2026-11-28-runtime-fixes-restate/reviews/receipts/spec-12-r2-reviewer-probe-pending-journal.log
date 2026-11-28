@@ -1,0 +1,8 @@
+== pending journal + drift, stop_hook_active true
+{"systemMessage":"Joycraft gate: x spec 1 (docs/features/x/specs/01-j.md) drifted: queue says in-review, spec frontmatter says todo. A completion journal is pending. Run node .joycraft/runtime/completion.mjs recover --queue docs/features/x/specs/.joycraft-spec-queue.json. If recovery reports a conflict or an invalid journal, stop and tell the user; do not edit a status."}
+exit=0
+== same drift, no journal, stop_hook_active true
+Joycraft gate: x spec 1 (docs/features/x/specs/01-j.md) drifted: queue says in-review, spec frontmatter says todo. Set the spec frontmatter to the queue's status by hand and tell the user.
+Joycraft gate: this stop was blocked before for the same reason. Do each step you can now; where a step says to stop and tell the user, tell the user.
+exit=2
+joycraft-evidence: {"wallMs":118,"load":[13.2568359375,13.2568359375],"cores":14,"loaded":false,"argv":["sh","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/probe/probe.sh","/Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit"],"exitCode":0,"timedOut":false,"revision":"d4e8bcfc533e82adaf3aca5b1aa5543207e772e2","dirty":true}

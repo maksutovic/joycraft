@@ -1,6 +1,6 @@
 ---
 id: 12
-status: in-review
+status: done
 ---
 # The gate docs and decision log describe the repeated-stop release
 
