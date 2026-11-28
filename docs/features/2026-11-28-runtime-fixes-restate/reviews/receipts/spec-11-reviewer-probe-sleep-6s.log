@@ -1,0 +1,14 @@
+npm warn Unknown user config "onlyBuiltDependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/rev11[39m
+
+ [32m✓[39m tests/vitest-config.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 1[2mms[22m[39m
+ [32m✓[39m tests/probe-sleep.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 6004[2mms[22m[39m
+   [33m[2m✓[22m[39m probe sleeps 6 s [33m 6003[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 13:38:59
+[2m   Duration [22m 6.17s[2m (transform 23ms, setup 0ms, collect 77ms, tests 6.00s, environment 0ms, prepare 72ms)[22m
+
+joycraft-evidence: {"wallMs":6552,"load":[8.263671875,7.22021484375],"cores":14,"loaded":false,"argv":["npx","vitest","run","--root","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/rev11"],"exitCode":0,"timedOut":false,"revision":"b40487ff146ed3883219a81372b229b824084d9c","dirty":true}

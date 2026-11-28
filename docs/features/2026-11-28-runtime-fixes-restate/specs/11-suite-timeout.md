@@ -1,6 +1,6 @@
 ---
 id: 11
-status: in-review
+status: done
 ---
 # The suite's default test timeout fits a full parallel gate run
 

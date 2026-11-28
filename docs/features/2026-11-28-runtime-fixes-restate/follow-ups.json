@@ -12,6 +12,18 @@
       "finding": "f-edge-input",
       "outcome": "dismissed",
       "reason": "Rare inputs (newline inside a test argument, quoted PATH entry) that no recorded gate or focused command uses; they fail loudly as 'could not start', not silently."
+    },
+    {
+      "spec": 11,
+      "finding": "f-hides-slowness",
+      "outcome": "dismissed",
+      "reason": "Accepted trade-off: the suite runs on contended dev machines; a hang still fails at 20 s. A slow-test signal is a separate improvement, not a defect in this change."
+    },
+    {
+      "spec": 11,
+      "finding": "f-brief-stale",
+      "outcome": "dismissed",
+      "reason": "Spec 11 records the global-timeout decision and its reason; editing the accepted gate-timeouts brief section would reopen specs 10 and 11 for wording only."
     }
   ]
 }

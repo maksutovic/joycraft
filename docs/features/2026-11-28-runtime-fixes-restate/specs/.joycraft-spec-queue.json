@@ -792,7 +792,7 @@
       "depends_on": [
         10
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -837,6 +837,10 @@
       },
       "submitted": {
         "at": "2026-11-28T19:40:37.748Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-11.report.json",
+        "sha256": "19acfc227af2f195a2b5133b9917d4a6647a8bf92eb97065e8fc9d0b84de46fc"
       }
     }
   ]

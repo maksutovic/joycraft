@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "b40487ff146ed3883219a81372b229b824084d9c",
+    "queuePath": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+    "specId": 11,
+    "specPath": "docs/features/2026-11-28-runtime-fixes-restate/specs/11-suite-timeout.md",
+    "criteria": [
+      {
+        "id": "spec-11-1",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/11-suite-timeout.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "gate-timeouts",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "8fa332546b19dcecc90f30a2812b8d0f7a51c0b0f7428836fa29bb56e67711bb",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "54d5a64bf9bd45c6f3dfcf97fe3300018f44756106f6d27c81dca1981aab4cb2",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/11-suite-timeout.md",
+        "kind": "requirement",
+        "sha256": "7017930c0ee6024b0323844ad0127987cf2b0e6d07536a601aaa8bc1ae3efae5",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "tests/vitest-config.test.ts",
+        "kind": "check",
+        "sha256": "3c8dc22c2cf82114b59e9362e260e87c93846666c709fb22ad89bb49bdbf1d7f",
+        "normalization": "none"
+      },
+      {
+        "path": "vitest.config.ts",
+        "kind": "check",
+        "sha256": "f3712a3798d6298e78ebca6019bf7b211c62a36c7fa032b70dffb866fa96627c",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          10,
+          11
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+          "anchors": [
+            "gate-timeouts",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "b43a16298040fc961902cd588fd4d2c1734d84fbf843b2419bee4f657ec68513"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a5ee05e1f537e5670"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "flow-suite-timeout",
+      "criteria": [
+        "spec-11-1"
+      ],
+      "subjectIdentity": "b43a16298040fc961902cd588fd4d2c1734d84fbf843b2419bee4f657ec68513",
+      "representativeInput": "Focused run of tests/vitest-config.test.ts at b40487f; scratch copy (config + test + a 6 s sleep probe test) run with testTimeout 20000 and with the line removed.",
+      "expected": "Config exports testTimeout 20000 and vitest applies it: a 6 s test passes; removing the line makes both the config test and the 6 s probe fail.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator ran it green (808 passed).",
+        "The \"Why\" bullet is a stated rationale; checked against the saved spec-1 gate receipt (runtime-archive-named-files spec-9-1 FAIL) and spec-10 receipts, not reproduced under load.",
+        "One earlier scratch run of the 6 s probe took 400 s wall time and failed, apparently a host stall (load 15 on 14 cores); the clean rerun took 6.0 s and passed. Recorded as noise."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "[AC:spec-11-1] 1 file, 1 test pass, exit 0. Probe: 6 s sleep test passes under the 20000 config (exit 0), so vitest applies the value. Revert (testTimeout line removed in scratch copy): config test fails on toBe(20000) and the 6 s probe times out, exit 1.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-11-reviewer-focused-20261128T212917098Z-37980-1.log",
+              "sha256": "42b82c700db49fccf210f5d5c015a1bd1a81f49bbae1780d38a0d56c60cefba3"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-11-reviewer-probe-sleep-6s.log",
+              "sha256": "ef9b1ed023339925adacc9744c053a8e990c844dc3091d3c88f4b9878485e736"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-11-reviewer-revert-red.log",
+              "sha256": "003d635426f2dd5ff245de1fde5aed9380c998ac313f4447d39bd0d0cfe394b8"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "vitest.config.ts",
+              "tests/vitest-config.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "n-test-changes",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/vitest-config.test.ts:5",
+      "summary": "New class-1 test matches its declaration; it reads the exported config only, and the reviewer probe confirmed vitest applies the value at runtime."
+    },
+    {
+      "id": "f-hides-slowness",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "vitest.config.ts:6",
+      "summary": "Global 20 s is a reasonable fix for CPU-contention timeouts in spawn-heavy tests (failures were load-driven, tests pass alone), but it quadruples hang detection and lets any test drift from ~1 s to 19 s unnoticed; add a slow-test signal (e.g. slowTestThreshold or a duration report in CI). assumption: spec Not-covered excludes speeding tests up, so not blocking."
+    },
+    {
+      "id": "f-brief-stale",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "docs/features/2026-11-28-runtime-fixes-restate/brief.md:120",
+      "summary": "Brief gate-timeouts Done-when still says only the two tests carry an explicit 20 s timeout, and spec 10 lists the global testTimeout as Not covered; neither records the decision to raise the global default. The per-test 20000 args in runtime-close-feature:126 and runtime-report-gate:158 are now redundant."
+    },
+    {
+      "id": "n-outside",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Changed paths no spec declares: fault patches and hash list, implementer/gate/reviewer receipts, follow-ups.json, the queue file, review reports and payload/PIN."
+    }
+  ],
+  "createdAt": "2026-11-28T21:46:01.272Z"
+}
