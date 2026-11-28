@@ -1,0 +1,3 @@
+# probe: changedSinceBase on files named with a newline, a tab+double quote, and a non-ASCII letter (worker coordinator.mjs at 89664d0)
+["naïve.ts","src-new\nline.ts","tab\tname \"q\".ts"]
+exit status: 0

@@ -1,0 +1,59 @@
+# scratch copy of worker tree at 89664d0; reverted coordinator.mjs:136 to 'git diff --name-only' split on newline
+
+> joycraft@1.10.3 test /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/spec6-revert
+> vitest tests/runtime-changed-paths.test.ts
+
+
+ RUN  v3.2.4 /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/spec6-revert
+
+ ❯ tests/runtime-changed-paths.test.ts (2 tests | 2 failed) 972ms
+   × changed-file lists keep non-ASCII names > [AC:spec-6-1] the coordinator changed list holds src/café.ts, not a quoted octal string 452ms
+     → expected [ '"src/\303\274nused.ts"', …(1) ] to deeply equal [ 'src/café.ts', 'src/ünused.ts' ]
+   × changed-file lists keep non-ASCII names > [AC:spec-6-2] submit lists the plain name, and a reviewer start keeps a declared non-ASCII input out of outside 520ms
+     → expected [ …(4) ] to include 'src/café.ts'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/runtime-changed-paths.test.ts > changed-file lists keep non-ASCII names > [AC:spec-6-1] the coordinator changed list holds src/café.ts, not a quoted octal string
+AssertionError: expected [ '"src/\303\274nused.ts"', …(1) ] to deeply equal [ 'src/café.ts', 'src/ünused.ts' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "src/café.ts",[39m
+[32m-   "src/ünused.ts",[39m
+[31m+   "\"src/\\303\\274nused.ts\"",[39m
+[31m+   "\"src/caf\\303\\251.ts\"",[39m
+[2m  ][22m
+
+ ❯ tests/runtime-changed-paths.test.ts:53:28
+     51|     const { changedSinceBase } = await import(pathToFileURL(join(root,…
+     52|     const changed: string[] = changedSinceBase(root, 'f');
+     53|     expect(changed.sort()).toEqual([declared, undeclared].sort());
+       |                            ^
+     54|     for (const file of changed) expect(file).not.toMatch(quoted);
+     55|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/runtime-changed-paths.test.ts > changed-file lists keep non-ASCII names > [AC:spec-6-2] submit lists the plain name, and a reviewer start keeps a declared non-ASCII input out of outside
+AssertionError: expected [ …(4) ] to include 'src/café.ts'
+ ❯ tests/runtime-changed-paths.test.ts:62:31
+     60|     expect(submit.status, submit.stderr).toBe(0);
+     61|     const submitted = JSON.parse(submit.stdout);
+     62|     expect(submitted.changed).toContain(declared);
+       |                               ^
+     63|     for (const file of submitted.changed) expect(file).not.toMatch(quo…
+     64| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  14:56:37
+   Duration  1.24s (transform 58ms, setup 0ms, collect 52ms, tests 972ms, environment 0ms, prepare 36ms)
+
+ ELIFECYCLE  Test failed. See above for more details.
+exit status: 1

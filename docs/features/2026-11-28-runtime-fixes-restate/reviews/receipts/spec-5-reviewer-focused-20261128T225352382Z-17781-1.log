@@ -1,0 +1,15 @@
+
+> joycraft@1.10.3 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit
+> vitest tests/runtime-update-check.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit[39m
+
+ [32m✓[39m tests/runtime-update-check.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 1740[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m20 passed[39m[22m[90m (20)[39m
+[2m   Start at [22m 14:54:26
+[2m   Duration [22m 1.91s[2m (transform 24ms, setup 0ms, collect 21ms, tests 1.74s, environment 0ms, prepare 36ms)[22m
+
+joycraft-evidence: {"wallMs":2506,"load":[10.1689453125,9.5947265625],"cores":14,"loaded":false,"argv":["pnpm","test","tests/runtime-update-check.test.ts"],"exitCode":0,"timedOut":false,"revision":"4213b840e2180d61e49a39bce437b7148b8692a7","dirty":false}
