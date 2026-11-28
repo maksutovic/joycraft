@@ -1,6 +1,6 @@
 ---
 id: 8
-status: todo
+status: in-review
 ---
 # Entry restates a long context dump in its own words before the brief
 
