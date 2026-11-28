@@ -454,7 +454,7 @@
       "id": 6,
       "file": "06-diff-paths.md",
       "depends_on": [
-        5
+        12
       ],
       "status": "todo",
       "mode": "batch",
@@ -514,6 +514,7 @@
       "id": 7,
       "file": "07-worker-start.md",
       "depends_on": [
+        5,
         6
       ],
       "status": "todo",
