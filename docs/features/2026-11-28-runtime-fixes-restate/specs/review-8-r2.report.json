@@ -1,0 +1,428 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "dfa0263e96e4ba40d556330d319e280eeeb97ada",
+    "queuePath": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+    "specId": 8,
+    "specPath": "docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md",
+    "criteria": [
+      {
+        "id": "spec-8-1",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-8-2",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-8-3",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-8-4",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-8-5",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "restate",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "642dc26ab47e2b016712a22413a8756ea78304e9535905293fc8d1a6b4a6eb08",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "749dedcf28465cf1b8a56bd0459710aae63cd8929902bb9016fc93a10c2368ef",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md",
+        "kind": "requirement",
+        "sha256": "e36897a729d3f330fe4bdd1ebd18e145aec1a49b9b3395116be20c5397f09bc2",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-entry/SKILL.md",
+        "kind": "code",
+        "sha256": "0ddc714284d41ee940c00261657a0d68ccbaf573d36abb51d0fe337c898e13b4",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/templates/brief.md",
+        "kind": "code",
+        "sha256": "a7a5adf95041bbb05df8ecb0f5610d492c485b2c74095ca0547f0ccc4f3a501b",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-restate.test.ts",
+        "kind": "check",
+        "sha256": "5b563e935ec9e24122929d7ff7843014aa0146e928e46dcd03f085d57932a7a6",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+          "anchors": [
+            "restate",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "f27503072dfce333bbaad3d8a084af8316a6687dd25a8e5a8ac780235972f690"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a604d3430c1ebbb87"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "flow-spec-8-1",
+      "criteria": [
+        "spec-8-1"
+      ],
+      "subjectIdentity": "f27503072dfce333bbaad3d8a084af8316a6687dd25a8e5a8ac780235972f690",
+      "representativeInput": "Focused run of tests/text-restate.test.ts at dfa0263; scratch copy with the round-1 entry SKILL.md (806b501) for the revert run; word diff of SKILL.md against origin/main and against 806b501 read sentence by sentence.",
+      "expected": "The acceptance bullet spec-8-1 holds in the payload text, and the word-cap trims change no rule.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator ran it green at HEAD, 839 passed).",
+        "Text-only spec: no live agent run of the entry skill on a context dump."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "SKILL.md:47-54: when the request is a long context dump (or an assumption changes scope), restate in your own words in chat before you write the brief (goals, constraints, what you assumed, open questions), ask if it is correct, write the brief only after the user confirms or corrects it. Placed after the context-map paragraph and before 'Keep the user's goals together'. Focused run exit 0, 8/8.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-8-reviewer-focused-20261128T234235121Z-53607-1.log",
+              "sha256": "e5069dd7a70bbabfc28dfc557743085c14cecf04c1f042af9f009f9ceefbe15c"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-restate.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-8-2",
+      "criteria": [
+        "spec-8-2"
+      ],
+      "subjectIdentity": "f27503072dfce333bbaad3d8a084af8316a6687dd25a8e5a8ac780235972f690",
+      "representativeInput": "Focused run of tests/text-restate.test.ts at dfa0263; scratch copy with the round-1 entry SKILL.md (806b501) for the revert run; word diff of SKILL.md against origin/main and against 806b501 read sentence by sentence.",
+      "expected": "The acceptance bullet spec-8-2 holds in the payload text, and the word-cap trims change no rule.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator ran it green at HEAD, 839 passed).",
+        "Text-only spec: no live agent run of the entry skill on a context dump."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "SKILL.md:54 'A short request with nothing assumed skips it. When in doubt, restate.' New trigger 'or you assumed something that changes scope' decides the round-1 undecided cases. Focused exit 0; revert run with round-1 text (806b501) red on this test.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-8-reviewer-focused-20261128T234235121Z-53607-1.log",
+              "sha256": "e5069dd7a70bbabfc28dfc557743085c14cecf04c1f042af9f009f9ceefbe15c"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-8-r2-reviewer-revert-red.log",
+              "sha256": "3d888cbae6711f17165e3e1ee7cffe62135095c28b0dbd653dd824ebd179c3bd"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-restate.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-8-3",
+      "criteria": [
+        "spec-8-3"
+      ],
+      "subjectIdentity": "f27503072dfce333bbaad3d8a084af8316a6687dd25a8e5a8ac780235972f690",
+      "representativeInput": "Focused run of tests/text-restate.test.ts at dfa0263; scratch copy with the round-1 entry SKILL.md (806b501) for the revert run; word diff of SKILL.md against origin/main and against 806b501 read sentence by sentence.",
+      "expected": "The acceptance bullet spec-8-3 holds in the payload text, and the word-cap trims change no rule.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator ran it green at HEAD, 839 passed).",
+        "Text-only spec: no live agent run of the entry skill on a context dump."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "SKILL.md:51-53 puts the confirmed restatement with each correction in the user's words in the brief's context section; templates/brief.md 'Context and authorization' mentions it. Focused exit 0.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-8-reviewer-focused-20261128T234235121Z-53607-1.log",
+              "sha256": "e5069dd7a70bbabfc28dfc557743085c14cecf04c1f042af9f009f9ceefbe15c"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-restate.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-8-4",
+      "criteria": [
+        "spec-8-4"
+      ],
+      "subjectIdentity": "f27503072dfce333bbaad3d8a084af8316a6687dd25a8e5a8ac780235972f690",
+      "representativeInput": "Focused run of tests/text-restate.test.ts at dfa0263; scratch copy with the round-1 entry SKILL.md (806b501) for the revert run; word diff of SKILL.md against origin/main and against 806b501 read sentence by sentence.",
+      "expected": "The acceptance bullet spec-8-4 holds in the payload text, and the word-cap trims change no rule.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator ran it green at HEAD, 839 passed).",
+        "Text-only spec: no live agent run of the entry skill on a context dump."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "SKILL.md:53 'one plain chat turn, not a brief decision or a page'; line 50 routes a question with options to the questions command; line 94-95 restored verbatim from main: 'When the user must choose between options, record each choice as a brief decision.' so the plain-chat rule (line 100-101) no longer conflicts. Focused exit 0; revert run with round-1 text red on the restored-sentence test (exit 1).",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-8-reviewer-focused-20261128T234235121Z-53607-1.log",
+              "sha256": "e5069dd7a70bbabfc28dfc557743085c14cecf04c1f042af9f009f9ceefbe15c"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-8-r2-reviewer-revert-red.log",
+              "sha256": "3d888cbae6711f17165e3e1ee7cffe62135095c28b0dbd653dd824ebd179c3bd"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-restate.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-8-5",
+      "criteria": [
+        "spec-8-5"
+      ],
+      "subjectIdentity": "f27503072dfce333bbaad3d8a084af8316a6687dd25a8e5a8ac780235972f690",
+      "representativeInput": "Focused run of tests/text-restate.test.ts at dfa0263; scratch copy with the round-1 entry SKILL.md (806b501) for the revert run; word diff of SKILL.md against origin/main and against 806b501 read sentence by sentence.",
+      "expected": "The acceptance bullet spec-8-5 holds in the payload text, and the word-cap trims change no rule.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator ran it green at HEAD, 839 passed).",
+        "Text-only spec: no live agent run of the entry skill on a context dump."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "git diff origin/main HEAD shows no change to wiring.mjs; entry-check block keeps the small-job lines and has no restate text. Preservation check, green before and after by design. Focused exit 0.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-8-reviewer-focused-20261128T234235121Z-53607-1.log",
+              "sha256": "e5069dd7a70bbabfc28dfc557743085c14cecf04c1f042af9f009f9ceefbe15c"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-restate.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "n-r1-blocker-closed",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-entry/SKILL.md:94",
+      "summary": "Round-1 b-ask-condition closed: 'When the user must choose between options, record each choice as a brief decision. Then run ...' matches main; a new test pins it and goes red on the round-1 text (receipt spec-8-r2-reviewer-revert-red.log, exit 1)."
+    },
+    {
+      "id": "n-r1-followups-closed",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-entry/SKILL.md:37",
+      "summary": "Round-1 follow-ups closed: done-when reason and 'it as an open decision' restored (74-76); 'existing' restored in both homes sentences (61, 72); 'Preferences and fixtures marked unknown are not proof of availability' restored (37); theme sentence 'For a request to' restored (122); questions-command clause added (50); decidable trigger 'or you assumed something that changes scope' plus 'When in doubt, restate' (47, 54)."
+    },
+    {
+      "id": "f-coupled-catchall",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-entry/SKILL.md:56-58",
+      "summary": "New cut in dfa0263: 'readers, writers or other coupled part' became 'readers and writers coupled to it', so the trace no longer covers other coupled counterparts; and 'read architecture.md and trace it' became a bare parenthetical, so the read is no longer an instruction.",
+      "assumption": "architecture.md (coupled owners, line 60) still carries the full rule; not a contradiction, so not blocking."
+    },
+    {
+      "id": "f-claim-antecedent",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-entry/SKILL.md:39-40",
+      "summary": "New cut: 'hold only the claim it affects' became 'hold only that claim'; no claim is named before it (main: 'that affected acceptance claim').",
+      "assumption": "Read as the acceptance claim the missing render or review affects."
+    },
+    {
+      "id": "f-legacy-order",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-entry/SKILL.md:27-28",
+      "summary": "New cut: 'reconcile competing old skills before you choose skills' became '... first'; the ordering against skill choice is now implicit.",
+      "assumption": "'first' read as before the rest of the work, which includes choosing skills."
+    },
+    {
+      "id": "f-restate-questions-order",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-entry/SKILL.md:50-51",
+      "summary": "Restate says an optioned question 'still goes through the questions command' but also 'write the brief only after the user confirms'; the questions command needs an existing brief (probe: questions --brief on a missing brief exits 1, ENOENT). The text does not say the optioned question waits until after confirmation and the brief exist.",
+      "assumption": "Closest to intent: confirm the restatement in chat, write the brief, then record and ask optioned questions through the questions command."
+    },
+    {
+      "id": "n-plain-chat-no-conflict",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-entry/SKILL.md:47-54",
+      "summary": "Restate vs plain-chat rule checked: the restate turn asks one yes/no-with-corrections; optioned questions go to the questions command; only optioned choices become brief decisions (line 94). No contradiction remains."
+    },
+    {
+      "id": "n-sentence-audit-ok",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-entry/SKILL.md:1-134",
+      "summary": "Other changed sentences vs main, meaning kept: compatibility ('installed', 'only when used' dropped; still helper-scoped); 'when asked'; 'you set up the map first'; 'findings reported only' (= not written); unmapped 'one'/'it', 'propose map rows'; 'starts no full setup'; 'tell the user; fix nothing'; 'kept/finished migration'; kickoff 'on request'; 'needs no brief, queue or scaffold'; preferences reuse folded into one sentence (read implied); 'what the host can run'; 'until you see isolation work, at most four'; 'Acceptance needs ... independent review'; ownership boundary; 'Search does not replace the trace'; 'A simple local edit gets no architecture stage'; 'links their briefs'; 'what code inspection can resolve'; 'frontmatter holds the decision state'; 'Never propose or ask about one, or carry it'; 'so no one asks again'; settings 'after archive (a wiki sync)', 'a wiki', 'see settings'; gates 'To turn ... or explain them' under 'Gates by request'; 'is rendered'; theme 'the project's', 'context-map link if none exists', 'copy the values into'; 'visual doubt'; 'Ask a short question only when a consequential answer is missing, usually one choice'; 'about settled intent ... detail'; joycraft-context 'to find files beyond the context map; read each source'. Template line adds the restatement and keeps 'Keep assumptions explicit'."
+    },
+    {
+      "id": "n-test-changes",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/text-restate.test.ts:51-60",
+      "summary": "Class 1 new file; dfa0263 adds two tests (restored ask condition + questions clause; scope trigger + doubt). Both go red on the round-1 text (receipt). Matches its class."
+    },
+    {
+      "id": "n-word-cap",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-entry/SKILL.md:1",
+      "summary": "wc -w 1239 at HEAD vs 1226 on main; payload-guard cap passed in the coordinator's gate run (not rerun)."
+    },
+    {
+      "id": "n-installed-copy-stale",
+      "class": "note",
+      "origin": "new",
+      "at": ".claude/skills/joycraft-entry/SKILL.md:1",
+      "summary": "The repo's installed entry skill still has the old text; payload is the source and the dogfood update refreshes it."
+    },
+    {
+      "id": "n-outside",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Changed paths no spec declares (queue, reports, receipts, faults, follow-ups.json, payload/PIN): feature bookkeeping and the pin regenerated for this edit."
+    }
+  ],
+  "createdAt": "2026-11-28T23:44:56.324Z"
+}

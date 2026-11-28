@@ -48,6 +48,30 @@
       "finding": "f-counterpart-queue",
       "outcome": "fixed",
       "by": 13
+    },
+    {
+      "spec": 8,
+      "finding": "f-coupled-catchall",
+      "outcome": "dismissed",
+      "reason": "Wording only: 'callers, readers and writers coupled to it' still names the coupled counterpart; the linked architecture.md carries the full check. Listed in the PR."
+    },
+    {
+      "spec": 8,
+      "finding": "f-claim-antecedent",
+      "outcome": "dismissed",
+      "reason": "Wording only: 'that claim' follows the sentence about the acceptance claim that needs a render and a review. Listed in the PR."
+    },
+    {
+      "spec": 8,
+      "finding": "f-legacy-order",
+      "outcome": "dismissed",
+      "reason": "Wording only: reconcile 'first' sits in the upgrade paragraph before skill choice. Listed in the PR."
+    },
+    {
+      "spec": 8,
+      "finding": "f-restate-questions-order",
+      "outcome": "dismissed",
+      "reason": "The natural order holds: confirm in chat, write the brief, then ask questions with options through the questions command, which refuses without a brief. Listed in the PR."
     }
   ]
 }

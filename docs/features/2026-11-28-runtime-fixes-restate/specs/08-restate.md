@@ -1,6 +1,6 @@
 ---
 id: 8
-status: in-review
+status: done
 ---
 # Entry restates a long context dump in its own words before the brief
 
