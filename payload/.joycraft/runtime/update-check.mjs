@@ -6,7 +6,7 @@
 // (every version's metadata, about 25 KB compressed), never project data.
 import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, openSync, closeSync, readFileSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const registry = 'https://registry.npmjs.org/joycraft';
@@ -27,19 +27,26 @@ const readJson = path => {
   } catch { return {}; }
 };
 
-/** The main checkout of root's repo, so linked worktrees share settings, snooze and cache. */
-function mainTree(root) {
+/**
+ * Where settings, snooze and cache live: the same project folder in the repo's main
+ * checkout when root is in a linked worktree and Joycraft is installed there, else root.
+ */
+export function sharedRoot(root) {
   try {
     const listing = execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: deadline });
-    const first = /^worktree (.+)$/m.exec(listing);
-    if (first && existsSync(first[1])) return realpathSync(first[1]);
+    const trees = [...listing.matchAll(/^worktree (.+)$/gm)].map(match => match[1]).filter(path => existsSync(path)).map(path => realpathSync(path));
+    const here = realpathSync(root);
+    const own = trees.filter(tree => here === tree || here.startsWith(`${tree}${sep}`)).sort((a, b) => b.length - a.length)[0];
+    if (!own || own === trees[0]) return root;
+    const counterpart = join(trees[0], relative(own, here));
+    if (existsSync(join(counterpart, '.joycraft', 'installation.json'))) return counterpart;
   } catch { /* not a Git repo */ }
-  return resolve(root);
+  return root;
 }
 
-/** Return the path of a file in the main checkout's .joycraft/local, or null when a parent is a link. */
-function localPath(root, name) {
-  let current = mainTree(root);
+/** Return the path of a file in base's .joycraft/local, or null when a parent is a link. */
+function localPath(base, name) {
+  let current = base;
   for (const part of ['.joycraft', 'local']) {
     current = join(current, part);
     try { if (!lstatSync(current).isDirectory()) return null; }
@@ -113,14 +120,13 @@ async function latestRelease(root, { fetcher, now }) {
   } finally { release(); }
 }
 
-export async function check(root, { fetcher = fetch, now = Date.now() } = {}) {
+export async function check(root, { fetcher = fetch, now = Date.now(), base = sharedRoot(root) } = {}) {
   const installed = readJson(join(root, '.joycraft/installation.json')).joycraft;
   if (typeof installed !== 'string' || !stable.test(installed)) return null;
-  const preferences = localPath(root, 'preferences.json');
-  const { update = {} } = preferences ? readJson(preferences) : {};
+  const { update = {} } = readPreferences(root, base);
   const policy = policies.includes(update.policy) ? update.policy : 'notify';
   if (policy === 'off') return null;
-  const cache = await latestRelease(root, { fetcher, now });
+  const cache = await latestRelease(base, { fetcher, now });
   const latest = cache?.version;
   if (typeof latest !== 'string' || !isNewer(latest, installed)) return null;
   if (update.snoozed?.version === latest && now < update.snoozed.until) return null;
@@ -147,6 +153,14 @@ function describe(releases) {
   return `${shown.join(' ')}${more > 0 ? ` and ${more} more.` : ''}`;
 }
 
+/** The shared preferences; ones saved earlier in this tree's own folder still count until the shared file exists. */
+function readPreferences(root, base) {
+  const shared = localPath(base, 'preferences.json');
+  if (!shared) return {};
+  const own = join(root, '.joycraft', 'local', 'preferences.json');
+  return base !== root && !existsSync(shared) && existsSync(own) ? readJson(own) : readJson(shared);
+}
+
 function savePreference(root, change) {
   const path = localPath(root, 'preferences.json');
   if (!path) throw new Error('.joycraft/local is not a plain directory');
@@ -154,17 +168,17 @@ function savePreference(root, change) {
   return writeLocal(root, 'preferences.json', { ...preferences, update: change(preferences.update ?? {}) });
 }
 
-export const snooze = (root, version, now = Date.now()) => {
+export const snooze = (root, version, now = Date.now(), base = sharedRoot(root)) => {
   if (!stable.test(version ?? '')) throw new Error('Snooze needs a version');
-  return savePreference(root, update => ({ ...update, snoozed: { version, until: now + snoozeFor } }));
+  return savePreference(base, update => ({ ...update, snoozed: { version, until: now + snoozeFor } }));
 };
 
 export const setPolicy = (root, policy) => {
   if (!policies.includes(policy)) throw new Error(`Policy must be one of: ${policies.join(', ')}`);
-  return savePreference(root, update => ({ ...update, policy }));
+  return savePreference(sharedRoot(root), update => ({ ...update, policy }));
 };
 
-export const setPin = (root, pin) => savePreference(root, update => ({ ...update, pin }));
+export const setPin = (root, pin) => savePreference(sharedRoot(root), update => ({ ...update, pin }));
 
 /** The one line for a release the user only needs to hear about; null when the JSON flow applies. */
 export function notice(result) {
@@ -177,11 +191,12 @@ export async function main(argv, root = process.cwd(), options = {}) {
   const [command = 'check', value] = argv;
   if (command === 'check') {
     let result = null;
-    try { result = await check(root, options); } catch { /* a version check never stops a session */ }
+    const base = sharedRoot(root);
+    try { result = await check(root, { ...options, base }); } catch { /* a version check never stops a session */ }
     const line = notice(result);
     if (line) {
       console.log(line);
-      try { snooze(root, result.latest, options.now ?? Date.now()); } catch { /* the line still showed */ }
+      try { snooze(root, result.latest, options.now ?? Date.now(), base); } catch { /* the line still showed */ }
     } else if (result) console.log(JSON.stringify(result, null, 2));
     return result;
   }

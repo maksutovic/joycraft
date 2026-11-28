@@ -163,4 +163,71 @@ describe('update check across linked worktrees', () => {
     expect(update.snoozed).toEqual({ version: '1.9.4', until: start + 7 * day });
     expect(existsSync(join(root, '.joycraft', 'local', 'update-check.json'))).toBe(true);
   });
+
+  it('[AC:spec-5-3] a subfolder install with no linked worktree keeps reading its own settings', async () => {
+    const top = mkdtempSync(join(tmpdir(), 'jc-update-sub-'));
+    dirs.push(top);
+    writeFileSync(join(top, 'README.md'), 'repo\n');
+    git(top, 'init', '-q');
+    git(top, 'add', '.');
+    git(top, 'commit', '-qm', 'init');
+    const app = join(top, 'app');
+    mkdirSync(join(app, '.joycraft', 'local'), { recursive: true });
+    writeFileSync(join(app, '.joycraft', 'installation.json'), JSON.stringify({ joycraft: '1.9.3' }));
+    writeFileSync(join(app, '.joycraft', 'local', 'preferences.json'), JSON.stringify({ update: { policy: 'off' } }));
+    const { fetcher, calls } = registry('1.9.4');
+    const { printed, result } = await check(app, fetcher, start);
+    expect([printed, result, calls]).toEqual([[], null, []]);
+    expect(existsSync(join(top, '.joycraft'))).toBe(false);
+  });
+});
+
+describe('update check when only some trees have Joycraft', () => {
+  it('[AC:spec-5-1] a linked worktree whose main checkout has no Joycraft leaves main clean', async () => {
+    const main = mkdtempSync(join(tmpdir(), 'jc-update-plain-'));
+    dirs.push(main);
+    writeFileSync(join(main, 'README.md'), 'repo\n');
+    git(main, 'init', '-q');
+    git(main, 'add', '.');
+    git(main, 'commit', '-qm', 'init');
+    const linked = join(mkdtempSync(join(tmpdir(), 'jc-update-wt-')), 'tree');
+    dirs.push(join(linked, '..'));
+    git(main, 'worktree', 'add', '-q', linked);
+    mkdirSync(join(linked, '.joycraft'), { recursive: true });
+    writeFileSync(join(linked, '.joycraft', 'installation.json'), JSON.stringify({ joycraft: '1.9.3' }));
+    await run(['policy', 'off'], linked);
+    const { fetcher, calls } = registry('1.9.4');
+    const { printed, result } = await check(linked, fetcher, start);
+    expect([printed, result, calls]).toEqual([[], null, []]);
+    expect(execFileSync('git', ['status', '--porcelain'], { cwd: main, encoding: 'utf8' })).toBe('');
+    expect(existsSync(join(main, '.joycraft'))).toBe(false);
+  });
+
+  it('[AC:spec-5-1] a subfolder install shares settings with the same subfolder in the main checkout', async () => {
+    const top = mkdtempSync(join(tmpdir(), 'jc-update-subwt-'));
+    dirs.push(top);
+    mkdirSync(join(top, 'app', '.joycraft'), { recursive: true });
+    writeFileSync(join(top, 'app', '.joycraft', 'installation.json'), JSON.stringify({ joycraft: '1.9.3' }));
+    writeFileSync(join(top, '.gitignore'), '.joycraft/local/\n');
+    git(top, 'init', '-q');
+    git(top, 'add', '.');
+    git(top, 'commit', '-qm', 'init');
+    const linked = join(mkdtempSync(join(tmpdir(), 'jc-update-wt-')), 'tree');
+    dirs.push(join(linked, '..'));
+    git(top, 'worktree', 'add', '-q', linked);
+    await run(['policy', 'off'], join(top, 'app'));
+    expect(existsSync(join(top, '.joycraft'))).toBe(false);
+    const { fetcher, calls } = registry('1.9.4');
+    const { printed, result } = await check(join(linked, 'app'), fetcher, start);
+    expect([printed, result, calls]).toEqual([[], null, []]);
+  });
+
+  it('[AC:spec-5-1] a policy saved earlier in a linked worktree is still read when main has none', async () => {
+    const { linked } = repoWithWorktree('1.9.3');
+    mkdirSync(join(linked, '.joycraft', 'local'), { recursive: true });
+    writeFileSync(join(linked, '.joycraft', 'local', 'preferences.json'), JSON.stringify({ update: { policy: 'off' } }));
+    const { fetcher, calls } = registry('1.9.4');
+    const { printed, result } = await check(linked, fetcher, start);
+    expect([printed, result, calls]).toEqual([[], null, []]);
+  });
 });
