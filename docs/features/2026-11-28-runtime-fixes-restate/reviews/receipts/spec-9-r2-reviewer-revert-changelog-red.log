@@ -1,0 +1,64 @@
+
+> joycraft@1.11.0 test /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/r2-revert
+> vitest tests/public-docs.test.ts tests/release-preparation.test.ts
+
+
+ RUN  v3.2.4 /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/r2-revert
+
+ ❯ tests/public-docs.test.ts (18 tests | 1 failed) 39ms
+   ✓ README.md — 1.0 prompt-first structure > opens with a paste-into-your-agent install prompt that plans first 1ms
+   ✓ README.md — 1.0 prompt-first structure > has an upgrading-from-0.7 box near the top 0ms
+   ✓ README.md — 1.0 prompt-first structure > says what Joycraft is and lists every host with its evidence 0ms
+   ✓ README.md — 1.0 prompt-first structure > names no Jev, no prototype and no absolute path 0ms
+   ✓ README.md — 1.0 prompt-first structure > links SECURITY.md 0ms
+   ✓ 1.0 guides > every prompt plans before it applies and asks for no keys, commits or publishing 0ms
+   ✓ 1.0 guides > the migration guide's kept list matches the migration code 31ms
+   ✓ 1.0 release notes > [AC:release-fields] [AC:spec-9-1] [AC:spec-8-1] [AC:spec-6-1] [AC:spec-3-1] [AC:spec-4-1] the published summary belongs to this version and is one short line 0ms
+   × 1.0 release notes > [AC:release-fields] [AC:spec-9-1] [AC:spec-8-1] [AC:spec-6-1] [AC:spec-3-1] [AC:spec-4-1] the release descriptor, changelog entry and payload tag agree 3ms
+     → CHANGELOG.md has no 1.11.0 entry: expected -1 to be greater than -1
+   ✓ 1.0 release notes > the changelog has a Breaking section and the feedback channel exists 0ms
+   ✓ SECURITY.md > exists at the repo root 0ms
+   ✓ SECURITY.md > states the execution model, how the agent is kept in bounds, and reporting 0ms
+   ✓ SECURITY.md > names only skills that ship 0ms
+   ✓ SECURITY.md > links to Claude Code documentation at the stable docs root 0ms
+   ✓ SECURITY.md > stays thin 0ms
+   ✓ intra-repo links resolve > README.md relative links all point at files that exist 0ms
+   ✓ intra-repo links resolve > SECURITY.md relative links all point at files that exist 0ms
+   ✓ intra-repo links resolve > every guide and reference page links to files that exist 1ms
+To /var/folders/7b/hnd5l9kd7k3cgpzjfdh0vf040000gn/T/joycraft-git-release-2haOAS/remote.git
+ * [new branch]      main -> main
+Cloning into '/var/folders/7b/hnd5l9kd7k3cgpzjfdh0vf040000gn/T/joycraft-git-release-2haOAS/work'...
+done.
+Switched to a new branch 'release/joycraft'
+To /var/folders/7b/hnd5l9kd7k3cgpzjfdh0vf040000gn/T/joycraft-git-release-2haOAS/remote.git
+ * [new branch]      release/joycraft -> release/joycraft
+Switched to branch 'main'
+To /var/folders/7b/hnd5l9kd7k3cgpzjfdh0vf040000gn/T/joycraft-git-release-2haOAS/remote.git
+   80d6d5c..b5054c9  main -> main
+ ✓ tests/release-preparation.test.ts (21 tests) 2295ms
+   ✓ release preparation > coalesces docs pushes after a prepared baseline while retaining later product changes  514ms
+   ✓ release preparation > packs once, retains a sha512 digest, and binds the descriptor to the version  302ms
+   ✓ release preparation > refreshes an existing release branch with ordinary Git operations and edits one PR  976ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/public-docs.test.ts > 1.0 release notes > [AC:release-fields] [AC:spec-9-1] [AC:spec-8-1] [AC:spec-6-1] [AC:spec-3-1] [AC:spec-4-1] the release descriptor, changelog entry and payload tag agree
+AssertionError: CHANGELOG.md has no 1.11.0 entry: expected -1 to be greater than -1
+ ❯ tests/public-docs.test.ts:91:72
+     89|     const changelog = read('CHANGELOG.md');
+     90|     const start = changelog.indexOf(`\n## ${pkg.joycraft.release} — `);
+     91|     expect(start, `CHANGELOG.md has no ${pkg.joycraft.release} entry`)…
+       |                                                                        ^
+     92|     const entry = changelog.slice(start, changelog.indexOf('\n## ', st…
+     93|     // Releases before payload/ became the source name the prototype t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 38 passed (39)
+   Start at  15:54:48
+   Duration  2.64s (transform 65ms, setup 0ms, collect 64ms, tests 2.33s, environment 0ms, prepare 154ms)
+
+ ELIFECYCLE  Test failed. See above for more details.
+exit=1
