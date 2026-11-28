@@ -528,7 +528,7 @@
         5,
         6
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -605,13 +605,17 @@
       },
       "submitted": {
         "at": "2026-11-28T23:03:50.481Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-7-r2.report.json",
+        "sha256": "18bb51e743090a4eb13f08e7d338af2c08f06ff8b1f51443393dc8a53e9995fc"
       }
     },
     {
       "id": 8,
       "file": "08-restate.md",
       "depends_on": [
-        7
+        13
       ],
       "status": "todo",
       "mode": "batch",
@@ -949,6 +953,60 @@
       "acceptedReport": {
         "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-12-r2.report.json",
         "sha256": "a61bfe19bd61db73e6b951e9a97eb5a89847be41beb06c1e1cdeba7ccb3fe632"
+      }
+    },
+    {
+      "id": 13,
+      "file": "13-counterpart-wording.md",
+      "depends_on": [
+        7
+      ],
+      "status": "todo",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "worker-start",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/13-counterpart-wording.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.claude/agents/joycraft-implementer.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/text-worker-start.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/text-worker-commands.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-13-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/13-counterpart-wording.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
       }
     }
   ]

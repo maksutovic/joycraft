@@ -42,6 +42,12 @@
       "finding": "f-shared-wins",
       "outcome": "dismissed",
       "reason": "Intended by acceptance 1: the main checkout's settings hold in linked worktrees; an explicit shared policy wins over an older per-tree one."
+    },
+    {
+      "spec": 7,
+      "finding": "f-counterpart-queue",
+      "outcome": "fixed",
+      "by": 13
     }
   ]
 }
