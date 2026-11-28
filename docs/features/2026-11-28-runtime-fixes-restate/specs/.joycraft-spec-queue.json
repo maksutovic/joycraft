@@ -279,7 +279,7 @@
         3,
         11
       ],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -359,10 +359,19 @@
       "submitted": {
         "at": "2026-11-28T22:11:40.420Z"
       },
-      "acceptedReport": {
-        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-4.report.json",
-        "sha256": "2e1c0ff990326ace66544f99d558d6b70345bfe1509120e7fb6a286151939780"
-      }
+      "reopened": [
+        {
+          "at": "2026-11-28T22:17:39.785Z",
+          "reason": "spec 12 changed one comment in gate.mjs (stop handling) to describe the person-only release",
+          "report": {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-4.report.json",
+            "sha256": "2e1c0ff990326ace66544f99d558d6b70345bfe1509120e7fb6a286151939780"
+          },
+          "changed": [
+            "payload/.joycraft/runtime/gate.mjs"
+          ]
+        }
+      ]
     },
     {
       "id": 5,
