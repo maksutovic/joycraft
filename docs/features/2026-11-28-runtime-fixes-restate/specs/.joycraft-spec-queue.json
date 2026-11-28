@@ -528,7 +528,7 @@
         5,
         6
       ],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -606,10 +606,20 @@
       "submitted": {
         "at": "2026-11-28T23:03:50.481Z"
       },
-      "acceptedReport": {
-        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-7-r2.report.json",
-        "sha256": "18bb51e743090a4eb13f08e7d338af2c08f06ff8b1f51443393dc8a53e9995fc"
-      }
+      "reopened": [
+        {
+          "at": "2026-11-28T23:19:10.300Z",
+          "reason": "spec 13 rewrote one sentence of joycraft-implementer.md (counterpart wording) and the matching Kept test entry",
+          "report": {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-7-r2.report.json",
+            "sha256": "18bb51e743090a4eb13f08e7d338af2c08f06ff8b1f51443393dc8a53e9995fc"
+          },
+          "changed": [
+            "payload/.claude/agents/joycraft-implementer.md",
+            "tests/text-worker-start.test.ts"
+          ]
+        }
+      ]
     },
     {
       "id": 8,
@@ -961,7 +971,7 @@
       "depends_on": [
         7
       ],
-      "status": "todo",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -1007,6 +1017,9 @@
             ]
           }
         ]
+      },
+      "submitted": {
+        "at": "2026-11-28T23:19:10.184Z"
       }
     }
   ]
