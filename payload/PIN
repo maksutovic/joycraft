@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "source": "joycraft",
-  "tag": "payload-11d68bb2ec57",
-  "commit": "11d68bb2ec576467d1fb1f0f02ce906f21a909538d4cdd7793c8fe3df494d0aa",
+  "tag": "payload-c3512635f171",
+  "commit": "c3512635f1710453f4be3cb8fdccee3bc8b69a9401e0217ebc2530585b817c30",
   "files": {
     ".agents/skills/joycraft-cleanup/SKILL.md": "28035726d1b5e87fb25c175d7caa81a510b867b8417820d10ef60d7ea0defef0",
     ".agents/skills/joycraft-context/SKILL.md": "8eb9374846b8f0d99280217b3fc73cfddac97d72f3ff6f3aca4a86af58dd8b85",
@@ -16,7 +16,7 @@
     ".agents/skills/joycraft-ui-slice/SKILL.md": "baf394edc4a31e582cb936c525d8ad28bea42a713ec3114f5921fa7e2bff833f",
     ".agents/skills/joycraft-ui-slice/scripts/serve.mjs": "c16858800b6fbe6f7a3a21b21e785ad70c9a89a3fe970bc08701fefeac5042fa",
     ".agents/skills/joycraft-verify/SKILL.md": "fc625129e1fd46ca8b664b28fd9dc52ebf2bdb7a5dc84a6bd9685a2a0ae46dc8",
-    ".claude/agents/joycraft-implementer.md": "c9f91e19b1907a978336ef9d87bf8f564d40f03caa780129f4b4d8167c71ad57",
+    ".claude/agents/joycraft-implementer.md": "f09cbc2f39c5031cacda9f5ecdf4ed88fe15f7f886c37b79d7e284e88c73aba0",
     ".claude/agents/joycraft-look.md": "1e8677eecf9f981451af504437d151ae2c9ef5f3ff3829fe6c3a8ed8294c0885",
     ".claude/agents/joycraft-reviewer.md": "39687574504fcab9c9653540e2625b38b83647f9def8826bd0c234ee5d2b31e2",
     ".joycraft/assets/artifacts/diagrams.js": "0d6c07d64eba23ee2d2ed0d5c8d62183707b87a0d1dece0b807cfd404a206630",
@@ -31,7 +31,7 @@
     ".joycraft/references/completion.md": "f9194116b73f9d8c6c6655a08eb8a2dd34f62a403587f49a79108e137ff2a539",
     ".joycraft/references/context.md": "b94dd48a427aaafe826116bac100375cbae565b1ba3239fd7812c56eac724577",
     ".joycraft/references/delivery.md": "434f20a716ba7b53f7c21eef62602fb88e7e18ef0c11d9eea49cf889682130a7",
-    ".joycraft/references/dispatch.md": "ab4e1966d0475117cc6d0d46c59cd669edafde65dcfa59abddd0c1c02c531dc0",
+    ".joycraft/references/dispatch.md": "b0b13aa4fdffcd16872bd5bf21218018d58b6961a9b7b48e40bf20d9ee52e7bd",
     ".joycraft/references/doc-cleanup-LICENSE.md": "a9e210590e2d0ebf719fe3801f1c0fda8f940af28656ff36e908c4315d94f886",
     ".joycraft/references/gates.md": "ded82349681e4ee5751090b6174c8a1bd84a72cb66ef66a5c6c5b0a0aaa429a2",
     ".joycraft/references/knowledge.md": "4cadd5679179e66422820058c29314241aac906657ef9f9e44f4adcf2fd92172",

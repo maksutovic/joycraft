@@ -32,6 +32,12 @@ describe('implementer start text', () => {
       "Run only the spec's focused tests, never the project gate.",
       'Then `node .joycraft/runtime/completion.mjs submit` and commit by file name.',
       'Keep the final message short: what changed, each command with its exit status, the commit, open gaps.',
+      // Review b-look-lost and its follow-ups: rules the skill carried that the worker must keep.
+      'Before submit on a spec that changes what a user sees, run the Look bullet in `AGENTS.md`.',
+      'For a change across state, data or producer/consumer boundaries, add the counterpart code to the verification inputs before review.',
+      'Record assumptions when context is missing. Stop for a scope-changing contradiction or an unresolved consequential decision.',
+      'If a tool break holds the spec, repair once, leave it in-review and report spec, tool, cause and repair tried.',
+      'add a test only when it can fail for a reason no existing test can;',
     ]) expect(implementer).toContain(kept);
   });
 });
