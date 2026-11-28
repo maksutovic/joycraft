@@ -1,0 +1,95 @@
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+// Spec 4 (runtime-fixes-restate): a repeated stop is let through when only the user can act,
+// and the gate skips the worktree listing.
+const runtime = join(__dirname, '..', 'payload', '.joycraft', 'runtime');
+const listing = vi.hoisted(() => ({ calls: 0 }));
+vi.mock('../payload/.joycraft/runtime/worktrees.mjs', async original => {
+  const actual = await original<Record<string, unknown>>();
+  return { ...actual, listWorktrees: (...args: unknown[]) => { listing.calls += 1; return (actual.listWorktrees as (...a: unknown[]) => unknown)(...args); } };
+});
+
+const put = (file: string, body: string) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, body); };
+const folder = 'docs/features/x';
+const queuePath = `${folder}/specs/.joycraft-spec-queue.json`;
+const dirs: string[] = [];
+afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); });
+
+type Kind = 'legacy' | 'journal' | 'unaccepted';
+/** A project with one spec per kind: a legacy acceptance whose decision file is missing,
+ * a drift under a pending completion journal, or a done spec with no acceptance. */
+function fixture(kinds: Kind[]) {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-stop-hook-')));
+  dirs.push(root);
+  const specs = kinds.map((kind, index) => {
+    const id = index + 1;
+    const file = `0${id}-${kind}.md`;
+    const base = { id, file, mode: 'batch', depends_on: [], verification: { inputs: [] } };
+    if (kind === 'legacy') {
+      put(join(root, folder, 'specs', file), `---\nid: ${id}\nstatus: done\n---\n# L\n`);
+      return { ...base, status: 'done', ownerAcceptance: { path: `${folder}/specs/missing.json`, sha256: '0'.repeat(64), legacy: true } };
+    }
+    if (kind === 'journal') {
+      put(join(root, folder, 'specs', file), `---\nid: ${id}\nstatus: todo\n---\n# J\n`);
+      put(join(root, folder, 'specs', '.joycraft-completion.pending.json'), '{}\n');
+      return { ...base, status: 'in-review' };
+    }
+    put(join(root, folder, 'specs', file), `---\nid: ${id}\nstatus: done\n---\n# U\n`);
+    return { ...base, status: 'done' };
+  });
+  put(join(root, queuePath), JSON.stringify({ schemaVersion: 1, feature: 'x', specs }, null, 2));
+  return root;
+}
+
+const check = (root: string, event?: object) => spawnSync(process.execPath, [join(runtime, 'gate.mjs'), 'check', '--root', root],
+  { cwd: root, encoding: 'utf8', input: event === undefined ? '' : JSON.stringify(event) });
+
+describe('gate.mjs check as the Stop hook', () => {
+  it('[AC:spec-4-1] a repeated stop with only person-only failures exits 0 and prints them once for the user', () => {
+    for (const kinds of [['legacy'], ['journal'], ['legacy', 'journal']] as Kind[][]) {
+      const result = check(fixture(kinds), { stop_hook_active: true });
+      expect(result.status, result.stderr).toBe(0);
+      const shown = `${result.stdout}${result.stderr}`;
+      if (kinds.includes('legacy')) expect(shown.match(/decision file .* is missing or changed/g)).toHaveLength(1);
+      if (kinds.includes('journal')) expect(shown.match(/A completion journal is pending/g)).toHaveLength(1);
+      expect(shown).not.toMatch(/do not ask the user again/);
+      expect(JSON.parse(result.stdout).systemMessage).toMatch(/stop and tell the user/);
+    }
+  });
+
+  it('[AC:spec-4-2] a repeated stop with an agent-fixable failure still exits 2', () => {
+    for (const kinds of [['unaccepted'], ['unaccepted', 'legacy']] as Kind[][]) {
+      const result = check(fixture(kinds), { stop_hook_active: true });
+      expect(result.status).toBe(2);
+      expect(result.stderr).toMatch(/is done with no accepted report/);
+      expect(result.stderr).toMatch(/blocked before for the same reason/);
+    }
+  });
+
+  it('[AC:spec-4-3] a first stop blocks for both kinds, as before', () => {
+    for (const kinds of [['legacy'], ['journal'], ['unaccepted']] as Kind[][]) {
+      for (const event of [{ stop_hook_active: false }, undefined]) {
+        const result = check(fixture(kinds), event);
+        expect(result.status).toBe(2);
+        expect(result.stderr).toMatch(/^Joycraft gate: /);
+        expect(result.stderr).not.toMatch(/blocked before/);
+      }
+    }
+  });
+
+  it('[AC:spec-4-4] checkGates skips the worktree listing; projectStatus still lists worktrees', async () => {
+    const { checkGates } = await import('../payload/.joycraft/runtime/gate.mjs');
+    const { projectStatus } = await import('../payload/.joycraft/runtime/status.mjs');
+    const root = fixture(['unaccepted']);
+    listing.calls = 0;
+    expect(checkGates(root).failures).toHaveLength(1);
+    expect(listing.calls).toBe(0);
+    const status = projectStatus({ root });
+    expect(listing.calls).toBe(1);
+    expect(status).toHaveProperty('worktrees');
+  });
+});

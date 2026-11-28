@@ -1,6 +1,6 @@
 ---
 id: 4
-status: todo
+status: in-review
 ---
 # The Stop hook lets the agent stop when only the user can act, and skips the worktree listing
 

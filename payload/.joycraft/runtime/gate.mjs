@@ -38,7 +38,7 @@ function readRaw(root, queuePath) {
 
 /** Gate findings for a project: unaccepted done specs, drift, and current-schema queues that do not parse. */
 export function checkGates(root = process.cwd()) {
-  const status = projectStatus({ root });
+  const status = projectStatus({ root, worktrees: false });
   const failures = [];
   const skipped = [];
   for (const problem of status.problems) {
@@ -71,12 +71,12 @@ export function checkGates(root = process.cwd()) {
   }
   for (const item of status.legacyDecisions) {
     failures.push({ kind: 'legacy-decision', feature: item.feature, specId: item.specId, file: item.file,
-      message: `Joycraft gate: ${item.feature} spec ${item.specId} (${item.file}) was accepted as done before the gates, but its decision file ${item.path} is missing or changed. Restore it from git; if you cannot, stop and tell the user.` });
+      person: true, message: `Joycraft gate: ${item.feature} spec ${item.specId} (${item.file}) was accepted as done before the gates, but its decision file ${item.path} is missing or changed. Restore it from git; if you cannot, stop and tell the user.` });
   }
   const owner = new Map(status.features.flatMap(feature => feature.specs.map(row => [row.file, feature])));
   for (const item of status.drift) {
     const step = driftStep(item, owner.get(item.file));
-    failures.push({ kind: 'drift', feature: item.feature, specId: item.specId, file: item.file,
+    failures.push({ kind: 'drift', feature: item.feature, specId: item.specId, file: item.file, ...(owner.get(item.file)?.pendingJournal ? { person: true } : {}),
       message: `Joycraft gate: ${item.feature} spec ${item.specId} (${item.file}) drifted: queue says ${item.queue}, spec frontmatter says ${item.frontmatter}. ${step}` });
   }
   return { failures, skipped };
@@ -86,8 +86,9 @@ export function checkGates(root = process.cwd()) {
 // hook subcommand edits its text in place, so every byte it does not own keeps
 // its value. Joycraft's hook is the one whose command is exactly hookCommand.
 // Claude Code sends the agent back only when a Stop hook exits 2, with the
-// reason on stderr; `check` does that. The exit code is the same when the
-// event says stop_hook_active; only one line is added to the reason.
+// reason on stderr; `check` does that. On a repeated stop (stop_hook_active) it
+// still blocks for a failure the agent can fix. When every failure's step is to
+// stop and tell the user (`person`), it exits 0 and shows them to the user once.
 export const settingsFile = '.claude/settings.json';
 export const hookCommand = 'node "$CLAUDE_PROJECT_DIR"/.joycraft/runtime/gate.mjs check --root "$CLAUDE_PROJECT_DIR"';
 const hookGroup = { hooks: [{ type: 'command', command: hookCommand }] };
@@ -327,12 +328,18 @@ export function main(argv = process.argv.slice(2)) {
   const write = () => { if (lines.length) process.stderr.write(`${lines.join('\n')}\n`); return result; };
   if (!result.failures.length) return write();
   return stopEvent().then(event => {
-    if (event?.stop_hook_active === true) lines.push(blockedAgain);
+    if (event?.stop_hook_active !== true) return write();
+    if (result.failures.every(item => item.person)) {
+      process.exitCode = 0;
+      process.stdout.write(`${JSON.stringify({ systemMessage: lines.join('\n') })}\n`);
+      return result;
+    }
+    lines.push(blockedAgain);
     return write();
   });
 }
 
-const blockedAgain = 'Joycraft gate: this stop was blocked before for the same reason. Do the step now; do not ask the user again.';
+const blockedAgain = 'Joycraft gate: this stop was blocked before for the same reason. Do each step you can now; where a step says to stop and tell the user, tell the user.';
 
 /** The Stop event Claude Code writes on stdin, or null: no event within a short wait, a terminal, or not JSON. */
 function stopEvent(waitMs = 1000) {
