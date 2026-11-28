@@ -1,6 +1,6 @@
 ---
 id: 12
-status: todo
+status: in-review
 ---
 # The gate docs and decision log describe the repeated-stop release
 
