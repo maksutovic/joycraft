@@ -279,7 +279,7 @@
         3,
         11
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -358,13 +358,17 @@
       },
       "submitted": {
         "at": "2026-11-28T22:11:40.420Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-4.report.json",
+        "sha256": "2e1c0ff990326ace66544f99d558d6b70345bfe1509120e7fb6a286151939780"
       }
     },
     {
       "id": 5,
       "file": "05-update-check-worktrees.md",
       "depends_on": [
-        4
+        12
       ],
       "status": "todo",
       "mode": "batch",
@@ -666,7 +670,8 @@
       "id": 9,
       "file": "09-release-1-11-0.md",
       "depends_on": [
-        8
+        8,
+        12
       ],
       "status": "todo",
       "mode": "batch",
@@ -844,6 +849,64 @@
       "acceptedReport": {
         "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-11.report.json",
         "sha256": "19acfc227af2f195a2b5133b9917d4a6647a8bf92eb97065e8fc9d0b84de46fc"
+      }
+    },
+    {
+      "id": 12,
+      "file": "12-stop-hook-docs.md",
+      "depends_on": [
+        4
+      ],
+      "status": "todo",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "stop-hook",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/12-stop-hook-docs.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/gate.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/gates.md",
+            "kind": "code"
+          },
+          {
+            "path": "docs/context/decision-log.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/text-stop-hook-docs.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-12-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/12-stop-hook-docs.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
       }
     }
   ]

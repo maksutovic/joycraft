@@ -1,0 +1,62 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/rev4[39m
+
+ [31m❯[39m tests/runtime-stop-hook.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 588[2mms[22m[39m
+[31m   [31m×[31m gate.mjs check as the Stop hook[2m > [22m[AC:spec-4-1] a repeated stop with only person-only failures exits 0 and prints them once for the user[39m[32m 60[2mms[22m[39m
+[31m     → Joycraft gate: x spec 1 (docs/features/x/specs/01-legacy.md) was accepted as done before the gates, but its decision file docs/features/x/specs/missing.json is missing or changed. Restore it from git; if you cannot, stop and tell the user.
+Joycraft gate: this stop was blocked before for the same reason. Do each step you can now; where a step says to stop and tell the user, tell the user.
+: expected 2 to be +0 // Object.is equality[39m
+   [32m✓[39m gate.mjs check as the Stop hook[2m > [22m[AC:spec-4-2] a repeated stop with an agent-fixable failure still exits 2[32m 108[2mms[22m[39m
+   [33m[2m✓[22m[39m gate.mjs check as the Stop hook[2m > [22m[AC:spec-4-3] a first stop blocks for both kinds, as before [33m 317[2mms[22m[39m
+[31m   [31m×[31m gate.mjs check as the Stop hook[2m > [22m[AC:spec-4-4] checkGates skips the worktree listing; projectStatus still lists worktrees[39m[32m 103[2mms[22m[39m
+[31m     → expected 1 to be +0 // Object.is equality[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-stop-hook.test.ts[2m > [22mgate.mjs check as the Stop hook[2m > [22m[AC:spec-4-1] a repeated stop with only person-only failures exits 0 and prints them once for the user
+[31m[1mAssertionError[22m: Joycraft gate: x spec 1 (docs/features/x/specs/01-legacy.md) was accepted as done before the gates, but its decision file docs/features/x/specs/missing.json is missing or changed. Restore it from git; if you cannot, stop and tell the user.
+Joycraft gate: this stop was blocked before for the same reason. Do each step you can now; where a step says to stop and tell the user, tell the user.
+: expected 2 to be +0 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 2[39m
+
+[36m [2m❯[22m tests/runtime-stop-hook.test.ts:[2m55:44[22m[39m
+    [90m 53| [39m    for (const kinds of [['legacy'], ['journal'], ['legacy', 'journal'…
+    [90m 54| [39m      [35mconst[39m result [33m=[39m [34mcheck[39m([34mfixture[39m(kinds)[33m,[39m { stop_hook_active[33m:[39m [35mtrue[39m })[33m;[39m
+    [90m 55| [39m      [34mexpect[39m(result[33m.[39mstatus[33m,[39m result[33m.[39mstderr)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m   | [39m                                           [31m^[39m
+    [90m 56| [39m      [35mconst[39m shown [33m=[39m [32m`[39m[36m${[39mresult[33m.[39mstdout[36m}[39m[32m[39m[36m${[39mresult[33m.[39mstderr[36m}[39m[32m`[39m[33m;[39m
+    [90m 57| [39m      if (kinds.includes('legacy')) expect(shown.match(/decision file …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-stop-hook.test.ts[2m > [22mgate.mjs check as the Stop hook[2m > [22m[AC:spec-4-4] checkGates skips the worktree listing; projectStatus still lists worktrees
+[31m[1mAssertionError[22m: expected 1 to be +0 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 1[39m
+
+[36m [2m❯[22m tests/runtime-stop-hook.test.ts:[2m90:27[22m[39m
+    [90m 88| [39m    listing[33m.[39mcalls [33m=[39m [34m0[39m[33m;[39m
+    [90m 89| [39m    [34mexpect[39m([34mcheckGates[39m(root)[33m.[39mfailures)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m 90| [39m    [34mexpect[39m(listing[33m.[39mcalls)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m   | [39m                          [31m^[39m
+    [90m 91| [39m    [35mconst[39m status [33m=[39m [34mprojectStatus[39m({ root })[33m;[39m
+    [90m 92| [39m    [34mexpect[39m(listing[33m.[39mcalls)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 14:14:15
+[2m   Duration [22m 773ms[2m (transform 74ms, setup 0ms, collect 20ms, tests 588ms, environment 0ms, prepare 29ms)[22m
+
+joycraft-evidence: {"wallMs":1000,"load":[15.380859375,14.54931640625],"cores":14,"loaded":true,"argv":["node","/Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit/node_modules/vitest/vitest.mjs","run","--root","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/rev4","tests/runtime-stop-hook.test.ts"],"exitCode":1,"timedOut":false,"revision":"2b9113c20bcfcc792c4b9d8b40643698bedd6cc7","dirty":true}

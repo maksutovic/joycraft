@@ -24,6 +24,18 @@
       "finding": "f-brief-stale",
       "outcome": "dismissed",
       "reason": "Spec 11 records the global-timeout decision and its reason; editing the accepted gate-timeouts brief section would reopen specs 10 and 11 for wording only."
+    },
+    {
+      "spec": 4,
+      "finding": "f-person-before-step",
+      "outcome": "dismissed",
+      "reason": "Intended: the first stop blocks and names the agent step (recover / restore from git); only a repeated stop releases, and the user then sees the step in the message."
+    },
+    {
+      "spec": 4,
+      "finding": "f-stale-docs",
+      "outcome": "fixed",
+      "by": 12
     }
   ]
 }
