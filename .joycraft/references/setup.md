@@ -49,9 +49,8 @@ render nothing, ask nothing: a repeated setup must leave the project unchanged.
    answer before you ask any other setup question. Record it with
    `questions --set pacing=...,surface=...` and say that the user can change it
    for one feature later. Never ask again when a style is recorded. Then ask the
-   other setup decisions in that style ([asking questions](artifacts.md#asking-questions));
-   plain chat with no decision is only for one quick yes/no or an open question
-   with no options. The brief is scratch:
+   other setup decisions in that style ([asking questions](artifacts.md#asking-questions)).
+   The brief is scratch:
    each answer then goes to its home in step 3. Stop when the user says enough. Never ask again
    what the user answered or a home already states. Keep the user's words apart
    from your observations and assumptions. On a bare project, offer the [kickoff](#kickoff-for-a-new-project)
@@ -313,8 +312,7 @@ building an imagined app.
 
 Use the project’s existing interaction home for a choice. Ask a question with
 options in the user's question style ([asking questions](artifacts.md#asking-questions)),
-in the decision artifact or in chat; only one quick yes/no or an open question
-with no options stays in native chat without a decision. Retain a chat answer in
+in the decision artifact or in chat. Retain a chat answer in
 the owning brief and do not ask it again.
 
 ## Finish setup and continue
@@ -334,9 +332,8 @@ Updates go through the Joycraft CLI; follow [update guidance](update.md). The
 installation manifest `.joycraft/installation.json` records the installed bytes;
 it is dispatch input, not proof that a review was independent.
 
-A new worker reads `.joycraft/preferences.json` before work, reuses explicit
-model, effort, role, concurrency, verification and question-style choices, and inspects the
-host's available planner, implementer, reviewer, testing, UI and fixture
-capabilities instead of assuming a model. It states unavailable roles plainly.
+A new worker reads `.joycraft/preferences.json` before work, reuses its
+question-style choice, and inspects the host's available planner, implementer,
+reviewer, testing, UI and fixture capabilities instead of assuming a model. It states unavailable roles plainly.
 Setup and upgrade never change accepted queues, decision state, user guidance or
 credentials.

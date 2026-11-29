@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-11-20
+last_updated: 2026-11-29
 last_updated_by: Maximilian Maksutovic
 ---
 
@@ -32,3 +32,11 @@ last_updated_by: Maximilian Maksutovic
 ## Feature Runs With Worktree Swarms
 
 - A fresh worktree needs `pnpm install --frozen-lockfile` and `pnpm build` before `tests/package-acceptance.test.ts` passes.
+
+## Reviewer Benchmark Subjects
+
+- The maintainer's subjects folder for `scripts/trial/reviewer-bench.mjs --subjects` is `/Users/compiler/Developer/ride-trial/loop/checks` on the maintainer's machine. It is outside the repo, the bench only reads it, and the script must not name it (`tests/trial-reviewer-bench.test.ts`).
+- It holds: `replay/` (`replay-catalogue.json` and the scorer prompt `replay/score-prompt.md`, whose sha256 a record keeps as `scorerSha256`), `r6/` (R6 subjects, request prompt, seed list), `control/` (control subjects and `control/part2/`, the vacuous-test subjects), plus earlier trial runs in `bench/`, `diagnose/` and `routing/` that the bench does not read.
+- A default run reviews each subject with this tree's reviewer text and with main's (r6 and controls three times each, the vacuous subject 20 times in each of three runs, replay once: 228 subject reviews) and prints its expected cost before it starts (about $205 at medium effort); tests use the stub fixtures in `tests/fixtures/reviewer-bench/` instead.
+- Reviews are blind: each runs in its own temporary folder outside `--out`, holds only its own subject and inputs, and is not told its arm, run or subject; `<out>/jobs.json` maps each job once the run has ended. `--out` cannot be inside the system temp folder. The header of the script lists what this does not close (a search of the disk or the process list). More runs per arm (`--reps`) do not make the verdict sharper, because main's spread widens with more runs; the vacuous reviews per run do (the comments on `VACUOUS_RUNS` and `FLOOR` in the script give the simulated rates).
+- Record (`--record`) only after the project gate is green: the record pins the sha256 of the four reviewer files, so any later byte change there, frontmatter and a word-cap trim included, needs a new two-arm run (about $190, two hours). In 1.12.0 the reviewer's word cap counted the new `effort:` line and forced a second run.

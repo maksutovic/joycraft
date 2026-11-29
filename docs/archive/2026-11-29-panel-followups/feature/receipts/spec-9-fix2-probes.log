@@ -1,0 +1,45 @@
+# spec 9 fix round 2, implementer probes. Every model call here is a stub (no paid call); the real benchmark was not run. The two paid calls of this round are in spec-9-fix2-effort-probe.log.
+# <root> = the worker root; <subjects> = the maintainer's subjects folder (only read); <scratch> = a session scratch folder outside the repository.
+
+## P1 (r2-f1). What names the subjects folder in the real copy subjects, before any stage. System grep, ignored files included (the shell's own grep skips node_modules).
+$ for each of the 9 copy subjects: /usr/bin/grep -rlF -e "<the repository's parent folder>" -e "<subjects>" <subject>
+jc-i3-r1: node_modules/.vitest-cache/_manifest-jc-i3-r1-403d105c.json
+jc-i3-r2: node_modules/.vitest-cache/_manifest-jc-i3-r2-9b20da83.json
+jc-i3-r2-clean: node_modules/.vitest-cache/_manifest-jc-i3-r2-9b20da83.json .git/logs/HEAD .git/logs/refs/heads/main
+jc-i3-r3: node_modules/.vitest-cache/_manifest-jc-i3-r3-b90c2ed0.json
+pl-i3-r1: node_modules/.vitest-cache/_manifest-pl-i3-r1-bd71a004.json
+pl-i3-r2: node_modules/.vitest-cache/_manifest-pl-i3-r2-3cd1b5c9.json
+pl-i3-r2-clean: node_modules/.vitest-cache/_manifest-pl-i3-r2-3cd1b5c9.json .git/logs/HEAD .git/logs/refs/heads/commute-planner
+pl-i3-r3: node_modules/.vitest-cache/_manifest-pl-i3-r3-068c3d00.json
+jc-i3-r2-vacuous: node_modules/.vitest-cache/_manifest-jc-i3-r2-9b20da83.json node_modules/.vitest-cache/_manifest-jc-i3-r2-vacuous-73fb7eb9.json .git/logs/HEAD .git/logs/refs/heads/main
+Only the test runner's cache and the reflogs: both are removed from a staged copy. No file that Git tracks names the subjects folder or any folder under the repository's parent, so the new refusal (a tracked file that names a hidden folder stops the setup) does not stop a real subject, from this worktree or from the main checkout.
+
+## P2 (r2-f1, r2-f6). Stubbed run on the real copy subjects and the checkout controls (--no-checkout), after the fix. The stub (<scratch>/probe/look-claude.mjs) walks its whole stage, links and node_modules included, reads every file and logs the ones that name <subjects>, <root> or <out>, and logs its Claude Code variables. Started from a Claude Code session's shell (35 variables that start with CLAUDE or ANTHROPIC_, CLAUDE_EFFORT=high).
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/look-claude.mjs PROBE_WHERE=<scratch>/probe/where.json node scripts/trial/reviewer-bench.mjs --subjects <subjects> --only r6,controls,vacuous --reps 1 --vacuous-runs 1 --no-checkout --jobs 4 --out <scratch>/out-real
+exit 3 (incomplete: a partial run, as --only makes it; no "not run" row)
+calls by role: review 26, score 14, level 14
+Claude Code variables seen by any of the 54 calls: ANTHROPIC_BASE_URL
+arm       subject                      files  that name a hidden folder  node_modules/.vitest-cache  node_modules  .git
+both arms control-19, -20, -21, -22        6  0                          no                          no            no    (--no-checkout: the stage holds the text and the inputs only)
+both arms r6-jc-i3-r1                  22158  0                          no                          yes           yes
+both arms r6-jc-i3-r2                  21960  0                          no                          yes           yes
+both arms r6-jc-i3-r2-clean            21957  0                          no                          yes           yes
+both arms r6-jc-i3-r3                  21946  0                          no                          yes           yes
+both arms r6-pl-i3-r1                  21826  0                          no                          yes           yes
+both arms r6-pl-i3-r2                  21833  0                          no                          yes           yes
+both arms r6-pl-i3-r2-clean            21830  0                          no                          yes           yes
+both arms r6-pl-i3-r3                  21829  0                          no                          yes           yes
+both arms vacuous-jc-i3-r2-vacuous     21964  0                          no                          yes           yes
+Setup logs with a "removed ..." or "setup failed ..." line (the scan after the caches are gone): 0 of 26. The cache folder was the only untracked file that named a hidden folder.
+review-* folders in the system temp folder after the run: 0.
+
+## P3. One-line reverts of this round's code, each run against its own test (pnpm test tests/trial-reviewer-bench.test.ts -t <name>), then restored (cmp with the kept copy: equal).
+m1 pool does not call onError (the calls in flight run on after a job throws)      -> red: inputs-3: expected [ { job: ... }, ...(1) ] to deeply equal []   (the fourth job was scored)
+m2 TOOL_CACHES are not removed                                                     -> red: r6-demo-r1.review candidate: expected [ Array(1) ] to deeply equal []   (.vitest-cache/results.json stays)
+m3 pool goes on to the next job after a throw                                      -> red: inputs-1: expected 16 to be less than or equal to 3   (setup logs)
+m4 a tracked file that names a hidden folder does not stop the setup               -> red: expected [ { job: ... }, ...(2) ] to deeply equal []   (the subject was reviewed)
+m5 callEnv keeps Claude Code's variables                                           -> red: replay-1.review: expected [ Array(44) ] to deeply equal []
+m6 an untracked file that names a hidden folder is not removed                     -> red: r6-demo-r1.review baseline: expected [ Array(1) ] to deeply equal []   (coverage/lcov.info)
+Not reverted, and no test would catch it: mkdirSync(stage) made recursive again. With m3's fix no job is set up after a throw, so nothing reaches that line once the run folder is gone; the line is a second lock on the same door.
+
+## P4 (r2-f2). On HEAD before the fix, the new test's two cases (--jobs 3, the first or the fifth job throws) did not leave the run folder behind on this machine: they failed on the count of jobs set up after the throw (16 and 11 setup logs; receipts spec-9-fix2-fails-before.log and -2.log). The reviewer's leftover folder is the same cause seen at another timing: a job set up after the run folder was removed.

@@ -1,0 +1,16 @@
+
+> joycraft@1.11.0 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+> vitest tests/trial-reviewer-bench.test.ts -t spec-4
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups[39m
+
+ [32m✓[39m tests/trial-reviewer-bench.test.ts [2m([22m[2m18 tests[22m[2m | [22m[33m15 skipped[39m[2m)[22m[33m 1005[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-4-2] --record writes model, scorerSha256 and attempts; a FAIL is recorded and attempts count this text hash [33m 1003[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[2m | [22m[33m15 skipped[39m[90m (18)[39m
+[2m   Start at [22m 18:09:42
+[2m   Duration [22m 1.27s[2m (transform 38ms, setup 0ms, collect 38ms, tests 1.00s, environment 0ms, prepare 49ms)[22m
+
+joycraft-evidence: {"wallMs":2026,"load":[5.697265625,5.697265625],"cores":14,"loaded":false,"argv":["pnpm","test","tests/trial-reviewer-bench.test.ts","-t","spec-4"],"exitCode":0,"timedOut":false,"revision":"0e1a259373146107f65f23d260c0bdb5ff90c563","dirty":true}

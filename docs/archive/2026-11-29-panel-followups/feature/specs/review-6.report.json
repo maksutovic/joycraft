@@ -1,0 +1,1213 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "2980772ff6f632b32f4232f3fced809408a9a227",
+    "queuePath": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+    "specId": 6,
+    "specPath": "docs/features/2026-11-29-panel-followups/specs/06-effort-sweep.md",
+    "criteria": [
+      {
+        "id": "spec-6-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/06-effort-sweep.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-6-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/06-effort-sweep.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-6-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/06-effort-sweep.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/2026-11-29-panel-followups/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "effort-sweep",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "cafa25ef89e9a1646021213cfc4a1999d73df616e63cf53f4af6b3bba924d1e2",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "7634dd7588bdc323e6c9a86b59e8c72508e7c1d4ec104652a093fc5cf35afdf0",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/06-effort-sweep.md",
+        "kind": "requirement",
+        "sha256": "14263ba7352e01719791f8170a6ff5d5e2d98b6354b9bd27b4c2da1f2455b6d8",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "docs/research/2026-11-29-reviewer-effort-sweep.md",
+        "kind": "code",
+        "sha256": "ae79001f53880f48211c5ec219f5008f45f37ca96e4dc26f563af30cba992b9d",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.claude/agents/joycraft-reviewer.md",
+        "kind": "code",
+        "sha256": "d24b2152856a50a4fbb90df3227c188b28d25797b5cdd590cec7e107652888de",
+        "normalization": "none"
+      },
+      {
+        "path": "scripts/trial/reviewer-bench.json",
+        "kind": "code",
+        "sha256": "099f0cd5bef04fe7af9ff947a15cdd82c3a3acc3e8c92d982a0ec799a4ad1d89",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-reviewer-effort.test.ts",
+        "kind": "check",
+        "sha256": "b020d53ca03fae55abfa06fdb48bbc778b2eb0c3501b40b6ad9b03780ed6be92",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/trial-reviewer-bench.test.ts",
+        "kind": "check",
+        "sha256": "ae384fd13fce40f001fa2e0d27233a4d1116628854c9f7a30f2771d15eb1b43d",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-panel-followups/brief.md",
+          "anchors": [
+            "effort-sweep",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "d883c2fe13f6f9bb9d81d6f80919dbddd6496658c807fc72dd4da857fb95dc97"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a668b9d218a28eab2"
+    }
+  },
+  "verdict": "PASS",
+  "createdAt": "2026-11-29T13:32:25.446Z",
+  "flows": [
+    {
+      "id": "flow-spec-6-1",
+      "criteria": [
+        "spec-6-1"
+      ],
+      "subjectIdentity": "d883c2fe13f6f9bb9d81d6f80919dbddd6496658c807fc72dd4da857fb95dc97",
+      "representativeInput": "The sweep record docs/research/2026-11-29-reviewer-effort-sweep.md against .joycraft/local/effort-sweep-{low,medium,high}.log and effort-sweep/<level>/results.json; the rule section at 04bab37.",
+      "expected": "Rule written before the first run; per-group results, cost and time for low, medium and high, 3 reps each, same subjects, model and text.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator gate receipt spec-6-gate-2.log exits 0).",
+        "The real benchmark was not run (it costs about $200): the sweep and record numbers were checked against the coordinator's local logs and results.json under .joycraft/local/, which are not tracked.",
+        "Reverts ran in a scratch copy outside the worker root."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-reviewer-effort.test.ts",
+              "tests/trial-reviewer-bench.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-6-reviewer-focused-20261129T132811257Z-89524-1.log",
+              "sha256": "54da4cdb5bd1a1212a43b0e23348e3b66ce1d923045954a663a55568bda79217"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-6-reviewer-revert-mutants.log",
+              "sha256": "7e12dce3335e5e302f1e5f79ccf2cbd6a9815828f2999f5adb2f4c7c336c26e6"
+            }
+          ],
+          "actual": "git diff 04bab37 HEAD on the record touches only Results and Pick; the rule is unchanged. Each results.json has effort low/medium/high, model claude-opus-5-5, reps 3, textSha256 8f7e003d867a..., scorer 281feb43..., incomplete false, 114 records. Every table cell matches: r6 4,3,2 / 5,5,5 / 5,5,5; controls 0 everywhere; vacuous 0,0,0 / 2,0,0 / 6,2,3; replay 0/4/5 of 18; cost $31.51/$94.04/$144.62; median 24/103.5/195.5 s; wall times match the log mtimes (21:51-22:12-23:15-00:59). Mutant: dropping the Cost row turns [AC:spec-6-1] red."
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-6-2",
+      "criteria": [
+        "spec-6-2"
+      ],
+      "subjectIdentity": "d883c2fe13f6f9bb9d81d6f80919dbddd6496658c807fc72dd4da857fb95dc97",
+      "representativeInput": "payload/.claude/agents/joycraft-reviewer.md frontmatter; the rule applied with the bench's compareGroup; https://code.claude.com/docs/en/sub-agents.",
+      "expected": "The agent sets the effort the rule picks, under the key Claude Code reads.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator gate receipt spec-6-gate-2.log exits 0).",
+        "The real benchmark was not run (it costs about $200): the sweep and record numbers were checked against the coordinator's local logs and results.json under .joycraft/local/, which are not tracked.",
+        "Reverts ran in a scratch copy outside the worker root."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-reviewer-effort.test.ts",
+              "tests/trial-reviewer-bench.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-6-reviewer-focused-20261129T132811257Z-89524-1.log",
+              "sha256": "54da4cdb5bd1a1212a43b0e23348e3b66ce1d923045954a663a55568bda79217"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-6-reviewer-revert-mutants.log",
+              "sha256": "7e12dce3335e5e302f1e5f79ccf2cbd6a9815828f2999f5adb2f4c7c336c26e6"
+            }
+          ],
+          "actual": "compareGroup(candidate vs medium): low r6 holds false (tolerance 0.33), so low fails; high holds in every group with gain false (vacuous: 27 vs allowed 27 on the scaled sums, equal, not more). By the rule, medium is kept. The docs page says the effort frontmatter field overrides the session effort; the Agent tool effort parameter overrides it and CLAUDE_CODE_EFFORT_LEVEL overrides both: the record's statement matches. payload and installed agent files are identical and carry effort: medium once. Mutants: key removed and key set to high each turn [AC:spec-6-2] red."
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-6-3",
+      "criteria": [
+        "spec-6-3"
+      ],
+      "subjectIdentity": "d883c2fe13f6f9bb9d81d6f80919dbddd6496658c807fc72dd4da857fb95dc97",
+      "representativeInput": "scripts/trial/reviewer-bench.json against .joycraft/local/bench-record-2.log and textSha256 of this tree.",
+      "expected": "A two-arm record of the final reviewer text by spec 5's rule; [AC:sl3-07-bench-current] passes.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator gate receipt spec-6-gate-2.log exits 0).",
+        "The real benchmark was not run (it costs about $200): the sweep and record numbers were checked against the coordinator's local logs and results.json under .joycraft/local/, which are not tracked.",
+        "Reverts ran in a scratch copy outside the worker root."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-reviewer-effort.test.ts",
+              "tests/trial-reviewer-bench.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-6-reviewer-focused-20261129T132811257Z-89524-1.log",
+              "sha256": "54da4cdb5bd1a1212a43b0e23348e3b66ce1d923045954a663a55568bda79217"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-6-reviewer-revert-mutants.log",
+              "sha256": "7e12dce3335e5e302f1e5f79ccf2cbd6a9815828f2999f5adb2f4c7c336c26e6"
+            }
+          ],
+          "actual": "textSha256 of this tree is 2bee1d2feeab..., equal to the record's textSha256; baseline origin/main 7bbdde61...; reps 3, both arms per group; r6 5,5,5 vs 5,4,5, controls 0s, vacuous 0,0,1 vs 1,0,1, all holds, verdict PASS, cost $192.05: identical to bench-record-2.log. Since 04bab37 only the agent file changed among REVIEWER_FILES. Mutants: a one-arm record and a reviewer-text change after recording each turn [AC:spec-6-3] and [AC:sl3-07-bench-current] red. Focused run: 39 passed, exit 0."
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "spec-6-3",
+      "at": "tests/trial-reviewer-bench.test.ts:1178",
+      "summary": "The rewrite of the [AC:sl3-07-bench-current] pin is not listed in the spec's Test changes (test-changes.mjs lists the file as undeclared). It drops the absolute pins replay caught >= 4, r6 found >= 5, controls <= 1 and vacuousFound; the new record has candidate replay 3 of 18, below the old sl3-07 replay floor of 4.",
+      "assumption": "Not blocking: spec-6-3 requires this pin to pass on spec 5's record shape, where the old fields do not exist, and spec 5 (accepted) made replay reported, not judged, and the judgment relative to a baseline arm. A follow-up should add the Test changes line, or record the retired replay floor in the decision log."
+    },
+    {
+      "id": "n1",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-6-1",
+      "at": "docs/research/2026-11-29-reviewer-effort-sweep.md:34",
+      "summary": "Every number in the Results table and the tolerance lines matches the three sweep logs and results.json; the rule section is unchanged since 04bab37."
+    },
+    {
+      "id": "n2",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-6-2",
+      "at": "docs/research/2026-11-29-reviewer-effort-sweep.md:58",
+      "summary": "The pick follows the rule and FLOOR: low fails r6 (worse by 2 > 0.33); high's vacuous gain is exactly the tolerance 3, which holds and is not a gain, so medium is kept. The record says high is at the edge."
+    },
+    {
+      "id": "n3",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-6-2",
+      "at": "payload/.claude/agents/joycraft-reviewer.md:5",
+      "summary": "effort is the documented subagent frontmatter key (code.claude.com/docs/en/sub-agents, read by this reviewer): it overrides the session level; the Agent tool parameter and CLAUDE_CODE_EFFORT_LEVEL override it, as the record says."
+    },
+    {
+      "id": "n4",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-6-3",
+      "at": "payload/.claude/agents/joycraft-reviewer.md:9",
+      "summary": "The 3-word cut (d605b7f) removes three articles (\"the\") from one sentence; no rule changed or was lost."
+    },
+    {
+      "id": "n5",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-6-1",
+      "at": ".joycraft/local/effort-sweep/medium/results.json",
+      "summary": "The sweep measured text 8f7e003d867a; the shipped text 2bee1d2feeab differs only by the effort line and the 3-article cut, and the two-arm record covers that final text."
+    },
+    {
+      "id": "n6",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/text-reviewer-effort.test.ts",
+      "summary": "Declared class-1 new file matches its declaration; each test went red under its mutant and green after restore. It checks the record's structure, not the numbers against the untracked logs; this reviewer checked those by hand."
+    },
+    {
+      "id": "o1",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".agents/skills/joycraft-entry/SKILL.md",
+      "summary": "Outside path (no spec of this queue declares it): .agents/skills/joycraft-entry/SKILL.md; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o2",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".agents/skills/joycraft-verify/SKILL.md",
+      "summary": "Outside path (no spec of this queue declares it): .agents/skills/joycraft-verify/SKILL.md; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o3",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".claude/agents/joycraft-reviewer.md",
+      "summary": "Outside path (no spec of this queue declares it): .claude/agents/joycraft-reviewer.md; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o4",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".claude/skills/joycraft-entry/SKILL.md",
+      "summary": "Outside path (no spec of this queue declares it): .claude/skills/joycraft-entry/SKILL.md; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o5",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".claude/skills/joycraft-verify/SKILL.md",
+      "summary": "Outside path (no spec of this queue declares it): .claude/skills/joycraft-verify/SKILL.md; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o6",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/installation.json",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/installation.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o7",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/references/setup.md",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/references/setup.md; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o8",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/references/workflow.md",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/references/workflow.md; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o9",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/runtime/close.mjs",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/runtime/close.mjs; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o10",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/runtime/wiring.mjs",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/runtime/wiring.mjs; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o11",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/follow-ups.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/follow-ups.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o12",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-1-implementer-fails-before.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-1-implementer-fails-before.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o13",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-2-implementer-fails-before.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-2-implementer-fails-before.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o14",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-2-implementer-focused-20261129T014531473Z-26574-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-2-implementer-focused-20261129T014531473Z-26574-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o15",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-3-implementer-fails-before.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-3-implementer-fails-before.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o16",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-4-implementer-fails-before.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-4-implementer-fails-before.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o17",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-4-implementer-focused-20261129T020507750Z-7692-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-4-implementer-focused-20261129T020507750Z-7692-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o18",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-5-implementer-fails-before.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-5-implementer-fails-before.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o19",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-5-implementer-focused-20261129T021240967Z-25133-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-5-implementer-focused-20261129T021240967Z-25133-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o20",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-6-gate-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-6-gate-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o21",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-6-gate-2.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-6-gate-2.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o22",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-8-fix1-focused.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-8-fix1-focused.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o23",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-8-implementer-fails-before.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-8-implementer-fails-before.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o24",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-8-implementer-focused.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-8-implementer-focused.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o25",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-fails-before.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-fails-before.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o26",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-focused-spec9-tags.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-focused-spec9-tags.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o27",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-probes.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-probes.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o28",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-effort-probe.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-effort-probe.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o29",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-fails-before-2.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-fails-before-2.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o30",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-fails-before.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-fails-before.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o31",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-focused-spec9-tags.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-focused-spec9-tags.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o32",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-probes.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-probes.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o33",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-fails-before.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-fails-before.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o34",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T024600928Z-44528-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T024600928Z-44528-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o35",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T034614588Z-93112-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T034614588Z-93112-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o36",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T045807066Z-67711-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T045807066Z-67711-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o37",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T045807066Z-67711-2.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T045807066Z-67711-2.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o38",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-spec9-tags.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-spec9-tags.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o39",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T014312923Z-21166-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T014312923Z-21166-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o40",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T015119564Z-30110-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T015119564Z-30110-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o41",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T015641645Z-55787-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T015641645Z-55787-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o42",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T020120724Z-75532-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T020120724Z-75532-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o43",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T021031104Z-91465-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T021031104Z-91465-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o44",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r2-revert-askline.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r2-revert-askline.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o45",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r3-revert-askline.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r3-revert-askline.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o46",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r4-revert-askline.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r4-revert-askline.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o47",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r5-revert-askline.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r5-revert-askline.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o48",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-revert-references.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-revert-references.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o49",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-revert-wiring.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-revert-wiring.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o50",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T015114538Z-29931-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T015114538Z-29931-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o51",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T015638611Z-55611-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T015638611Z-55611-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o52",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T020116210Z-75334-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T020116210Z-75334-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o53",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T021038854Z-91678-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T021038854Z-91678-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o54",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r2-revert-wiring-close.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r2-revert-wiring-close.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o55",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r3-revert-wiring-close.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r3-revert-wiring-close.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o56",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r4-revert-wiring-close.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r4-revert-wiring-close.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o57",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-revert-wiring-close.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-revert-wiring-close.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o58",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T020448459Z-7400-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T020448459Z-7400-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o59",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T021027415Z-91316-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T021027415Z-91316-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o60",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-full-suite.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-full-suite.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o61",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-pointers.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-pointers.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o62",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-verify-only.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-verify-only.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o63",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-revert-pointers.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-revert-pointers.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o64",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T020708265Z-88652-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T020708265Z-88652-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o65",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T022745310Z-59892-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T022745310Z-59892-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o66",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T031333084Z-30045-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T031333084Z-30045-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o67",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-spec4-tags.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-spec4-tags.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o68",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-probe-tampered-record.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-probe-tampered-record.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o69",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-default-cost.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-default-cost.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o70",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-probe-from-record.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-probe-from-record.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o71",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-revert-attempts.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-revert-attempts.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o72",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-default-cost.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-default-cost.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o73",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-focused-spec4-tags.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-focused-spec4-tags.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o74",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-revert-attempts.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-revert-attempts.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o75",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-revert-attempts.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-revert-attempts.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o76",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-revert-script.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-revert-script.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o77",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-20261129T022736474Z-59650-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-20261129T022736474Z-59650-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o78",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-20261129T031324620Z-29774-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-20261129T031324620Z-29774-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o79",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-spec5-tags.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-spec5-tags.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o80",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-probes.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-probes.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o81",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r2-focused-spec5-tags.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r2-focused-spec5-tags.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o82",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r2-revert-and-probes.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r2-revert-and-probes.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o83",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-revert-mutants.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-revert-mutants.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o84",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-rule-simulation.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-rule-simulation.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o85",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T015633317Z-55417-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T015633317Z-55417-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o86",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T020111219Z-75142-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T020111219Z-75142-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o87",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T021045504Z-92027-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T021045504Z-92027-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o88",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-r2-revert-nopage.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-r2-revert-nopage.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o89",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-r3-revert-flag.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-r3-revert-flag.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o90",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-revert-wiring.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-revert-wiring.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o91",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T031318641Z-29573-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T031318641Z-29573-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o92",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T042303024Z-2982-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T042303024Z-2982-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o93",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T052026336Z-79212-1.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T052026336Z-79212-1.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o94",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-spec9-tags.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-spec9-tags.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o95",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-probes.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-probes.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o96",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-focused-spec9-tags.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-focused-spec9-tags.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o97",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-probes.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-probes.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o98",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-revert-mutants.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-revert-mutants.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o99",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-focused-spec9-tags.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-focused-spec9-tags.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o100",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-probes.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-probes.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o101",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-revert-mutants.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-revert-mutants.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o102",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-revert-mutants.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-revert-mutants.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o103",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-simulation.log",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-simulation.log; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o104",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o105",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-1-r2.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-1-r2.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o106",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-1-r3.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-1-r3.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o107",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-1-r4.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-1-r4.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o108",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-1-r5.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-1-r5.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o109",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-1.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-1.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o110",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-2-r2.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-2-r2.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o111",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-2-r3.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-2-r3.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o112",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-2-r4.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-2-r4.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o113",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-2.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-2.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o114",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-3-r2.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-3-r2.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o115",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-3.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-3.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o116",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-4-r2.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-4-r2.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o117",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-4-r3.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-4-r3.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o118",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-4.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-4.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o119",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-5-r2.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-5-r2.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o120",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-5.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-5.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o121",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-8-r2.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-8-r2.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o122",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-8-r3.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-8-r3.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o123",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-8.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-8.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o124",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-9-r2.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-9-r2.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o125",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-9-r3.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-9-r3.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o126",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-9.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-9.report.json; from other specs, installs or review records, not reviewed here."
+    },
+    {
+      "id": "o127",
+      "class": "note",
+      "origin": "unknown",
+      "at": "payload/PIN",
+      "summary": "Outside path (no spec of this queue declares it): payload/PIN; from other specs, installs or review records, not reviewed here."
+    }
+  ]
+}

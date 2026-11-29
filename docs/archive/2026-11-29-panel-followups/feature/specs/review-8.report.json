@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "e9e226b2d2fea7bd7ece8817ee54d966d4cf9d03",
+    "queuePath": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+    "specId": 8,
+    "specPath": "docs/features/2026-11-29-panel-followups/specs/08-work-line-wording.md",
+    "criteria": [
+      {
+        "id": "spec-8-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/08-work-line-wording.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "AGENTS.md",
+        "kind": "code",
+        "sha256": "89463f163b6daaab911162b3e53f1c09b92d9c5790022b3a0ce85d5b517a35a2",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "look-scope",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "c51c510be87803e59f11cbcedea3ad06cb8d35cc67b4493193018062c5cad7b4",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "7646aab0b846d1f9a20faafc762c8b8aa109e81281a6d997d5b9e1df21fba6ab",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/08-work-line-wording.md",
+        "kind": "requirement",
+        "sha256": "4ba22a163a2ae239e7de34fc2655ae4ee0294aab8dd87dfec65063d585755571",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.joycraft/runtime/wiring.mjs",
+        "kind": "code",
+        "sha256": "ef0fbfc43cc6b99f8104e5f4abf6275f79d1f9ef333f5de811d5cb75bab913e8",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-small-job.test.ts",
+        "kind": "check",
+        "sha256": "fd4c230917beb11bd81f568019bf622f687a43122b7644bfb1096adf6140e80a",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          8
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-panel-followups/brief.md",
+          "anchors": [
+            "look-scope",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "ad30805c41f70888819ed08d04b89e618a8dae4ef7430c7b10d907b78bb5052a"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a68043ba7c8cf2343"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "FAIL",
+  "createdAt": "2026-11-29T01:58:24.405Z",
+  "flows": [
+    {
+      "id": "flow-spec-8-1",
+      "criteria": [
+        "spec-8-1"
+      ],
+      "subjectIdentity": "ad30805c41f70888819ed08d04b89e618a8dae4ef7430c7b10d907b78bb5052a",
+      "representativeInput": "Small-job, Look and Close sentences of the Work line in origin/main, 4935456 (spec 2) and HEAD wiring.mjs, compared sentence by sentence; entry-check block word count; AGENTS.md block; scratch copy with the spec-2 wiring.mjs.",
+      "expected": "f1-f3 phrases present; Work line <= 480 words; the three shortened sentences keep their rules (state/input + expected result + check; outside source via caller, network stubbed, good and failed reply; no page for this brief, build and check each line); AGENTS.md block matches.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator ran it green at HEAD, 842 passed)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "FAIL",
+          "actual": "Focused run exit 0 (62 passed); revert run with the spec-2 wiring.mjs exit 1, 7 tests red incl. spec-8-1. Word count exactly 480; AGENTS.md carries every Work line; installed .joycraft/runtime/wiring.mjs equals payload; entry-check reports no managed-block drift here and flags a stale spec-2 block. f1, f2, f3 closed. Shortened sentences: \"Each line names a state or input, its expected result and its check\" and \"network stubbed, for a good and a failed reply\" keep their rules. \"Build no page for this brief.\" became \"Build no page.\": the scope \"for this brief\" that the criterion names is gone, so the rule now reads as no page at all inside a small job.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T015633317Z-55417-1.log",
+              "sha256": "b688c8cf14614826c24f6a574f443673ad7c7ff695ffe75d0f9bae0b5227cff6"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-revert-wiring.log",
+              "sha256": "c6627b28bc2c577abd3fda861c663fdb7264e68baaa0b34214d45d3d171248af"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-small-job.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "spec-8-1",
+      "at": "payload/.joycraft/runtime/wiring.mjs:29",
+      "summary": "\"Build no page for this brief.\" was shortened to \"Build no page.\" The criterion requires the rule \"no page for this brief\" to be kept. The new text drops what page is meant: a small job whose request is a web page or screen (\"add an About page\") now reads \"Build no page. Build and check each line.\", which contradicts the request; it also reads as an exception to the AGENTS.md engine-page rule for any document. Seen in HEAD wiring.mjs:29 and AGENTS.md; the test pins the shortened phrase, so it passes. The line is at exactly 480 words, so restoring the scope needs words freed elsewhere."
+    },
+    {
+      "id": "f2",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/wiring.mjs:29",
+      "summary": "\"Every other statement there is a reason for that answer.\" (1.11) is now \"Every other statement there is a reason.\" The spec-required phrase is present and context makes the answer the referent, but \"for that answer\" is dropped.",
+      "assumption": "The criterion pins only \"Every other statement there\"; read in context the meaning holds."
+    },
+    {
+      "id": "f3",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-8-1",
+      "summary": "Spec-2 follow-ups closed: f1 \"a flag with no output change\" present; f2 \"the screen's or output's one answer, also in each repeated item there\" and \"Every other statement there\" present; f3 \"read the renders yourself\" present. Other reworded sentences (\"names a state or input, its expected result and its check\", \"network stubbed, for a good and a failed reply\", \"Build and check each line\") keep their meaning."
+    },
+    {
+      "id": "f4",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/text-small-job.test.ts:36",
+      "summary": "Test changes match class 1 as the spec says: the pinned phrases change to the new wording, the spec-2 test gains the spec-8-1 tag and the new skip example; no assertion weakened. Revert run proves the pins can fail."
+    },
+    {
+      "id": "f5",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Outside paths (pin-payload, dogfood refresh of .joycraft/ installed copies and installation.json, queue JSON, follow-ups.json, spec 1/2 reviews, reports and receipts) are records or generated copies; installed wiring.mjs equals payload."
+    }
+  ],
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  }
+}

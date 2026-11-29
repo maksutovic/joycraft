@@ -1,0 +1,22 @@
+
+> joycraft@1.11.0 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+> vitest tests/trial-reviewer-bench.test.ts -t spec-9
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups[39m
+
+ [32m✓[39m tests/trial-reviewer-bench.test.ts [2m([22m[2m32 tests[22m[2m | [22m[33m22 skipped[39m[2m)[22m[33m 11651[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by more than the floor fails, and the record keeps both arms per group [33m 1774[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm and ends same-text, which --record refuses [33m 2093[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-3] the text hash covers each file's name and length, so text moved from one file to the next is another text [33m 542[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-1] blind: a review gets no arm name in its environment, arguments, prompt or folder, and no score, scorer prompt or earlier result is under any folder it can read [33m 1468[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-2] the tolerance of a group is never below its floor, a named constant with its reason beside it [33m 582[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-4] --record keeps real comparisons only: not fewer than 2 runs per arm and not another reviewer's run, also through --from [33m 2760[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-4] a review that exits 0 with no parseable result makes the run incomplete, never a clean control [33m 2318[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m10 passed[39m[22m[2m | [22m[33m22 skipped[39m[90m (32)[39m
+[2m   Start at [22m 19:35:59
+[2m   Duration [22m 11.93s[2m (transform 51ms, setup 0ms, collect 55ms, tests 11.65s, environment 0ms, prepare 47ms)[22m
+
+joycraft-evidence: {"wallMs":12653,"load":[7.31689453125,7.3349609375],"cores":14,"loaded":false,"argv":["pnpm","test","tests/trial-reviewer-bench.test.ts","-t","spec-9"],"exitCode":0,"timedOut":false,"revision":"79feaa956c32a536d6e987cb4dc288391d68988f","dirty":true}

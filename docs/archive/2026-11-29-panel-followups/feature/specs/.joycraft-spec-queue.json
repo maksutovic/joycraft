@@ -1,0 +1,944 @@
+{
+  "schemaVersion": 1,
+  "feature": "panel-followups",
+  "specs": [
+    {
+      "id": 1,
+      "file": "01-ask-rule.md",
+      "depends_on": [],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-panel-followups/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "ask-rule",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-29-panel-followups/specs/01-ask-rule.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/wiring.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/workflow.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/setup.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.agents/skills/joycraft-entry/SKILL.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/text-ask-rule.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/install-v1.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-trust-sentence.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "AGENTS.md",
+            "kind": "code"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-1-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/01-ask-rule.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-1-2",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/01-ask-rule.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-1-3",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/01-ask-rule.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-29T01:41:21.856Z"
+      },
+      "reopened": [
+        {
+          "at": "2026-11-29T01:49:54.860Z",
+          "reason": "spec 2 rewrote the managed Work line in wiring.mjs and the repo AGENTS.md block (ask line itself unchanged)",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-1.report.json",
+            "sha256": "1f938cf7edb4e6f717ac168ed00fd60905a5b203918c49e93acbb04488da4c70"
+          },
+          "changed": [
+            "AGENTS.md",
+            "payload/.joycraft/runtime/wiring.mjs"
+          ]
+        },
+        {
+          "at": "2026-11-29T01:55:13.039Z",
+          "reason": "spec 8 changed the Work line in wiring.mjs and AGENTS.md (ask line unchanged)",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r2.report.json",
+            "sha256": "bb02f02e339f001ba9f332fd00129fae8f75ce9aae62e23645b4f85ae01ee5ce"
+          },
+          "changed": [
+            "AGENTS.md",
+            "payload/.joycraft/runtime/wiring.mjs"
+          ]
+        },
+        {
+          "at": "2026-11-29T01:59:53.404Z",
+          "reason": "spec 8 fix round restored 'for this brief' and trimmed three Work-line words (ask line unchanged)",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r3.report.json",
+            "sha256": "9a68dfcbcaa9e55f81b6a50a50b05e94f57aa8eb0792365eb317fb3c2a598b00"
+          },
+          "changed": [
+            "AGENTS.md",
+            "payload/.joycraft/runtime/wiring.mjs"
+          ]
+        },
+        {
+          "at": "2026-11-29T02:04:35.656Z",
+          "reason": "spec 3 deleted the Execution Profile section of AGENTS.md (outside the managed block); re-review after spec 4, which also edits AGENTS.md",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r4.report.json",
+            "sha256": "739b5ef079cefcccf244c47685f030759d7a54078530949e83c872ee2671458f"
+          },
+          "changed": [
+            "AGENTS.md",
+            "payload/.agents/skills/joycraft-entry/SKILL.md",
+            "payload/.joycraft/references/setup.md"
+          ]
+        }
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r5.report.json",
+        "sha256": "5f149761573db8ca4a1ae48c5b153cb4096041a8e7811845afefb9db1ec72699"
+      }
+    },
+    {
+      "id": 2,
+      "file": "02-look-scope.md",
+      "depends_on": [
+        1
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-panel-followups/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "look-scope",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-29-panel-followups/specs/02-look-scope.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/wiring.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/close.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "tests/text-small-job.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-close.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "AGENTS.md",
+            "kind": "code"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-2-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/02-look-scope.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-2-2",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/02-look-scope.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-2-3",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/02-look-scope.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-29T01:49:24.493Z"
+      },
+      "reopened": [
+        {
+          "at": "2026-11-29T01:55:12.981Z",
+          "reason": "spec 8 restored meaning in the Work line wording and its pins",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-2.report.json",
+            "sha256": "05229a12b5104dbc9aef7e9e276841eebf3fccf9360237ab1f63868a6b2fadeb"
+          },
+          "changed": [
+            "AGENTS.md",
+            "payload/.joycraft/runtime/wiring.mjs",
+            "tests/text-small-job.test.ts"
+          ]
+        },
+        {
+          "at": "2026-11-29T01:59:53.453Z",
+          "reason": "spec 8 fix round restored 'for this brief' and trimmed three Work-line words (ask line unchanged)",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-2-r2.report.json",
+            "sha256": "fc87b252669dd6bcabd5bb12061174bc4e25d77b7968e072f7f23d3f7abe1bb4"
+          },
+          "changed": [
+            "AGENTS.md",
+            "payload/.joycraft/runtime/wiring.mjs",
+            "tests/text-small-job.test.ts"
+          ]
+        },
+        {
+          "at": "2026-11-29T02:04:35.707Z",
+          "reason": "spec 3 deleted the Execution Profile section of AGENTS.md (outside the managed block); re-review after spec 4, which also edits AGENTS.md",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-2-r3.report.json",
+            "sha256": "80abd67064a49eed303179dcd43b7900552f2eb5614dd8642c6379d5e8c23720"
+          },
+          "changed": [
+            "AGENTS.md"
+          ]
+        }
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-2-r4.report.json",
+        "sha256": "f313c90d2abc468ac91093d9972e888f2c07c608c5c8d43ace1dd4c08a41cd48"
+      }
+    },
+    {
+      "id": 3,
+      "file": "03-dead-pointers.md",
+      "depends_on": [
+        8
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-panel-followups/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "dead-pointers",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.agents/skills/joycraft-entry/SKILL.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/setup.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.agents/skills/joycraft-verify/SKILL.md",
+            "kind": "code"
+          },
+          {
+            "path": "AGENTS.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/text-dead-pointers.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-3-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-3-2",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-3-3",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-29T02:04:04.796Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-3-r2.report.json",
+        "sha256": "9abf282028d10f1910d5f01f7bc8973c581237788cce489cc151ecf07d4aee5e"
+      }
+    },
+    {
+      "id": 4,
+      "file": "04-bench-hygiene.md",
+      "depends_on": [],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-panel-followups/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "bench",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "scripts/trial/reviewer-bench.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "docs/context/institutional-knowledge.md",
+            "kind": "code"
+          },
+          {
+            "path": "AGENTS.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/trial-reviewer-bench.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-4-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-4-2",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-4-3",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-29T02:06:31.557Z"
+      },
+      "reopened": [
+        {
+          "at": "2026-11-29T02:27:23.237Z",
+          "reason": "spec 5 rewrote reviewer-bench.mjs (two-arm rule) and its tests",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-4.report.json",
+            "sha256": "545a636a813afa684ec1fdab80279796a90dc09a41932be41ce490cfa12ed718"
+          },
+          "changed": [
+            "scripts/trial/reviewer-bench.mjs",
+            "tests/trial-reviewer-bench.test.ts"
+          ]
+        },
+        {
+          "at": "2026-11-29T11:12:18.247Z",
+          "reason": "spec 6 rewrote the [AC:sl3-07-bench-current] pin in tests/trial-reviewer-bench.test.ts for the two-arm record and recorded scripts/trial/reviewer-bench.json; spec 9's fixes changed reviewer-bench.mjs after this spec was accepted",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-4-r3.report.json",
+            "sha256": "e67699e025dab630a3ac1722e20bbc4695fc34d199f3485155c6147ce8facd22"
+          },
+          "changed": [
+            "docs/context/institutional-knowledge.md",
+            "scripts/trial/reviewer-bench.mjs",
+            "tests/trial-reviewer-bench.test.ts"
+          ]
+        }
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-4-r4.report.json",
+        "sha256": "0bf065b519f6072e77a5782d068fb5d065150e6c38a06096f3a1c29460cecc3e"
+      }
+    },
+    {
+      "id": 5,
+      "file": "05-bench-baseline.md",
+      "depends_on": [
+        4
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-panel-followups/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "bench",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-29-panel-followups/specs/05-bench-baseline.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "scripts/trial/reviewer-bench.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "scripts/trial/reviewer-bench.json",
+            "kind": "code"
+          },
+          {
+            "path": "tests/trial-reviewer-bench.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-5-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/05-bench-baseline.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-5-2",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/05-bench-baseline.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-5-3",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/05-bench-baseline.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-5-4",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/05-bench-baseline.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-29T02:26:49.422Z"
+      },
+      "reopened": [
+        {
+          "at": "2026-11-29T03:13:04.480Z",
+          "reason": "spec 9 changed reviewer-bench.mjs (blinding, tolerance floor, hash, record guards) and its tests",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-5.report.json",
+            "sha256": "234cf13306ea9ea1ac9232df19e292fba0e10016a7543cc783705572d555c4a1"
+          },
+          "changed": [
+            "scripts/trial/reviewer-bench.mjs",
+            "tests/trial-reviewer-bench.test.ts"
+          ]
+        },
+        {
+          "at": "2026-11-29T11:12:18.309Z",
+          "reason": "spec 6 rewrote the [AC:sl3-07-bench-current] pin in tests/trial-reviewer-bench.test.ts for the two-arm record and recorded scripts/trial/reviewer-bench.json; spec 9's fixes changed reviewer-bench.mjs after this spec was accepted",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-5-r2.report.json",
+            "sha256": "61805b0d2bfc45938963531251c15174dfe4352ee9faaf34ae47f55bf4f38f5f"
+          },
+          "changed": [
+            "scripts/trial/reviewer-bench.json",
+            "scripts/trial/reviewer-bench.mjs",
+            "tests/trial-reviewer-bench.test.ts"
+          ]
+        }
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-5-r3.report.json",
+        "sha256": "e212215d51a891c76ad9397e8220a0cb1f2190f77d3a9e8cb2ef4dcec7a871e0"
+      }
+    },
+    {
+      "id": 6,
+      "file": "06-effort-sweep.md",
+      "depends_on": [
+        3,
+        9
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-panel-followups/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "effort-sweep",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-29-panel-followups/specs/06-effort-sweep.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.claude/agents/joycraft-reviewer.md",
+            "kind": "code"
+          },
+          {
+            "path": "scripts/trial/reviewer-bench.json",
+            "kind": "code"
+          },
+          {
+            "path": "docs/research/2026-11-29-reviewer-effort-sweep.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/text-reviewer-effort.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/trial-reviewer-bench.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-6-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/06-effort-sweep.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-6-2",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/06-effort-sweep.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-6-3",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/06-effort-sweep.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-29T11:12:01.422Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-6.report.json",
+        "sha256": "3d4f6bf8a5935b182ce8ba00811c561da6ff6408eb896f5d72942e177ca6fa69"
+      }
+    },
+    {
+      "id": 7,
+      "file": "07-release-1-12-0.md",
+      "depends_on": [
+        6
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-panel-followups/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "release",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-29-panel-followups/specs/07-release-1-12-0.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "package.json",
+            "kind": "code"
+          },
+          {
+            "path": "src/joycraft-release.json",
+            "kind": "code"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/public-docs.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-7-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/07-release-1-12-0.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-7-2",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/07-release-1-12-0.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-29T13:34:23.687Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-7.report.json",
+        "sha256": "01e32799e7806cb9ab4dcb9ea00789f279cd44b367780ac61cd6c0553f3fbb61"
+      }
+    },
+    {
+      "id": 8,
+      "file": "08-work-line-wording.md",
+      "depends_on": [
+        2
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-panel-followups/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "look-scope",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-29-panel-followups/specs/08-work-line-wording.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/wiring.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "AGENTS.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/text-small-job.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-8-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/08-work-line-wording.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-29T01:55:03.550Z"
+      },
+      "reopened": [
+        {
+          "at": "2026-11-29T02:04:35.754Z",
+          "reason": "spec 3 deleted the Execution Profile section of AGENTS.md (outside the managed block); re-review after spec 4, which also edits AGENTS.md",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-8-r2.report.json",
+            "sha256": "559e381d5a81a34308a3c7123d2ac350c83ceee4b94c38abfea3eeab4c4309f9"
+          },
+          "changed": [
+            "AGENTS.md"
+          ]
+        }
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-8-r3.report.json",
+        "sha256": "acb74cac25a800498e314943730bf98ba376d793283ae6ba2a70bfacc1f52875"
+      }
+    },
+    {
+      "id": 9,
+      "file": "09-bench-rule-fixes.md",
+      "depends_on": [
+        5
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-panel-followups/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "bench",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "scripts/trial/reviewer-bench.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "docs/context/institutional-knowledge.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/trial-reviewer-bench.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-9-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-9-2",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-9-3",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-9-4",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-29T03:12:17.341Z"
+      },
+      "reopened": [
+        {
+          "at": "2026-11-29T11:12:18.356Z",
+          "reason": "spec 6 rewrote the [AC:sl3-07-bench-current] pin in tests/trial-reviewer-bench.test.ts for the two-arm record and recorded scripts/trial/reviewer-bench.json; spec 9's fixes changed reviewer-bench.mjs after this spec was accepted",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-9-r3.report.json",
+            "sha256": "37d8ce1b7b16c062955f2fe4efb90d242b12eed50d2a631e23cc675f4f1a7e73"
+          },
+          "changed": [
+            "tests/trial-reviewer-bench.test.ts"
+          ]
+        }
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-9-r4.report.json",
+        "sha256": "acb171739e24fbcd2b8891dd9fe769a9029f890c701bf61a177ff3734a23cf82"
+      }
+    }
+  ]
+}

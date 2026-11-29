@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "b0b80c5bc8cd325a1c1e48f102fb5b0b4fa096b4",
+    "queuePath": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+    "specId": 2,
+    "specPath": "docs/features/2026-11-29-panel-followups/specs/02-look-scope.md",
+    "criteria": [
+      {
+        "id": "spec-2-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/02-look-scope.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-2-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/02-look-scope.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-2-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/02-look-scope.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "AGENTS.md",
+        "kind": "code",
+        "sha256": "faaaabc6508a7bbfc91c306f16029335022f9ce0c40d29f3d34edb1da318f1bd",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "look-scope",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "c51c510be87803e59f11cbcedea3ad06cb8d35cc67b4493193018062c5cad7b4",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "609686e75881fed7f5e75466b9ea7887158d2ec83c43cee26b7befb55c429106",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/02-look-scope.md",
+        "kind": "requirement",
+        "sha256": "97a9e1dc3e7feee485eb43ebe9205fb5f9c15ff9035ef90ab1c52ef03d654dbc",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.joycraft/runtime/close.mjs",
+        "kind": "code",
+        "sha256": "0009fae273e0ad9606bd74d2519f7ec5dcefb4061e0988960604d0e828152007",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/wiring.mjs",
+        "kind": "code",
+        "sha256": "d4efd63b902aede82ca27c147b6d05d63d686029cd3d20623776de8036a08d70",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-close.test.ts",
+        "kind": "check",
+        "sha256": "ad4162b8c87529f7edbb68ffbe25b1b36abf0237a46155cd63c03ece97648a42",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-small-job.test.ts",
+        "kind": "check",
+        "sha256": "deb352afb27fcc3263b47ec41e15a43b852030d86917c97a61ed94f1447d9c99",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-panel-followups/brief.md",
+          "anchors": [
+            "look-scope",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "5f3397d4f59054b5e339ecb0668e1964e256db52043b3094499ad4ea58fa0c7a"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "ab9884032500e4018"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "createdAt": "2026-11-29T02:02:25.216Z",
+  "flows": [
+    {
+      "id": "flow-spec-2-1",
+      "criteria": [
+        "spec-2-1"
+      ],
+      "subjectIdentity": "5f3397d4f59054b5e339ecb0668e1964e256db52043b3094499ad4ea58fa0c7a",
+      "representativeInput": "git diff e9e226b..b0b80c5 of payload/.joycraft/runtime/wiring.mjs and AGENTS.md (spec 8 fix round); scratch copy with wiring.mjs and close.mjs from 4935456^.",
+      "expected": "Small-job line still scopes the answer rules and the Look to output a person reads and says a no-output job writes Look: not needed: <why>.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator ran it green at HEAD, 842 passed)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "The fix round changed only other sentences (With no Git commit, Each line:, Build no page for this brief., says so on screen). The skip sentence is byte-identical and still follows \"with no gap. \" directly, so \"these rules\" still names the answer rules. Installed .joycraft/runtime/wiring.mjs equals payload (cmp); AGENTS.md managed block carries the same text. Focused run exit 0 (76 passed); revert run exit 1 with the spec-2-1 test red.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T020116210Z-75334-1.log",
+              "sha256": "90609e144f3d9bbf5e8ad3e1176dec3fd8cad5a58256413b84b0670183b8e39c"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r3-revert-wiring-close.log",
+              "sha256": "ecedcac0cdc5f3d7ce81203ea28861a4a80f77b2eed6078c023271855957bf25"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-small-job.test.ts",
+              "tests/runtime-close.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-2-2",
+      "criteria": [
+        "spec-2-2"
+      ],
+      "subjectIdentity": "5f3397d4f59054b5e339ecb0668e1964e256db52043b3094499ad4ea58fa0c7a",
+      "representativeInput": "close.mjs and runtime-close.test.ts unchanged since round 2 (diff e9e226b..HEAD empty); lookResult probed with \"not needed\", \"NOT NEEDED :  \", \"not needed: refactor only\", \"OK\", and a brief with no Look line.",
+      "expected": "close accepts Look: not needed: <reason> without --accept; refuses an empty reason and a missing Look line.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator ran it green at HEAD, 842 passed)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "spec-2-2 test green at HEAD. Probe: both reasonless variants match the refusal regex at close.mjs:189, the reasoned variant and OK do not; a brief with no Look line gives null (missing-Look refusal). Revert run: spec-2-2 red.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T020116210Z-75334-1.log",
+              "sha256": "90609e144f3d9bbf5e8ad3e1176dec3fd8cad5a58256413b84b0670183b8e39c"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r3-revert-wiring-close.log",
+              "sha256": "ecedcac0cdc5f3d7ce81203ea28861a4a80f77b2eed6078c023271855957bf25"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-small-job.test.ts",
+              "tests/runtime-close.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-2-3",
+      "criteria": [
+        "spec-2-3"
+      ],
+      "subjectIdentity": "5f3397d4f59054b5e339ecb0668e1964e256db52043b3094499ad4ea58fa0c7a",
+      "representativeInput": "tests/text-small-job.test.ts at HEAD, its diff e9e226b..HEAD, and the 480-word cap test.",
+      "expected": "Work line inside its cap; pins change only for stated new text.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator ran it green at HEAD, 842 passed)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Cap test green in the focused run. Pin diff since round 2 is exactly the four fix-round rewordings, each pin replaced one-for-one with the new text; no pin dropped. Revert run: reworded pins and the skip test red.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T020116210Z-75334-1.log",
+              "sha256": "90609e144f3d9bbf5e8ad3e1176dec3fd8cad5a58256413b84b0670183b8e39c"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r3-revert-wiring-close.log",
+              "sha256": "ecedcac0cdc5f3d7ce81203ea28861a4a80f77b2eed6078c023271855957bf25"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-small-job.test.ts",
+              "tests/runtime-close.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/wiring.mjs:29",
+      "summary": "Round-2 follow-up f2 is closed: the line says \"Build no page for this brief.\" again (eea6538)."
+    },
+    {
+      "id": "f2",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Outside paths are records and installed copies: payload/PIN, .joycraft/ installed files and installation.json, queue JSON, follow-ups.json, review reports and receipts of specs 1, 2 and 8."
+    },
+    {
+      "id": "f3",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/text-small-job.test.ts:36",
+      "summary": "Test changes since round 2 match class 1: four pins changed to the stated new wording, no assertion weakened."
+    }
+  ]
+}

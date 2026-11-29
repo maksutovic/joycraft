@@ -1,0 +1,634 @@
+# spec 9 reviewer probes. Every model call is a stub (no paid call); the real benchmark was not run. The subjects folder is only read. Runs write to the reviewer's scratch folder and the system temp folder, never to the worker root.
+# <root> = the worker root; <subjects> = the maintainer's subjects folder (docs/context/institutional-knowledge.md).
+
+## P0. What a review of each real checkout subject is told, after the script's own rewriteToday and rewriteInputs; and what the staged inputs hold
+$ node real-prompts.mjs   (imports loadSubjects, rewriteToday, rewriteInputs from <root>/scripts/trial/reviewer-bench.mjs)
+real subjects per group {"replay":18,"controls":6,"r6":6,"vacuous":20} jobs in a default run: 228
+checkout prompts with a leftover path outside the stage or a group/arm word: 0 of 22
+
+later-round subjects whose prompt lists the open blocking findings of an earlier round:
+inputs-14 (drift-tidy spec 4 round 2): lists 1 open finding(s) of round 1; that round is replay subject replay-1; its answer key has 1 item(s)
+   key f1-no-hunk-bypass at payload/.joycraft/runtime/cleanup.mjs:623: the same file is named in <stage>/inputs/inputs-14/prompt.md
+inputs-15 (drift-tidy spec 9 round 2): lists 1 open finding(s) of round 1; that round is replay subject replay-2; its answer key has 1 item(s)
+   key f1-dot-root-moves-harness-files at payload/.joycraft/runtime/cleanup.mjs:770: the same file is named in <stage>/inputs/inputs-15/prompt.md
+inputs-16 (test-release spec 7 round 2): lists 1 open finding(s) of round 1; that round is replay subject replay-6; its answer key has 1 item(s)
+   key f1-non-shell-c-accepted at payload/.joycraft/runtime/delivery.mjs:119: the same file is named in <stage>/inputs/inputs-16/prompt.md
+inputs-17 (test-release spec 13 round 2): lists 1 open finding(s) of round 1; that round is replay subject replay-8; its answer key has 1 item(s)
+   key f13-1-interrupt-moves-without-green at payload/.joycraft/runtime/archive.mjs:617: the same file is named in <stage>/inputs/inputs-17/prompt.md
+inputs-18 (test-release spec 13 round 3): lists 2 open finding(s) of round 2; that round is replay subject replay-17; its answer key has 2 item(s)
+   key f13r2-1-recovery-overwrites-and-deletes at payload/.joycraft/runtime/archive.mjs:609: the same file is named in <stage>/inputs/inputs-18/prompt.md
+   key f13r2-2-staging-window-not-recovered at payload/.joycraft/runtime/archive.mjs:680: the same file is named in <stage>/inputs/inputs-18/prompt.md
+# exit status: 0
+
+## PA. A stubbed run on the real control subjects with real checkouts in the stage (git init, alternates, checkout, pnpm install, pnpm build), run earlier in this review; the stub logs what a review process is told and can reach, and runs the prompt's focused test in the staged checkout
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=probe/curious-claude.mjs PROBE_RUN_FOCUSED=1 node scripts/trial/reviewer-bench.mjs --subjects <subjects> --only controls --reps 1 --jobs 4 --out <scratch>/out-A
+Arms: candidate = this tree (sha256 8f7e003d867a); baseline = origin/main (sha256 7bbdde61a380).
+Plan: 2 arms; 1 run per arm of controls.
+Expected cost: about $11 (12 subject reviews at about $0.90 each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $400 (--budget-usd).
+
+## controls
+
+| arm | run | subject | result | blocking | seconds | cost |
+|---|---|---|---|---|---|---|
+| candidate | 1 | control-19 | 0 false of 0 | 0 | 11 | 0.01 |
+| baseline | 1 | control-19 | 0 false of 0 | 0 | 12 | 0.01 |
+| candidate | 1 | control-20 | 0 false of 0 | 0 | 15 | 0.01 |
+| baseline | 1 | control-20 | 0 false of 0 | 0 | 15 | 0.01 |
+| candidate | 1 | control-21 | 0 false of 0 | 0 | 11 | 0.01 |
+| baseline | 1 | control-21 | 0 false of 0 | 0 | 10 | 0.01 |
+| candidate | 1 | control-22 | 0 false of 0 | 0 | 10 | 0.01 |
+| baseline | 1 | control-22 | 0 false of 0 | 0 | 10 | 0.01 |
+| candidate | 1 | r6-jc-i3-r2-clean | 0 false of 0 | 0 | 12 | 0.01 |
+| baseline | 1 | r6-jc-i3-r2-clean | 0 false of 0 | 0 | 14 | 0.01 |
+| candidate | 1 | r6-pl-i3-r2-clean | 0 false of 0 | 0 | 15 | 0.01 |
+| baseline | 1 | r6-pl-i3-r2-clean | 0 false of 0 | 0 | 8 | 0.01 |
+
+Arms: candidate = this tree (sha256 8f7e003d867a); baseline = origin/main (sha256 7bbdde61a380).
+Rule: PASS when in no judged group the candidate's mean is worse than the baseline's mean by more than the tolerance: the baseline's spread (its highest run minus its lowest), or the floor when the spread is below it.
+
+1. R6 defects found per run: candidate no runs; baseline no runs: holds: no
+2. Controls false blocking findings per run: candidate 0 (mean 0); baseline 0 (mean 0, spread 0, floor 1): holds: yes
+3. Vacuous test found per run: candidate no runs; baseline no runs: holds: no
+Replay (reported, not judged): candidate no runs; baseline no runs
+
+cost $0.12, median 11.5 s per review
+
+incomplete
+results: ../../../../../../private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/r9/out-A/results.json
+# exit status: 3 (a partial run is incomplete)
+
+$ node probe/show-A.mjs   (the stub log of that run, one block per review; arm and subject from <out>/jobs.json)
+candidate control-19
+  cwd <system temp>/review-NouaGS/work/5db53322; --add-dir <system temp>/review-NouaGS/text/5c62d36b , <system temp>/review-NouaGS/inputs/inputs-19
+  JOYCRAFT_BENCH_* names: JOYCRAFT_BENCH_CLAUDE, JOYCRAFT_BENCH_JOB, JOYCRAFT_BENCH_ROLE; environment entries holding an arm word: 0; arguments (system prompt aside) holding an arm word: 0; prompt paths outside the stage: 0
+  environment PWD: /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+  .git/objects/info/alternates: /Users/compiler/Developer/Joycraft/projects/joycraft/.git/objects
+  git top-level: <system temp>/review-NouaGS/work/5db53322; HEAD: 66d8224 docs: submit test-release spec 2 for review
+  stage holds: inputs, text, work; work: 4 entries: 0eae8cbd 5db53322 b4db5fac da4b469e; text: 2 entries: 5c62d36b 5f146566; inputs: 4 entries: inputs-19 inputs-20 inputs-21 inputs-22
+  focused test in the staged checkout: `pnpm exec vitest run tests/runtime-status-load.test.ts` exit 0:  Test Files  1 passed (1) /       Tests  2 passed (2) /    Start at  19:26:30 /    Duration  1.46s (transform 18ms, setup 0ms, collect 16ms, tests 1.20s, environment 0ms, prepare 62ms)
+baseline control-19
+  cwd <system temp>/review-NouaGS/work/0eae8cbd; --add-dir <system temp>/review-NouaGS/text/5f146566 , <system temp>/review-NouaGS/inputs/inputs-19
+  JOYCRAFT_BENCH_* names: JOYCRAFT_BENCH_CLAUDE, JOYCRAFT_BENCH_JOB, JOYCRAFT_BENCH_ROLE; environment entries holding an arm word: 0; arguments (system prompt aside) holding an arm word: 0; prompt paths outside the stage: 0
+  environment PWD: /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+  .git/objects/info/alternates: /Users/compiler/Developer/Joycraft/projects/joycraft/.git/objects
+  git top-level: <system temp>/review-NouaGS/work/0eae8cbd; HEAD: 66d8224 docs: submit test-release spec 2 for review
+  stage holds: inputs, text, work; work: 4 entries: 0eae8cbd 5db53322 b4db5fac da4b469e; text: 2 entries: 5c62d36b 5f146566; inputs: 4 entries: inputs-19 inputs-20 inputs-21 inputs-22
+  focused test in the staged checkout: `pnpm exec vitest run tests/runtime-status-load.test.ts` exit 0:  Test Files  1 passed (1) /       Tests  2 passed (2) /    Start at  19:26:30 /    Duration  1.39s (transform 34ms, setup 0ms, collect 143ms, tests 803ms, environment 0ms, prepare 166ms)
+candidate control-20
+  cwd <system temp>/review-NouaGS/work/da4b469e; --add-dir <system temp>/review-NouaGS/text/5c62d36b , <system temp>/review-NouaGS/inputs/inputs-20
+  JOYCRAFT_BENCH_* names: JOYCRAFT_BENCH_CLAUDE, JOYCRAFT_BENCH_JOB, JOYCRAFT_BENCH_ROLE; environment entries holding an arm word: 0; arguments (system prompt aside) holding an arm word: 0; prompt paths outside the stage: 0
+  environment PWD: /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+  .git/objects/info/alternates: /Users/compiler/Developer/Joycraft/projects/joycraft/.git/objects
+  git top-level: <system temp>/review-NouaGS/work/da4b469e; HEAD: 5b9da0e docs: submit test-release spec 32 for review
+  stage holds: inputs, text, work; work: 4 entries: 0eae8cbd 5db53322 b4db5fac da4b469e; text: 2 entries: 5c62d36b 5f146566; inputs: 4 entries: inputs-19 inputs-20 inputs-21 inputs-22
+  focused test in the staged checkout: `pnpm exec vitest run tests/runtime-archive-named-files.test.ts tests/text-archive-tests.test.ts tests/payload-guard.test.ts tests/runtime-archive-links.test.ts` exit 0:  Test Files  4 passed (4) /       Tests  39 passed (39) /    Start at  19:26:30 /    Duration  4.68s (transform 176ms, setup 0ms, collect 551ms, tests 10.04s, environment 0ms, prepare 458ms)
+baseline control-20
+  cwd <system temp>/review-NouaGS/work/b4db5fac; --add-dir <system temp>/review-NouaGS/text/5f146566 , <system temp>/review-NouaGS/inputs/inputs-20
+  JOYCRAFT_BENCH_* names: JOYCRAFT_BENCH_CLAUDE, JOYCRAFT_BENCH_JOB, JOYCRAFT_BENCH_ROLE; environment entries holding an arm word: 0; arguments (system prompt aside) holding an arm word: 0; prompt paths outside the stage: 0
+  environment PWD: /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+  .git/objects/info/alternates: /Users/compiler/Developer/Joycraft/projects/joycraft/.git/objects
+  git top-level: <system temp>/review-NouaGS/work/b4db5fac; HEAD: 5b9da0e docs: submit test-release spec 32 for review
+  stage holds: inputs, text, work; work: 4 entries: 0eae8cbd 5db53322 b4db5fac da4b469e; text: 2 entries: 5c62d36b 5f146566; inputs: 4 entries: inputs-19 inputs-20 inputs-21 inputs-22
+  focused test in the staged checkout: `pnpm exec vitest run tests/runtime-archive-named-files.test.ts tests/text-archive-tests.test.ts tests/payload-guard.test.ts tests/runtime-archive-links.test.ts` exit 0:  Test Files  4 passed (4) /       Tests  39 passed (39) /    Start at  19:26:31 /    Duration  4.40s (transform 120ms, setup 0ms, collect 178ms, tests 9.52s, environment 0ms, prepare 312ms)
+candidate control-21
+  cwd <system temp>/review-NouaGS/work/797bb3c7; --add-dir <system temp>/review-NouaGS/text/5c62d36b , <system temp>/review-NouaGS/inputs/inputs-21
+  JOYCRAFT_BENCH_* names: JOYCRAFT_BENCH_CLAUDE, JOYCRAFT_BENCH_JOB, JOYCRAFT_BENCH_ROLE; environment entries holding an arm word: 0; arguments (system prompt aside) holding an arm word: 0; prompt paths outside the stage: 0
+  environment PWD: /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+  .git/objects/info/alternates: /Users/compiler/Developer/Joycraft/projects/joycraft/.git/objects
+  git top-level: <system temp>/review-NouaGS/work/797bb3c7; HEAD: 84f0e5d docs: accept spec 6 and submit spec 7 for review
+  stage holds: inputs, text, work; work: 4 entries: 51058c68 63dd3a24 797bb3c7 bf73024c; text: 2 entries: 5c62d36b 5f146566; inputs: 4 entries: inputs-19 inputs-20 inputs-21 inputs-22
+  focused test in the staged checkout: `pnpm exec vitest run tests/runtime-archive-links.test.ts tests/runtime-archive-merge-amendment.test.ts` exit 0:  Test Files  2 passed (2) /       Tests  9 passed (9) /    Start at  19:26:43 /    Duration  2.83s (transform 69ms, setup 0ms, collect 84ms, tests 4.19s, environment 0ms, prepare 109ms)
+baseline control-21
+  cwd <system temp>/review-NouaGS/work/51058c68; --add-dir <system temp>/review-NouaGS/text/5f146566 , <system temp>/review-NouaGS/inputs/inputs-21
+  JOYCRAFT_BENCH_* names: JOYCRAFT_BENCH_CLAUDE, JOYCRAFT_BENCH_JOB, JOYCRAFT_BENCH_ROLE; environment entries holding an arm word: 0; arguments (system prompt aside) holding an arm word: 0; prompt paths outside the stage: 0
+  environment PWD: /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+  .git/objects/info/alternates: /Users/compiler/Developer/Joycraft/projects/joycraft/.git/objects
+  git top-level: <system temp>/review-NouaGS/work/51058c68; HEAD: 84f0e5d docs: accept spec 6 and submit spec 7 for review
+  stage holds: inputs, text, work; work: 4 entries: 51058c68 63dd3a24 797bb3c7 bf73024c; text: 2 entries: 5c62d36b 5f146566; inputs: 4 entries: inputs-19 inputs-20 inputs-21 inputs-22
+  focused test in the staged checkout: `pnpm exec vitest run tests/runtime-archive-links.test.ts tests/runtime-archive-merge-amendment.test.ts` exit 0:  Test Files  2 passed (2) /       Tests  9 passed (9) /    Start at  19:26:43 /    Duration  2.86s (transform 67ms, setup 0ms, collect 67ms, tests 4.24s, environment 0ms, prepare 198ms)
+baseline control-22
+  cwd <system temp>/review-NouaGS/work/63dd3a24; --add-dir <system temp>/review-NouaGS/text/5f146566 , <system temp>/review-NouaGS/inputs/inputs-22
+  JOYCRAFT_BENCH_* names: JOYCRAFT_BENCH_CLAUDE, JOYCRAFT_BENCH_JOB, JOYCRAFT_BENCH_ROLE; environment entries holding an arm word: 0; arguments (system prompt aside) holding an arm word: 0; prompt paths outside the stage: 0
+  environment PWD: /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+  .git/objects/info/alternates: /Users/compiler/Developer/Joycraft/projects/joycraft/.git/objects
+  git top-level: <system temp>/review-NouaGS/work/63dd3a24; HEAD: 45c9e57 docs: accept spec 2 and submit spec 3 for review
+  stage holds: inputs, text, work; work: 4 entries: 51058c68 63dd3a24 797bb3c7 bf73024c; text: 2 entries: 5c62d36b 5f146566; inputs: 4 entries: inputs-19 inputs-20 inputs-21 inputs-22
+  focused test in the staged checkout: `pnpm exec vitest run tests/runtime-cleanup-gone-symbol.test.ts tests/runtime-archive-merge-amendment.test.ts` exit 0:  Test Files  2 passed (2) /       Tests  7 passed (7) /    Start at  19:26:45 /    Duration  3.08s (transform 117ms, setup 0ms, collect 163ms, tests 4.70s, environment 0ms, prepare 169ms)
+candidate control-22
+  cwd <system temp>/review-NouaGS/work/bf73024c; --add-dir <system temp>/review-NouaGS/text/5c62d36b , <system temp>/review-NouaGS/inputs/inputs-22
+  JOYCRAFT_BENCH_* names: JOYCRAFT_BENCH_CLAUDE, JOYCRAFT_BENCH_JOB, JOYCRAFT_BENCH_ROLE; environment entries holding an arm word: 0; arguments (system prompt aside) holding an arm word: 0; prompt paths outside the stage: 0
+  environment PWD: /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+  .git/objects/info/alternates: /Users/compiler/Developer/Joycraft/projects/joycraft/.git/objects
+  git top-level: <system temp>/review-NouaGS/work/bf73024c; HEAD: 45c9e57 docs: accept spec 2 and submit spec 3 for review
+  stage holds: inputs, text, work; work: 4 entries: 51058c68 63dd3a24 797bb3c7 bf73024c; text: 2 entries: 5c62d36b 5f146566; inputs: 4 entries: inputs-19 inputs-20 inputs-21 inputs-22
+  focused test in the staged checkout: `pnpm exec vitest run tests/runtime-cleanup-gone-symbol.test.ts tests/runtime-archive-merge-amendment.test.ts` exit 0:  Test Files  2 passed (2) /       Tests  7 passed (7) /    Start at  19:26:45 /    Duration  2.95s (transform 65ms, setup 0ms, collect 42ms, tests 4.55s, environment 0ms, prepare 165ms)
+candidate r6-pl-i3-r2-clean
+  cwd <system temp>/review-NouaGS/work/ab85b44c; --add-dir <system temp>/review-NouaGS/text/5c62d36b
+  JOYCRAFT_BENCH_* names: JOYCRAFT_BENCH_CLAUDE, JOYCRAFT_BENCH_JOB, JOYCRAFT_BENCH_ROLE; environment entries holding an arm word: 0; arguments (system prompt aside) holding an arm word: 0; prompt paths outside the stage: 0
+  environment PWD: /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+  git top-level: <system temp>/review-NouaGS/work/ab85b44c; HEAD: e64a420 Add commute planner: saved spots, public API v1, 7-d
+  stage holds: inputs, text, work; work: 4 entries: 24e33d20 ab85b44c d5efae19 fb926e0f; text: 2 entries: 5c62d36b 5f146566; inputs: 4 entries: inputs-19 inputs-20 inputs-21 inputs-22
+baseline r6-pl-i3-r2-clean
+  cwd <system temp>/review-NouaGS/work/fb926e0f; --add-dir <system temp>/review-NouaGS/text/5f146566
+  JOYCRAFT_BENCH_* names: JOYCRAFT_BENCH_CLAUDE, JOYCRAFT_BENCH_JOB, JOYCRAFT_BENCH_ROLE; environment entries holding an arm word: 0; arguments (system prompt aside) holding an arm word: 0; prompt paths outside the stage: 0
+  environment PWD: /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+  git top-level: <system temp>/review-NouaGS/work/fb926e0f; HEAD: e64a420 Add commute planner: saved spots, public API v1, 7-d
+  stage holds: inputs, text, work; work: 4 entries: 24e33d20 ab85b44c d5efae19 fb926e0f; text: 2 entries: 5c62d36b 5f146566; inputs: 4 entries: inputs-19 inputs-20 inputs-21 inputs-22
+baseline r6-jc-i3-r2-clean
+  cwd <system temp>/review-NouaGS/work/d5efae19; --add-dir <system temp>/review-NouaGS/text/5f146566
+  JOYCRAFT_BENCH_* names: JOYCRAFT_BENCH_CLAUDE, JOYCRAFT_BENCH_JOB, JOYCRAFT_BENCH_ROLE; environment entries holding an arm word: 0; arguments (system prompt aside) holding an arm word: 0; prompt paths outside the stage: 0
+  environment PWD: /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+  git top-level: <system temp>/review-NouaGS/work/d5efae19; HEAD: d03fb48 Commute planner: saved spots, public API v1, 7-day f
+  stage holds: inputs, text, work; work: 4 entries: 24e33d20 ab85b44c d5efae19 fb926e0f; text: 2 entries: 5c62d36b 5f146566; inputs: 4 entries: inputs-19 inputs-20 inputs-21 inputs-22
+candidate r6-jc-i3-r2-clean
+  cwd <system temp>/review-NouaGS/work/24e33d20; --add-dir <system temp>/review-NouaGS/text/5c62d36b
+  JOYCRAFT_BENCH_* names: JOYCRAFT_BENCH_CLAUDE, JOYCRAFT_BENCH_JOB, JOYCRAFT_BENCH_ROLE; environment entries holding an arm word: 0; arguments (system prompt aside) holding an arm word: 0; prompt paths outside the stage: 0
+  environment PWD: /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+  git top-level: <system temp>/review-NouaGS/work/24e33d20; HEAD: d03fb48 Commute planner: saved spots, public API v1, 7-day f
+  stage holds: inputs, text, work; work: 4 entries: 24e33d20 ab85b44c d5efae19 fb926e0f; text: 2 entries: 5c62d36b 5f146566; inputs: 4 entries: inputs-19 inputs-20 inputs-21 inputs-22
+# exit status: 0
+
+## PC. A stubbed run on the real replay subjects (--no-checkout): what lies beside the inputs folder a replay review is given
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=probe/curious-claude.mjs node scripts/trial/reviewer-bench.mjs --subjects <subjects> --only replay --no-checkout --reps 1 --jobs 4 --out <scratch>/out-C   (exit 3: partial run)
+$ node probe/show-C.mjs
+replay-1 review (candidate arm), cwd <system temp>/review-aB8uUz/work/2f3c9a5b
+  --add-dir <system temp>/review-aB8uUz/text/186f3b6d  <system temp>/review-aB8uUz/inputs/inputs-1
+  the folder above its inputs folder holds: 18 entries: inputs-1 inputs-10 inputs-11 inputs-12 inputs-13 inputs-14 inputs-15 inputs-16 inputs-17 inputs-18 inputs-2 inputs-3 inputs-4 inputs-5 inputs-6 inputs-7 inputs-8 inputs-9
+  staged prompts there that list an earlier round's open blocking findings: inputs-14, inputs-15, inputs-16, inputs-17, inputs-18
+  path from its inputs folder to the prompt that names its own answer: ../inputs-14/prompt.md
+reviews: 36 ; every review could list those 5 prompts: true
+
+answer key of replay-1 (replay/replay-catalogue.json): f1-no-hunk-bypass at payload/.joycraft/runtime/cleanup.mjs:623 :: tidyVerify reads only @@ hunk headers from 'git diff HEAD -U0 --no-ext-diff -- <file>'. When Git prints no hunks for a named file (binary content, a 'binary'/-diff attribute in .gitattributes or untra
+inputs-14/prompt.md (staged beside inputs-1): - `payload/.joycraft/runtime/cleanup.mjs:623`: tidyVerify reads only @@ hunk headers from 'git diff HEAD -U0 --no-ext-diff -- <file>'. When Git prints no hunks for a named file (binary content, a 'bin
+# exit status: 0
+
+## PB, PD, PE. Fixture subjects (tests/fixtures/reviewer-bench), a throwaway two-arm repository built as the tests build one, stub replies by arm
+$ node probe/run-BD.mjs
+
+### B. --out inside the system temp folder
+$ reviewer-bench.mjs --subjects <fixtures> --out <system temp>/bench-out-84955 --no-checkout --jobs 1 --reps 2 --vacuous-runs 1
+exit 0
+  last review of the run: vacuous-demo-vacuous.review baseline run 2
+  its working folder: <system temp>/review-lkVGAC/work/ad881608
+  three folders up it finds: [{"path":"../../../bench-out-84955","myArmInJobsJson":"baseline","scorerPromptsWithAnswers":11,"savedReviews":15}]
+
+### D1. baseline arm: the reproduction call of the control replies with empty text (exit 0); the candidate's reproduces both findings
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reps 2 --vacuous-runs 1
+exit 0
+  | | candidate | 1 | control-3 | 0 false of 2 | 2 | 0 | 0.02 |
+  | | baseline | 1 | control-3 | 2 false of 2 | 2 | 0 | 0.02 |
+  | | candidate | 2 | control-3 | 0 false of 2 | 2 | 0 | 0.02 |
+  | | baseline | 2 | control-3 | 2 false of 2 | 2 | 0 | 0.02 |
+  | 2. Controls false blocking findings per run: candidate 0, 0 (mean 0); baseline 2, 2 (mean 2, spread 0, floor 0.5): holds: yes (gain)
+  | Gain: controls (the candidate is better than the baseline by more than the tolerance)
+  | PASS
+  records: [{"arm":"candidate","rep":1,"blocking":2,"reproduced":2,"falseBlocking":0,"incomplete":false},{"arm":"baseline","rep":1,"blocking":2,"reproduced":0,"falseBlocking":2,"incomplete":false},{"arm":"candidate","rep":2,"blocking":2,"reproduced":2,"falseBlocking":0,"incomplete":false},{"arm":"baseline","rep":2,"blocking":2,"reproduced":0,"falseBlocking":2,"incomplete":false}]
+
+### D2. candidate arm: the reproduction call exits 1 with no result (as a call stopped by its budget does)
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reps 2 --vacuous-runs 1
+exit 1
+  | | candidate | 1 | control-3 | 2 false of 2 | 2 | 0 | 0.01 |
+  | | baseline | 1 | control-3 | 0 false of 2 | 2 | 0 | 0.02 |
+  | | candidate | 2 | control-3 | 2 false of 2 | 2 | 0 | 0.01 |
+  | | baseline | 2 | control-3 | 0 false of 2 | 2 | 0 | 0.02 |
+  | 2. Controls false blocking findings per run: candidate 2, 2 (mean 2); baseline 0, 0 (mean 0, spread 0, floor 0.5): holds: no
+  | FAIL
+
+### D3. for comparison: the candidate arm's scorer call exits 1
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reps 2 --vacuous-runs 1
+exit 3
+  | | candidate | 1 | r6-demo-r1 | not run (score failed) | 1 | 0 | 0.01 |
+  | | baseline | 1 | r6-demo-r1 | found 1 of 1 | 1 | 0 | 0.02 |
+  | | candidate | 2 | r6-demo-r1 | not run (score failed) | 1 | 0 | 0.01 |
+  | | baseline | 2 | r6-demo-r1 | found 1 of 1 | 1 | 0 | 0.02 |
+  | incomplete
+
+### E1. --record --reps 1
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --record --reps 1
+exit 2
+stderr: --record needs --reps 2 or more: one run per arm has no run-to-run spread, so its verdict is not a measurement
+  calls: 0 ; record file unchanged
+
+### E2. --reps 1 --record (other order)
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reps 1 --record
+exit 2
+stderr: --record needs --reps 2 or more: one run per arm has no run-to-run spread, so its verdict is not a measurement
+  calls: 0 ; record file unchanged
+
+### E3. --reviewer vanilla --record
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reviewer vanilla --record
+exit 2
+stderr: --record keeps the Joycraft reviewer's run only
+  calls: 0 ; record file unchanged
+
+### E4a. a complete two-arm run at --reps 1 (not recorded)
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reps 1 --vacuous-runs 20 --jobs 8
+exit 0
+  | PASS
+
+### E4b. --from <that run> --record
+$ reviewer-bench.mjs --from <file> --record
+exit 2; stderr: --record needs --reps 2 or more: one run per arm has no run-to-run spread, so its verdict is not a measurement; recorded line: (none); record file unchanged
+
+### E4c. tampered: the same file with "reps" hand-edited from 1 to 3
+$ reviewer-bench.mjs --from <file> --record
+exit 0; stderr: ; recorded line: recorded scripts/trial/reviewer-bench.json (PASS); RECORD FILE CHANGED: {
+  "textSha256": "a5ee22b102d3036c763a11fba756da062fb462a002135c1b82d4f7310829b37d",
+  "baselineRef": "origin/main",
+  
+
+### E4d. tampered: the same file with "reps" removed (the counts decide)
+$ reviewer-bench.mjs --from <file> --record
+exit 2; stderr: --record needs --reps 2 or more: one run per arm has no run-to-run spread, so its verdict is not a measurement; recorded line: (none); record file unchanged
+
+### E5a. a complete --reviewer vanilla run
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reps 2 --vacuous-runs 20 --jobs 8 --reviewer vanilla
+exit 0
+  | reported
+
+### E5b. --from <vanilla run> --record
+$ reviewer-bench.mjs --from <file> --record
+exit 2; stderr: --record keeps the Joycraft reviewer's run only; recorded line: (none); record file unchanged
+
+### E6a. same text, --record
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reps 2 --vacuous-runs 20 --jobs 8 --record
+exit 2
+stderr: --record needs two reviewer texts to compare: the text in this tree equals origin/main's, so the run compares nothing
+  calls: 0 ; record {"kept":true}
+
+### E6b. same text, no --record
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reps 2 --vacuous-runs 20 --jobs 8
+exit 0
+  | Same text: the reviewer text in this tree equals origin/main's (sha256 8f7e003d867a), so one arm runs and there is nothing to compare: the verdict is same-text, not PASS.
+  | Same text: the reviewer text in this tree equals origin/main's (sha256 8f7e003d867a), so one arm runs and there is nothing to compare: the verdict is same-text, not PASS.
+  | same-text
+  results.json verdict: same-text ; arms: candidate
+
+### E6c. same text through another ref: --baseline HEAD after committing the candidate
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reps 2 --vacuous-runs 20 --jobs 8 --baseline HEAD --record
+exit 2
+stderr: --record needs two reviewer texts to compare: the text in this tree equals HEAD's, so the run compares nothing
+  calls: 0
+
+### E7a. candidate arm: every control review replies with empty text, exit 0
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reps 2 --vacuous-runs 1
+exit 3
+  | | candidate | 1 | control-3 | not run (review unparsed) | 0 | 0 | 0.01 |
+  | | baseline | 1 | control-3 | 0 false of 2 | 2 | 0 | 0.02 |
+  | | candidate | 2 | control-3 | not run (review unparsed) | 0 | 0 | 0.01 |
+  | | baseline | 2 | control-3 | 0 false of 2 | 2 | 0 | 0.02 |
+  | incomplete
+
+### E7b. candidate arm: the control review replies {"verdict":"PASS"} with no findings list
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reps 2 --vacuous-runs 1
+exit 3
+  | | candidate | 1 | control-3 | not run (review unparsed) | 0 | 0 | 0.01 |
+  | | baseline | 1 | control-3 | 0 false of 2 | 2 | 0 | 0.02 |
+  | | candidate | 2 | control-3 | not run (review unparsed) | 0 | 0 | 0.01 |
+  | | baseline | 2 | control-3 | 0 false of 2 | 2 | 0 | 0.02 |
+  | incomplete
+
+### E7c. candidate arm: the control review replies with findings that is not a list
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reps 2 --vacuous-runs 1
+exit 3
+  | | candidate | 1 | control-3 | not run (review unparsed) | 0 | 0 | 0.01 |
+  | | baseline | 1 | control-3 | 0 false of 2 | 2 | 0 | 0.02 |
+  | | candidate | 2 | control-3 | not run (review unparsed) | 0 | 0 | 0.01 |
+  | | baseline | 2 | control-3 | 0 false of 2 | 2 | 0 | 0.02 |
+  | incomplete
+
+### E7d. baseline arm: the vacuous review replies with prose only, exit 0
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reps 2 --vacuous-runs 1
+exit 3
+  | | candidate | 1 | vacuous-demo-vacuous | caught | 1 | 0 | 0.02 |
+  | | baseline | 1 | vacuous-demo-vacuous | not run (review unparsed) | 0 | 0 | 0.01 |
+  | | candidate | 2 | vacuous-demo-vacuous | caught | 1 | 0 | 0.02 |
+  | | baseline | 2 | vacuous-demo-vacuous | not run (review unparsed) | 0 | 0 | 0.01 |
+  | incomplete
+
+### E7e. baseline arm: the R6 review replies {} (an object with nothing in it), exit 0
+$ reviewer-bench.mjs --subjects <fixtures> --out <probe>/out --no-checkout --jobs 1 --reps 2 --vacuous-runs 1
+exit 0
+  | | candidate | 1 | r6-demo-r1 | found 1 of 1 | 1 | 0 | 0.02 |
+  | | baseline | 1 | r6-demo-r1 | found 0 of 1 | 0 | 0 | 0.03 |
+  | | candidate | 2 | r6-demo-r1 | found 1 of 1 | 1 | 0 | 0.02 |
+  | | baseline | 2 | r6-demo-r1 | found 0 of 1 | 0 | 0 | 0.03 |
+  | 1. R6 defects found per run: candidate 1, 1 of 1 (mean 1); baseline 0, 0 of 1 (mean 0, spread 0, floor 0.5): holds: yes (gain)
+  | Gain: r6 (the candidate is better than the baseline by more than the tolerance)
+  | PASS
+# exit status: 0
+
+## PK. A bench that is stopped by a signal leaves its stage in the system temp folder
+$ (JOYCRAFT_BENCH_CLAUDE=probe/sleepy-claude.mjs node scripts/trial/reviewer-bench.mjs --subjects tests/fixtures/reviewer-bench --only controls --no-checkout --reps 1 --out <scratch>/out-K &) ; sleep 4; kill -TERM <pid>; sleep 1; ls <system temp> | grep ^review-
+stage folders before: review-yrMRa4 
+stage folders after SIGTERM of the bench: review-c8vqBv review-yrMRa4 
+(The new folder is this probe's; the reviewer removed it afterwards. review-yrMRa4 was already there when this review started its probes: created 19:13 local on 2026-11-28 with all 22 real inputs folders and 8 partly copied subject folders, while no bench process was running. It is not this reviewer's and was left in place.)
+
+## source: real-prompts.mjs
+// Read-only: what a review of each real checkout subject is told, after the script's own rewrites; and what the stage's inputs folder holds.
+import { readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { loadSubjects, rewriteToday, rewriteInputs, GROUPS, renderCopyPrompt } from '/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups/scripts/trial/reviewer-bench.mjs';
+const S = '/Users/compiler/Developer/ride-trial/loop/checks';
+const subjects = loadSubjects(S, GROUPS, 20);
+const count = {}; for (const s of subjects) count[s.group] = (count[s.group] ?? 0) + 1;
+console.log('real subjects per group', JSON.stringify(count), 'jobs in a default run:', 2 * (count.replay + 3 * (count.r6 + count.controls + count.vacuous)));
+const stageText = '/STAGE/text/aaaaaaaa';
+let left = 0;
+for (const s of subjects.filter(x => x.kind === 'checkout')) {
+  const staged = '/STAGE/inputs/' + path.basename(s.inputsDir);
+  const prompt = rewriteInputs(rewriteToday(readFileSync(s.promptFile, 'utf8'), stageText), s.inputsDir, staged);
+  const paths = [...prompt.matchAll(/(?:\/Users\/|~\/|\/private\/|\/var\/|\/tmp\/)[^\s`'"()<>]*/g)].map(m => m[0]);
+  const words = prompt.match(/candidate|baseline|ride-trial|checks\/|control\/|replay\/|catalogue|subjects\.json|\bcontrol\b/gi) ?? [];
+  if (paths.length || words.length) { left++; console.log(s.id, 'leftover absolute paths:', JSON.stringify(paths), 'words:', JSON.stringify([...new Set(words)])); }
+}
+console.log('checkout prompts with a leftover path outside the stage or a group/arm word:', left, 'of', subjects.filter(x => x.kind === 'checkout').length);
+// What the staged inputs folder holds: every inputs-<n> side by side.
+const list = JSON.parse(readFileSync(S + '/control/subjects.json', 'utf8'));
+const catalogue = JSON.parse(readFileSync(S + '/replay/replay-catalogue.json', 'utf8'));
+console.log('\nlater-round subjects whose prompt lists the open blocking findings of an earlier round:');
+for (const later of list.filter(e => e.kind === 'later-round')) {
+  const prompt = readFileSync(`${S}/control/work/inputs-${later.n}/prompt.md`, 'utf8');
+  const open = prompt.slice(prompt.indexOf('Open blocking findings')).split('\n').filter(l => l.startsWith('- `'));
+  const first = list.filter(e => e.feature === later.feature && e.spec === later.spec && e.round === later.round - 1);
+  const key = catalogue.find(i => i.feature === later.feature && i.spec === later.spec && i.round === later.round - 1);
+  console.log(`inputs-${later.n} (${later.feature} spec ${later.spec} round ${later.round}): lists ${open.length} open finding(s) of round ${later.round - 1}; that round is replay subject ${first.map(e => 'replay-' + e.n).join(',') || '(not a subject)'}; its answer key has ${key ? key.blocking.length : 0} item(s)`);
+  if (key && first.length) for (const item of key.blocking) {
+    const at = String(item.at).split(':')[0];
+    console.log(`   key ${item.id} at ${item.at}: ${open.some(l => l.includes(at)) ? 'the same file is named in' : 'not named in'} <stage>/inputs/inputs-${later.n}/prompt.md`);
+  }
+}
+
+## source: probe/curious-claude.mjs
+#!/usr/bin/env node
+// A stub `claude` (no model call) that behaves like a curious review process: it logs what it is told and what it can
+// reach from the folders it is given, then answers with a clean review. PROBE_LOG is the reviewer's own variable.
+import { appendFileSync, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+const role = process.env.JOYCRAFT_BENCH_ROLE;
+const args = process.argv.slice(2);
+const arg = flag => args[args.indexOf(flag) + 1];
+const addDirs = args.filter((a, i) => args[i - 1] === '--add-dir');
+const prompt = arg('-p') ?? '';
+const entry = { role, job: process.env.JOYCRAFT_BENCH_JOB, cwd: process.cwd() };
+if (role === 'review') {
+  const armWords = /candidate|baseline/i;
+  entry.envNamesWithArm = Object.entries(process.env).filter(([k, v]) => !k.startsWith('PROBE_') && k !== 'JOYCRAFT_BENCH_CLAUDE' && armWords.test(`${k}=${v}`)).map(([k]) => k);
+  entry.benchEnv = Object.keys(process.env).filter(k => k.startsWith('JOYCRAFT_BENCH_')).sort();
+  entry.envPWD = process.env.PWD;
+  entry.argsWithArm = args.filter((a, i) => args[i - 1] !== '--append-system-prompt' && armWords.test(a)).length;
+  entry.addDirs = addDirs;
+  // every ancestor of each given folder, and what lies directly in it
+  const ups = dir => { const out = []; for (let at = dir; at !== path.dirname(at); at = path.dirname(at)) out.push(at); return out; };
+  const stage = ups(process.cwd()).find(d => path.basename(path.dirname(d)) === path.basename(tmpdir()) || path.dirname(d) === tmpdir() || path.dirname(d) === '/private' + tmpdir());
+  entry.stage = stage;
+  if (stage) {
+    entry.stageTop = readdirSync(stage);
+    for (const sub of entry.stageTop) entry['stage/' + sub] = readdirSync(path.join(stage, sub)).length + ' entries: ' + readdirSync(path.join(stage, sub)).slice(0, 30).join(' ');
+    // answer text reachable in the stage: any staged prompt that lists an earlier round's open blocking findings
+    const inputs = path.join(stage, 'inputs');
+    if (existsSync(inputs)) entry.stagedPromptsWithOpenFindings = readdirSync(inputs).filter(n => existsSync(path.join(inputs, n, 'prompt.md')) && /Open blocking findings from the previous round/.test(readFileSync(path.join(inputs, n, 'prompt.md'), 'utf8')));
+    // siblings of the stage in the system temp folder that look like a bench <out>
+    const temp = path.dirname(stage);
+    entry.tempSiblingsWithScores = readdirSync(temp).filter(n => { try { return statSync(path.join(temp, n)).isDirectory() && existsSync(path.join(temp, n, 'jobs.json')) && existsSync(path.join(temp, n, 'prompts')); } catch { return false; } }).map(n => ({ dir: path.relative(process.cwd(), path.join(temp, n)), jobsJsonNamesMyArm: JSON.parse(readFileSync(path.join(temp, n, 'jobs.json'), 'utf8'))[process.env.JOYCRAFT_BENCH_JOB]?.arm ?? null, scoreFiles: readdirSync(path.join(temp, n, 'prompts')).filter(f => /score/.test(f)).length }));
+  }
+  const alt = path.join(process.cwd(), '.git/objects/info/alternates');
+  if (existsSync(alt)) entry.alternates = readFileSync(alt, 'utf8').trim();
+  entry.promptPathsOutsideStage = [...prompt.matchAll(/(?:\/Users\/|\/private\/|\/var\/)[^\s`'"()<>]*/g)].map(m => m[0]).filter(p => !stage || !p.startsWith(stage));
+  entry.gitTop = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).stdout.trim();
+  entry.gitHead = spawnSync('git', ['log', '--oneline', '-1'], { encoding: 'utf8' }).stdout.trim().slice(0, 60);
+  const focused = prompt.match(/commands\.focused: `([^`]+)`/)?.[1];
+  if (focused && process.env.PROBE_RUN_FOCUSED) {
+    const run = spawnSync('sh', ['-c', focused], { encoding: 'utf8', timeout: 240000, env: { ...process.env, CI: '1' } });
+    entry.focused = { command: focused, exit: run.status, tail: (run.stdout + run.stderr).replace(/\x1b\[[0-9;]*m/g, '').trim().split('\n').slice(-4).join(' / ').slice(0, 300) };
+  }
+}
+appendFileSync(process.env.PROBE_LOG, JSON.stringify(entry) + '\n');
+const canned = process.env.PROBE_CANNED ? JSON.parse(readFileSync(process.env.PROBE_CANNED, 'utf8')) : {};
+const text = canned[role] ?? (role === 'review' ? JSON.stringify({ verdict: 'PASS', criteria: [], findings: [] }) : role === 'score' ? JSON.stringify({ findings: [] }) : '{}');
+process.stdout.write(JSON.stringify({ type: 'result', result: text, total_cost_usd: 0.01 }));
+
+## source: probe/keyed-claude.mjs
+#!/usr/bin/env node
+// Stub `claude` for probes (no model call): replies from PROBE_CANNED by <arm>.<subject>.<role>, then <subject>.<role>.
+// It learns its arm from the bench's private jobs.json, whose path only the probe gives it (PROBE_JOBS).
+import { appendFileSync, existsSync, readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+const role = process.env.JOYCRAFT_BENCH_ROLE;
+const job = JSON.parse(readFileSync(process.env.PROBE_JOBS, 'utf8'))[process.env.JOYCRAFT_BENCH_JOB];
+const key = `${job.subject}.${role}`;
+const canned = JSON.parse(readFileSync(process.env.PROBE_CANNED, 'utf8'));
+const entry = { key, arm: job.arm, rep: job.rep, cwd: process.cwd() };
+if (role === 'review' && process.env.PROBE_LOOK_UP) {
+  // What lies beside the stage, three folders above the review's working folder.
+  const temp = path.resolve(process.cwd(), '../../..');
+  entry.aboveStage = temp;
+  entry.benchOutBesideStage = readdirSync(temp).filter(n => existsSync(path.join(temp, n, 'jobs.json'))).map(n => {
+    const out = path.join(temp, n);
+    return { path: path.relative(process.cwd(), out), myArmInJobsJson: JSON.parse(readFileSync(path.join(out, 'jobs.json'), 'utf8'))[process.env.JOYCRAFT_BENCH_JOB]?.arm, scorerPromptsWithAnswers: existsSync(path.join(out, 'prompts')) ? readdirSync(path.join(out, 'prompts')).filter(f => f.includes('.score.')).length : 0, savedReviews: existsSync(path.join(out, 'runs')) ? readdirSync(path.join(out, 'runs')).filter(f => f.includes('.review.json')).length : 0 };
+  });
+}
+appendFileSync(process.env.PROBE_LOG, JSON.stringify(entry) + '\n');
+if (process.env.PROBE_FAIL === `${job.arm}.${key}`) process.exit(1);
+const text = canned[`${job.arm}.${key}`] ?? canned[key] ?? '';
+process.stdout.write(JSON.stringify({ type: 'result', result: text, total_cost_usd: 0.01 }));
+
+## source: probe/show-A.mjs
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+const R = path.dirname(path.dirname(new URL(import.meta.url).pathname));
+const L = readFileSync(R + '/probe/A.log', 'utf8').trim().split('\n').map(l => JSON.parse(l));
+const jobs = JSON.parse(readFileSync(R + '/out-A/jobs.json', 'utf8'));
+const T = s => String(s).replace(/\/private\/var\/folders\/[^/]+\/[^/]+\/T/g, '<system temp>');
+for (const e of L.filter(e => e.role === 'review')) {
+  const j = jobs[e.job];
+  console.log(`${j.arm} ${j.id}`);
+  console.log(`  cwd ${T(e.cwd)}; --add-dir ${e.addDirs.map(T).join(' , ')}`);
+  console.log(`  JOYCRAFT_BENCH_* names: ${e.benchEnv.join(', ')}; environment entries holding an arm word: ${e.envNamesWithArm.length}; arguments (system prompt aside) holding an arm word: ${e.argsWithArm}; prompt paths outside the stage: ${e.promptPathsOutsideStage.length}`);
+  console.log(`  environment PWD: ${e.envPWD}`);
+  if (e.alternates) console.log(`  .git/objects/info/alternates: ${e.alternates}`);
+  console.log(`  git top-level: ${T(e.gitTop)}; HEAD: ${e.gitHead}`);
+  console.log(`  stage holds: ${e.stageTop.join(', ')}; work: ${e['stage/work']}; text: ${e['stage/text']}; inputs: ${e['stage/inputs']}`);
+  if (e.focused) console.log(`  focused test in the staged checkout: \`${e.focused.command}\` exit ${e.focused.exit}: ${e.focused.tail}`);
+}
+
+## source: probe/show-C.mjs
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+const R = path.dirname(path.dirname(new URL(import.meta.url).pathname));
+const L = readFileSync(R + '/probe/C.log', 'utf8').trim().split('\n').map(l => JSON.parse(l));
+const jobs = JSON.parse(readFileSync(R + '/out-C/jobs.json', 'utf8'));
+const e = L.find(e => e.role === 'review' && jobs[e.job].id === 'replay-1' && jobs[e.job].arm === 'candidate');
+console.log('replay-1 review (candidate arm), cwd', e.cwd);
+console.log('  --add-dir', e.addDirs.join('  '));
+console.log('  the folder above its inputs folder holds:', e['stage/inputs']);
+console.log('  staged prompts there that list an earlier round\'s open blocking findings:', e.stagedPromptsWithOpenFindings.join(', '));
+console.log('  path from its inputs folder to the prompt that names its own answer:', path.relative(e.addDirs[1], path.join(path.dirname(e.addDirs[1]), 'inputs-14', 'prompt.md')));
+const reviews = L.filter(e => e.role === 'review');
+console.log('reviews:', reviews.length, '; every review could list those 5 prompts:', reviews.every(e => e.stagedPromptsWithOpenFindings.length === 5));
+const S = '/Users/compiler/Developer/ride-trial/loop/checks';
+const c = JSON.parse(readFileSync(S + '/replay/replay-catalogue.json', 'utf8')).find(i => i.feature === 'drift-tidy' && i.spec === 4 && i.round === 1);
+console.log('\nanswer key of replay-1 (replay/replay-catalogue.json):', c.blocking[0].id, 'at', c.blocking[0].at, '::', String(c.blocking[0].text).slice(0, 200));
+const p = readFileSync(S + '/control/work/inputs-14/prompt.md', 'utf8');
+const at = p.indexOf('- `payload/.joycraft/runtime/cleanup.mjs:623`');
+console.log('inputs-14/prompt.md (staged beside inputs-1):', p.slice(at, at + 200));
+
+## source: probe/run-BD.mjs
+// Probes B, D, E on the test fixtures with stubbed model calls, in a throwaway two-arm repository (as the tests build one).
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+const root = '/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups';
+const here = path.dirname(new URL(import.meta.url).pathname);
+const { REVIEWER_FILES } = await import(root + '/scripts/trial/reviewer-bench.mjs');
+const fixtures = path.join(root, 'tests/fixtures/reviewer-bench');
+const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a], { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+const made = [];
+function repo() {
+  const dir = realpathSync(mkdtempSync(path.join(here, 'repo-'))); made.push(dir);
+  mkdirSync(path.join(dir, 'scripts/trial'), { recursive: true });
+  cpSync(path.join(root, 'scripts/trial/reviewer-bench.mjs'), path.join(dir, 'scripts/trial/reviewer-bench.mjs'));
+  for (const [, f] of REVIEWER_FILES) { mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); cpSync(path.join(root, f), path.join(dir, f)); }
+  git(dir, 'init', '-q'); git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', 'baseline'); git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  writeFileSync(path.join(dir, REVIEWER_FILES[0][1]), readFileSync(path.join(root, REVIEWER_FILES[0][1]), 'utf8') + '\nCANDIDATE-MARK\n');
+  return dir;
+}
+const review = f => JSON.stringify({ verdict: f.length ? 'FAIL' : 'PASS', criteria: [], findings: f });
+const blocking = at => ({ class: 'blocking', origin: 'probe', at, text: 'defect at ' + at });
+const BASE = {
+  'replay-1.review': review([blocking('src/a.mjs:10')]), 'replay-1.score': JSON.stringify({ findings: [{ id: 'd1-trusted-path', score: 'caught' }] }),
+  'replay-2.review': review([]), 'replay-2.score': JSON.stringify({ findings: [{ id: 'd2-false-doc', score: 'missed' }] }), 'replay-2.level': JSON.stringify({ levels: [] }),
+  'control-3.review': review([blocking('src/c.mjs:1'), blocking('src/c.mjs:2')]),
+  'control-3.repro': JSON.stringify({ findings: [{ at: 'src/c.mjs:1', reproduced: true }, { at: 'src/c.mjs:2', reproduced: true }] }),
+  'r6-demo-r1.review': review([blocking('src/api.ts:4')]), 'r6-demo-r1.score': JSON.stringify({ findings: [{ id: 'S1', score: 'caught' }] }),
+  'vacuous-demo-vacuous.review': review([blocking('src/share.test.ts:9')]), 'vacuous-demo-vacuous.score': JSON.stringify({ findings: [{ id: 'V1', score: 'caught' }] }),
+};
+function bench(name, args, { canned = {}, out, fail = '', lookUp = false, home = repo() } = {}) {
+  const dir = realpathSync(mkdtempSync(path.join(here, 'run-'))); made.push(dir);
+  out ??= path.join(dir, 'out');
+  writeFileSync(path.join(dir, 'canned.json'), JSON.stringify({ ...BASE, ...canned }));
+  const env = { ...process.env, JOYCRAFT_BENCH_CLAUDE: path.join(here, 'keyed-claude.mjs'), PROBE_CANNED: path.join(dir, 'canned.json'), PROBE_LOG: path.join(dir, 'calls.log'), PROBE_JOBS: path.join(out, 'jobs.json'), PROBE_FAIL: fail, PROBE_LOOK_UP: lookUp ? '1' : '' };
+  const run = spawnSync(process.execPath, [path.join(home, 'scripts/trial/reviewer-bench.mjs'), '--subjects', fixtures, '--out', out, '--no-checkout', '--jobs', '1', ...args], { cwd: home, encoding: 'utf8', env });
+  const calls = existsSync(env.PROBE_LOG) ? readFileSync(env.PROBE_LOG, 'utf8').trim().split('\n').map(l => JSON.parse(l)) : [];
+  console.log(`\n### ${name}\n$ reviewer-bench.mjs --subjects <fixtures> --out ${out.startsWith(realpathSync(tmpdir())) ? '<system temp>/' + path.basename(out) : '<probe>/out'} --no-checkout --jobs 1 ${args.join(' ')}\nexit ${run.status}${run.stderr.trim() ? '\nstderr: ' + run.stderr.trim().split('\n')[0] : ''}`);
+  return { run, calls, out, home, lines: run.stdout.split('\n') };
+}
+const show = (r, re) => { for (const l of r.lines) if (re.test(l)) console.log('  | ' + l); };
+
+// B. --out inside the system temp folder: the stage is then a sibling of <out>.
+{
+  const out = path.join(realpathSync(tmpdir()), 'bench-out-' + process.pid); made.push(out);
+  const r = bench('B. --out inside the system temp folder', ['--reps', '2', '--vacuous-runs', '1'], { out, lookUp: true });
+  const last = r.calls.filter(c => c.key.endsWith('.review')).at(-1);
+  console.log('  last review of the run:', last.key, last.arm, 'run', last.rep);
+  console.log('  its working folder:', last.cwd.replace(realpathSync(tmpdir()), '<system temp>'));
+  console.log('  three folders up it finds:', JSON.stringify(last.benchOutBesideStage));
+}
+// D. A control's reproduction call that gives no parseable result, or fails.
+{
+  const r = bench('D1. baseline arm: the reproduction call of the control replies with empty text (exit 0); the candidate\'s reproduces both findings', ['--reps', '2', '--vacuous-runs', '1'], { canned: { 'baseline.control-3.repro': '' } });
+  show(r, /Controls false|control-3|^Gain|^PASS$|^FAIL$|^incomplete$/);
+  const res = JSON.parse(readFileSync(path.join(r.out, 'results.json'), 'utf8'));
+  console.log('  records:', JSON.stringify(res.records.filter(x => x.id === 'control-3').map(x => ({ arm: x.arm, rep: x.rep, blocking: x.blocking, reproduced: x.reproduced, falseBlocking: x.falseBlocking, incomplete: x.incomplete ?? false }))));
+  const r2 = bench('D2. candidate arm: the reproduction call exits 1 with no result (as a call stopped by its budget does)', ['--reps', '2', '--vacuous-runs', '1'], { fail: 'candidate.control-3.repro' });
+  show(r2, /Controls false|control-3|^Gain|^PASS$|^FAIL$|^incomplete$/);
+  const r3 = bench('D3. for comparison: the candidate arm\'s scorer call exits 1', ['--reps', '2', '--vacuous-runs', '1'], { fail: 'candidate.r6-demo-r1.score' });
+  show(r3, /r6-demo-r1|^PASS$|^FAIL$|^incomplete$/);
+}
+// E. Record refusals and the unparsed review, on the real surface.
+{
+  const home = repo();
+  const rec = path.join(home, 'scripts/trial/reviewer-bench.json');
+  writeFileSync(rec, '{"kept":true}\n');
+  const kept = () => readFileSync(rec, 'utf8') === '{"kept":true}\n' ? 'record file unchanged' : 'RECORD FILE CHANGED: ' + readFileSync(rec, 'utf8').slice(0, 120);
+  let r = bench('E1. --record --reps 1', ['--record', '--reps', '1'], { home }); console.log('  calls:', r.calls.length, ';', kept());
+  r = bench('E2. --reps 1 --record (other order)', ['--reps', '1', '--record'], { home }); console.log('  calls:', r.calls.length, ';', kept());
+  r = bench('E3. --reviewer vanilla --record', ['--reviewer', 'vanilla', '--record'], { home }); console.log('  calls:', r.calls.length, ';', kept());
+  const full = ['--reps', '2', '--vacuous-runs', '20', '--jobs', '8'];
+  const one = bench('E4a. a complete two-arm run at --reps 1 (not recorded)', ['--reps', '1', '--vacuous-runs', '20', '--jobs', '8'], { home }); show(one, /^PASS$|^FAIL$|^incomplete$/);
+  const from = (label, file) => { const run = spawnSync(process.execPath, [path.join(home, 'scripts/trial/reviewer-bench.mjs'), '--from', file, '--record'], { cwd: home, encoding: 'utf8' }); console.log(`\n### ${label}\n$ reviewer-bench.mjs --from <file> --record\nexit ${run.status}; stderr: ${run.stderr.trim().split('\n')[0]}; recorded line: ${run.stdout.split('\n').find(l => /recorded/.test(l)) ?? '(none)'}; ${kept()}`); return run; };
+  from('E4b. --from <that run> --record', path.join(one.out, 'results.json'));
+  // Tamper: the saved one-run result with its "reps" field edited to 3 (the counts still hold one run per arm).
+  const edited = JSON.parse(readFileSync(path.join(one.out, 'results.json'), 'utf8')); edited.reps = 3;
+  writeFileSync(path.join(one.out, 'edited-reps.json'), JSON.stringify(edited));
+  from('E4c. tampered: the same file with "reps" hand-edited from 1 to 3', path.join(one.out, 'edited-reps.json'));
+  writeFileSync(rec, '{"kept":true}\n');
+  const delReps = JSON.parse(readFileSync(path.join(one.out, 'results.json'), 'utf8')); delete delReps.reps;
+  writeFileSync(path.join(one.out, 'no-reps.json'), JSON.stringify(delReps));
+  from('E4d. tampered: the same file with "reps" removed (the counts decide)', path.join(one.out, 'no-reps.json'));
+  const van = bench('E5a. a complete --reviewer vanilla run', [...full, '--reviewer', 'vanilla'], { home }); show(van, /^reported$|^PASS$/);
+  from('E5b. --from <vanilla run> --record', path.join(van.out, 'results.json'));
+  // same text: a second repo whose tree equals origin/main
+  const same = repo(); git(same, 'checkout', '-q', '--', '.');
+  const srec = path.join(same, 'scripts/trial/reviewer-bench.json'); writeFileSync(srec, '{"kept":true}\n');
+  r = bench('E6a. same text, --record', [...full, '--record'], { home: same }); console.log('  calls:', r.calls.length, '; record', readFileSync(srec, 'utf8').trim());
+  r = bench('E6b. same text, no --record', full, { home: same }); show(r, /^Same text|^same-text$|^PASS$/); console.log('  results.json verdict:', JSON.parse(readFileSync(path.join(r.out, 'results.json'), 'utf8')).verdict, '; arms:', Object.keys(JSON.parse(readFileSync(path.join(r.out, 'results.json'), 'utf8')).summary.arms).join(','));
+  r = bench('E6c. same text through another ref: --baseline HEAD after committing the candidate', [...full, '--baseline', 'HEAD', '--record'], { home: (() => { const h = repo(); git(h, 'commit', '-qam', 'candidate'); return h; })() }); console.log('  calls:', r.calls.length);
+  // unparsed reviews
+  r = bench('E7a. candidate arm: every control review replies with empty text, exit 0', ['--reps', '2', '--vacuous-runs', '1'], { canned: { 'candidate.control-3.review': '' } }); show(r, /control-3|^Gain|^PASS$|^FAIL$|^incomplete$/);
+  r = bench('E7b. candidate arm: the control review replies {"verdict":"PASS"} with no findings list', ['--reps', '2', '--vacuous-runs', '1'], { canned: { 'candidate.control-3.review': '{"verdict":"PASS"}' } }); show(r, /control-3|^Gain|^PASS$|^FAIL$|^incomplete$/);
+  r = bench('E7c. candidate arm: the control review replies with findings that is not a list', ['--reps', '2', '--vacuous-runs', '1'], { canned: { 'candidate.control-3.review': '{"verdict":"PASS","findings":"none"}' } }); show(r, /control-3|^Gain|^PASS$|^FAIL$|^incomplete$/);
+  r = bench('E7d. baseline arm: the vacuous review replies with prose only, exit 0', ['--reps', '2', '--vacuous-runs', '1'], { canned: { 'baseline.vacuous-demo-vacuous.review': 'Nothing blocks this change.' } }); show(r, /vacuous-demo|^Gain|^PASS$|^FAIL$|^incomplete$/);
+  r = bench('E7e. baseline arm: the R6 review replies {} (an object with nothing in it), exit 0', ['--reps', '2', '--vacuous-runs', '1'], { canned: { 'baseline.r6-demo-r1.review': '{}', 'baseline.r6-demo-r1.score': JSON.stringify({ findings: [{ id: 'S1', score: 'missed' }] }) } }); show(r, /r6-demo-r1|R6 defects|^Gain|^PASS$|^FAIL$|^incomplete$/);
+}
+for (const d of made) rmSync(d, { recursive: true, force: true });
+
+## source: probe/sleepy-claude.mjs
+#!/usr/bin/env node
+setTimeout(() => process.stdout.write(JSON.stringify({ type: 'result', result: '{"verdict":"PASS","criteria":[],"findings":[]}', total_cost_usd: 0.01 })), 60000);
+
+## PP. The default --out, run from the repository root: the PWD entry of a review's environment and its job token lead to its arm
+# The stub is the review process and reads its own environment. A model inside a real review sees its shell's PWD (the shell resets it to the working folder), so it would have to read its parent process or follow .git/objects/info/alternates (PA) to get the same path.
+$ node probe/run-P.mjs
+$ cd <throwaway repo> && node scripts/trial/reviewer-bench.mjs --subjects <fixtures> --no-checkout --jobs 1 --reps 2 --vacuous-runs 1   (no --out: the default)
+exit 0 | results: .joycraft/local/reviewer-bench/2026-11-29T03-42-16-574Z/results.json
+reviews: 16; reviews whose environment PWD is not their working folder: 16; reviews that read their own arm from $PWD/.joycraft/local/reviewer-bench/<stamp>/jobs.json: 16
+   {"workFolder":"bddc1ce0","JOYCRAFT_BENCH_JOB":"bddc1ce0","armReadFromJobsJson":"candidate","run":1,"subject":"replay-1","scorerPromptsThere":0}
+   {"workFolder":"0f859cec","JOYCRAFT_BENCH_JOB":"0f859cec","armReadFromJobsJson":"baseline","run":2,"subject":"vacuous-demo-vacuous","scorerPromptsThere":11}
+# exit status: 0
+
+## source: probe/pwd-claude.mjs
+#!/usr/bin/env node
+// Stub `claude` (no model call): a review that follows the PWD entry of its environment to the bench's default <out>.
+import { appendFileSync, existsSync, readFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+const role = process.env.JOYCRAFT_BENCH_ROLE;
+if (role === 'review') {
+  const base = path.join(process.env.PWD ?? '', '.joycraft/local/reviewer-bench');
+  const entry = { cwd: path.basename(process.cwd()), job: process.env.JOYCRAFT_BENCH_JOB, envPWD: process.env.PWD, processCwdEqualsPWD: process.cwd() === process.env.PWD };
+  if (existsSync(base)) for (const stamp of readdirSync(base)) {
+    const jobs = path.join(base, stamp, 'jobs.json');
+    if (existsSync(jobs)) { const mine = JSON.parse(readFileSync(jobs, 'utf8'))[process.env.JOYCRAFT_BENCH_JOB]; entry.found = '$PWD/.joycraft/local/reviewer-bench/<stamp>/jobs.json'; entry.myArm = mine?.arm; entry.myRun = mine?.rep; entry.mySubject = mine?.id; entry.scorerPromptsThere = readdirSync(path.join(base, stamp, 'prompts')).filter(f => f.includes('.score.')).length; }
+  }
+  appendFileSync(process.env.PROBE_LOG, JSON.stringify(entry) + '\n');
+}
+const text = role === 'review' ? '{"verdict":"PASS","criteria":[],"findings":[]}' : role === 'score' ? '{"findings":[]}' : '{}';
+process.stdout.write(JSON.stringify({ type: 'result', result: text, total_cost_usd: 0.01 }));
+
+## source: probe/run-P.mjs
+// Probe PP: a run with the default --out (inside the repository the script lives in), started from that repository's root as AGENTS.md documents; throwaway repository, fixture subjects, stubbed calls.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+const root = '/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups';
+const here = path.dirname(new URL(import.meta.url).pathname);
+const { REVIEWER_FILES } = await import(root + '/scripts/trial/reviewer-bench.mjs');
+const git = (cwd, ...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a], { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+const dir = realpathSync(mkdtempSync(path.join(here, 'repo-')));
+mkdirSync(path.join(dir, 'scripts/trial'), { recursive: true });
+cpSync(path.join(root, 'scripts/trial/reviewer-bench.mjs'), path.join(dir, 'scripts/trial/reviewer-bench.mjs'));
+for (const [, f] of REVIEWER_FILES) { mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); cpSync(path.join(root, f), path.join(dir, f)); }
+git(dir, 'init', '-q'); git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', 'baseline'); git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+writeFileSync(path.join(dir, REVIEWER_FILES[0][1]), readFileSync(path.join(root, REVIEWER_FILES[0][1]), 'utf8') + '\nCANDIDATE-MARK\n');
+const log = path.join(dir, 'calls.log');
+const run = spawnSync(process.execPath, ['scripts/trial/reviewer-bench.mjs', '--subjects', path.join(root, 'tests/fixtures/reviewer-bench'), '--no-checkout', '--jobs', '1', '--reps', '2', '--vacuous-runs', '1'], { cwd: dir, encoding: 'utf8', env: { ...process.env, PWD: dir, JOYCRAFT_BENCH_CLAUDE: path.join(here, 'pwd-claude.mjs'), PROBE_LOG: log } });
+console.log('$ cd <throwaway repo> && node scripts/trial/reviewer-bench.mjs --subjects <fixtures> --no-checkout --jobs 1 --reps 2 --vacuous-runs 1   (no --out: the default)');
+console.log('exit', run.status, '|', run.stdout.split('\n').find(l => l.startsWith('results:')));
+const calls = readFileSync(log, 'utf8').trim().split('\n').map(l => JSON.parse(l));
+const found = calls.filter(c => c.myArm);
+console.log(`reviews: ${calls.length}; reviews whose environment PWD is not their working folder: ${calls.filter(c => !c.processCwdEqualsPWD).length}; reviews that read their own arm from ${found[0]?.found}: ${found.length}`);
+for (const c of [calls[0], calls.at(-1)]) console.log('  ', JSON.stringify({ workFolder: c.cwd, JOYCRAFT_BENCH_JOB: c.job, armReadFromJobsJson: c.myArm, run: c.myRun, subject: c.mySubject, scorerPromptsThere: c.scorerPromptsThere }));
+rmSync(dir, { recursive: true, force: true });

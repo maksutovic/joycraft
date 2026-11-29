@@ -1,0 +1,21 @@
+
+> joycraft@1.11.0 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+> vitest tests/text-ask-rule.test.ts tests/install-v1.test.ts tests/runtime-trust-sentence.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups[39m
+
+ [32m✓[39m tests/text-ask-rule.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 79[2mms[22m[39m
+ [32m✓[39m tests/install-v1.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 2984[2mms[22m[39m
+   [33m[2m✓[22m[39m sl3-02: update refreshes the managed block[2m > [22m[AC:sl3-02-no-touch] no markers, one marker, a fenced block, a current block, init and --plan leave AGENTS.md as it is [33m 829[2mms[22m[39m
+   [33m[2m✓[22m[39m sl3-02: update refreshes the managed block[2m > [22m[AC:fix-1-10-1-plan] update --plan says what update --yes then does to the block, and a current block plans no change [33m 402[2mms[22m[39m
+ [32m✓[39m tests/runtime-trust-sentence.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 3050[2mms[22m[39m
+   [33m[2m✓[22m[39m trust sentence in the managed block[2m > [22m[AC:spec-5-2] an AGENTS.md with the previous four-line block gets a managed-block finding (changed) [33m 1551[2mms[22m[39m
+   [33m[2m✓[22m[39m trust sentence in the managed block[2m > [22m[AC:spec-5-3] this repository's AGENTS.md carries the current block [33m 1182[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m22 passed[39m[22m[90m (22)[39m
+[2m   Start at [22m 17:56:57
+[2m   Duration [22m 3.23s[2m (transform 63ms, setup 0ms, collect 94ms, tests 6.11s, environment 0ms, prepare 101ms)[22m
+
+joycraft-evidence: {"wallMs":3862,"load":[21.36669921875,20.1357421875],"cores":14,"loaded":true,"argv":["pnpm","test","tests/text-ask-rule.test.ts","tests/install-v1.test.ts","tests/runtime-trust-sentence.test.ts"],"exitCode":0,"timedOut":false,"revision":"e9e226b2d2fea7bd7ece8817ee54d966d4cf9d03","dirty":true}

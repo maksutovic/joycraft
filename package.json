@@ -1,6 +1,6 @@
 {
   "name": "joycraft",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Install and update Joycraft, a skill bundle and runtime for agent-led software work, in any project",
   "type": "module",
   "bin": {
@@ -11,8 +11,8 @@
     "payload"
   ],
   "joycraft": {
-    "release": "1.11.0",
-    "summary": "Entry restates a long request before the brief; six runtime fixes (linked-tree workers, dispatch manifest check, Windows test spawn, Stop-hook loop, shared update settings, non-ASCII paths); slimmer implementer start.",
+    "release": "1.12.0",
+    "summary": "Decision pages only for choices between options; small jobs with no output a person reads skip the Look; the reviewer runs at measured medium effort; dead model and effort pointers removed.",
     "autoSafeEligible": false
   },
   "scripts": {

@@ -1,0 +1,38 @@
+# spec 9, review round 2: one-line reverts in a scratch copy of HEAD 9c97626 (git archive; sha256 of the script 2f1516e0…, of the test ebbf2c22…, as the packet binds them). The worker root is not touched.
+# Each mutant undoes one line of the change in scripts/trial/reviewer-bench.mjs of the copy; the copy is restored after each.
+$ cd <scratch copy of HEAD 9c97626> && npx vitest run tests/trial-reviewer-bench.test.ts -t 'spec-9'   (per mutant; RED n = n tests failed)
+m1 fix f1: the run folder can be listed (mode 700): exit 1; RED 1: [AC:spec-9-1] a review's stage holds only its own subject: no other su  [1 failed | 13 passed | 22 skipped (36)]
+m2 fix f4: a call inherits the whole environment: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arg  [1 failed | 13 passed | 22 skipped (36)]
+m3 fix f4: <out> is not among the folders a variable may not name: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arg  [1 failed | 13 passed | 22 skipped (36)]
+m4 fix f4: jobs.json is on disk from the start of the run: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arg  [1 failed | 13 passed | 22 skipped (36)]
+m5 fix f4: the files of <out> are never named by arm: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arg  [1 failed | 13 passed | 22 skipped (36)]
+m6 fix f2: --out in the system temp folder is not refused: exit 1; RED 1: [AC:spec-9-1] --out inside the system temp folder, or a folder that ho  [1 failed | 13 passed | 22 skipped (36)]
+m7 fix f3: an unparsed reproduction reply counts as none reproduced: exit 1; RED 1: [AC:spec-9-4] a control's reproduction call that fails or gives no par  [1 failed | 13 passed | 22 skipped (36)]
+m8 9c97626: no --no-session-persistence: exit 1; RED 1: [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call   [1 failed | 13 passed | 22 skipped (36)]
+m9 fix f6: no signal handler: exit 1; RED 1: [AC:spec-9-1] a run that is stopped (SIGTERM) or that throws ends its   [1 failed | 13 passed | 22 skipped (36)]
+m10 extra: a copied subject keeps its reflog: exit 1; RED 1: [AC:spec-9-1] a review's stage holds only its own subject: no other su  [1 failed | 13 passed | 22 skipped (36)]
+m11 extra: FETCH_HEAD stays: exit 1; RED 1: [AC:spec-9-1] a review's stage holds only its own subject: no other su  [1 failed | 13 passed | 22 skipped (36)]
+m12 extra: the staged prompt is the saved original: exit 1; RED 2: [AC:spec-9-1] blind: a review gets no arm name in its environment, arg | [AC:spec-9-1] a review's stage holds only its own subject: no other su  [2 failed | 12 passed | 22 skipped (36)]   (first try: the replacement left an else with no if, a syntax error; this is the second try, with an empty block)
+m13 fix f1: a review is given the folder of every subject's inputs: exit 1; RED 2: [AC:spec-9-1] blind: a review gets no arm name in its environment, arg | [AC:spec-9-1] a review's stage holds only its own subject: no other su  [2 failed | 12 passed | 22 skipped (36)]
+m14 a stage is not removed when its review ends (only with the run folder): exit 0; ALL GREEN (the mutant survives)  [14 passed | 22 skipped (36)]
+m15 fix f6: a stopped run exits with its verdict's code: exit 1; RED 1: [AC:spec-9-1] a run that is stopped (SIGTERM) or that throws ends its   [1 failed | 13 passed | 22 skipped (36)]
+m16 fix f6: no cleanup of the run folder after the run (no call in finally, no exit hook): exit 1; RED 11: [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call  | [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's  | [AC:spec-9-3] the text hash covers each file's name and length, so tex | [AC:spec-9-1] blind: a review gets no arm name in its environment, arg | [AC:spec-9-1] a review's stage holds only its own subject: no other su | [AC:spec-9-1] --out inside the system temp folder, or a folder that ho | [AC:spec-9-1] a run that is stopped (SIGTERM) or that throws ends its  | [AC:spec-9-2] the tolerance of a group is never below its floor, a nam | [AC:spec-9-4] --record keeps real comparisons only: not fewer than 2 r | [AC:spec-9-4] a review that exits 0 with no parseable result makes the | [AC:spec-9-4] a control's reproduction call that fails or gives no par  [11 failed | 3 passed | 22 skipped (36)]
+m17 fix f4: PWD is not set to the working folder: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arg  [1 failed | 13 passed | 22 skipped (36)]
+m18 criterion 4: a review with no parseable result is not incomplete: exit 1; RED 1: [AC:spec-9-4] a review that exits 0 with no parseable result makes the  [1 failed | 13 passed | 22 skipped (36)]
+m19 criterion 3: equal texts end PASS: exit 1; RED 1: [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's   [1 failed | 13 passed | 22 skipped (36)]
+m20 criterion 3: the hash leaves out each file's name and length: exit 1; RED 1: [AC:spec-9-3] the text hash covers each file's name and length, so tex  [1 failed | 13 passed | 22 skipped (36)]
+m21 criterion 2: no floor: exit 1; RED 5: [AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged ag | [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main  | [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call  | [AC:spec-9-2] the tolerance of a group is never below its floor, a nam | [AC:spec-9-2] simulated default runs: an equal text fails at most 10%   [5 failed | 9 passed | 22 skipped (36)]
+m22 criterion 4: --record with one run per arm is not refused: exit 1; RED 1: [AC:spec-9-4] --record keeps real comparisons only: not fewer than 2 r  [1 failed | 13 passed | 22 skipped (36)]
+# 21 of 22 mutants turn a spec-9 test red. m14 survives: no test fails when a stage stays until the run folder is removed.
+
+## Fault proof for finding f1 (the other way round: the script is HEAD's, the test's copied subject gets the real subjects' shape).
+$ cd <scratch copy of HEAD 9c97626, the test's copied subject given a node_modules/.vitest-cache/_manifest file> && npx vitest run tests/trial-reviewer-bench.test.ts -t 'stage holds only its own subject'
+   × reviewer benchmark (sl3-07) > [AC:spec-9-1] a review's stage holds only its own subject: no other subject's, round's or arm's inputs, no path to the subjects folder or the repository, and its own Git history only 799ms
+     → r6-demo-r1.review candidate: expected [ Array(1) ] to deeply equal []
+ Test Files  1 failed (1)
+      Tests  1 failed | 35 skipped (36)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: r6-demo-r1.review candidate: expected [ Array(1) ] to deeply equal []
++   "<temp>/jc-reviewer-bench-T4n01G/tmp/review-ACaxcQ/78396f6d/work/node_modules/.vitest-cache/_manifest-demo-r1-0.json",
+    839|       expect(call.pointers, label).toEqual([]);
+exit 1; the test file of the copy is restored

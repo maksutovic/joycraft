@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "fdc7452263be9201341e17c9600561526c8e8076",
+    "queuePath": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+    "specId": 3,
+    "specPath": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+    "criteria": [
+      {
+        "id": "spec-3-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-3-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-3-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "AGENTS.md",
+        "kind": "code",
+        "sha256": "b88a4e9f3c2a166641a5f06889c5103a4b76760b71824540b008e3b82b2f502e",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "dead-pointers",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "ca33668e7b369104ac7c2d5a1f9f1be669ef271ec0a4410268618b4bd6de1186",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "f55ea6114aaf7bde0b07c67b7df7b51332070a22b601c3366ea0d3ebcaa7c47e",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+        "kind": "requirement",
+        "sha256": "f477d7bacfcc9632c02fbc6c6f35d2c52d51e240f380b059dda266b1cb12b820",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-entry/SKILL.md",
+        "kind": "code",
+        "sha256": "6d7a995fa4d701cde9a56fa7059346b0638573f487dcd9a65bb1f0a0665be33c",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-verify/SKILL.md",
+        "kind": "code",
+        "sha256": "1efba1d99aa2c5f3a4676f4c9a4fb20c781721d026c1ab063ba621abb58e347d",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/setup.md",
+        "kind": "code",
+        "sha256": "a22ca10bbecb95dcbf289c8f7fb0b839cc3e66f392144fd1d0d5c97c0b698010",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-dead-pointers.test.ts",
+        "kind": "check",
+        "sha256": "11378dc0c1173e6fc9921b0ff58150ed95868ff045d5a1ca8a2697d7a0244c7e",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          8
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-panel-followups/brief.md",
+          "anchors": [
+            "dead-pointers",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "e840964589780d5d5a7eb56b202e6651e5ec0ae7fc157ef03316ea25caaa38a3"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a47600dc6d0114037"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "createdAt": "2026-11-29T02:12:09.456Z",
+  "flows": [
+    {
+      "id": "flow-spec-3-1",
+      "criteria": [
+        "spec-3-1"
+      ],
+      "subjectIdentity": "e840964589780d5d5a7eb56b202e6651e5ec0ae7fc157ef03316ea25caaa38a3",
+      "representativeInput": "Entry, setup and verify text at HEAD fdc7452; scratch copies with all spec files reverted to cb16b96, and with only the verify skill reverted.",
+      "expected": "No reuse of model, effort, role, concurrency or verification choices; no project-selected reviewer model; question-style reuse and host-capability inspection kept.",
+      "limits": [
+        "Project gate not run as evidence (reviewer runs only the focused test). Known: [AC:sl3-07-bench-current] is red on the verify-skill hash pin; spec 6 re-records."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused run exit 0 (3 passed). Verify-only revert: spec-3-1 red, exit 1. All-files revert: spec-3-1 red. Kept question-style reuse is backed by code: preferences.mjs parsePreferences validates `questions`; preferences.json holds only artifacts and questions, no model/effort/role/concurrency/verification. Installed .claude copies equal payload; pin-payload --check matches.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T021027415Z-91316-1.log",
+              "sha256": "5863e4d8809e0c115a5aeb9526fad600b02db7f3186b31eddda6c65e0f308c39"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-verify-only.log",
+              "sha256": "9015971ee3ec206fb642d9110733abd2ff3598025de80b2b87dd400c6a672805"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-pointers.log",
+              "sha256": "f3aecc093e84b9a63dfc1f8c7fc4d4b768170e36ef69cded8b75957f18b7f1a6"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-dead-pointers.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-3-2",
+      "criteria": [
+        "spec-3-2"
+      ],
+      "subjectIdentity": "e840964589780d5d5a7eb56b202e6651e5ec0ae7fc157ef03316ea25caaa38a3",
+      "representativeInput": "AGENTS.md at HEAD (after spec 4 edited its Reviewer benchmark row); scratch copy with AGENTS.md and tests/trial-reviewer-bench.test.ts reverted to cb16b96.",
+      "expected": "No ## Execution Profile section, no joycraft:execution-profile markers, no test or script expects them.",
+      "limits": [
+        "Project gate not run as evidence (reviewer runs only the focused test). Known: [AC:sl3-07-bench-current] is red on the verify-skill hash pin; spec 6 re-records."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused run exit 0. All-files revert: spec-3-2 red, exit 1. grep over src/, scripts/, tests/ finds execution-profile only in the new guard test; the bench row test slices to ## Context Map. Spec 4 row text (\"institutional-knowledge.md says where\") does not reintroduce the block.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T021027415Z-91316-1.log",
+              "sha256": "5863e4d8809e0c115a5aeb9526fad600b02db7f3186b31eddda6c65e0f308c39"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-pointers.log",
+              "sha256": "f3aecc093e84b9a63dfc1f8c7fc4d4b768170e36ef69cded8b75957f18b7f1a6"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-dead-pointers.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-3-3",
+      "criteria": [
+        "spec-3-3"
+      ],
+      "subjectIdentity": "e840964589780d5d5a7eb56b202e6651e5ec0ae7fc157ef03316ea25caaa38a3",
+      "representativeInput": "Walk of payload/ text files at HEAD; scratch copy with entry, setup and verify reverted.",
+      "expected": "No payload file mentions an execution profile or tells an agent to reuse a recorded effort.",
+      "limits": [
+        "Project gate not run as evidence (reviewer runs only the focused test). Known: [AC:sl3-07-bench-current] is red on the verify-skill hash pin; spec 6 re-records."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused run exit 0. All-files revert: spec-3-3 red (2 hits), exit 1. grep -i effort over payload/: only dispatch-preflight effectiveEffort, which records what the host reports, not a choice to reuse.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T021027415Z-91316-1.log",
+              "sha256": "5863e4d8809e0c115a5aeb9526fad600b02db7f3186b31eddda6c65e0f308c39"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-pointers.log",
+              "sha256": "f3aecc093e84b9a63dfc1f8c7fc4d4b768170e36ef69cded8b75957f18b7f1a6"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-dead-pointers.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-3-1",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-verify-only.log",
+      "summary": "Can the test fail: verify-only revert turns spec-3-1 red; all-files revert turns all three criteria red (exit 1)."
+    },
+    {
+      "id": "f2",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-3-1",
+      "at": "payload/.joycraft/references/setup.md:335",
+      "summary": "Docs against code: setup.md keeps reuse of the question-style choice, which preferences.mjs stores under `questions`; entry keeps the host-capability list and unknown-fixture rule. No false line."
+    },
+    {
+      "id": "f3",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/trial-reviewer-bench.test.ts:262",
+      "summary": "Test changes class 1: new text-dead-pointers.test.ts; bench row test moves its slice end to ## Context Map. Spec 4 added tests and the row text in the same file (another spec)."
+    },
+    {
+      "id": "f4",
+      "class": "note",
+      "origin": "new",
+      "at": "AGENTS.md:46",
+      "summary": "The earlier stale subject (spec 4 editing AGENTS.md during round 1) is resolved: spec 4 is committed (0e1a259, fdc7452) and this subject binds AGENTS.md b88a4e at HEAD."
+    },
+    {
+      "id": "f5",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "payload/.joycraft/references/setup.md:335",
+      "summary": "Probe repeated: init on a scratch project whose AGENTS.md holds an old execution-profile block (effort max) exits 0 and leaves the user-owned block in place; installed skill/reference copies carry no dead pointer. Same follow-up as round 1 f7, not new."
+    },
+    {
+      "id": "f6",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/context/reference/model-profile-claude-fable-5-1.md:7",
+      "summary": "A history-marked reference page still says the execution profile runs other models; outside this spec (not payload, not AGENTS.md)."
+    },
+    {
+      "id": "f7",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Outside paths (payload/PIN, installed .agents/.claude/.joycraft copies, installation.json, queue JSON, follow-ups.json, other reports and receipts) are records or generated copies; installed copies equal payload and the PIN check matches."
+    }
+  ],
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  }
+}

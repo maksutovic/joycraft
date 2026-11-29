@@ -1,0 +1,109 @@
+# spec 9 fix round 2, r2-f6: the effort probe. Two real `claude -p` calls (one per effort level), 2026-11-29. The real benchmark was not run.
+# <root> = the worker root; <scratch> = a session scratch folder outside the repository (the probe script, its work folder and the raw outputs are there, not committed).
+# Run after the fix: the script under test is <root>/scripts/trial/reviewer-bench.mjs with AUTH_VARIABLES, SESSION_VARIABLES, callEnv and callArgs as committed with this receipt.
+
+## What the CLI does with the variables (read from the claude 2.1.332 binary with `grep -a`, before any call)
+- CLAUDE_EFFORT is an output, not an input: "Active effort level for the current turn (e.g., "low", "medium", "high", "xhigh", "max"), after any silent downgrade for the selected model. Also exposed to hook commands and Bash as the CLAUDE_EFFORT env var." It is in the CLI's own list of the session variables it sets for the commands it starts (with CLAUDECODE, CLAUDE_CODE_SESSION_ID, CLAUDE_CODE_CHILD_SESSION, CLAUDE_CODE_CHILD_NOTES_DIR, CLAUDE_CODE_SESSION_ATTENDED, CLAUDE_PID, AI_AGENT, TRACEPARENT).
+- CLAUDE_CODE_EFFORT_LEVEL is the input: the binary holds "effort stays <level> (set by CLAUDE_CODE_EFFORT_LEVEL)" and "CLAUDE_CODE_EFFORT_LEVEL=<level> still controls this session". It was not set in this shell; callEnv leaves it out with every other CLAUDE* name.
+- A setting can cap the flag: "Maximum effort level. Anything above it (an /effort or /model pick, --effort, CLAUDE_CODE_EFFORT_LEVEL, a model default) is clamped to it". That is a settings file, not the environment; the script's header names it under "Not closed".
+- Sign-in under the scrubbed environment, no model call: `claude auth status` with ANTHROPIC_BASE_URL the only Claude Code variable kept -> exit 0, loggedIn true, authMethod claude.ai, apiProvider firstParty (the login stored in the default config folder; HOME is kept).
+
+## The probe script (<scratch>/probe/effort-probe.mjs)
+    #!/usr/bin/env node
+    // Spec 9 fix round 2, r2-f6: does `--effort` take effect in a bench call's environment?
+    // One real `claude -p` call per effort level (low, high), each with the bench's own arguments (callArgs) and the bench's
+    // own child environment (callEnv), started from a Claude Code session's shell (CLAUDE_EFFORT=high and about 40 more).
+    // Two sources of evidence per call: what the CLI itself says the turn's effort was (a Stop hook's input and the
+    // CLAUDE_EFFORT it exports to the hook), and what the model did (thinking blocks and output tokens).
+    // usage: node effort-probe.mjs <path to scripts/trial/reviewer-bench.mjs> <work folder>
+    import { spawnSync } from 'node:child_process';
+    import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+    import path from 'node:path';
+    import { pathToFileURL } from 'node:url';
+    
+    const [script, work] = process.argv.slice(2);
+    const { AUTH_VARIABLES, callArgs, callEnv, parseArgs } = await import(pathToFileURL(path.resolve(script)).href);
+    const model = parseArgs(['--subjects', 'x']).model;
+    const prompt = 'How many of the integers from 1 to 60 are divisible by 2 or by 3, but not by 5? Reply with the number only.';
+    const claudeCode = env => Object.keys(env).filter(name => /^(CLAUDE|ANTHROPIC_)/.test(name)).sort();
+    console.log(`claude --version: ${spawnSync('claude', ['--version'], { encoding: 'utf8' }).stdout.trim()}`);
+    console.log(`model: ${model}`);
+    console.log(`the shell this probe runs in: CLAUDE_EFFORT=${process.env.CLAUDE_EFFORT ?? '(unset)'}, CLAUDE_CODE_EFFORT_LEVEL=${process.env.CLAUDE_CODE_EFFORT_LEVEL ?? '(unset)'}, MAX_THINKING_TOKENS=${process.env.MAX_THINKING_TOKENS ?? '(unset)'}, ${claudeCode(process.env).length} variables that start with CLAUDE or ANTHROPIC_`);
+    console.log(`AUTH_VARIABLES: ${AUTH_VARIABLES.join(', ')}`);
+    console.log(`prompt: ${prompt}`);
+    const rows = [];
+    for (const effort of ['low', 'high']) {
+      const cwd = path.join(work, effort);
+      mkdirSync(cwd, { recursive: true });
+      const hookFile = path.join(work, `stop-hook-${effort}.json`);
+      const hookEnvFile = path.join(work, `stop-hook-env-${effort}.txt`);
+      // The Stop hook is the probe's only addition to a bench call: the CLI hands it the turn's effort.
+      const settings = JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: `cat > '${hookFile}'; printf '%s' "$CLAUDE_EFFORT" > '${hookEnvFile}'` }] }] } });
+      const args = callArgs({ prompt, model, effort, budget: 0.5, stream: true, extra: ['--tools', '', '--settings', settings] });
+      const env = callEnv(process.env, { hide: [], cwd, role: 'review', token: 'probe' });
+      const run = spawnSync('claude', args, { cwd, env, encoding: 'utf8', timeout: 180000 });
+      writeFileSync(path.join(work, `stream-${effort}.jsonl`), run.stdout);
+      const events = run.stdout.split('\n').flatMap(line => { try { return [JSON.parse(line)]; } catch { return []; } });
+      const result = events.findLast(event => event.type === 'result') ?? {};
+      const blocks = events.filter(event => event.type === 'assistant').flatMap(event => event.message?.content ?? []);
+      const thinking = blocks.filter(block => block.type === 'thinking' || block.type === 'redacted_thinking');
+      let hook = {};
+      try { hook = JSON.parse(readFileSync(hookFile, 'utf8')); } catch { /* the hook did not run */ }
+      let hookEnv = '(the hook did not run)';
+      try { hookEnv = readFileSync(hookEnvFile, 'utf8'); } catch { /* the hook did not run */ }
+      const row = {
+        effort, exit: run.status, hookEffort: hook.effort?.level ?? '(none)', hookEnv, thinkingBlocks: thinking.length,
+        thinkingChars: thinking.reduce((sum, block) => sum + (block.thinking ?? '').length, 0), outputTokens: result.usage?.output_tokens,
+        reply: String(result.result ?? '').trim(), costUsd: result.total_cost_usd, seconds: Math.round((result.duration_ms ?? 0) / 1000),
+      };
+      rows.push(row);
+      console.log(`\n$ claude ${args.map(arg => arg === prompt ? '<prompt>' : arg === settings ? '<Stop hook settings>' : JSON.stringify(arg)).join(' ')}`);
+      console.log(`  child environment, variables that start with CLAUDE or ANTHROPIC_: ${claudeCode(env).join(', ') || '(none)'}`);
+      console.log(`  exit ${row.exit}${run.status === 0 ? '' : `; stderr: ${run.stderr.slice(0, 300)}`}`);
+      console.log(`  Stop hook input, effort.level: ${row.hookEffort}`);
+      console.log(`  Stop hook environment, CLAUDE_EFFORT: ${row.hookEnv}`);
+      console.log(`  thinking blocks: ${row.thinkingBlocks} (${row.thinkingChars} characters shown); output tokens: ${row.outputTokens}; reply: ${row.reply}; cost $${Number(row.costUsd ?? 0).toFixed(4)}; ${row.seconds} s`);
+    }
+    const [low, high] = rows;
+    console.log(`\nflag low -> the CLI reports ${low.hookEffort}; flag high -> the CLI reports ${high.hookEffort}`);
+    console.log(`output tokens: low ${low.outputTokens}, high ${high.outputTokens}`);
+    console.log(`total cost $${rows.reduce((sum, row) => sum + Number(row.costUsd ?? 0), 0).toFixed(4)}`);
+    console.log(low.hookEffort === 'low' && high.hookEffort === 'high' ? 'RESULT: --effort took effect at both levels' : 'RESULT: not shown');
+
+## The run
+$ cd <root> && node <scratch>/probe/effort-probe.mjs scripts/trial/reviewer-bench.mjs <scratch>/effort-work-1
+claude --version: 2.1.332 (Claude Code)
+model: claude-opus-5-5
+the shell this probe runs in: CLAUDE_EFFORT=high, CLAUDE_CODE_EFFORT_LEVEL=(unset), MAX_THINKING_TOKENS=(unset), 35 variables that start with CLAUDE or ANTHROPIC_
+AUTH_VARIABLES: ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, CLAUDE_CODE_OAUTH_TOKEN, CLAUDE_CONFIG_DIR
+prompt: How many of the integers from 1 to 60 are divisible by 2 or by 3, but not by 5? Reply with the number only.
+
+$ claude "-p" <prompt> "--model" "claude-opus-5-5" "--effort" "low" "--setting-sources" "project,local" "--no-session-persistence" "--output-format" "stream-json" "--verbose" "--max-budget-usd" "0.5" "--tools" "" "--settings" <Stop hook settings>
+  child environment, variables that start with CLAUDE or ANTHROPIC_: ANTHROPIC_BASE_URL
+  exit 0
+  Stop hook input, effort.level: low
+  Stop hook environment, CLAUDE_EFFORT: low
+  thinking blocks: 1 (0 characters shown); output tokens: 64; reply: 32; cost $0.0207; 3 s
+
+$ claude "-p" <prompt> "--model" "claude-opus-5-5" "--effort" "high" "--setting-sources" "project,local" "--no-session-persistence" "--output-format" "stream-json" "--verbose" "--max-budget-usd" "0.5" "--tools" "" "--settings" <Stop hook settings>
+  child environment, variables that start with CLAUDE or ANTHROPIC_: ANTHROPIC_BASE_URL
+  exit 0
+  Stop hook input, effort.level: high
+  Stop hook environment, CLAUDE_EFFORT: high
+  thinking blocks: 1 (0 characters shown); output tokens: 83; reply: 32; cost $0.0208; 2 s
+
+flag low -> the CLI reports low; flag high -> the CLI reports high
+output tokens: low 64, high 83
+total cost $0.0415
+RESULT: --effort took effect at both levels
+exit 0
+
+## Read afterwards from the saved outputs of the same two calls (no further call)
+--effort low: result.usage.output_tokens 64, of them output_tokens_details.thinking_tokens 61; init.model claude-opus-5-5; init.apiKeySource "none"; init.per_turn_effort_active true; init.messaging_socket_path is the call's own, /tmp/cc-socks/<its pid>.sock (true), not the session's; the transcript file the Stop hook was given (transcript_path) exists: false
+--effort high: result.usage.output_tokens 83, of them output_tokens_details.thinking_tokens 80; init.model claude-opus-5-5; init.apiKeySource "none"; init.per_turn_effort_active true; init.messaging_socket_path is the call's own, /tmp/cc-socks/<its pid>.sock (true), not the session's; the transcript file the Stop hook was given (transcript_path) exists: false
+
+## What this shows, and what it does not
+- Shown: in a shell whose inherited CLAUDE_EFFORT is high, the call with `--effort low` ran at low and the call with `--effort high` ran at high, by the CLI's own report to its Stop hook (effort.level) and by the CLAUDE_EFFORT it exported to the hook. No Claude Code variable but ANTHROPIC_BASE_URL reached either call, and sign-in worked.
+- Shown, weaker: the model thought more at high (thinking tokens 61 at low, 80 at high). One call per level on a one-line sum: the size of that gap is no measure of the levels.
+- Shown in passing (r2-f5): with --no-session-persistence no transcript file was written for either call.
+- Not shown: medium, xhigh and max; a review-sized prompt; a call with tools; what CLAUDE_CODE_EFFORT_LEVEL does when it is set (callEnv never passes it); a managed or project maxEffortLevel.

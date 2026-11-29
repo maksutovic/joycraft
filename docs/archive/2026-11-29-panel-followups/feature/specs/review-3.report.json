@@ -1,0 +1,317 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "e74e822b3e4ffea503531b93dd9cae68c3f969f9",
+    "queuePath": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+    "specId": 3,
+    "specPath": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+    "criteria": [
+      {
+        "id": "spec-3-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-3-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-3-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "AGENTS.md",
+        "kind": "code",
+        "sha256": "99a842b3697fa151690890f835ef29d731e14a69fd262698b59a8029b3227d8d",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "dead-pointers",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "ca33668e7b369104ac7c2d5a1f9f1be669ef271ec0a4410268618b4bd6de1186",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "f55ea6114aaf7bde0b07c67b7df7b51332070a22b601c3366ea0d3ebcaa7c47e",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+        "kind": "requirement",
+        "sha256": "f477d7bacfcc9632c02fbc6c6f35d2c52d51e240f380b059dda266b1cb12b820",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-entry/SKILL.md",
+        "kind": "code",
+        "sha256": "6d7a995fa4d701cde9a56fa7059346b0638573f487dcd9a65bb1f0a0665be33c",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-verify/SKILL.md",
+        "kind": "code",
+        "sha256": "1efba1d99aa2c5f3a4676f4c9a4fb20c781721d026c1ab063ba621abb58e347d",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/setup.md",
+        "kind": "code",
+        "sha256": "a22ca10bbecb95dcbf289c8f7fb0b839cc3e66f392144fd1d0d5c97c0b698010",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-dead-pointers.test.ts",
+        "kind": "check",
+        "sha256": "11378dc0c1173e6fc9921b0ff58150ed95868ff045d5a1ca8a2697d7a0244c7e",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          8
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-panel-followups/brief.md",
+          "anchors": [
+            "dead-pointers",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "98b715b0d924918bd9de7486cfcadeffe304bf98335c483752a5665e5f733372"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "createdAt": "2026-11-29T02:06:45.000Z",
+  "flows": [
+    {
+      "id": "flow-spec-3-1",
+      "criteria": [
+        "spec-3-1"
+      ],
+      "subjectIdentity": "98b715b0d924918bd9de7486cfcadeffe304bf98335c483752a5665e5f733372",
+      "representativeInput": "Entry, setup and verify sentences at 10cde78 against 10cde78^ (= origin/main text); scratch copy with only the verify skill reverted.",
+      "expected": "No reuse of model, effort, role, concurrency or verification choices; no project-selected reviewer model; question-style reuse and host-capability inspection kept.",
+      "limits": [
+        "Project gate not run as evidence; one reviewer pnpm test run (receipt spec-3-reviewer-full-suite.log) had 1 failure, the expected [AC:sl3-07-bench-current] verify-skill hash pin that spec 6 re-records. That run saw spec 4 uncommitted edits in the same tree."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused run exit 0 (3 passed). Revert of only payload verify SKILL.md: [AC:spec-3-1] red, exit 1. Kept parts are backed by code: question style is stored in preferences.json `questions` (artifacts/preferences.mjs setQuestionStyle/projectQuestionStyle); nothing in payload/ or src/ stores model, effort, role, concurrency or verification choices. Installed .agents/.claude/.joycraft copies equal payload; pin-payload --check matches.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T020448459Z-7400-1.log",
+              "sha256": "3a7d25223d15fb2317779b7787fd189375615f4001755650f8dad5e0822356c4"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-revert-pointers.log",
+              "sha256": "fcd091aef808f88dd0151241505dcfd7e5f27bcedb970a01aa3e139c574a817c"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-dead-pointers.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-3-2",
+      "criteria": [
+        "spec-3-2"
+      ],
+      "subjectIdentity": "98b715b0d924918bd9de7486cfcadeffe304bf98335c483752a5665e5f733372",
+      "representativeInput": "AGENTS.md at HEAD; scratch copy with AGENTS.md reverted to 10cde78^.",
+      "expected": "No ## Execution Profile section, no joycraft:execution-profile markers, no test slices on it.",
+      "limits": [
+        "Project gate not run as evidence; one reviewer pnpm test run (receipt spec-3-reviewer-full-suite.log) had 1 failure, the expected [AC:sl3-07-bench-current] verify-skill hash pin that spec 6 re-records. That run saw spec 4 uncommitted edits in the same tree."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused run exit 0. All-files revert: [AC:spec-3-2] red, exit 1. tests/ and scripts/ hold no execution-profile reference except the new guard test; the bench row test now slices to ## Context Map and passed in the full run.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T020448459Z-7400-1.log",
+              "sha256": "3a7d25223d15fb2317779b7787fd189375615f4001755650f8dad5e0822356c4"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-revert-pointers.log",
+              "sha256": "fcd091aef808f88dd0151241505dcfd7e5f27bcedb970a01aa3e139c574a817c"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-dead-pointers.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-3-3",
+      "criteria": [
+        "spec-3-3"
+      ],
+      "subjectIdentity": "98b715b0d924918bd9de7486cfcadeffe304bf98335c483752a5665e5f733372",
+      "representativeInput": "Walk of payload/ text files; scratch copy with entry, setup and verify reverted.",
+      "expected": "No payload file mentions an execution profile or tells an agent to reuse a recorded effort.",
+      "limits": [
+        "Project gate not run as evidence; one reviewer pnpm test run (receipt spec-3-reviewer-full-suite.log) had 1 failure, the expected [AC:sl3-07-bench-current] verify-skill hash pin that spec 6 re-records. That run saw spec 4 uncommitted edits in the same tree."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused run exit 0. All-files revert: [AC:spec-3-3] red, exit 1. grep -wi effort over payload/ and src/: no hits; dispatch-preflight effectiveModel/effectiveEffort only record what the host reports (unknown here), not a choice to reuse.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T020448459Z-7400-1.log",
+              "sha256": "3a7d25223d15fb2317779b7787fd189375615f4001755650f8dad5e0822356c4"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-revert-pointers.log",
+              "sha256": "fcd091aef808f88dd0151241505dcfd7e5f27bcedb970a01aa3e139c574a817c"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-full-suite.log",
+              "sha256": "14d35027c6f83b6d75a29fb786eebe68d6705dc1f43b70463235987bb5918e7c"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-dead-pointers.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-3-1",
+      "at": "payload/.agents/skills/joycraft-entry/SKILL.md:34",
+      "summary": "Entry sentence keeps the host-capability inspection list and the unknown-fixture rule; it drops only the preferences reuse and \"Preferences ... marked unknown\", which nothing records. No meaning lost."
+    },
+    {
+      "id": "f2",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-3-1",
+      "at": "payload/.joycraft/references/setup.md:335",
+      "summary": "setup.md keeps reading preferences.json for the question-style choice, which code stores (preferences.mjs `questions`); the verify skill keeps the joycraft-reviewer type and the separate-context fallback."
+    },
+    {
+      "id": "f3",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-3-1",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-revert-pointers.log",
+      "summary": "Can the test fail: reverting only the verify skill turns spec-3-1 red; reverting all four files turns all three criteria red (exit 1)."
+    },
+    {
+      "id": "f4",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/trial-reviewer-bench.test.ts:261",
+      "summary": "Test changes are class 1: new tests/text-dead-pointers.test.ts; the bench row test only moves its slice end from ## Execution Profile to ## Context Map, same assertion."
+    },
+    {
+      "id": "f5",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-full-suite.log",
+      "summary": "Full pnpm test: 844 passed, 1 failed, the expected [AC:sl3-07-bench-current] verify-skill hash pin (spec 6 re-records); nothing else in the gate breaks."
+    },
+    {
+      "id": "f6",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "AGENTS.md:46",
+      "summary": "Spec 4 implementer is editing AGENTS.md and tests/trial-reviewer-bench.test.ts uncommitted in this same tree during review, though b8fbf98 says spec 4 and 3 touch disjoint files; AGENTS.md is a bound input of this subject (hash 99a842 bound, b88a4e on disk). Assumption: this review judges the committed bytes; the coordinator should confirm the subject is current before finalize."
+    },
+    {
+      "id": "f7",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.joycraft/references/setup.md:335",
+      "summary": "Probe: init on a scratch project whose AGENTS.md holds an old 0.7 execution-profile block (\"effort high\") and whose preferences.json has model/effort keys: init exits 0 and leaves both untouched, so agents there can still read the block. Brief scope is this repository only; assumption: user projects are out of scope."
+    },
+    {
+      "id": "f8",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Outside paths (payload/PIN, installed .agents/.claude/.joycraft copies, installation.json, queue JSON, follow-ups.json, other specs reports and receipts) are records or generated copies; installed copies equal payload and the PIN check matches."
+    }
+  ],
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  }
+}

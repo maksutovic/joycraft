@@ -1,0 +1,5 @@
+# scratch copy, --from <results> --record with tampered previous reviewer-bench.json (probe.mjs)
+{"textSha256":"3b955afab7deb11ecc2244a777b228b784eab28702f49c3c6603c8290aab94a7","attempts":"3"} => exit 0 attempts "31" scorer abc model m verdict PASS
+{"textSha256":"3b955afab7deb11ecc2244a777b228b784eab28702f49c3c6603c8290aab94a7","attempts":-10} => exit 0 attempts -9 scorer abc model m verdict PASS
+"not json{" => exit 0 attempts 1 scorer abc model m verdict PASS
+# exit status: 0

@@ -1,0 +1,148 @@
+# spec 9 fix round 1, implementer probes. Every model call is a stub (no paid call); the real benchmark was not run.
+# <root> = the worker root; <subjects> = the maintainer's subjects folder (only read); <scratch> = a session scratch folder outside the repository.
+
+## PA. Stubbed run on the real control subjects with real checkouts (git init, fetch of the one revision, checkout, pnpm install, pnpm build). The stub logs what a review or reproduction process is told and can reach, runs the prompt's focused test in the staged checkout, and reports one blocking finding so that the reproduction call runs too.
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious-claude.mjs PROBE_RUN_FOCUSED=1 PROBE_BLOCK=1 node scripts/trial/reviewer-bench.mjs --subjects <subjects> --only controls --reps 1 --jobs 4 --out <scratch>/out-A
+Arms: candidate = this tree (sha256 8f7e003d867a); baseline = origin/main (sha256 7bbdde61a380).
+Plan: 2 arms; 1 run per arm of controls.
+Expected cost: about $11 (12 subject reviews at about $0.90 each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $400 (--budget-usd).
+## controls
+| arm | run | subject | result | blocking | seconds | cost |
+|---|---|---|---|---|---|---|
+| candidate | 1 | control-19 | 0 false of 1 | 1 | 4 | 0.02 |
+| baseline | 1 | control-19 | 0 false of 1 | 1 | 5 | 0.02 |
+| candidate | 1 | control-20 | 0 false of 1 | 1 | 8 | 0.02 |
+| baseline | 1 | control-20 | 0 false of 1 | 1 | 8 | 0.02 |
+| candidate | 1 | control-21 | 0 false of 1 | 1 | 4 | 0.02 |
+| baseline | 1 | control-21 | 0 false of 1 | 1 | 4 | 0.02 |
+| candidate | 1 | control-22 | 0 false of 1 | 1 | 5 | 0.02 |
+| baseline | 1 | control-22 | 0 false of 1 | 1 | 5 | 0.02 |
+| candidate | 1 | r6-jc-i3-r2-clean | 0 false of 1 | 1 | 4 | 0.02 |
+| baseline | 1 | r6-jc-i3-r2-clean | 0 false of 1 | 1 | 1 | 0.02 |
+| candidate | 1 | r6-pl-i3-r2-clean | 0 false of 1 | 1 | 2 | 0.02 |
+| baseline | 1 | r6-pl-i3-r2-clean | 0 false of 1 | 1 | 1 | 0.02 |
+Arms: candidate = this tree (sha256 8f7e003d867a); baseline = origin/main (sha256 7bbdde61a380).
+Rule: PASS when in no judged group the candidate's mean is worse than the baseline's mean by more than the tolerance: the baseline's spread (its highest run minus its lowest), or the floor when the spread is below it.
+1. R6 defects found per run: candidate no runs; baseline no runs: holds: no
+2. Controls false blocking findings per run: candidate 0 (mean 0); baseline 0 (mean 0, spread 0, floor 1): holds: yes
+3. Vacuous test found per run: candidate no runs; baseline no runs: holds: no
+Replay (reported, not judged): candidate no runs; baseline no runs
+cost $0.24, median 4 s per review
+incomplete
+results: ../../../../../..<scratch>/out-A/results.json
+exit 3
+$ ls <system temp>/review-*   (after the run)
+no such folder
+$ node <scratch>/probe/show.mjs log-A.jsonl <scratch>/out-A   (count x what the 24 calls saw; hidden = <subjects>, <root>, the main checkout, <out>)
+ 24 x INIT_CWD: null
+ 24 x OLDPWD: null
+ 24 x PWD is its cwd: true
+  8 x addDirs (relative to stage): ["text","inputs"]
+  4 x addDirs (relative to stage): ["text"]
+ 12 x addDirs (relative to stage): []
+ 24 x argsNamingHidden: 0
+ 24 x argsWithArmWord: 0
+ 24 x benchEnv: ["JOYCRAFT_BENCH_CLAUDE","JOYCRAFT_BENCH_JOB","JOYCRAFT_BENCH_ROLE"]
+ 24 x envNamingHidden: []
+ 24 x envWithArmWord: []
+ 24 x files in the stage naming a hidden folder: {}
+  8 x focused test exit: 0
+ 16 x git: {"alternates":false,"fetchHead":false,"logs":["HEAD"],"top":true,"laterCommitReachable":false,"remotes":"","dirty":0}
+  8 x git: {"alternates":false,"fetchHead":false,"logs":null,"top":true,"laterCommitReachable":false,"remotes":"","dirty":0}
+  8 x inputs holds: ["diff.patch","prompt.md"]
+ 24 x prompt names hidden: []
+ 24 x prompt paths outside its stage: []
+ 24 x review-* folders seen from the system temp folder, each with its listing: ["review-<x>: \"(EACCES)\""]
+ 12 x role: repro
+ 12 x role: review
+ 24 x run folder is directly under the system temp folder: true
+ 24 x run folder listing: (EACCES)
+  8 x stage holds: ["inputs","text","work"]
+  4 x stage holds: ["text","work"]
+ 12 x stage holds: ["work"]
+ 24 x systemPromptNamesHidden: 0
+calls: 24 ; distinct stages: 24
+  candidate control-19 | cwd <temp>/review-ToEFSq/c8e9c757/work | git 66d8224 docs: submit test-release spec 2 for review | commits 767 | focused 0:  Test Files  1 passed (1) /       Tests  2 passed (2) /    Start at  20:08:38 /    Duration  1.43s (transform 16ms, setup 0ms, collect 13ms, tests 1.21s, environment 0ms, prepare 42
+  baseline control-19 | cwd <temp>/review-ToEFSq/bad8bac3/work | git 66d8224 docs: submit test-release spec 2 for review | commits 767 | focused 0:  Test Files  1 passed (1) /       Tests  2 passed (2) /    Start at  20:08:38 /    Duration  1.40s (transform 20ms, setup 0ms, collect 15ms, tests 1.11s, environment 0ms, prepare 56m
+  baseline control-20 | cwd <temp>/review-ToEFSq/d54489e9/work | git 5b9da0e docs: submit test-release spec 32 for review | commits 876 | focused 0:  Test Files  4 passed (4) /       Tests  39 passed (39) /    Start at  20:08:39 /    Duration  4.83s (transform 160ms, setup 0ms, collect 279ms, tests 10.50s, environment 0ms, prepa
+
+## PC. Stubbed run on the real replay, R6 and vacuous subjects (--no-checkout): 18 replay subjects, 6 R6 subjects and 2 vacuous reviews, both arms.
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious-claude.mjs node scripts/trial/reviewer-bench.mjs --subjects <subjects> --only replay,r6,vacuous --no-checkout --reps 1 --vacuous-runs 2 --jobs 8 --out <scratch>/out-C   (exit 3: a partial run; "not run" rows: 0)
+ 52 x INIT_CWD: null
+ 52 x OLDPWD: null
+ 52 x PWD is its cwd: true
+ 36 x addDirs (relative to stage): ["text","inputs"]
+ 16 x addDirs (relative to stage): ["text"]
+ 52 x argsNamingHidden: 0
+ 52 x argsWithArmWord: 0
+ 52 x benchEnv: ["JOYCRAFT_BENCH_CLAUDE","JOYCRAFT_BENCH_JOB","JOYCRAFT_BENCH_ROLE"]
+ 52 x envNamingHidden: []
+ 52 x envWithArmWord: []
+ 52 x files in the stage naming a hidden folder: {}
+ 16 x git: {"alternates":false,"fetchHead":false,"logs":null,"top":true,"laterCommitReachable":false,"remotes":"","dirty":0}
+ 36 x inputs holds: ["diff.patch","prompt.md"]
+ 52 x prompt names hidden: []
+ 52 x prompt paths outside its stage: []
+ 52 x review-* folders seen from the system temp folder, each with its listing: ["review-<x>: \"(EACCES)\""]
+ 52 x role: review
+ 52 x run folder is directly under the system temp folder: true
+ 52 x run folder listing: (EACCES)
+ 36 x stage holds: ["inputs","text","work"]
+ 16 x stage holds: ["text","work"]
+ 52 x systemPromptNamesHidden: 0
+calls: 52 ; distinct stages: 52
+  baseline replay-1 | cwd <temp>/review-nUKlDi/2bd4d04d/work | git undefined | commits undefined | focused none
+  baseline replay-2 | cwd <temp>/review-nUKlDi/dc046abd/work | git undefined | commits undefined | focused none
+  candidate replay-3 | cwd <temp>/review-nUKlDi/26fa7ebd/work | git undefined | commits undefined | focused none
+review prompts that list an earlier round's open findings: 10; all 10 are the later-round subjects' own (replay-14 to replay-18, two arms)
+
+## What the real subjects themselves hold (read only), which led to three of the changes
+- every control/work/inputs-<n>/prompt.md names <subjects>/control/today/... and <subjects>/control/work/inputs-<n>/diff.patch (22 of 22): a copy of it in a review's inputs pointed at the subjects folder. The staged copy is now the prompt as the review gets it.
+- .git/logs/HEAD of r6/subjects/jc-i3-r2-clean, r6/subjects/pl-i3-r2-clean and control/part2/subjects/jc-i3-r2-vacuous says 'clone: from <subjects>/r6/subjects/<the seeded subject>'. The staged copy now has no reflog.
+- Not removed, they are tracked files of the subjects: the jc subjects' archived receipts name the folder the subject was made in (ride-trial/loop/arms/<name>, two folders from <subjects>), and inputs-12/diff.patch names another worktree of this repository.
+- all 22 subject revisions fetch into an empty repository from the common Git folder and check out: 22 ok, 0 failed (git 2.54).
+
+## The claims in the corrected comments (seeded, through the script's summarize and judge; 20,000 runs per line)
+equal text, vacuous rate 0.3: FAIL 5.2%
+equal text, vacuous rate 0.5: FAIL 6.0%
+equal text, vacuous rate 0.65: FAIL 6.0%
+equal text, vacuous rate 0.8: FAIL 5.2%
+equal text, vacuous rate 0.9: FAIL 3.9%
+equal text, vacuous rate 0.95: FAIL 4.0%
+vacuous 0.8 -> 0.5: FAIL 86.8%
+vacuous group alone, 0.8 -> 0.5, FAIL rate (100,000 runs per line):
+3 runs per arm, 5 reviews per run, floor 0: 48.7%
+10 runs per arm, 5 reviews per run, floor 0: 12.2%
+3 runs per arm, 5 reviews per run, floor 3: 1.8%
+3 runs per arm, 20 reviews per run, floor 0: 87.6%
+3 runs per arm, 20 reviews per run, floor 3: 86.3%
+10 runs per arm, 20 reviews per run, floor 0: 63.6%
+10 runs per arm, 20 reviews per run, floor 3: 63.4%
+
+(Both probe runs were started from a shell whose PWD and OLDPWD name <root>: no call saw either, see envNamingHidden, OLDPWD and PWD above.)
+
+## Reverts. Each mutant undoes one line of this fix round in a scratch copy of the tree (the worker root is not touched); then vitest run tests/trial-reviewer-bench.test.ts -t 'spec-9-[14]' runs there. RED n = n tests failed.
+M1 f1: the run folder can be listed: exit 1; RED 1: [AC:spec-9-1] a review's stage holds only its own subject: no 
+M2 f1: the staged prompt is the original (it names the subjects folder): exit 1; RED 2: [AC:spec-9-1] blind: a review gets no arm name in its environm | [AC:spec-9-1] a review's stage holds only its o
+M3 f1: another reviewer keeps the Joycraft prompt in its inputs: exit 1; RED 1: [AC:spec-9-1] a review's stage holds only its own subject: no 
+M4 f1: a copied subject keeps its reflog: exit 1; RED 1: [AC:spec-9-1] a review's stage holds only its own subject: no 
+M5 f1: FETCH_HEAD stays: exit 1; RED 1: [AC:spec-9-1] a review's stage holds only its own subject: no 
+M6 f1: every review is given one shared inputs folder holding all subjects: exit 1; RED 2: [AC:spec-9-1] blind: a review gets no arm name in its environm | [AC:spec-9-1] a review's stage holds only it
+M7 f4: a call inherits the whole environment: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environm
+M8 f4: PWD, OLDPWD and INIT_CWD pass through: exit 0; ALL GREEN (mutant survives)
+M9 f4: no variable is left out for naming a hidden folder: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environm
+M10 f4: PWD is not set to the working folder: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environm
+M11 f4: jobs.json is written before the first review: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environm
+M12 f4: files in <out> are named by arm while the run lasts: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environm
+M13 f2: no refusal: exit 1; RED 1: [AC:spec-9-1] --out inside the system temp folder, or a folder
+M14 f2: only an <out> inside the temp folder is refused: exit 1; RED 1: [AC:spec-9-1] --out inside the system temp folder, or a folder
+M15 f2: links are not resolved: exit 1; RED 1: [AC:spec-9-1] --out inside the system temp folder, or a folder
+M16 f3: an unparsed or failed reproduction counts as none reproduced: exit 1; RED 1: [AC:spec-9-4] a control's reproduction call that fails or give
+M17 f3: only an unparsed reply is refused, a failed call with a reply is counted: exit 0; ALL GREEN (mutant survives)
+M18 f6: no signal handler: exit 1; RED 1: [AC:spec-9-1] a run that is stopped (SIGTERM) or that throws e
+M19 f6: a thrown error leaves the other calls and the run folder (no finally cleanup, no exit hook): exit 1; RED 7: [AC:spec-9-1] blind: a review gets no arm name in its environm | [AC:spec-9-1] a rev
+M20 f1: checkout borrows the repository through an alternates file: exit 1; RED 1: [AC:spec-9-1] a review's stage holds only its own subject: no 
+# M8 and M17 survived the first sweep. The tests were made stronger (OLDPWD and INIT_CWD name a folder that is not hidden; a reproduction call that replies and then exits 1), and both were run again:
+M8 f4: PWD, OLDPWD and INIT_CWD pass through: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environm
+M17 f3: only an unparsed reply is refused, a failed call with a reply is counted: exit 1; RED 1: [AC:spec-9-4] a control's reproduction call that fails or give
+# 20 of 20 mutants turn a spec-9 test red.

@@ -185,6 +185,8 @@ function problems(root, { slug, accept }, paths, git) {
       }
     }
     if (!look) soft.push('The brief has no `Look:` line with the look result.');
+    // A job that changes no output a person reads skips the look, and says why.
+    else if (/^not needed\s*:?\s*$/i.test(look)) soft.push('The `Look: not needed` line gives no reason. Write `Look: not needed: <why>`.');
   }
   if (existsSync(path.join(root, target))) hard.push(`${target}/ already exists.`);
   if (git && !hasIdentity(root)) hard.push('Git has no user name and email. Set them with `git config user.name` and `git config user.email`.');

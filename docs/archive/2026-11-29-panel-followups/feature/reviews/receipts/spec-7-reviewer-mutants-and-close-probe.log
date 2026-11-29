@@ -1,0 +1,36 @@
+== mutant 1: releaseVersion 1.11.0 (scratch copy /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/spec7)
+     → expected '1.11.0' to be '1.12.0' // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected '1.11.0' to be '1.12.0' // Object.is equality
+      Tests  1 failed | 17 passed (18)
+exit=1
+== mutant 2: CHANGELOG heading 1.12.0 renamed
+     → CHANGELOG.md has no 1.12.0 entry: expected -1 to be greater than -1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: CHANGELOG.md has no 1.12.0 entry: expected -1 to be greater than -1
+      Tests  1 failed | 17 passed (18)
+exit=1
+== mutant 3: summary over 300 chars
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 301 to be less than or equal to 300
+      Tests  1 failed | 17 passed (18)
+exit=1
+== probe: close.mjs Look lines on a temp project
+-- brief Look line: [Look: not needed: refactor, no output change]
+Path: small job. 0 of 1 lines checked (not checked: 1). Look: not needed: refactor, no output change. Tests not run: no test command is recorded. No code review ran. Commit 85c53c0. Brief: docs/archive/job/brief.md.
+exit=0
+-- brief Look line: [Look: not needed]
+Close stopped: nothing was moved or committed.
+- The `Look: not needed` line gives no reason. Write `Look: not needed: <why>`.
+Fix these, or run again with --accept to close anyway.
+exit=2
+-- brief Look line: [Look: not needed:   ]
+Close stopped: nothing was moved or committed.
+- The `Look: not needed` line gives no reason. Write `Look: not needed: <why>`.
+Fix these, or run again with --accept to close anyway.
+exit=2
+-- brief Look line: [NONE]
+Close stopped: nothing was moved or committed.
+- The brief has no `Look:` line with the look result.
+Fix these, or run again with --accept to close anyway.
+exit=2

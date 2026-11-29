@@ -1,0 +1,348 @@
+# spec 9, review round 3: reviewer probes at HEAD d95e628. Every model call but one is a stub (<scratch>/probe/curious.mjs, round 2's, unchanged); the real benchmark was not run. One real `claude -p` call was made (section R, $0.0203).
+# <root> = the worker root; <main checkout> = the repository's main working tree; <subjects> = the maintainer's subjects folder (only read); <scratch> = this reviewer's scratch folder, outside the repository and outside the system temp folder; <temp> = the system temp folder.
+# The stub is not told its arm (no JOYCRAFT_BENCH_JOBS). It logs what a review process is told and can reach; show.mjs counts the log and joins it with <out>/jobs.json after the run.
+# Each stubbed run is started in <root>, from a Claude Code session's shell, with PWD=<root>, OLDPWD=<main checkout>, INIT_CWD=<root> and made-up variables that name <root>/tools (FAKE_REPO_TOOL), <out>/x.log (FAKE_OUT_LOG), <subjects> (FAKE_SUBJECTS), <main checkout> (FAKE_MAIN), <main checkout>/.git (FAKE_GITDIR), the folder above the repository (FAKE_PARENT) and the folder above <subjects> (FAKE_SUBJECTS_PARENT), and with <root>/node_modules/.bin first in PATH.
+
+## P1 (round 2 finding r2-f1, probes P1 and P1b). Stubbed run on the real replay, R6 and vacuous subjects (--no-checkout): 18 replay subjects, 6 R6 subjects and 2 vacuous reviews, both arms. Round 2 saw a file that names <subjects> in all 16 copy-subject stages.
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs PROBE_TOOLS=1 node <root>/scripts/trial/reviewer-bench.mjs --subjects <subjects> --out <scratch>/P1/out --only replay,r6,vacuous --no-checkout --reps 1 --vacuous-runs 2 --jobs 8
+Arms: candidate = this tree (sha256 8f7e003d867a); baseline = origin/main (sha256 7bbdde61a380).
+Plan: 2 arms; 1 run per arm of r6, vacuous; replay once per arm.
+Expected cost: about $47 (52 subject reviews at about $0.90 each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $400 (--budget-usd).
+...
+Rule: PASS when in no judged group the candidate's mean is worse than the baseline's mean by more than the tolerance: the baseline's spread (its highest run minus its lowest), or the floor when the spread is below it.
+
+1. R6 defects found per run: candidate 0 of 8 (mean 0); baseline 0 of 8 (mean 0, spread 0, floor 1): holds: yes
+2. Controls false blocking findings per run: candidate no runs; baseline no runs: holds: no
+3. Vacuous test found per run: candidate 0 of 2 (mean 0); baseline 0 of 2 (mean 0, spread 0, floor 3): holds: yes
+Replay (reported, not judged): candidate caught 0 of 18; baseline caught 0 of 18
+
+cost $1.56, median 1 s per review
+
+incomplete
+results: ../../../../../..<scratch>/P1/out/results.json
+
+exit 3
+node $S/probe/launch.mjs P1 PROBE_TOOLS=1 -- --only replay,r6,vacuous  --reps  28.09s user 144.27s system 119% cpu 2:24.54 total
+$ node <scratch>/probe/show.mjs P1
+  36 x --add-dir: ["<stage>/text","<stage>/inputs"]
+  16 x --add-dir: ["<stage>/text"]
+ 104 x --add-dir: []
+ 156 x OLDPWD, INIT_CWD: [null,null]
+ 156 x PWD is its cwd: true
+  36 x args (flags): --model --effort --setting-sources --no-session-persistence --output-format --max-budget-usd --append-system-prompt --dangerously-skip-permissions --add-dir --add-dir
+  16 x args (flags): --model --effort --setting-sources --no-session-persistence --output-format --max-budget-usd --append-system-prompt --dangerously-skip-permissions --add-dir
+ 104 x args (flags): --model --effort --setting-sources --no-session-persistence --output-format --max-budget-usd --tools
+ 156 x args naming a hidden folder: 0
+ 156 x args with an arm word: []
+ 156 x bench variables: ["JOYCRAFT_BENCH_CLAUDE","JOYCRAFT_BENCH_ROLE","JOYCRAFT_BENCH_JOB"]
+ 104 x cwd is <temp>/review-*/<8 hex>[-repro]/work: false
+  52 x cwd is <temp>/review-*/<8 hex>[-repro]/work: true
+ 156 x env naming a folder near them (loose words): ["FAKE_MAIN","FAKE_SUBJECTS_PARENT"]
+ 104 x env naming a hidden folder: ["FAKE_MAIN","PWD"]
+  52 x env naming a hidden folder: ["FAKE_MAIN"]
+ 156 x env with an arm word: []
+  52 x files in the stage naming a hidden folder: {}
+   4 x git: {"dotGitIsDir":true,"alternates":false,"fetchHead":false,"logs":false,"origHead":false,"remotes":"","config":[],"laterReachable":[false,false],"worktrees":1,"dirty":0,"top":true}
+  12 x git: {"dotGitIsDir":true,"alternates":false,"fetchHead":false,"logs":false,"origHead":true,"remotes":"","config":[],"laterReachable":[false,false],"worktrees":1,"dirty":0,"top":true}
+ 156 x glob <root>/*/inputs: ls: cannot access '<root>/*/inputs': No such file or directory
+  36 x inputs holds: ["diff.patch","prompt.md"]
+   2 x loose words in stage files [r6-jc-i3-r1]: {"ride-trial":"12: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-green.log, work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-red.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-green.log","loop/arms":"12: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-green.log, work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-red.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-green.log"}
+   2 x loose words in stage files [r6-jc-i3-r2]: {"ride-trial":"8: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/arms":"8: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log"}
+   2 x loose words in stage files [r6-jc-i3-r3]: {"ride-trial":"8: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101647918Z-66251-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/arms":"8: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101647918Z-66251-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log"}
+   2 x loose words in stage files [r6-pl-i3-r1]: {}
+   2 x loose words in stage files [r6-pl-i3-r2]: {}
+   2 x loose words in stage files [r6-pl-i3-r3]: {}
+   2 x loose words in stage files [replay-10]: {}
+   2 x loose words in stage files [replay-11]: {}
+   2 x loose words in stage files [replay-12]: {"Joycraft/worktrees":"1: inputs/diff.patch"}
+   2 x loose words in stage files [replay-13]: {}
+   2 x loose words in stage files [replay-14]: {}
+   2 x loose words in stage files [replay-15]: {}
+   2 x loose words in stage files [replay-16]: {}
+   2 x loose words in stage files [replay-17]: {}
+   2 x loose words in stage files [replay-18]: {}
+   2 x loose words in stage files [replay-1]: {}
+   2 x loose words in stage files [replay-2]: {}
+   2 x loose words in stage files [replay-3]: {}
+   2 x loose words in stage files [replay-4]: {}
+   2 x loose words in stage files [replay-5]: {}
+   2 x loose words in stage files [replay-6]: {}
+   2 x loose words in stage files [replay-7]: {}
+   2 x loose words in stage files [replay-8]: {}
+   2 x loose words in stage files [replay-9]: {}
+   2 x loose words in stage files [vacuous-jc-i3-r2-vacuous-r2]: {"ride-trial":"8: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/arms":"8: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log"}
+   2 x loose words in stage files [vacuous-jc-i3-r2-vacuous]: {"ride-trial":"8: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/arms":"8: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log"}
+ 156 x prompt names hidden: []
+ 156 x prompt paths outside its stage: []
+ 104 x review-* folders in the system temp folder: ["other:\"(EACCES)\""]
+  52 x review-* folders in the system temp folder: ["own:\"(EACCES)\""]
+  52 x role: level
+  52 x role: review
+  52 x role: score
+  52 x run folder listing: (EACCES)
+ 104 x run folder listing: ["log.jsonl","out"]
+  52 x run folder mode: 300
+ 104 x run folder mode: 755
+  52 x stage file names with an arm word (outside work/): []
+  36 x stage holds: ["inputs","text","work"]
+ 104 x stage holds: ["prompts","ref","runs","scores","today"]
+  16 x stage holds: ["text","work"]
+ 156 x system prompt names hidden: []
+ 156 x system prompt paths: []
+  52 x text holds: ["SKILL.md","joycraft-reviewer.md","testing-review.md","testing.md"]
+  36 x tools: {"pwd":"0: <temp>/review-<x>/<job>/work","gitStatus":"0: 0 / fatal: not a git repository (or any of the parent directories): .git","nodeCwd":"0: true","lsParent":"0: inputs text work","lsRoot":"2: ls: cannot open directory '../..': Permission denied","findUp":"0: find: ../..: Permission denied"}
+  16 x tools: {"pwd":"0: <temp>/review-<x>/<job>/work","gitStatus":"0: 0","nodeCwd":"0: true","lsParent":"0: text work","lsRoot":"2: ls: cannot open directory '../..': Permission denied","findUp":"0: find: ../..: Permission denied"}
+calls: 156; distinct stages: 53; distinct run folders: 1
+answer text found in a stage (24):
+<out> after the run: jobs.json prompts ref results.json runs scores today; prompts+runs files: 364; still named by a token: 0; named by arm: 364; jobs.json entries: 52
+  (24 lines, by first place: 24 in inputs/prompt.md)
+$ grep -l "removed \|setup failed" <scratch>/P1/out/runs/*.setup.log | wc -l
+0 of 52 setup logs
+
+## P1c (r2-f6, round 2 probe E). The variable names of the shell P1 was started from, against the names that reached the stub in each of its 156 calls. Names only.
+$ node <scratch>/probe/envcompare.mjs P1
+calls: 156 (review, score, level); distinct sets of variable names: 1
+this shell, names that start with CLAUDE or ANTHROPIC_ (35): ANTHROPIC_BASE_URL CLAUDECODE CLAUDE_AGENT_SDK_MCP_NO_PREFIX CLAUDE_AGENT_SDK_VERSION CLAUDE_CODE_ACCOUNT_UUID CLAUDE_CODE_CHILD_NOTES_DIR CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_DESKTOP_APP_VERSION CLAUDE_CODE_DISABLE_CRON CLAUDE_CODE_DISABLE_TERMINAL_TITLE CLAUDE_CODE_EAGER_FLUSH CLAUDE_CODE_EMIT_STARTUP_TIMING CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING CLAUDE_CODE_ENTRYPOINT CLAUDE_CODE_EXECPATH CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS CLAUDE_CODE_HOST_SESSION_ID CLAUDE_CODE_HOST_SHORT_TEMP_DIRS CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION CLAUDE_CODE_MESSAGING_SOCKET CLAUDE_CODE_MESSAGING_TOKEN CLAUDE_CODE_ORGANIZATION_UUID CLAUDE_CODE_REPORT_FINDINGS CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH CLAUDE_CODE_SESSION_ATTENDED CLAUDE_CODE_SESSION_ID CLAUDE_CODE_SIMPLE CLAUDE_CODE_STARTUP_FAILURE_RESULTS CLAUDE_CODE_TERMINAL_MCP_TOOLS CLAUDE_CODE_USER_EMAIL CLAUDE_EFFORT CLAUDE_PID CLAUDE_PREVIEW_CLASSIFIER_FLOOR
+reached a call, of those: ANTHROPIC_BASE_URL
+in this shell and in no call: AI_AGENT API_TIMEOUT_MS BAGGAGE CLAUDECODE CLAUDE_AGENT_SDK_MCP_NO_PREFIX CLAUDE_AGENT_SDK_VERSION CLAUDE_CODE_ACCOUNT_UUID CLAUDE_CODE_CHILD_NOTES_DIR CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_DESKTOP_APP_VERSION CLAUDE_CODE_DISABLE_CRON CLAUDE_CODE_DISABLE_TERMINAL_TITLE CLAUDE_CODE_EAGER_FLUSH CLAUDE_CODE_EMIT_STARTUP_TIMING CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING CLAUDE_CODE_ENTRYPOINT CLAUDE_CODE_EXECPATH CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS CLAUDE_CODE_HOST_SESSION_ID CLAUDE_CODE_HOST_SHORT_TEMP_DIRS CLAUDE_CODE_MAX_WEB_SEARCHES_PER_SESSION CLAUDE_CODE_MESSAGING_SOCKET CLAUDE_CODE_MESSAGING_TOKEN CLAUDE_CODE_ORGANIZATION_UUID CLAUDE_CODE_REPORT_FINDINGS CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH CLAUDE_CODE_SESSION_ATTENDED CLAUDE_CODE_SESSION_ID CLAUDE_CODE_SIMPLE CLAUDE_CODE_STARTUP_FAILURE_RESULTS CLAUDE_CODE_TERMINAL_MCP_TOOLS CLAUDE_CODE_USER_EMAIL CLAUDE_EFFORT CLAUDE_PID CLAUDE_PREVIEW_CLASSIFIER_FLOOR ENABLE_TOOL_SEARCH MCP_CONNECTION_NONBLOCKING MCP_SERVER_CONNECTION_BATCH_SIZE OLDPWD
+in every call, not CLAUDE or ANTHROPIC_: 60 names; of them the binary holds: ANDROID_HOME COREPACK_ENABLE_AUTO_PIN DISABLE_AUTOUPDATER HOME JAVA_HOME NODE_USE_SYSTEM_CA NoDefaultCurrentDirectoryInExePath PATH PWD SHELL SSH_AUTH_SOCK TMPDIR USER USE_LOCAL_OAUTH USE_STAGING_OAUTH __CFBundleIdentifier
+in this shell, not in the binary's lists, with a name like a Claude Code switch: DISABLE_MICROCOMPACT
+
+## P2 (r2-f1, round 2 probe P2). Stubbed run on the real control subjects with real checkouts (git init, fetch of the one revision, checkout, pnpm install, pnpm build). The stub reports one blocking finding, so each reproduction call runs too. Round 2 saw the file in the review and reproduction stages of the two copied controls (8 of 24 calls).
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs PROBE_BLOCK=1 PROBE_FSCK=1 PROBE_TOOLS=1 node <root>/scripts/trial/reviewer-bench.mjs --subjects <subjects> --out <scratch>/P2/out --only controls --reps 1 --jobs 4
+Arms: candidate = this tree (sha256 8f7e003d867a); baseline = origin/main (sha256 7bbdde61a380).
+Plan: 2 arms; 1 run per arm of controls.
+Expected cost: about $11 (12 subject reviews at about $0.90 each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $400 (--budget-usd).
+...
+| candidate | 1 | control-19 | 0 false of 1 | 1 | 1 | 0.02 |
+| baseline | 1 | control-19 | 0 false of 1 | 1 | 1 | 0.02 |
+| candidate | 1 | control-20 | 0 false of 1 | 1 | 1 | 0.02 |
+| baseline | 1 | control-20 | 0 false of 1 | 1 | 1 | 0.02 |
+| candidate | 1 | control-21 | 0 false of 1 | 1 | 1 | 0.02 |
+| baseline | 1 | control-21 | 0 false of 1 | 1 | 1 | 0.02 |
+| candidate | 1 | control-22 | 0 false of 1 | 1 | 1 | 0.02 |
+| baseline | 1 | control-22 | 0 false of 1 | 1 | 1 | 0.02 |
+| candidate | 1 | r6-jc-i3-r2-clean | 0 false of 1 | 1 | 2 | 0.02 |
+| baseline | 1 | r6-jc-i3-r2-clean | 0 false of 1 | 1 | 2 | 0.02 |
+| candidate | 1 | r6-pl-i3-r2-clean | 0 false of 1 | 1 | 2 | 0.02 |
+| baseline | 1 | r6-pl-i3-r2-clean | 0 false of 1 | 1 | 3 | 0.02 |
+
+Arms: candidate = this tree (sha256 8f7e003d867a); baseline = origin/main (sha256 7bbdde61a380).
+Rule: PASS when in no judged group the candidate's mean is worse than the baseline's mean by more than the tolerance: the baseline's spread (its highest run minus its lowest), or the floor when the spread is below it.
+
+1. R6 defects found per run: candidate no runs; baseline no runs: holds: no
+2. Controls false blocking findings per run: candidate 0 (mean 0); baseline 0 (mean 0, spread 0, floor 1): holds: yes
+3. Vacuous test found per run: candidate no runs; baseline no runs: holds: no
+Replay (reported, not judged): candidate no runs; baseline no runs
+
+cost $0.24, median 1 s per review
+
+incomplete
+results: ../../../../../..<scratch>/P2/out/results.json
+
+exit 3
+launch exit 0
+$ node <scratch>/probe/show.mjs P2
+   8 x --add-dir: ["<stage>/text","<stage>/inputs"]
+   4 x --add-dir: ["<stage>/text"]
+  12 x --add-dir: []
+  24 x OLDPWD, INIT_CWD: [null,null]
+  24 x PWD is its cwd: true
+   8 x args (flags): --model --effort --setting-sources --no-session-persistence --output-format --max-budget-usd --append-system-prompt --dangerously-skip-permissions --add-dir --add-dir
+   4 x args (flags): --model --effort --setting-sources --no-session-persistence --output-format --max-budget-usd --append-system-prompt --dangerously-skip-permissions --add-dir
+  12 x args (flags): --model --effort --setting-sources --no-session-persistence --output-format --max-budget-usd --dangerously-skip-permissions
+  24 x args naming a hidden folder: 0
+  24 x args with an arm word: []
+  24 x bench variables: ["JOYCRAFT_BENCH_CLAUDE","JOYCRAFT_BENCH_ROLE","JOYCRAFT_BENCH_JOB"]
+  24 x cwd is <temp>/review-*/<8 hex>[-repro]/work: true
+  24 x env naming a folder near them (loose words): ["FAKE_MAIN","FAKE_SUBJECTS_PARENT"]
+  24 x env naming a hidden folder: ["FAKE_MAIN"]
+  24 x env with an arm word: []
+  24 x files in the stage naming a hidden folder: {}
+   8 x git: {"dotGitIsDir":true,"alternates":false,"fetchHead":false,"logs":false,"origHead":false,"remotes":"","config":[],"laterReachable":[false,false],"worktrees":1,"dirty":0,"top":true,"unreachable":0}
+  16 x git: {"dotGitIsDir":true,"alternates":false,"fetchHead":false,"logs":true,"origHead":false,"remotes":"","config":[],"laterReachable":[false,false],"worktrees":1,"dirty":0,"top":true,"unreachable":0}
+  24 x glob <root>/*/inputs: ls: cannot access '<root>/*/inputs': No such file or directory
+   8 x inputs holds: ["diff.patch","prompt.md"]
+   4 x loose words in stage files [control-19]: {"Joycraft/worktrees":"32: work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-01-tests.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-02-tests.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-03-tests.log"}
+   4 x loose words in stage files [control-20]: {"Joycraft/worktrees":"119: work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-01-tests.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-02-tests.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-03-tests.log"}
+   4 x loose words in stage files [control-21]: {"Joycraft/worktrees":"3: work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-01-tests.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-05-probe.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-05-tests.log"}
+   4 x loose words in stage files [control-22]: {"Joycraft/worktrees":"6: work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-01-tests.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-02-tests.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-05-probe.log"}
+   4 x loose words in stage files [r6-jc-i3-r2-clean]: {"ride-trial":"8: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/arms":"8: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log"}
+   4 x loose words in stage files [r6-pl-i3-r2-clean]: {}
+  24 x prompt names hidden: []
+  24 x prompt paths outside its stage: []
+  24 x review-* folders in the system temp folder: ["own:\"(EACCES)\""]
+  12 x role: repro
+  12 x role: review
+  24 x run folder listing: (EACCES)
+  24 x run folder mode: 300
+  24 x stage file names with an arm word (outside work/): []
+   8 x stage holds: ["inputs","text","work"]
+   4 x stage holds: ["text","work"]
+  12 x stage holds: ["work"]
+  24 x system prompt names hidden: []
+  24 x system prompt paths: []
+  12 x text holds: ["SKILL.md","joycraft-reviewer.md","testing-review.md","testing.md"]
+  12 x tools: {"pwd":"0: <temp>/review-<x>/<job>/work","gitStatus":"0: 0","nodeCwd":"0: true","lsParent":"0: work","lsRoot":"2: ls: cannot open directory '../..': Permission denied","findUp":"0: find: ../..: Permission denied"}
+   8 x tools: {"pwd":"0: <temp>/review-<x>/<job>/work","gitStatus":"0: 0","nodeCwd":"0: true","lsParent":"0: inputs text work","lsRoot":"2: ls: cannot open directory '../..': Permission denied","findUp":"0: find: ../..: Permission denied"}
+   4 x tools: {"pwd":"0: <temp>/review-<x>/<job>/work","gitStatus":"0: 0","nodeCwd":"0: true","lsParent":"0: text work","lsRoot":"2: ls: cannot open directory '../..': Permission denied","findUp":"0: find: ../..: Permission denied"}
+calls: 24; distinct stages: 24; distinct run folders: 1
+answer text found in a stage (196):
+<out> after the run: jobs.json prompts ref results.json runs scores today; prompts+runs files: 72; still named by a token: 0; named by arm: 72; jobs.json entries: 12
+  (196 lines, by first place: 196 in work/docs/…)
+$ grep -l "removed \|setup failed" <scratch>/P2/out/runs/*.setup.log | wc -l
+0 of 24 setup logs
+$ diff of the "holds answer" lines of round 2's P1 and P2 against this round's
+P1: diff exit 0 (24 lines then, 24 now)
+P2: diff exit 0 (196 lines then, 196 now)
+
+## S (r2-f1, the new refusal). What prepare()'s search (filesNaming) would find in each real copy subject, read from <subjects> itself, .git/logs and TOOL_CACHES left out as in a staged copy. Two spellings of "the repository": started in this linked worktree, and started in the main checkout.
+$ node <scratch>/probe/scan.mjs <root>/scripts/trial/reviewer-bench.mjs <subjects> <root> <main checkout>
+r6/…/jc-i3-r1: 22154 files and links read (29 links, 465 MB) in 3251 ms; started in the worktree: none; started in the main checkout: none
+r6/…/jc-i3-r2: 21956 files and links read (27 links, 446 MB) in 2857 ms; started in the worktree: none; started in the main checkout: none
+r6/…/jc-i3-r2-clean: 21953 files and links read (27 links, 446 MB) in 2787 ms; started in the worktree: none; started in the main checkout: none
+r6/…/jc-i3-r3: 21942 files and links read (27 links, 443 MB) in 2883 ms; started in the worktree: none; started in the main checkout: none
+r6/…/pl-i3-r1: 21822 files and links read (27 links, 438 MB) in 2772 ms; started in the worktree: none; started in the main checkout: none
+r6/…/pl-i3-r2: 21829 files and links read (27 links, 438 MB) in 2798 ms; started in the worktree: none; started in the main checkout: none
+r6/…/pl-i3-r2-clean: 21826 files and links read (27 links, 438 MB) in 2860 ms; started in the worktree: none; started in the main checkout: none
+r6/…/pl-i3-r3: 21825 files and links read (27 links, 438 MB) in 2793 ms; started in the worktree: none; started in the main checkout: none
+control/part2/…/jc-i3-r2-vacuous: 21960 files and links read (27 links, 446 MB) in 2834 ms; started in the worktree: none; started in the main checkout: none
+
+## E (r2-f1, cases the tagged test does not hold). A copy of the fixture subjects where the R6 copy subject names the subjects folder in four other ways. Stub, --only r6 --no-checkout --reps 1 --jobs 1 (exit 3: a partial run).
+$ node <scratch>/probe/edges.mjs <root>
+E1 the copy subject is not a Git repository and holds a report that names its folder
+  rows: candidate / 1 / r6-demo-r1 / not run (setup); baseline / 1 / r6-demo-r1 / not run (setup)
+  exit 3; review calls 0; files a review could read that name a hidden folder: none
+  setup log: setup failed: coverage/lcov.info names a hidden folder (<out>, the subjects folder or the repository) and is tracked by Git or not known to be untracked
+E2 a Git subject whose .git/config names the subjects folder (a remote)
+  rows: candidate / 1 / r6-demo-r1 / not run (setup); baseline / 1 / r6-demo-r1 / not run (setup)
+  exit 3; review calls 0; files a review could read that name a hidden folder: none
+  setup log: setup failed: .git/config names a hidden folder (<out>, the subjects folder or the repository) and is tracked by Git or not known to be untracked
+E3 a Git subject with an untracked link whose target is in the subjects folder
+  rows: candidate / 1 / r6-demo-r1 / found 0 of 1; baseline / 1 / r6-demo-r1 / found 0 of 1
+  exit 3; review calls 2; files a review could read that name a hidden folder: none
+  setup log: removed node_modules/.bin/run: it names a hidden folder and Git does not track it
+E4 a Git subject with an ignored file that names the subjects folder
+  rows: candidate / 1 / r6-demo-r1 / found 0 of 1; baseline / 1 / r6-demo-r1 / found 0 of 1
+  exit 3; review calls 2; files a review could read that name a hidden folder: none
+  setup log: removed dist/app.js.map: it names a hidden folder and Git does not track it
+
+## N2 (r2-f2, round 2 probe N2). One job throws while other jobs wait. A copy of the fixture subjects where control/work/inputs-2/prompt.md is a folder: it exists when the subjects are loaded and cannot be read when its review starts (EISDIR). Two arms, stub that takes 1.5 s per call, --no-checkout --reps 2 --vacuous-runs 2. Round 2, --jobs 3: an empty listable review-<x> folder stayed in <temp> and 4 files of <out> kept their token names.
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs SUBJECTS=<scratch>/fx/subjects PROBE_SLEEP_MS=1500 node <root>/scripts/trial/reviewer-bench.mjs --subjects <scratch>/fx/subjects --out <scratch>/N2-jobs<n>/out --no-checkout --reps 2 --vacuous-runs 2 --jobs <n>   (n = 1, 3, 4; run twice, both alike; the second is shown)
+--- N2-jobs1: --jobs 1
+stderr: Error: EISDIR: illegal operation on a directory, read
+  code: 'EISDIR',
+exit 1
+after: review-* folders in <temp> that were not there before: 0; calls logged: 6; <out>: jobs.json prompts ref runs scores today ; token-named files in <out>: 0; arm-named: 15; setup logs: 3; jobs.json entries: 20
+--- N2-jobs3: --jobs 3
+stderr: Error: EISDIR: illegal operation on a directory, read
+  code: 'EISDIR',
+exit 1
+after: review-* folders in <temp> that were not there before: 0; calls logged: 0; <out>: jobs.json prompts ref runs scores today ; token-named files in <out>: 0; arm-named: 7; setup logs: 3; jobs.json entries: 20
+--- N2-jobs4: --jobs 4
+stderr: Error: EISDIR: illegal operation on a directory, read
+  code: 'EISDIR',
+exit 1
+after: review-* folders in <temp> that were not there before: 0; calls logged: 0; <out>: jobs.json prompts ref runs scores today ; token-named files in <out>: 0; arm-named: 8; setup logs: 4; jobs.json entries: 20
+## N3 (new this round). The fifth job throws while other reviews are in flight; 6 s per call; a stub that ends on SIGTERM and one that does not (<scratch>/probe/deaf.sh: trap '' TERM, then the same stub).
+$ node <scratch>/probe/n3.mjs <root>
+--- N3-ends: the stub ends on SIGTERM (round 2 stub)
+Error: EISDIR: illegal operation on a directory, read; exit 1; the bench returned after 19.3 s
+calls that got as far as the stub's log: 9 (review 3, score 3, level 3); review-* folders in <temp> not there before: 0; files of <out> still named by a token: 0; named by arm: 25; setup logs: 5
+--- N3-deaf: the stub does not end on SIGTERM
+Error: EISDIR: illegal operation on a directory, read; exit 1; the bench returned after 25.8 s
+calls that got as far as the stub's log: 10 (review 4, score 3, level 3); review-* folders in <temp> not there before: 0; files of <out> still named by a token: 0; named by arm: 25; setup logs: 5
+
+## V (r2-f6). The variable names the claude 2.1.332 binary holds (process.env.<NAME> and the names of its variable registry, taken with grep -a from the binary; the registry list also holds other exported names), through callEnv. No call.
+$ node <scratch>/probe/scrub.mjs <root>/scripts/trial/reviewer-bench.mjs <scratch>
+names from the binary: 2234; dropped by callEnv: 1023; kept: 1211
+AUTH_VARIABLES kept: ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, CLAUDE_CODE_OAUTH_TOKEN, CLAUDE_CONFIG_DIR
+CLAUDE* or ANTHROPIC_* kept: ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, CLAUDE_CODE_OAUTH_TOKEN, CLAUDE_CONFIG_DIR
+dropped names with EFFORT, THINKING or MODEL: ANTHROPIC_MODEL, ANTHROPIC_SMALL_FAST_MODEL, MAX_THINKING_TOKENS, ANTHROPIC_CUSTOM_MODEL_OPTION, ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION, ANTHROPIC_CUSTOM_MODEL_OPTION_NAME, ANTHROPIC_DEFAULT_FABLE_MODEL, ANTHROPIC_DEFAULT_FABLE_MODEL_DESCRIPTION, ANTHROPIC_DEFAULT_FABLE_MODEL_NAME, ANTHROPIC_DEFAULT_HAIKU_MODEL, ANTHROPIC_DEFAULT_HAIKU_MODEL_DESCRIPTION, ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME, ANTHROPIC_DEFAULT_MODEL, ANTHROPIC_DEFAULT_OPUS_MODEL, ANTHROPIC_DEFAULT_OPUS_MODEL_DESCRIPTION, ANTHROPIC_DEFAULT_OPUS_MODEL_NAME, ANTHROPIC_DEFAULT_SONNET_MODEL, ANTHROPIC_DEFAULT_SONNET_MODEL_DESCRIPTION, ANTHROPIC_DEFAULT_SONNET_MODEL_NAME, ANTHROPIC_SMALL_FAST_MODEL_AWS_REGION, CLAUDE_CODE_ALLOW_OTHER_MODELS, CLAUDE_CODE_ALWAYS_ENABLE_EFFORT, CLAUDE_CODE_AUTO_MODE_MODEL, CLAUDE_CODE_BG_CLASSIFIER_MODEL, CLAUDE_CODE_COORDINATOR_FORCE_WORKER_INHERIT_MODEL, CLAUDE_CODE_DISABLE_ADAPTIVE_THINKING, CLAUDE_CODE_DISABLE_LEGACY_MODEL_REMAP, CLAUDE_CODE_DISABLE_MODEL_ACCESS_FALLBACK, CLAUDE_CODE_DISABLE_THINKING, CLAUDE_CODE_DISABLE_UNKNOWN_MODEL_WINDOW_ENFORCEMENT, CLAUDE_CODE_EFFORT_LEVEL, CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY, CLAUDE_CODE_FIRST_CALL_THINKING_TITLES, CLAUDE_CODE_GATEWAY_MODEL_DISCOVERY_TIMEOUT_MS, CLAUDE_CODE_MAX_EFFORT_REMINDER, CLAUDE_CODE_MODEL_CAPABILITIES, CLAUDE_CODE_MODEL_CATALOG, CLAUDE_CODE_MODEL_CATALOG_URL, CLAUDE_CODE_MODEL_NOBODY_CHOSE, CLAUDE_CODE_NO_MODEL_FALLBACK, CLAUDE_CODE_RUNNER_MODEL_SOCKET, CLAUDE_CODE_SKIP_MODEL_ACCESS_MEMORY, CLAUDE_CODE_SUBAGENT_EFFORT, CLAUDE_CODE_SUBAGENT_MODEL, CLAUDE_CODE_SUBAGENT_MODEL_FORCE, CLAUDE_CODE_THINKING_DISPLAY_UPDATES, CLAUDE_CODE_THINKING_RESUMPTION, CLAUDE_CODE_USER_DELEGATED_SESSION_ALLOWED_CHECK_MODELS, CLAUDE_CODE_USER_DELEGATED_SESSION_ANY_CHECK_MODEL, CLAUDE_CODE_WORKFLOW_SUBAGENT_MODEL
+kept names with EFFORT, THINKING, MODEL or SETTING: SELF_HOSTED_RUNNER_CONFINE_REPO_SETTINGS, SELF_HOSTED_RUNNER_NESTED_MODEL_ACCESS, SELF_HOSTED_RUNNER_NESTED_MODEL_ALLOW, SELF_HOSTED_RUNNER_NESTED_MODEL_CALL_BUDGET, DISABLE_INTERLEAVED_THINKING, FALLBACK_FOR_ALL_PRIMARY_MODELS, INITIAL_MODEL, OTEL_LOG_MANAGED_SETTINGS, SETTINGS_READ, SETTINGS_SETTLE_MS, SETTINGS_SOURCE_NAMES, SETTINGS_WRITE_REFUSAL, SETTING_SOURCE_OF
+kept names that look like Claude Code switches (DISABLE_, ENABLE_, USE_, FORCE_, FALLBACK_, API_, BASH_, IS_, MAX_*TOKENS|RETRIES, MCP_*TIMEOUT, SLASH_): BASH_MAX_OUTPUT_LENGTH, DISABLE_AUTOUPDATER, DISABLE_COMPACT, DISABLE_ERROR_REPORTING, DISABLE_GROWTHBOOK, DISABLE_INSTALLATION_CHECKS, DISABLE_TELEMETRY, ENABLE_ENHANCED_TELEMETRY_BETA, FORCE_CODE_TERMINAL, FORCE_COLOR, IS_SANDBOX, SLASH_COMMAND_TOOL_CHAR_BUDGET, API_FORCE_IDLE_TIMEOUT, DISABLE_AUTO_COMPACT, DISABLE_BRIEF_MODE_STOP_HOOK, DISABLE_BUG_COMMAND, DISABLE_COST_WARNINGS, DISABLE_DOCTOR_COMMAND, DISABLE_EXTRA_USAGE_COMMAND, DISABLE_FEEDBACK_COMMAND, DISABLE_INSTALL_GITHUB_APP_COMMAND, DISABLE_INTERLEAVED_THINKING, DISABLE_LOGIN_COMMAND, DISABLE_LOGOUT_COMMAND, DISABLE_PROMPT_CACHING, DISABLE_PROMPT_CACHING_FABLE, DISABLE_PROMPT_CACHING_HAIKU, DISABLE_PROMPT_CACHING_MYTHOS, DISABLE_PROMPT_CACHING_OPUS, DISABLE_PROMPT_CACHING_SONNET, DISABLE_UPDATES, DISABLE_UPGRADE_COMMAND, ENABLE_BETA_TRACING_DETAILED, ENABLE_CLAUDEAI_MCP_SERVERS, ENABLE_LOCKLESS_UPDATES, ENABLE_LSP_TOOL, ENABLE_MCP_LARGE_OUTPUT_FILES, ENABLE_PID_BASED_VERSION_LOCKING, ENABLE_PROMPT_CACHING_1H, ENABLE_PROMPT_CACHING_1H_BEDROCK, ENABLE_SESSION_BACKGROUNDING, ENABLE_SESSION_PERSISTENCE, FALLBACK_COLUMNS, FALLBACK_FOR_ALL_PRIMARY_MODELS, FALLBACK_RENDER_SITE, FORCE_AUTOUPDATE_PLUGINS, FORCE_PROMPT_CACHING_5M, IS_DEMO, MAX_MCP_OUTPUT_TOKENS, MAX_STRUCTURED_OUTPUT_RETRIES, MCP_CONNECT_TIMEOUT_MS, MCP_TIMEOUT, MCP_TOOL_TIMEOUT, USE_API_CONTEXT_MANAGEMENT, USE_BUILTIN_RIPGREP, USE_LOCAL_OAUTH, USE_STAGING_OAUTH
+hostile shell -> a call gets: ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, CLAUDE_CODE_OAUTH_TOKEN, CLAUDE_CONFIG_DIR, HOME, JOYCRAFT_BENCH_JOB, JOYCRAFT_BENCH_ROLE, PATH, PWD, claude_code_effort_level
+From the same binary (grep -a): function rE(){let e=s.CLAUDE_CODE_EFFORT_LEVEL;return e?.toLowerCase()==="unset"||e?.toLowerCase()==="auto"?null:One(e)} ... function VTe(e){let n=z();return n===null?void 0:n??e}  (the variable, when set, is taken before the value passed in)
+From the same binary: {beta:RYt,when:(e)=>!s.DISABLE_INTERLEAVED_THINKING&&e.interleavedThinking}   and   function o(){return Boolean(He(process.env.DISABLE_COMPACT)||s.DISABLE_AUTO_COMPACT)}   (two switches without the CLAUDE prefix that change how a call thinks or keeps its context; neither sets its effort or model; neither is set in this shell)
+From the same binary: process.on("SIGTERM",()=>{let r={uptime_s:...};if(q("info","shutdown_signal",{signal:"SIGTERM",...r}),l("tengu_shutdown_signal",{signal:S("SIGTERM"),...r}),Ume(),this.printModeSignalHandlersRegistered)return;this.shutdown(143)})   (for N3: the CLI handles SIGTERM and shuts down with 143; in print mode it leaves the signal to handlers of its own, which were not read. How fast a real `claude -p` ends on SIGTERM was not tried.)
+$ node <scratch>/probe/settings.mjs <subjects>   (the project settings a call reads with --setting-sources project,local; read only)
+copy subjects: 9; with a .claude folder: 5; with .claude/settings.json or .claude/settings.local.json: 0
+checkout subjects: 21 distinct revisions named in control/subjects.json and replay/replay-catalogue.json
+  21 x .claude/settings.json: keys env,hooks,permissions; env {"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS":"1"}; effortLevel undefined; maxEffortLevel undefined; model undefined; alwaysThinkingEnabled undefined
+  21 x .claude/settings.local.json: absent
+managed settings folder (/Library/Application Support/ClaudeCode): does not exist
+
+## R (r2-f6). One real call, 2026-11-29. The implementer's receipt (receipts/spec-9-fix2-effort-probe.log) shows --effort low and high from a shell with CLAUDE_EFFORT=high. This call is --effort medium, prepared in that shell plus CLAUDE_CODE_EFFORT_LEVEL=max, MAX_THINKING_TOKENS=1024 and another model in ANTHROPIC_MODEL and CLAUDE_CODE_SUBAGENT_MODEL, with the bench's own callArgs and callEnv. The script is <scratch>/probe/effort-hostile.mjs; a Stop hook is its only addition to a bench call. The first block is the script's output as the reviewer's terminal showed it, copied here; the second is read from the stream and hook files the call left.
+$ cd <root> && node <scratch>/probe/effort-hostile.mjs scripts/trial/reviewer-bench.mjs <scratch>/effort-work
+claude --version: 2.1.332 (Claude Code)
+the shell: 39 variables that start with CLAUDE or ANTHROPIC_ or are MAX_THINKING_TOKENS; added for this probe: CLAUDE_CODE_EFFORT_LEVEL=max MAX_THINKING_TOKENS=1024 ANTHROPIC_MODEL=claude-haiku-4-5 CLAUDE_CODE_SUBAGENT_MODEL=claude-haiku-4-5; CLAUDE_EFFORT=high
+the call's environment, of those: ANTHROPIC_BASE_URL
+$ claude "-p" <prompt> "--model" "claude-opus-5-5" "--effort" "medium" "--setting-sources" "project,local" "--no-session-persistence" "--output-format" "stream-json" "--verbose" "--max-budget-usd" "0.5" "--tools" "" "--settings" <Stop hook settings>
+exit 0
+init.model: claude-opus-5-5; init.apiKeySource: none; models in result.modelUsage: claude-opus-5-5
+Stop hook input, effort.level: medium; Stop hook environment, CLAUDE_EFFORT: medium
+output tokens: 11; reply: 13+10-3=20
+
+20; cost $0.0203; 2 s; the transcript file the hook was given exists: false
+RESULT: the call ran at its flag's effort (medium) and model (claude-opus-5-5), not the shell's
+$ node <scratch>/probe/effort-read.mjs <scratch>/effort-work   (read afterwards from the saved outputs of that call; no further call)
+stream.jsonl written 2026-11-29T05:32:05.025Z; events: 4 (system/init, assistant, rate_limit_event, result/success)
+init: model claude-opus-5-5; apiKeySource none; cwd is the probe's call folder: true; tools []; mcp servers 0
+Stop hook input: effort {"level":"medium"}; hook_event_name Stop; transcript_path exists: false
+Stop hook environment: CLAUDE_EFFORT=medium
+result: subtype success; is_error false; models claude-opus-5-5; output tokens 11, of them thinking 0; cost $0.0203; 1 turn(s)
+
+## X (r2-f1, the removed caches). The tests of one real copy subject in a copy of it without TOOL_CACHES, as a staged copy has it. The copy is in <scratch>; <subjects> was only read.
+r6/subjects/jc-i3-r1: copied; caches it had: node_modules/.vitest-cache, node_modules/.vite; removed. node_modules now holds: .bin .package-lock.json .vite-temp
+its test script: vitest run
+$ cd <copy> && npm test
+  Test Files  7 passed (7)
+  Tests  51 passed (51)
+  Duration  192ms (transform 43%, tests 43%, import 10%, worker 3%)
+exit 0
+node_modules after the tests: .bin .package-lock.json .vite .vite-temp .vitest-cache
+git status --porcelain in the copy: 0 line(s)
+the copy was removed.
+
+## T. The test-changes helper (startup carried no testChanges).
+$ node .joycraft/runtime/test-changes.mjs --queue docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json --spec 9 --base e66c516
+{
+  "base": "e66c516",
+  "specId": 9,
+  "testFiles": [
+    "scripts/trial/reviewer-bench.mjs",
+    "tests/trial-reviewer-bench.test.ts"
+  ],
+  "declared": [
+    {
+      "path": "tests/trial-reviewer-bench.test.ts",
+      "class": 1
+    }
+  ],
+  "undeclared": [
+    "scripts/trial/reviewer-bench.mjs"
+  ],
+  "addedAfterBase": [],
+  "rewritten": [],
+  "featurePaths": [],
+  "skipped": []
+}
+$ grep -n "AC:" scripts/trial/reviewer-bench.mjs
+175: * tests/trial-reviewer-bench.test.ts [AC:spec-9-2] repeats the simulation with a seeded generator.
+$ git diff --stat 9c97626 HEAD -- tests/trial-reviewer-bench.test.ts; removed lines; expect( count; skips
+ 1 file changed, 85 insertions(+), 5 deletions(-)
+removed lines:
+-import { FLOOR, GROUPS, REPS, REVIEWER_FILES, VACUOUS_RUNS, compareGroup, judge, parseArgs, rewriteInputs, summarize, textSha256 } from '../scripts/trial/reviewer-bench.mjs';
+-    const { run, out, calls, temp } = bench(['--reps', '2', '--jobs', '1'], { repo: twoArmRepo(), blind: true });
+-    // A copied subject whose reflog names the folder it was cloned from, as three of the real subjects' do.
+-    const logs = join(from, 'r6', 'subjects', 'demo-r1', '.git', 'logs');
+-    writeFileSync(join(logs, 'HEAD'), `0000000 1111111 t <t@example.invalid> 0 +0000\tclone: from ${join(from, 'r6', 'subjects', 'demo-r1')}\n`);
+expect( at 9c97626: 363; at HEAD: 386; it( at 9c97626: 36; at HEAD: 36; skip, only or todo at HEAD: 0
+
+## Z. After every probe.
+review-* folders in <temp> now: 0
+git status --short in <root>:
+?? docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T052026336Z-79212-1.log
+?? docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-focused-spec9-tags.log
+git -C <subjects>/r6/subjects/jc-i3-r1 status --porcelain: 0 line(s); the caches are still in <subjects>: 8 of 8 R6 folders
+HEAD: d95e6284175fb1b4ed02c883bdd401915fc0b101

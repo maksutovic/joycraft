@@ -1,0 +1,5 @@
+# scratch copy at HEAD 8a25d8f; default arms/reps against the maintainer's subjects; claude replaced by /usr/bin/false so no model call is made; plan lines only
+Arms: candidate = this tree (sha256 3b955afab7de); baseline = origin/main (sha256 88b2e3be829c).
+Plan: 2 arms; 3 runs per arm of r6, controls, vacuous; replay once per arm.
+Expected cost: about $124 (138 subject reviews at about $0.90 each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $400 (--budget-usd).
+# exit status: 

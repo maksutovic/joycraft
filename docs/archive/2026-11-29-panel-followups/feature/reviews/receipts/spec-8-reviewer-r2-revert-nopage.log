@@ -1,0 +1,104 @@
+
+> joycraft@1.11.0 test /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/r8r2
+> vitest tests/text-small-job.test.ts
+
+
+ RUN  v3.2.4 /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/r8r2
+
+ ❯ tests/text-small-job.test.ts (62 tests | 1 failed) 3011ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] the Work line names both paths and its four parts 1ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-cap] the Work line is at most 480 words 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: it fits one session (several goals can), every open choice has a safe default (`Assumed:` line, never ask), and has no auth, payment, deploy or data-migration change. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: With no Git commit, first commit what is there as `chore: set up Joycraft`. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Write brief.md in a slug folder under `paths.features` in `joycraft.yaml` (default docs/features): 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: the user's request word for word, then a "Done when" list with one group per goal. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Each line: a state or input, its expected result and its check (`test: <file>` or `seen: <render>`). 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Write one line per thing the user asked for, in their words, and one for a missing input. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: The first line gives the screen's or output's one answer, also in each repeated item there, when its inputs disagree. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Every other statement there is a reason. Answers name the hours, days or items covered, with no gap. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Test an outside source through its caller, network stubbed, for a good and a failed reply. 0ms
+   × small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Build no page for this brief. Build and check each line. 5ms
+     → expected '- Work: first, before any question, p…' to contain 'Build no page for this brief. Build a…'
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: give a fresh agent (Claude Code: agent type `joycraft-look`) only the user's words and renders (under `.joycraft/local/looks/`) of the default state and one where the first line's inputs disagree. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: A switch that fakes data says so on screen. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Give it no brief or code. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Ask: "Quote any two statements on this screen that disagree about the main answer, or reply OK. At most 8 lines." 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Two such quotes block the close: fix, then look again once. With no separate agent 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: With no separate agent, read the renders yourself and say it was not independent. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Close: mark each line `test: <file>`, `seen: <render>` or `not checked: <why>`, and add a `Look:` line with the result. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Update what the change makes stale, here and in the mapped page, with how to run and look at the result. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Add a trap (it cost you a retry) to the map's troubleshooting page, else make one (traps.md in `paths.context`, default docs/context) with a map row. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Put a standing instruction from the user under `## Rules` in their words. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Stage your work, then run `node .joycraft/runtime/close.mjs <slug> -m "<message>"`, which runs the `test:` files, archives the brief and commits. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Final message, at most 120 words: how to run the result, each guess that changes the answer, then the line the command printed. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Feature: all other work, or when the user asks for the full loop: use the `joycraft-entry` skill. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: A small job becomes a feature when a choice has no safe default, meets one of those changes, or fails the same check twice: keep the brief and add specs. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: Close in one commit 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: one mixed state 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: Move the brief folder to `docs/archive/<slug>/`. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: N of N lines checked 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: public-API 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: A time limit from the user means this path. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: with how it must feel 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: Its other remarks are notes. 0ms
+   ✓ small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: (purpose, commands, map rows) 0ms
+   ✓ small-job rules in the managed block > [AC:spec-2-1] [AC:spec-2-3] [AC:spec-8-1] a job that changes no output a person reads skips the answer rules and the look 0ms
+   ✓ small-job rules in the managed block > [AC:fix-1-10-1-no-fixed-paths] the block names no <slug> path and no backticked docs page 0ms
+   ✓ small-job rules in the managed block > [AC:sl1-01] [AC:sl3-01-work-cap] the Work line holds no semicolon (STE fix-to-zero class) 0ms
+   ✓ small-job routing in the skills, setup and templates > [AC:sl1-01] [AC:sl3-01-entry-text] the entry skill is for setup and features, and a small job skips it 1ms
+   ✓ small-job routing in the skills, setup and templates > [AC:sl3-03-no-plan] [AC:sl3-03-no-page] [AC:sl3-03-words] a feature asks no setup or meta question 0ms
+   ✓ small-job routing in the skills, setup and templates > [AC:sl1-01] the implement skill scopes out a small job 0ms
+   ✓ small-job routing in the skills, setup and templates > [AC:sl1-01] kickoff step 7 starts the first outcome by the Work line 0ms
+   ✓ small-job routing in the skills, setup and templates > [AC:sl2-03] the brief template gives the same first-line rule as the Work line 0ms
+   ✓ small-job routing in the skills, setup and templates > [AC:sl2-03] setup commits at kickoff step 5 and caps its last message 0ms
+   ✓ small-job routing in the skills, setup and templates > [AC:sl1-01] the project context template has How it works with a Run and look line 0ms
+   ✓ a queue-less brief in the runtime > [AC:sl1-01] wiring exits 0 on a fresh install that carries the new block  540ms
+   ✓ a queue-less brief in the runtime > [AC:sl2-03] a line outside the block that names a missing page is a missing path  524ms
+   ✓ a queue-less brief in the runtime > [AC:fix-1-10-1-entry-check] entry-check reports a page that the block names and the project lacks  699ms
+   ✓ a queue-less brief in the runtime > [AC:sl1-01] an open brief and a hand-closed one (no queue) add nothing to wiring, status, cleanup or gate check  1201ms
+   ✓ the joycraft-look agent > [AC:sl1-02] has tools: Read and a model, and stays under 120 words 0ms
+   ✓ the joycraft-look agent > [AC:sl1-02] answers only the question, never reads code or specs, at most 8 lines 0ms
+   ✓ the joycraft-look agent > [AC:sl1-02] the managed block names joycraft-look 0ms
+   ✓ the joycraft-look agent > [AC:sl1-02] a Claude install has the agent file; a non-Claude install does not 9ms
+   ✓ the offline look check (scripts/trial/look-eval.mjs) > [AC:sl1-02] asks the Look question word for word and reads verdicts 26ms
+   ✓ the offline look check (scripts/trial/look-eval.mjs) > [AC:sl1-02] a tier passes when most runs of each labelled screen give the label 0ms
+   ✓ the offline look check (scripts/trial/look-eval.mjs) > [AC:sl2-02] labels the Q screens and the flooded render, and blocks P1 and P9 0ms
+   ✓ the offline look check (scripts/trial/look-eval.mjs) > [AC:sl2-02] wording (b) swaps one sentence and keeps the rest of the agent text 0ms
+   ✓ the offline look check (scripts/trial/look-eval.mjs) > [AC:sl2-02] a crop cuts a long screen into overlapping parts about one screen tall 0ms
+   ✓ the offline look check (scripts/trial/look-eval.mjs) > [AC:sl2-02] the top part starts at sips row 1, because row 0 gives the centre crop 0ms
+   ✓ the offline look check (scripts/trial/look-eval.mjs) > [AC:sl2-02] each look task states the date its screen was rendered 0ms
+   ✓ the offline look check (scripts/trial/look-eval.mjs) > [AC:sl2-02] the ship rules: (b) only when it passes and (a) does not; crop only when it wins and never loses 1ms
+   ✓ the offline look check (scripts/trial/look-eval.mjs) > [AC:sl2-02] the second question is scored against the judge notes, as a record 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/text-small-job.test.ts > small-job rules in the managed block > [AC:sl2-03] [AC:sl3-01-work-line] pins: Build no page for this brief. Build and check each line.
+AssertionError: expected '- Work: first, before any question, p…' to contain 'Build no page for this brief. Build a…'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [7mBuild no page for this brief. Build and check each line[27m.[39m
+[31m+ - Work: first, before any question, page or edit, say `Path: small job` or `Path: feature`.[39m
+[31m+   - Small job: it fits one session (several goals can), every open choice has a safe default (`Assumed:` line, never ask), and has no auth, payment, deploy or data-migration change. With no Git commit, first commit what is there as `chore: set up Joycraft`. Write brief.md in a slug folder under `paths.features` in `joycraft.yaml` (default docs/features): the user's request word for word, then a "Done when" list with one group per goal. Each line: a state or input, its expected result and its check (`test: <file>` or `seen: <render>`). Write one line per thing the user asked for, in their words, and one for a missing input. The first line gives the screen's or output's one answer, also in each repeated item there, when its inputs disagree. Every other statement there is a reason. Answers name the hours, days or items covered, with no gap. Skip these rules and the look when no output a person reads changes (a refactor, a flag with no output change): write `Look: not needed: <why>`. Test an outside source through its caller, network stubbed, for a good and a failed reply. Build no page. Build and check each line.[39m
+[31m+   - Look, before you close: give a fresh agent (Claude Code: agent type `joycraft-look`) only the user's words and renders (under `.joycraft/local/looks/`) of the default state and one where the first line's inputs disagree. A switch that fakes data says so on screen. Give it no brief or code. Ask: "Quote any two statements on this screen that disagree about the main answer, or reply OK. At most 8 lines." Two such quotes block the close: fix, then look again once. With no separate agent, read the renders yourself and say it was not independent.[39m
+[31m+   - Close: mark each line `test: <file>`, `seen: <render>` or `not checked: <why>`, and add a `Look:` line with the result. Update what the change makes stale, here and in the mapped page, with how to run and look at the result. Add a trap (it cost you a retry) to the map's troubleshooting page, else make one (traps.md in `paths.context`, default docs/context) with a map row. Put a standing instruction from the user under `## Rules` in their words. Stage your work, then run `node .joycraft/runtime/close.mjs <slug> -m "<message>"`, which runs the `test:` files, archives the brief and commits. Final message, at most 120 words: how to run the result, each guess that changes the answer, then the line the command printed.[39m
+[31m+ [7m  - Feature: all other work, or when the user asks for the full loop: use the `joycraft-entry` skill. A small job becomes a feature when a choice has no safe default, meets one of those changes, or fails the same check twice: keep the brief and add specs[27m.[39m
+
+ ❯ tests/text-small-job.test.ts:68:34
+     66|     'A small job becomes a feature when a choice has no safe default, …
+     67|   ])('[AC:sl2-03] [AC:sl3-01-work-line] pins: %s', phrase => {
+     68|     expect(workLines.join('\n')).toContain(phrase);
+       |                                  ^
+     69|   });
+     70| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 61 passed (62)
+   Start at  18:01:54
+   Duration  3.25s (transform 54ms, setup 0ms, collect 85ms, tests 3.01s, environment 0ms, prepare 35ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

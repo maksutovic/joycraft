@@ -1,0 +1,62 @@
+
+> joycraft@1.11.0 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+> vitest tests/trial-reviewer-bench.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups[39m
+
+ [31m❯[39m tests/trial-reviewer-bench.test.ts [2m([22m[2m26 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 14414[2mms[22m[39m
+   [32m✓[39m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-args] without --subjects it exits 2 with its usage line; --help exits 0; the source holds no home path[32m 62[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-score] [AC:spec-5-2] partly counts as missed, a control finding is false only when its reproduction fails, and the three rule lines and the replay line print [33m 658[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main's spread PASSes with exit 0; one step worse in any judged group FAILs with exit 1; a cap stop is incomplete with exit 3 [33m 378[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-today] <out>/today holds byte copies of the four reviewer files, and a saved prompt points at them [33m 485[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-score] each R6 and vacuous review runs in a copy of its subject [33m 415[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-score] a subject that cannot be copied, or a review that exits non-zero with no output, makes the run incomplete [33m 563[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-bar] the cap reserves each call's budget when it starts, so calls in flight cannot overrun it [33m 1127[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-3] [AC:spec-5-2] the vacuous subject is reviewed --vacuous-runs times in each run, the rule judges the count per run, and a record needs 5 reviews [33m 1130[2mms[22m[39m
+   [32m✓[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-3] [AC:spec-5-2] the vacuous count of each run is judged against main's runs, not against a fixed rate[32m 1[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-score] a failed scorer call makes the subject incomplete, not missed [33m 419[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-current] --record refuses to overwrite the record from an incomplete run [33m 455[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m--reviewer vanilla runs the built-in /code-review with no Joycraft text, and its important findings block [33m 355[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m--reviewer pstack installs its .claude/ in the subject, starts with /poteto-mode, and logs the skill read and dropped runners [33m 464[2mms[22m[39m
+   [32m✓[39m reviewer benchmark (sl3-07)[2m > [22mAGENTS.md holds the reviewer benchmark row in ## Commands[32m 0[2mms[22m[39m
+   [32m✓[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-4-3] the context page says where the maintainer's subjects folder is and what it holds[32m 0[2mms[22m[39m
+   [32m✓[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-4-1] the bar comment no longer claims it was written before any run, and names the commits that set it[32m 0[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-4-2] --record writes model, scorerSha256 and attempts; a FAIL is recorded and attempts count this text hash [33m 1950[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once [33m 1110[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-1] --baseline names another ref; a ref that git cannot show is a usage error before any review [33m 465[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-1] one cap covers both arms: with room for one review, the other arm's review never starts [33m 642[2mms[22m[39m
+   [32m✓[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-2] the rule: no judged group worse than main by more than main's spread; replay is not judged; a group better by more than the spread is a gain[32m 32[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main fails, and the record keeps both arms per group [33m 862[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-2] [AC:spec-5-4] PASS: a candidate inside main's own spread passes, where the same drop against a steady main would fail [33m 559[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than main's spread [33m 1084[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so and runs one arm [33m 1193[2mms[22m[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-current] the recorded run passes the bar and reviewed the reviewer text in this tree[39m[32m 5[2mms[22m[39m
+[31m     → expected '88b2e3be829cf4fa82e561aa3e721ee464b80…' to be '3b955afab7deb11ecc2244a777b228b784eab…' // Object.is equality[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-current] the recorded run passes the bar and reviewed the reviewer text in this tree
+[31m[1mAssertionError[22m: expected '88b2e3be829cf4fa82e561aa3e721ee464b80…' to be '3b955afab7deb11ecc2244a777b228b784eab…' // Object.is equality[39m
+
+Expected: [32m"3b955afab7deb11ecc2244a777b228b784eab28702f49c3c6603c8290aab94a7"[39m
+Received: [31m"88b2e3be829cf4fa82e561aa3e721ee464b8088bc41e7e171d64851622cc650f"[39m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m569:31[22m[39m
+    [90m567| [39m    [34mexpect[39m(record[33m.[39mcontrolsFalse)[33m.[39m[34mtoBeLessThanOrEqual[39m([34m1[39m)[33m;[39m
+    [90m568| [39m    [34mexpect[39m(record[33m.[39mvacuousFound)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m569| [39m    [34mexpect[39m(record[33m.[39mtextSha256)[33m.[39m[34mtoBe[39m([34mtextSha256[39m(root))[33m;[39m
+    [90m   | [39m                              [31m^[39m
+    [90m570| [39m    [34mexpect[39m([33mJSON[39m[33m.[39m[34mstringify[39m(record))[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/\/Users\/|~\//[39m)[33m;[39m
+    [90m571| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m25 passed[39m[22m[90m (26)[39m
+[2m   Start at [22m 18:29:20
+[2m   Duration [22m 14.63s[2m (transform 39ms, setup 0ms, collect 43ms, tests 14.41s, environment 0ms, prepare 48ms)[22m
+
+ ELIFECYCLE  Test failed. See above for more details.
+joycraft-evidence: {"wallMs":15329,"load":[6.8017578125,9.3798828125],"cores":14,"loaded":false,"argv":["pnpm","test","tests/trial-reviewer-bench.test.ts"],"exitCode":1,"timedOut":false,"revision":"8a25d8f2f9c791c07e3c4ac80e8dd8eadc7243a6","dirty":true}

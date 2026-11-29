@@ -1,0 +1,183 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "fdc7452263be9201341e17c9600561526c8e8076",
+    "queuePath": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+    "specId": 8,
+    "specPath": "docs/features/2026-11-29-panel-followups/specs/08-work-line-wording.md",
+    "criteria": [
+      {
+        "id": "spec-8-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/08-work-line-wording.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "AGENTS.md",
+        "kind": "code",
+        "sha256": "b88a4e9f3c2a166641a5f06889c5103a4b76760b71824540b008e3b82b2f502e",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "look-scope",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "c51c510be87803e59f11cbcedea3ad06cb8d35cc67b4493193018062c5cad7b4",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "7646aab0b846d1f9a20faafc762c8b8aa109e81281a6d997d5b9e1df21fba6ab",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/08-work-line-wording.md",
+        "kind": "requirement",
+        "sha256": "4ba22a163a2ae239e7de34fc2655ae4ee0294aab8dd87dfec65063d585755571",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.joycraft/runtime/wiring.mjs",
+        "kind": "code",
+        "sha256": "d4efd63b902aede82ca27c147b6d05d63d686029cd3d20623776de8036a08d70",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-small-job.test.ts",
+        "kind": "check",
+        "sha256": "deb352afb27fcc3263b47ec41e15a43b852030d86917c97a61ed94f1447d9c99",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          8
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-panel-followups/brief.md",
+          "anchors": [
+            "look-scope",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "36029034375091ef95da804454bdd036e46703eef2d748d9584d668e648c5c5d"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "ac57518aa167b85b6"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "createdAt": "2026-11-29T02:12:07.701Z",
+  "flows": [
+    {
+      "id": "flow-spec-8-1",
+      "criteria": [
+        "spec-8-1"
+      ],
+      "subjectIdentity": "36029034375091ef95da804454bdd036e46703eef2d748d9584d668e648c5c5d",
+      "representativeInput": "HEAD fdc7452: AGENTS.md (changed since round 2 by specs 3 and 4, outside the managed block) vs managedBlock() of payload wiring.mjs; Work line words and phrases; scratch copy with \"a flag with no output change\" reverted to \"a CLI flag\".",
+      "expected": "Spec 8 phrases present, Work line <= 480 words, shortened sentences keep their rules, AGENTS.md block matches managedBlock().",
+      "limits": [
+        "Project gate not run by the reviewer."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused run exit 0 (62 passed). AGENTS.md contains managedBlock() exactly; the only AGENTS.md change since round 2 (b0b80c5..HEAD) is the Reviewer benchmark row and the removed Execution Profile section, both after the managed close marker. wiring.mjs and the test file hashes are unchanged from round 2. Work line is 480 words; contains \"a flag with no output change\" (no \"CLI flag\"), \"the screen's or output's one answer, also in each repeated item there\", \"Every other statement there\", \"read the renders yourself\", \"Each line: a state or input, its expected result and its check\", \"network stubbed, for a good and a failed reply\", \"Build no page for this brief. Build and check each line.\". Installed .joycraft/runtime/wiring.mjs equals payload. Revert in scratch copy (a CLI flag) exit 1: the spec-8-1 test fails (1 failed, 61 passed).",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T021045504Z-92027-1.log",
+              "sha256": "17eb770658591a341384082e9b935992c9a80e64020a69065b32571e08609129"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-r3-revert-flag.log",
+              "sha256": "aeb8e298374750200a4baed079a9d87f58e0c0c6cd08ec07d2ce20251f527366"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-small-job.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-8-1",
+      "at": "AGENTS.md:5",
+      "summary": "Reopen check: specs 3 and 4 changed AGENTS.md only after the managed close marker (Execution Profile removed, Reviewer benchmark row edited); the managed block still equals managedBlock() and spec 8 acceptance holds at HEAD."
+    },
+    {
+      "id": "f2",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-8-1",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-r3-revert-flag.log",
+      "summary": "Can-fail: reverting \"a flag with no output change\" to \"a CLI flag\" in a scratch copy turns the [AC:spec-8-1] test red (exit 1)."
+    },
+    {
+      "id": "f3",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/wiring.mjs:217",
+      "summary": "Probe: a scratch AGENTS.md with the managed Work line edited gives managedState \"changed\" but wiring.mjs still reports wired: true with no finding; this is pre-existing (update rewrites the block), not changed by spec 8."
+    },
+    {
+      "id": "f4",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/text-small-job.test.ts:86",
+      "summary": "No test file changed since round 2; earlier round judged the class-1 test diff."
+    },
+    {
+      "id": "f5",
+      "class": "note",
+      "origin": "new",
+      "at": "AGENTS.md",
+      "summary": "Outside paths (payload/PIN, installed .joycraft/ copies, installation.json, queue JSON, follow-ups.json, reports and receipts) are records or generated copies."
+    }
+  ],
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  }
+}

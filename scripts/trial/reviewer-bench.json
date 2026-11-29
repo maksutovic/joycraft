@@ -1,20 +1,73 @@
 {
-  "textSha256": "88b2e3be829cf4fa82e561aa3e721ee464b8088bc41e7e171d64851622cc650f",
+  "textSha256": "2bee1d2feeab62a2d350d773e9414948d3f63d666705a9dc88092fe2a7b7f1a3",
+  "baselineRef": "origin/main",
+  "baselineSha256": "7bbdde61a3804b04cbac701c590680ea57dad672afa7a0306f7eb19d63dbc5b0",
+  "model": "claude-opus-5-5",
   "effort": "medium",
-  "date": "2026-11-28",
+  "scorerSha256": "281feb433cca66c242ecb81e74e04934a29770b1655fedef55fe75107171541b",
+  "attempts": 1,
+  "date": "2026-11-29",
+  "reps": 3,
   "replay": {
-    "caught": 5,
-    "of": 18
+    "candidate": {
+      "caught": 3,
+      "of": 18
+    },
+    "baseline": {
+      "caught": 4,
+      "of": 18
+    }
   },
   "r6": {
-    "found": 5,
-    "of": 8
+    "of": 8,
+    "candidate": [
+      5,
+      5,
+      5
+    ],
+    "baseline": [
+      5,
+      4,
+      5
+    ],
+    "spread": 1,
+    "tolerance": 1,
+    "holds": true,
+    "gain": false
   },
-  "controlsFalse": 0,
+  "controls": {
+    "candidate": [
+      0,
+      0,
+      0
+    ],
+    "baseline": [
+      0,
+      0,
+      0
+    ],
+    "spread": 0,
+    "tolerance": 0.33,
+    "holds": true,
+    "gain": false
+  },
   "vacuous": {
-    "found": 4,
-    "of": 5
+    "of": 20,
+    "candidate": [
+      0,
+      0,
+      1
+    ],
+    "baseline": [
+      1,
+      0,
+      1
+    ],
+    "spread": 1,
+    "tolerance": 3,
+    "holds": true,
+    "gain": false
   },
-  "vacuousFound": true,
+  "gains": [],
   "verdict": "PASS"
 }

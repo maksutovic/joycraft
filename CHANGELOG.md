@@ -7,6 +7,46 @@ claim that a release has shipped.
 
 ---
 
+## 1.12.0 — Ask only real choices on a page, and a measured reviewer effort
+
+The open items of the Lance Martin talk panel on 1.11.0: rules that asked for more
+than they meant, pointers to settings nothing records, and a reviewer that ran
+at whatever effort the session had.
+
+### Changed
+
+- **Only a choice between options needs a decision page.** The managed ask line
+  in `AGENTS.md` now says a choice between options goes through Joycraft's
+  decision artifact, and one quick yes/no or an open question with no options
+  stays in chat. Before, it said to answer or approve anything only through the
+  artifact. The references no longer keep their own copies of the exception.
+- **A small job with no output a person reads skips the Look.** A refactor, or a
+  flag with no output change, writes `Look: not needed: <why>`, and `close.mjs`
+  accepts it. A `Look:` line is still required, and `not needed` without a
+  reason is refused. The managed Work line is reworded to say so and stays
+  inside its word cap.
+- **The reviewer runs at medium effort.** The reviewer agent now sets
+  `effort: medium`. Before, it set none and ran at the session's effort. A
+  sweep at low, medium and high effort (3 runs each) found that low missed more
+  defects, and high gained in no judged group by more than the run-to-run
+  tolerance, at 1.5 times the cost. The Agent tool's `effort` parameter and
+  `CLAUDE_CODE_EFFORT_LEVEL` still override it.
+
+### Removed
+
+- **Pointers to model and effort choices that nothing records.** The entry
+  skill, `setup.md` and the verify skill no longer tell the agent to reuse
+  model, effort, role or concurrency choices from preferences. Question style
+  and inspecting the host stay.
+
+### Update notes
+
+- `update` rewrites the managed block in `AGENTS.md`: the ask line now limits
+  decision pages to choices between options, and the Work line has the
+  `Look: not needed: <why>` case.
+
+---
+
 ## 1.11.0 — Restate before the brief, and six runtime fixes
 
 A panel applied Lance Martin's talk "Your Old Prompts Are Making Claude Worse"

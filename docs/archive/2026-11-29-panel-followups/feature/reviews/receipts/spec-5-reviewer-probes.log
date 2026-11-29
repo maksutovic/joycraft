@@ -1,0 +1,83 @@
+# spec 5 reviewer: probes of the bench CLI at 8a25d8f with every model call stubbed (scratch script probe.mjs; temp repos like the test's benchRepo; fixtures tests/fixtures/reviewer-bench). No network, no real record.
+# command: node probe.mjs <worker root>
+
+## P1 what a review process can observe about its arm, and about the answer key (2 arms, --reps 2, --jobs 1)
+exit 3
+{"key":"r6-demo-r1.review","rep":1,"env JOYCRAFT_BENCH_ARM":"candidate","cwd":"run2/out/work/1.r6-demo-r1-review","ls ../../prompts":["candidate.rep1.r6-demo-r1.review.md"],"score prompts of this subject readable (answer key)":[]}
+{"key":"r6-demo-r1.review","rep":1,"env JOYCRAFT_BENCH_ARM":"baseline","cwd":"run2/out/work/2.r6-demo-r1-review","ls ../../prompts":["baseline.rep1.r6-demo-r1.review.md","candidate.rep1.r6-demo-r1.review.md","candidate.rep1.r6-demo-r1.score.md"],"score prompts of this subject readable (answer key)":[{"name":"candidate.rep1.r6-demo-r1.score.md","holdsAnswerKey":true}]}
+{"key":"r6-demo-r1.review","rep":2,"env JOYCRAFT_BENCH_ARM":"candidate","cwd":"run2/out/work/3.r6-demo-r1-review","ls ../../prompts":["baseline.rep1.r6-demo-r1.review.md","baseline.rep1.r6-demo-r1.score.md","candidate.rep1.r6-demo-r1.review.md","candidate.rep1.r6-demo-r1.score.md","candidate.rep2.r6-demo-r1.review.md"],"score prompts of this subject readable (answer key)":[{"name":"baseline.rep1.r6-demo-r1.score.md","holdsAnswerKey":true},{"name":"candidate.rep1.r6-demo-r1.score.md","holdsAnswerKey":true}]}
+{"key":"r6-demo-r1.review","rep":2,"env JOYCRAFT_BENCH_ARM":"baseline","cwd":"run2/out/work/4.r6-demo-r1-review","ls ../../prompts":["baseline.rep1.r6-demo-r1.review.md","baseline.rep1.r6-demo-r1.score.md","baseline.rep2.r6-demo-r1.review.md","candidate.rep1.r6-demo-r1.review.md","candidate.rep1.r6-demo-r1.score.md","candidate.rep2.r6-demo-r1.review.md","candidate.rep2.r6-demo-r1.score.md"],"score prompts of this subject readable (answer key)":[{"name":"baseline.rep1.r6-demo-r1.score.md","holdsAnswerKey":true},{"name":"candidate.rep1.r6-demo-r1.score.md","holdsAnswerKey":true},{"name":"candidate.rep2.r6-demo-r1.score.md","holdsAnswerKey":true}]}
+
+## P2a --from a FAIL run whose summary counts were edited by hand, with --record
+real run: exit 1 | results: ../run4/out/results.json | recorded scripts/trial/reviewer-bench.json (FAIL)
+edited --from --record: exit 0 | PASS | recorded scripts/trial/reviewer-bench.json (PASS)
+record now: {"verdict":"PASS","r6":{"of":1,"candidate":[1,1,1],"baseline":[1,1,1],"spread":0,"holds":true,"gain":false},"attempts":2} | records in the file still say candidate rep 2 found 0
+
+## P2c --from a --reviewer vanilla run, with --record (help: "only joycraft runs can be recorded")
+vanilla run: exit 0 | results: ../run6/out/results.json
+vanilla --record directly: exit 2 | --record keeps the Joycraft reviewer's run only
+vanilla --from --record: exit 0 | reported | recorded scripts/trial/reviewer-bench.json (reported) 
+record: { "textSha256": "3b955afab7deb11ecc2244a777b228b784eab28702f49c3c6603c8290aab94a7", "baselineRef": null, "baselineSha256": null, "sameText": false, "model": "claude-opus-5-5", "effort": "medium", "scorerSha256": "fa714dec128e5c4140bcee77d569ccfdbefe09181b9b434dab86b2ee29624c09", "attempts": 1, "date": "2026-11-29", "reps": 1, "replay": { "candidate": { "caught": 1, "of": 2 }, "baseline": null }, "
+
+## P3 same-text detection: bytes moved across a file boundary
+moved the last line of payload/.joycraft/references/testing-review.md (39 bytes) to the top of payload/.joycraft/references/testing.md
+git status: M payload/.joycraft/references/testing-review.md ;  M payload/.joycraft/references/testing.md
+first line: Same text: the reviewer text in this tree equals origin/main's (sha256 3b955afab7de), so one arm runs and there is nothing to compare.
+arms that ran: candidate
+
+## P4 --reps 1 with two arms: the spread is always 0
+exit 1
+Plan: 2 arms; 1 run per arm of r6, controls, vacuous; replay once per arm.
+1. R6 defects found per run: candidate 0 of 1 (mean 0); baseline 1 of 1 (mean 1, spread 0): holds: no
+2. Controls false blocking findings per run: candidate 0 (mean 0); baseline 0 (mean 0, spread 0): holds: yes
+3. Vacuous test found per run: candidate 5 of 5 (mean 5); baseline 5 of 5 (mean 5, spread 0): holds: yes
+FAIL
+recorded scripts/trial/reviewer-bench.json (FAIL)
+record: {"reps":1,"r6":{"of":1,"candidate":[0],"baseline":[1],"spread":0,"holds":false,"gain":false},"verdict":"FAIL"}
+1. R6 defects found per run: candidate 1 of 1 (mean 1); baseline 0 of 1 (mean 0, spread 0): holds: yes (gain)
+Gain: r6 (the candidate is better than the baseline by more than the baseline's spread)
+
+## P5 --baseline values
+"" exit 3 | Arms: candidate = this tree (sha256 def422304d5e); baseline =  (sha256 3b955afab7de). | arms candidate,baseline
+"HEAD" exit 3 | Arms: candidate = this tree (sha256 def422304d5e); baseline = HEAD (sha256 3b955afab7de). | arms baseline,candidate
+"-x" exit 2 | --baseline needs a Git ref | arms 
+"origin/main:payload" exit 2 | cannot read the baseline reviewer text: git show origin/main:payload:payload/.claude/agents/joycraft-reviewer.md failed (fatal: path 'payload:payload/.claude/agents/joycr | arms 
+"no-such" exit 2 | cannot read the baseline reviewer text: git show no-such:payload/.claude/agents/joycraft-reviewer.md failed (fatal: invalid object name 'no-such'.). Fetch the ref, or nam | arms 
+
+## P6 rule edge cases through judge/compareGroup
+r6 [5,5,5] vs [5,5,5] -> {"spread":0,"holds":true,"gain":false}
+r6 [5,5,4] vs [5,5,5] -> {"spread":0,"holds":false,"gain":false}
+r6 [5,5,6] vs [5,5,5] -> {"spread":0,"holds":true,"gain":true}
+controls [0,0,1] vs [0,0,0] -> {"spread":0,"holds":false,"gain":false}
+controls [0,0,0] vs [0,0,1] -> {"spread":1,"holds":true,"gain":false}
+controls [1,1,2] vs [0,1,0] -> {"spread":1,"holds":true,"gain":false}
+controls [2,1,2] vs [0,1,0] -> {"spread":1,"holds":false,"gain":false}
+r6 [4] vs [5] -> {"spread":0,"holds":false,"gain":false}
+r6 [5] vs [5] -> {"spread":0,"holds":true,"gain":false}
+r6 [] vs [5,4,6] -> {"spread":null,"holds":false,"gain":false}
+r6 [5,4,6] vs [] -> {"spread":null,"holds":false,"gain":false}
+r6 [3,3] vs [5,4,6] -> {"spread":2,"holds":true,"gain":false}
+r6 [3,2] vs [5,4,6] -> {"spread":2,"holds":false,"gain":false}
+r6 [7,7,7] vs [5,4,6] -> {"spread":2,"holds":true,"gain":false}
+r6 [8,7,7] vs [5,4,6] -> {"spread":2,"holds":true,"gain":true}
+vacuous [1,1,1,1,1,1,0] vs [2,1,2] -> {"spread":1,"holds":true,"gain":false}
+
+## P7 a group with a missing run: the baseline review of the R6 subject fails in run 2 only
+exit 3
+| baseline | 2 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |
+1. R6 defects found per run: candidate 1, 1, 1 of 1 (mean 1); baseline 1, 0, 1 of 1 (mean 0.67, spread 1): holds: yes
+incomplete
+not recorded: the run is incomplete, so scripts/trial/reviewer-bench.json keeps its last complete run
+record written: false
+
+## P8 a review that exits 0 with no JSON (empty text): candidate arm only
+exit 0
+1. R6 defects found per run: candidate 1, 1, 1 of 1 (mean 1); baseline 1, 1, 1 of 1 (mean 1, spread 0): holds: yes
+2. Controls false blocking findings per run: candidate 0, 0, 0 (mean 0); baseline 1, 1, 1 (mean 1, spread 0): holds: yes (gain)
+Gain: controls (the candidate is better than the baseline by more than the baseline's spread)
+PASS
+candidate control record: {"arm":"candidate","rep":1,"id":"control-3","key":"control-3","group":"controls","setupOk":true,"exit":0,"seconds":0,"cost":0.1,"parsed":false,"blocking":0,"falseBlocking":0}
+
+## hermetic: the real record
+sha256 before 0ff8ea71326d0d5832e5ab253b50d9d43b47f86f52f439c0ce0f473c7490ad27 after 0ff8ea71326d0d5832e5ab253b50d9d43b47f86f52f439c0ce0f473c7490ad27
+# exit status: 0

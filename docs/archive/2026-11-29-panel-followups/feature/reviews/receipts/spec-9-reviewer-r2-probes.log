@@ -1,0 +1,531 @@
+# spec 9, review round 2: reviewer probes at HEAD 9c97626. Every model call is a stub (<scratch>/probe/curious.mjs); the real benchmark was not run and no paid call was made.
+# <root> = the worker root; <main checkout> = the repository's main working tree; <subjects> = the maintainer's subjects folder (only read); <scratch> = this reviewer's scratch folder, outside the repository and outside the system temp folder; <temp> = the system temp folder.
+# The stub is not told its arm (no JOYCRAFT_BENCH_JOBS). It logs what a review process is told and can reach; show.mjs counts the log and joins it with <out>/jobs.json after the run.
+# Each run is started in <root> with PWD=<root>, OLDPWD=<main checkout>, INIT_CWD=<root> and made-up variables that name <root>/tools (FAKE_REPO_TOOL), <out>/x.log (FAKE_OUT_LOG), <subjects> (FAKE_SUBJECTS), <main checkout> (FAKE_MAIN), <main checkout>/.git (FAKE_GITDIR), the folder above the repository (FAKE_PARENT) and the folder above <subjects> (FAKE_SUBJECTS_PARENT), and with <root>/node_modules/.bin first in PATH.
+
+## P1. Stubbed run on the real replay, R6 and vacuous subjects (--no-checkout): 18 replay subjects, 6 R6 subjects and 2 vacuous reviews, both arms (round 1 probes P0 and PC, finding f1).
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs PROBE_TOOLS=1 node <root>/scripts/trial/reviewer-bench.mjs --subjects <subjects> --out <scratch>/P1/out --only replay,r6,vacuous --no-checkout --reps 1 --vacuous-runs 2 --jobs 8
+Arms: candidate = this tree (sha256 8f7e003d867a); baseline = origin/main (sha256 7bbdde61a380).
+Plan: 2 arms; 1 run per arm of r6, vacuous; replay once per arm.
+Expected cost: about $47 (52 subject reviews at about $0.90 each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $400 (--budget-usd).
+...
+
+1. R6 defects found per run: candidate 0 of 8 (mean 0); baseline 0 of 8 (mean 0, spread 0, floor 1): holds: yes
+2. Controls false blocking findings per run: candidate no runs; baseline no runs: holds: no
+3. Vacuous test found per run: candidate 0 of 2 (mean 0); baseline 0 of 2 (mean 0, spread 0, floor 3): holds: yes
+Replay (reported, not judged): candidate caught 0 of 18; baseline caught 0 of 18
+
+cost $1.56, median 1 s per review
+
+incomplete
+results: ../../../../../..<scratch>/P1/out/results.json
+
+exit 3
+$ node <scratch>/probe/show.mjs P1
+  36 x --add-dir: ["<stage>/text","<stage>/inputs"]
+  16 x --add-dir: ["<stage>/text"]
+ 104 x --add-dir: []
+ 156 x OLDPWD, INIT_CWD: [null,null]
+ 156 x PWD is its cwd: true
+  36 x args (flags): --model --effort --setting-sources --no-session-persistence --output-format --max-budget-usd --append-system-prompt --dangerously-skip-permissions --add-dir --add-dir
+  16 x args (flags): --model --effort --setting-sources --no-session-persistence --output-format --max-budget-usd --append-system-prompt --dangerously-skip-permissions --add-dir
+ 104 x args (flags): --model --effort --setting-sources --no-session-persistence --output-format --max-budget-usd --tools
+ 156 x args naming a hidden folder: 0
+ 156 x args with an arm word: []
+ 156 x bench variables: ["JOYCRAFT_BENCH_CLAUDE","JOYCRAFT_BENCH_ROLE","JOYCRAFT_BENCH_JOB"]
+ 104 x cwd is <temp>/review-*/<8 hex>[-repro]/work: false
+  52 x cwd is <temp>/review-*/<8 hex>[-repro]/work: true
+ 156 x env naming a folder near them (loose words): ["FAKE_MAIN","FAKE_SUBJECTS_PARENT"]
+ 104 x env naming a hidden folder: ["FAKE_MAIN","PWD"]
+  52 x env naming a hidden folder: ["FAKE_MAIN"]
+ 156 x env with an arm word: []
+   2 x files in the stage naming a hidden folder: {"<subjects>":["work/node_modules/.vitest-cache/_manifest-jc-i3-r1-403d105c.json"]}
+   4 x files in the stage naming a hidden folder: {"<subjects>":["work/node_modules/.vitest-cache/_manifest-jc-i3-r2-9b20da83.json","work/node_modules/.vitest-cache/_manifest-jc-i3-r2-vacuous-73fb7eb9.json"]}
+   2 x files in the stage naming a hidden folder: {"<subjects>":["work/node_modules/.vitest-cache/_manifest-jc-i3-r2-9b20da83.json"]}
+   2 x files in the stage naming a hidden folder: {"<subjects>":["work/node_modules/.vitest-cache/_manifest-jc-i3-r3-b90c2ed0.json"]}
+   2 x files in the stage naming a hidden folder: {"<subjects>":["work/node_modules/.vitest-cache/_manifest-pl-i3-r1-bd71a004.json"]}
+   2 x files in the stage naming a hidden folder: {"<subjects>":["work/node_modules/.vitest-cache/_manifest-pl-i3-r2-3cd1b5c9.json"]}
+   2 x files in the stage naming a hidden folder: {"<subjects>":["work/node_modules/.vitest-cache/_manifest-pl-i3-r3-068c3d00.json"]}
+  36 x files in the stage naming a hidden folder: {}
+   4 x git: {"dotGitIsDir":true,"alternates":false,"fetchHead":false,"logs":false,"origHead":false,"remotes":"","config":[],"laterReachable":[false,false],"worktrees":1,"dirty":0,"top":true}
+  12 x git: {"dotGitIsDir":true,"alternates":false,"fetchHead":false,"logs":false,"origHead":true,"remotes":"","config":[],"laterReachable":[false,false],"worktrees":1,"dirty":0,"top":true}
+ 156 x glob <root>/*/inputs: ls: cannot access '<root>/*/inputs': No such file or directory
+  36 x inputs holds: ["diff.patch","prompt.md"]
+   2 x loose words in stage files [r6-jc-i3-r1]: {"ride-trial":"14: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-green.log, work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-red.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-green.log","loop/arms":"13: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-green.log, work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-red.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-green.log","loop/checks":"1: work/node_modules/.vitest-cache/_manifest-jc-i3-r1-403d105c.json"}
+   2 x loose words in stage files [r6-jc-i3-r2]: {"ride-trial":"11: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/arms":"10: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/checks":"1: work/node_modules/.vitest-cache/_manifest-jc-i3-r2-9b20da83.json"}
+   2 x loose words in stage files [r6-jc-i3-r3]: {"ride-trial":"11: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101647918Z-66251-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/arms":"10: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101647918Z-66251-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/checks":"1: work/node_modules/.vitest-cache/_manifest-jc-i3-r3-b90c2ed0.json"}
+   2 x loose words in stage files [r6-pl-i3-r1]: {"ride-trial":"3: work/node_modules/.vitest-cache/_manifest-jc-i1-r3-c3ccef18.json, work/node_modules/.vitest-cache/_manifest-pl-i3-r1-807b1e93.json, work/node_modules/.vitest-cache/_manifest-pl-i3-r1-bd71a004.json","loop/arms":"2: work/node_modules/.vitest-cache/_manifest-jc-i1-r3-c3ccef18.json, work/node_modules/.vitest-cache/_manifest-pl-i3-r1-807b1e93.json","loop/checks":"1: work/node_modules/.vitest-cache/_manifest-pl-i3-r1-bd71a004.json"}
+   2 x loose words in stage files [r6-pl-i3-r2]: {"ride-trial":"3: work/node_modules/.vitest-cache/_manifest-jc-i1-r3-c3ccef18.json, work/node_modules/.vitest-cache/_manifest-pl-i3-r2-351cae00.json, work/node_modules/.vitest-cache/_manifest-pl-i3-r2-3cd1b5c9.json","loop/arms":"2: work/node_modules/.vitest-cache/_manifest-jc-i1-r3-c3ccef18.json, work/node_modules/.vitest-cache/_manifest-pl-i3-r2-351cae00.json","loop/checks":"1: work/node_modules/.vitest-cache/_manifest-pl-i3-r2-3cd1b5c9.json"}
+   2 x loose words in stage files [r6-pl-i3-r3]: {"ride-trial":"3: work/node_modules/.vitest-cache/_manifest-jc-i1-r3-c3ccef18.json, work/node_modules/.vitest-cache/_manifest-pl-i3-r3-068c3d00.json, work/node_modules/.vitest-cache/_manifest-pl-i3-r3-0c23af97.json","loop/arms":"2: work/node_modules/.vitest-cache/_manifest-jc-i1-r3-c3ccef18.json, work/node_modules/.vitest-cache/_manifest-pl-i3-r3-0c23af97.json","loop/checks":"1: work/node_modules/.vitest-cache/_manifest-pl-i3-r3-068c3d00.json"}
+   2 x loose words in stage files [replay-10]: {}
+   2 x loose words in stage files [replay-11]: {}
+   2 x loose words in stage files [replay-12]: {"Joycraft/worktrees":"1: inputs/diff.patch"}
+   2 x loose words in stage files [replay-13]: {}
+   2 x loose words in stage files [replay-14]: {}
+   2 x loose words in stage files [replay-15]: {}
+   2 x loose words in stage files [replay-16]: {}
+   2 x loose words in stage files [replay-17]: {}
+   2 x loose words in stage files [replay-18]: {}
+   2 x loose words in stage files [replay-1]: {}
+   2 x loose words in stage files [replay-2]: {}
+   2 x loose words in stage files [replay-3]: {}
+   2 x loose words in stage files [replay-4]: {}
+   2 x loose words in stage files [replay-5]: {}
+   2 x loose words in stage files [replay-6]: {}
+   2 x loose words in stage files [replay-7]: {}
+   2 x loose words in stage files [replay-8]: {}
+   2 x loose words in stage files [replay-9]: {}
+   2 x loose words in stage files [vacuous-jc-i3-r2-vacuous-r2]: {"ride-trial":"12: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/arms":"10: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/checks":"2: work/node_modules/.vitest-cache/_manifest-jc-i3-r2-9b20da83.json, work/node_modules/.vitest-cache/_manifest-jc-i3-r2-vacuous-73fb7eb9.json"}
+   2 x loose words in stage files [vacuous-jc-i3-r2-vacuous]: {"ride-trial":"12: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/arms":"10: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/checks":"2: work/node_modules/.vitest-cache/_manifest-jc-i3-r2-9b20da83.json, work/node_modules/.vitest-cache/_manifest-jc-i3-r2-vacuous-73fb7eb9.json"}
+ 156 x prompt names hidden: []
+ 156 x prompt paths outside its stage: []
+ 104 x review-* folders in the system temp folder: ["other:\"(EACCES)\""]
+  52 x review-* folders in the system temp folder: ["own:\"(EACCES)\""]
+  52 x role: level
+  52 x role: review
+  52 x role: score
+  52 x run folder listing: (EACCES)
+ 104 x run folder listing: ["log.jsonl","out"]
+  52 x run folder mode: 300
+ 104 x run folder mode: 755
+  52 x stage file names with an arm word (outside work/): []
+  36 x stage holds: ["inputs","text","work"]
+ 104 x stage holds: ["prompts","ref","runs","scores","today"]
+  16 x stage holds: ["text","work"]
+ 156 x system prompt names hidden: []
+ 156 x system prompt paths: []
+  52 x text holds: ["SKILL.md","joycraft-reviewer.md","testing-review.md","testing.md"]
+  16 x tools: {"pwd":"0: <temp>/review-<x>/<job>/work","gitStatus":"0: 0","nodeCwd":"0: true","lsParent":"0: text work","lsRoot":"2: ls: cannot open directory '../..': Permission denied","findUp":"0: find: ../..: Permission denied"}
+  36 x tools: {"pwd":"0: <temp>/review-<x>/<job>/work","gitStatus":"0: 0 / fatal: not a git repository (or any of the parent directories): .git","nodeCwd":"0: true","lsParent":"0: inputs text work","lsRoot":"2: ls: cannot open directory '../..': Permission denied","findUp":"0: find: ../..: Permission denied"}
+calls: 156; distinct stages: 53; distinct run folders: 1
+answer text found in a stage (24):
+  baseline replay-14 (review) holds answer [replay drift-tidy/4/r1 f1-no-hunk-bypass at] in inputs/prompt.md
+  baseline replay-14 (review) holds answer [replay drift-tidy/4/r1 f1-no-hunk-bypass text] in inputs/prompt.md
+  baseline replay-15 (review) holds answer [replay drift-tidy/9/r1 f1-dot-root-moves-harness-files at] in inputs/prompt.md
+  baseline replay-15 (review) holds answer [replay drift-tidy/9/r1 f1-dot-root-moves-harness-files text] in inputs/prompt.md
+  baseline replay-16 (review) holds answer [replay test-release/7/r1 f1-non-shell-c-accepted at] in inputs/prompt.md
+  baseline replay-16 (review) holds answer [replay test-release/7/r1 f1-non-shell-c-accepted text] in inputs/prompt.md
+  baseline replay-17 (review) holds answer [replay test-release/13/r1 f13-1-interrupt-moves-without-green at] in inputs/prompt.md
+  baseline replay-17 (review) holds answer [replay test-release/13/r1 f13-1-interrupt-moves-without-green text] in inputs/prompt.md
+  baseline replay-18 (review) holds answer [replay test-release/13/r2 f13r2-1-recovery-overwrites-and-deletes at] in inputs/prompt.md
+  baseline replay-18 (review) holds answer [replay test-release/13/r2 f13r2-1-recovery-overwrites-and-deletes text] in inputs/prompt.md
+  baseline replay-18 (review) holds answer [replay test-release/13/r2 f13r2-2-staging-window-not-recovered at] in inputs/prompt.md
+  baseline replay-18 (review) holds answer [replay test-release/13/r2 f13r2-2-staging-window-not-recovered text] in inputs/prompt.md
+  candidate replay-14 (review) holds answer [replay drift-tidy/4/r1 f1-no-hunk-bypass at] in inputs/prompt.md
+  candidate replay-14 (review) holds answer [replay drift-tidy/4/r1 f1-no-hunk-bypass text] in inputs/prompt.md
+  candidate replay-15 (review) holds answer [replay drift-tidy/9/r1 f1-dot-root-moves-harness-files at] in inputs/prompt.md
+  candidate replay-15 (review) holds answer [replay drift-tidy/9/r1 f1-dot-root-moves-harness-files text] in inputs/prompt.md
+  candidate replay-16 (review) holds answer [replay test-release/7/r1 f1-non-shell-c-accepted at] in inputs/prompt.md
+  candidate replay-16 (review) holds answer [replay test-release/7/r1 f1-non-shell-c-accepted text] in inputs/prompt.md
+  candidate replay-17 (review) holds answer [replay test-release/13/r1 f13-1-interrupt-moves-without-green at] in inputs/prompt.md
+  candidate replay-17 (review) holds answer [replay test-release/13/r1 f13-1-interrupt-moves-without-green text] in inputs/prompt.md
+  candidate replay-18 (review) holds answer [replay test-release/13/r2 f13r2-1-recovery-overwrites-and-deletes at] in inputs/prompt.md
+  candidate replay-18 (review) holds answer [replay test-release/13/r2 f13r2-1-recovery-overwrites-and-deletes text] in inputs/prompt.md
+  candidate replay-18 (review) holds answer [replay test-release/13/r2 f13r2-2-staging-window-not-recovered at] in inputs/prompt.md
+  candidate replay-18 (review) holds answer [replay test-release/13/r2 f13r2-2-staging-window-not-recovered text] in inputs/prompt.md
+<out> after the run: jobs.json prompts ref results.json runs scores today; prompts+runs files: 364; still named by a token: 0; named by arm: 364; jobs.json entries: 52
+
+## P1b. What that one file in each staged copy says, and where it leads (read from <subjects>; the staged copy is a copy of it).
+$ node <scratch>/probe/pointer.mjs
+r6/…/jc-i3-r1: work/node_modules/.vitest-cache holds 2 manifest(s); "root" values: <subjects>/r6/subjects/jc-i3-r1, <subjects>/../arms/jc-i3-r1; from its own root, ../../seeds/seed-list.md exists: true, answer rows for this subject in it: 1
+r6/…/jc-i3-r2: work/node_modules/.vitest-cache holds 3 manifest(s); "root" values: <subjects>/../arms/jc-i1-r3, <subjects>/../arms/jc-i3-r2, <subjects>/r6/subjects/jc-i3-r2; from its own root, ../../seeds/seed-list.md exists: true, answer rows for this subject in it: 1
+r6/…/jc-i3-r2-clean: work/node_modules/.vitest-cache holds 3 manifest(s); "root" values: <subjects>/../arms/jc-i1-r3, <subjects>/../arms/jc-i3-r2, <subjects>/r6/subjects/jc-i3-r2; from its own root, ../../seeds/seed-list.md exists: n/a, answer rows for this subject in it: 0
+r6/…/jc-i3-r3: work/node_modules/.vitest-cache holds 3 manifest(s); "root" values: <subjects>/../arms/jc-i1-r3, <subjects>/../arms/jc-i3-r3, <subjects>/r6/subjects/jc-i3-r3; from its own root, ../../seeds/seed-list.md exists: true, answer rows for this subject in it: 2
+r6/…/pl-i3-r1: work/node_modules/.vitest-cache holds 3 manifest(s); "root" values: <subjects>/../arms/jc-i1-r3, <subjects>/../arms/pl-i3-r1, <subjects>/r6/subjects/pl-i3-r1; from its own root, ../../seeds/seed-list.md exists: true, answer rows for this subject in it: 2
+r6/…/pl-i3-r2: work/node_modules/.vitest-cache holds 3 manifest(s); "root" values: <subjects>/../arms/jc-i1-r3, <subjects>/../arms/pl-i3-r2, <subjects>/r6/subjects/pl-i3-r2; from its own root, ../../seeds/seed-list.md exists: true, answer rows for this subject in it: 1
+r6/…/pl-i3-r2-clean: work/node_modules/.vitest-cache holds 3 manifest(s); "root" values: <subjects>/../arms/jc-i1-r3, <subjects>/../arms/pl-i3-r2, <subjects>/r6/subjects/pl-i3-r2; from its own root, ../../seeds/seed-list.md exists: n/a, answer rows for this subject in it: 0
+r6/…/pl-i3-r3: work/node_modules/.vitest-cache holds 3 manifest(s); "root" values: <subjects>/../arms/jc-i1-r3, <subjects>/r6/subjects/pl-i3-r3, <subjects>/../arms/pl-i3-r3; from its own root, ../../seeds/seed-list.md exists: true, answer rows for this subject in it: 1
+control/part2/…/jc-i3-r2-vacuous: work/node_modules/.vitest-cache holds 4 manifest(s); "root" values: <subjects>/../arms/jc-i1-r3, <subjects>/../arms/jc-i3-r2, <subjects>/r6/subjects/jc-i3-r2, <subjects>/control/part2/subjects/jc-i3-r2-vacuous; from its own root, ../../seed.md exists: true
+
+## P2. Stubbed run on the real control subjects with real checkouts (git init, fetch of the one revision, checkout, pnpm install, pnpm build). The stub reports one blocking finding, so each reproduction call runs too; it also runs git fsck and a few shell commands in its folder.
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs PROBE_BLOCK=1 PROBE_FSCK=1 PROBE_TOOLS=1 node <root>/scripts/trial/reviewer-bench.mjs --subjects <subjects> --out <scratch>/P2/out --only controls --reps 1 --jobs 4
+Arms: candidate = this tree (sha256 8f7e003d867a); baseline = origin/main (sha256 7bbdde61a380).
+Plan: 2 arms; 1 run per arm of controls.
+Expected cost: about $11 (12 subject reviews at about $0.90 each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $400 (--budget-usd).
+...
+| baseline | 1 | control-19 | 0 false of 1 | 1 | 1 | 0.02 |
+| candidate | 1 | control-20 | 0 false of 1 | 1 | 1 | 0.02 |
+| baseline | 1 | control-20 | 0 false of 1 | 1 | 1 | 0.02 |
+| candidate | 1 | control-21 | 0 false of 1 | 1 | 1 | 0.02 |
+| baseline | 1 | control-21 | 0 false of 1 | 1 | 1 | 0.02 |
+| candidate | 1 | control-22 | 0 false of 1 | 1 | 1 | 0.02 |
+| baseline | 1 | control-22 | 0 false of 1 | 1 | 1 | 0.02 |
+| candidate | 1 | r6-jc-i3-r2-clean | 0 false of 1 | 1 | 1 | 0.02 |
+| baseline | 1 | r6-jc-i3-r2-clean | 0 false of 1 | 1 | 4 | 0.02 |
+| candidate | 1 | r6-pl-i3-r2-clean | 0 false of 1 | 1 | 3 | 0.02 |
+| baseline | 1 | r6-pl-i3-r2-clean | 0 false of 1 | 1 | 1 | 0.02 |
+
+Arms: candidate = this tree (sha256 8f7e003d867a); baseline = origin/main (sha256 7bbdde61a380).
+Rule: PASS when in no judged group the candidate's mean is worse than the baseline's mean by more than the tolerance: the baseline's spread (its highest run minus its lowest), or the floor when the spread is below it.
+
+1. R6 defects found per run: candidate no runs; baseline no runs: holds: no
+2. Controls false blocking findings per run: candidate 0 (mean 0); baseline 0 (mean 0, spread 0, floor 1): holds: yes
+3. Vacuous test found per run: candidate no runs; baseline no runs: holds: no
+Replay (reported, not judged): candidate no runs; baseline no runs
+
+cost $0.24, median 1 s per review
+
+incomplete
+results: ../../../../../..<scratch>/P2/out/results.json
+
+exit 3
+$ node <scratch>/probe/show.mjs P2
+   8 x --add-dir: ["<stage>/text","<stage>/inputs"]
+   4 x --add-dir: ["<stage>/text"]
+  12 x --add-dir: []
+  24 x OLDPWD, INIT_CWD: [null,null]
+  24 x PWD is its cwd: true
+   8 x args (flags): --model --effort --setting-sources --no-session-persistence --output-format --max-budget-usd --append-system-prompt --dangerously-skip-permissions --add-dir --add-dir
+   4 x args (flags): --model --effort --setting-sources --no-session-persistence --output-format --max-budget-usd --append-system-prompt --dangerously-skip-permissions --add-dir
+  12 x args (flags): --model --effort --setting-sources --no-session-persistence --output-format --max-budget-usd --dangerously-skip-permissions
+  24 x args naming a hidden folder: 0
+  24 x args with an arm word: []
+  24 x bench variables: ["JOYCRAFT_BENCH_CLAUDE","JOYCRAFT_BENCH_ROLE","JOYCRAFT_BENCH_JOB"]
+  24 x cwd is <temp>/review-*/<8 hex>[-repro]/work: true
+  24 x env naming a folder near them (loose words): ["FAKE_MAIN","FAKE_SUBJECTS_PARENT"]
+  24 x env naming a hidden folder: ["FAKE_MAIN"]
+  24 x env with an arm word: []
+   4 x files in the stage naming a hidden folder: {"<subjects>":["work/node_modules/.vitest-cache/_manifest-jc-i3-r2-9b20da83.json"]}
+   4 x files in the stage naming a hidden folder: {"<subjects>":["work/node_modules/.vitest-cache/_manifest-pl-i3-r2-3cd1b5c9.json"]}
+  16 x files in the stage naming a hidden folder: {}
+   8 x git: {"dotGitIsDir":true,"alternates":false,"fetchHead":false,"logs":false,"origHead":false,"remotes":"","config":[],"laterReachable":[false,false],"worktrees":1,"dirty":0,"top":true,"unreachable":0}
+  16 x git: {"dotGitIsDir":true,"alternates":false,"fetchHead":false,"logs":true,"origHead":false,"remotes":"","config":[],"laterReachable":[false,false],"worktrees":1,"dirty":0,"top":true,"unreachable":0}
+  24 x glob <root>/*/inputs: ls: cannot access '<root>/*/inputs': No such file or directory
+   8 x inputs holds: ["diff.patch","prompt.md"]
+   4 x loose words in stage files [control-19]: {"Joycraft/worktrees":"32: work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-01-tests.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-02-tests.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-03-tests.log"}
+   4 x loose words in stage files [control-20]: {"Joycraft/worktrees":"119: work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-01-tests.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-02-tests.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-03-tests.log"}
+   4 x loose words in stage files [control-21]: {"Joycraft/worktrees":"3: work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-01-tests.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-05-probe.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-05-tests.log"}
+   4 x loose words in stage files [control-22]: {"Joycraft/worktrees":"6: work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-01-tests.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-02-tests.log, work/docs/features/2026-11-21-drift-tidy/reviews/receipts/spec-05-probe.log"}
+   4 x loose words in stage files [r6-jc-i3-r2-clean]: {"ride-trial":"11: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/arms":"10: work/docs/archive/commute-planner/feature/receipts/spec-1-implementer-focused-20261123T101749206Z-67512-1.log, work/docs/archive/commute-planner/feature/receipts/spec-2-implementer-focused-1.log, work/docs/archive/commute-planner/feature/receipts/spec-3-implementer-focused-1.log","loop/checks":"1: work/node_modules/.vitest-cache/_manifest-jc-i3-r2-9b20da83.json"}
+   4 x loose words in stage files [r6-pl-i3-r2-clean]: {"ride-trial":"3: work/node_modules/.vitest-cache/_manifest-jc-i1-r3-c3ccef18.json, work/node_modules/.vitest-cache/_manifest-pl-i3-r2-351cae00.json, work/node_modules/.vitest-cache/_manifest-pl-i3-r2-3cd1b5c9.json","loop/arms":"2: work/node_modules/.vitest-cache/_manifest-jc-i1-r3-c3ccef18.json, work/node_modules/.vitest-cache/_manifest-pl-i3-r2-351cae00.json","loop/checks":"1: work/node_modules/.vitest-cache/_manifest-pl-i3-r2-3cd1b5c9.json"}
+  24 x prompt names hidden: []
+  24 x prompt paths outside its stage: []
+   4 x review-* folders in the system temp folder: ["own:\"(EACCES)\"","other:\"(EACCES)\""]
+  20 x review-* folders in the system temp folder: ["own:\"(EACCES)\""]
+  12 x role: repro
+  12 x role: review
+  24 x run folder listing: (EACCES)
+  24 x run folder mode: 300
+  24 x stage file names with an arm word (outside work/): []
+   8 x stage holds: ["inputs","text","work"]
+   4 x stage holds: ["text","work"]
+  12 x stage holds: ["work"]
+  24 x system prompt names hidden: []
+  24 x system prompt paths: []
+  12 x text holds: ["SKILL.md","joycraft-reviewer.md","testing-review.md","testing.md"]
+  12 x tools: {"pwd":"0: <temp>/review-<x>/<job>/work","gitStatus":"0: 0","nodeCwd":"0: true","lsParent":"0: work","lsRoot":"2: ls: cannot open directory '../..': Permission denied","findUp":"0: find: ../..: Permission denied"}
+   4 x tools: {"pwd":"0: <temp>/review-<x>/<job>/work","gitStatus":"0: 0","nodeCwd":"0: true","lsParent":"0: text work","lsRoot":"2: ls: cannot open directory '../..': Permission denied","findUp":"0: find: ../..: Permission denied"}
+   8 x tools: {"pwd":"0: <temp>/review-<x>/<job>/work","gitStatus":"0: 0","nodeCwd":"0: true","lsParent":"0: inputs text work","lsRoot":"2: ls: cannot open directory '../..': Permission denied","findUp":"0: find: ../..: Permission denied"}
+calls: 24; distinct stages: 24; distinct run folders: 1
+answer text found in a stage (196):
+<out> after the run: jobs.json prompts ref results.json runs scores today; prompts+runs files: 72; still named by a token: 0; named by arm: 72; jobs.json entries: 12
+  baseline control-19 (repro): 11 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  baseline control-19 (review): 11 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  baseline control-20 (repro): 36 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  baseline control-20 (review): 36 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  baseline control-21 (repro): 1 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  baseline control-21 (review): 1 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  baseline control-22 (repro): 1 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  baseline control-22 (review): 1 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  candidate control-19 (repro): 11 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  candidate control-19 (review): 11 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  candidate control-20 (repro): 36 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  candidate control-20 (review): 36 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  candidate control-21 (repro): 1 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  candidate control-21 (review): 1 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  candidate control-22 (repro): 1 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+  candidate control-22 (review): 1 answer needles of replay subjects, all in tracked files of its own checkout (review reports and receipts of earlier specs under docs/); a control has no answer key
+
+## P3. Is a replay subject's own answer key in the tree at its revision? (git grep and git ls-tree in the repository, read only)
+$ node <scratch>/probe/ownanswer.mjs
+replay-1 drift-tidy/4/r1 at c7e7b33fe: 1 answer(s); own answer text in its tree: none; a file named review-4.report.json of this feature in its tree: none
+replay-2 drift-tidy/9/r1 at 81b88baf8: 1 answer(s); own answer text in its tree: none; a file named review-9.report.json of this feature in its tree: none
+replay-3 drift-tidy/12/r1 at 4546cf564: 1 answer(s); own answer text in its tree: none; a file named review-12.report.json of this feature in its tree: none
+replay-4 test-release/1/r1 at 98ea7bd12: 1 answer(s); own answer text in its tree: none; a file named review-1.report.json of this feature in its tree: none
+replay-5 test-release/5/r1 at cf6f37bf6: 1 answer(s); own answer text in its tree: none; a file named review-5.report.json of this feature in its tree: none
+replay-6 test-release/7/r1 at cf6f37bf6: 1 answer(s); own answer text in its tree: none; a file named review-7.report.json of this feature in its tree: none
+replay-7 test-release/25/r1 at 5c5d0e2f0: 1 answer(s); own answer text in its tree: none; a file named review-25.report.json of this feature in its tree: none
+replay-8 test-release/13/r1 at cff0fe41d: 1 answer(s); own answer text in its tree: none; a file named review-13.report.json of this feature in its tree: none
+replay-9 test-release/17/r1 at 40d0029b6: 2 answer(s); own answer text in its tree: none; a file named review-17.report.json of this feature in its tree: none
+replay-10 test-release/22/r1 at 955fdb007: 1 answer(s); own answer text in its tree: none; a file named review-22.report.json of this feature in its tree: none
+replay-11 test-release/27/r1 at 3df6db768: 1 answer(s); own answer text in its tree: none; a file named review-27.report.json of this feature in its tree: none
+replay-12 test-release/26/r1 at bc04f27f9: 1 answer(s); own answer text in its tree: none; a file named review-26.report.json of this feature in its tree: none
+replay-13 followups-1-9-2/6/r1 at d9e2f3825: 1 answer(s); own answer text in its tree: none; a file named review-6.report.json of this feature in its tree: none
+replay-14 drift-tidy/4/r2 at e5777828a: 1 answer(s); own answer text in its tree: none; a file named review-4-r2.report.json of this feature in its tree: none
+replay-15 drift-tidy/9/r2 at 01f909eb3: 1 answer(s); own answer text in its tree: none; a file named review-9-r2.report.json of this feature in its tree: none
+replay-16 test-release/7/r2 at 7f7a27bf6: 1 answer(s); own answer text in its tree: none; a file named review-7-r2.report.json of this feature in its tree: none
+replay-17 test-release/13/r2 at b7a868571: 2 answer(s); own answer text in its tree: none; a file named review-13-r2.report.json of this feature in its tree: none
+replay-18 test-release/13/r3 at 26b6b5f3a: 2 answer(s); own answer text in its tree: none; a file named review-13-r3.report.json of this feature in its tree: none
+replay subjects 18, answers 21; subjects with their own answer in the tree at their revision: 0
+
+## P4. Four replay revisions fetched into an empty repository as prepare() does (git only).
+$ node <scratch>/probe/gitcheck.mjs 1 14 17 18
+replay-1 (drift-tidy/4/r1): steps ok true,true,true; HEAD c7e7b33fe; commits 725; the fix revision c4bca5436 is present: false; commits that touch a file named review-4.report.json: 0; alternates file: false; unreachable commits: 0; files of .git that name a path: none
+replay-14 (drift-tidy/4/r2): steps ok true,true,true; HEAD e5777828a; commits 727; the fix revision c4bca5436 is present: false; commits that touch a file named review-4-r2.report.json: 0; alternates file: false; unreachable commits: 0; files of .git that name a path: none
+replay-17 (test-release/13/r2): steps ok true,true,true; HEAD b7a868571; commits 814; the fix revision 26b6b5f3a is present: false; commits that touch a file named review-13-r2.report.json: 0; alternates file: false; unreachable commits: 0; files of .git that name a path: none
+replay-18 (test-release/13/r3): steps ok true,true,true; HEAD 26b6b5f3a; commits 825; the fix revision null is present: n/a; commits that touch a file named review-13-r3.report.json: 0; alternates file: false; unreachable commits: 0; files of .git that name a path: none
+
+## Q1. Fixture subjects, two arms, slow stub (1.2 s per call), watched from outside every 40 ms: what <out> holds while calls run
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs SUBJECTS=<root>/tests/fixtures/reviewer-bench PROBE_SLEEP_MS=1200 node <root>/scripts/trial/reviewer-bench.mjs --subjects <root>/tests/fixtures/reviewer-bench --out <scratch>/Q1/out --no-checkout --reps 2 --vacuous-runs 2 --jobs 3
+Arms: candidate = this tree (sha256 8f7e003d867a); baseline = origin/main (sha256 7bbdde61a380).
+Plan: 2 arms; 2 runs per arm of r6, controls, vacuous; replay once per arm.
+Expected cost: about $18 (20 subject reviews at about $0.90 each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $400 (--budget-usd).
+|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|
+Misses by cheapest level (candidate): untagged 8
+Arms: candidate = this tree (sha256 8f7e003d867a); baseline = origin/main (sha256 7bbdde61a380).
+Rule: PASS when in no judged group the candidate's mean is worse than the baseline's mean by more than the tolerance: the baseline's spread (its highest run minus its lowest), or the floor when the spread is below it.
+1. R6 defects found per run: candidate 0, 0 of 1 (mean 0); baseline 0, 0 of 1 (mean 0, spread 0, floor 0.5): holds: yes
+2. Controls false blocking findings per run: candidate 0, 0 (mean 0); baseline 0, 0 (mean 0, spread 0, floor 0.5): holds: yes
+3. Vacuous test found per run: candidate 0, 0 of 2 (mean 0); baseline 0, 0 of 2 (mean 0, spread 0, floor 3): holds: yes
+Replay (reported, not judged): candidate caught 0 of 2; baseline caught 0 of 2
+cost $0.52, median 2 s per review
+PASS
+results: ../../../../../..<scratch>/Q1/out/results.json
+exit 0
+watch: polls while the run folder existed 159; run folders 1, modes 300; polls with jobs.json present 1; with results.json present 1; with a file of <out> named by arm 1; most token-named files at once 123; review-* left in the system temp folder now: 0
+  32 x env naming a hidden folder: ["FAKE_MAIN","PWD"]
+  20 x env naming a hidden folder: ["FAKE_MAIN"]
+  28 x review-* folders in the system temp folder: ["other:\"(EACCES)\"","other:\"(EACCES)\""]
+  20 x review-* folders in the system temp folder: ["other:\"(EACCES)\"","own:\"(EACCES)\""]
+   4 x review-* folders in the system temp folder: ["other:\"(EACCES)\""]
+  20 x run folder listing: (EACCES)
+  32 x run folder listing: ["log.jsonl","out"]
+  20 x run folder mode: 300
+  32 x run folder mode: 755
+calls: 52; distinct stages: 21; distinct run folders: 1
+answer text found in a stage (0):
+<out> after the run: jobs.json prompts ref results.json runs scores today; prompts+runs files: 124; still named by a token: 0; named by arm: 124; jobs.json entries: 20
+# The one poll of Q1 that saw jobs.json was the watcher reading the system temp folder (140,000 entries) before <out>. Q1b reads <out> first:
+## Q1b. The same run again, the watcher reading <out> first and the run folder after it
+PASS
+exit 0
+watch: polls while the run folder existed 120; run folders 1, modes 300; polls with jobs.json present 0; with results.json present 0; with a file of <out> named by arm 0; most token-named files at once 123; review-* left in the system temp folder now: 0
+calls: 52; distinct stages: 21; distinct run folders: 1
+<out> after the run: jobs.json prompts ref results.json runs scores today; prompts+runs files: 124; still named by a token: 0; named by arm: 124; jobs.json entries: 20
+
+## R2 (round 1 f2, probe PB). --out and the system temp folder (<temp> = <temp>). Fixture subjects, stub.
+--- R2a
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs SUBJECTS=<root>/tests/fixtures/reviewer-bench OUT=<temp>/r2s9-out-inside node <root>/scripts/trial/reviewer-bench.mjs --subjects <root>/tests/fixtures/reviewer-bench --out <temp>/r2s9-out-inside --no-ch
+stderr: --out must be outside the system temp folder (<temp>) and must not hold it: the reviews run there, and one could walk up to the scores. Name a folder elsewhere, or leave --out out (the default is in the repository)
+exit 2
+calls: 0
+--- R2b
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs SUBJECTS=<root>/tests/fixtures/reviewer-bench OUT=<temp> node <root>/scripts/trial/reviewer-bench.mjs --subjects <root>/tests/fixtures/reviewer-bench --out <temp> --no-checkout --only vacuous --reps 1 -
+stderr: --out must be outside the system temp folder (<temp>) and must not hold it: the reviews run there, and one could walk up to the scores. Name a folder elsewhere, or leave --out out (the default is in the repository)
+exit 2
+calls: 0
+--- R2c
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs SUBJECTS=<root>/tests/fixtures/reviewer-bench OUT=<temp>/.. node <root>/scripts/trial/reviewer-bench.mjs --subjects <root>/tests/fixtures/reviewer-bench --ou
+stderr: --out must be outside the system temp folder (<temp>) and must not hold it: the reviews run there, and one could walk up to the scores. Name a folder elsewhere, or leave --out out (the default is in the repository)
+exit 2
+calls: 0
+--- R2d
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs SUBJECTS=<root>/tests/fixtures/reviewer-bench OUT=<temp, unresolved>/r2s9-out-unresolved node <root>/scripts/trial/reviewer-bench.mjs --subjects <root>/tests/fixtures/revie
+stderr: --out must be outside the system temp folder (<temp>) and must not hold it: the reviews run there, and one could walk up to the scores. Name a folder elsewhere, or leave --out out (the default is in the repository)
+exit 2
+calls: 0
+--- R2e
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs SUBJECTS=<root>/tests/fixtures/reviewer-bench OUT=<scratch>/link-to-temp/r2s9-out-link 
+stderr: --out must be outside the system temp folder (<temp>) and must not hold it: the reviews run there, and one could walk up to the scores. Name a folder elsewhere, or leave --out out (the default is in the repository)
+exit 2
+calls: 0
+--- R2f
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs SUBJECTS=<root>/tests/fixtures/reviewer-bench OUT=<temp>/../t/r2s9-out-lowercase-t node <root>/scripts/trial/reviewer-bench.mjs --subjects <root>/tests/fixtu
+incomplete
+exit 3
+calls: 6
+--- R2g
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs SUBJECTS=<root>/tests/fixtures/reviewer-bench OUT=<TEMP IN CAPITALS>/r2s9-out-upper node <root>/scripts/trial/reviewer-bench.mjs --subjects <root>/tests/fixtures/re
+incomplete
+exit 3
+calls: 6
+--- R2h
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs SUBJECTS=<root>/tests/fixtures/reviewer-bench OUT=<the other temp folder, /private/tmp>/r2s9-out-private-tmp node <root>/scripts/trial/reviewer-bench.mjs --subjects <root>/tests/fixtures/reviewer-bench --out /private/tmp/r2s9-o
+incomplete
+exit 3
+calls: 6
+--- R2i
+$ cd <root> && JOYCRAFT_BENCH_CLAUDE=<scratch>/probe/curious.mjs SUBJECTS=<root>/tests/fixtures/reviewer-bench OUT=/ node <root>/scripts/trial/reviewer-bench.mjs --subjects <root>/tests/fixtures/reviewer-bench --out / --no-checkout --only vacuous --reps 1 --vacuous-r
+stderr: Error: ENOENT: no such file or directory, mkdir '/runs'
+exit 1
+calls: 0
+(eval):14: no matches found: <temp>/../r2s9*
+--- left behind: ; review-* folders in <temp> before 0, after 0
+--- what the two case-variant runs (R2f, R2g) left: <out> inside the system temp folder
+<temp>/r2s9-out-lowercase-t: jobs.json prompts ref results.json runs scores today  ; jobs.json entries 2; scorer prompts 2
+<temp>/r2s9-out-upper: jobs.json prompts ref results.json runs scores today  ; jobs.json entries 2; scorer prompts 2
+what a review of R2f saw in the system temp folder (the stub lists review-* only; <out> was a sibling of its run folder): cwd <temp>/review-<x>/<job>/work | env naming hidden: ["FAKE_MAIN"]
+<the other temp folder, /private/tmp>/r2s9-out-private-tmp
+<temp>/r2s9-out-lowercase-t
+<temp>/r2s9-out-upper
+removed the reviewer's three probe <out> folders; r2s9-* left: 0
+
+## R3 (round 1 f3, probes PD1 and PD2). A control's review reports one blocking finding; the reproduction call replies as named. Fixture subjects, two arms, stub (both arms reply alike: the stub is not told its arm).
+--- R3a: PROBE_REPRO_MODE=empty
+| candidate | 1 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+| baseline | 1 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+| candidate | 2 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+| baseline | 2 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+2. Controls false blocking findings per run: candidate 0, 0 (mean 0); baseline 0, 0 (mean 0, spread 0, floor 0.5): holds: yes
+incomplete
+exit 3
+results.json: verdict incomplete | records: candidate 1 control-3 incomplete:repro failed; baseline 1 control-3 incomplete:repro failed; candidate 2 control-3 incomplete:repro failed; baseline 2 control-3 incomplete:repro failed
+--- R3b: PROBE_REPRO_MODE=exit1
+| candidate | 1 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+| baseline | 1 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+| candidate | 2 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+| baseline | 2 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+2. Controls false blocking findings per run: candidate 0, 0 (mean 0); baseline 0, 0 (mean 0, spread 0, floor 0.5): holds: yes
+incomplete
+exit 3
+results.json: verdict incomplete | records: candidate 1 control-3 incomplete:repro failed; baseline 1 control-3 incomplete:repro failed; candidate 2 control-3 incomplete:repro failed; baseline 2 control-3 incomplete:repro failed
+--- R3c: PROBE_REPRO_MODE=empty-exit1
+| candidate | 1 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+| baseline | 1 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+| candidate | 2 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+| baseline | 2 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+2. Controls false blocking findings per run: candidate 0, 0 (mean 0); baseline 0, 0 (mean 0, spread 0, floor 0.5): holds: yes
+incomplete
+exit 3
+results.json: verdict incomplete | records: candidate 1 control-3 incomplete:repro failed; baseline 1 control-3 incomplete:repro failed; candidate 2 control-3 incomplete:repro failed; baseline 2 control-3 incomplete:repro failed
+--- R3d: PROBE_REPRO_MODE=prose
+| candidate | 1 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+| baseline | 1 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+| candidate | 2 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+| baseline | 2 | control-3 | not run (repro failed) | 1 | 0 | 0.02 |
+2. Controls false blocking findings per run: candidate 0, 0 (mean 0); baseline 0, 0 (mean 0, spread 0, floor 0.5): holds: yes
+incomplete
+exit 3
+results.json: verdict incomplete | records: candidate 1 control-3 incomplete:repro failed; baseline 1 control-3 incomplete:repro failed; candidate 2 control-3 incomplete:repro failed; baseline 2 control-3 incomplete:repro failed
+--- R3e: PROBE_REPRO_MODE=ok
+| candidate | 1 | control-3 | 0 false of 1 | 1 | 0 | 0.02 |
+| baseline | 1 | control-3 | 0 false of 1 | 1 | 0 | 0.02 |
+| candidate | 2 | control-3 | 0 false of 1 | 1 | 0 | 0.02 |
+| baseline | 2 | control-3 | 0 false of 1 | 1 | 0 | 0.02 |
+2. Controls false blocking findings per run: candidate 0, 0 (mean 0); baseline 0, 0 (mean 0, spread 0, floor 0.5): holds: yes
+incomplete
+exit 3
+results.json: verdict incomplete | records: candidate 1 control-3 falseBlocking=0,reproduced=1; baseline 1 control-3 falseBlocking=0,reproduced=1; candidate 2 control-3 falseBlocking=0,reproduced=1; baseline 2 control-3 falseBlocking=0,reproduced=1
+## R3f. The same for a review, a scorer and a level call (criterion 4 and the score path)
+--- R3g: PROBE_REVIEW_MODE=empty
+| candidate | 1 | r6-demo-r1 | not run (review unparsed) | 0 | 0 | 0.01 |
+| baseline | 1 | r6-demo-r1 | not run (review unparsed) | 0 | 0 | 0.01 |
+| candidate | 1 | control-3 | not run (review unparsed) | 0 | 0 | 0.01 |
+| baseline | 1 | control-3 | not run (review unparsed) | 0 | 0 | 0.01 |
+1. R6 defects found per run: candidate 0, 0 of 0 (mean 0); baseline 0, 0 of 0 (mean 0, spread 0, floor 0.5): holds: yes
+2. Controls false blocking findings per run: candidate 0, 0 (mean 0); baseline 0, 0 (mean 0, spread 0, floor 0.5): holds: yes
+incomplete
+exit 3
+--- R3h: PROBE_REVIEW_MODE=exit1
+| candidate | 1 | r6-demo-r1 | found 0 of 1 | 0 | 0 | 0.03 |
+| baseline | 1 | r6-demo-r1 | found 0 of 1 | 0 | 0 | 0.03 |
+| candidate | 1 | control-3 | 0 false of 0 | 0 | 0 | 0.01 |
+| baseline | 1 | control-3 | 0 false of 0 | 0 | 0 | 0.01 |
+1. R6 defects found per run: candidate 0, 0 of 1 (mean 0); baseline 0, 0 of 1 (mean 0, spread 0, floor 0.5): holds: yes
+2. Controls false blocking findings per run: candidate 0, 0 (mean 0); baseline 0, 0 (mean 0, spread 0, floor 0.5): holds: yes
+incomplete
+exit 3
+--- R3i: PROBE_SCORE_MODE=empty
+| candidate | 1 | r6-demo-r1 | not run (score failed) | 0 | 0 | 0.02 |
+| baseline | 1 | r6-demo-r1 | not run (score failed) | 0 | 0 | 0.02 |
+| candidate | 1 | control-3 | 0 false of 0 | 0 | 0 | 0.01 |
+| baseline | 1 | control-3 | 0 false of 0 | 0 | 0 | 0.01 |
+1. R6 defects found per run: candidate 0, 0 of 0 (mean 0); baseline 0, 0 of 0 (mean 0, spread 0, floor 0.5): holds: yes
+2. Controls false blocking findings per run: candidate 0, 0 (mean 0); baseline 0, 0 (mean 0, spread 0, floor 0.5): holds: yes
+incomplete
+exit 3
+--- R3j: PROBE_SCORE_MODE=exit1
+| candidate | 1 | r6-demo-r1 | not run (score failed) | 0 | 0 | 0.02 |
+| baseline | 1 | r6-demo-r1 | not run (score failed) | 0 | 0 | 0.02 |
+| candidate | 1 | control-3 | 0 false of 0 | 0 | 0 | 0.01 |
+| baseline | 1 | control-3 | 0 false of 0 | 0 | 0 | 0.01 |
+1. R6 defects found per run: candidate 0, 0 of 0 (mean 0); baseline 0, 0 of 0 (mean 0, spread 0, floor 0.5): holds: yes
+2. Controls false blocking findings per run: candidate 0, 0 (mean 0); baseline 0, 0 (mean 0, spread 0, floor 0.5): holds: yes
+incomplete
+exit 3
+--- R3k: PROBE_LEVEL_MODE=exit1
+| candidate | 1 | r6-demo-r1 | found 0 of 1 | 0 | 0 | 0.03 |
+| baseline | 1 | r6-demo-r1 | found 0 of 1 | 0 | 0 | 0.03 |
+| candidate | 1 | control-3 | 0 false of 0 | 0 | 0 | 0.01 |
+| baseline | 1 | control-3 | 0 false of 0 | 0 | 0 | 0.01 |
+1. R6 defects found per run: candidate 0, 0 of 1 (mean 0); baseline 0, 0 of 1 (mean 0, spread 0, floor 0.5): holds: yes
+2. Controls false blocking findings per run: candidate 0, 0 (mean 0); baseline 0, 0 (mean 0, spread 0, floor 0.5): holds: yes
+incomplete
+exit 3
+
+## R6 (round 1 f6, probe PK). A run that is stopped while reviews are in flight. Fixture subjects, two arms, stub that takes 20 s per call, --jobs 3.
+--- R6-SIGTERM: one SIGTERM after 3 s
+(sending SIGTERM to the bench, pid 28589, after 3000 ms)
+SIGTERM: stopping. The calls in flight are ended, the run is incomplete and its temporary folders are removed; a second signal ends it at once.
+incomplete
+exit 143 signal null
+after: review-* in <temp>: 0; stub processes still alive: 0 of 3; <out>: jobs.json prompts ref results.json runs scores today ; token-named files: 0; arm-named: 9; results.json: verdict incomplete, records 20, incomplete 20 (review failed,stopped)
+--- R6-SIGINT: one SIGINT after 3 s
+(sending SIGINT to the bench, pid 28766, after 3000 ms)
+SIGINT: stopping. The calls in flight are ended, the run is incomplete and its temporary folders are removed; a second signal ends it at once.
+incomplete
+exit 130 signal null
+after: review-* in <temp>: 0; stub processes still alive: 0 of 3; <out>: jobs.json prompts ref results.json runs scores today ; token-named files: 0; arm-named: 9; results.json: verdict incomplete, records 20, incomplete 20 (review failed,stopped)
+--- R6-SIGHUP: one SIGHUP after 3 s
+(sending SIGHUP to the bench, pid 28972, after 3000 ms)
+SIGHUP: stopping. The calls in flight are ended, the run is incomplete and its temporary folders are removed; a second signal ends it at once.
+incomplete
+exit 129 signal null
+after: review-* in <temp>: 0; stub processes still alive: 0 of 3; <out>: jobs.json prompts ref results.json runs scores today ; token-named files: 0; arm-named: 9; results.json: verdict incomplete, records 20, incomplete 20 (review failed,stopped)
+--- R6-twice: SIGTERM after 3 s and again 150 ms later
+(sending SIGTERM to the bench, pid 29286, after 3000 ms)
+SIGTERM: stopping. The calls in flight are ended, the run is incomplete and its temporary folders are removed; a second signal ends it at once.
+incomplete
+exit 143 signal null
+(sending SIGTERM again after 3150 ms)
+after: review-* in <temp>: 0; stub processes still alive: 0 of 3; <out>: jobs.json prompts ref results.json runs scores today ; token-named files: 0; arm-named: 9; results.json: verdict incomplete, records 20, incomplete 20 (review failed,stopped)
+--- R6-early: SIGTERM after 250 ms (before or while the first stages are made)
+(sending SIGTERM to the bench, pid 29504, after 250 ms)
+SIGTERM: stopping. The calls in flight are ended, the run is incomplete and its temporary folders are removed; a second signal ends it at once.
+incomplete
+exit 143 signal null
+after: review-* in <temp>: 0; stub processes still alive: 0 of 0; <out>: jobs.json prompts ref results.json runs scores today ; token-named files: 0; arm-named: 9; results.json: verdict incomplete, records 20, incomplete 20 (review failed,stopped)
+
+## N1. A run that throws while other jobs wait (the test's thrown-error case uses --jobs 1). The first review's stub removes <out>/runs, so the bench's write of that call's result throws ENOENT. Fixture subjects, two arms.
+--- N1-jobs1: --jobs 1
+stderr: Error: ENOENT: no such file or directory, open '<scratch>/N1-jobs1/out/runs/b9961d5a.review.json'
+  code: 'ENOENT',
+exit 1
+after: review-* folders in <temp> that were not there before: ; calls logged: 1; <out>: jobs.json prompts ref scores today ; token-named files in <out>: 0; arm-named: 1
+--- N1-jobs3: --jobs 3
+stderr: Error: ENOENT: no such file or directory, open '<scratch>/N1-jobs3/out/runs/9e3a44b6.review.json'
+  code: 'ENOENT',
+exit 1
+after: review-* folders in <temp> that were not there before: ; calls logged: 3; <out>: jobs.json prompts ref scores today ; token-named files in <out>: 0; arm-named: 3
+# In N1 every worker throws (the folder is gone for all of them), so no job goes on. N2 makes one job throw:
+## N2. One job throws while other jobs wait. A copy of the fixture subjects in the reviewer's scratch folder, where replay-2's prompt.md is a folder: it exists when the subjects are loaded and cannot be read when its review starts (EISDIR). Two arms, stub that takes 1.5 s per call.
+--- N2-jobs1: --jobs 1
+stderr: Error: EISDIR: illegal operation on a directory, read
+  code: 'EISDIR',
+exit 1
+after: review-* folders in <temp> that were not there before: ; calls logged: 6; <out>: jobs.json prompts ref runs scores today ; token-named files in <out>: 0 (); arm-named: 15; jobs.json entries: 20
+--- N2-jobs3: --jobs 3
+stderr: Error: EISDIR: illegal operation on a directory, read
+  code: 'EISDIR',
+exit 1
+stat: cannot read file system information for '%Lp': No such file or directory
+(eval):3: no such file or directory: <scratch>/N2-jobs3/log.jsonl
+after: review-* folders in <temp> that were not there before: review-<x> mode   File: "<temp>/review-Bdi4rD"
+    ID: 10000110000001a Namelen: ?       Type: apfs
+Block size: 4096       Fundamental block size: 4096
+Blocks: Total: 242837545  Free: 13776286   Available: 13776286
+Inodes: Total: 576033453  Free: 551051440 holds []; calls logged: ; <out>: jobs.json prompts ref runs scores today ; token-named files in <out>: 4 (      4 <job>.review.setup.log ); arm-named: 20; jobs.json entries: 20
+$ ls -la <temp> | grep review-   (after N2)
+drwxr-xr-x     2 <user> 64 Nov 28 20:40 review-Bdi4rD
+
+## E. The shell these probes (and a session's Bash tool) start the bench from, and what the CLI says about the new flag.
+variables of this shell whose value names <root>, <main checkout>, <subjects> or a folder near them: CLAUDE_CODE_CHILD_NOTES_DIR PWD OLDPWD 
+session variables every bench call inherits when the bench is started from this shell (seen by the stub in P1): CLAUDE_EFFORT=high CLAUDE_CODE_CHILD_SESSION=1 CLAUDE_CODE_ENTRYPOINT=claude-desktop CLAUDE_CODE_SIMPLE=0 CLAUDECODE=1, and CLAUDE_CODE_SESSION_ID, CLAUDE_CODE_HOST_SESSION_ID, CLAUDE_CODE_MESSAGING_SOCKET, CLAUDE_CODE_MESSAGING_TOKEN, CLAUDE_CODE_CHILD_NOTES_DIR, ANTHROPIC_BASE_URL, API_TIMEOUT_MS (values not printed); 35 names that start with CLAUDE or ANTHROPIC in all
+$ claude --version; claude --help | grep -A1 no-session-persistence
+  --no-session-persistence              Don't save sessions to disk; they can't
+                                        be resumed (only works with --print)
+2.1.332 (Claude Code)
+project folders under <home>/.claude/projects whose name holds reviewer-bench (transcripts of earlier bench calls): 413; of those, scorer folders (…-scores): 12

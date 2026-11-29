@@ -1,0 +1,56 @@
+
+> joycraft@1.11.0 test /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/s1r4
+> vitest tests/text-ask-rule.test.ts
+
+
+ RUN  v3.2.4 /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/s1r4
+
+ ❯ tests/text-ask-rule.test.ts (3 tests | 2 failed) 91ms
+   × the always-loaded ask rule matches the chat yes/no exception > [AC:spec-1-1] the managed ask line sends a choice to the decision artifact and keeps a quick yes/no in chat 48ms
+     → expected '- Ask a person to answer or approve a…' to contain 'Ask a person to choose between option…'
+   ✓ the always-loaded ask rule matches the chat yes/no exception > [AC:spec-1-2] the references and the entry skill keep no second wording of the exception 1ms
+   × the always-loaded ask rule matches the chat yes/no exception > [AC:spec-1-3] the pin tests compare against the current block, and their old blocks hold the old line 41ms
+     → expected '- Ask a person to answer or approve a…' not to contain 'answer or approve anything only throu…'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/text-ask-rule.test.ts > the always-loaded ask rule matches the chat yes/no exception > [AC:spec-1-1] the managed ask line sends a choice to the decision artifact and keeps a quick yes/no in chat
+AssertionError: expected '- Ask a person to answer or approve a…' to contain 'Ask a person to choose between option…'
+
+Expected: [32m"Ask a person to [7mchoose between options only through Joycraft's decision artifact[27m"[39m
+Received: [31m"[7m- [27mAsk a person to [7manswer or approve anything only through Joycraft's decision artifact (`node .joycraft/runtime/artifacts/cli.mjs`, see `.joycraft/references/artifacts.md#asking-questions`), in the project's question style. Every page that shows a person a document, a question or a decision comes from that engine: never write your own HTML page for one. Show every other document a person must read (a plan, spec set, report or review) as an engine page (`--doc`), never only as Markdown in chat, where the person works (see `.joycraft/references/artifacts.md#showing-a-page`), and say where it is.[27m"[39m
+
+ ❯ tests/text-ask-rule.test.ts:25:18
+     23|   it('[AC:spec-1-1] the managed ask line sends a choice to the decisio…
+     24|     const line = askLine();
+     25|     expect(line).toContain("Ask a person to choose between options onl…
+       |                  ^
+     26|     expect(line).toContain(EXCEPTION);
+     27|     expect(line).not.toContain(OLD);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/text-ask-rule.test.ts > the always-loaded ask rule matches the chat yes/no exception > [AC:spec-1-3] the pin tests compare against the current block, and their old blocks hold the old line
+AssertionError: expected '- Ask a person to answer or approve a…' not to contain 'answer or approve anything only throu…'
+
+Expected: [32m"answer or approve anything only through"[39m
+Received: [31m"[7m- Ask a person to [27manswer or approve anything only through[7m Joycraft's decision artifact (`node .joycraft/runtime/artifacts/cli.mjs`, see `.joycraft/references/artifacts.md#asking-questions`), in the project's question style. Every page that shows a person a document, a question or a decision comes from that engine: never write your own HTML page for one. Show every other document a person must read (a plan, spec set, report or review) as an engine page (`--doc`), never only as Markdown in chat, where the person works (see `.joycraft/references/artifacts.md#showing-a-page`), and say where it is.[27m"[39m
+
+ ❯ tests/text-ask-rule.test.ts:42:27
+     40| 
+     41|   it('[AC:spec-1-3] the pin tests compare against the current block, a…
+     42|     expect(askLine()).not.toContain(OLD);
+       |                           ^
+     43|     for (const file of ['tests/install-v1.test.ts', 'tests/runtime-tru…
+     44|       const text = readFileSync(join(repo, file), 'utf8');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  18:01:52
+   Duration  283ms (transform 23ms, setup 0ms, collect 15ms, tests 91ms, environment 0ms, prepare 46ms)
+
+ ELIFECYCLE  Test failed. See above for more details.
+exit=1

@@ -1,0 +1,387 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "8a25d8f2f9c791c07e3c4ac80e8dd8eadc7243a6",
+    "queuePath": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+    "specId": 4,
+    "specPath": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+    "criteria": [
+      {
+        "id": "spec-4-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-4-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-4-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "AGENTS.md",
+        "kind": "code",
+        "sha256": "b88a4e9f3c2a166641a5f06889c5103a4b76760b71824540b008e3b82b2f502e",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/context/institutional-knowledge.md",
+        "kind": "code",
+        "sha256": "1163ae151ce327b379c8fc186fb6873535146f8bd77317cedaead57321f579e5",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "bench",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "dd9efb3477a6a82d8251e8c3721161ffe76967a21dffcf35820a3221b6bf3572",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "c0411e771bf582c685536bcd2aba71a4dd4ca63e0c9b5ad7407636c2a2572b53",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+        "kind": "requirement",
+        "sha256": "57d6ef725177c48e71797e2f1a4bf64808ef195450e97757c2f78f6f2bf4b429",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "scripts/trial/reviewer-bench.mjs",
+        "kind": "code",
+        "sha256": "50869f33ca6bdba0c101147e234f5dc08e20b29c9a6a21dc9b567765b33128fa",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/trial-reviewer-bench.test.ts",
+        "kind": "check",
+        "sha256": "092ac6ceae63d3de1d7f224b25f694c0d30fc3e4d34070e9c6416e0a82a39b8f",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          4
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-panel-followups/brief.md",
+          "anchors": [
+            "bench",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "efaa1f3d5cf45a85303855fb7387359868b179a826e86cf6f3849bd9ef7f1b3f"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a86d68f4918e68ec6"
+    }
+  },
+  "verdict": "FAIL",
+  "createdAt": "2026-11-29T02:32:28.472Z",
+  "flows": [
+    {
+      "id": "flow-spec-4-1",
+      "criteria": [
+        "spec-4-1"
+      ],
+      "subjectIdentity": "efaa1f3d5cf45a85303855fb7387359868b179a826e86cf6f3849bd9ef7f1b3f",
+      "representativeInput": "Comment above VACUOUS_RUNS and the file header in scripts/trial/reviewer-bench.mjs at 8a25d8f (rewritten by spec 5).",
+      "expected": "No \"written before any run\"; the comment says the bar was set and changed after runs (5de27d6, 06c422e) and was replaced by spec 5.",
+      "limits": [
+        "Project gate not run by the reviewer.",
+        "Real benchmark not run (spends money); model calls stubbed or replaced by /usr/bin/false.",
+        "Focused file exits 1 only on [AC:sl3-07-bench-current] (recorded text hash 3b955a... vs tree 88b2e3...), the known red the coordinator named (spec 6 re-records)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-reviewer-bench.test.ts"
+            ],
+            "exitCode": 1
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T022745310Z-59892-1.log",
+              "sha256": "f8028f38f5ee26263f24db7fdf9ac7b4f61780edbda5dec92e52bcfdda1e3f84"
+            }
+          ],
+          "actual": "[AC:spec-4-1] passes in the focused run (25 passed, 1 failed: only sl3-07-bench-current). Lines 74-79 say \"There is no fixed pass bar. The old one was set and changed after runs had been seen (5de27d6 ... 06c422e ...)\" and \"replaced by spec 5\"; judge() at line 733 has no BAR, so the comment matches the code. The header no longer says \"a fixed bar\" (round-1 f3 is closed)."
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-4-2",
+      "criteria": [
+        "spec-4-2"
+      ],
+      "subjectIdentity": "efaa1f3d5cf45a85303855fb7387359868b179a826e86cf6f3849bd9ef7f1b3f",
+      "representativeInput": "Stubbed two-arm --record FAIL runs (test); scratch copy with attempts forced to 1; --from <old-format saved results with FAIL counts> --record with and without a same-hash prior record.",
+      "expected": "Record holds model, scorerSha256, attempts (counting this text hash, FAILs included); a FAIL is recorded; the revert goes red.",
+      "limits": [
+        "Project gate not run by the reviewer.",
+        "Real benchmark not run (spends money); model calls stubbed or replaced by /usr/bin/false.",
+        "Focused file exits 1 only on [AC:sl3-07-bench-current] (recorded text hash 3b955a... vs tree 88b2e3...), the known red the coordinator named (spec 6 re-records)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-reviewer-bench.test.ts"
+            ],
+            "exitCode": 1
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T022745310Z-59892-1.log",
+              "sha256": "f8028f38f5ee26263f24db7fdf9ac7b4f61780edbda5dec92e52bcfdda1e3f84"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-revert-attempts.log",
+              "sha256": "116bcd6451cf8bc3f392db75a90a59e99ba75824500aefd63086e32b5005c43d"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-probe-from-record.log",
+              "sha256": "050b9ce7f5e197d971b930770719178e9f7cacb12c7911f993a0b6a782975cb6"
+            }
+          ],
+          "actual": "[AC:spec-4-2] passes. writeRecord (line 793-822) still writes model, scorerSha256 and attempts beside the new two-arm fields; attempts = prior.attempts + 1 only for the same textSha256; only incomplete or short-vacuous runs return before writing, so FAIL is recorded. Revert (attempts forced to 1, scratch copy): -t spec-4 exit 1, test expects attempts 2. Probe on --from: FAIL recorded with exit 1, attempts 4 -> 5 on a same-hash prior record; a saved run without model/scorerSha256 writes them as null (fields still present). Real tree git status clean of the tracked record after the run."
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-4-3",
+      "criteria": [
+        "spec-4-3"
+      ],
+      "subjectIdentity": "efaa1f3d5cf45a85303855fb7387359868b179a826e86cf6f3849bd9ef7f1b3f",
+      "representativeInput": "docs/context/institutional-knowledge.md \"Reviewer Benchmark Subjects\"; AGENTS.md Commands row; ls of the subjects folder (read only); the paths loadSubjects reads; default-run plan printed with claude replaced by /usr/bin/false.",
+      "expected": "Page names the folder and what it holds truthfully; AGENTS.md row points to it; script holds no home path; each behavior line in the section is true at HEAD.",
+      "limits": [
+        "Project gate not run by the reviewer.",
+        "Real benchmark not run (spends money); model calls stubbed or replaced by /usr/bin/false.",
+        "Focused file exits 1 only on [AC:sl3-07-bench-current] (recorded text hash 3b955a... vs tree 88b2e3...), the known red the coordinator named (spec 6 re-records)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "FAIL",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-reviewer-bench.test.ts"
+            ],
+            "exitCode": 1
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T022745310Z-59892-1.log",
+              "sha256": "f8028f38f5ee26263f24db7fdf9ac7b4f61780edbda5dec92e52bcfdda1e3f84"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-default-cost.log",
+              "sha256": "a8d3b401af25c456609e09a5ceb31e65be0de53455d212ab163bdfaf92c17960"
+            }
+          ],
+          "actual": "[AC:spec-4-3], the AGENTS.md row test and [AC:sl3-07-bench-args] (no /Users/, ~/, homedir) pass. Folder path and contents match ls and the need() paths (replay/score-prompt.md, replay-catalogue.json, r6/seeds, r6/prompts, r6/subjects, control/subjects.json, control/part2). process.env.HOME at line 350 is not a literal home path. But line 40 \"A run costs about $30\" is false at HEAD: the AGENTS.md row command runs the default two arms x 3 reps, and the script prints \"Expected cost: about $124 (138 subject reviews ...)\"; its own BUDGET_USD comment says about $125."
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "spec-4-3",
+      "at": "docs/context/institutional-knowledge.md:40",
+      "summary": "False doc line: \"A run costs about $30\" in the spec-4 subjects section. At HEAD the documented command (AGENTS.md row) runs two arms x 3 reps, and the script prints \"Expected cost: about $124 (138 subject reviews ...)\" (receipt spec-4-reviewer-r2-default-cost.log; BUDGET_USD comment line 92 says about $125). Spec 5 made it stale; fix the one line (e.g. about $125 by default; --baseline equal text or --reps 1 costs less)."
+    },
+    {
+      "id": "f2",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-4-2",
+      "at": "scripts/trial/reviewer-bench.mjs:816",
+      "summary": "--from of a results.json saved before spec 4 records model and scorerSha256 as null (receipt spec-4-reviewer-r2-probe-from-record.log); fields present, honest null."
+    },
+    {
+      "id": "f3",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "tests/trial-reviewer-bench.test.ts:561",
+      "summary": "[AC:sl3-07-bench-current] red as the coordinator expected (spec 6 re-records)."
+    },
+    {
+      "id": "f4",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/trial-reviewer-bench.test.ts",
+      "summary": "Test changes since round 1 are spec 5's (two-arm harness, twoArmRepo); the spec-4-2 test was adapted to a two-arm FAIL run and still asserts model, scorerSha256, attempts 1 then 2 and FAIL recorded: class 1, matches."
+    },
+    {
+      "id": "o1",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".agents/skills/joycraft-entry/SKILL.md",
+      "summary": "Outside path (no spec of this queue declares it): .agents/skills/joycraft-entry/SKILL.md; not reviewed here."
+    },
+    {
+      "id": "o2",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".agents/skills/joycraft-verify/SKILL.md",
+      "summary": "Outside path (no spec of this queue declares it): .agents/skills/joycraft-verify/SKILL.md; not reviewed here."
+    },
+    {
+      "id": "o3",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".claude/skills/joycraft-entry/SKILL.md",
+      "summary": "Outside path (no spec of this queue declares it): .claude/skills/joycraft-entry/SKILL.md; not reviewed here."
+    },
+    {
+      "id": "o4",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".claude/skills/joycraft-verify/SKILL.md",
+      "summary": "Outside path (no spec of this queue declares it): .claude/skills/joycraft-verify/SKILL.md; not reviewed here."
+    },
+    {
+      "id": "o5",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/installation.json",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/installation.json; not reviewed here."
+    },
+    {
+      "id": "o6",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/references/setup.md",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/references/setup.md; not reviewed here."
+    },
+    {
+      "id": "o7",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/references/workflow.md",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/references/workflow.md; not reviewed here."
+    },
+    {
+      "id": "o8",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/runtime/close.mjs",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/runtime/close.mjs; not reviewed here."
+    },
+    {
+      "id": "o9",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/runtime/wiring.mjs",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/runtime/wiring.mjs; not reviewed here."
+    },
+    {
+      "id": "o10",
+      "class": "note",
+      "origin": "unknown",
+      "at": "payload/PIN",
+      "summary": "Outside path (no spec of this queue declares it): payload/PIN; not reviewed here."
+    },
+    {
+      "id": "o11",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/follow-ups.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/follow-ups.json; not reviewed here."
+    },
+    {
+      "id": "o12",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json; not reviewed here."
+    },
+    {
+      "id": "o13",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/receipts/ (implementer receipts); not reviewed here."
+    },
+    {
+      "id": "o14",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/reviews/receipts/ (other review receipts); not reviewed here."
+    },
+    {
+      "id": "o15",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-*.report.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/specs/review-*.report.json (other reports); not reviewed here."
+    }
+  ],
+  "unresolved": []
+}

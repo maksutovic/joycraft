@@ -1,0 +1,293 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "b0b80c5bc8cd325a1c1e48f102fb5b0b4fa096b4",
+    "queuePath": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+    "specId": 1,
+    "specPath": "docs/features/2026-11-29-panel-followups/specs/01-ask-rule.md",
+    "criteria": [
+      {
+        "id": "spec-1-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/01-ask-rule.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/01-ask-rule.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/01-ask-rule.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "AGENTS.md",
+        "kind": "code",
+        "sha256": "faaaabc6508a7bbfc91c306f16029335022f9ce0c40d29f3d34edb1da318f1bd",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "ask-rule",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "64d54f3a814d0515117332a856f6c0994cc5720bc86b99a6b787df1f9baa3433",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "49ebd7be3acb7a1e30a30c3264a8f3bce3948b8f1788dd2fe8fffd69f4f539d8",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/01-ask-rule.md",
+        "kind": "requirement",
+        "sha256": "7ed3a7d0ee1752d2b17b2861cee2f9e8ba8303f2939e0901c23bb8ebb40e0eaf",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-entry/SKILL.md",
+        "kind": "code",
+        "sha256": "0ddc714284d41ee940c00261657a0d68ccbaf573d36abb51d0fe337c898e13b4",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/setup.md",
+        "kind": "code",
+        "sha256": "4c1943a2a82f296d86b300ca90f55295b61566d8c14a041801162fc56510106e",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/workflow.md",
+        "kind": "code",
+        "sha256": "7697d77cafff4b81ed3ae5f7fb89a437d136492ad2c1651378408a2dade80279",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/wiring.mjs",
+        "kind": "code",
+        "sha256": "d4efd63b902aede82ca27c147b6d05d63d686029cd3d20623776de8036a08d70",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/install-v1.test.ts",
+        "kind": "check",
+        "sha256": "cf3762b0a5afb7705a0f07896e3ca1cdfc6b6dc6e69e2a0f4d72bf7cb3c75186",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-trust-sentence.test.ts",
+        "kind": "check",
+        "sha256": "093c2ab90a3b8666710a0b669964d9e615fe97c1d080d049a4cfc6705951de96",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-ask-rule.test.ts",
+        "kind": "check",
+        "sha256": "0037d303b5fae02193ed4b59943c398ee1586a89371193c4ff348bcb1fe9341e",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-panel-followups/brief.md",
+          "anchors": [
+            "ask-rule",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "4238a7bb7c30b98e99c1f5bfef1a91c27987eb69a53cc9cbb7814264357907a6"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a16dd163eda3d289b"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "createdAt": "2026-11-29T02:02:12.727Z",
+  "flows": [
+    {
+      "id": "flow-spec-1-1",
+      "criteria": [
+        "spec-1-1"
+      ],
+      "subjectIdentity": "4238a7bb7c30b98e99c1f5bfef1a91c27987eb69a53cc9cbb7814264357907a6",
+      "representativeInput": "git diff e9e226b..HEAD of payload wiring.mjs and AGENTS.md; scratch export of HEAD with only wiring.mjs line 23 set back to its cb16b96 text.",
+      "expected": "Ask line byte-identical to round 3: choice between options via decision artifact, one quick yes/no or open question in chat, old wording gone, page rule unchanged.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator ran it green at HEAD, 842 passed)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Commits since round 3 (eea6538, b0b80c5) change only the Small job and Look sub-lines (wiring.mjs lines 29-30, AGENTS.md lines 12-13); the ask line (wiring.mjs 23, AGENTS.md 7) is not in the diff. Installed .joycraft/runtime/wiring.mjs equals payload (cmp). Focused run passed, exit 0. Scratch revert of only the ask line: spec-1-1 and spec-1-3 red, exit 1.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T020120724Z-75532-1.log",
+              "sha256": "e75f8371d1d3119e31184061577dd5229c1c537a61e1a0cf7066d16c246be2cc"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r4-revert-askline.log",
+              "sha256": "a2efcdaae08ed440973530521a3c2ef0818e88e7029ed6d8948b47be7989481e"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-ask-rule.test.ts",
+              "tests/install-v1.test.ts",
+              "tests/runtime-trust-sentence.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-1-2",
+      "criteria": [
+        "spec-1-2"
+      ],
+      "subjectIdentity": "4238a7bb7c30b98e99c1f5bfef1a91c27987eb69a53cc9cbb7814264357907a6",
+      "representativeInput": "git diff e9e226b..HEAD of payload references/workflow.md, references/setup.md and entry SKILL.md.",
+      "expected": "No second wording of the exception in the references or entry skill.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator ran it green at HEAD, 842 passed)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "No change to the three files since round 3 (subject hashes equal round 3). Focused run spec-1-2 green.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T020120724Z-75532-1.log",
+              "sha256": "e75f8371d1d3119e31184061577dd5229c1c537a61e1a0cf7066d16c246be2cc"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-ask-rule.test.ts",
+              "tests/install-v1.test.ts",
+              "tests/runtime-trust-sentence.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-1-3",
+      "criteria": [
+        "spec-1-3"
+      ],
+      "subjectIdentity": "4238a7bb7c30b98e99c1f5bfef1a91c27987eb69a53cc9cbb7814264357907a6",
+      "representativeInput": "tests/install-v1.test.ts and tests/runtime-trust-sentence.test.ts at HEAD (unchanged since round 3).",
+      "expected": "Pin tests hold the new line as the current block.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator ran it green at HEAD, 842 passed)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Both pin files unchanged since round 3 and compare against the live block. Focused run green; ask-line revert turns spec-1-3 red.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T020120724Z-75532-1.log",
+              "sha256": "e75f8371d1d3119e31184061577dd5229c1c537a61e1a0cf7066d16c246be2cc"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r4-revert-askline.log",
+              "sha256": "a2efcdaae08ed440973530521a3c2ef0818e88e7029ed6d8948b47be7989481e"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-ask-rule.test.ts",
+              "tests/install-v1.test.ts",
+              "tests/runtime-trust-sentence.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/wiring.mjs:29",
+      "summary": "Reopen cause checked: eea6538 rewrote only the Small job and Look sub-lines; the ask line and page rule are byte-identical to round 3, so spec 1 acceptance holds at HEAD."
+    },
+    {
+      "id": "f2",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r4-revert-askline.log",
+      "summary": "Can-the-test-fail rerun at HEAD: setting back only the ask line turns spec-1-1 and spec-1-3 red (exit 1)."
+    },
+    {
+      "id": "f3",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/installation.json",
+      "summary": "Outside paths (installed .joycraft copies, installation.json, payload/PIN, queue JSON, receipts, follow-ups.json, earlier review reports) are dogfood refresh and records; installed wiring.mjs equals payload."
+    }
+  ]
+}
