@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-ask-rule.md",
       "depends_on": [],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -108,12 +108,20 @@
             "AGENTS.md",
             "payload/.joycraft/runtime/wiring.mjs"
           ]
+        },
+        {
+          "at": "2026-11-29T01:55:13.039Z",
+          "reason": "spec 8 changed the Work line in wiring.mjs and AGENTS.md (ask line unchanged)",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r2.report.json",
+            "sha256": "bb02f02e339f001ba9f332fd00129fae8f75ce9aae62e23645b4f85ae01ee5ce"
+          },
+          "changed": [
+            "AGENTS.md",
+            "payload/.joycraft/runtime/wiring.mjs"
+          ]
         }
-      ],
-      "acceptedReport": {
-        "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r2.report.json",
-        "sha256": "bb02f02e339f001ba9f332fd00129fae8f75ce9aae62e23645b4f85ae01ee5ce"
-      }
+      ]
     },
     {
       "id": 2,
@@ -121,7 +129,7 @@
       "depends_on": [
         1
       ],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -199,10 +207,21 @@
       "submitted": {
         "at": "2026-11-29T01:49:24.493Z"
       },
-      "acceptedReport": {
-        "path": "docs/features/2026-11-29-panel-followups/specs/review-2.report.json",
-        "sha256": "05229a12b5104dbc9aef7e9e276841eebf3fccf9360237ab1f63868a6b2fadeb"
-      }
+      "reopened": [
+        {
+          "at": "2026-11-29T01:55:12.981Z",
+          "reason": "spec 8 restored meaning in the Work line wording and its pins",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-2.report.json",
+            "sha256": "05229a12b5104dbc9aef7e9e276841eebf3fccf9360237ab1f63868a6b2fadeb"
+          },
+          "changed": [
+            "AGENTS.md",
+            "payload/.joycraft/runtime/wiring.mjs",
+            "tests/text-small-job.test.ts"
+          ]
+        }
+      ]
     },
     {
       "id": 3,
@@ -604,7 +623,7 @@
       "depends_on": [
         2
       ],
-      "status": "todo",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -650,6 +669,9 @@
             ]
           }
         ]
+      },
+      "submitted": {
+        "at": "2026-11-29T01:55:03.550Z"
       }
     }
   ]

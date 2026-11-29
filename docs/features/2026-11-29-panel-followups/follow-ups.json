@@ -6,6 +6,36 @@
       "finding": "f1",
       "outcome": "dismissed",
       "reason": "Spec wording only: the pin tests already assert the live managed block; the old line remains only in historic-version fixtures, which must stay true."
+    },
+    {
+      "spec": 2,
+      "finding": "f1",
+      "outcome": "fixed",
+      "by": 8
+    },
+    {
+      "spec": 2,
+      "finding": "f2",
+      "outcome": "fixed",
+      "by": 8
+    },
+    {
+      "spec": 2,
+      "finding": "f3",
+      "outcome": "fixed",
+      "by": 8
+    },
+    {
+      "spec": 2,
+      "finding": "f4",
+      "outcome": "dismissed",
+      "reason": "The brief template serves feature briefs, which have no Look; its old wording means the same answer rule."
+    },
+    {
+      "spec": 2,
+      "finding": "f5",
+      "outcome": "dismissed",
+      "reason": "Accepting any non-empty Look result predates this spec; the new refusal covers the empty not-needed case the spec asked for."
     }
   ]
 }

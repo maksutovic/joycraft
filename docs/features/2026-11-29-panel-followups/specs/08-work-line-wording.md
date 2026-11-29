@@ -1,6 +1,6 @@
 ---
 id: 8
-status: todo
+status: in-review
 ---
 # The small-job answer, skip and look sentences keep their full meaning
 
