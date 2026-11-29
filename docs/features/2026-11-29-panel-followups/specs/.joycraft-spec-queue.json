@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-ask-rule.md",
       "depends_on": [],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -132,12 +132,21 @@
             "AGENTS.md",
             "payload/.joycraft/runtime/wiring.mjs"
           ]
+        },
+        {
+          "at": "2026-11-29T02:04:35.656Z",
+          "reason": "spec 3 deleted the Execution Profile section of AGENTS.md (outside the managed block); re-review after spec 4, which also edits AGENTS.md",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r4.report.json",
+            "sha256": "739b5ef079cefcccf244c47685f030759d7a54078530949e83c872ee2671458f"
+          },
+          "changed": [
+            "AGENTS.md",
+            "payload/.agents/skills/joycraft-entry/SKILL.md",
+            "payload/.joycraft/references/setup.md"
+          ]
         }
-      ],
-      "acceptedReport": {
-        "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r4.report.json",
-        "sha256": "739b5ef079cefcccf244c47685f030759d7a54078530949e83c872ee2671458f"
-      }
+      ]
     },
     {
       "id": 2,
@@ -145,7 +154,7 @@
       "depends_on": [
         1
       ],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -249,12 +258,19 @@
             "payload/.joycraft/runtime/wiring.mjs",
             "tests/text-small-job.test.ts"
           ]
+        },
+        {
+          "at": "2026-11-29T02:04:35.707Z",
+          "reason": "spec 3 deleted the Execution Profile section of AGENTS.md (outside the managed block); re-review after spec 4, which also edits AGENTS.md",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-2-r3.report.json",
+            "sha256": "80abd67064a49eed303179dcd43b7900552f2eb5614dd8642c6379d5e8c23720"
+          },
+          "changed": [
+            "AGENTS.md"
+          ]
         }
-      ],
-      "acceptedReport": {
-        "path": "docs/features/2026-11-29-panel-followups/specs/review-2-r3.report.json",
-        "sha256": "80abd67064a49eed303179dcd43b7900552f2eb5614dd8642c6379d5e8c23720"
-      }
+      ]
     },
     {
       "id": 3,
@@ -659,7 +675,7 @@
       "depends_on": [
         2
       ],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -709,10 +725,19 @@
       "submitted": {
         "at": "2026-11-29T01:55:03.550Z"
       },
-      "acceptedReport": {
-        "path": "docs/features/2026-11-29-panel-followups/specs/review-8-r2.report.json",
-        "sha256": "559e381d5a81a34308a3c7123d2ac350c83ceee4b94c38abfea3eeab4c4309f9"
-      }
+      "reopened": [
+        {
+          "at": "2026-11-29T02:04:35.754Z",
+          "reason": "spec 3 deleted the Execution Profile section of AGENTS.md (outside the managed block); re-review after spec 4, which also edits AGENTS.md",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-8-r2.report.json",
+            "sha256": "559e381d5a81a34308a3c7123d2ac350c83ceee4b94c38abfea3eeab4c4309f9"
+          },
+          "changed": [
+            "AGENTS.md"
+          ]
+        }
+      ]
     }
   ]
 }
