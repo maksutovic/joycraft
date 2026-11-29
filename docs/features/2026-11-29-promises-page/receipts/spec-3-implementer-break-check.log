@@ -1,0 +1,33 @@
+$ (temp edit: payload/PIN hash of scripts/export.mjs set to zeros)
+$ node .joycraft/runtime/cleanup.mjs tidy
+{
+  "base": "efdb3713f189be2c88a60c1d7f5abda371920a0a",
+  "head": "d6acc79e087369c5428959c2df8f50b324710dc7",
+  "approximate": false,
+  "findings": [
+    {
+      "check": "promise",
+      "path": "docs/context/promises.md",
+      "line": 14,
+      "detail": "Promise broke: payload/PIN matches payload/ (node scripts/pin-payload.mjs --check exit 1)",
+      "fix": "Fix it in one more spec, open the PR anyway, or remove the promise from the page.",
+      "fixable": false
+    }
+  ],
+  "more": 0,
+  "standing": 8,
+  "skipped": []
+}
+exit 2
+$ (PIN restored)
+$ node .joycraft/runtime/cleanup.mjs tidy
+{
+  "base": "efdb3713f189be2c88a60c1d7f5abda371920a0a",
+  "head": "d6acc79e087369c5428959c2df8f50b324710dc7",
+  "approximate": false,
+  "findings": [],
+  "more": 0,
+  "standing": 8,
+  "skipped": []
+}
+exit 0
