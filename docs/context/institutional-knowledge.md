@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-11-20
+last_updated: 2026-11-29
 last_updated_by: Maximilian Maksutovic
 ---
 
@@ -32,3 +32,9 @@ last_updated_by: Maximilian Maksutovic
 ## Feature Runs With Worktree Swarms
 
 - A fresh worktree needs `pnpm install --frozen-lockfile` and `pnpm build` before `tests/package-acceptance.test.ts` passes.
+
+## Reviewer Benchmark Subjects
+
+- The maintainer's subjects folder for `scripts/trial/reviewer-bench.mjs --subjects` is `/Users/compiler/Developer/ride-trial/loop/checks` on the maintainer's machine. It is outside the repo, the bench only reads it, and the script must not name it (`tests/trial-reviewer-bench.test.ts`).
+- It holds: `replay/` (`replay-catalogue.json` and the scorer prompt `replay/score-prompt.md`, whose sha256 a record keeps as `scorerSha256`), `r6/` (R6 subjects, request prompt, seed list), `control/` (control subjects and `control/part2/`, the vacuous-test subjects), plus earlier trial runs in `bench/`, `diagnose/` and `routing/` that the bench does not read.
+- A run costs about $30; tests use the stub fixtures in `tests/fixtures/reviewer-bench/` instead.

@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -259,7 +260,42 @@ describe('reviewer benchmark (sl3-07)', () => {
   it('AGENTS.md holds the reviewer benchmark row in ## Commands', () => {
     const agents = readFileSync(join(root, 'AGENTS.md'), 'utf8');
     const commands = agents.slice(agents.indexOf('## Commands'), agents.indexOf('## Context Map'));
-    expect(commands).toContain('| Reviewer benchmark | `node scripts/trial/reviewer-bench.mjs --subjects <subjects folder> --record` | Run when the reviewer agent, the verify skill or testing-review.md changes. The subjects are outside the repo. |');
+    expect(commands).toContain('| Reviewer benchmark | `node scripts/trial/reviewer-bench.mjs --subjects <subjects folder> --record` | Run when the reviewer agent, the verify skill or testing-review.md changes. The subjects are outside the repo: `docs/context/institutional-knowledge.md` says where. |');
+  });
+
+  it('[AC:spec-4-3] the context page says where the maintainer\'s subjects folder is and what it holds', () => {
+    const page = readFileSync(join(root, 'docs', 'context', 'institutional-knowledge.md'), 'utf8');
+    const section = page.slice(page.indexOf('## Reviewer Benchmark Subjects'));
+    expect(section).toContain('`/Users/compiler/Developer/ride-trial/loop/checks`');
+    for (const folder of ['bench/', 'control/', 'diagnose/', 'r6/', 'replay/', 'routing/', 'replay/score-prompt.md']) expect(section).toContain(folder);
+  });
+
+  it('[AC:spec-4-1] the bar comment no longer claims it was written before any run, and names the commits that set it', () => {
+    const source = readFileSync(script, 'utf8');
+    expect(source).not.toContain('written before any run');
+    expect(source).toContain('5de27d6');
+    expect(source).toContain('06c422e');
+    expect(source).toMatch(/replaced by spec 5/);
+  });
+
+  it('[AC:spec-4-2] --record writes model, scorerSha256 and attempts; a FAIL is recorded and attempts count this text hash', () => {
+    const before = existsSync(recordFile) ? readFileSync(recordFile, 'utf8') : null;
+    const scorer = createHash('sha256').update(readFileSync(join(subjects, 'replay', 'score-prompt.md'))).digest('hex');
+    try {
+      writeFileSync(recordFile, JSON.stringify({ textSha256: 'other-text', attempts: 7, verdict: 'PASS' }));
+      const first = bench(['--record', '--vacuous-runs', '5', '--model', 'claude-test-model']);
+      expect(first.run.status).toBe(1);
+      expect(first.run.stdout).toContain('recorded scripts/trial/reviewer-bench.json (FAIL)');
+      const one = JSON.parse(readFileSync(recordFile, 'utf8'));
+      expect(one).toMatchObject({ verdict: 'FAIL', model: 'claude-test-model', scorerSha256: scorer, attempts: 1, textSha256: textSha256(root), effort: 'medium' });
+      expect(one.replay).toEqual({ caught: 1, of: 2 });
+      bench(['--record', '--vacuous-runs', '5']);
+      const two = JSON.parse(readFileSync(recordFile, 'utf8'));
+      expect(two).toMatchObject({ verdict: 'FAIL', model: 'claude-opus-5-5', attempts: 2 });
+    } finally {
+      if (before !== null) writeFileSync(recordFile, before);
+      else rmSync(recordFile, { force: true });
+    }
   });
 
   // Red until a real run is recorded and passes (it needs the subjects folder and about $30):

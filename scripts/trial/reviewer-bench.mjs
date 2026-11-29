@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The standing reviewer benchmark (sl3-07). Not shipped: package `files` is
 // `dist` and `payload`. It reruns past review subjects against the reviewer
-// text in this tree and prints PASS or FAIL against a bar written before any run.
+// text in this tree and prints PASS or FAIL against a fixed bar (see BAR).
 //
 // Reviewer under test: the reviewer agent (its body as the appended system
 // prompt), the verify skill, testing-review.md and testing.md, copied to
@@ -53,7 +53,9 @@ PASS (exit 0), FAIL (exit 1) or incomplete (exit 3). Usage errors exit 2.
   --from <file>      print the verdict of a saved results.json (with --record: record it)
   --no-checkout      tests only: skip the replay checkout and install`;
 
-/** The pass bar, written before any run. */
+/** The pass bar. It was set and changed after runs had been seen: 5de27d6 lowered replay from 12 to 4, and
+ * 06c422e made the vacuous rule a 40% rate. The bar is replaced by spec 5 (panel follow-ups), which compares
+ * the reviewer text against main's. */
 // Replay is a regression floor: every reviewer tried (Joycraft, vanilla /code-review, pstack) caught 3 to 6 of 18.
 // One review of the vacuous subject is a coin flip (main's text caught it 0 of 3 times on 2026-11-28, and this
 // branch's text 7 of 13), so the subject is reviewed VACUOUS_RUNS times and the rule judges the rate.
@@ -661,8 +663,12 @@ function writeRecord(result) {
   const perSubject = {};
   for (const record of result.records ?? []) if (record.group === 'vacuous') { const key = record.key ?? record.id.replace(/-r\d+$/, ''); perSubject[key] = (perSubject[key] ?? 0) + 1; }
   if (!Object.keys(perSubject).length || Object.values(perSubject).some(count => count < VACUOUS_RUNS)) return `not recorded: a record needs ${VACUOUS_RUNS} reviews of each vacuous subject, so scripts/trial/reviewer-bench.json keeps its last complete run`;
+  // attempts: every recorded run of this reviewer text, FAILs included, so a PASS shows how many tries it took.
+  let previous = null;
+  try { previous = JSON.parse(readFileSync(RECORD_FILE, 'utf8')); } catch { previous = null; }
+  const attempts = previous?.textSha256 === result.textSha256 ? (previous.attempts ?? 1) + 1 : 1;
   const record = {
-    textSha256: result.textSha256, effort: result.effort, date: result.date,
+    textSha256: result.textSha256, model: result.model ?? null, effort: result.effort, scorerSha256: result.scorerSha256 ?? null, attempts, date: result.date,
     replay: summary.replay, r6: summary.r6, controlsFalse: summary.controlsFalse, vacuous: summary.vacuous, vacuousFound: summary.vacuousFound,
     verdict: result.verdict,
   };
@@ -683,15 +689,17 @@ async function bench(options) {
     reviewer: options.reviewer, pstackFrom: options.pstackFrom, reviewBudget: options.reviewBudgetUsd ?? BUDGETS.review,
     claude: process.env.JOYCRAFT_BENCH_CLAUDE || 'claude',
     system: agentBody(readFileSync(path.join(repo, REVIEWER_FILES[0][1]), 'utf8')),
-    scoreTemplate: options.only.some(group => group !== 'controls') ? readFileSync(need(options.subjects, 'replay/score-prompt.md'), 'utf8') : '',
+    scoreFile: options.only.some(group => group !== 'controls') ? need(options.subjects, 'replay/score-prompt.md') : null,
     objects: path.resolve(repo, common.stdout.trim(), 'objects'),
     spent: 0, reserved: 0, waiters: [], stopped: false,
   };
+  context.scoreTemplate = context.scoreFile ? readFileSync(context.scoreFile, 'utf8') : '';
+  const scorerSha256 = context.scoreFile ? createHash('sha256').update(readFileSync(context.scoreFile)).digest('hex') : null;
   const records = await pool(subjects, options.jobs, subject => runSubject(context, subject));
   rmSync(path.join(out, 'work'), { recursive: true, force: true });
   const summary = summarize(records, options.only, context.stopped);
   const { rules, verdict } = judge(summary);
-  const result = { date: new Date().toISOString().slice(0, 10), reviewer: options.reviewer, model: options.model, effort: options.effort, reviewBudgetUsd: context.reviewBudget, textSha256: textSha256(), summary, rules, verdict, records };
+  const result = { date: new Date().toISOString().slice(0, 10), reviewer: options.reviewer, model: options.model, effort: options.effort, reviewBudgetUsd: context.reviewBudget, textSha256: textSha256(), scorerSha256, summary, rules, verdict, records };
   writeFileSync(path.join(out, 'results.json'), JSON.stringify(result, null, 2) + '\n');
   console.log(report(records, summary, { rules, verdict }));
   console.log(`results: ${path.relative(process.cwd(), path.join(out, 'results.json')) || path.join(out, 'results.json')}`);
