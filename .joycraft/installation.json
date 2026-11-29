@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "joycraft": "1.13.0",
-  "tag": "payload-dc09b1501ef9",
-  "sourceRevision": "dc09b1501ef9763f487d27502f5a5838d550b36448006b525587e4c42a37fd15",
+  "tag": "payload-10a1a3ce52ae",
+  "sourceRevision": "10a1a3ce52aed0326b28dad3cf6a3b3f236700f7d9d1c9c642ba0253f014d290",
   "harness": "claude",
   "hosts": [
     "claude",
@@ -42,7 +42,7 @@
     },
     {
       "path": ".agents/skills/joycraft-session-end/SKILL.md",
-      "sha256": "844401a2f20ad44071c756cd0e5d24490d355e7681df82c0f2a3304c329466ac"
+      "sha256": "9ddc4c83c5bfe521a9b8e595b128a9d4baf10aed3ae9cf73f6eece774bf271f5"
     },
     {
       "path": ".agents/skills/joycraft-testing/SKILL.md",
@@ -102,7 +102,7 @@
     },
     {
       "path": ".claude/skills/joycraft-session-end/SKILL.md",
-      "sha256": "844401a2f20ad44071c756cd0e5d24490d355e7681df82c0f2a3304c329466ac"
+      "sha256": "9ddc4c83c5bfe521a9b8e595b128a9d4baf10aed3ae9cf73f6eece774bf271f5"
     },
     {
       "path": ".claude/skills/joycraft-testing/SKILL.md",
@@ -262,7 +262,7 @@
     },
     {
       "path": ".joycraft/runtime/close.mjs",
-      "sha256": "f2554612e6771b38c6f5d7134618c2758937f1417e418806409e206853f6426b"
+      "sha256": "9e7307f1613f91d2adc2162daa31ec225aab53095d0272ee9fc1f173f3c33608"
     },
     {
       "path": ".joycraft/runtime/completion.mjs",

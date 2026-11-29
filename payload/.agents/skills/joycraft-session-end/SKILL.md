@@ -113,8 +113,9 @@ docs it relinked and the path edits in the tests the preview listed.
 
 ## One push
 
-A `promise` finding holds the push (`close.mjs` prints `Hold the push`): ask to
-fix it in one more spec, open the PR anyway, or remove the promise. With no
+A `promise` finding holds the push: ask to fix it in one more spec, change or
+remove the promise, or open the PR anyway (`--accept-promise <page>:<line>`),
+then rerun `close.mjs`. With no
 `promise` finding, make one push that carries these commits and opens the PR, or updates the
 open one. With no remote, make the same commits, skip the push and say the work
 is local. After merge, session end does nothing more: say that the next session

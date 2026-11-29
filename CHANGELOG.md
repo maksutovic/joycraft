@@ -21,9 +21,12 @@ claim that a release has shipped.
   `cleanup.mjs` report run no promise command, and with no page tidy prints
   what it printed before. `cleanup.mjs --checks` lists `promise`.
 - **A broken promise holds the PR.** Session end stops before its one push when
-  tidy reports a `promise` finding, and `close.mjs --feature` prints a
-  `Hold the push` line for each one. The agent asks the person to fix it in one
-  more spec, open the PR anyway, or remove the promise.
+  tidy reports a `promise` finding. `close.mjs --feature` runs the promises
+  before the archive: on a broken one it prints a `Hold the push` line for each,
+  archives nothing and exits 3. The agent asks the person to fix it in one more
+  spec, change or remove the promise, or open the PR anyway, then runs the close
+  again. `--accept-promise <page>:<line>` (repeatable) opens anyway
+  past that row and prints a note naming it.
 - **Setup and feature close propose promises.** The knowledge reference routes
   a standing guarantee and the command that checks it to the promises page,
   with the table format, one example row and the map row "Changing anything a

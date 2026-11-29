@@ -52,19 +52,57 @@ const files = (dir: string, base = dir): string[] => readdirSync(dir).flatMap(na
 }).sort();
 
 describe('close.mjs --feature', () => {
-  // Spec: docs/features/2026-11-29-promises-page/specs/01-run-promises.md
-  it('[AC:spec-1-8] a broken promise runs once per close and prints one Hold the push line', () => {
-    const root = fixture();
+  // Spec: docs/features/2026-11-29-promises-trial-fixes/specs/02-hold-order.md
+  const brokenPromise = (root: string) => {
     const counter = join(realpathSync(mkdtempSync(join(tmpdir(), 'jc-close-promise-'))), 'runs.txt');
     dirs.push(dirname(counter));
     put(join(root, 'docs/context/promises.md'), `# Promises\n\n| Promise | Check | Why |\n|---|---|---|\n| It holds | \`echo run >> '${counter}'; exit 4\` | Counted |\n`);
     git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'promises');
+    return counter;
+  };
+
+  it('[AC:spec-2-1] a broken promise holds before the archive: exit 3, one run, one Hold the push line, folder not moved', () => {
+    const root = fixture();
+    const counter = brokenPromise(root);
     const result = runClose(root, '--context', context);
-    expect(result.status, result.stderr).toBe(0);
+    expect(result.status, result.stderr).toBe(3);
     expect(readFileSync(counter, 'utf8')).toBe('run\n');
     const held = result.stdout.split('\n').filter(line => line.startsWith('Hold the push'));
     expect(held).toHaveLength(1);
     expect(held[0]).toContain('docs/context/promises.md:5: Promise broke: It holds');
+    expect(existsSync(join(root, folder, 'brief.md'))).toBe(true);
+    expect(existsSync(join(root, 'docs/archive/x'))).toBe(false);
+    expect(git(root, 'log', '--format=%s')).not.toMatch(/docs: archive/);
+    expect(git(root, 'log', '-1', '--format=%s')).toBe('docs: session-end records');
+  });
+
+  it('[AC:spec-2-2] accepted promise archives: --accept-promise <page>:<line> continues, notes the row, exits 0', () => {
+    const root = fixture();
+    brokenPromise(root);
+    const wrong = runClose(root, '--context', context, '--accept-promise', 'docs/context/promises.md:9');
+    expect(wrong.status, wrong.stderr).toBe(3);
+    expect(existsSync(join(root, folder, 'brief.md'))).toBe(true);
+    const result = runClose(root, '--context', context, '--accept-promise', 'docs/context/promises.md:5');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).not.toMatch(/^Hold the push/m);
+    expect(result.stdout).toMatch(/^Note: promise accepted: docs\/context\/promises\.md:5: Promise broke: It holds/m);
+    expect(existsSync(join(root, 'docs/archive/x/feature/brief.md'))).toBe(true);
+    expect(git(root, 'log', '-1', '--format=%s')).toBe('docs: archive x');
+  });
+
+  it('[AC:spec-2-3] a passing promise closes as today with exit 0', () => {
+    const root = fixture();
+    put(join(root, 'docs/context/promises.md'), '# Promises\n\n| Promise | Check | Why |\n|---|---|---|\n| It holds | `true` | Passes |\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'promises');
+    const result = runClose(root, '--context', context);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).not.toMatch(/Hold the push/);
+    expect(existsSync(join(root, 'docs/archive/x/feature/brief.md'))).toBe(true);
+  });
+
+  it('[AC:spec-2-5] the usage line names --accept-promise', () => {
+    const result = spawnSync(process.execPath, [closeScript, '--feature'], { env, encoding: 'utf8' });
+    expect(result.stderr).toMatch(/--feature <slug>[^\n|]*\[--accept-promise <page>:<line>\]/);
   });
 
   it('[AC:sl3-05-close] a done, accepted queue closes with at most 2 commits, an archived folder, a released lease and the one line', () => {
