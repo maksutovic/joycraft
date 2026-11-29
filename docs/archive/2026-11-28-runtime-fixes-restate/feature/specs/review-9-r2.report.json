@@ -1,0 +1,246 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "8ccbb23558b5d42a2a959ed3a60391e8c371e731",
+    "queuePath": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+    "specId": 9,
+    "specPath": "docs/features/2026-11-28-runtime-fixes-restate/specs/09-release-1-11-0.md",
+    "criteria": [
+      {
+        "id": "spec-9-1",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/09-release-1-11-0.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-9-2",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/09-release-1-11-0.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "CHANGELOG.md",
+        "kind": "code",
+        "sha256": "f837d87d717fed2af8124dbc2f6aec036a0cc3488fbab0fa9ab779c644bf6959",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "release",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "bf810a27f3feb492d0259cacf8bb418b3960364ba41950f224182f9ac80c3126",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "67614c03ef7c8361357dedf93f88b24f21cf57bfc682459594664c065759dad9",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/09-release-1-11-0.md",
+        "kind": "requirement",
+        "sha256": "72de9a9cb98ff0cc0e5be70af458c125efb73072fee3fae69df870205ef7b733",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "package.json",
+        "kind": "code",
+        "sha256": "22701a8edc9178be3c97b1d716698cb0a6ebc43de8a501ab7d87a744dc454b27",
+        "normalization": "none"
+      },
+      {
+        "path": "src/joycraft-release.json",
+        "kind": "code",
+        "sha256": "4115641585545d7a70ddb40aa3b7eecdbbd7e39f906819cdd1281f329db21baf",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/public-docs.test.ts",
+        "kind": "check",
+        "sha256": "accb3cc22f437b1ed923937238fa1a43870f437cba2cf4b4c112d08c440d73b8",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/release-preparation.test.ts",
+        "kind": "check",
+        "sha256": "32ae9ce8e74fbe4fdd872c1859b29a9e130f6c19b0a744132421085554204d9c",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+          "anchors": [
+            "release",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "ede9072b5a2264402426a7221c9e810b5c4cd1aa7fe9bdf1fe1a4add6644950b"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "ac6ee7eac009be749"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "createdAt": "2026-11-28T23:55:24.696Z",
+  "flows": [
+    {
+      "id": "flow-spec-9-1",
+      "criteria": [
+        "spec-9-1"
+      ],
+      "subjectIdentity": "ede9072b5a2264402426a7221c9e810b5c4cd1aa7fe9bdf1fe1a4add6644950b",
+      "representativeInput": "Focused run at 8ccbb23; scratch copy (git archive HEAD) with the 1.11.0 CHANGELOG heading renamed to 1.11.1.",
+      "expected": "version, joycraft.release and releaseVersion are 1.11.0; summary one line <=300 chars; test goes red when the entry is missing.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator ran it green at HEAD, 839 passed).",
+        "close.mjs Windows behavior judged from code; no Windows host here."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "package.json version 1.11.0, joycraft.release 1.11.0, summary 217 chars, one line, matches the entry; src/joycraft-release.json releaseVersion 1.11.0. Focused run exit 0 (39 tests). Revert run: heading renamed -> \"CHANGELOG.md has no 1.11.0 entry\", exit 1.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-9-reviewer-focused-20261128T235339413Z-11772-1.log",
+              "sha256": "ecfdcade9843e25d46d0001bdd51cef217579ee60d633c048c5d89067e29d904"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-9-r2-reviewer-revert-changelog-red.log",
+              "sha256": "cfe808a8405f6af74647897cb32319b13bfb212871bf7c8d1d647446f79e1759"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/public-docs.test.ts",
+              "tests/release-preparation.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-9-2",
+      "criteria": [
+        "spec-9-2"
+      ],
+      "subjectIdentity": "ede9072b5a2264402426a7221c9e810b5c4cd1aa7fe9bdf1fe1a4add6644950b",
+      "representativeInput": "The 1.11.0 entry (CHANGELOG.md:10-58) at 8ccbb23, read line by line against git diff 08da57b..HEAD of every payload runtime, agent and skill file; fix diff c6566b9..8ccbb23.",
+      "expected": "Entry above 1.10.3 lists specs 1-8 in a few lines with true claims and an Update notes line on the restate step; release-preparation.test.ts unchanged and passing.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator ran it green at HEAD, 839 passed).",
+        "close.mjs Windows behavior judged from code; no Windows host here."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Heading at line 10 above 1.10.3; Update notes line present; release-preparation.test.ts unchanged, focused exit 0. Fix round changed only CHANGELOG.md (plus round-1 records). Windows bullet now scopes the tree kill to evidence.mjs (killWindowsTree, evidence.mjs:418/439/468); close.mjs:153-154 uses commandSpawn (cmd.exe quoting) with execFileSync timeout, matching the text. Implementers bullet checked: agent file says \"Skip the update check\" and names the counterpart in its final message; implement SKILL.md:13-15 has the coordinator add it; dispatch-start.mjs prints queueEntry for the implementer; old agent file loaded implement SKILL.md and dispatch.md. Suite-timeout line removed (vitest.config.ts is not shipped). Remaining claims (linked-tree base/queue/prune in worktrees.mjs, role-only + CRLF manifest check in dispatch-preflight.mjs, person-only repeated stop and worktrees:false in gate.mjs/status.mjs, sharedRoot in update-check.mjs, -z in coordinator.mjs and cleanup.mjs) match the code.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-9-reviewer-focused-20261128T235339413Z-11772-1.log",
+              "sha256": "ecfdcade9843e25d46d0001bdd51cef217579ee60d633c048c5d89067e29d904"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/public-docs.test.ts",
+              "tests/release-preparation.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "n-close-tree-claim-fixed",
+      "class": "note",
+      "origin": "pre-existing",
+      "criterion": "spec-9-2",
+      "at": "CHANGELOG.md:31-33",
+      "summary": "Round-1 b-close-tree-claim closed: the tree-kill clause now names evidence.mjs only, which matches close.mjs:154 (plain execFileSync timeout)."
+    },
+    {
+      "id": "n-every-worker-rule-fixed",
+      "class": "note",
+      "origin": "pre-existing",
+      "criterion": "spec-9-2",
+      "at": "CHANGELOG.md:47-50",
+      "summary": "Round-1 f-every-worker-rule addressed: the bullet now says it skips the update check and names a counterpart for the coordinator to add; both match joycraft-implementer.md and implement SKILL.md."
+    },
+    {
+      "id": "n-suite-timeout-removed",
+      "class": "note",
+      "origin": "pre-existing",
+      "criterion": "spec-9-2",
+      "summary": "Round-1 f-suite-timeout-internal addressed by removing the line; spec 11 is outside specs 1-8 and vitest.config.ts is not shipped. No new defect in the fix diff."
+    },
+    {
+      "id": "n-spec-9-2-untraced",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-9-2",
+      "summary": "spec-9-2 carries no [AC:spec-9-2] tag; its check is release-preparation.test.ts passing unchanged, which it does."
+    }
+  ]
+}

@@ -1,4 +1,5 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -101,5 +102,188 @@ describe('update notice', () => {
     const { fetcher } = registry('1.9.4');
     expect((await check(root, fetcher, start)).printed).toEqual(['Joycraft 1.9.4 is available. This project stays on 1.9.3 by choice.']);
     expect((await check(root, fetcher, start + 1000)).printed).toEqual([]);
+  });
+});
+
+// spec-5: preferences, snooze and the fetch cache live in the main checkout, so a
+// linked worktree of the same repo shares them.
+const git = (cwd: string, ...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd, stdio: 'pipe' });
+
+function repoWithWorktree(installed: string) {
+  const main = project(installed);
+  writeFileSync(join(main, '.gitignore'), '.joycraft/local/\n');
+  git(main, 'init', '-q');
+  git(main, 'add', '.');
+  git(main, 'commit', '-qm', 'init');
+  const linked = join(mkdtempSync(join(tmpdir(), 'jc-update-wt-')), 'tree');
+  dirs.push(join(linked, '..'));
+  git(main, 'worktree', 'add', '-q', linked);
+  return { main, linked };
+}
+
+async function run(argv: string[], root: string) {
+  const { main } = await load();
+  return main(argv, root, { fetcher: registry('1.9.4').fetcher, now: start });
+}
+
+describe('update check across linked worktrees', () => {
+  it('[AC:spec-5-1] policy off in the main checkout silences a linked worktree with no fetch', async () => {
+    const { main, linked } = repoWithWorktree('1.9.3');
+    await run(['policy', 'off'], main);
+    const { fetcher, calls } = registry('1.9.4');
+    const { printed, result } = await check(linked, fetcher, start);
+    expect([printed, result, calls]).toEqual([[], null, []]);
+  });
+
+  it('[AC:spec-5-2] a snooze and cache from the main checkout hold in a linked worktree', async () => {
+    const { main, linked } = repoWithWorktree('1.9.3');
+    const { fetcher, calls } = registry('1.9.4');
+    expect((await check(main, fetcher, start)).printed).toHaveLength(1);
+    expect((await check(linked, fetcher, start + 1000)).printed).toEqual([]);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('[AC:spec-5-2] a snooze and cache from a linked worktree hold in the main checkout', async () => {
+    const { main, linked } = repoWithWorktree('1.9.3');
+    const { fetcher, calls } = registry('1.9.4');
+    expect((await check(linked, fetcher, start)).printed).toHaveLength(1);
+    expect((await check(main, fetcher, start + 1000)).printed).toEqual([]);
+    expect(calls).toHaveLength(1);
+    expect(existsSync(join(linked, '.joycraft', 'local', 'preferences.json'))).toBe(false);
+  });
+
+  it('[AC:spec-5-3] a repo with no linked worktrees keeps its settings under its own root', async () => {
+    const root = project('1.9.3');
+    git(root, 'init', '-q');
+    const { fetcher, calls } = registry('1.9.4');
+    expect((await check(root, fetcher, start)).printed).toHaveLength(1);
+    expect((await check(root, fetcher, start + 1000)).printed).toEqual([]);
+    expect(calls).toHaveLength(1);
+    const { update } = JSON.parse(readFileSync(join(root, '.joycraft', 'local', 'preferences.json'), 'utf8'));
+    expect(update.snoozed).toEqual({ version: '1.9.4', until: start + 7 * day });
+    expect(existsSync(join(root, '.joycraft', 'local', 'update-check.json'))).toBe(true);
+  });
+
+  it('[AC:spec-5-3] a subfolder install with no linked worktree keeps reading its own settings', async () => {
+    const top = mkdtempSync(join(tmpdir(), 'jc-update-sub-'));
+    dirs.push(top);
+    writeFileSync(join(top, 'README.md'), 'repo\n');
+    git(top, 'init', '-q');
+    git(top, 'add', '.');
+    git(top, 'commit', '-qm', 'init');
+    const app = join(top, 'app');
+    mkdirSync(join(app, '.joycraft', 'local'), { recursive: true });
+    writeFileSync(join(app, '.joycraft', 'installation.json'), JSON.stringify({ joycraft: '1.9.3' }));
+    writeFileSync(join(app, '.joycraft', 'local', 'preferences.json'), JSON.stringify({ update: { policy: 'off' } }));
+    const { fetcher, calls } = registry('1.9.4');
+    const { printed, result } = await check(app, fetcher, start);
+    expect([printed, result, calls]).toEqual([[], null, []]);
+    expect(existsSync(join(top, '.joycraft'))).toBe(false);
+  });
+});
+
+describe('update check when only some trees have Joycraft', () => {
+  it('[AC:spec-5-1] a linked worktree whose main checkout has no Joycraft leaves main clean', async () => {
+    const main = mkdtempSync(join(tmpdir(), 'jc-update-plain-'));
+    dirs.push(main);
+    writeFileSync(join(main, 'README.md'), 'repo\n');
+    git(main, 'init', '-q');
+    git(main, 'add', '.');
+    git(main, 'commit', '-qm', 'init');
+    const linked = join(mkdtempSync(join(tmpdir(), 'jc-update-wt-')), 'tree');
+    dirs.push(join(linked, '..'));
+    git(main, 'worktree', 'add', '-q', linked);
+    mkdirSync(join(linked, '.joycraft'), { recursive: true });
+    writeFileSync(join(linked, '.joycraft', 'installation.json'), JSON.stringify({ joycraft: '1.9.3' }));
+    await run(['policy', 'off'], linked);
+    const { fetcher, calls } = registry('1.9.4');
+    const { printed, result } = await check(linked, fetcher, start);
+    expect([printed, result, calls]).toEqual([[], null, []]);
+    expect(execFileSync('git', ['status', '--porcelain'], { cwd: main, encoding: 'utf8' })).toBe('');
+    expect(existsSync(join(main, '.joycraft'))).toBe(false);
+  });
+
+  it('[AC:spec-5-1] a subfolder install shares settings with the same subfolder in the main checkout', async () => {
+    const top = mkdtempSync(join(tmpdir(), 'jc-update-subwt-'));
+    dirs.push(top);
+    mkdirSync(join(top, 'app', '.joycraft'), { recursive: true });
+    writeFileSync(join(top, 'app', '.joycraft', 'installation.json'), JSON.stringify({ joycraft: '1.9.3' }));
+    writeFileSync(join(top, '.gitignore'), '.joycraft/local/\n');
+    git(top, 'init', '-q');
+    git(top, 'add', '.');
+    git(top, 'commit', '-qm', 'init');
+    const linked = join(mkdtempSync(join(tmpdir(), 'jc-update-wt-')), 'tree');
+    dirs.push(join(linked, '..'));
+    git(top, 'worktree', 'add', '-q', linked);
+    await run(['policy', 'off'], join(top, 'app'));
+    expect(existsSync(join(top, '.joycraft'))).toBe(false);
+    const { fetcher, calls } = registry('1.9.4');
+    const { printed, result } = await check(join(linked, 'app'), fetcher, start);
+    expect([printed, result, calls]).toEqual([[], null, []]);
+  });
+
+  it('[AC:spec-5-1] a policy saved earlier in a linked worktree is still read when main has none', async () => {
+    const { linked } = repoWithWorktree('1.9.3');
+    mkdirSync(join(linked, '.joycraft', 'local'), { recursive: true });
+    writeFileSync(join(linked, '.joycraft', 'local', 'preferences.json'), JSON.stringify({ update: { policy: 'off' } }));
+    const { fetcher, calls } = registry('1.9.4');
+    const { printed, result } = await check(linked, fetcher, start);
+    expect([printed, result, calls]).toEqual([[], null, []]);
+  });
+});
+
+// Review round 2 (b-legacy-pin): settings a linked worktree saved in its own folder keep
+// holding there after any write to the shared file, until the shared file sets the same key.
+describe('settings saved earlier in a linked worktree', () => {
+  const pinNote = (latest: string) => `Joycraft ${latest} is available. This project stays on 1.9.3 by choice.`;
+
+  function legacy(update: Record<string, unknown>) {
+    const trees = repoWithWorktree('1.9.3');
+    mkdirSync(join(trees.linked, '.joycraft', 'local'), { recursive: true });
+    writeFileSync(join(trees.linked, '.joycraft', 'local', 'preferences.json'), JSON.stringify({ update }));
+    return trees;
+  }
+
+  it('[AC:spec-5-1] a pin saved earlier in a linked worktree survives the snooze its own note writes', async () => {
+    const { main, linked } = legacy({ pin: true });
+    expect((await check(linked, registry('1.9.4').fetcher, start)).printed).toEqual([pinNote('1.9.4')]);
+    expect((await check(linked, registry('1.9.4').fetcher, start + 1000)).printed).toEqual([]);
+    expect((await check(linked, registry('1.9.5').fetcher, start + 8 * day)).printed).toEqual([pinNote('1.9.5')]);
+    expect(JSON.parse(readFileSync(join(linked, '.joycraft', 'local', 'preferences.json'), 'utf8'))).toEqual({ update: { pin: true } });
+    expect(JSON.parse(readFileSync(join(main, '.joycraft', 'local', 'preferences.json'), 'utf8')).update.pin).toBeUndefined();
+  });
+
+  it('[AC:spec-5-1] that pin survives a snooze from the main checkout and a policy change, and ends on unpin', async () => {
+    const { main, linked } = legacy({ pin: true });
+    expect((await check(main, registry('1.9.4').fetcher, start)).printed).toEqual([expect.stringContaining('Say "update Joycraft"')]);
+    await run(['policy', 'notify'], linked);
+    expect((await check(linked, registry('1.9.5').fetcher, start + 8 * day)).printed).toEqual([pinNote('1.9.5')]);
+    await run(['unpin'], linked);
+    expect((await check(linked, registry('1.9.6').fetcher, start + 16 * day)).printed).toEqual([expect.stringContaining('Say "update Joycraft"')]);
+  });
+
+  it('[AC:spec-5-1] policy off saved earlier in a linked worktree holds after main writes, until main sets a policy', async () => {
+    const { main, linked } = legacy({ policy: 'off' });
+    expect((await check(main, registry('1.9.4').fetcher, start)).printed).toHaveLength(1);
+    const quiet = registry('1.9.5');
+    expect((await check(linked, quiet.fetcher, start + 8 * day)).printed).toEqual([]);
+    expect(quiet.calls).toEqual([]);
+    await run(['policy', 'notify'], main);
+    expect((await check(linked, registry('1.9.5').fetcher, start + 8 * day)).printed).toHaveLength(1);
+  });
+
+  it('[AC:spec-5-2] a snooze saved earlier in a linked worktree holds against an older shared snooze', async () => {
+    const { main, linked } = legacy({ snoozed: { version: '1.9.4', until: start + 7 * day } });
+    writeFileSync(join(main, '.joycraft', 'local', 'preferences.json'), JSON.stringify({ update: { snoozed: { version: '1.9.2', until: start + day } } }));
+    expect((await check(linked, registry('1.9.4').fetcher, start + 1000)).printed).toEqual([]);
+    expect((await check(linked, registry('1.9.4').fetcher, start + 7 * day)).printed).toHaveLength(1);
+    expect((await check(linked, registry('1.9.4').fetcher, start + 7 * day + 1000)).printed).toEqual([]);
+  });
+
+  it('[AC:spec-5-2] a long snooze of an older release saved earlier in a linked worktree does not repeat the line for a newer one', async () => {
+    const { linked } = legacy({ snoozed: { version: '1.9.4', until: start + 400 * day } });
+    expect((await check(linked, registry('1.9.5').fetcher, start)).printed).toHaveLength(1);
+    expect((await check(linked, registry('1.9.5').fetcher, start + 1000)).printed).toEqual([]);
+    expect((await check(linked, registry('1.9.5').fetcher, start + 2 * day)).printed).toEqual([]);
   });
 });

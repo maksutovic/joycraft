@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "d4e8bcfc533e82adaf3aca5b1aa5543207e772e2",
+    "queuePath": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+    "specId": 12,
+    "specPath": "docs/features/2026-11-28-runtime-fixes-restate/specs/12-stop-hook-docs.md",
+    "criteria": [
+      {
+        "id": "spec-12-1",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/12-stop-hook-docs.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/context/decision-log.md",
+        "kind": "code",
+        "sha256": "cd7fdd3bde524990c92ac810fa5122ce3c31a39e3e6c956b9e9c7cecf109adda",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "stop-hook",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "d80c6c5d3e4015e31ef2e8e83b9cd5fc0e1e9933f1065639938c14e15e493a4a",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "94fa01e63fbfca04bfbebda3f16ea3f0689c4d9693a6f86fc2194931564cad9f",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/12-stop-hook-docs.md",
+        "kind": "requirement",
+        "sha256": "b9a19888b52c86539ccea8ce57eac34771ebad35a7942cfdb1c9fd32961d43d4",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.joycraft/references/gates.md",
+        "kind": "code",
+        "sha256": "ded82349681e4ee5751090b6174c8a1bd84a72cb66ef66a5c6c5b0a0aaa429a2",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/gate.mjs",
+        "kind": "code",
+        "sha256": "639771ee6820e2b36bc20fc44cf15affc51251a4e547f54b0d269c214bd625f6",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-stop-hook-docs.test.ts",
+        "kind": "check",
+        "sha256": "414192d3c3d2f606e19f8e9076859c6af387929827e6df739077f37de0b7106f",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          4,
+          10,
+          11,
+          12
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+          "anchors": [
+            "stop-hook",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "fa4857f3f8ec177d31538c1698dde4f9cf4b5ff3d0fb6b2c921bc82cec96ec9d"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "ad97be71b25fba6f2"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "flow-stop-hook-docs",
+      "criteria": [
+        "spec-12-1"
+      ],
+      "subjectIdentity": "fa4857f3f8ec177d31538c1698dde4f9cf4b5ff3d0fb6b2c921bc82cec96ec9d",
+      "representativeInput": "Focused run of tests/text-stop-hook-docs.test.ts at d4e8bcf; scratch copy with gates.md from 4935b8a (round-1 text); probe: gate.mjs check with stop_hook_active true on a project with drift under a '{}' pending completion journal, then the same project without the journal.",
+      "expected": "Gate comment, gates.md Stop hook section and the 2026-11-28 decision-log row state the person-only release; gates.md names a pending journal and a missing or changed legacy decision file, matching gate.mjs.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator ran it green at HEAD (813 passed), which covers the payload-guard word caps."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused test: 1 passed, exit 0. With round-1 gates.md in a scratch copy the test fails (exit 1, /pending\\s+journal/ unmatched), so the tightened test can fail. Probe: drift under a pending journal that is not a recover conflict ('{}') on a repeated stop exits 0 with a systemMessage; the same drift without a journal exits 2 with the blocked-again line. This matches gates.md 'a pending journal' and the decision-log 'a pending completion journal'. Round 1 probe already showed a missing decision file exits 0; gates.md now says 'a missing or changed legacy decision file'. gate.mjs:327 comment states the release; gate.mjs:89-91 agrees. Decision-log row keeps the 2026-11-16 false-done rejection.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-12-reviewer-focused-20261128T222601742Z-43209-1.log",
+              "sha256": "5305c62f517abdaf0ac849b5482d325d62186906867fd0298698944e74e8b562"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-12-r2-reviewer-revert-missing-red.log",
+              "sha256": "ca724abe67c2cf5039449d03d3073b2d9c499bfd968863bea6d5390e843c9044"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-12-r2-reviewer-probe-pending-journal.log",
+              "sha256": "42ec3be3f38d2d76095939ce26187a94edcda8af2f82bf1cad952457059c138a"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-stop-hook-docs.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "n-fix-closes-b-missing-decision-file",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-12-1",
+      "at": "payload/.joycraft/references/gates.md:29",
+      "summary": "Round-1 blocking finding closed: gates.md now names 'a missing or changed legacy decision file'; test matches /missing\\s+or\\s+changed\\s+legacy\\s+decision\\s+file/; revert run red."
+    },
+    {
+      "id": "n-fix-closes-journal-wording",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/references/gates.md:29",
+      "summary": "Round-1 follow-up f-journal-conflict-wording addressed: gates.md says 'a pending journal' and the decision log 'a pending completion journal'; probe shows any pending journal under drift is released, so the new wording is true. The spec's criterion text still says 'a pending-journal conflict'; the doc follows the code, which AGENTS.md says to trust."
+    },
+    {
+      "id": "n-fix-trims",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/references/gates.md:26",
+      "summary": "Fix-diff trims 'each time' -> 'whenever' and 'a shell command' -> 'shell commands' keep their meaning; decision-log row drops '(1.11.0)', which closes round-1 note n-release-version. No new defect in the fix diff."
+    },
+    {
+      "id": "n-test-changes",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/text-stop-hook-docs.test.ts:15",
+      "summary": "Test change tightens two regexes to the new wording (class 1 file, still matches its declaration); it can fail (receipt spec-12-r2-reviewer-revert-missing-red.log)."
+    },
+    {
+      "id": "n-outside",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Changed paths no spec declares (queue, review reports, receipts, faults, follow-ups.json, payload/PIN): 0 paths, all feature bookkeeping or the payload pin regenerated for the gates.md edit."
+    }
+  ],
+  "createdAt": "2026-11-28T22:27:20.744513Z"
+}

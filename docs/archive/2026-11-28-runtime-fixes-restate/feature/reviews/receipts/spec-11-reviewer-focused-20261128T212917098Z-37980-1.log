@@ -1,0 +1,15 @@
+
+> joycraft@1.10.3 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit
+> vitest vitest.config.ts tests/vitest-config.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit[39m
+
+ [32m✓[39m tests/vitest-config.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 1[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 13:31:36
+[2m   Duration [22m 273ms[2m (transform 21ms, setup 0ms, collect 67ms, tests 1ms, environment 0ms, prepare 44ms)[22m
+
+joycraft-evidence: {"wallMs":942,"load":[15.6484375,14.63525390625],"cores":14,"loaded":true,"argv":["pnpm","test","vitest.config.ts","tests/vitest-config.test.ts"],"exitCode":0,"timedOut":false,"revision":"b40487ff146ed3883219a81372b229b824084d9c","dirty":false}

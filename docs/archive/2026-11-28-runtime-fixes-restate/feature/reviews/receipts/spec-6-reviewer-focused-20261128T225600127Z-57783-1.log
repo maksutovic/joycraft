@@ -1,0 +1,17 @@
+
+> joycraft@1.10.3 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit
+> vitest tests/runtime-changed-paths.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit[39m
+
+ [32m✓[39m tests/runtime-changed-paths.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 3090[2mms[22m[39m
+   [33m[2m✓[22m[39m changed-file lists keep non-ASCII names[2m > [22m[AC:spec-6-1] the coordinator changed list holds src/café.ts, not a quoted octal string [33m 1234[2mms[22m[39m
+   [33m[2m✓[22m[39m changed-file lists keep non-ASCII names[2m > [22m[AC:spec-6-2] submit lists the plain name, and a reviewer start keeps a declared non-ASCII input out of outside [33m 1853[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m   Start at [22m 14:56:14
+[2m   Duration [22m 3.61s[2m (transform 125ms, setup 0ms, collect 145ms, tests 3.09s, environment 0ms, prepare 105ms)[22m
+
+joycraft-evidence: {"wallMs":4910,"load":[16.51513671875,17.5146484375],"cores":14,"loaded":true,"argv":["pnpm","test","tests/runtime-changed-paths.test.ts"],"exitCode":0,"timedOut":false,"revision":"89664d0a439a0be791c0378ff1e6da3246100041","dirty":true}

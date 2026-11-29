@@ -1,0 +1,320 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "4935b8aa3f7f9c1d5270a356d4c781cc7cde484f",
+    "queuePath": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+    "specId": 4,
+    "specPath": "docs/features/2026-11-28-runtime-fixes-restate/specs/04-stop-hook.md",
+    "criteria": [
+      {
+        "id": "spec-4-1",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/04-stop-hook.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-4-2",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/04-stop-hook.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-4-3",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/04-stop-hook.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-4-4",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/04-stop-hook.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "stop-hook",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "d80c6c5d3e4015e31ef2e8e83b9cd5fc0e1e9933f1065639938c14e15e493a4a",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "cc7c3a9fe70976da1f794c4d6c1d2276d4102bb365d797998231286af852d9d4",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/04-stop-hook.md",
+        "kind": "requirement",
+        "sha256": "1fedec3072bb05e9c4970fba4459df75da1bfbe38342df2f49ec433e018a2797",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.joycraft/runtime/gate.mjs",
+        "kind": "code",
+        "sha256": "639771ee6820e2b36bc20fc44cf15affc51251a4e547f54b0d269c214bd625f6",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/status.mjs",
+        "kind": "code",
+        "sha256": "42d26f8968bfcff7e737426143f81e88ce1aa624967e1817bf4ee185f2b409db",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-stop-hook.test.ts",
+        "kind": "check",
+        "sha256": "7491a65c61d55177590b4262669888fa9bd1b62aa2fd4558d55f54a0f0cc40f1",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          4,
+          10,
+          11
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+          "anchors": [
+            "stop-hook",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "723afee1d13398c4cac1ad57f7ba3cc723252b3e71f248675f906d3c7641da70"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a2880fdf5682f2262"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "flow-person-only",
+      "criteria": [
+        "spec-4-1"
+      ],
+      "subjectIdentity": "723afee1d13398c4cac1ad57f7ba3cc723252b3e71f248675f906d3c7641da70",
+      "representativeInput": "stdin {\"stop_hook_active\":true}; only person-only failures (legacy decision, pending journal, both).",
+      "expected": "exit 0; one systemMessage JSON on stdout naming each failure once.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator ran it green at HEAD (813 passed).",
+        "Round 2 after reopen: only gate.mjs:327 (a comment) changed since the accepted subject 2b9113c; status.mjs and the test file are byte-identical.",
+        "Revert run and probe used a scratch copy outside the repo; their output is in the scratchpad, not a repo receipt."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "[AC:spec-4-1] passes at HEAD 4935b8a. gate.mjs:332-336 unchanged from the accepted subject. In a scratch copy with the person branch replaced by if (false), spec-4-1 fails (2 failed / 2 passed, exit 1).",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-4-reviewer-focused-20261128T222048362Z-82693-1.log",
+              "sha256": "f4560bea02d4c3e72a5482ed731ed0aeb19632cf7b0e8bb2398845f3da0f5ef3"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-stop-hook.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-agent-fixable",
+      "criteria": [
+        "spec-4-2"
+      ],
+      "subjectIdentity": "723afee1d13398c4cac1ad57f7ba3cc723252b3e71f248675f906d3c7641da70",
+      "representativeInput": "stop_hook_active true with an agent-fixable failure; probe: scratch copy with an unparseable queue file.",
+      "expected": "exit 2 with the blocked-again line.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator ran it green at HEAD (813 passed).",
+        "Round 2 after reopen: only gate.mjs:327 (a comment) changed since the accepted subject 2b9113c; status.mjs and the test file are byte-identical.",
+        "Revert run and probe used a scratch copy outside the repo; their output is in the scratchpad, not a repo receipt."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "[AC:spec-4-2] passes. Probe on the real CLI in a scratch copy: queue file set to \"{\", stdin {\"stop_hook_active\":true} gives exit 2, the parse failure and the blocked-again line on stderr.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-4-reviewer-focused-20261128T222048362Z-82693-1.log",
+              "sha256": "f4560bea02d4c3e72a5482ed731ed0aeb19632cf7b0e8bb2398845f3da0f5ef3"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-stop-hook.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-first-stop",
+      "criteria": [
+        "spec-4-3"
+      ],
+      "subjectIdentity": "723afee1d13398c4cac1ad57f7ba3cc723252b3e71f248675f906d3c7641da70",
+      "representativeInput": "stop_hook_active false or absent, both kinds.",
+      "expected": "exit 2, no blocked-again line.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator ran it green at HEAD (813 passed).",
+        "Round 2 after reopen: only gate.mjs:327 (a comment) changed since the accepted subject 2b9113c; status.mjs and the test file are byte-identical.",
+        "Revert run and probe used a scratch copy outside the repo; their output is in the scratchpad, not a repo receipt."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "[AC:spec-4-3] passes; gate.mjs:331 still returns write() unchanged when stop_hook_active is not true.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-4-reviewer-focused-20261128T222048362Z-82693-1.log",
+              "sha256": "f4560bea02d4c3e72a5482ed731ed0aeb19632cf7b0e8bb2398845f3da0f5ef3"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-stop-hook.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-no-listing",
+      "criteria": [
+        "spec-4-4"
+      ],
+      "subjectIdentity": "723afee1d13398c4cac1ad57f7ba3cc723252b3e71f248675f906d3c7641da70",
+      "representativeInput": "checkGates on a fixture with listWorktrees counted; projectStatus with defaults.",
+      "expected": "checkGates lists 0 times; projectStatus still lists.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator ran it green at HEAD (813 passed).",
+        "Round 2 after reopen: only gate.mjs:327 (a comment) changed since the accepted subject 2b9113c; status.mjs and the test file are byte-identical.",
+        "Revert run and probe used a scratch copy outside the repo; their output is in the scratchpad, not a repo receipt."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "[AC:spec-4-4] passes. gate.mjs:41 still passes worktrees:false. Reverting it to projectStatus({ root }) in a scratch copy fails spec-4-4.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-4-reviewer-focused-20261128T222048362Z-82693-1.log",
+              "sha256": "f4560bea02d4c3e72a5482ed731ed0aeb19632cf7b0e8bb2398845f3da0f5ef3"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-stop-hook.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "n-r2-comment",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/gate.mjs:327",
+      "summary": "The only change since the accepted subject is this comment. Docs against code: it now says a repeated stop releases when every problem needs a person and otherwise blocks; that matches :331-338. It closes the stale-comment part of round 1 f-stale-docs."
+    },
+    {
+      "id": "n-r2-red-run",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/gate.mjs:332",
+      "summary": "Can-the-test-fail, re-run at HEAD in a scratch copy: person branch disabled plus gate.mjs:41 reverted gives spec-4-1 and spec-4-4 red, exit 1; restored code is green (focused receipt, exit 0)."
+    },
+    {
+      "id": "n-r2-probe",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/gate.mjs:338",
+      "summary": "Probe: tampered stdin on the real repo exits 0 for both \"true\" and true because HEAD has no gate failures (vacuous); with an unparseable queue in a scratch copy and stop_hook_active true it exits 2 with the blocked-again line."
+    },
+    {
+      "id": "n-r2-tests",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/runtime-stop-hook.test.ts:1",
+      "summary": "Test file unchanged since round 1 (sha 7491a65c...); class 1 new file as declared, judged in round 1."
+    },
+    {
+      "id": "n-r2-outside",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Changed paths no spec declares: receipts, faults/, follow-ups.json, review reports, the queue file and payload/PIN (regenerated for payload edits)."
+    }
+  ],
+  "createdAt": "2026-11-28T22:21:53.287Z"
+}

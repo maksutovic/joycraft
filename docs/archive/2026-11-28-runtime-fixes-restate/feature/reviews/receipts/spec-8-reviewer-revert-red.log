@@ -1,0 +1,89 @@
+
+ RUN  v3.2.4 /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/spec8-revert
+
+ ❯ tests/text-restate.test.ts (6 tests | 5 failed) 47ms
+   × entry restates a long context dump before the brief > [AC:spec-8-1] a long context dump is restated in chat, confirmed, then briefed 3ms
+     → entry skill has a restate paragraph: expected undefined to be defined
+   × entry restates a long context dump before the brief > [AC:spec-8-1] the restate paragraph sits after the context-map paragraph and before the goals paragraph 0ms
+     → expected 2883 to be less than -1
+   × entry restates a long context dump before the brief > [AC:spec-8-2] a short request with nothing assumed skips the restatement 0ms
+     → entry skill has a restate paragraph: expected undefined to be defined
+   × entry restates a long context dump before the brief > [AC:spec-8-3] the confirmed restatement and corrections go into the brief context section 0ms
+     → entry skill has a restate paragraph: expected undefined to be defined
+   × entry restates a long context dump before the brief > [AC:spec-8-4] the restatement is one plain chat turn, not a brief decision or a page 0ms
+     → entry skill has a restate paragraph: expected undefined to be defined
+   ✓ entry restates a long context dump before the brief > [AC:spec-8-5] the managed AGENTS.md block keeps the small-job path unchanged 43ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/text-restate.test.ts > entry restates a long context dump before the brief > [AC:spec-8-1] a long context dump is restated in chat, confirmed, then briefed
+AssertionError: entry skill has a restate paragraph: expected undefined to be defined
+ ❯ restate tests/text-restate.test.ts:15:60
+     13| const restate = () => {
+     14|   const paragraph = raw(ENTRY).split('\n\n').find((part) => part.inclu…
+     15|   expect(paragraph, 'entry skill has a restate paragraph').toBeDefined…
+       |                                                            ^
+     16|   return paragraph!.replace(/\s+/g, ' ');
+     17| };
+ ❯ tests/text-restate.test.ts:21:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/text-restate.test.ts > entry restates a long context dump before the brief > [AC:spec-8-1] the restate paragraph sits after the context-map paragraph and before the goals paragraph
+AssertionError: expected 2883 to be less than -1
+ ❯ tests/text-restate.test.ts:32:76
+     30|     const entry = raw(ENTRY);
+     31|     const at = entry.indexOf('long context dump');
+     32|     expect(entry.indexOf("Read the project's boundaries and context ma…
+       |                                                                            ^
+     33|     expect(at).toBeLessThan(entry.indexOf("Keep the user's goals toget…
+     34|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/text-restate.test.ts > entry restates a long context dump before the brief > [AC:spec-8-2] a short request with nothing assumed skips the restatement
+AssertionError: entry skill has a restate paragraph: expected undefined to be defined
+ ❯ restate tests/text-restate.test.ts:15:60
+     13| const restate = () => {
+     14|   const paragraph = raw(ENTRY).split('\n\n').find((part) => part.inclu…
+     15|   expect(paragraph, 'entry skill has a restate paragraph').toBeDefined…
+       |                                                            ^
+     16|   return paragraph!.replace(/\s+/g, ' ');
+     17| };
+ ❯ tests/text-restate.test.ts:37:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/text-restate.test.ts > entry restates a long context dump before the brief > [AC:spec-8-3] the confirmed restatement and corrections go into the brief context section
+AssertionError: entry skill has a restate paragraph: expected undefined to be defined
+ ❯ restate tests/text-restate.test.ts:15:60
+     13| const restate = () => {
+     14|   const paragraph = raw(ENTRY).split('\n\n').find((part) => part.inclu…
+     15|   expect(paragraph, 'entry skill has a restate paragraph').toBeDefined…
+       |                                                            ^
+     16|   return paragraph!.replace(/\s+/g, ' ');
+     17| };
+ ❯ tests/text-restate.test.ts:41:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/text-restate.test.ts > entry restates a long context dump before the brief > [AC:spec-8-4] the restatement is one plain chat turn, not a brief decision or a page
+AssertionError: entry skill has a restate paragraph: expected undefined to be defined
+ ❯ restate tests/text-restate.test.ts:15:60
+     13| const restate = () => {
+     14|   const paragraph = raw(ENTRY).split('\n\n').find((part) => part.inclu…
+     15|   expect(paragraph, 'entry skill has a restate paragraph').toBeDefined…
+       |                                                            ^
+     16|   return paragraph!.replace(/\s+/g, ' ');
+     17| };
+ ❯ tests/text-restate.test.ts:48:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 1 passed (6)
+   Start at  15:32:13
+   Duration  256ms (transform 16ms, setup 0ms, collect 14ms, tests 47ms, environment 0ms, prepare 41ms)
+
+exit=1

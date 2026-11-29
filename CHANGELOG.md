@@ -7,6 +7,56 @@ claim that a release has shipped.
 
 ---
 
+## 1.11.0 — Restate before the brief, and six runtime fixes
+
+A panel applied Lance Martin's talk "Your Old Prompts Are Making Claude Worse"
+(Anthropic, AI Engineer NYC) to Joycraft 1.10.3. Each fix below was reproduced
+before it was made.
+
+### Added
+
+- **Entry restates a long request before the brief.** When a request is a long
+  context dump, or the agent assumed something that changes scope, entry restates
+  it in chat (goals, constraints, assumptions, open questions) and writes the
+  brief only after the user confirms or corrects it. The confirmed restatement
+  goes into the brief. A short request with nothing assumed skips it.
+
+### Fixed
+
+- **Worker trees start from the coordinator's tree.** A coordinator in a linked
+  worktree gave workers main's HEAD as their base, could not create a tree when
+  the queue existed only on its branch, and never pruned finished trees.
+- **Dispatch checks only the role's files.** An edit to an unrelated skill, or a
+  CRLF checkout, no longer refuses every dispatch. An edited role file still does.
+- **Test commands start on Windows.** `evidence.mjs` and the small-job close run
+  `.cmd` shims (`pnpm`, `npm`, `npx`) through `cmd.exe` with quoting. In
+  `evidence.mjs`, a timeout stops the whole process tree.
+- **The Stop hook no longer loops on problems only a person can settle.** On a
+  repeated stop where every problem needs the user (a pending completion journal,
+  a missing or changed legacy decision file), the gate lets the agent stop and
+  shows the problems to the user. Every other problem still blocks. The gate also
+  no longer lists worktrees on each stop.
+- **Update-check settings hold across worktrees.** A policy, pin, snooze or cache
+  set in the main checkout holds in its linked worktrees when Joycraft is
+  installed there; a subfolder install and a plain repo behave as before.
+- **Changed-file lists keep non-ASCII names** (`git diff -z`), so a declared
+  input such as `src/café.ts` is no longer listed as outside the spec.
+
+### Changed
+
+- **Implementers start lighter.** Implementer startup prints the spec's own
+  queue entry, and the implementer agent no longer loads the whole implement
+  skill and `dispatch.md`. It carries the worker rules itself, skips the update
+  check, and names a cross-boundary counterpart in its final message for the
+  coordinator to add.
+
+### Update notes
+
+- Entry now asks one extra chat question after a long request: the agent's
+  restatement, which you confirm or correct before the brief is written.
+
+---
+
 ## 1.10.3 — Fixes from the 1.9.3 and 1.9.4 review follow-ups
 
 The 1.9.3 and 1.9.4 features still held 35 review follow-ups. Most needed no work;

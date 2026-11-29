@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "7382ad43bfc4127e4c0cdc57c73f475560749d0b",
+    "queuePath": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+    "specId": 7,
+    "specPath": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+    "criteria": [
+      {
+        "id": "spec-7-1",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-7-2",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-7-3",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "worker-start",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "0e4f8976ccb97295eaee03ee39b50587a692ffbcede8d0ecbb3d54f5b93fef07",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "781bbf9d4a8ffe26458c85a451aed8c0b4ce06daa9bcc4d6022612106ff69ec1",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+        "kind": "requirement",
+        "sha256": "e3a746d8e0ed6b3b612e04169cf584924abf0829b8471e1db76a992da252c7b1",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.claude/agents/joycraft-implementer.md",
+        "kind": "code",
+        "sha256": "0622907b7f6a07e1b8539086ff7981eee910c18573a28acb73dabba089724916",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/dispatch.md",
+        "kind": "code",
+        "sha256": "b0b13aa4fdffcd16872bd5bf21218018d58b6961a9b7b48e40bf20d9ee52e7bd",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/dispatch-start.mjs",
+        "kind": "code",
+        "sha256": "f3989a2ac00ab56055f6865802b5f4f5eb95655830ffded08b1d0971269cc472",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-dispatch-commands.test.ts",
+        "kind": "check",
+        "sha256": "3abb5e3053fbae6c8459bdd19a2c8d9d81035313144d95f182a2c73d514b8460",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-worker-start.test.ts",
+        "kind": "check",
+        "sha256": "fe4cf89de1ab2c8c0ff6b102f18c040befc5a3fa9c16ce370e30c0c7cf4c12d6",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          10,
+          11,
+          12
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+          "anchors": [
+            "worker-start",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "4bec02758427d07e1bde315be7add889065792e0798b9777f3dc45847325ad7e"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a72eb34bf4f4eff84"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "flow-queue-entry",
+      "criteria": [
+        "spec-7-1"
+      ],
+      "subjectIdentity": "4bec02758427d07e1bde315be7add889065792e0798b9777f3dc45847325ad7e",
+      "representativeInput": "Implementer startup on the test fixture queue; dispatch-start.mjs is byte-identical to rounds 1 and 2 (sha256 f3989a2...), so the round-1 tamper probe still applies.",
+      "expected": "stdout carries queueEntry {id,file,depends_on,verification} for this spec only.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator ran it green at HEAD (831 passed).",
+        "Revert run used a scratch copy outside the repo."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "[AC:spec-7-1] passes at 7382ad4; dispatch-start.mjs and tests/runtime-dispatch-commands.test.ts are unchanged since round 2 (same hashes in the subject).",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-focused-20261128T232147102Z-45667-1.log",
+              "sha256": "60b8132e04c06277f43f73e5f53faed4ec138fc96f74b42ce59798568e38203d"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-dispatch-commands.test.ts",
+              "tests/text-worker-start.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-agent-text",
+      "criteria": [
+        "spec-7-2"
+      ],
+      "subjectIdentity": "4bec02758427d07e1bde315be7add889065792e0798b9777f3dc45847325ad7e",
+      "representativeInput": "payload/.claude/agents/joycraft-implementer.md at 7382ad4 (sha256 0622907..., matches payload/PIN).",
+      "expected": "No skill or dispatch.md pointer; Skip the update check; inline dispatch-start command with flags; other references only on refusal or a named step; queueEntry, so no queue-file read.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator ran it green at HEAD (831 passed).",
+        "Revert run used a scratch copy outside the repo."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "[AC:spec-7-2] passes. Spec 13 changed only lines 14-15 of the implementer file; none of the spec-7-2 sentences moved. Grep of payload, src, scripts: no joycraft-implement/SKILL.md or references/dispatch.md pointer in the implementer file.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-focused-20261128T232147102Z-45667-1.log",
+              "sha256": "60b8132e04c06277f43f73e5f53faed4ec138fc96f74b42ce59798568e38203d"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-dispatch-commands.test.ts",
+              "tests/text-worker-start.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-kept-rules",
+      "criteria": [
+        "spec-7-3"
+      ],
+      "subjectIdentity": "4bec02758427d07e1bde315be7add889065792e0798b9777f3dc45847325ad7e",
+      "representativeInput": "Implementer file with the round-2 counterpart sentence put back (git show 86cfde5) in a scratch copy, against HEAD tests/text-worker-start.test.ts.",
+      "expected": "Every other kept rule is unchanged; the counterpart rule is kept in its spec-13 form (inspect, name in final message) and no longer points the worker at the queue file.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator ran it green at HEAD (831 passed).",
+        "Revert run used a scratch copy outside the repo."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "[AC:spec-7-3] passes at HEAD. The diff 86cfde5..HEAD touches only the counterpart sentence in the implementer file and its Kept entry (plus a not.toContain for the old text) in the test; all other Kept entries are byte-identical. Putting back the round-2 sentence makes the test fail, exit 1. The coordinator side still owns adding the input (dispatch.md:34-37).",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-focused-20261128T232147102Z-45667-1.log",
+              "sha256": "60b8132e04c06277f43f73e5f53faed4ec138fc96f74b42ce59798568e38203d"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-r3-reviewer-revert-red.log",
+              "sha256": "6995f615288f2bf92a4d373cca000bff21efaf671f4ca3f881b5949440230549"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-dispatch-commands.test.ts",
+              "tests/text-worker-start.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "n-counterpart-closed",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.claude/agents/joycraft-implementer.md:13",
+      "summary": "Round-2 f-counterpart-queue is closed by spec 13: the worker inspects the counterpart and names it in its final message; dispatch.md:34-37 has the coordinator add it. The rule no longer contradicts do not open the queue file."
+    },
+    {
+      "id": "n-test-change",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/text-worker-start.test.ts:37",
+      "summary": "Test change is class 1 under spec 13 acceptance: one Kept entry replaced with the new stated sentence and a not.toContain for the old one added; no other assertion changed or removed. Revert run is red."
+    },
+    {
+      "id": "n-probe-wrap",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/text-worker-start.test.ts:7",
+      "summary": "Probe: the text test collapses whitespace, so the sentence split across lines 13-15 still matches; payload/PIN hash for the implementer file equals the file on disk (0622907...)."
+    },
+    {
+      "id": "n-skill-wording",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "payload/.agents/skills/joycraft-implement/SKILL.md:14",
+      "summary": "The implement skill still tells the worker to add counterpart code to the verification inputs; spec 13 scoped only the agent file, so this is outside spec 7."
+    },
+    {
+      "id": "n-outside",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "payload/PIN, cleanup.mjs, receipts, reports, faults and the queue are outside paths of other specs or records; not spec 7 changes."
+    }
+  ],
+  "createdAt": "2026-11-28T23:23:10.644Z"
+}

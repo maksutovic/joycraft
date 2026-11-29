@@ -1,0 +1,2 @@
+Artifact stopped: ENOENT: no such file or directory, lstat '/Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit/docs/features/no-such'
+joycraft-evidence: {"wallMs":62,"load":[18.00048828125,18.00048828125],"cores":14,"loaded":true,"argv":["node","payload/.joycraft/runtime/artifacts/cli.mjs","questions","--brief","docs/features/no-such/brief.md"],"exitCode":1,"timedOut":false,"revision":"dfa0263e96e4ba40d556330d319e280eeeb97ada","dirty":true}

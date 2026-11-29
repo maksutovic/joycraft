@@ -1,0 +1,44 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/r12[39m
+
+ [31m❯[39m tests/text-stop-hook-docs.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 3[2mms[22m[39m
+[31m   [31m×[31m stop-hook docs (2026-11-28 spec 12)[2m > [22m[AC:spec-12-1] the gate comment, gates.md and the decision log describe the person-only release on a repeated stop[39m[32m 3[2mms[22m[39m
+[31m     → expected '## The Stop hook\n\nFor now the hook …' to match /pending\s+journal/[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/text-stop-hook-docs.test.ts[2m > [22mstop-hook docs (2026-11-28 spec 12)[2m > [22m[AC:spec-12-1] the gate comment, gates.md and the decision log describe the person-only release on a repeated stop
+[31m[1mAssertionError[22m: expected '## The Stop hook\n\nFor now the hook …' to match /pending\s+journal/[39m
+
+[32m- Expected:[39m 
+/pending\s+journal/
+
+[31m+ Received:[39m 
+"## The Stop hook
+
+For now the hook is Claude Code only: it runs the gate check each time
+Claude Code is about to stop. On exit 2, the agent gets the
+message and must do the step it names. A repeated stop where only a person
+can act (a pending-journal conflict, a changed legacy decision file) exits 0 and
+shows them to the user; every other problem still blocks. The hook is not a
+sandbox: a shell command can write the queue file.
+
+"
+
+[36m [2m❯[22m tests/text-stop-hook-docs.test.ts:[2m15:18[22m[39m
+    [90m 13| [39m    const hook = gates.slice(gates.indexOf('## The Stop hook'), gates.…
+    [90m 14| [39m    [34mexpect[39m(hook)[33m.[39m[34mtoMatch[39m([36m/repeated stop/[39m)[33m;[39m
+    [90m 15| [39m    [34mexpect[39m(hook)[33m.[39m[34mtoMatch[39m([36m/pending\s+journal/[39m)[33m;[39m
+    [90m   | [39m                 [31m^[39m
+    [90m 16| [39m    expect(hook).toMatch(/missing\s+or\s+changed\s+legacy\s+decision\s…
+    [90m 17| [39m    [34mexpect[39m(hook)[33m.[39m[34mtoMatch[39m([36m/exits 0/[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m   Start at [22m 14:26:31
+[2m   Duration [22m 163ms[2m (transform 19ms, setup 0ms, collect 16ms, tests 3ms, environment 0ms, prepare 34ms)[22m
+
+joycraft-evidence: {"wallMs":382,"load":[17.19677734375,17.19677734375],"cores":14,"loaded":true,"argv":["sh","-c","cd /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/r12 && /Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit/node_modules/.bin/vitest run --root /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/r12 tests/text-stop-hook-docs.test.ts"],"exitCode":1,"timedOut":false,"revision":"d4e8bcfc533e82adaf3aca5b1aa5543207e772e2","dirty":true}

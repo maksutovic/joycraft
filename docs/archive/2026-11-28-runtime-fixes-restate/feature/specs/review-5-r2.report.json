@@ -1,0 +1,284 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "b78312815749810877a726b98e4578c91f150495",
+    "queuePath": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+    "specId": 5,
+    "specPath": "docs/features/2026-11-28-runtime-fixes-restate/specs/05-update-check-worktrees.md",
+    "criteria": [
+      {
+        "id": "spec-5-1",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/05-update-check-worktrees.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-5-2",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/05-update-check-worktrees.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-5-3",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/05-update-check-worktrees.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "update-check-worktrees",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "c9852dc8f57ca7c5aad2248c2e4ee995fe9963ca0d48e6246c4f7df67446a47e",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "64b047eb780425278b907128c1d2994001cc03f2b772ec2b466fa4222adda6c3",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/05-update-check-worktrees.md",
+        "kind": "requirement",
+        "sha256": "7ef8e2184d08cedc4e4d0d71e904d58093bc60f909a7969e233b8d568e44c400",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.joycraft/runtime/update-check.mjs",
+        "kind": "code",
+        "sha256": "71da0b5ddc8be818c681fcd5af2c607a283c2354e020b199158419ae5e5250e5",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-update-check.test.ts",
+        "kind": "check",
+        "sha256": "ab52ea81314a89dc9b0bc35f9159c1f310824adcd4e98d9ae8398b1f03d62a55",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          10,
+          11,
+          12
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+          "anchors": [
+            "update-check-worktrees",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "184b7c1b308370fd3a94ba95e51dfac4f77c1f257abb37918045971f1d312a77"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a5d03344b1043784a"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "FAIL",
+  "flows": [
+    {
+      "id": "flow-policy-off",
+      "subjectIdentity": "184b7c1b308370fd3a94ba95e51dfac4f77c1f257abb37918045971f1d312a77",
+      "criteria": [
+        "spec-5-1"
+      ],
+      "representativeInput": "Linked worktree; policy off in main (Joycraft at root, nested worktree, relative root) and main without Joycraft; legacy prefs saved in the linked tree.",
+      "expected": "Linked check silent with 0 fetches; a main checkout without Joycraft stays clean; legacy linked-tree settings keep holding.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator runs it in this tree.",
+        "Revert runs, the no-network run and probes ran in a scratch copy outside the repo; logs in the session scratchpad: revert-r1.log 5bc17c24..., revert-orig.log c063a01e..., nonet.log 692e1ea3... (net.log empty, e3b0c442...), probe-head.log bd751109..., probe-pin-head.log 9ca28476..., probe-pin-orig.log 3e78947d...."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "FAIL",
+          "actual": "15/15 pass (exit 0). Revert: round-1 module fails 4 new tests, pre-spec module fails 4 (spec-5-1, both spec-5-2, subfolder-share). Probe B (b-main-dirty repro): main without Joycraft, policy off + check in linked: silent, 0 fetches, main status empty, no main/.joycraft: closed. Probe C/F (nested worktree, relative root): silent, 0 fetches. But probe-pin: a pin saved earlier in the linked tree shows the pin note once, then the snooze write creates main prefs with only snoozed, so 8 days later 1.9.5 prints the plain update line; the pre-spec module keeps the pin note.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-5-reviewer-focused-20261128T223640467Z-15087-1.log",
+              "sha256": "e60fcee9bf666a6da214f3938f70fb32b30f9245ffa68cf5b187fdc576c1b9a6"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-update-check.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-snooze-cache",
+      "subjectIdentity": "184b7c1b308370fd3a94ba95e51dfac4f77c1f257abb37918045971f1d312a77",
+      "criteria": [
+        "spec-5-2"
+      ],
+      "representativeInput": "check in main then linked (and the reverse), shared stubbed fetcher.",
+      "expected": "One line, then nothing; one fetch total.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator runs it in this tree.",
+        "Revert runs, the no-network run and probes ran in a scratch copy outside the repo; logs in the session scratchpad: revert-r1.log 5bc17c24..., revert-orig.log c063a01e..., nonet.log 692e1ea3... (net.log empty, e3b0c442...), probe-head.log bd751109..., probe-pin-head.log 9ca28476..., probe-pin-orig.log 3e78947d...."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "[AC:spec-5-2] both directions pass; both red with the pre-spec module. Probe B2 (main without Joycraft): one line then nothing, 1 fetch, main clean.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-5-reviewer-focused-20261128T223640467Z-15087-1.log",
+              "sha256": "e60fcee9bf666a6da214f3938f70fb32b30f9245ffa68cf5b187fdc576c1b9a6"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-update-check.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-plain-repo",
+      "subjectIdentity": "184b7c1b308370fd3a94ba95e51dfac4f77c1f257abb37918045971f1d312a77",
+      "criteria": [
+        "spec-5-3"
+      ],
+      "representativeInput": "Repo with no linked worktree: Joycraft in subfolder app/ with policy off in app/.joycraft/local; and Joycraft at the root.",
+      "expected": "Behaves as before the change.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator runs it in this tree.",
+        "Revert runs, the no-network run and probes ran in a scratch copy outside the repo; logs in the session scratchpad: revert-r1.log 5bc17c24..., revert-orig.log c063a01e..., nonet.log 692e1ea3... (net.log empty, e3b0c442...), probe-head.log bd751109..., probe-pin-head.log 9ca28476..., probe-pin-orig.log 3e78947d...."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Probe A (b-subfolder repro): printed nothing, 0 fetches, no .joycraft at repo top (status only ?? app/): closed. New [AC:spec-5-3] subfolder test is red with the round-1 module, green at HEAD.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-5-reviewer-focused-20261128T223640467Z-15087-1.log",
+              "sha256": "e60fcee9bf666a6da214f3938f70fb32b30f9245ffa68cf5b187fdc576c1b9a6"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-update-check.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [
+    "b-legacy-pin"
+  ],
+  "findings": [
+    {
+      "id": "b-legacy-pin",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "spec-5-1",
+      "at": "payload/.joycraft/runtime/update-check.mjs:157",
+      "summary": "Fix-round defect, reproduced (probe-pin, exit 0): with prefs {update:{pin:true}} saved earlier in a linked worktree and a main checkout with Joycraft but no prefs, readPreferences falls back to the linked file, but the notice snooze goes through savePreference(base), which reads the missing shared file as {} and writes only {snoozed}; from then on the shared file exists, so the pin is dropped. Day 8 with 1.9.5 prints the plain update line instead of \"This project stays on 1.9.3 by choice\"; the pre-spec module keeps the pin. setPolicy/setPin from the linked tree drop the legacy fields the same way. The merge in savePreference should start from what readPreferences returned."
+    },
+    {
+      "id": "n-b-subfolder-closed",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-5-3",
+      "summary": "Round-1 b-subfolder closed: probe A and the new subfolder test (red with the round-1 module)."
+    },
+    {
+      "id": "n-b-main-dirty-closed",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-5-1",
+      "summary": "Round-1 b-main-dirty closed: sharedRoot returns the linked root unless the main counterpart has .joycraft/installation.json; probe B leaves main status empty."
+    },
+    {
+      "id": "n-network",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/runtime-update-check.test.ts:33",
+      "summary": "No test hits the network: run in a scratch copy with globalThis.fetch replaced by a logger that throws, 15/15 pass and 0 fetches logged."
+    },
+    {
+      "id": "n-bare",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/update-check.mjs:40",
+      "summary": "Bare repo (round-1 f-bare): trees[0] is the bare dir with no installation.json, so linked trees now keep per-tree settings (probe D: policy off in one tree does not silence another) and nothing is written to the git dir. A bare repo has no main checkout, so the criterion does not cover it."
+    },
+    {
+      "id": "n-tests",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/runtime-update-check.test.ts:166",
+      "summary": "Test change class 1 as declared: four new cases, existing cases unchanged; all four new cases go red with the round-1 module."
+    },
+    {
+      "id": "n-outside",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Changed paths no spec declares: receipts/, reviews/receipts/, faults/, follow-ups.json, review-*.report.json, the queue file and payload/PIN (regenerated)."
+    }
+  ],
+  "createdAt": "2026-11-28T22:39:09.838Z"
+}

@@ -1,0 +1,565 @@
+{
+  "schemaVersion": 1,
+  "kind": "joycraft-archive-recovery",
+  "feature": "runtime-fixes-restate",
+  "source": "docs/features/2026-11-28-runtime-fixes-restate",
+  "destination": "docs/archive/2026-11-28-runtime-fixes-restate",
+  "stage": "docs/archive/.2026-11-28-runtime-fixes-restate.staging-17379-1795910148269",
+  "phase": "session-end",
+  "featureFiles": [
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+      "sha256": "3c41198cdf61235792a2c64376959e473eb0d18021a370a943946f96463bbd86"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/faults/spec-10-close-archive-session.diff",
+      "sha256": "210dbb97ea783935b05f3d8b3393b8387e7907b0ea684e14c9d5e77c98c4cd49"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/faults/spec-10-faults.sha256",
+      "sha256": "51626c5a9da37acf9cf892efb0ebd7dccc11b9a0ed808454ccad2d2f31414d03"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/faults/spec-10-gate-part-refusal.diff",
+      "sha256": "4773a142e7727adc6e178704f410d7d751f67817056faed843a3249d73135e92"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/follow-ups.json",
+      "sha256": "258b20b22e0286e5012032ba539ca53139354314eea043c454acdf6a5d1ac88f"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-1-gate-test.log",
+      "sha256": "a396c233dc424754f00f5f3a30355faf29a13188c251cd8e84a9d17e7bad3092"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-1-gate-timeouts-rerun.log",
+      "sha256": "378ce8aa1d4568c1f9cd2c4ac452f73996104cba4774b4aba888a8ada598566c"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-1-gate-typecheck.log",
+      "sha256": "01219e945e104e417a10e4e8dc7ec7f852c1b96eb0e0d13bbd14a66918cf90c4"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-1-implementer-fails-before.log",
+      "sha256": "35634a860348834094aa349e087f6de9993610740af48b605ec444b24d33e01a"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-1-implementer-focused-20261128T190947916Z-58903-1.log",
+      "sha256": "022a2de127458893c016591a74ee650f95e17e0c90a58bdbaa2f5cf06a5f6cbd"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-10-fault-close-new.log",
+      "sha256": "af0f7bac4cf9df33c9353774be04ae0976fd5c1f2ecde7826be1f8fe0af986dc"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-10-fault-close-old.log",
+      "sha256": "a3fc185317b1a2ae1cae118f116ac47e43efdec9cf3181a54e112a3d9433e0bf"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-10-fault-gate-new.log",
+      "sha256": "9e09413c5a65ee2100ba680cbaa08d28d6b961e7d101175aa2b536a5653738fc"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-10-fault-gate-old.log",
+      "sha256": "6f7d9c909f77b19525131ffb69dbf70961eb8e43b01d26c2ad02308cd0818540"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-10-implementer-focused-20261128T193227613Z-96411-1.log",
+      "sha256": "c2a4af609349add72eeddc71edec62943039b62d13f28f14bc420a25c38ec885"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-11-implementer-fails-before.log",
+      "sha256": "d32761a7b8ae060b45ca9e7b0681edf81671bcd60b8ea7d51c382a5fe05dca46"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-11-implementer-focused.log",
+      "sha256": "8732075463629238cb37dd6dc3df2fd4ddeaa0c1dba8a2c4f86a39a10c088e41"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-12-implementer-fails-before.log",
+      "sha256": "c32d19b025626f585be6e642c1ea1209bce556ef222e0797469f5b3d0c7c16d0"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-12-implementer-focused.log",
+      "sha256": "d752e5b9b7ea738247881b936a6b45dc37b07a7c3559c7beb52809bafec458d7"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-13-implementer-fails-before.log",
+      "sha256": "a87195106f24b4e19d450995b1316a75bfb324e38630e23767449a4e4d957726"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-13-implementer-focused.log",
+      "sha256": "f7ec4723870ecc92d134539993beaf94b566072bdc92859107c2e54d6f5f1a92"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-2-implementer-fails-before.log",
+      "sha256": "73e6a68b16c5be038c8a787f041e0fc9b52cb70610a4967959b4c36031e27f78"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-3-implementer-fails-before.log",
+      "sha256": "aa5c741727db2ae5742b040b9da7a581541d31fbd8395af689d583ee0ed40d57"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-4-implementer-fails-before.log",
+      "sha256": "1b98e4337ed9451ac0d77a4c814e472cdbb77bf85f99409fee0407024aa16621"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-5-fix1-fails-before.log",
+      "sha256": "314e58e2cd7079dbff9bb9351f224fa3f577c87832a9393400cbe9f09a39a7e3"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-5-fix1-focused.log",
+      "sha256": "d756509c4cd6a18fb70def0c2c9d018d1abd99db2193575e466da7416c39d07a"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-5-fix2-fails-before.log",
+      "sha256": "8038b86e865e6701acb0cfd7cb91baf59b511afd050c0e179f9a0c2abe21900e"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-5-fix2-payload-guard.log",
+      "sha256": "da305233557134bcb20c6f25f5be6484a217dbea8458978d54e553c64dff50fe"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-5-implementer-fails-before.log",
+      "sha256": "05c9245b7d181b9b5db19912dd2bff92bdc8aaccb0867734922abfa38e4ac65e"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-5-implementer-focused-20261128T222806013Z-44283-1.log",
+      "sha256": "e8a80c7010c73361e2330048ff1ce49323ce36b2bea7d213aa6cab88d1bb2cd0"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-5-implementer-focused-20261128T223951029Z-24825-1.log",
+      "sha256": "f08e3dddd2d2717f316c66d7cfe7f371b11857199c84b26135eb1517c6f39bd8"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-6-implementer-fails-before.log",
+      "sha256": "4f458c7212452d0d4ca61e85456b46e2c1c72d0cd268d1a15f3a9d2b2a77d575"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-7-fix1-fails-before.log",
+      "sha256": "56ed1d959aed520c81b27c9d8737ce1abafcc1a0b37c692e4d6876e98a15ed4a"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-7-implementer-fails-before.log",
+      "sha256": "74bf8b6817478d9726a09d9ecc6bc5ae3680b46a2d28a5c5f595b25dfdc57b2e"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-7-implementer-focused-20261128T231051127Z-59394-1.log",
+      "sha256": "5c5098db98bef107bbe8192a57f3dac0615e021e81335d721c1e42651a211cc1"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-7-implementer-focused.log",
+      "sha256": "89d56bf10cdfe0c43fad8cc547d5117e645a019e25f671219f2aa2fb81d6a777"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-8-fix1-fails-before.log",
+      "sha256": "4c62b78511a9dfae6bb57852fcda05d8799ccbb34380732812a44544f63d9394"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-8-implementer-fails-before.log",
+      "sha256": "9ccf73c1437cda245def90bd4f40ad8a9cc18fa1a0d51ce5e114a323a8f3be1c"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-8-implementer-focused-20261128T233350511Z-33852-1.log",
+      "sha256": "0c2f8fb5ba82093b2ce038ddca588185a20663ec289d516245f37437ae821169"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-9-implementer-focused.log",
+      "sha256": "159b16648c40b081c5e2e0d332d6e7ec5f03ad67f454c1c37d10840f0b047a53"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-1-reviewer-focused-20261128T191233196Z-2228-1.log",
+      "sha256": "ac10abdff88fa49a0c2e6e85025ad018d8fcfbc1b4ea005e8fe82a61857fb421"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-1-reviewer-focused-20261128T192800987Z-86448-1.log",
+      "sha256": "99f47d0aaa5d24a2a8a8e4fcf35746f9c7488f848cb61cdf8bb50ee65d1dcd13"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-1-reviewer-revert-red.log",
+      "sha256": "55e0fe8720025373dceb52f3d96a5c8a1dfe6561a917df5c2ba8c254df3c0ee7"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-10-reviewer-fault-own-close-new.log",
+      "sha256": "f8b6d48e83dcede4a4d42d7792686ec2c101c7ade8f8aaa18338a68dfe31133e"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-10-reviewer-fault-own-close-old.log",
+      "sha256": "684eed96cc9c4368779188cd72303f6780af089af53d28a8d4cd6a5282cd765e"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-10-reviewer-fault-saved-gate-new.log",
+      "sha256": "ffdd8a8c1c7aefa3c38ae6e2a27284ead566a702946d8a87efcb0d67f5a57930"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-10-reviewer-focused-20261128T193723197Z-28514-1.log",
+      "sha256": "da537251e29b693ae6a4853650a0a92b498251ab339f992b05ee2c8312e78a2c"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-10-reviewer-probe-timeout-20s.log",
+      "sha256": "6dbb05f38ffc1a389a7ac251267417545f1d857ffdc5e13e178cfc624f4f5bdf"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-10-reviewer-probe-timeout-default.log",
+      "sha256": "0b54881afa63b668db61fbb9ea36956903ab0376e6d29b0b3b58107b7054c90d"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-11-reviewer-focused-20261128T212917098Z-37980-1.log",
+      "sha256": "42b82c700db49fccf210f5d5c015a1bd1a81f49bbae1780d38a0d56c60cefba3"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-11-reviewer-probe-sleep-6s.log",
+      "sha256": "ef9b1ed023339925adacc9744c053a8e990c844dc3091d3c88f4b9878485e736"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-11-reviewer-revert-red.log",
+      "sha256": "003d635426f2dd5ff245de1fde5aed9380c998ac313f4447d39bd0d0cfe394b8"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-12-r2-reviewer-probe-pending-journal.log",
+      "sha256": "42ec3be3f38d2d76095939ce26187a94edcda8af2f82bf1cad952457059c138a"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-12-r2-reviewer-revert-missing-red.log",
+      "sha256": "ca724abe67c2cf5039449d03d3073b2d9c499bfd968863bea6d5390e843c9044"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-12-reviewer-focused-20261128T222054297Z-82881-1.log",
+      "sha256": "cd6e6ed37f3919ad859dceb6b965230d490cd24f7cae626e08f33b1407b07e15"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-12-reviewer-focused-20261128T222601742Z-43209-1.log",
+      "sha256": "5305c62f517abdaf0ac849b5482d325d62186906867fd0298698944e74e8b562"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-12-reviewer-probe-missing-decision.log",
+      "sha256": "bdcb0bec480c50158cc2ea0ab785a4280420648ab681999be00ccb287f616599"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-12-reviewer-revert-gate-comment-red.log",
+      "sha256": "436311814a23f9c57b2687dd106774bcd6e735a1f972378d982fbd523989513f"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-12-reviewer-revert-gates-md-red.log",
+      "sha256": "ac4e357949f10e1e4f0296c6d4d192a0de4909e7ca236535d4505a8a3b8074fd"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-13-reviewer-focused-20261128T232140849Z-45451-1.log",
+      "sha256": "7a21c3da165b3d13a269b8cc13d9032c1e5ec7ad09d933516f5940e329dc7abf"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-13-reviewer-probe-both-sentences.log",
+      "sha256": "7c41f9d5c77ccfac02ede3307daa5f6b8f7474a3d56b8449726339441e24b255"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-13-reviewer-revert-red.log",
+      "sha256": "4cda5a16c817ee5115170eee252e3e45f6176b043fa97bc56af8a847cbd412a9"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-2-reviewer-focused-20261128T192037670Z-70705-1.log",
+      "sha256": "2e63ac9cda152f6529b67f43b1e947cc0d0c8e3ccf07548f40b36b4123bbe796"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-2-reviewer-probe.log",
+      "sha256": "c03fef7f3de22237d5b6c3b5d89010905664d9c90381e25922ea78c19991fc00"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-2-reviewer-revert-red.log",
+      "sha256": "54e1bf8ef3baf74ab1b79d5d9c5a53b2aba8773820d85827b52a1df7d3a4704c"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-3-reviewer-focused-20261128T192800502Z-86306-1.log",
+      "sha256": "b8b68990b4b7755dd38e3bb7a3c22a58942715db53fe1104a872a52cdcc32337"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-3-reviewer-probe-darwin.log",
+      "sha256": "14063d70f140794fc1477d435c3923b96f9015f0ae490110460bc0a98c0f0322"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-3-reviewer-probe.log",
+      "sha256": "5698a9deadb9300d0cd3c7a108ce27b2c40080a4ba5e48cbb82a0101dca4be1e"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-3-reviewer-revert-red.log",
+      "sha256": "310f3b12562faa738a3d1040e44ec6ba6bcb580ec7c2a6c97262f5b70af0ee09"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-4-reviewer-focused-20261128T221216916Z-69107-1.log",
+      "sha256": "6f3f5c14f27cdd5515b5c4ba9eeef68173d6cd8065e553a55dbf25622995e022"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-4-reviewer-focused-20261128T222048362Z-82693-1.log",
+      "sha256": "f4560bea02d4c3e72a5482ed731ed0aeb19632cf7b0e8bb2398845f3da0f5ef3"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-4-reviewer-probe.log",
+      "sha256": "e53c793c57120224bc72551c28c0decde9c8f4c63fc8a68ccb4b071c7c8b76ab"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-4-reviewer-revert-red.log",
+      "sha256": "fff562bde097b1abe433e650c8516ead954789fac9b701d2d1aba037d6027564"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-5-reviewer-focused-20261128T223037575Z-27595-1.log",
+      "sha256": "9c77258da6612f3152a5ba1b3b16ab338277c401de30189ffa58e7d17ecca9d1"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-5-reviewer-focused-20261128T223640467Z-15087-1.log",
+      "sha256": "e60fcee9bf666a6da214f3938f70fb32b30f9245ffa68cf5b187fdc576c1b9a6"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-5-reviewer-focused-20261128T225352382Z-17781-1.log",
+      "sha256": "0c18cd4a5bcd87b7f80022878b537335e30ac7db5d4c644a1ba900749694228f"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-6-reviewer-focused-20261128T225600127Z-57783-1.log",
+      "sha256": "744f66bfebe8efe77c8112284d3f4f21816fee8a06b6dc3a2b9799abefead563"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-6-reviewer-probe-names.log",
+      "sha256": "999b9b27e9d77bbc1e1a0d688a791497ef6f014b4c88fbe14f55cedb7f939160"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-6-reviewer-revert-red.log",
+      "sha256": "8e5765ed542ad2e0195aa9810c61a263140a641896f0a6812884023f54a83bd7"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-r2-reviewer-revert-red.log",
+      "sha256": "eaa4689b9561e2d68c277b43b43574292ce4dd2ee8e11a4984a2f27ee24ecafe"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-r3-reviewer-revert-red.log",
+      "sha256": "6995f615288f2bf92a4d373cca000bff21efaf671f4ca3f881b5949440230549"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-focused-20261128T230531816Z-39028-1.log",
+      "sha256": "37d86bf13751071051a7f533d076eae29e6dae6a3d940743ee1d6dc535b6633d"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-focused-20261128T231547289Z-67090-1.log",
+      "sha256": "147ffee715aafc693561e16127c1178b644524aaaba07d3052186cc3368ebbf9"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-focused-20261128T232147102Z-45667-1.log",
+      "sha256": "60b8132e04c06277f43f73e5f53faed4ec138fc96f74b42ce59798568e38203d"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-lost-rules.log",
+      "sha256": "1c90d6a51432ca838374d6bc8055e1b03f97273416cd76c0260df7a5005bf6c0"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-probe-entry-2.log",
+      "sha256": "51ec76be1eae2f20882a91202c31443fbb39a20b9370caf269e6b24a64507084"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-probe-entry-3.log",
+      "sha256": "fcf85eccd1ddad76145892edf2dc4cfee919a88127e46443fdb0addbf75af369"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-probe-entry-4.log",
+      "sha256": "84efcb761b69ed40e2f3a579bd62f429fbd70db59d955d9cd80f08234bb80e6a"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-probe-entry-5.log",
+      "sha256": "caf11b4d9cd0b75d1610a0f5d499bc034911817ea83ec480a70c260a21d97851"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-probe-entry.log",
+      "sha256": "fe10fc7382f085cbaac5909b1748a6517666469cb35e2d285b4f1c090d5f3a4a"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-7-reviewer-revert-red.log",
+      "sha256": "3f52bf395a0c7dbf3b177923f9d3c3b37598564b5a0edcf8eb3e7abb5d67ffe0"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-8-r2-reviewer-probe-questions-no-brief.log",
+      "sha256": "abae863c2fec2bc2ed9b09d2e6ebcd6ee5c87db6c5657678753d95e908aff436"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-8-r2-reviewer-revert-red.log",
+      "sha256": "3d888cbae6711f17165e3e1ee7cffe62135095c28b0dbd653dd824ebd179c3bd"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-8-reviewer-focused-20261128T233041736Z-31793-1.log",
+      "sha256": "03752bcd01391833747e5ab7cf4f7c5a72b5e08c9a1c329bf1423c3e6bd28a4b"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-8-reviewer-focused-20261128T234235121Z-53607-1.log",
+      "sha256": "e5069dd7a70bbabfc28dfc557743085c14cecf04c1f042af9f009f9ceefbe15c"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-8-reviewer-revert-red.log",
+      "sha256": "6ace5596f95aad251a52af10ee75f747fc326206dcd0628f1ccd4f32b8114b0b"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-9-r2-reviewer-revert-changelog-red.log",
+      "sha256": "cfe808a8405f6af74647897cb32319b13bfb212871bf7c8d1d647446f79e1759"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-9-reviewer-focused-20261128T234840902Z-22633-1.log",
+      "sha256": "954617e610672168871c359e18c68aae1733a11f8dd6876a73e7e43c8e995aa5"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-9-reviewer-focused-20261128T235339413Z-11772-1.log",
+      "sha256": "ecfdcade9843e25d46d0001bdd51cef217579ee60d633c048c5d89067e29d904"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-9-reviewer-probe-stale-bump.log",
+      "sha256": "c48cd04d07d89805c3527717ae27810ca5831c5131159e36d9610ef2553a3546"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-9-reviewer-revert-changelog-red.log",
+      "sha256": "8aa1ce6da42155bc67294ec7a3444d597e0f95f7552bb266239e9c74e2ee6480"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-9-reviewer-revert-descriptor-red.log",
+      "sha256": "1128991a1da9c4c1ad3e0ba4b91c8acf284d801353e4278cc147b0211ba4622c"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+      "sha256": "6f971eeebb50cd899c2cceb6b7c4020e8dcea0e78264f620c43458850d082c7c"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/01-linked-coordinator.md",
+      "sha256": "4bcff8bf27db50b5ac9740357859239e79ebde4466873b452005eab2c9e29e4e"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/02-dispatch-manifest.md",
+      "sha256": "100064c2d0312956602d9b49edf80b160cd0c54a54fdb24564e27c95f8ccab8c"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/03-windows-spawn.md",
+      "sha256": "e04b220c50bdd87938f60bbe306e90498c5f1695786152b09db966b6fb96eac3"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/04-stop-hook.md",
+      "sha256": "4f56f45d8923476cb2495f107cf8f01c1387a0f0f6520a3f3b3ca97ca3298730"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/05-update-check-worktrees.md",
+      "sha256": "97f456d5672b7c19b2a79622fc017c9f8a3238713c0a7ff00d8352933a803260"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/06-diff-paths.md",
+      "sha256": "5388ad106824315bafae79355a03fe283d28d2f6b251dddd2330b04960c105b0"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+      "sha256": "21eb5aeaf54bca880aa8c116b42d7e2b8433f52cf7800f2ba33d7529cecfb132"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md",
+      "sha256": "97d7cb18c2504704c09a7623068f3d41bc437354547a251be4262d4ffa5781b6"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/09-release-1-11-0.md",
+      "sha256": "b8286eb3ee3643b05e36535a9a3ce80b58e2608cda8f5dc6d927fd477326887b"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/10-gate-timeouts.md",
+      "sha256": "03686ead517d1a8367acf75d3e1c7216ade9082f88f7de8b36ed901f1a29fbe2"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/11-suite-timeout.md",
+      "sha256": "17eef3a3ee17b3717df151536355811ad43c63f93e246a9c4f2247aa4808e0e3"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/12-stop-hook-docs.md",
+      "sha256": "e1745918353c0fa03cb090360dd6a9b26f4b602022c89d6a4c2cff7f894a7bab"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/13-counterpart-wording.md",
+      "sha256": "9d306d34099e6c6aba073fc340882c90bbce19b91bcfeefcd88bdc4fe28d2c99"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-1-r2.report.json",
+      "sha256": "4eb5955f4f44107382265f05a8735bc84394dc5ef9b3f78f4ff9778e37d55303"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-1.report.json",
+      "sha256": "174f25fdf271ced7a854f1f34b82abffeda5802a74dbbe75de0a9a37a9569f77"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-10.report.json",
+      "sha256": "cd229ca602de2038fa3b59b28923cd47cb07118cf90ca38c9639e8d683cc8272"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-11.report.json",
+      "sha256": "19acfc227af2f195a2b5133b9917d4a6647a8bf92eb97065e8fc9d0b84de46fc"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-12-r2.report.json",
+      "sha256": "a61bfe19bd61db73e6b951e9a97eb5a89847be41beb06c1e1cdeba7ccb3fe632"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-12.report.json",
+      "sha256": "0fa8f5f2bcc266f10bef5e88fcfeafb6c4c205cf204933943eba54977a57134d"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-13.report.json",
+      "sha256": "0e4c9c281b660f10b9a0d680de42d926b1f340248f496742bab20cf7666693ac"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-2.report.json",
+      "sha256": "6f264421aabe8ec34dd1f3d71d4373071b93adf716e1a2c0e25ac4ec9095437d"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-3.report.json",
+      "sha256": "be38a3765863a859a96f186cb4a1cae0253ea010496cc4c7d2b893fbbc0172b7"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-4-r2.report.json",
+      "sha256": "ff620a6f17b04246b08ccbc34fb6daae720532188990e08be149c0c9b9c014c7"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-4.report.json",
+      "sha256": "2e1c0ff990326ace66544f99d558d6b70345bfe1509120e7fb6a286151939780"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-5-r2.report.json",
+      "sha256": "5a6bca5a14ea1f091522d36bf453f3919c3a24dd6893ddadf7294f368d9740f9"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-5-r3.report.json",
+      "sha256": "c4455599ce2d56eb87d99bff483f7ea0804551bdb2d0edc48bcef75253e9a328"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-5.report.json",
+      "sha256": "ec1aa9af1162f7dff93d5c035fea740e8832a354c50ce0dc91927bd7ee80d337"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-6.report.json",
+      "sha256": "fda7e9bcd79d17e5eda67b1c87bdcbd89533f8f8cb342e08fa8a2bc405891c9f"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-7-r2.report.json",
+      "sha256": "18bb51e743090a4eb13f08e7d338af2c08f06ff8b1f51443393dc8a53e9995fc"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-7-r3.report.json",
+      "sha256": "5ac4af74b717f4c6afe1a6bb6b291af8115ad4ca3763c47f7013442c4408857d"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-7.report.json",
+      "sha256": "86380a5c4fa569dd512f6cb0e5fe89a4f208cede1c0e8f618da853a9c9b6302a"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-8-r2.report.json",
+      "sha256": "6a9e15ff6188280ac72993e1acc2eddb1303b1619189904b740d3fa94eb72528"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-8.report.json",
+      "sha256": "13bcf985519968123dfa09bff28ea7334d50b7e7766b7c786d54c817427bac34"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-9-r2.report.json",
+      "sha256": "d081d588544b8929cbeb32027750fc35515f9e95b2d7d14c892ea462b7e6e41d"
+    },
+    {
+      "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-9.report.json",
+      "sha256": "ca38ab74201355a884d708d680a33e721e601efb3195e4bb60e1829c7dffbe38"
+    }
+  ],
+  "copiedEvidence": [],
+  "requirementHistory": []
+}

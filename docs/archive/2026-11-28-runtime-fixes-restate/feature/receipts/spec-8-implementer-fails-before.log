@@ -1,0 +1,112 @@
+
+> joycraft@1.10.3 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit
+> vitest tests/text-restate.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit[39m
+
+ [31m❯[39m tests/text-restate.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m5 failed[39m[2m)[22m[32m 46[2mms[22m[39m
+[31m   [31m×[31m entry restates a long context dump before the brief[2m > [22m[AC:spec-8-1] a long context dump is restated in chat, confirmed, then briefed[39m[32m 3[2mms[22m[39m
+[31m     → expected '**Review defaults stay strict.** Ever…' to match /long context dump/[39m
+[31m   [31m×[31m entry restates a long context dump before the brief[2m > [22m[AC:spec-8-1] the restate paragraph sits after the context-map paragraph and before the goals paragraph[39m[32m 0[2mms[22m[39m
+[31m     → expected 4689 to be less than 3719[39m
+[31m   [31m×[31m entry restates a long context dump before the brief[2m > [22m[AC:spec-8-2] a short request with nothing assumed skips the restatement[39m[32m 2[2mms[22m[39m
+[31m     → expected '**Review defaults stay strict.** Ever…' to contain 'A short request with nothing assumed …'[39m
+[31m   [31m×[31m entry restates a long context dump before the brief[2m > [22m[AC:spec-8-3] the confirmed restatement and corrections go into the brief context section[39m[32m 0[2mms[22m[39m
+[31m     → expected '**Review defaults stay strict.** Ever…' to match /confirmed restatement, with each corr…/[39m
+[31m   [31m×[31m entry restates a long context dump before the brief[2m > [22m[AC:spec-8-4] the restatement is one plain chat turn, not a brief decision or a page[39m[32m 1[2mms[22m[39m
+[31m     → expected '**Review defaults stay strict.** Ever…' to contain 'This is one plain chat turn, not a br…'[39m
+   [32m✓[39m entry restates a long context dump before the brief[2m > [22m[AC:spec-8-5] the managed AGENTS.md block keeps the small-job path unchanged[32m 39[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 5 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/text-restate.test.ts[2m > [22mentry restates a long context dump before the brief[2m > [22m[AC:spec-8-1] a long context dump is restated in chat, confirmed, then briefed
+[31m[1mAssertionError[22m: expected '**Review defaults stay strict.** Ever…' to match /long context dump/[39m
+
+[32m- Expected:[39m 
+/long context dump/
+
+[31m+ Received:[39m 
+"**Review defaults stay strict.** Every feature starts with the review loop on and its tools required. Record a waiver only from the user's own words in that feature's interview: put them in the note of a settled brief decision and write the feature's `waiver.json` naming that decision, before any review runs (`.joycraft/references/completion.md`). Never propose or ask about one, and never carry it into the next feature. A small job has no code review: its look and the tests that its close runs are its checks."
+
+[36m [2m❯[22m tests/text-restate.test.ts:[2m22:18[22m[39m
+    [90m 20| [39m  it('[AC:spec-8-1] a long context dump is restated in chat, confirmed…
+    [90m 21| [39m    [35mconst[39m text [33m=[39m [34mrestate[39m()[33m;[39m
+    [90m 22| [39m    [34mexpect[39m(text)[33m.[39m[34mtoMatch[39m([36m/long context dump/[39m)[33m;[39m
+    [90m   | [39m                 [31m^[39m
+    [90m 23| [39m    [34mexpect[39m(text)[33m.[39m[34mtoMatch[39m([36m/before you write the brief/[39m)[33m;[39m
+    [90m 24| [39m    for (const part of ["the user's goals", 'the constraints', 'what y…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/text-restate.test.ts[2m > [22mentry restates a long context dump before the brief[2m > [22m[AC:spec-8-1] the restate paragraph sits after the context-map paragraph and before the goals paragraph
+[31m[1mAssertionError[22m: expected 4689 to be less than 3719[39m
+[36m [2m❯[22m tests/text-restate.test.ts:[2m33:16[22m[39m
+    [90m 31| [39m    [35mconst[39m at [33m=[39m entry[33m.[39m[34mindexOf[39m([32m'own words'[39m)[33m;[39m
+    [90m 32| [39m    expect(entry.indexOf("Read the project's boundaries and context ma…
+    [90m 33| [39m    expect(at).toBeLessThan(entry.indexOf("Keep the user's goals toget…
+    [90m   | [39m               [31m^[39m
+    [90m 34| [39m  })[33m;[39m
+    [90m 35| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/text-restate.test.ts[2m > [22mentry restates a long context dump before the brief[2m > [22m[AC:spec-8-2] a short request with nothing assumed skips the restatement
+[31m[1mAssertionError[22m: expected '**Review defaults stay strict.** Ever…' to contain 'A short request with nothing assumed …'[39m
+
+Expected: [32m"[7mA short request wi[27mth not[7mhing assumed skips it[27m."[39m
+Received: [31m"[7m**Review defaults stay strict.** Every feature starts with the review loop on and its tools required. Record a waiver only from the user's own words in that feature's interview: put them in [27mth[7me[27m not[7me of a settled brief decision and write the feature's `waiver.json` naming that decision, before any review runs (`.joycraft/references/completion.md`). Never propose or ask about one, and never carry it into the next feature. A small job has no code review: its look and the tests that its close runs are its checks[27m."[39m
+
+[36m [2m❯[22m tests/text-restate.test.ts:[2m37:23[22m[39m
+    [90m 35| [39m
+    [90m 36| [39m  it('[AC:spec-8-2] a short request with nothing assumed skips the res…
+    [90m 37| [39m    expect(restate()).toContain('A short request with nothing assumed …
+    [90m   | [39m                      [31m^[39m
+    [90m 38| [39m  })[33m;[39m
+    [90m 39| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/text-restate.test.ts[2m > [22mentry restates a long context dump before the brief[2m > [22m[AC:spec-8-3] the confirmed restatement and corrections go into the brief context section
+[31m[1mAssertionError[22m: expected '**Review defaults stay strict.** Ever…' to match /confirmed restatement, with each corr…/[39m
+
+[32m- Expected:[39m 
+/confirmed restatement, with each correction in the user's words, in the brief's context section/
+
+[31m+ Received:[39m 
+"**Review defaults stay strict.** Every feature starts with the review loop on and its tools required. Record a waiver only from the user's own words in that feature's interview: put them in the note of a settled brief decision and write the feature's `waiver.json` naming that decision, before any review runs (`.joycraft/references/completion.md`). Never propose or ask about one, and never carry it into the next feature. A small job has no code review: its look and the tests that its close runs are its checks."
+
+[36m [2m❯[22m tests/text-restate.test.ts:[2m41:23[22m[39m
+    [90m 39| [39m
+    [90m 40| [39m  it('[AC:spec-8-3] the confirmed restatement and corrections go into …
+    [90m 41| [39m    expect(restate()).toMatch(/confirmed restatement, with each correc…
+    [90m   | [39m                      [31m^[39m
+    [90m 42| [39m    [35mconst[39m template [33m=[39m [34mraw[39m([32m'.joycraft/templates/brief.md'[39m)[33m;[39m
+    [90m 43| [39m    const context = template.slice(template.indexOf('## Context and au…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/text-restate.test.ts[2m > [22mentry restates a long context dump before the brief[2m > [22m[AC:spec-8-4] the restatement is one plain chat turn, not a brief decision or a page
+[31m[1mAssertionError[22m: expected '**Review defaults stay strict.** Ever…' to contain 'This is one plain chat turn, not a br…'[39m
+
+Expected: [32m"[7mThis is one plain chat turn, not a brief decision or a page[27m."[39m
+Received: [31m"[7m**Review defaults stay strict.** Every feature starts with the review loop on and its tools required. Record a waiver only from the user's own words in that feature's interview: put them in the note of a settled brief decision and write the feature's `waiver.json` naming that decision, before any review runs (`.joycraft/references/completion.md`). Never propose or ask about one, and never carry it into the next feature. A small job has no code review: its look and the tests that its close runs are its checks[27m."[39m
+
+[36m [2m❯[22m tests/text-restate.test.ts:[2m48:23[22m[39m
+    [90m 46| [39m
+    [90m 47| [39m  it('[AC:spec-8-4] the restatement is one plain chat turn, not a brie…
+    [90m 48| [39m    expect(restate()).toContain('This is one plain chat turn, not a br…
+    [90m   | [39m                      [31m^[39m
+    [90m 49| [39m    expect(flat(ENTRY)).toContain('Plain chat with no decision is only…
+    [90m 50| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m5 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 15:24:36
+[2m   Duration [22m 250ms[2m (transform 16ms, setup 0ms, collect 15ms, tests 46ms, environment 0ms, prepare 64ms)[22m
+
+ ELIFECYCLE  Test failed. See above for more details.
+joycraft-evidence: {"wallMs":963,"load":[7.2080078125,7.2080078125],"cores":14,"loaded":false,"argv":["pnpm","test","tests/text-restate.test.ts"],"exitCode":1,"timedOut":false,"revision":"19dac761e6691213bb5491fac1ba7c6eb16306ea","dirty":true}

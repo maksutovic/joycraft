@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "7382ad43bfc4127e4c0cdc57c73f475560749d0b",
+    "queuePath": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+    "specId": 13,
+    "specPath": "docs/features/2026-11-28-runtime-fixes-restate/specs/13-counterpart-wording.md",
+    "criteria": [
+      {
+        "id": "spec-13-1",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/13-counterpart-wording.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "worker-start",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "0e4f8976ccb97295eaee03ee39b50587a692ffbcede8d0ecbb3d54f5b93fef07",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "2f867e67f0efc72386f1fcf13b9159596612740ad5075afc9143d9cb2beb4ef7",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/13-counterpart-wording.md",
+        "kind": "requirement",
+        "sha256": "df1812acf6550976241d59eb77b431d059478545e817a795cee6925eb22d63f1",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.claude/agents/joycraft-implementer.md",
+        "kind": "code",
+        "sha256": "0622907b7f6a07e1b8539086ff7981eee910c18573a28acb73dabba089724916",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-worker-commands.test.ts",
+        "kind": "check",
+        "sha256": "c11235d7b244e7cdea9b7ad7d7a24a335abe4ba1e6381cc2d0bf2b18e2eccd96",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-worker-start.test.ts",
+        "kind": "check",
+        "sha256": "fe4cf89de1ab2c8c0ff6b102f18c040befc5a3fa9c16ce370e30c0c7cf4c12d6",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+          "anchors": [
+            "worker-start",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "9d56dbf046627b83f2b028bc8da1e950e58dbe8196251a952f15d157b6c8d9ca"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a7218000e0d1d661c"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "flow-counterpart-wording",
+      "criteria": [
+        "spec-13-1"
+      ],
+      "subjectIdentity": "9d56dbf046627b83f2b028bc8da1e950e58dbe8196251a952f15d157b6c8d9ca",
+      "representativeInput": "Focused run of tests/text-worker-start.test.ts and tests/text-worker-commands.test.ts at 7382ad4; scratch copy with joycraft-implementer.md from 3258565^ (old counterpart line); probe: current implementer text with the old sentence appended next to the new one.",
+      "expected": "The implementer says to inspect the counterpart code and name it in the final message, no longer tells the worker to add it to the verification inputs, and the every-spec word total stays at or below 12,192.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator ran it green at HEAD (831 passed)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused run: exit 0, text-worker-commands.test.ts (unchanged by 3258565; holds the 12,192 cap at line 176) passes. joycraft-implementer.md:13-15 carries the new sentence; the old \"add the counterpart code to the verification inputs\" line is gone. Revert run with the pre-change file: exit 1, toContain of the new sentence fails. Probe with both sentences present: exit 1, the not.toContain assertion fails. payload/PIN hash 0622907b... matches the file.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-13-reviewer-focused-20261128T232140849Z-45451-1.log",
+              "sha256": "7a21c3da165b3d13a269b8cc13d9032c1e5ec7ad09d933516f5940e329dc7abf"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-13-reviewer-revert-red.log",
+              "sha256": "4cda5a16c817ee5115170eee252e3e45f6176b043fa97bc56af8a847cbd412a9"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-13-reviewer-probe-both-sentences.log",
+              "sha256": "7c41f9d5c77ccfac02ede3307daa5f6b8f7474a3d56b8449726339441e24b255"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-worker-start.test.ts",
+              "tests/text-worker-commands.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "n-test-changes",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/text-worker-start.test.ts:19",
+      "summary": "Class 1 test change as declared: the spec-7-3 Kept entry changes to the new sentence and a not.toContain for the old wording is added; both can fail (revert and probe receipts)."
+    },
+    {
+      "id": "n-docs-against-code",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/references/dispatch.md:34",
+      "summary": "dispatch.md:34-36 and joycraft-implement SKILL.md:13-15 still say the coordinator adds the counterpart input, which matches the spec Not covered line; no false doc line in the change."
+    },
+    {
+      "id": "n-installed-copy-stale",
+      "class": "note",
+      "origin": "new",
+      "at": ".claude/agents/joycraft-implementer.md:1",
+      "summary": "The repo own installed implementer copy predates this and spec 7 changes; payload is the source and the dogfood update after release refreshes it."
+    },
+    {
+      "id": "n-outside",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Changed paths no spec declares (queue, review reports, receipts, faults, follow-ups.json, payload/cleanup.mjs, payload/PIN): feature bookkeeping, earlier specs work, and the pin regenerated for this edit."
+    }
+  ],
+  "createdAt": "2026-11-28T23:22:59.083Z"
+}

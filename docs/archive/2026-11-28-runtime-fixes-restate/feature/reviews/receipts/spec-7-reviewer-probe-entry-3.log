@@ -1,0 +1,20 @@
+{
+  "packetPath": ".joycraft/local/packets/spec-7-implementer-20261128T230829758Z-55598.json",
+  "coordinator": null,
+  "commands": {
+    "focused": {
+      "command": "pnpm test tests/runtime-dispatch-commands.test.ts tests/text-worker-start.test.ts",
+      "argv": [
+        "pnpm",
+        "test",
+        "tests/runtime-dispatch-commands.test.ts",
+        "tests/text-worker-start.test.ts"
+      ]
+    },
+    "evidence": "node .joycraft/runtime/evidence.mjs run --receipt docs/features/2026-11-28-runtime-fixes-restate/receipts/spec-7-implementer-focused-20261128T230829806Z-55598-1.log -- pnpm test tests/runtime-dispatch-commands.test.ts tests/text-worker-start.test.ts",
+    "submit": "node .joycraft/runtime/completion.mjs submit --queue docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json --spec 7"
+  },
+  "ready": true,
+  "next": "node .joycraft/runtime/completion.mjs submit --queue docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json --spec 7"
+}
+joycraft-evidence: {"wallMs":109,"load":[4.96484375,4.96484375],"cores":14,"loaded":false,"argv":["sh","-c","cd /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/spec7-probe && node .joycraft/runtime/dispatch-start.mjs --queue docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json --spec 7 --role implementer --native-session 5030ebbd-6f55-4385-ab22-00ecf5f22593"],"exitCode":0,"timedOut":false,"revision":"d6e85028435dc29f677c9fba43383e2a0972b9f8","dirty":true}

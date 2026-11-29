@@ -1,0 +1,58 @@
+
+> joycraft@1.10.3 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit
+> vitest tests/runtime-changed-paths.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-talk-audit[39m
+
+ [31m❯[39m tests/runtime-changed-paths.test.ts [2m([22m[2m2 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[33m 863[2mms[22m[39m
+[31m   [31m×[31m changed-file lists keep non-ASCII names[2m > [22m[AC:spec-6-1] the coordinator changed list holds src/café.ts, not a quoted octal string[39m[33m 402[2mms[22m[39m
+[31m     → expected [ '"src/\303\274nused.ts"', …(1) ] to deeply equal [ 'src/café.ts', 'src/ünused.ts' ][39m
+[31m   [31m×[31m changed-file lists keep non-ASCII names[2m > [22m[AC:spec-6-2] submit lists the plain name, and a reviewer start keeps a declared non-ASCII input out of outside[39m[33m 460[2mms[22m[39m
+[31m     → expected [ …(4) ] to include 'src/café.ts'[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-changed-paths.test.ts[2m > [22mchanged-file lists keep non-ASCII names[2m > [22m[AC:spec-6-1] the coordinator changed list holds src/café.ts, not a quoted octal string
+[31m[1mAssertionError[22m: expected [ '"src/\303\274nused.ts"', …(1) ] to deeply equal [ 'src/café.ts', 'src/ünused.ts' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "src/café.ts",[39m
+[32m-   "src/ünused.ts",[39m
+[31m+   "\"src/\\303\\274nused.ts\"",[39m
+[31m+   "\"src/caf\\303\\251.ts\"",[39m
+[2m  ][22m
+
+[36m [2m❯[22m tests/runtime-changed-paths.test.ts:[2m53:28[22m[39m
+    [90m 51| [39m    const { changedSinceBase } = await import(pathToFileURL(join(root,…
+    [90m 52| [39m    [35mconst[39m changed[33m:[39m string[] [33m=[39m [34mchangedSinceBase[39m(root[33m,[39m [32m'f'[39m)[33m;[39m
+    [90m 53| [39m    [34mexpect[39m(changed[33m.[39m[34msort[39m())[33m.[39m[34mtoEqual[39m([declared[33m,[39m undeclared][33m.[39m[34msort[39m())[33m;[39m
+    [90m   | [39m                           [31m^[39m
+    [90m 54| [39m    [35mfor[39m ([35mconst[39m file [35mof[39m changed) [34mexpect[39m(file)[33m.[39mnot[33m.[39m[34mtoMatch[39m(quoted)[33m;[39m
+    [90m 55| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-changed-paths.test.ts[2m > [22mchanged-file lists keep non-ASCII names[2m > [22m[AC:spec-6-2] submit lists the plain name, and a reviewer start keeps a declared non-ASCII input out of outside
+[31m[1mAssertionError[22m: expected [ …(4) ] to include 'src/café.ts'[39m
+[36m [2m❯[22m tests/runtime-changed-paths.test.ts:[2m62:31[22m[39m
+    [90m 60| [39m    [34mexpect[39m(submit[33m.[39mstatus[33m,[39m submit[33m.[39mstderr)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m 61| [39m    [35mconst[39m submitted [33m=[39m [33mJSON[39m[33m.[39m[34mparse[39m(submit[33m.[39mstdout)[33m;[39m
+    [90m 62| [39m    [34mexpect[39m(submitted[33m.[39mchanged)[33m.[39m[34mtoContain[39m(declared)[33m;[39m
+    [90m   | [39m                              [31m^[39m
+    [90m 63| [39m    for (const file of submitted.changed) expect(file).not.toMatch(quo…
+    [90m 64| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m   Start at [22m 14:54:54
+[2m   Duration [22m 1.05s[2m (transform 43ms, setup 0ms, collect 37ms, tests 863ms, environment 0ms, prepare 34ms)[22m
+
+ ELIFECYCLE  Test failed. See above for more details.
+joycraft-evidence: {"wallMs":1645,"load":[7.28125,7.28125],"cores":14,"loaded":false,"argv":["pnpm","test","tests/runtime-changed-paths.test.ts"],"exitCode":1,"timedOut":false,"revision":"4213b840e2180d61e49a39bce437b7148b8692a7","dirty":true}

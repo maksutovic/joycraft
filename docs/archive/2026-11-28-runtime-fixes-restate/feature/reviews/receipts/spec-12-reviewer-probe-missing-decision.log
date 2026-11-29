@@ -1,0 +1,2 @@
+{"systemMessage":"Joycraft gate: x spec 1 (docs/features/x/specs/01-legacy.md) was accepted as done before the gates, but its decision file docs/features/x/specs/missing.json is missing or changed. Restore it from git; if you cannot, stop and tell the user."}
+exit=0

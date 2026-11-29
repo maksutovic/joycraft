@@ -1,0 +1,12 @@
+--- skill (read by old worker via its pointer):
+11:Record assumptions when context is missing. Stop for a scope-changing contradiction or an unresolved consequential decision
+14:add them to the exact verification
+51:Add a test only when it can fail for a reason no existing test can
+51:Before `submit` on a spec that changes what a user sees, run the Look bullet in `AGENTS.md`
+--- old agent file:
+12:`.claude/skills/joycraft-implement/SKILL.md`. For a new spec dispatch, run
+14:`.joycraft/references/dispatch.md` describes, before any edit. Never
+--- new agent file (Look/assumption/counterpart/tool-break mentions):
+33:existing test or change the spec's acceptance. If a criterion or test looks
+new-grep-exit=0
+joycraft-evidence: {"wallMs":34,"load":[4.1640625,4.1640625],"cores":14,"loaded":false,"argv":["sh","-c","echo '--- skill (read by old worker via its pointer):'; grep -n -o 'Before .submit. on a spec that changes what a user sees, run the Look bullet in .AGENTS.md.\\|Add a test only when it can fail for a reason no existing test can\\|Record assumptions when context is missing. Stop for a scope-changing contradiction or an unresolved consequential decision\\|add them to the exact verification' payload/.agents/skills/joycraft-implement/SKILL.md; echo '--- old agent file:'; git show d6e8502^:payload/.claude/agents/joycraft-implementer.md | grep -n 'joycraft-implement/SKILL.md\\|dispatch.md'; echo '--- new agent file (Look/assumption/counterpart/tool-break mentions):'; grep -n -i 'look\\|assum\\|counterpart\\|tool break\\|hold' payload/.claude/agents/joycraft-implementer.md; echo new-grep-exit=$?"],"exitCode":0,"timedOut":false,"revision":"d6e85028435dc29f677c9fba43383e2a0972b9f8","dirty":true}

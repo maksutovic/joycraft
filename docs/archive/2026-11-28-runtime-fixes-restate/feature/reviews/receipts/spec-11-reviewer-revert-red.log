@@ -1,0 +1,51 @@
+npm warn Unknown user config "onlyBuiltDependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/rev11[39m
+
+ [31m❯[39m tests/vitest-config.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[32m 3[2mms[22m[39m
+[31m   [31m×[31m suite test timeout (2026-11-28 spec 11)[2m > [22m[AC:spec-11-1] the default per-test timeout fits a full parallel gate run of the process-spawning tests[39m[32m 2[2mms[22m[39m
+[31m     → expected undefined to be 20000 // Object.is equality[39m
+ [31m❯[39m tests/probe-sleep.test.ts [2m([22m[2m1 test[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 5005[2mms[22m[39m
+[31m   [31m×[31m probe sleeps 6 s[39m[33m 5005[2mms[22m[39m
+[31m     → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/probe-sleep.test.ts[2m > [22mprobe sleeps 6 s
+[31m[1mError[22m: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m tests/probe-sleep.test.ts:[2m2:1[22m[39m
+    [90m  1| [39m[35mimport[39m { it[33m,[39m expect } [35mfrom[39m [32m'vitest'[39m[33m;[39m
+    [90m  2| [39mit('probe sleeps 6 s', async () => { await new Promise(r => setTimeout…
+    [90m   | [39m[31m^[39m
+    [90m  3| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/vitest-config.test.ts[2m > [22msuite test timeout (2026-11-28 spec 11)[2m > [22m[AC:spec-11-1] the default per-test timeout fits a full parallel gate run of the process-spawning tests
+[31m[1mAssertionError[22m: expected undefined to be 20000 // Object.is equality[39m
+
+[32m- Expected:[39m 
+20000
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m tests/vitest-config.test.ts:[2m6:38[22m[39m
+    [90m  4| [39m[34mdescribe[39m([32m'suite test timeout (2026-11-28 spec 11)'[39m[33m,[39m () [33m=>[39m {
+    [90m  5| [39m  it('[AC:spec-11-1] the default per-test timeout fits a full parallel…
+    [90m  6| [39m    [34mexpect[39m(config[33m.[39mtest[33m?.[39mtestTimeout)[33m.[39m[34mtoBe[39m([34m20000[39m)[33m;[39m
+    [90m   | [39m                                     [31m^[39m
+    [90m  7| [39m  })[33m;[39m
+    [90m  8| [39m})[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[90m (2)[39m
+[2m   Start at [22m 13:42:15
+[2m   Duration [22m 5.16s[2m (transform 16ms, setup 0ms, collect 71ms, tests 5.01s, environment 0ms, prepare 70ms)[22m
+
+joycraft-evidence: {"wallMs":5606,"load":[10.380859375,9.62939453125],"cores":14,"loaded":false,"argv":["npx","vitest","run","--root","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/rev11"],"exitCode":1,"timedOut":false,"revision":"b40487ff146ed3883219a81372b229b824084d9c","dirty":true}

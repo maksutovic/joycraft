@@ -1,0 +1,1048 @@
+{
+  "schemaVersion": 1,
+  "feature": "runtime-fixes-restate",
+  "specs": [
+    {
+      "id": 1,
+      "file": "01-linked-coordinator.md",
+      "depends_on": [],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "linked-coordinator",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/01-linked-coordinator.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/worktrees.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/close.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-dispatch-parallel.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-1-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/01-linked-coordinator.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-1-2",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/01-linked-coordinator.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-1-3",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/01-linked-coordinator.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-1-4",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/01-linked-coordinator.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-28T19:11:28.463Z"
+      },
+      "reopened": [
+        {
+          "at": "2026-11-28T19:26:26.412Z",
+          "reason": "spec 3 changed close.mjs, an accepted input of spec 1 (shared spawn helper import)",
+          "report": {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-1.report.json",
+            "sha256": "174f25fdf271ced7a854f1f34b82abffeda5802a74dbbe75de0a9a37a9569f77"
+          },
+          "changed": [
+            "payload/.joycraft/runtime/close.mjs"
+          ]
+        }
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-1-r2.report.json",
+        "sha256": "4eb5955f4f44107382265f05a8735bc84394dc5ef9b3f78f4ff9778e37d55303"
+      }
+    },
+    {
+      "id": 2,
+      "file": "02-dispatch-manifest.md",
+      "depends_on": [
+        1
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "dispatch-manifest",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/02-dispatch-manifest.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/dispatch-preflight.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-dispatch-manifest.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-2-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/02-dispatch-manifest.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-2-2",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/02-dispatch-manifest.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-2-3",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/02-dispatch-manifest.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-2-4",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/02-dispatch-manifest.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-28T19:18:55.707Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-2.report.json",
+        "sha256": "6f264421aabe8ec34dd1f3d71d4373071b93adf716e1a2c0e25ac4ec9095437d"
+      }
+    },
+    {
+      "id": 3,
+      "file": "03-windows-spawn.md",
+      "depends_on": [
+        2
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "windows-spawn",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/03-windows-spawn.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/evidence.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/close.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-command-spawn.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-3-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/03-windows-spawn.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-3-2",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/03-windows-spawn.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-3-3",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/03-windows-spawn.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-28T19:25:51.440Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-3.report.json",
+        "sha256": "be38a3765863a859a96f186cb4a1cae0253ea010496cc4c7d2b893fbbc0172b7"
+      }
+    },
+    {
+      "id": 4,
+      "file": "04-stop-hook.md",
+      "depends_on": [
+        3,
+        11
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "stop-hook",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/04-stop-hook.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/gate.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/status.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-stop-hook.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-4-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/04-stop-hook.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-4-2",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/04-stop-hook.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-4-3",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/04-stop-hook.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-4-4",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/04-stop-hook.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-28T22:11:40.420Z"
+      },
+      "reopened": [
+        {
+          "at": "2026-11-28T22:17:39.785Z",
+          "reason": "spec 12 changed one comment in gate.mjs (stop handling) to describe the person-only release",
+          "report": {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-4.report.json",
+            "sha256": "2e1c0ff990326ace66544f99d558d6b70345bfe1509120e7fb6a286151939780"
+          },
+          "changed": [
+            "payload/.joycraft/runtime/gate.mjs"
+          ]
+        }
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-4-r2.report.json",
+        "sha256": "ff620a6f17b04246b08ccbc34fb6daae720532188990e08be149c0c9b9c014c7"
+      }
+    },
+    {
+      "id": 5,
+      "file": "05-update-check-worktrees.md",
+      "depends_on": [
+        12
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "update-check-worktrees",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/05-update-check-worktrees.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/update-check.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-update-check.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-5-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/05-update-check-worktrees.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-5-2",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/05-update-check-worktrees.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-5-3",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/05-update-check-worktrees.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-28T22:29:08.291Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-5-r3.report.json",
+        "sha256": "c4455599ce2d56eb87d99bff483f7ea0804551bdb2d0edc48bcef75253e9a328"
+      }
+    },
+    {
+      "id": 6,
+      "file": "06-diff-paths.md",
+      "depends_on": [
+        12
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "diff-paths",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/06-diff-paths.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/coordinator.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-changed-paths.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-6-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/06-diff-paths.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-6-2",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/06-diff-paths.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-28T22:55:21.021Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-6.report.json",
+        "sha256": "fda7e9bcd79d17e5eda67b1c87bdcbd89533f8f8cb342e08fa8a2bc405891c9f"
+      }
+    },
+    {
+      "id": 7,
+      "file": "07-worker-start.md",
+      "depends_on": [
+        5,
+        6
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "worker-start",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/dispatch-start.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.claude/agents/joycraft-implementer.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-dispatch-commands.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/text-worker-start.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "payload/.joycraft/references/dispatch.md",
+            "kind": "code"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-7-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-7-2",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-7-3",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/07-worker-start.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-28T23:03:50.481Z"
+      },
+      "reopened": [
+        {
+          "at": "2026-11-28T23:19:10.300Z",
+          "reason": "spec 13 rewrote one sentence of joycraft-implementer.md (counterpart wording) and the matching Kept test entry",
+          "report": {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-7-r2.report.json",
+            "sha256": "18bb51e743090a4eb13f08e7d338af2c08f06ff8b1f51443393dc8a53e9995fc"
+          },
+          "changed": [
+            "payload/.claude/agents/joycraft-implementer.md",
+            "tests/text-worker-start.test.ts"
+          ]
+        }
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-7-r3.report.json",
+        "sha256": "5ac4af74b717f4c6afe1a6bb6b291af8115ad4ca3763c47f7013442c4408857d"
+      }
+    },
+    {
+      "id": 8,
+      "file": "08-restate.md",
+      "depends_on": [
+        13
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "restate",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.agents/skills/joycraft-entry/SKILL.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/templates/brief.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/text-restate.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-8-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-8-2",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-8-3",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-8-4",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-8-5",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/08-restate.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-28T23:27:07.827Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-8-r2.report.json",
+        "sha256": "6a9e15ff6188280ac72993e1acc2eddb1303b1619189904b740d3fa94eb72528"
+      }
+    },
+    {
+      "id": 9,
+      "file": "09-release-1-11-0.md",
+      "depends_on": [
+        8,
+        12
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "release",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/09-release-1-11-0.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "package.json",
+            "kind": "code"
+          },
+          {
+            "path": "src/joycraft-release.json",
+            "kind": "code"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/public-docs.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/release-preparation.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-9-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/09-release-1-11-0.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-9-2",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/09-release-1-11-0.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-28T23:46:13.429Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-9-r2.report.json",
+        "sha256": "d081d588544b8929cbeb32027750fc35515f9e95b2d7d14c892ea462b7e6e41d"
+      }
+    },
+    {
+      "id": 10,
+      "file": "10-gate-timeouts.md",
+      "depends_on": [],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "gate-timeouts",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/10-gate-timeouts.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "tests/runtime-close-feature.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-report-gate.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-10-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/10-gate-timeouts.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-28T19:35:45.401Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-10.report.json",
+        "sha256": "cd229ca602de2038fa3b59b28923cd47cb07118cf90ca38c9639e8d683cc8272"
+      }
+    },
+    {
+      "id": 11,
+      "file": "11-suite-timeout.md",
+      "depends_on": [
+        10
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "gate-timeouts",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/11-suite-timeout.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "vitest.config.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/vitest-config.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-11-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/11-suite-timeout.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-28T19:40:37.748Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-11.report.json",
+        "sha256": "19acfc227af2f195a2b5133b9917d4a6647a8bf92eb97065e8fc9d0b84de46fc"
+      }
+    },
+    {
+      "id": 12,
+      "file": "12-stop-hook-docs.md",
+      "depends_on": [
+        4
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "stop-hook",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/12-stop-hook-docs.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/gate.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/gates.md",
+            "kind": "code"
+          },
+          {
+            "path": "docs/context/decision-log.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/text-stop-hook-docs.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-12-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/12-stop-hook-docs.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-28T22:17:33.602Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-12-r2.report.json",
+        "sha256": "a61bfe19bd61db73e6b951e9a97eb5a89847be41beb06c1e1cdeba7ccb3fe632"
+      }
+    },
+    {
+      "id": 13,
+      "file": "13-counterpart-wording.md",
+      "depends_on": [
+        7
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "worker-start",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/13-counterpart-wording.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.claude/agents/joycraft-implementer.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/text-worker-start.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/text-worker-commands.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-13-1",
+            "requirement": {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/13-counterpart-wording.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-28T23:19:10.184Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/review-13.report.json",
+        "sha256": "0e4c9c281b660f10b9a0d680de42d926b1f340248f496742bab20cf7666693ac"
+      }
+    }
+  ]
+}

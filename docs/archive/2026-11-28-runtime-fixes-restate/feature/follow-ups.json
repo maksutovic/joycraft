@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "spec": 3,
+      "finding": "f-close-timeout",
+      "outcome": "dismissed",
+      "reason": "Not introduced here: a hung grandchild outliving the execFileSync timeout behaves the same on POSIX today; not reproduced. Design for the common case."
+    },
+    {
+      "spec": 3,
+      "finding": "f-edge-input",
+      "outcome": "dismissed",
+      "reason": "Rare inputs (newline inside a test argument, quoted PATH entry) that no recorded gate or focused command uses; they fail loudly as 'could not start', not silently."
+    },
+    {
+      "spec": 11,
+      "finding": "f-hides-slowness",
+      "outcome": "dismissed",
+      "reason": "Accepted trade-off: the suite runs on contended dev machines; a hang still fails at 20 s. A slow-test signal is a separate improvement, not a defect in this change."
+    },
+    {
+      "spec": 11,
+      "finding": "f-brief-stale",
+      "outcome": "dismissed",
+      "reason": "Spec 11 records the global-timeout decision and its reason; editing the accepted gate-timeouts brief section would reopen specs 10 and 11 for wording only."
+    },
+    {
+      "spec": 4,
+      "finding": "f-person-before-step",
+      "outcome": "dismissed",
+      "reason": "Intended: the first stop blocks and names the agent step (recover / restore from git); only a repeated stop releases, and the user then sees the step in the message."
+    },
+    {
+      "spec": 4,
+      "finding": "f-stale-docs",
+      "outcome": "fixed",
+      "by": 12
+    },
+    {
+      "spec": 5,
+      "finding": "f-shared-wins",
+      "outcome": "dismissed",
+      "reason": "Intended by acceptance 1: the main checkout's settings hold in linked worktrees; an explicit shared policy wins over an older per-tree one."
+    },
+    {
+      "spec": 7,
+      "finding": "f-counterpart-queue",
+      "outcome": "fixed",
+      "by": 13
+    },
+    {
+      "spec": 8,
+      "finding": "f-coupled-catchall",
+      "outcome": "dismissed",
+      "reason": "Wording only: 'callers, readers and writers coupled to it' still names the coupled counterpart; the linked architecture.md carries the full check. Listed in the PR."
+    },
+    {
+      "spec": 8,
+      "finding": "f-claim-antecedent",
+      "outcome": "dismissed",
+      "reason": "Wording only: 'that claim' follows the sentence about the acceptance claim that needs a render and a review. Listed in the PR."
+    },
+    {
+      "spec": 8,
+      "finding": "f-legacy-order",
+      "outcome": "dismissed",
+      "reason": "Wording only: reconcile 'first' sits in the upgrade paragraph before skill choice. Listed in the PR."
+    },
+    {
+      "spec": 8,
+      "finding": "f-restate-questions-order",
+      "outcome": "dismissed",
+      "reason": "The natural order holds: confirm in chat, write the brief, then ask questions with options through the questions command, which refuses without a brief. Listed in the PR."
+    }
+  ]
+}

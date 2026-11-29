@@ -1,0 +1,10 @@
+--- string true
+Joycraft gate: docs/features/y/specs/.joycraft-spec-queue.json does not parse: Invalid JSON: docs/features/y/specs/.joycraft-spec-queue.json. Repair docs/features/y/specs/.joycraft-spec-queue.json and tell the user.
+Joycraft gate: x spec 1 (docs/features/x/specs/01-j.md) drifted: queue says in-review, spec frontmatter says todo. A completion journal is pending. Run node .joycraft/runtime/completion.mjs recover --queue docs/features/x/specs/.joycraft-spec-queue.json. If recovery reports a conflict or an invalid journal, stop and tell the user; do not edit a status.
+exit=2
+--- real true
+Joycraft gate: docs/features/y/specs/.joycraft-spec-queue.json does not parse: Invalid JSON: docs/features/y/specs/.joycraft-spec-queue.json. Repair docs/features/y/specs/.joycraft-spec-queue.json and tell the user.
+Joycraft gate: x spec 1 (docs/features/x/specs/01-j.md) drifted: queue says in-review, spec frontmatter says todo. A completion journal is pending. Run node .joycraft/runtime/completion.mjs recover --queue docs/features/x/specs/.joycraft-spec-queue.json. If recovery reports a conflict or an invalid journal, stop and tell the user; do not edit a status.
+Joycraft gate: this stop was blocked before for the same reason. Do each step you can now; where a step says to stop and tell the user, tell the user.
+exit=2
+joycraft-evidence: {"wallMs":103,"load":[13.294921875,13.294921875],"cores":14,"loaded":false,"argv":["sh","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/probe4.sh","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/probe4"],"exitCode":0,"timedOut":false,"revision":"2b9113c20bcfcc792c4b9d8b40643698bedd6cc7","dirty":true}

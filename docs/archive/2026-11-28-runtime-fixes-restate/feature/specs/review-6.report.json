@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "89664d0a439a0be791c0378ff1e6da3246100041",
+    "queuePath": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+    "specId": 6,
+    "specPath": "docs/features/2026-11-28-runtime-fixes-restate/specs/06-diff-paths.md",
+    "criteria": [
+      {
+        "id": "spec-6-1",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/06-diff-paths.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-6-2",
+        "requirement": {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/06-diff-paths.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "diff-paths",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "5867313f60ff4bb8f46bac3c1b4323c2de8022c1ae44fca8956c5f847e87a227",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "6af893bcce5e4ff43a8b0a5b0af465650413301d3f5bc7b989d2acf37d6644a8",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-28-runtime-fixes-restate/specs/06-diff-paths.md",
+        "kind": "requirement",
+        "sha256": "89bbb4af68cb91bb9c0037d1f3ba4eeb812559dab0d09bb531a90a97f62f4ab0",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.joycraft/runtime/coordinator.mjs",
+        "kind": "code",
+        "sha256": "64d86e4e932542cdfc47eb8c937cd99f2dd0a30a805cbc55f980812fe03c29e5",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-changed-paths.test.ts",
+        "kind": "check",
+        "sha256": "5076182b540a4d556a70a7b03e3c07120fc0182fc4e957fe6531f1df696c9d90",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          4,
+          6,
+          10,
+          11,
+          12
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-28-runtime-fixes-restate/brief.md",
+          "anchors": [
+            "diff-paths",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "784ea990d1d26678c00703a3aa78ec739ee1bc312121fe920b52d39a4b570727"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a1a80bf8d6d005020"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "flow-coordinator-changed",
+      "criteria": [
+        "spec-6-1"
+      ],
+      "subjectIdentity": "784ea990d1d26678c00703a3aa78ec739ee1bc312121fe920b52d39a4b570727",
+      "representativeInput": "Claimed queue; src/café.ts and src/ünused.ts change after the lease base; probe adds names with a newline, a tab plus double quote, and naïve.ts.",
+      "expected": "changedSinceBase returns the plain names, no quoted octal strings.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator runs it.",
+        "Revert run used a scratch copy outside the repo (a concurrent spec-5 review and the gate run share this tree)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "[AC:spec-6-1] passes. coordinator.mjs:136 now runs git diff --name-only -z and splits on NUL. Key line reverted in a scratch copy: both cases fail, exit 1, with [\"\"src/\\303\\274nused.ts\"\", ...]. Probe on the real function returned naïve.ts, src-new\\nline.ts and tab\\tname \"q\".ts exactly.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-6-reviewer-focused-20261128T225600127Z-57783-1.log",
+              "sha256": "744f66bfebe8efe77c8112284d3f4f21816fee8a06b6dc3a2b9799abefead563"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-6-reviewer-revert-red.log",
+              "sha256": "8e5765ed542ad2e0195aa9810c61a263140a641896f0a6812884023f54a83bd7"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-6-reviewer-probe-names.log",
+              "sha256": "999b9b27e9d77bbc1e1a0d688a791497ef6f014b4c88fbe14f55cedb7f939160"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-changed-paths.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "flow-submit-reviewer-scope",
+      "criteria": [
+        "spec-6-2"
+      ],
+      "subjectIdentity": "784ea990d1d26678c00703a3aa78ec739ee1bc312121fe920b52d39a4b570727",
+      "representativeInput": "Same fixture; completion.mjs submit, then dispatch-start --role reviewer with src/café.ts declared as a code input.",
+      "expected": "submit changed holds src/café.ts; reviewer scope.changed holds it, scope.outside does not, src/ünused.ts is outside.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator runs it.",
+        "Revert run used a scratch copy outside the repo (a concurrent spec-5 review and the gate run share this tree)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "[AC:spec-6-2] passes end to end through the real CLIs (submit and reviewer start both consume changedSinceBase). Reverted key line: submit changed lacks src/café.ts, exit 1.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-6-reviewer-focused-20261128T225600127Z-57783-1.log",
+              "sha256": "744f66bfebe8efe77c8112284d3f4f21816fee8a06b6dc3a2b9799abefead563"
+            },
+            {
+              "path": "docs/features/2026-11-28-runtime-fixes-restate/reviews/receipts/spec-6-reviewer-revert-red.log",
+              "sha256": "8e5765ed542ad2e0195aa9810c61a263140a641896f0a6812884023f54a83bd7"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-changed-paths.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "n-cleanup-253",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/cleanup.mjs:253",
+      "summary": "Extra edit outside the declared Files is in scope: the spec tells the worker to grep the runtime for other --name-only calls without -z and fix them the same way. The change is correct (-z plus split on NUL; names only feed the impact-drift detail text). No test covers it."
+    },
+    {
+      "id": "n-grep-complete",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/coordinator.mjs:136",
+      "summary": "Grep of payload/.joycraft/runtime: every git --name-only call (coordinator 136, delivery 56, entry-check 66, cleanup 253/561/757/903, test-changes 103) now uses -z; no non-z caller remains."
+    },
+    {
+      "id": "n-tests",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/runtime-changed-paths.test.ts:1",
+      "summary": "Test change is class 1 as declared: new file, 2 tagged cases; the implementer fails-before receipt shows both red before the change; reviewer revert run reproduces red."
+    },
+    {
+      "id": "n-docs",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/coordinator.mjs:132",
+      "summary": "Only doc change is the JSDoc line; it matches the code (-z, names unquoted)."
+    },
+    {
+      "id": "n-payload-guard",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/payload-guard.test.ts",
+      "summary": "Payload word caps not checked by the reviewer (not the spec own test); the JSDoc grew by a few words; the coordinator gate covers it. PIN hashes for cleanup.mjs and coordinator.mjs were regenerated in the same commit."
+    },
+    {
+      "id": "n-outside",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Changed paths no spec declares: payload/.joycraft/runtime/cleanup.mjs (see n-cleanup-253), payload/PIN (regenerated), the queue file, faults, follow-ups.json, implementer/gate/reviewer receipts and review reports of other specs."
+    }
+  ],
+  "createdAt": "2026-11-28T22:57:32.428Z"
+}

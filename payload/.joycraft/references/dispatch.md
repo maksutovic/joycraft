@@ -1,10 +1,9 @@
 # Worker delivery preflight
 
-For normal native work, the host launches the worker and the child then uses the
-dispatch-start entry point from its actual root before any tasked edit. A
-coordinator uses it itself only when it is the worker actor. It validates delivery
-and returns a ready decision plus the bounded packet; it never launches a worker,
-alters queue status, or accepts work.
+The worker the host launched runs dispatch-start from its actual root before any
+tasked edit. A coordinator runs it only when it is the worker. It validates
+delivery and returns a ready decision plus the bounded packet; it never
+launches a worker, alters queue status, or accepts work.
 For a mutable worker or stateful runtime check, first apply the conditional
 [worker-isolation policy](worktrees.md); this preflight does not create a
 worktree or a resource lease. A `read-only` workspace keeps declared source
@@ -29,15 +28,14 @@ or context records needed to interpret them. Each delivered decision is its
 exact current brief record plus the brief hash and
 `frontmatter.decisions.<id>` anchor. A `clarified` or `assigned` record is
 current only with an actual nonempty `answer`. `open`,
-`backlogged`, and `discarded` records never become current because an `answer`
-field is present. Unknown, malformed, missing, or unresolved selected records
-remain explicit `decisionLimitations`. When a change crosses a material
-UI/state/storage or producer/consumer boundary, include the actual coupled
-counterpart source as an exact input. If the implementer or coordinator finds a
-material omitted counterpart, update the declared inputs before reviewer
-preparation and make a fresh packet; do not rely on a broad architecture map,
-an automatic crawl, or an implementer's summary. This applies only when the
-boundary matters to the requested behavior.
+`backlogged`, and `discarded` records never become current, even with an
+`answer`. Unknown, malformed, missing, or unresolved selected records
+remain explicit `decisionLimitations`. When a change crosses a UI, state,
+storage or producer/consumer boundary that matters to the requested behavior,
+include the coupled counterpart source as an exact input. If one is missing, add
+it to the declared inputs and make a fresh packet before reviewer preparation;
+never rely on an architecture map, an automatic crawl or an implementer's
+summary.
 
 Reconcile the declared scope with the actual Git diff from a captured base to
 the reviewed revision; a hand-written file list can omit the changed path.
@@ -47,18 +45,17 @@ commit permitted receipts or a sanitized index, and deliver approved local
 sensitive evidence through the existing scoped path. A private screenshot need
 not become a tracked asset, and an inaccessible gitignored path is not evidence.
 
-Use the child command for ordinary new work. After the host launches a worker,
-the worker runs startup from its actual root before any change. Startup derives
-the queue, spec, brief (or `--brief`) and input hashes, then writes the bound
-packet. Keep packets and subjects under `.joycraft/local/packets/`: startup
-creates that folder and refuses an output that Git tracks.
+Startup derives the queue, spec, brief (or `--brief`) and input hashes, then
+writes the bound packet. Keep packets and subjects under
+`.joycraft/local/packets/`: startup creates that folder and refuses an output
+that Git tracks.
 
 ```sh
 node .joycraft/runtime/dispatch-start.mjs --queue <queue-path> --spec <id> \
   --role implementer --coordinator-session <coordinator-session-id>
 ```
 
-Other flags have defaults, which `--help` lists. A flag you pass wins. The
+`--help` lists the other flags' defaults; a flag you pass wins. The
 capabilities default is a claim, not an observation: pass `--capabilities` when
 the host shows less. One refusal lists every missing flag.
 
@@ -78,7 +75,7 @@ worktree isolation is active, so this is the one allowed compound form. For a
 root or revision, run `pwd` or `git rev-parse HEAD` alone and paste the value.
 
 Pass `--native-agent` only with a host-issued child ID the child can see.
-`--native-host` is optional. Use actual host-issued values only. A Claude Code
+`--native-host` is optional; pass only host-issued values. A Claude Code
 child cannot see its own agent ID. A reviewer child starts without it, writes
 `reviewer.actor` without `agentId` and returns the report path. The coordinator
 passes the launch-result ID as `--reviewer-agent <id>` to `finalize-review` for
@@ -97,10 +94,9 @@ more, alone, with a fresh packet path. If it fails again, stop that spec's
 review and tell the user its printed reason; never continue as if the review
 started. Do not retry a `Task startup stopped:` refusal unchanged; fix its cause.
 
-A worker that holds a spec for a tool break reports the spec, the tool, the
-cause and the repair it tried. The coordinator tells the user at the first hold,
-in the conversation, while other workers keep running; it does not wait for the
-session end. The session-end summary lists every held spec again.
+A worker that holds a spec for a tool break reports the spec, tool, cause and
+repair tried. The coordinator tells the user at the first hold, while other
+workers keep running; session end lists every held spec again.
 
 Startup prints `ready: true` and `next`; `--json` adds `hooks: { enabled: false,
 reason: "hooks-not-installed" }`. Neither is a cryptographic attestation.
