@@ -36,20 +36,20 @@ describe('small-job rules in the managed block', () => {
   it.each([
     // Small job: the line, the first commit, the brief, the guesses.
     'it fits one session (several goals can), every open choice has a safe default (`Assumed:` line, never ask), and has no auth, payment, deploy or data-migration change.',
-    'When Git has no commit, first commit what is there as `chore: set up Joycraft`.',
+    'With no Git commit, first commit what is there as `chore: set up Joycraft`.',
     'Write brief.md in a slug folder under `paths.features` in `joycraft.yaml` (default docs/features):',
     "the user's request word for word, then a \"Done when\" list with one group per goal.",
-    'Each line names a state or input, its expected result and its check (`test: <file>` or `seen: <render>`).',
+    'Each line: a state or input, its expected result and its check (`test: <file>` or `seen: <render>`).',
     'Write one line per thing the user asked for, in their words, and one for a missing input.',
     // spec-2: the answer rules and the look hold only for output a person reads.
     // spec-8: the screen, "there" and the reasons scope come back from the 1.11 wording.
     "The first line gives the screen's or output's one answer, also in each repeated item there, when its inputs disagree.",
     'Every other statement there is a reason. Answers name the hours, days or items covered, with no gap.',
     'Test an outside source through its caller, network stubbed, for a good and a failed reply.',
-    'Build no page. Build and check each line.',
+    'Build no page for this brief. Build and check each line.',
     // Look: fresh eyes on the first line's inputs, one question, two quotes block.
     "give a fresh agent (Claude Code: agent type `joycraft-look`) only the user's words and renders (under `.joycraft/local/looks/`) of the default state and one where the first line's inputs disagree.",
-    'A switch that fakes data says so on the screen.',
+    'A switch that fakes data says so on screen.',
     'Give it no brief or code.',
     'Ask: "Quote any two statements on this screen that disagree about the main answer, or reply OK. At most 8 lines."',
     'Two such quotes block the close: fix, then look again once. With no separate agent',
