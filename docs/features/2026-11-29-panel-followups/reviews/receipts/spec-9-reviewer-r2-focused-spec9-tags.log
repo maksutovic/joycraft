@@ -1,0 +1,26 @@
+
+> joycraft@1.11.0 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+> vitest tests/trial-reviewer-bench.test.ts -t spec-9
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups[39m
+
+ [32m✓[39m tests/trial-reviewer-bench.test.ts [2m([22m[2m36 tests[22m[2m | [22m[33m22 skipped[39m[2m)[22m[33m 18109[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by more than the floor fails, and the record keeps both arms per group [33m 1768[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm and ends same-text, which --record refuses [33m 2190[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-3] the text hash covers each file's name and length, so text moved from one file to the next is another text [33m 599[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-1] blind: a review gets no arm name in its environment, arguments, prompt or folder, nothing it is given leads to the scores or to its arm, and no score, scorer prompt, earlier result or job map is where it can read [33m 1695[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-1] a review's stage holds only its own subject: no other subject's, round's or arm's inputs, no path to the subjects folder or the repository, and its own Git history only [33m 1323[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-1] --out inside the system temp folder, or a folder that holds it, is refused before any review: a review could walk up to the scores [33m 819[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-1] a run that is stopped (SIGTERM) or that throws ends its calls and removes its stage [33m 770[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-2] the tolerance of a group is never below its floor, a named constant with its reason beside it [33m 622[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-4] --record keeps real comparisons only: not fewer than 2 runs per arm and not another reviewer's run, also through --from [33m 2884[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-4] a review that exits 0 with no parseable result makes the run incomplete, never a clean control [33m 2426[2mms[22m[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-4] a control's reproduction call that fails or gives no parseable result makes the run incomplete: its findings are counted neither false nor reproduced [33m 2884[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m14 passed[39m[22m[2m | [22m[33m22 skipped[39m[90m (36)[39m
+[2m   Start at [22m 20:42:11
+[2m   Duration [22m 18.37s[2m (transform 49ms, setup 0ms, collect 58ms, tests 18.11s, environment 0ms, prepare 45ms)[22m
+
+joycraft-evidence: {"wallMs":19051,"load":[8.10107421875,7.0947265625],"cores":14,"loaded":false,"argv":["pnpm","test","tests/trial-reviewer-bench.test.ts","-t","spec-9"],"exitCode":0,"timedOut":false,"revision":"9c976262e7fc488341c22045fbba466068c41a3e","dirty":true}
