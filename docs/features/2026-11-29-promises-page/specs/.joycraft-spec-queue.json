@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-run-promises.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -155,6 +155,10 @@
       },
       "submitted": {
         "at": "2026-11-29T21:49:52.005Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-promises-page/specs/review-1-r2.report.json",
+        "sha256": "a876c7e95205bfcd810124d246104ee8cb862ccef6917e6f7c7361c30f5711d8"
       }
     },
     {
