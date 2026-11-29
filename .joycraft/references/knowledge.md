@@ -43,7 +43,8 @@ the map has no home for it.
 | Promise: a standing guarantee about the product and the command that checks it | reference | The promises page, default `<paths.context>/promises.md` |
 
 The promises page is one table, `| Promise | Check | Why |`. Each Check is one
-backticked command that runs from the project root. Session end runs every row.
+backticked command that runs from the project root. A Check must pass on a
+clean checkout with no local env files. Session end runs every row.
 Its map row reads "Changing anything a promise covers, or adding a promise".
 
 ```md

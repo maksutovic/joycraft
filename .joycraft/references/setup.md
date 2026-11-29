@@ -83,10 +83,12 @@ render nothing, ask nothing: a repeated setup must leave the project unchanged.
      reformats theirs.
      Every row targets a file that exists after the write.
    - **Homes**, only with content, routed by [knowledge.md](knowledge.md).
-   - **Promises**: propose up to three promises the project already keeps (a CI
-     check, a size budget, a documented guarantee), each with its command;
-     write the promises page and its map row only on a yes, and propose none
-     when nothing qualifies.
+   - **Promises**: propose a promise only for a guarantee the project states,
+     or CI checks, that the test gate (`tests.gate`) does not cover, never a
+     check the gate already runs; run each command on the current checkout
+     before you propose it, and drop one that fails or needs local env or
+     gitignored files; write the promises page and its map row only on a yes;
+     with none left, propose none and say nothing about promises.
    - **Test commands**: beside the `AGENTS.md` Commands table, write
      `tests.focused` (with `{files}`), `tests.gate` and `tests.full` to
      `joycraft.yaml`. Time the gate once: over about 60 s, record

@@ -32,14 +32,17 @@ describe('promises page text', () => {
     expect(knowledge).toMatch(/\| Promise \| Check \| Why \| \|---\|---\|---\| \| [^|]+ \| `[^`]+` \| [^|]+ \|/);
   });
 
-  it('[AC:spec-2-2] setup offers promises in one sentence', () => {
+  // Spec: docs/features/2026-11-29-promises-trial-fixes/specs/01-setup-proposal.md
+  it('[AC:spec-1-1] [AC:spec-1-2] [AC:spec-1-3] setup proposes only promises the gate does not check, each run first', () => {
     const setup = flat('.joycraft/references/setup.md');
     const propose = setup.slice(setup.indexOf('3. **Propose.**'), setup.indexOf('4. **Show, then write.**'));
     const bullet = propose.slice(propose.indexOf('**Promises**'), propose.indexOf(' - **', propose.indexOf('**Promises**')));
     expect(bullet.match(/\. /g) ?? [], 'one sentence').toHaveLength(0);
-    expect(bullet).toMatch(/propose up to three promises the project already keeps \(a CI check, a size budget, a documented guarantee\), each with its command/);
+    expect(bullet).toMatch(/propose a promise only for a guarantee the project states, or CI checks, that the test gate \(`tests\.gate`\) does not cover, never a check the gate already runs/);
+    expect(bullet).not.toMatch(/already keeps/);
+    expect(bullet).toMatch(/run each command on the current checkout before you propose it, and drop one that fails or needs local env or gitignored files/);
     expect(bullet).toMatch(/write the promises page and its map row only on a yes/);
-    expect(bullet).toMatch(/propose none when nothing qualifies/);
+    expect(bullet).toMatch(/with none left, propose none and say nothing about promises/);
   });
 
   it('[AC:spec-2-3] close proposes a promise from a level-setting goal', () => {
@@ -50,6 +53,10 @@ describe('promises page text', () => {
     expect(rule).toMatch(/With no such line, ask no question/);
     // It comes before close.mjs, which archives the brief and commits the new row.
     expect(skill.indexOf('At feature close')).toBeLessThan(skill.indexOf('close.mjs --feature'));
+  });
+
+  it('[AC:spec-1-4] promise commands need no local env', () => {
+    expect(flat('.joycraft/references/knowledge.md')).toContain('A Check must pass on a clean checkout with no local env files.');
   });
 
   it('[AC:spec-2-4] the map row reads when a promise is changed or added', () => {
