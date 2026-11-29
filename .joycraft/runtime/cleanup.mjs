@@ -709,7 +709,7 @@ export function promiseRows(root, context) {
 export function promiseChecks(root, context, skipped, { timeout = 120 } = {}) {
   const { page, rows } = promiseRows(root, context);
   const findings = [];
-  const fix = 'Fix it in one more spec, open the PR anyway, or remove the promise from the page.';
+  const fix = 'Fix it in one more spec, change or remove the promise, or open the PR anyway.';
   for (const { line, promise, command } of rows) {
     if (!command) { findings.push({ check: 'promise', path: page, line, detail: `Promise has no command: ${promise}`, fix: 'Put one backticked command in the Check cell.', fixable: false }); continue; }
     const { result, skip } = runCheck(root, command, timeout);

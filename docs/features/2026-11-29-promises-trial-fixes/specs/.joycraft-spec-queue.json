@@ -137,6 +137,10 @@
           {
             "path": "CHANGELOG.md",
             "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/cleanup.mjs",
+            "kind": "code"
           }
         ],
         "criteria": [
