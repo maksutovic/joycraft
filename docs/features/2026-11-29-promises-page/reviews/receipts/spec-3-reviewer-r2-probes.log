@@ -1,0 +1,220 @@
+# scratch clone at dbec5728ff0cfa911dffdf706aedff3a836bf15c
+## baseline
+{
+  "base": "5197a1986ba0e3d2dec118064448e55d34b6f4d7",
+  "head": "dbec5728ff0cfa911dffdf706aedff3a836bf15c",
+  "approximate": true,
+  "findings": [
+    {
+      "check": "new-doc",
+      "path": "docs/research",
+      "count": 1,
+      "files": [
+        "docs/research/2026-11-29-reviewer-effort-sweep.md"
+      ],
+      "fixable": false,
+      "detail": "1 new doc(s) in this range.",
+      "fix": "Carry durable facts to their context home; leave the doc as working material."
+    }
+  ],
+  "more": 0,
+  "standing": 8,
+  "skipped": []
+}
+exit 2
+## break 1: zero first sha256 in payload/PIN
+{
+  "base": "5197a1986ba0e3d2dec118064448e55d34b6f4d7",
+  "head": "dbec5728ff0cfa911dffdf706aedff3a836bf15c",
+  "approximate": true,
+  "findings": [
+    {
+      "check": "new-doc",
+      "path": "docs/research",
+      "count": 1,
+      "files": [
+        "docs/research/2026-11-29-reviewer-effort-sweep.md"
+      ],
+      "fixable": false,
+      "detail": "1 new doc(s) in this range.",
+      "fix": "Carry durable facts to their context home; leave the doc as working material."
+    }
+  ],
+  "more": 0,
+  "standing": 8,
+  "skipped": []
+}
+exit 2
+## revert
+Updated 0 paths from the index
+exit 0
+{
+  "base": "5197a1986ba0e3d2dec118064448e55d34b6f4d7",
+  "head": "dbec5728ff0cfa911dffdf706aedff3a836bf15c",
+  "approximate": true,
+  "findings": [
+    {
+      "check": "new-doc",
+      "path": "docs/research",
+      "count": 1,
+      "files": [
+        "docs/research/2026-11-29-reviewer-effort-sweep.md"
+      ],
+      "fixable": false,
+      "detail": "1 new doc(s) in this range.",
+      "fix": "Carry durable facts to their context home; leave the doc as working material."
+    }
+  ],
+  "more": 0,
+  "standing": 8,
+  "skipped": []
+}
+exit 2
+## break 2: pad AGENTS.md to 33000 bytes
+33000
+{
+  "base": "5197a1986ba0e3d2dec118064448e55d34b6f4d7",
+  "head": "dbec5728ff0cfa911dffdf706aedff3a836bf15c",
+  "approximate": true,
+  "findings": [
+    {
+      "check": "promise",
+      "path": "docs/context/promises.md",
+      "line": 13,
+      "detail": "Promise broke: AGENTS.md stays under 32 KB (test $(wc -c < AGENTS.md) -lt 32768 exit 1)",
+      "fix": "Fix it in one more spec, open the PR anyway, or remove the promise from the page.",
+      "fixable": false
+    },
+    {
+      "check": "new-doc",
+      "path": "docs/research",
+      "count": 1,
+      "files": [
+        "docs/research/2026-11-29-reviewer-effort-sweep.md"
+      ],
+      "fixable": false,
+      "detail": "1 new doc(s) in this range.",
+      "fix": "Carry durable facts to their context home; leave the doc as working material."
+    }
+  ],
+  "more": 0,
+  "standing": 9,
+  "skipped": []
+}
+exit 2
+Updated 1 path from the index
+## probe 3: Check cell tampered to a failing command (false)
+{
+  "base": "5197a1986ba0e3d2dec118064448e55d34b6f4d7",
+  "head": "dbec5728ff0cfa911dffdf706aedff3a836bf15c",
+  "approximate": true,
+  "findings": [
+    {
+      "check": "promise",
+      "path": "docs/context/promises.md",
+      "line": 14,
+      "detail": "Promise broke: payload/PIN matches payload/ (false exit 1)",
+      "fix": "Fix it in one more spec, open the PR anyway, or remove the promise from the page.",
+      "fixable": false
+    },
+    {
+      "check": "new-doc",
+      "path": "docs/research",
+      "count": 1,
+      "files": [
+        "docs/research/2026-11-29-reviewer-effort-sweep.md"
+      ],
+      "fixable": false,
+      "detail": "1 new doc(s) in this range.",
+      "fix": "Carry durable facts to their context home; leave the doc as working material."
+    }
+  ],
+  "more": 0,
+  "standing": 8,
+  "skipped": []
+}
+exit 2
+Updated 1 path from the index
+## final
+?? probes.log
+{
+  "base": "5197a1986ba0e3d2dec118064448e55d34b6f4d7",
+  "head": "dbec5728ff0cfa911dffdf706aedff3a836bf15c",
+  "approximate": true,
+  "findings": [
+    {
+      "check": "new-doc",
+      "path": "docs/research",
+      "count": 1,
+      "files": [
+        "docs/research/2026-11-29-reviewer-effort-sweep.md"
+      ],
+      "fixable": false,
+      "detail": "1 new doc(s) in this range.",
+      "fix": "Carry durable facts to their context home; leave the doc as working material."
+    }
+  ],
+  "more": 0,
+  "standing": 8,
+  "skipped": []
+}
+exit 2
+## break 1 (redo): zero the hash of .agents/skills/joycraft-cleanup/SKILL.md in payload/PIN
+ payload/PIN | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+{
+  "base": "5197a1986ba0e3d2dec118064448e55d34b6f4d7",
+  "head": "dbec5728ff0cfa911dffdf706aedff3a836bf15c",
+  "approximate": true,
+  "findings": [
+    {
+      "check": "promise",
+      "path": "docs/context/promises.md",
+      "line": 14,
+      "detail": "Promise broke: payload/PIN matches payload/ (node scripts/pin-payload.mjs --check exit 1)",
+      "fix": "Fix it in one more spec, open the PR anyway, or remove the promise from the page.",
+      "fixable": false
+    },
+    {
+      "check": "new-doc",
+      "path": "docs/research",
+      "count": 1,
+      "files": [
+        "docs/research/2026-11-29-reviewer-effort-sweep.md"
+      ],
+      "fixable": false,
+      "detail": "1 new doc(s) in this range.",
+      "fix": "Carry durable facts to their context home; leave the doc as working material."
+    }
+  ],
+  "more": 0,
+  "standing": 8,
+  "skipped": []
+}
+exit 2
+## revert
+Updated 1 path from the index
+exit 0
+?? probes.log
+{
+  "base": "5197a1986ba0e3d2dec118064448e55d34b6f4d7",
+  "head": "dbec5728ff0cfa911dffdf706aedff3a836bf15c",
+  "approximate": true,
+  "findings": [
+    {
+      "check": "new-doc",
+      "path": "docs/research",
+      "count": 1,
+      "files": [
+        "docs/research/2026-11-29-reviewer-effort-sweep.md"
+      ],
+      "fixable": false,
+      "detail": "1 new doc(s) in this range.",
+      "fix": "Carry durable facts to their context home; leave the doc as working material."
+    }
+  ],
+  "more": 0,
+  "standing": 8,
+  "skipped": []
+}
+exit 2

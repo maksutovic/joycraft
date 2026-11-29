@@ -37,7 +37,8 @@ claim that a release has shipped.
 ### Fixed
 
 - **tidy no longer flags a mapped new page.** `new-doc` skips an added page that
-  `AGENTS.md` or `CLAUDE.md` already names; other new pages still count.
+  `AGENTS.md` or `CLAUDE.md` links, names in backticks or @-imports, as the
+  `unmapped` check reads them; other new pages still count.
 
 
 ## 1.12.0 — Ask only real choices on a page, and a measured reviewer effort

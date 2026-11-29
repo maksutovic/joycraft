@@ -107,7 +107,9 @@ describe('tidy reports', () => {
     git(root, ['checkout', '-q', '-b', 'feature']);
     put(join(root, 'docs/context/promises.md'), '# Promises\n');
     put(join(root, 'docs/context/loose.md'), '# Loose\n');
-    put(join(root, 'AGENTS.md'), '| Document | Read it when |\n|---|---|\n| `docs/context/promises.md` | Changing anything a promise covers |\n');
+    put(join(root, 'docs/context/anchor.md'), '# A\n');
+    put(join(root, 'docs/context/dotslash.md'), '# D\n');
+    put(join(root, 'AGENTS.md'), '| Document | Read it when |\n|---|---|\n| `docs/context/promises.md` | Changing anything a promise covers |\n\nSee [a](docs/context/anchor.md#top) and [d](./docs/context/dotslash.md).\n');
     git(root, ['add', '.']); git(root, ['commit', '-q', '-m', 'docs']);
     const docs = tidy(root).json.findings.filter((item: { check: string }) => item.check === 'new-doc');
     expect(docs.map((item: { path: string; files: string[] }) => [item.path, item.files])).toEqual([['docs/context', ['docs/context/loose.md']]]);

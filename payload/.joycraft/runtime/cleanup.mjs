@@ -560,8 +560,12 @@ function rangeFindings(root, config, range, read = file => readText(root, file))
   const findings = goneSymbols(root, config, range, read);
   // new-doc: Markdown the range added under the docs root, outside the work folders and the backlog,
   // that no entry file names (a page the map names already has its home).
-  const entries = entryNames.filter(file => existsSync(path.join(root, file))).map(file => read(file) ?? '');
-  const entryNamed = file => entries.some(text => text.includes(`\`${file}\``) || text.includes(`](${file})`));
+  // Read the entry files as unmapped does: links (anchor and ./ stripped), backticked paths and @-imports.
+  const named = new Set(entryNames.filter(file => existsSync(path.join(root, file))).flatMap(file => {
+    const { links, mentions, imports } = references(file, read(file) ?? '');
+    return [...links, ...mentions, ...imports].map(ref => ref.target);
+  }));
+  const entryNamed = file => named.has(file);
   const added = git(root, ['diff', '--name-only', '--diff-filter=A', '-z', range.base, range.head, '--', docs]).split('\0')
     .filter(file => file.endsWith('.md') && !inside(file, features) && !inside(file, archive)
       && !backlogFile(docs === '.' ? file : file.slice(docs.length + 1)) && !entryNamed(file));

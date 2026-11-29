@@ -1,0 +1,16 @@
+$ test $(wc -c < AGENTS.md) -lt 32768
+exit 0
+$ node scripts/pin-payload.mjs --check
+payload/PIN matches payload/.
+exit 0
+$ node .joycraft/runtime/cleanup.mjs tidy
+{
+  "base": "efdb3713f189be2c88a60c1d7f5abda371920a0a",
+  "head": "dbec5728ff0cfa911dffdf706aedff3a836bf15c",
+  "approximate": false,
+  "findings": [],
+  "more": 0,
+  "standing": 8,
+  "skipped": []
+}
+exit 0

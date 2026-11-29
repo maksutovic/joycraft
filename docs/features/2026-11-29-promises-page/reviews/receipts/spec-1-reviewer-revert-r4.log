@@ -1,0 +1,120 @@
+# Revert r4: scratch copy, cleanup.mjs:715 'if (result.status !== 0)' -> 'if (false)'; npx vitest run tests/runtime-cleanup-promises.test.ts
+npm warn Unknown user config "onlyBuiltDependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+ RUN  v3.2.4 /private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/spec1-r4-reviewer/copy
+
+ ❯ tests/runtime-cleanup-promises.test.ts (8 tests | 4 failed) 5488ms
+   ✓ tidy runs the promises page > [AC:spec-1-1] passing promises add nothing  403ms
+   × tidy runs the promises page > [AC:spec-1-2] broken promise points at its row 396ms
+     → expected [] to have a length of 1 but got +0
+   × tidy runs the promises page > [AC:spec-1-2] a fenced format example above the table is not run 446ms
+     → expected [] to have a length of 1 but got +0
+   ✓ tidy runs the promises page > [AC:spec-1-3] missing tool is skipped, and so is a command past its timeout  1733ms
+   × tidy runs the promises page > [AC:spec-1-4] a promise runs from the project root 346ms
+     → expected [] to have a length of 1 but got +0
+   × tidy runs the promises page > [AC:spec-1-5] no page, no change 1101ms
+     → expected '{\n  "base": "4b825dc642cb6eb9a060e54…' to contain 'Promise broke: Never'
+   ✓ tidy runs the promises page > [AC:spec-1-6] start advice and the plain report run no promise command  678ms
+   ✓ tidy runs the promises page > [AC:spec-1-7] a row with no backticked command is one finding at its row  385ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/runtime-cleanup-promises.test.ts > tidy runs the promises page > [AC:spec-1-2] broken promise points at its row
+AssertionError: expected [] to have a length of 1 but got +0
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ tests/runtime-cleanup-promises.test.ts:52:19
+     50|     const root = project(['| It runs | `true` | Always |', '| Search s…
+     51|     const found = promises(tidy(root).findings);
+     52|     expect(found).toHaveLength(1);
+       |                   ^
+     53|     expect(found[0]).toMatchObject({ check: 'promise', path: PAGE, lin…
+     54|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/runtime-cleanup-promises.test.ts > tidy runs the promises page > [AC:spec-1-2] a fenced format example above the table is not run
+AssertionError: expected [] to have a length of 1 but got +0
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ tests/runtime-cleanup-promises.test.ts:63:19
+     61|     git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'page');
+     62|     const found = promises(tidy(root).findings);
+     63|     expect(found).toHaveLength(1);
+       |                   ^
+     64|     expect(found[0]).toMatchObject({ path: PAGE, line: 13, detail: 'Pr…
+     65|     expect(existsSync(join(root, 'example-ran.txt'))).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/runtime-cleanup-promises.test.ts > tidy runs the promises page > [AC:spec-1-4] a promise runs from the project root
+AssertionError: expected [] to have a length of 1 but got +0
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+ ❯ tests/runtime-cleanup-promises.test.ts:92:52
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/runtime-cleanup-promises.test.ts > tidy runs the promises page > [AC:spec-1-5] no page, no change
+AssertionError: expected '{\n  "base": "4b825dc642cb6eb9a060e54…' to contain 'Promise broke: Never'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Promise broke: Never[39m
+[31m+ {[39m
+[31m+   "base": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",[39m
+[31m+   "head": "57c5354d1482d7a72661a4ec5308c5669489accc",[39m
+[31m+   "approximate": true,[39m
+[31m+   "findings": [[39m
+[31m+     {[39m
+[31m+       "check": "new-doc",[39m
+[31m+       "path": "docs/context",[39m
+[31m+       "count": 1,[39m
+[31m+       "files": [[39m
+[31m+         "docs/context/promises.md"[39m
+[31m+       ],[39m
+[31m+       "fixable": false,[39m
+[31m+       "detail": "1 new doc(s) in this range.",[39m
+[31m+       "fix": "Carry durable facts to their context home; leave the doc as working material."[39m
+[31m+     }[39m
+[31m+   ],[39m
+[31m+   "more": 0,[39m
+[31m+   "standing": 1,[39m
+[31m+   "skipped": [][39m
+[31m+ }[39m
+[31m+[39m
+
+ ❯ tests/runtime-cleanup-promises.test.ts:111:41
+    109|     put(root, PAGE, page(['| Never | `exit 1` | x |']));
+    110|     git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'page');
+    111|     expect(node(root, ['tidy']).stdout).toContain('Promise broke: Neve…
+       |                                         ^
+    112|   });
+    113| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 4 passed (8)
+   Start at  14:18:31
+   Duration  5.76s (transform 90ms, setup 0ms, collect 127ms, tests 5.49s, environment 0ms, prepare 40ms)
+
+exit=1

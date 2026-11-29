@@ -1,0 +1,32 @@
+# Probe r4: temp git project; AGENTS.md maps docs/context/promises.md (new in range) with rows 'exit 3' and escaped-pipe 'true'; unmapped docs/context/other.md also new; cleanup.mjs tidy --base HEAD~1 --root <proj>
+base=65d166264d01a2a2438bf44cebf4ad8ea0246cf4
+{
+  "base": "65d166264d01a2a2438bf44cebf4ad8ea0246cf4",
+  "head": "9888c6ea6ee45f24d567440200f63dd1129d6d9c",
+  "approximate": false,
+  "findings": [
+    {
+      "check": "new-doc",
+      "path": "docs/context",
+      "count": 1,
+      "files": [
+        "docs/context/other.md"
+      ],
+      "fixable": false,
+      "detail": "1 new doc(s) in this range.",
+      "fix": "Carry durable facts to their context home; leave the doc as working material."
+    },
+    {
+      "check": "promise",
+      "path": "docs/context/promises.md",
+      "line": 5,
+      "detail": "Promise broke: Broken (exit 3 exit 3)",
+      "fix": "Fix it in one more spec, open the PR anyway, or remove the promise from the page.",
+      "fixable": false
+    }
+  ],
+  "more": 0,
+  "standing": 1,
+  "skipped": []
+}
+exit=2

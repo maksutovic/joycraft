@@ -1,0 +1,8 @@
+## AGENTS.md:
+| `docs/context/backtick.md` | x |
+See [the link](docs/context/link.md) and [anchored](docs/context/anchor.md#top) and [dot](./docs/context/dotslash.md).
+## CLAUDE.md:
+Read `docs/context/claude.md` first.
+## tidy new-doc findings:
+tidy exit=2
+[{"check":"new-doc","path":"docs/context","count":3,"files":["docs/context/anchor.md","docs/context/dotslash.md","docs/context/unnamed.md"],"fixable":false,"detail":"3 new doc(s) in this range.","fix":"Carry durable facts to their context home; leave the doc as working material."}]
