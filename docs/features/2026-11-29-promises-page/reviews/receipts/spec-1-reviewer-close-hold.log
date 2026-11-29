@@ -1,0 +1,21 @@
+npm warn Unknown user config "onlyBuiltDependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/rev2[39m
+
+[90mstdout[2m | tests/zz-probe.test.ts[2m > [22m[2mprobe[2m > [22m[2mclose --feature prints the hold
+[22m[39mSTATUS [33m0[39m 
+OUT Path: feature. 2 of 2 specs done. Commits: 9de0563, c431406. Archive: docs/archive/x.
+Hold the push: docs/context/promises.md:5: Promise broke: Stays green (exit 1 exit 1). Ask the person: fix it in one more spec, open the PR anyway, or remove the promise.
+Note: promise skipped: Skip me (Command not found: nope-tool-zz)
+ 
+ERR 
+
+ [32m✓[39m tests/zz-probe.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 1280[2mms[22m[39m
+   [33m[2m✓[22m[39m probe[2m > [22mclose --feature prints the hold [33m 1279[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 13:53:04
+[2m   Duration [22m 1.51s[2m (transform 15ms, setup 0ms, collect 17ms, tests 1.28s, environment 0ms, prepare 31ms)[22m
+
+joycraft-evidence: {"wallMs":1931,"load":[4.04833984375,4.04833984375],"cores":14,"loaded":false,"argv":["bash","-c","cd /private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/rev2 && npx vitest run tests/zz-probe.test.ts"],"exitCode":0,"timedOut":false,"revision":"82914754868ae76506c5bbc28b4c449709890941","dirty":true}

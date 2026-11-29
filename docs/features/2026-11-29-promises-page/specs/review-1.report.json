@@ -1,0 +1,621 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "82914754868ae76506c5bbc28b4c449709890941",
+    "queuePath": "docs/features/2026-11-29-promises-page/specs/.joycraft-spec-queue.json",
+    "specId": 1,
+    "specPath": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+    "criteria": [
+      {
+        "id": "spec-1-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-4",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-5",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-6",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-7",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-8",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-9",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "CHANGELOG.md",
+        "kind": "code",
+        "sha256": "a098e0cc06ab93e7f9d627a3c7f5c232075d39b81f3fc5f4d74e79d6944c716b",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "run-promises",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "a5d6aab85b433dd9f91d86c1ff5c249a716835ce290b1c01bf586cd132d74266",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "8a633737cf62621270828e56baf0d572cb9f2311afb0dacb1b536f61696ed541",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+        "kind": "requirement",
+        "sha256": "0133db07319bc511492a9e79e586f2c172e851f98ee100fa829e61585b8258c0",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-session-end/SKILL.md",
+        "kind": "code",
+        "sha256": "05ed8d30db74d0ece78fd187cad50e97f9a0e57b0aafa3a143b6beb0ba795f2d",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/cleanup.md",
+        "kind": "code",
+        "sha256": "12c5df165b3d6d6b38dd7ad81b490134f49cbfca643f15d15060dee5e710e7dc",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/cleanup.mjs",
+        "kind": "code",
+        "sha256": "1d55aaac3feb10b602af288e31f368c5b38ed271ff8eab9d5f8c2de11943becf",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/close.mjs",
+        "kind": "code",
+        "sha256": "f2554612e6771b38c6f5d7134618c2758937f1417e418806409e206853f6426b",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/promises-page-text.test.ts",
+        "kind": "check",
+        "sha256": "e56fa3ce8da57aa2ed64d48a12d42e6c2718b3899163f91068189b03c9a7cb66",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-cleanup-checks.test.ts",
+        "kind": "check",
+        "sha256": "6523c1294c51ebfdb4ab2fdf69bb67f4aa6f25e80d7ddeb2723fdab1493be145",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-cleanup-promises.test.ts",
+        "kind": "check",
+        "sha256": "f849ff3f641dcf9cd59508ae6a640387de48f29f47a46a7fc7c22d0714d11450",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-promises-page/brief.md",
+          "anchors": [
+            "run-promises",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "0704374500d1ced7d755998a67aef13563e47a8e3582bd77bcac2f89154b313a"
+  },
+  "implementerSessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d"
+  },
+  "reviewer": {
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+      "agentId": "a730f41ab7f9f6be0"
+    }
+  },
+  "verdict": "FAIL",
+  "createdAt": "2026-11-29T21:53:48.640Z",
+  "flows": [
+    {
+      "id": "flow-spec-1-1",
+      "subjectIdentity": "0704374500d1ced7d755998a67aef13563e47a8e3582bd77bcac2f89154b313a",
+      "criteria": [
+        "spec-1-1"
+      ],
+      "representativeInput": "A temp project whose promises page has two rows, `true` and `exit 0`.",
+      "expected": "No promise finding and no promise skip.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T215037968Z-96471-1.log",
+              "sha256": "0d50a759d2384e20bc3d914a9eaa8fb0aa4bee9fda257d5c4c3483093b370838"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-revert.log",
+              "sha256": "0a184331027f45e44065f698750cfc8e6e75d543ab5215af570658ab971e141e"
+            }
+          ],
+          "actual": "Focused run 3 files, exit 0; [AC:spec-1-1] green. The test stays green with promiseChecks removed from tidyReport (revert receipt), as expected for an absence check; spec-1-2 is the key criterion and goes red."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Reverts and probes ran in scratch copies and temp projects; the worker tree was only read, except for the review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-2",
+      "subjectIdentity": "0704374500d1ced7d755998a67aef13563e47a8e3582bd77bcac2f89154b313a",
+      "criteria": [
+        "spec-1-2"
+      ],
+      "representativeInput": "A row `exit 3` on the page in a temp project.",
+      "expected": "Exactly one promise finding at the row, detail `Promise broke: <promise> (<command> exit <n>)`, fixable false.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "FAIL",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T215037968Z-96471-1.log",
+              "sha256": "0d50a759d2384e20bc3d914a9eaa8fb0aa4bee9fda257d5c4c3483093b370838"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-revert.log",
+              "sha256": "0a184331027f45e44065f698750cfc8e6e75d543ab5215af570658ab971e141e"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-probes.log",
+              "sha256": "31855bd1ad65276ece6239250e35a9dc18c88bb0b4c934c7f6860533abecfbb9"
+            }
+          ],
+          "actual": "[AC:spec-1-2] green; with promiseChecks removed from tidyReport it goes red (revert receipt, exit 1, 6 of 7 red). Probe P2: when the page shows a fenced example table above the real table, tidy reports the example row (line 8, `exit 9`) and never runs the real row: real-ran.txt is absent and the real row's exit 4 is not reported (finding f1)."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Reverts and probes ran in scratch copies and temp projects; the worker tree was only read, except for the review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-3",
+      "subjectIdentity": "0704374500d1ced7d755998a67aef13563e47a8e3582bd77bcac2f89154b313a",
+      "criteria": [
+        "spec-1-3"
+      ],
+      "representativeInput": "A row naming a missing command; a `sleep 5` row with a 1 s timeout override.",
+      "expected": "Both go to skipped with the promise text, never to findings.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T215037968Z-96471-1.log",
+              "sha256": "0d50a759d2384e20bc3d914a9eaa8fb0aa4bee9fda257d5c4c3483093b370838"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-close-hold.log",
+              "sha256": "fb9c9c99a9062c0666cdd1c2f315ad9bc782aa9d5510aad799ce4cd0a2baa444"
+            }
+          ],
+          "actual": "[AC:spec-1-3] green: the missing tool and the 1 s timeout are skipped with the promise text, reason `timed out after 1s`. close.mjs prints `Note: promise skipped: Skip me (Command not found: nope-tool-zz)` (close-hold receipt)."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Reverts and probes ran in scratch copies and temp projects; the worker tree was only read, except for the review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-4",
+      "subjectIdentity": "0704374500d1ced7d755998a67aef13563e47a8e3582bd77bcac2f89154b313a",
+      "criteria": [
+        "spec-1-4"
+      ],
+      "representativeInput": "A row `grep -q yes data/flag.txt`, tidy started from a subfolder.",
+      "expected": "The command runs from the project root through the customChecks runner.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T215037968Z-96471-1.log",
+              "sha256": "0d50a759d2384e20bc3d914a9eaa8fb0aa4bee9fda257d5c4c3483093b370838"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-probes.log",
+              "sha256": "31855bd1ad65276ece6239250e35a9dc18c88bb0b4c934c7f6860533abecfbb9"
+            }
+          ],
+          "actual": "[AC:spec-1-4] green. Source: customChecks and promiseChecks both call the new runCheck (same runner, cwd root). Probe P3: `test $(wc -c < AGENTS.md) -lt 32768` passes and an escaped-pipe command runs as `echo a | grep -q b`."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Reverts and probes ran in scratch copies and temp projects; the worker tree was only read, except for the review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-5",
+      "subjectIdentity": "0704374500d1ced7d755998a67aef13563e47a8e3582bd77bcac2f89154b313a",
+      "criteria": [
+        "spec-1-5"
+      ],
+      "representativeInput": "A project with no promises page, old runtime (efdb371) against new.",
+      "expected": "tidy output byte-identical to before the change.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T215037968Z-96471-1.log",
+              "sha256": "0d50a759d2384e20bc3d914a9eaa8fb0aa4bee9fda257d5c4c3483093b370838"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-probes.log",
+              "sha256": "31855bd1ad65276ece6239250e35a9dc18c88bb0b4c934c7f6860533abecfbb9"
+            }
+          ],
+          "actual": "[AC:spec-1-5] green. Probe P1: `cleanup.mjs tidy` and plain `cleanup.mjs` on the same no-page project with the efdb371 runtime and the new runtime: cmp reports both outputs identical, both tidy runs exit 2 (standing findings)."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Reverts and probes ran in scratch copies and temp projects; the worker tree was only read, except for the review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-6",
+      "subjectIdentity": "0704374500d1ced7d755998a67aef13563e47a8e3582bd77bcac2f89154b313a",
+      "criteria": [
+        "spec-1-6"
+      ],
+      "representativeInput": "A row `touch marker.txt`; tidyReport quick and plain cleanup.mjs.",
+      "expected": "No promise command runs in quick or the plain report.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T215037968Z-96471-1.log",
+              "sha256": "0d50a759d2384e20bc3d914a9eaa8fb0aa4bee9fda257d5c4c3483093b370838"
+            }
+          ],
+          "actual": "[AC:spec-1-6] green: marker absent after quick and plain, present after tidy. Source: entry-check.mjs calls tidyReport with quick: true; cleanupReport does not call promiseChecks."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Reverts and probes ran in scratch copies and temp projects; the worker tree was only read, except for the review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-7",
+      "subjectIdentity": "0704374500d1ced7d755998a67aef13563e47a8e3582bd77bcac2f89154b313a",
+      "criteria": [
+        "spec-1-7"
+      ],
+      "representativeInput": "A row whose Check cell is `keep them short`.",
+      "expected": "One `Promise has no command` finding at its row.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T215037968Z-96471-1.log",
+              "sha256": "0d50a759d2384e20bc3d914a9eaa8fb0aa4bee9fda257d5c4c3483093b370838"
+            }
+          ],
+          "actual": "[AC:spec-1-7] green: one finding at line 8 naming the promise."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Reverts and probes ran in scratch copies and temp projects; the worker tree was only read, except for the review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-8",
+      "subjectIdentity": "0704374500d1ced7d755998a67aef13563e47a8e3582bd77bcac2f89154b313a",
+      "criteria": [
+        "spec-1-8"
+      ],
+      "representativeInput": "close.mjs --feature on a done queue whose page has an `exit 1` row; the session-end skill text.",
+      "expected": "A promise finding holds the push and asks fix / open anyway / remove; no finding pushes as today.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T215037968Z-96471-1.log",
+              "sha256": "0d50a759d2384e20bc3d914a9eaa8fb0aa4bee9fda257d5c4c3483093b370838"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-close-hold.log",
+              "sha256": "fb9c9c99a9062c0666cdd1c2f315ad9bc782aa9d5510aad799ce4cd0a2baa444"
+            }
+          ],
+          "actual": "[AC:spec-1-8] green (skill text). Runtime probe: close.mjs --feature on the close-feature fixture with a broken promise exits 0 and prints `Hold the push: docs/context/promises.md:5: Promise broke: Stays green (exit 1 exit 1). Ask the person: fix it in one more spec, open the PR anyway, or remove the promise.` after the summary line (close-hold receipt)."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Reverts and probes ran in scratch copies and temp projects; the worker tree was only read, except for the review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-9",
+      "subjectIdentity": "0704374500d1ced7d755998a67aef13563e47a8e3582bd77bcac2f89154b313a",
+      "criteria": [
+        "spec-1-9"
+      ],
+      "representativeInput": "`cleanup.mjs --checks`.",
+      "expected": "A `promise` line with its kind.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T215037968Z-96471-1.log",
+              "sha256": "0d50a759d2384e20bc3d914a9eaa8fb0aa4bee9fda257d5c4c3483093b370838"
+            }
+          ],
+          "actual": "[AC:spec-1-9] green: `promise\\treport\\t...`."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Reverts and probes ran in scratch copies and temp projects; the worker tree was only read, except for the review receipts and this report."
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "spec-1-2",
+      "at": "payload/.joycraft/runtime/cleanup.mjs:684",
+      "summary": "promiseRows takes the first line matching `| Promise | Check | Why |` anywhere in the file, including inside a fenced code block. A promises page that shows its format in a ```md example above the real table runs the example row and never runs the real rows: probe P2 reported `Promise broke: Example (exit 9 exit 9)` at line 8 and the real row (`touch real-ran.txt; exit 4`, line 13) did not run and was not reported (spec-1-reviewer-probes.log, tidy exit 2). The spec names the first table under the heading; a fenced block is not a table. A broken real promise then never holds the PR. Fix: skip lines inside fenced code blocks when finding the header, and add a test with a fenced example above the table."
+    },
+    {
+      "id": "f2",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/close.mjs:361",
+      "summary": "close.mjs --feature runs every promise command in its own promises step, and the session-end skill also runs `cleanup.mjs tidy` (SKILL.md:63), which runs them again. Slow promises (up to 120 s each) can run twice per session end. Not measured.",
+      "assumption": "Running twice is a cost, not a wrong result; the hold reads only close.mjs output."
+    },
+    {
+      "id": "f3",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-session-end/SKILL.md:86",
+      "summary": "The diff also shortens the archive-preview paragraph of the session-end skill and rewords one line of cleanup.md, outside the spec's stated scope. Checked against payload/.joycraft/references/archive.md: the archive guidance does list the requirements, so the new text is true."
+    },
+    {
+      "id": "f4",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/runtime/cleanup.mjs",
+      "summary": "Outside paths changed by this spec: installed copies (.agents/.claude session-end skill, .joycraft/references/cleanup.md, .joycraft/runtime/cleanup.mjs, close.mjs, installation.json), payload/PIN, the implementer receipt and the queue. Installed runtime and skill match payload/ (diff clean) and `node scripts/pin-payload.mjs --check` passes."
+    },
+    {
+      "id": "f5",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "tests/runtime-cleanup-checks.test.ts:31",
+      "summary": "Startup trace also maps spec-1-1..spec-1-4 to older [AC:spec-1-N] tags in runtime-cleanup-checks.test.ts (lines 31, 43, 53, 80) from an earlier feature; they do not test this spec. The new tests in runtime-cleanup-promises.test.ts cover each criterion."
+    },
+    {
+      "id": "f6",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-1-8",
+      "summary": "Test changes match their declared class 1 (new tests for new behavior). The spec-1-8 test checks skill text and that close.mjs names `Hold the push`; the runtime hold was confirmed separately (close-hold receipt)."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+== P1 no page: old (efdb371) vs new tidy and plain report, byte compare
+old tidy exit 2
+new tidy exit 2
+tidy IDENTICAL
+plain IDENTICAL
+== P2 fenced example table above the real table
+     1	# P
+     2	
+     3	Format:
+     4	
+     5	```md
+     6	| Promise | Check | Why |
+     7	|---|---|---|
+     8	| Example | `exit 9` | x |
+     9	```
+    10	
+    11	| Promise | Check | Why |
+    12	|---|---|---|
+    13	| Real one | `touch real-ran.txt; exit 4` | Codex |
+tidy exit 2
+promise findings: [{"check":"promise","path":"docs/context/promises.md","line":8,"detail":"Promise broke: Example (exit 9 exit 9)","fix":"Fix it in one more spec, open the PR anyway, or remove the promise from the page.","fixable":false}]
+real row NOT run
+== P3 pipe in code span, escaped pipe, alignment separator
+     1	# P
+     2	
+     3	| Promise | Check | Why |
+     4	|:--|:-:|--:|
+     5	| Size | `test $(wc -c < AGENTS.md) -lt 32768` | Codex |
+     6	| Pipe | `echo a \| grep -q b` | x |
+promise findings: [{"check":"promise","path":"docs/context/promises.md","line":6,"detail":"Promise broke: Pipe (echo a | grep -q b exit 1)","fix":"Fix it in one more spec, open the PR anyway, or remove the promise from the page.","fixable":false}] skipped: []
+joycraft-evidence: {"wallMs":1747,"load":[4.1748046875,4.08056640625],"cores":14,"loaded":false,"argv":["bash","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/probes.sh"],"exitCode":0,"timedOut":false,"revision":"82914754868ae76506c5bbc28b4c449709890941","dirty":true}
