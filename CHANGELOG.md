@@ -36,6 +36,10 @@ claim that a release has shipped.
 
 ### Fixed
 
+- **No more update offer for the version you have.** An `update` that changes no
+  file now records the running version in `.joycraft/installation.json`. Before,
+  a release that changed no installed file left the old version there, and the
+  session-start check kept offering it.
 - **tidy no longer flags a mapped new page.** `new-doc` skips an added page that
   `AGENTS.md` or `CLAUDE.md` links, names in backticks or @-imports, as the
   `unmapped` check reads them; other new pages still count.

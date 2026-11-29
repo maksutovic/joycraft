@@ -69,6 +69,21 @@ export function readManifest(root: string): InstalledManifest | null {
   return manifest as InstalledManifest;
 }
 
+/**
+ * Record the running version in the manifest when an update changed no file.
+ * The session-start update check reads this field; without it, a release that
+ * changed no installed file leaves the old version there and the check keeps
+ * offering an update that is already installed.
+ */
+export function recordVersion(root: string, version: string): boolean {
+  const bytes = readBytes(root, MANIFEST_PATH);
+  if (!bytes) return false;
+  const manifest = JSON.parse(bytes.toString('utf8'));
+  if (manifest.joycraft === version) return false;
+  writeFile(root, MANIFEST_PATH, `${JSON.stringify({ ...manifest, joycraft: version }, null, 2)}\n`);
+  return true;
+}
+
 function packageVersion(): string {
   const pkg = JSON.parse(readFileSync(join(payloadRoot(), '..', 'package.json'), 'utf8'));
   return String(pkg.version);
