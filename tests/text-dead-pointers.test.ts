@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// Spec: docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md
+// Spec: docs/archive/2026-11-29-panel-followups/feature/specs/03-dead-pointers.md
 const root = join(__dirname, '..');
 const payload = join(root, 'payload');
 const flat = (file: string) => readFileSync(join(payload, file), 'utf8').replace(/\s+/g, ' ');

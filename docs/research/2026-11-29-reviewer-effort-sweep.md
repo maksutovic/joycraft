@@ -1,6 +1,6 @@
 # Reviewer effort sweep (2026-11-29)
 
-Spec: `docs/features/2026-11-29-panel-followups/specs/06-effort-sweep.md`.
+Spec: `docs/archive/2026-11-29-panel-followups/feature/specs/06-effort-sweep.md`.
 Why: Lance Martin (Anthropic, AI Engineer NYC, 2026-10-12): a strong model at
 low effort is often as good and cheaper than at high effort; start low, raise
 only when a measurement shows a gain. Joycraft's reviewer agent ships with no
