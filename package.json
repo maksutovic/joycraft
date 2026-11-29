@@ -1,6 +1,6 @@
 {
   "name": "joycraft",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "description": "Install and update Joycraft, a skill bundle and runtime for agent-led software work, in any project",
   "type": "module",
   "bin": {
@@ -11,8 +11,8 @@
     "payload"
   ],
   "joycraft": {
-    "release": "1.13.0",
-    "summary": "A promises page: standing guarantees with one check each, run at every session end; a broken one holds the PR until you decide. Setup and feature close propose promises.",
+    "release": "1.13.1",
+    "summary": "No change to installed files: in the Joycraft repository itself, npx joycraft now runs the repository build.",
     "autoSafeEligible": false
   },
   "scripts": {

@@ -7,6 +7,16 @@ claim that a release has shipped.
 
 ---
 
+## 1.13.1 — npx joycraft works inside the Joycraft repository
+
+Inside the Joycraft repository, `npx joycraft` used to fail with "command not
+found" (or run an old global copy): npm treats the repository's own package as
+the one to run, and the repository never linked its own CLI. A `link:.`
+devDependency now links it, so `npx joycraft update . --yes` there runs the
+repository's build. Nothing changes for projects that install Joycraft.
+
+---
+
 ## 1.13.0 — Promises a project keeps, checked at every session end
 
 ### Added
