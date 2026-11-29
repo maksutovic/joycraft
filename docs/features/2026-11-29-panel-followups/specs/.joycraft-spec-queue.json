@@ -360,9 +360,7 @@
     {
       "id": 4,
       "file": "04-bench-hygiene.md",
-      "depends_on": [
-        3
-      ],
+      "depends_on": [],
       "status": "todo",
       "mode": "batch",
       "execution": {
@@ -523,6 +521,7 @@
       "id": 6,
       "file": "06-effort-sweep.md",
       "depends_on": [
+        3,
         5
       ],
       "status": "todo",
