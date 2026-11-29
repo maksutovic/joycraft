@@ -28,3 +28,5 @@ Anything in the brief's Scope and limits. Running the real benchmark (spec 6).
 ## Decision needed
 
 Review round 2 (`review-9-r2.report.json`) failed `spec-9-1` a second time: staged copy subjects keep `node_modules/.vitest-cache/_manifest-*.json`, which names the subjects folder (r2-f1), and with `--jobs` above 1 a thrown job leaves an empty run folder behind (r2-f2). Both are small and affect both arms alike. The same review found that bench calls inherit the shell's `CLAUDE_EFFORT` and session variables (r2-f6), which could override `--effort` in the sweep. Held for the owner: allow one more fix round, or accept with limits.
+
+Owner, 2026-11-29, on the hold: "Yes, fix it" (one more fix round, including the inherited `CLAUDE_*` session variables).
