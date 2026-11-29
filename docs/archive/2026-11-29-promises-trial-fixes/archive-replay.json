@@ -1,0 +1,191 @@
+{
+  "schemaVersion": 1,
+  "kind": "joycraft-archive-replay",
+  "feature": "promises-trial-fixes",
+  "archivedAt": "2026-11-29T23:07:44.815Z",
+  "phase": "session-end",
+  "source": "docs/features/2026-11-29-promises-trial-fixes",
+  "evidence": [
+    {
+      "kind": "accepted-report",
+      "path": "docs/features/2026-11-29-promises-trial-fixes/specs/review-1-r2.report.json",
+      "sha256": "e1892d926f24379d766d9d83d84ad08779239acaedae69688bf1324740591d85",
+      "report": {
+        "path": "docs/features/2026-11-29-promises-trial-fixes/specs/review-1-r2.report.json",
+        "sha256": "e1892d926f24379d766d9d83d84ad08779239acaedae69688bf1324740591d85",
+        "verdict": "PASS"
+      },
+      "receipts": [
+        {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-focused-20261129T230428912Z-55418-1.log",
+          "sha256": "c263033d3ef4e23fceae136f1865d6500abf3f18013f6b8892da216bbf14f20e"
+        },
+        {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-mutation-r2-20261129T2315-61308.log",
+          "sha256": "6de1bfb13fd8461e7cef8fd2cb29556b0b2c9fecd2777b9778ff26ee0539742e"
+        },
+        {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-focused-20261129T230428912Z-55418-1.log",
+          "sha256": "c263033d3ef4e23fceae136f1865d6500abf3f18013f6b8892da216bbf14f20e"
+        },
+        {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-focused-20261129T230428912Z-55418-1.log",
+          "sha256": "c263033d3ef4e23fceae136f1865d6500abf3f18013f6b8892da216bbf14f20e"
+        },
+        {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-focused-20261129T230428912Z-55418-1.log",
+          "sha256": "c263033d3ef4e23fceae136f1865d6500abf3f18013f6b8892da216bbf14f20e"
+        },
+        {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-mutation-r2-20261129T2315-61308.log",
+          "sha256": "6de1bfb13fd8461e7cef8fd2cb29556b0b2c9fecd2777b9778ff26ee0539742e"
+        }
+      ],
+      "limitations": []
+    },
+    {
+      "kind": "accepted-report",
+      "path": "docs/features/2026-11-29-promises-trial-fixes/specs/review-2.report.json",
+      "sha256": "c90e2cfe229141cfda6d20c4399cb1aff9a0e0fb620eea2678ae4542ce4ca4ea",
+      "report": {
+        "path": "docs/features/2026-11-29-promises-trial-fixes/specs/review-2.report.json",
+        "sha256": "c90e2cfe229141cfda6d20c4399cb1aff9a0e0fb620eea2678ae4542ce4ca4ea",
+        "verdict": "PASS"
+      },
+      "receipts": [
+        {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-2-reviewer-focused-20261129T230423907Z-55224-1.log",
+          "sha256": "87091101121648ac741c804f48d10c06ce9d17856f9c91b19b8594bcc7547662"
+        },
+        {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-2-reviewer-focused-20261129T230423907Z-55224-1.log",
+          "sha256": "87091101121648ac741c804f48d10c06ce9d17856f9c91b19b8594bcc7547662"
+        },
+        {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-2-reviewer-focused-20261129T230423907Z-55224-1.log",
+          "sha256": "87091101121648ac741c804f48d10c06ce9d17856f9c91b19b8594bcc7547662"
+        },
+        {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-2-reviewer-focused-20261129T230423907Z-55224-1.log",
+          "sha256": "87091101121648ac741c804f48d10c06ce9d17856f9c91b19b8594bcc7547662"
+        },
+        {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-2-reviewer-focused-20261129T230423907Z-55224-1.log",
+          "sha256": "87091101121648ac741c804f48d10c06ce9d17856f9c91b19b8594bcc7547662"
+        }
+      ],
+      "limitations": []
+    }
+  ],
+  "durableContext": {
+    "carried": true,
+    "references": [
+      "docs/context/decision-log.md",
+      "docs/context/shipped.md",
+      "docs/context/promises.md"
+    ]
+  },
+  "hostSession": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+  "historical": {
+    "codeInputHashesAreHistorical": true,
+    "currentAcceptanceRenewed": false
+  },
+  "files": [
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/brief.md",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/brief.md",
+      "sha256": "5d850fc197e1244bd6129cf8115d6e147951c3ba0f873a641c7355616d7ecbcd",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/follow-ups.json",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/follow-ups.json",
+      "sha256": "9c90cb8b6e29e865ada11250a1da4543d4172130328c14b8a1af756e4f24bdb2",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/receipts/spec-1-implementer-focused-20261129T225647552Z-3723-1.log",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/receipts/spec-1-implementer-focused-20261129T225647552Z-3723-1.log",
+      "sha256": "3751bcd07f25b5e8b5d7f4d9a74259239ace94a46325b45a2cdf1b172e39bca2",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/receipts/spec-2-implementer-focused-20261129T230039204Z-6507-1.log",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/receipts/spec-2-implementer-focused-20261129T230039204Z-6507-1.log",
+      "sha256": "9fb9634dbbe288d7b2a0c63305294771f44f9e4a3bc76cad77a30f69678d7bf5",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-focused-20261129T225812107Z-5201-1.log",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/reviews/receipts/spec-1-reviewer-focused-20261129T225812107Z-5201-1.log",
+      "sha256": "1912a1454a372158e770a5b6e8132b92dee934c0f0be4d6ea60ba1fad88cb087",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-focused-20261129T230428912Z-55418-1.log",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/reviews/receipts/spec-1-reviewer-focused-20261129T230428912Z-55418-1.log",
+      "sha256": "c263033d3ef4e23fceae136f1865d6500abf3f18013f6b8892da216bbf14f20e",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-mutation-20261129T2310-5705.log",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/reviews/receipts/spec-1-reviewer-mutation-20261129T2310-5705.log",
+      "sha256": "2b392ef4e8ac6dffa59a83e26b4b707bd93db78a60e87000d695936194b18a61",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-mutation-r2-20261129T2315-61308.log",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/reviews/receipts/spec-1-reviewer-mutation-r2-20261129T2315-61308.log",
+      "sha256": "6de1bfb13fd8461e7cef8fd2cb29556b0b2c9fecd2777b9778ff26ee0539742e",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-2-reviewer-focused-20261129T230423907Z-55224-1.log",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/reviews/receipts/spec-2-reviewer-focused-20261129T230423907Z-55224-1.log",
+      "sha256": "87091101121648ac741c804f48d10c06ce9d17856f9c91b19b8594bcc7547662",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-2-reviewer-mutation-20261129T2315-55224.log",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/reviews/receipts/spec-2-reviewer-mutation-20261129T2315-55224.log",
+      "sha256": "84ad0d8245f7fdc25141fed084370c24dc21dd51a71445484693a3ba439bf197",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/specs/.joycraft-spec-queue.json",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/specs/.joycraft-spec-queue.json",
+      "sha256": "8eadd95f45a985c5267310c78fe0ccbbcaad72c36ab89bf07f7cb07a8ed1bbcc",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/specs/01-setup-proposal.md",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/specs/01-setup-proposal.md",
+      "sha256": "0e840a1120b72838614a6ce3ccb80c7e62151af3a4c042f0b7b5e73ff7962bee",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/specs/02-hold-order.md",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/specs/02-hold-order.md",
+      "sha256": "9e065a3920484f9535ca687de42b29a626917a7b0b85fa7e6811508b11e7f010",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/specs/review-1-r2.report.json",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/specs/review-1-r2.report.json",
+      "sha256": "e1892d926f24379d766d9d83d84ad08779239acaedae69688bf1324740591d85",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/specs/review-1.report.json",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/specs/review-1.report.json",
+      "sha256": "dcb122426ecaf8b52288a783bf0f8e623f3f31e58a795b60ada2a89d27f0a082",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/2026-11-29-promises-trial-fixes/specs/review-2.report.json",
+      "archivedPath": "docs/archive/2026-11-29-promises-trial-fixes/feature/specs/review-2.report.json",
+      "sha256": "c90e2cfe229141cfda6d20c4399cb1aff9a0e0fb620eea2678ae4542ce4ca4ea",
+      "operation": "moved"
+    }
+  ]
+}
