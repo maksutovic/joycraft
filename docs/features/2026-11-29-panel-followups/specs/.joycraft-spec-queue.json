@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-ask-rule.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -95,6 +95,10 @@
       },
       "submitted": {
         "at": "2026-11-29T01:41:21.856Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-1.report.json",
+        "sha256": "1f938cf7edb4e6f717ac168ed00fd60905a5b203918c49e93acbb04488da4c70"
       }
     },
     {

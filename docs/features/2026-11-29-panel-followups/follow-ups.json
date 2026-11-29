@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "spec": 1,
+      "finding": "f1",
+      "outcome": "dismissed",
+      "reason": "Spec wording only: the pin tests already assert the live managed block; the old line remains only in historic-version fixtures, which must stay true."
+    }
+  ]
+}
