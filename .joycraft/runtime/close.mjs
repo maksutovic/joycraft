@@ -3,7 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realp
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { archiveFeature } from './archive.mjs';
-import { tidyVerify } from './cleanup.mjs';
+import { promiseChecks, tidyVerify } from './cleanup.mjs';
 import { readConfig, workPaths } from './config.mjs';
 import { readLease, release } from './coordinator.mjs';
 import { templateArgv } from './dispatch-start.mjs';
@@ -21,13 +21,16 @@ import { managedClose, managedOpen } from './wiring.mjs';
 // Before any change it runs the recorded focused test command on the `test:`
 // files, so a red run refuses like any other soft problem.
 // With --feature it ends the session of a queue whose specs are all done: the
-// session-end steps (records, tidy, prune, lease, archive) as one command.
-// It never amends and never pushes.
-const usage = 'Usage: close.mjs <slug> -m "<message>" [--accept] [--root <project>] | close.mjs --feature <slug> --session <id> --context <page>[,<page>] [--root <project>]';
+// session-end steps (records, tidy, promises, prune, lease, archive) as one
+// command. A broken promise not named by --accept-promise stops it before the
+// prune and the archive and exits 3. It never amends and never pushes.
+const usage = 'Usage: close.mjs <slug> -m "<message>" [--accept] [--root <project>] | close.mjs --feature <slug> --session <id> --context <page>[,<page>] [--accept-promise <page>:<line>]... [--root <project>]';
 const queueName = 'specs/.joycraft-spec-queue.json';
 const logFile = '.joycraft/local/small-jobs.jsonl';
 
 class Refusal extends Error {}
+// A broken promise: close stops before the archive and exits 3.
+class Hold extends Error {}
 
 export function parseArgs(argv) {
   const options = { accept: false, root: '.', slug: null, message: null };
@@ -252,13 +255,13 @@ export function close(argv) {
 }
 
 export function parseFeatureArgs(argv) {
-  const options = { root: '.', feature: null, session: null, context: null };
-  const names = { '--feature': 'feature', '--session': 'session', '--context': 'context', '--root': 'root' };
+  const options = { root: '.', feature: null, session: null, context: null, acceptPromise: [] };
+  const names = { '--feature': 'feature', '--session': 'session', '--context': 'context', '--root': 'root', '--accept-promise': 'acceptPromise' };
   for (let index = 0; index < argv.length; index += 1) {
     const key = names[argv[index]];
     const value = argv[index += 1];
     if (!key || value === undefined || value.startsWith('--')) throw new Error(usage);
-    options[key] = value;
+    if (key === 'acceptPromise') options.acceptPromise.push(value); else options[key] = value;
   }
   if (!options.feature || !options.session?.trim() || !options.context) throw new Error(usage);
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(options.feature)) throw new Error(`The slug must be one folder name: ${options.feature}`);
@@ -356,6 +359,19 @@ export function closeFeature(argv) {
     const tidy = tidyVerify({ root });
     if (tidy.status === 'pass' && tidy.message) { run(root, ['commit', '-q', '-a', '-m', tidy.message]); commits.push(run(root, ['rev-parse', '--short', 'HEAD'])); }
   });
+  // A broken promise holds the push before the archive: session end asks the person, then closes again.
+  const held = [];
+  step('promises', () => {
+    const skipped = [];
+    for (const item of promiseChecks(root, paths.context, skipped)) {
+      const row = `${item.path}:${item.line}`;
+      if (options.acceptPromise.includes(row)) notes.push(`Note: promise accepted: ${row}: ${item.detail}`);
+      else held.push(`Hold the push: ${row}: ${item.detail}. Ask the person: fix it in one more spec, change or remove the promise, or open the PR anyway (close again with --accept-promise ${row}).`);
+    }
+    for (const item of skipped) notes.push(`Note: promise skipped: ${item.promise} (${item.reason})`);
+  });
+  const count = `${specs.length} of ${specs.length} specs done.`;
+  if (held.length) throw new Hold([`Path: feature. ${count} Commits: ${commits.join(', ') || 'none'}. Held: nothing archived.`, ...held, ...notes].join('\n'));
   step('prune', () => {
     for (const item of pruneWorktrees({ root, apply: true }).plan) if (item.action === 'keep') notes.push(`Note: kept worktree ${item.path}: ${item.reason}`);
   });
@@ -367,7 +383,6 @@ export function closeFeature(argv) {
   });
   for (const file of namedTests) notes.push(`Note: ${file.path}:${file.line} names ${folder}; if the test reads the folder, change the path to ${archived.destination}/feature, run it, and commit.`);
   if (archived.afterArchive && !archived.afterArchive.ok) notes.push(`Note: the after-archive hook failed (exit ${archived.afterArchive.exitCode}): ${archived.afterArchive.command}`);
-  const count = `${specs.length} of ${specs.length} specs done.`;
   return [`Path: feature. ${count} Commits: ${commits.join(', ')}. Archive: ${archived.destination}.`, ...notes].join('\n');
 }
 
@@ -375,6 +390,7 @@ export function main(argv = process.argv.slice(2)) {
   try {
     process.stdout.write(`${close(argv)}\n`);
   } catch (error) {
+    if (error instanceof Hold) { process.stdout.write(`${error.message}\n`); process.exitCode = 3; return; }
     if (error instanceof Refusal) { process.stderr.write(`${error.message}\n`); process.exitCode = 2; return; }
     process.stderr.write(`Close stopped: ${error.message}\n`);
     process.exitCode = 1;

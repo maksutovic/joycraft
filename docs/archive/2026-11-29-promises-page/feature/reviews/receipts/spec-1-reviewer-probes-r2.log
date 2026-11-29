@@ -1,0 +1,27 @@
+== R1 round-1 P2 repro (backtick fence above real table)
+tidy exit 2
+findings: [[13,"Promise broke: Real one (touch real-ran.txt; exit 4 exit 4)"]]
+more: 0 skipped: []
+real row RAN
+== R2 tilde fence above real table
+tidy exit 2
+findings: [[11,"Promise broke: Real (exit 5 exit 5)"]]
+more: 0 skipped: []
+== R3 indented (list) fence above real table
+tidy exit 2
+findings: [[13,"Promise broke: Real (exit 6 exit 6)"]]
+more: 0 skipped: []
+== R4 CRLF page with fence
+tidy exit 2
+findings: [[10,"Promise broke: Real (exit 7 exit 7)"]]
+more: 0 skipped: []
+== R5 quick and plain report run nothing
+plain exit 2
+marker after plain: absent
+promise	report	tidy: a promise on <paths.context>/promises.md whose Check command exits non-zero, or a row with no command
+== R6 limit: 12 stale-date findings on an earlier context page plus one broken promise
+tidy exit 2
+findings: [[5,"Promise broke: Real (exit 8 exit 8)"]]
+more: 0 skipped: []
+all checks: new-doc:docs/context, promise:docs/context/promises.md
+joycraft-evidence: {"wallMs":2578,"load":[13.63134765625,13.63134765625],"cores":14,"loaded":false,"argv":["bash","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/probes-r2.sh"],"exitCode":0,"timedOut":false,"revision":"557054d13b6f667b2c7943a00cbe665c2650137f","dirty":true}

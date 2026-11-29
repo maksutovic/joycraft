@@ -13,6 +13,11 @@ read-only form: `status.mjs` without `--fix`, `cleanup.mjs tidy` to report,
 the prune preview without `--apply`, the archive preview without `--apply`.
 Gate messages, cleanup fixes and the lease release also wait.
 
+At feature close, for each brief `Done when` line that sets a level that
+should keep holding, propose one promise row with its command and the measured value
+([knowledge](../../../.joycraft/references/knowledge.md)); write it only on a
+yes. With no such line, ask no question.
+
 When every spec of the queue is done, run `node .joycraft/runtime/close.mjs --feature <slug> --session <id> --context <pages>`
 and act on what it prints. Use the steps below only when it refuses or the queue
 is not finished.
@@ -46,7 +51,7 @@ archive a feature whose question the user asked to wait.
 When an `UNVERIFIED` review names only an environment condition, record it and
 arrange a fresh review once it is fixed; make no unchanged-code fix round.
 
-Route each reusable fact the session established (a decision, a trap, a reference, a production fact) to its one home, as [knowledge guidance](../../../.joycraft/references/knowledge.md) says. Leave feature intent in the brief.
+Route each reusable fact the session established to its one home, as [knowledge guidance](../../../.joycraft/references/knowledge.md) says. Leave feature intent in the brief.
 
 Write nothing temporal into an entry file or a guide: a date, a status or a hand-off goes to its record, as the [cleanup reference](../../../.joycraft/references/cleanup.md#what-to-find-on-each-page) says.
 
@@ -77,22 +82,16 @@ when the session used parallel mutable workers.
 
 ## Archive last
 
-Archive only after the host has ended active work for a feature. It is never a
-completion action: do not invoke it from `complete`, `verify`, a hook, or while
-a worker or unfinished dependent needs the feature paths. Read
+Archive only after the host has ended active work for a feature, never while a
+worker or unfinished dependent needs the feature paths. Read
 [archive guidance](../../../.joycraft/references/archive.md) before
 preparing the host attestation.
 
-Use the archive CLI's default preview first. It requires `phase=session-end`, a
-quiescent host attestation, durable constraints already carried into current
-context, every queue spec `done`, accepted independent PASS reports or
-historical owner-acceptance records bound to their retained failed/unverified
-reports, intact historical receipts, and no completion journal. Apply is the
-separate explicit step:
+Preview first (it names each unmet requirement), then run it again with
+`--apply`:
 
 ```sh
 node .joycraft/runtime/archive.mjs archive --feature <slug> --phase session-end --attestation <attestation.json>
-node .joycraft/runtime/archive.mjs archive --feature <slug> --phase session-end --attestation <attestation.json> --apply
 ```
 
 Keep historical reports as they are. Never describe old code hashes as a new
@@ -114,7 +113,10 @@ docs it relinked and the path edits in the tests the preview listed.
 
 ## One push
 
-Then make one push that carries these commits and opens the PR, or updates the
+A `promise` finding holds the push: ask to fix it in one more spec, change or
+remove the promise, or open the PR anyway (`--accept-promise <page>:<line>`),
+then rerun `close.mjs`. With no
+`promise` finding, make one push that carries these commits and opens the PR, or updates the
 open one. With no remote, make the same commits, skip the push and say the work
 is local. After merge, session end does nothing more: say that the next session
 start checks, read-only, that the change deployed and works.

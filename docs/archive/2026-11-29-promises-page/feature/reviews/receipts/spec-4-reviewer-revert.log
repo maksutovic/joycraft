@@ -1,0 +1,42 @@
+## scratch clone at b5e5da8c; revert 1: drop && !entryNamed(file) in payload cleanup.mjs
+ payload/.joycraft/runtime/cleanup.mjs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ RUN  v3.2.4 /private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/r4
+ ❯ tests/runtime-cleanup-tidy.test.ts (13 tests | 1 failed | 10 skipped) 1323ms
+   ↓ tidy finds a stateless range > [AC:spec-2-1] a feature branch uses the merge base with main
+   ↓ tidy finds a stateless range > [AC:spec-2-1] a trunk-only repo uses the last 7 days, approximate
+   ↓ tidy finds a stateless range > [AC:spec-2-1] a trunk-only repo uses at most 100 commits when the 7 days hold more
+   ↓ tidy finds a stateless range > [AC:spec-2-1] after a squash merge the branch still measures from its fork point; --base overrides
+   ↓ tidy finds a stateless range > [AC:spec-2-2] a shallow clone and a plain folder each give one skipped entry and exit 0
+   ↓ tidy reports > [AC:spec-2-3] new-doc groups added Markdown by folder, outside features and archive
+   × tidy reports > [AC:spec-4-1] new-doc skips a page the map names 459ms
+   ↓ tidy reports > [AC:spec-2-4] at most 10 findings, context pages first, then more
+   ↓ tidy review fixes > [review-a-1] removing a 2.4 MB lockfile and a 2.4 MB source file does not overflow the Git buffer
+   ↓ tidy review fixes > [review-a-7] a detached HEAD at the trunk tip reads the recent window, like the trunk
+   ✓ tidy 1.9.1 cleanup fixes > [AC:spec-3-1] new-doc skips a backlog* file under the docs root, in any case; other new docs still count  429ms
+   ↓ tidy 1.9.1 cleanup fixes > [AC:spec-3-5] tidy run from a subfolder finds the project root: same findings, and its checks: run
+   ✓ tidy 1.9.2 backlog folder in any case > [AC:spec-2-2] new-doc skips a file in a backlog folder of any letter case; other new docs still count  434ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/runtime-cleanup-tidy.test.ts > tidy reports > [AC:spec-4-1] new-doc skips a page the map names
+AssertionError: expected [ [ 'docs/context', [ …(2) ] ] ] to deeply equal [ [ 'docs/context', …(1) ] ]
+[32m- Expected[39m
+[31m+ Received[39m
+[31m+       "docs/context/promises.md",[39m
+ ❯ tests/runtime-cleanup-tidy.test.ts:113:92
+    111|     git(root, ['add', '.']); git(root, ['commit', '-q', '-m', 'docs']);
+      Tests  1 failed | 2 passed | 10 skipped (13)
+exit=
+## revert 2: restore 'Codex drops the file past 32,768 bytes' in payload knowledge.md and docs/context/promises.md
+ docs/context/promises.md                  | 2 +-
+ payload/.joycraft/references/knowledge.md | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+   × promises page text > [AC:spec-4-2] the 32 KB promise names the Codex read limit 5ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/promises-page-text.test.ts > promises page text > [AC:spec-4-2] the 32 KB promise names the Codex read limit
+AssertionError: expected '# Project knowledge stays current The…' to contain 'Codex stops reading AGENTS.md at 32,7…'
+      Tests  1 failed | 7 skipped (8)
+exit=
+## restored; rerun both
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+exit=

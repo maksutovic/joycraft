@@ -18,7 +18,7 @@ The `joycraft` npm package. Its CLI installs and updates Joycraft, a skill bundl
 ## Rules
 
 - While a spec is built, run only its own test files (the focused test). The gate in the Commands table runs once per spec, before it is accepted; `joycraft.yaml` records both. `pnpm test` runs once in an agent shell or CI; do not add `--run`.
-- Commit style: `verb: concise message`.
+- Commit style: `type: concise message`, with type `feat`, `fix`, `docs`, `chore`, `test` or `release`.
 - Work on a feature branch with a descriptive name (`feature/<spec-name>`). Never push to main; every change reaches main through a PR.
 - Push after each accepted spec. Session end opens one PR when no spec of the queue can start.
 - Implement from the atomic specs in `docs/features/<slug>/specs/`.
@@ -54,6 +54,7 @@ pnpm build && node dist/cli.js init /tmp/test-project --yes   # try the CLI as n
 | `docs/guides/releasing.md` | Changing release, version or publish behavior |
 | `docs/context/institutional-knowledge.md` | Looking for a convention or constraint the code does not show |
 | `docs/context/dangerous-assumptions.md` | Before trusting a belief about this repo; add a row when one turns out false |
+| `docs/context/promises.md` | Changing anything a promise covers, or adding a promise |
 
 **Records** (search them; do not read them at the start):
 

@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "kind": "joycraft-archive-recovery",
+  "feature": "promises-page",
+  "source": "docs/features/2026-11-29-promises-page",
+  "destination": "docs/archive/2026-11-29-promises-page",
+  "stage": "docs/archive/.2026-11-29-promises-page.staging-49153-1795991273009",
+  "phase": "session-end",
+  "featureFiles": [
+    {
+      "path": "docs/features/2026-11-29-promises-page/brief.md",
+      "sha256": "322a6c7773d6e2017cb8132c022db37622998062646e0708f61c37157dc33811"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/follow-ups.json",
+      "sha256": "7c4241049e1bdcb2d49f1c7ea3844826eb8a70c51a57df9e6118df37e6ae5c1f"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/receipts/spec-1-implementer-focused-20261129T214413834Z-1459-1.log",
+      "sha256": "c451b80589b0565a2b5e5b402c72e9bdde329c02d25c559b9d4af53de3e985ee"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/receipts/spec-2-implementer-focused-20261129T220310299Z-71168-1.log",
+      "sha256": "32bd46bb995120a77ca70aeaace63dfedc37063813467987d0cdcac699c303d0"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/receipts/spec-3-implementer-break-check.log",
+      "sha256": "c8932aef56ab8fb5dc39c62a38c37e1754760efec59e200ae8d507beff06e9a7"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/receipts/spec-4-implementer-focused-r2.log",
+      "sha256": "e241d0bbf756733488504dad346804823c1e42f19f79c4eabc3e87d4649f9963"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/receipts/spec-4-implementer-focused.log",
+      "sha256": "e034f28da0d8a747dc4f2e39680478a05318b9dcfc56f60b14acb2bdf0c8d092"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-close-hold.log",
+      "sha256": "fb9c9c99a9062c0666cdd1c2f315ad9bc782aa9d5510aad799ce4cd0a2baa444"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-close-r2.log",
+      "sha256": "c09c31598d9b4b47c9bc6d2e768282fa50afa1c0455f5d5b8ca6b02cca7bbafe"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T215037968Z-96471-1.log",
+      "sha256": "0d50a759d2384e20bc3d914a9eaa8fb0aa4bee9fda257d5c4c3483093b370838"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T215559730Z-61091-1.log",
+      "sha256": "16f0d9f02fb2df352d00850252ba1e8a850c1decadc154ca5f67e989d5c3c0cf"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T220705109Z-89283-1.log",
+      "sha256": "843d37d3e6e825e65c5af420f191dcdfe76a5fdfb9a2c33dabd20926c3584fa2"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T221705668Z-34036-1.log",
+      "sha256": "6a0d63144458eb0bb7a9d5710998d47ef3a14da3f254857e0adea90e566cfe4a"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T222217226Z-16942-1.log",
+      "sha256": "00c38d253949ed7331be7c1549051982f898eb07c61609db4fcb1f93ac211af0"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-probes-r2.log",
+      "sha256": "7a63257baee40b80f59c374a10ef5c2ab741438a09aa4b0fa640691cd9860417"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-probes-r3.log",
+      "sha256": "51c484c11c701adb0532aa08cfad340206f1809f0c2e13c55a4a336aa2681e16"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-probes-r4.log",
+      "sha256": "c28cfdaa6324c58b704220541fd523fe31bcb052f593200f4f0cfe4033ab4614"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-probes-r5.log",
+      "sha256": "d212e11235c632e6224d1e65849c487fd9afad9eba07372c3f7e99b64f596d32"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-probes.log",
+      "sha256": "31855bd1ad65276ece6239250e35a9dc18c88bb0b4c934c7f6860533abecfbb9"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-revert-r2.log",
+      "sha256": "9e8eb540915c93f2e8997e8209267a246e36bb13c359d990b75c13ef26d8db60"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-revert-r3.log",
+      "sha256": "929fc85ffa860501c481d70cc91bde6cd00c010048a19516350e9abde1183a8d"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-revert-r4.log",
+      "sha256": "b33e77146d7ece7ca2e63ac644333c5e18e0da665836e39e5e5707245a6b2dad"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-revert-r5.log",
+      "sha256": "3bbfa5fe153333fb0f672690c79087bb58ee1690a92a080e8fcceaedc87c5600"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-revert.log",
+      "sha256": "0a184331027f45e44065f698750cfc8e6e75d543ab5215af570658ab971e141e"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-focused-20261129T220703094Z-89143-1.log",
+      "sha256": "23e83efced6d784702767d052b12c78ddc43279f566aea2e3b1a9d72b395f8fe"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-focused-20261129T221709905Z-34230-1.log",
+      "sha256": "774624ce8c7b1cb7e2e1ee4bdd7c2ad08c0af97f3504ce9c028e7587d9fdb6d4"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-focused-20261129T222126334Z-16153-1.log",
+      "sha256": "e819f9c8a83eb525d458c217d6eac48ce4a998501306055f5138fe7040a8d82d"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-probes-r2.log",
+      "sha256": "b404dcafb424b521b7405b53b628787c0b396ea5fb38c3569c16867a05f48824"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-probes.log",
+      "sha256": "2d6f3fb351f4ae1f21f6d23bf724378f36e9567bb4cf013e5a5b1b2d1d96708d"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-revert-r2.log",
+      "sha256": "a6b7c63aba19b3ac2069681118594254a3411eb7c11b177138f72ff9edc20e37"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-revert.log",
+      "sha256": "00e92b39a268d67f6947e82bf5efaf150f3b36885c0c9c51a61e57ecbb22ff5d"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-3-reviewer-map.log",
+      "sha256": "69f070c56b041c99389c42a1adea769559d025977ab15313293ef604c7192cf2"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-3-reviewer-probes.log",
+      "sha256": "ee47bed2a08374a248470809486c612dfa988db190282e3850181933c71c1d93"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-3-reviewer-r2-map.log",
+      "sha256": "69f070c56b041c99389c42a1adea769559d025977ab15313293ef604c7192cf2"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-3-reviewer-r2-probes.log",
+      "sha256": "1036cf3c35649d21eb271d106c88d7c78b594b50e83b4bebcf55932f35a3ea89"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-3-reviewer-r2-tidy.log",
+      "sha256": "caeefc9f9dcf7508c5cc9d3d35201ea1876ae22f26f3315c775f0455add2dd5f"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-3-reviewer-tidy.log",
+      "sha256": "89518d1884da3c44f142632bc63d9c12feda2ca1adb356ab2f309ec3d1c9a7ae"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-4-reviewer-focused-20261129T221700292Z-33884-1.log",
+      "sha256": "b7b206189846f29dc9dfbd2abf13e55ad351c16ae1090a9c9ff62ccdb81568fc"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-4-reviewer-focused-20261129T222211856Z-16764-1.log",
+      "sha256": "52d6f5386400dc2032117b646f095bba7974c6b8a2790ff8281fac1103de44a2"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-4-reviewer-probes-r2.log",
+      "sha256": "da4e53f13648f1f154ebce1df4a4b126d25538321119e593efb62c13f024ae76"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-4-reviewer-probes.log",
+      "sha256": "9d08eb29b5552cd264788596ce06fd0579cfcfe595353629b18c765bde14c8a1"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-4-reviewer-revert-r2.log",
+      "sha256": "92d52823d1768789fcf7bb4081f1d8beda588db681cd9201430fef3542e8f022"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-4-reviewer-revert.log",
+      "sha256": "b44f1be5c5f5d1b119fc835705c26a8757a566d04fc98169b7e772c45d5edab0"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/.joycraft-spec-queue.json",
+      "sha256": "933404d28841d1361e4bbe153f94d97ef287f26fb9d036e1075120ef011ac36e"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+      "sha256": "4fcd95c0c6cd48fae2b06be58ddcbd70be83787cf5751b533c9076757054fe45"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+      "sha256": "6d1cfaed7dd7ec04ef61fe7a54bd0c4f1d5f4ac3ce7cad4b66fcf512a12c9ed3"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/03-dogfood-page.md",
+      "sha256": "b2966b71078b95242ebeb6169e8a487a490fac53dcb8c98f51fd9033c082dc79"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/04-review-follow-ups.md",
+      "sha256": "f7fa74a1e3e3004d0234157d3fca17c6f531f32c36a4cd1eff9c689b61f7cd8f"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/review-1-r2.report.json",
+      "sha256": "a876c7e95205bfcd810124d246104ee8cb862ccef6917e6f7c7361c30f5711d8"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/review-1-r3.report.json",
+      "sha256": "2c6bdd478297dd5561ce5448e5eef0443d9a51a3fa2401563a927d4b542aec4f"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/review-1-r4.report.json",
+      "sha256": "360de8b52feb73d7a31306bba1b9fc821c6066b36082c79a7b0d5cbdefe04f6c"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/review-1-r5.report.json",
+      "sha256": "4eadda70642ce2a68ae3b1a95b5085c9e90ae22cb26068f6e718c45c802c9754"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/review-1.report.json",
+      "sha256": "3a68aa2a213e6a64a0261c703f1a8b9c10e1688747cd4f8c220e187ae8cbec26"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/review-2-r3.report.json",
+      "sha256": "a1f45d7775079085aaf99ecab5ae776f62fa2fcf9c2ee892b1f5cbd9abd15f79"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/review-2.report.json",
+      "sha256": "08a4ecad7f8ce609045efad6f105d74f8b560cbfcb0feb141c38e38233fa69d0"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/review-3-r2.report.json",
+      "sha256": "b97872a7798cfe2fb9866f0435b75f55c41e326028ae01c5c759f77f6083c0eb"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/review-3.report.json",
+      "sha256": "e20807eae101c4395e46947a371b76955413d3d46b24c7e551686388021211f6"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/review-4-r2.report.json",
+      "sha256": "911e9389993c5f5ee442f198d3a1469561e4c693139c2b93c52d6cfffbd08b87"
+    },
+    {
+      "path": "docs/features/2026-11-29-promises-page/specs/review-4.report.json",
+      "sha256": "76d24f6bc22270c0e4e42790ef609035eb802c910227fe359eefd8c18f10fcad"
+    }
+  ],
+  "copiedEvidence": [],
+  "requirementHistory": []
+}

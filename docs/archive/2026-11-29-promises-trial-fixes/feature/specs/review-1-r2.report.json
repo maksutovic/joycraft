@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "fc662b72a44ea49ebd8e135aada3e869bcf75318",
+    "queuePath": "docs/features/2026-11-29-promises-trial-fixes/specs/.joycraft-spec-queue.json",
+    "specId": 1,
+    "specPath": "docs/features/2026-11-29-promises-trial-fixes/specs/01-setup-proposal.md",
+    "criteria": [
+      {
+        "id": "spec-1-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/specs/01-setup-proposal.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/specs/01-setup-proposal.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/specs/01-setup-proposal.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-4",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/specs/01-setup-proposal.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "CHANGELOG.md",
+        "kind": "code",
+        "sha256": "dab21e3aaaa857c6329e821391162057d4f838e4b8f19a065aa8ee88d4af1055",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-trial-fixes/brief.md",
+        "kind": "requirement",
+        "sha256": "5d850fc197e1244bd6129cf8115d6e147951c3ba0f873a641c7355616d7ecbcd",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-trial-fixes/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "5562bf32213c48fdd28a205d3494b94a437852ac4604592c16b68f41758e554c",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-trial-fixes/specs/01-setup-proposal.md",
+        "kind": "requirement",
+        "sha256": "880bdf99927e9217602e4055ff4cda5ddbfe389de214bfff7fa61e2b481a5550",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "docs/research/2026-11-29-promises-trial.md",
+        "kind": "requirement",
+        "sha256": "335c3fd7eb2ffd1a4090b163df8c6e844e334c21ba86862881e99bd66bc0fa17",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/knowledge.md",
+        "kind": "code",
+        "sha256": "151a12d49d1558b6c96c37787d26de9f3ddabf1095cc7b747a6fd0bef1e6d23b",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/setup.md",
+        "kind": "code",
+        "sha256": "9ea7eaf4f9b365f4a7b50c9e41f62e8537bfe50333af2ec33252dba9a6980317",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/promises-page-text.test.ts",
+        "kind": "check",
+        "sha256": "317cdb319eedbcfd7726a42744a31704f32be96507ddef10789258d3e1d66ee1",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1
+        ]
+      },
+      "governing": []
+    },
+    "identity": "aa537939898c3ee1cbbe50ac09949567372892007b2848d6188bf83ccb55a84f"
+  },
+  "implementerSessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+  "reviewer": {
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude",
+      "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+      "agentId": "a0f44e9cb588d39a5"
+    }
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "flow-spec-1-1",
+      "subjectIdentity": "aa537939898c3ee1cbbe50ac09949567372892007b2848d6188bf83ccb55a84f",
+      "criteria": [
+        "spec-1-1"
+      ],
+      "representativeInput": "Setup Promises bullet in payload/.joycraft/references/setup.md (current bytes)",
+      "expected": "Proposes only a guarantee stated or CI-checked that tests.gate does not cover; never a gate check",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused test 9/9 green, exit 0. Bullet reads \"propose a promise only for a guarantee the project states, or CI checks, that the test gate (`tests.gate`) does not cover, never a check the gate already runs\"; \"already keeps\" gone. With base setup.md and knowledge.md restored in a scratch copy the test goes red (2 failed, 7 passed, exit 1).",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-focused-20261129T230428912Z-55418-1.log",
+              "sha256": "c263033d3ef4e23fceae136f1865d6500abf3f18013f6b8892da216bbf14f20e"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-mutation-r2-20261129T2315-61308.log",
+              "sha256": "6de1bfb13fd8461e7cef8fd2cb29556b0b2c9fecd2777b9778ff26ee0539742e"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "Text-only change; agent behaviour during a real setup run was not exercised."
+      ]
+    },
+    {
+      "id": "flow-spec-1-2",
+      "subjectIdentity": "aa537939898c3ee1cbbe50ac09949567372892007b2848d6188bf83ccb55a84f",
+      "criteria": [
+        "spec-1-2"
+      ],
+      "representativeInput": "Same bullet",
+      "expected": "Run each command on the current checkout first; drop one that fails or needs local env or gitignored files",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused test green. Bullet says \"run each command on the current checkout before you propose it, and drop one that fails or needs local env or gitignored files\"; still one sentence.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-focused-20261129T230428912Z-55418-1.log",
+              "sha256": "c263033d3ef4e23fceae136f1865d6500abf3f18013f6b8892da216bbf14f20e"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "Text-only change; agent behaviour during a real setup run was not exercised."
+      ]
+    },
+    {
+      "id": "flow-spec-1-3",
+      "subjectIdentity": "aa537939898c3ee1cbbe50ac09949567372892007b2848d6188bf83ccb55a84f",
+      "criteria": [
+        "spec-1-3"
+      ],
+      "representativeInput": "Same bullet, nothing qualifies",
+      "expected": "Propose none and say nothing about promises",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused test green. Bullet ends \"with none left, propose none and say nothing about promises\".",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-focused-20261129T230428912Z-55418-1.log",
+              "sha256": "c263033d3ef4e23fceae136f1865d6500abf3f18013f6b8892da216bbf14f20e"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "Text-only change; agent behaviour during a real setup run was not exercised."
+      ]
+    },
+    {
+      "id": "flow-spec-1-4",
+      "subjectIdentity": "aa537939898c3ee1cbbe50ac09949567372892007b2848d6188bf83ccb55a84f",
+      "criteria": [
+        "spec-1-4"
+      ],
+      "representativeInput": "knowledge.md promise paragraph",
+      "expected": "States a promise command must pass on a clean checkout with no local env files",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused test green. knowledge.md: \"A Check must pass on a clean checkout with no local env files.\" Red on the reverted scratch copy.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-focused-20261129T230428912Z-55418-1.log",
+              "sha256": "c263033d3ef4e23fceae136f1865d6500abf3f18013f6b8892da216bbf14f20e"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-mutation-r2-20261129T2315-61308.log",
+              "sha256": "6de1bfb13fd8461e7cef8fd2cb29556b0b2c9fecd2777b9778ff26ee0539742e"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "Text-only change; agent behaviour during a real setup run was not exercised."
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "note-outside-r2-1",
+      "class": "note",
+      "origin": "new",
+      "at": ".agents/skills/joycraft-session-end/SKILL.md",
+      "summary": "Changed file not declared by any spec of the queue: .agents/skills/joycraft-session-end/SKILL.md. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-r2-2",
+      "class": "note",
+      "origin": "new",
+      "at": ".claude/skills/joycraft-session-end/SKILL.md",
+      "summary": "Changed file not declared by any spec of the queue: .claude/skills/joycraft-session-end/SKILL.md. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-r2-3",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/installation.json",
+      "summary": "Changed file not declared by any spec of the queue: .joycraft/installation.json. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-r2-4",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/references/knowledge.md",
+      "summary": "Changed file not declared by any spec of the queue: .joycraft/references/knowledge.md. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-r2-5",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/references/setup.md",
+      "summary": "Changed file not declared by any spec of the queue: .joycraft/references/setup.md. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-r2-6",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/runtime/cleanup.mjs",
+      "summary": "Changed file not declared by any spec of the queue: .joycraft/runtime/cleanup.mjs. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-r2-7",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/runtime/close.mjs",
+      "summary": "Changed file not declared by any spec of the queue: .joycraft/runtime/close.mjs. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-r2-8",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/follow-ups.json",
+      "summary": "Changed file not declared by any spec of the queue: docs/features/2026-11-29-promises-trial-fixes/follow-ups.json. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-r2-9",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/receipts/spec-1-implementer-focused-20261129T225647552Z-3723-1.log",
+      "summary": "Changed file not declared by any spec of the queue: docs/features/2026-11-29-promises-trial-fixes/receipts/spec-1-implementer-focused-20261129T225647552Z-3723-1.log. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-r2-10",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/receipts/spec-2-implementer-focused-20261129T230039204Z-6507-1.log",
+      "summary": "Changed file not declared by any spec of the queue: docs/features/2026-11-29-promises-trial-fixes/receipts/spec-2-implementer-focused-20261129T230039204Z-6507-1.log. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-r2-11",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-focused-20261129T225812107Z-5201-1.log",
+      "summary": "Changed file not declared by any spec of the queue: docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-focused-20261129T225812107Z-5201-1.log. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-r2-12",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-mutation-20261129T2310-5705.log",
+      "summary": "Changed file not declared by any spec of the queue: docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-mutation-20261129T2310-5705.log. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-r2-13",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/specs/.joycraft-spec-queue.json",
+      "summary": "Changed file not declared by any spec of the queue: docs/features/2026-11-29-promises-trial-fixes/specs/.joycraft-spec-queue.json. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-r2-14",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/specs/review-1.report.json",
+      "summary": "Changed file not declared by any spec of the queue: docs/features/2026-11-29-promises-trial-fixes/specs/review-1.report.json. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-r2-15",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Changed file not declared by any spec of the queue: payload/PIN. Installed-copy sync, re-pin or queue/review bookkeeping; installed setup.md and knowledge.md are byte-identical to payload."
+    },
+    {
+      "id": "note-reopen-diff",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/promises-page-text.test.ts:12",
+      "summary": "Reopen cause checked: spec 2 changed only the spec-2-4 hold test and the CHANGELOG hold bullet; spec-1 tests (lines 38, 60) and the CHANGELOG setup bullet are unchanged and still match setup.md and knowledge.md."
+    },
+    {
+      "id": "note-can-fail-r2",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-mutation-r2-20261129T2315-61308.log",
+      "summary": "Can-the-test-fail: base setup.md and knowledge.md restored in a scratch copy; spec-1-1..1-3 and spec-1-4 tests go red (2 failed, 7 passed, exit 1)."
+    },
+    {
+      "id": "followup-shipped-row",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "docs/context/shipped.md:13",
+      "summary": "The 1.13.0 shipped row still says setup \"proposes up to three kept promises\"; the CHANGELOG 1.13.0 entry now says the narrowed rule. Update the row at session end.",
+      "assumption": "shipped.md is a record updated at session end, not part of this spec scope."
+    }
+  ],
+  "createdAt": "2026-11-29T23:05:34.687Z",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d"
+  }
+}

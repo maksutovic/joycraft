@@ -1,0 +1,29 @@
+
+> joycraft@1.12.0 test /Users/compiler/Developer/Joycraft/projects/joycraft
+> vitest tests/runtime-cleanup-tidy.test.ts tests/promises-page-text.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/projects/joycraft[39m
+
+ [32m✓[39m tests/promises-page-text.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32m✓[39m tests/runtime-cleanup-tidy.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 6998[2mms[22m[39m
+   [33m[2m✓[22m[39m tidy finds a stateless range[2m > [22m[AC:spec-2-1] a feature branch uses the merge base with main [33m 702[2mms[22m[39m
+   [33m[2m✓[22m[39m tidy finds a stateless range[2m > [22m[AC:spec-2-1] a trunk-only repo uses the last 7 days, approximate [33m 873[2mms[22m[39m
+   [33m[2m✓[22m[39m tidy finds a stateless range[2m > [22m[AC:spec-2-1] a trunk-only repo uses at most 100 commits when the 7 days hold more [33m 470[2mms[22m[39m
+   [33m[2m✓[22m[39m tidy finds a stateless range[2m > [22m[AC:spec-2-1] after a squash merge the branch still measures from its fork point; --base overrides [33m 959[2mms[22m[39m
+   [33m[2m✓[22m[39m tidy finds a stateless range[2m > [22m[AC:spec-2-2] a shallow clone and a plain folder each give one skipped entry and exit 0 [33m 325[2mms[22m[39m
+   [33m[2m✓[22m[39m tidy reports[2m > [22m[AC:spec-2-3] new-doc groups added Markdown by folder, outside features and archive [33m 429[2mms[22m[39m
+   [33m[2m✓[22m[39m tidy reports[2m > [22m[AC:spec-4-1] new-doc skips a page the map names [33m 390[2mms[22m[39m
+   [33m[2m✓[22m[39m tidy reports[2m > [22m[AC:spec-2-4] at most 10 findings, context pages first, then more [33m 394[2mms[22m[39m
+   [33m[2m✓[22m[39m tidy review fixes[2m > [22m[review-a-1] removing a 2.4 MB lockfile and a 2.4 MB source file does not overflow the Git buffer [33m 502[2mms[22m[39m
+   [33m[2m✓[22m[39m tidy review fixes[2m > [22m[review-a-7] a detached HEAD at the trunk tip reads the recent window, like the trunk [33m 447[2mms[22m[39m
+   [33m[2m✓[22m[39m tidy 1.9.1 cleanup fixes[2m > [22m[AC:spec-3-1] new-doc skips a backlog* file under the docs root, in any case; other new docs still count [33m 399[2mms[22m[39m
+   [33m[2m✓[22m[39m tidy 1.9.1 cleanup fixes[2m > [22m[AC:spec-3-5] tidy run from a subfolder finds the project root: same findings, and its checks: run [33m 715[2mms[22m[39m
+   [33m[2m✓[22m[39m tidy 1.9.2 backlog folder in any case[2m > [22m[AC:spec-2-2] new-doc skips a file in a backlog folder of any letter case; other new docs still count [33m 393[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m21 passed[39m[22m[90m (21)[39m
+[2m   Start at [22m 14:20:12
+[2m   Duration [22m 7.24s[2m (transform 50ms, setup 0ms, collect 72ms, tests 7.04s, environment 0ms, prepare 71ms)[22m
+
+joycraft-evidence: {"wallMs":7852,"load":[12.232421875,10.87939453125],"cores":14,"loaded":false,"argv":["pnpm","test","tests/runtime-cleanup-tidy.test.ts","tests/promises-page-text.test.ts"],"exitCode":0,"timedOut":false,"revision":"dbec5728ff0cfa911dffdf706aedff3a836bf15c","dirty":true}

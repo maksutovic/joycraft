@@ -3,7 +3,7 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve } from 'path';
 import { createInterface } from 'node:readline/promises';
-import { applyInstall, checkWiring, doctor, formatManagedBlock, formatPlan, formatWiring, refreshManagedBlock, WIRING_SENTENCE, planInstall, readManifest, recordedHosts, recoverInstall } from './install-v1.js';
+import { applyInstall, checkWiring, doctor, formatManagedBlock, formatPlan, formatWiring, refreshManagedBlock, WIRING_SENTENCE, planInstall, readManifest, recordedHosts, recordVersion, recoverInstall } from './install-v1.js';
 import { detectLegacy, formatLegacyPlan, migrateLegacy, planLegacy, recoverLegacy } from './legacy-07.js';
 import { applyRollback, formatRollback, planRollback } from './rollback.js';
 import { GUARD_FLAG_HINT, guardQuestion, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
@@ -169,6 +169,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   if (!plan.actions.some((action) => action.kind !== 'conflict') && !plan.gitignore.length && !guardAnswer) {
     // A stale block between Joycraft's markers is rewritten even when no file changes.
     const managedBlock = mode === 'update' ? await refreshManagedBlock(root) : null;
+    if (mode === 'update') recordVersion(root, plan.to.joycraft);
     const wiring = await checkWiring(root);
     out(opts.json, { status: 'noop', exitCode: 0, version: plan.to.joycraft, hosts, plan, wiring, ...(managedBlock ? { managedBlock } : {}) },
       [`Joycraft ${plan.to.joycraft} is up to date for ${hosts.join(', ')}.`, ...formatManagedBlock(managedBlock), ...formatWiring(wiring)].join('\n'));

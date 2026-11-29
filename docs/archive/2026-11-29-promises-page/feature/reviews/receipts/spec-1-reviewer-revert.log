@@ -1,0 +1,159 @@
+724:  const all = quick ? [] : customChecks(root, config.checks, out.skipped);
+npm warn Unknown user config "onlyBuiltDependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/rev1[39m
+
+ [31m❯[39m tests/runtime-cleanup-promises.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m6 failed[39m[2m)[22m[33m 3581[2mms[22m[39m
+   [33m[2m✓[22m[39m tidy runs the promises page[2m > [22m[AC:spec-1-1] passing promises add nothing [33m 385[2mms[22m[39m
+[31m   [31m×[31m tidy runs the promises page[2m > [22m[AC:spec-1-2] broken promise points at its row[39m[33m 399[2mms[22m[39m
+[31m     → expected [] to have a length of 1 but got +0[39m
+[31m   [31m×[31m tidy runs the promises page[2m > [22m[AC:spec-1-3] missing tool is skipped, and so is a command past its timeout[39m[33m 362[2mms[22m[39m
+[31m     → expected [] to have a length of 1 but got +0[39m
+[31m   [31m×[31m tidy runs the promises page[2m > [22m[AC:spec-1-4] a promise runs from the project root[39m[33m 345[2mms[22m[39m
+[31m     → expected [] to have a length of 1 but got +0[39m
+[31m   [31m×[31m tidy runs the promises page[2m > [22m[AC:spec-1-5] no page, no change[39m[33m 1067[2mms[22m[39m
+[31m     → expected '{\n  "base": "4b825dc642cb6eb9a060e54…' to contain 'Promise broke: Never'[39m
+[31m   [31m×[31m tidy runs the promises page[2m > [22m[AC:spec-1-6] start advice and the plain report run no promise command[39m[33m 635[2mms[22m[39m
+[31m     → expected false to be true // Object.is equality[39m
+[31m   [31m×[31m tidy runs the promises page[2m > [22m[AC:spec-1-7] a row with no backticked command is one finding at its row[39m[33m 388[2mms[22m[39m
+[31m     → expected [] to have a length of 1 but got +0[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 6 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-cleanup-promises.test.ts[2m > [22mtidy runs the promises page[2m > [22m[AC:spec-1-2] broken promise points at its row
+[31m[1mAssertionError[22m: expected [] to have a length of 1 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m tests/runtime-cleanup-promises.test.ts:[2m52:19[22m[39m
+    [90m 50| [39m    const root = project(['| It runs | `true` | Always |', '| Search s…
+    [90m 51| [39m    [35mconst[39m found [33m=[39m [34mpromises[39m([34mtidy[39m(root)[33m.[39mfindings)[33m;[39m
+    [90m 52| [39m    [34mexpect[39m(found)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m   | [39m                  [31m^[39m
+    [90m 53| [39m    expect(found[0]).toMatchObject({ check: 'promise', path: PAGE, lin…
+    [90m 54| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-cleanup-promises.test.ts[2m > [22mtidy runs the promises page[2m > [22m[AC:spec-1-3] missing tool is skipped, and so is a command past its timeout
+[31m[1mAssertionError[22m: expected [] to have a length of 1 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m tests/runtime-cleanup-promises.test.ts:[2m61:21[22m[39m
+    [90m 59| [39m    [34mexpect[39m([34mpromises[39m(out[33m.[39mfindings))[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m 60| [39m    [35mconst[39m skipped [33m=[39m [34mpromises[39m(out[33m.[39mskipped)[33m;[39m
+    [90m 61| [39m    [34mexpect[39m(skipped)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m   | [39m                    [31m^[39m
+    [90m 62| [39m    [34mexpect[39m([33mJSON[39m[33m.[39m[34mstringify[39m(skipped[[34m0[39m]))[33m.[39m[34mtoContain[39m([32m'Lint is clean'[39m)[33m;[39m
+    [90m 63| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-cleanup-promises.test.ts[2m > [22mtidy runs the promises page[2m > [22m[AC:spec-1-4] a promise runs from the project root
+[31m[1mAssertionError[22m: expected [] to have a length of 1 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m tests/runtime-cleanup-promises.test.ts:[2m80:52[22m[39m
+
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-cleanup-promises.test.ts[2m > [22mtidy runs the promises page[2m > [22m[AC:spec-1-5] no page, no change
+[31m[1mAssertionError[22m: expected '{\n  "base": "4b825dc642cb6eb9a060e54…' to contain 'Promise broke: Never'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Promise broke: Never[39m
+[31m+ {[39m
+[31m+   "base": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",[39m
+[31m+   "head": "23791a10f3e1b242e0dfa34fe75c982e4572188d",[39m
+[31m+   "approximate": true,[39m
+[31m+   "findings": [[39m
+[31m+     {[39m
+[31m+       "check": "new-doc",[39m
+[31m+       "path": "docs/context",[39m
+[31m+       "count": 1,[39m
+[31m+       "files": [[39m
+[31m+         "docs/context/promises.md"[39m
+[31m+       ],[39m
+[31m+       "fixable": false,[39m
+[31m+       "detail": "1 new doc(s) in this range.",[39m
+[31m+       "fix": "Carry durable facts to their context home; leave the doc as working material."[39m
+[31m+     }[39m
+[31m+   ],[39m
+[31m+   "more": 0,[39m
+[31m+   "standing": 1,[39m
+[31m+   "skipped": [][39m
+[31m+ }[39m
+[31m+[39m
+
+[36m [2m❯[22m tests/runtime-cleanup-promises.test.ts:[2m99:41[22m[39m
+    [90m 97| [39m    [34mput[39m(root[33m,[39m [33mPAGE[39m[33m,[39m [34mpage[39m([[32m'| Never | `exit 1` | x |'[39m]))[33m;[39m
+    [90m 98| [39m    [34mgit[39m(root[33m,[39m [32m'add'[39m[33m,[39m [32m'.'[39m)[33m;[39m [34mgit[39m(root[33m,[39m [32m'commit'[39m[33m,[39m [32m'-q'[39m[33m,[39m [32m'-m'[39m[33m,[39m [32m'page'[39m)[33m;[39m
+    [90m 99| [39m    expect(node(root, ['tidy']).stdout).toContain('Promise broke: Neve…
+    [90m   | [39m                                        [31m^[39m
+    [90m100| [39m  })[33m;[39m
+    [90m101| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-cleanup-promises.test.ts[2m > [22mtidy runs the promises page[2m > [22m[AC:spec-1-6] start advice and the plain report run no promise command
+[31m[1mAssertionError[22m: expected false to be true // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+[36m [2m❯[22m tests/runtime-cleanup-promises.test.ts:[2m110:50[22m[39m
+    [90m108| [39m    [90m// tidy itself does run it.[39m
+    [90m109| [39m    [34mnode[39m(root[33m,[39m [[32m'tidy'[39m])[33m;[39m
+    [90m110| [39m    [34mexpect[39m([34mexistsSync[39m([34mjoin[39m(root[33m,[39m [32m'marker.txt'[39m)))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                                                 [31m^[39m
+    [90m111| [39m  })[33m;[39m
+    [90m112| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-cleanup-promises.test.ts[2m > [22mtidy runs the promises page[2m > [22m[AC:spec-1-7] a row with no backticked command is one finding at its row
+[31m[1mAssertionError[22m: expected [] to have a length of 1 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m tests/runtime-cleanup-promises.test.ts:[2m116:19[22m[39m
+    [90m114| [39m    const root = project(['| It runs | `true` | Always |', '| Docs sta…
+    [90m115| [39m    [35mconst[39m found [33m=[39m [34mpromises[39m([34mtidy[39m(root)[33m.[39mfindings)[33m;[39m
+    [90m116| [39m    [34mexpect[39m(found)[33m.[39m[34mtoHaveLength[39m([34m1[39m)[33m;[39m
+    [90m   | [39m                  [31m^[39m
+    [90m117| [39m    expect(found[0]).toMatchObject({ check: 'promise', path: PAGE, lin…
+    [90m118| [39m    [34mexpect[39m(found[[34m0[39m][33m.[39mdetail)[33m.[39m[34mtoContain[39m([32m'Promise has no command'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m6 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (7)[39m
+[2m   Start at [22m 13:53:06
+[2m   Duration [22m 3.88s[2m (transform 91ms, setup 0ms, collect 132ms, tests 3.58s, environment 0ms, prepare 45ms)[22m
+
+joycraft-evidence: {"wallMs":4309,"load":[4.04833984375,3.88427734375],"cores":14,"loaded":false,"argv":["bash","-c","cd /private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/rev1 && grep -n 'const all = quick' payload/.joycraft/runtime/cleanup.mjs && npx vitest run tests/runtime-cleanup-promises.test.ts"],"exitCode":1,"timedOut":false,"revision":"82914754868ae76506c5bbc28b4c449709890941","dirty":true}

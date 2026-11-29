@@ -1,0 +1,599 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "b1f248c6bcbe9b636efac567679899f2b7121063",
+    "queuePath": "docs/features/2026-11-29-promises-page/specs/.joycraft-spec-queue.json",
+    "specId": 1,
+    "specPath": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+    "criteria": [
+      {
+        "id": "spec-1-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-4",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-5",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-6",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-7",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-8",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-9",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "CHANGELOG.md",
+        "kind": "code",
+        "sha256": "1bbf0e751921e9d9b9616b8a34927b840ca902df4c3f1d35c038497d08919f9f",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "run-promises",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "a5d6aab85b433dd9f91d86c1ff5c249a716835ce290b1c01bf586cd132d74266",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "8a633737cf62621270828e56baf0d572cb9f2311afb0dacb1b536f61696ed541",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+        "kind": "requirement",
+        "sha256": "0133db07319bc511492a9e79e586f2c172e851f98ee100fa829e61585b8258c0",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-session-end/SKILL.md",
+        "kind": "code",
+        "sha256": "844401a2f20ad44071c756cd0e5d24490d355e7681df82c0f2a3304c329466ac",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/cleanup.md",
+        "kind": "code",
+        "sha256": "12c5df165b3d6d6b38dd7ad81b490134f49cbfca643f15d15060dee5e710e7dc",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/cleanup.mjs",
+        "kind": "code",
+        "sha256": "274a470cb8639c90d93f865fc266f17ace2e22c6b68bfde4e0e1bf47ee01ab47",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/close.mjs",
+        "kind": "code",
+        "sha256": "f2554612e6771b38c6f5d7134618c2758937f1417e418806409e206853f6426b",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/promises-page-text.test.ts",
+        "kind": "check",
+        "sha256": "d4ec1fd79dcdb189f84eb4528ccfd009275c0ab8fa1837b17b5113925b064db0",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-cleanup-checks.test.ts",
+        "kind": "check",
+        "sha256": "6523c1294c51ebfdb4ab2fdf69bb67f4aa6f25e80d7ddeb2723fdab1493be145",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-cleanup-promises.test.ts",
+        "kind": "check",
+        "sha256": "fc66a11c9b4993554719567d735e7c7f63da3f4473cda6522903c7334fe9d194",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-promises-page/brief.md",
+          "anchors": [
+            "run-promises",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "34bf55907fb7668fe81d9127e54fe8b6c43358539630f1f1f59e03c0b1813c95"
+  },
+  "implementerSessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d"
+  },
+  "reviewer": {
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+      "agentId": "a239b1cc6c50dc967"
+    }
+  },
+  "verdict": "PASS",
+  "createdAt": "2026-11-29T22:23:41.106Z",
+  "flows": [
+    {
+      "id": "flow-spec-1-1",
+      "subjectIdentity": "34bf55907fb7668fe81d9127e54fe8b6c43358539630f1f1f59e03c0b1813c95",
+      "criteria": [
+        "spec-1-1"
+      ],
+      "representativeInput": "A temp project whose promises page has two rows, `true` and `exit 0`.",
+      "expected": "No promise finding.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T222217226Z-16942-1.log",
+              "sha256": "00c38d253949ed7331be7c1549051982f898eb07c61609db4fcb1f93ac211af0"
+            }
+          ],
+          "actual": "Focused run at b1f248c6: 3 files, 28 tests, exit 0; [AC:spec-1-1] green."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Since round 4 (dbec5728) the only spec-1 input byte changes are spec 4's: rangeFindings now builds the new-doc entry-file set from references() (links with anchor and ./ normalized, backticked paths, @-imports), and the CHANGELOG Fixed line says so; promiseRows/promiseChecks, close.mjs, references/cleanup.md, the session-end skill and the three spec-1 test files are unchanged.",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-2",
+      "subjectIdentity": "34bf55907fb7668fe81d9127e54fe8b6c43358539630f1f1f59e03c0b1813c95",
+      "criteria": [
+        "spec-1-2"
+      ],
+      "representativeInput": "A row `exit 3`; and a fenced ``` format example table above the real table.",
+      "expected": "One promise finding at the real row, detail `Promise broke: <promise> (<command> exit <n>)`, fixable false; the fenced example never runs.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T222217226Z-16942-1.log",
+              "sha256": "00c38d253949ed7331be7c1549051982f898eb07c61609db4fcb1f93ac211af0"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-revert-r5.log",
+              "sha256": "3bbfa5fe153333fb0f672690c79087bb58ee1690a92a080e8fcceaedc87c5600"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-probes-r5.log",
+              "sha256": "d212e11235c632e6224d1e65849c487fd9afad9eba07372c3f7e99b64f596d32"
+            }
+          ],
+          "actual": "Focused run at b1f248c6: 3 files, 28 tests, exit 0; [AC:spec-1-2] green. Revert r5 (scratch copy, cleanup.mjs:719 'if (result.status !== 0)' -> 'if (false)'): 4 of 8 tests fail incl. both [AC:spec-1-2], vitest exit 1. Probe r5 (real tidy CLI, new promises page mapped only by a CLAUDE.md @-import, then only by an AGENTS.md ./ link with #anchor): new-doc lists only the unmapped other.md; one finding at line 5 `Promise broke: Broken (exit 3 exit 3)`; the `true` row adds nothing."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Since round 4 (dbec5728) the only spec-1 input byte changes are spec 4's: rangeFindings now builds the new-doc entry-file set from references() (links with anchor and ./ normalized, backticked paths, @-imports), and the CHANGELOG Fixed line says so; promiseRows/promiseChecks, close.mjs, references/cleanup.md, the session-end skill and the three spec-1 test files are unchanged.",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-3",
+      "subjectIdentity": "34bf55907fb7668fe81d9127e54fe8b6c43358539630f1f1f59e03c0b1813c95",
+      "criteria": [
+        "spec-1-3"
+      ],
+      "representativeInput": "A row naming a missing command; a row past a 1 s timeout override.",
+      "expected": "Both go to skipped with the promise text, not to findings.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T222217226Z-16942-1.log",
+              "sha256": "00c38d253949ed7331be7c1549051982f898eb07c61609db4fcb1f93ac211af0"
+            }
+          ],
+          "actual": "Focused run at b1f248c6: 3 files, 28 tests, exit 0; [AC:spec-1-3] green."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Since round 4 (dbec5728) the only spec-1 input byte changes are spec 4's: rangeFindings now builds the new-doc entry-file set from references() (links with anchor and ./ normalized, backticked paths, @-imports), and the CHANGELOG Fixed line says so; promiseRows/promiseChecks, close.mjs, references/cleanup.md, the session-end skill and the three spec-1 test files are unchanged.",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-4",
+      "subjectIdentity": "34bf55907fb7668fe81d9127e54fe8b6c43358539630f1f1f59e03c0b1813c95",
+      "criteria": [
+        "spec-1-4"
+      ],
+      "representativeInput": "A row that reads a root-relative file.",
+      "expected": "Runs from the project root through runCheck, the customChecks runner.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T222217226Z-16942-1.log",
+              "sha256": "00c38d253949ed7331be7c1549051982f898eb07c61609db4fcb1f93ac211af0"
+            }
+          ],
+          "actual": "Focused run at b1f248c6: 3 files, 28 tests, exit 0; [AC:spec-1-4] green."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Since round 4 (dbec5728) the only spec-1 input byte changes are spec 4's: rangeFindings now builds the new-doc entry-file set from references() (links with anchor and ./ normalized, backticked paths, @-imports), and the CHANGELOG Fixed line says so; promiseRows/promiseChecks, close.mjs, references/cleanup.md, the session-end skill and the three spec-1 test files are unchanged.",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-5",
+      "subjectIdentity": "34bf55907fb7668fe81d9127e54fe8b6c43358539630f1f1f59e03c0b1813c95",
+      "criteria": [
+        "spec-1-5"
+      ],
+      "representativeInput": "A project with no promises page.",
+      "expected": "Tidy output byte-identical to a run without the feature.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T222217226Z-16942-1.log",
+              "sha256": "00c38d253949ed7331be7c1549051982f898eb07c61609db4fcb1f93ac211af0"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-probes-r5.log",
+              "sha256": "d212e11235c632e6224d1e65849c487fd9afad9eba07372c3f7e99b64f596d32"
+            }
+          ],
+          "actual": "Focused run at b1f248c6: 3 files, 28 tests, exit 0; [AC:spec-1-5] green. Probe r5: spec 4's references()-based new-doc filter skips the mapped new promises.md (via @-import and via ./ link with anchor) while an unmapped new docs/context/other.md is still reported."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Since round 4 (dbec5728) the only spec-1 input byte changes are spec 4's: rangeFindings now builds the new-doc entry-file set from references() (links with anchor and ./ normalized, backticked paths, @-imports), and the CHANGELOG Fixed line says so; promiseRows/promiseChecks, close.mjs, references/cleanup.md, the session-end skill and the three spec-1 test files are unchanged.",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-6",
+      "subjectIdentity": "34bf55907fb7668fe81d9127e54fe8b6c43358539630f1f1f59e03c0b1813c95",
+      "criteria": [
+        "spec-1-6"
+      ],
+      "representativeInput": "A row that writes a marker file; run quick advice and plain cleanup.mjs.",
+      "expected": "Marker absent after both.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T222217226Z-16942-1.log",
+              "sha256": "00c38d253949ed7331be7c1549051982f898eb07c61609db4fcb1f93ac211af0"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-probes-r5.log",
+              "sha256": "d212e11235c632e6224d1e65849c487fd9afad9eba07372c3f7e99b64f596d32"
+            }
+          ],
+          "actual": "Focused run at b1f248c6: 3 files, 28 tests, exit 0; [AC:spec-1-6] green. Probe r5: the plain cleanup.mjs report prints no Promise line."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Since round 4 (dbec5728) the only spec-1 input byte changes are spec 4's: rangeFindings now builds the new-doc entry-file set from references() (links with anchor and ./ normalized, backticked paths, @-imports), and the CHANGELOG Fixed line says so; promiseRows/promiseChecks, close.mjs, references/cleanup.md, the session-end skill and the three spec-1 test files are unchanged.",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-7",
+      "subjectIdentity": "34bf55907fb7668fe81d9127e54fe8b6c43358539630f1f1f59e03c0b1813c95",
+      "criteria": [
+        "spec-1-7"
+      ],
+      "representativeInput": "A row whose Check cell has no backticked command.",
+      "expected": "One `Promise has no command` finding at its row.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T222217226Z-16942-1.log",
+              "sha256": "00c38d253949ed7331be7c1549051982f898eb07c61609db4fcb1f93ac211af0"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-probes-r5.log",
+              "sha256": "d212e11235c632e6224d1e65849c487fd9afad9eba07372c3f7e99b64f596d32"
+            }
+          ],
+          "actual": "Focused run at b1f248c6: 3 files, 28 tests, exit 0; [AC:spec-1-7] green. Probe r5: a tampered row whose Check cell is plain words gives one `Promise has no command: Tampered` finding at line 7."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Since round 4 (dbec5728) the only spec-1 input byte changes are spec 4's: rangeFindings now builds the new-doc entry-file set from references() (links with anchor and ./ normalized, backticked paths, @-imports), and the CHANGELOG Fixed line says so; promiseRows/promiseChecks, close.mjs, references/cleanup.md, the session-end skill and the three spec-1 test files are unchanged.",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-8",
+      "subjectIdentity": "34bf55907fb7668fe81d9127e54fe8b6c43358539630f1f1f59e03c0b1813c95",
+      "criteria": [
+        "spec-1-8"
+      ],
+      "representativeInput": "Session-end skill text and close.mjs --feature with a broken promise.",
+      "expected": "Session end holds the push on a promise finding and names the three choices; no finding pushes as today.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T222217226Z-16942-1.log",
+              "sha256": "00c38d253949ed7331be7c1549051982f898eb07c61609db4fcb1f93ac211af0"
+            }
+          ],
+          "actual": "Focused run at b1f248c6: 3 files, 28 tests, exit 0; [AC:spec-1-8] green. Session-end One push hold text and close.mjs `Hold the push` line unchanged since round 3, where its revert failed the test."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Since round 4 (dbec5728) the only spec-1 input byte changes are spec 4's: rangeFindings now builds the new-doc entry-file set from references() (links with anchor and ./ normalized, backticked paths, @-imports), and the CHANGELOG Fixed line says so; promiseRows/promiseChecks, close.mjs, references/cleanup.md, the session-end skill and the three spec-1 test files are unchanged.",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-9",
+      "subjectIdentity": "34bf55907fb7668fe81d9127e54fe8b6c43358539630f1f1f59e03c0b1813c95",
+      "criteria": [
+        "spec-1-9"
+      ],
+      "representativeInput": "cleanup.mjs --checks.",
+      "expected": "Lists `promise` with its kind.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T222217226Z-16942-1.log",
+              "sha256": "00c38d253949ed7331be7c1549051982f898eb07c61609db4fcb1f93ac211af0"
+            }
+          ],
+          "actual": "Focused run at b1f248c6: 3 files, 28 tests, exit 0; [AC:spec-1-9] green."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Since round 4 (dbec5728) the only spec-1 input byte changes are spec 4's: rangeFindings now builds the new-doc entry-file set from references() (links with anchor and ./ normalized, backticked paths, @-imports), and the CHANGELOG Fixed line says so; promiseRows/promiseChecks, close.mjs, references/cleanup.md, the session-end skill and the three spec-1 test files are unchanged.",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/cleanup.mjs:563",
+      "summary": "Spec 4's fix round replaced the substring entry-file match with references() targets. It does not touch the promise path; probe r5 shows a new promises page mapped by @-import or by a ./ link with #anchor is not new-doc and its broken row is still one promise finding. Installed copy identical to payload; pin-payload --check passes."
+    },
+    {
+      "id": "f2",
+      "class": "note",
+      "origin": "new",
+      "at": "CHANGELOG.md:39",
+      "summary": "Fixed line now says new-doc skips a page AGENTS.md or CLAUDE.md links, names in backticks or @-imports, as unmapped reads them; matches rangeFindings, which uses the same references() as unmapped. Spec-1 CHANGELOG entries unchanged."
+    },
+    {
+      "id": "f3",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/runtime/cleanup.mjs",
+      "summary": "Outside paths (installed copies, installation.json, payload/PIN, tests/runtime-close-feature.test.ts, receipts, earlier reports, queue, follow-ups.json) are queue bookkeeping or installed copies; installed cleanup.mjs matches payload."
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+$ grep -n docs/context/promises.md AGENTS.md
+57:| `docs/context/promises.md` | Changing anything a promise covers, or adding a promise |
+exit 0

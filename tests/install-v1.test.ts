@@ -84,6 +84,24 @@ describe('spec 10: init, update and doctor report an unwired project', () => {
     expect(existsSync(join(dir, 'CLAUDE.md'))).toBe(false);
   });
 
+  it('a no-change update records the running version, so the update check stops naming an old one', () => {
+    const dir = project({ 'AGENTS.md': UNWIRED_AGENTS });
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    const manifestPath = join(dir, '.joycraft', 'installation.json');
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    const current = manifest.joycraft;
+    writeFileSync(manifestPath, `${JSON.stringify({ ...manifest, joycraft: '1.0.0' }, null, 2)}\n`);
+    const result = run(dir, 'update', '.', '--yes');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toMatch(/up to date/);
+    expect(JSON.parse(readFileSync(manifestPath, 'utf8'))).toEqual(manifest);
+    expect(JSON.parse(readFileSync(manifestPath, 'utf8')).joycraft).toBe(current);
+    // --plan still writes nothing.
+    writeFileSync(manifestPath, `${JSON.stringify({ ...manifest, joycraft: '1.0.0' }, null, 2)}\n`);
+    expect(run(dir, 'update', '.', '--plan').status).toBe(0);
+    expect(JSON.parse(readFileSync(manifestPath, 'utf8')).joycraft).toBe('1.0.0');
+  });
+
   it('update reports an unwired project, also when nothing changes', () => {
     const dir = project({ 'AGENTS.md': UNWIRED_AGENTS });
     expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);

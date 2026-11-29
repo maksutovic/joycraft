@@ -1,0 +1,16 @@
+
+> joycraft@1.12.0 test /Users/compiler/Developer/Joycraft/projects/joycraft
+> vitest tests/runtime-close-feature.test.ts -t spec-1-8
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/projects/joycraft[39m
+
+ [32m✓[39m tests/runtime-close-feature.test.ts [2m([22m[2m5 tests[22m[2m | [22m[33m4 skipped[39m[2m)[22m[33m 1399[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs --feature[2m > [22m[AC:spec-1-8] a broken promise runs once per close and prints one Hold the push line [33m 1398[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[2m | [22m[33m4 skipped[39m[90m (5)[39m
+[2m   Start at [22m 13:57:32
+[2m   Duration [22m 1.61s[2m (transform 27ms, setup 0ms, collect 29ms, tests 1.40s, environment 0ms, prepare 41ms)[22m
+
+joycraft-evidence: {"wallMs":2284,"load":[9.23828125,8.73828125],"cores":14,"loaded":false,"argv":["pnpm","test","tests/runtime-close-feature.test.ts","-t","spec-1-8"],"exitCode":0,"timedOut":false,"revision":"557054d13b6f667b2c7943a00cbe665c2650137f","dirty":true}

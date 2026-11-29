@@ -149,6 +149,10 @@ anything:
   session removed, and new working docs piling up. It fixes only the lines a finding
   names, checks the fix, and commits it as one tidy commit. Say "tidy now" to run it
   mid-session.
+- **Promises.** When `docs/context/promises.md` lists guarantees your project keeps,
+  each with one check, session end runs every check before the PR. A broken one holds
+  the PR: the agent asks you to fix it, change or remove the promise, or open the PR
+  anyway. Ask the agent to add a promise when a guarantee has no check in your tests.
 - **Questions.** It asks you each follow-up question that the reviews left. See
   [Running a queue while you are away](#running-a-queue-while-you-are-away).
 - **Worktrees.** It removes its worker worktrees once their spec is done and merged.

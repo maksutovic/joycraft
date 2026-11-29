@@ -1,0 +1,599 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "5bf54e8f51eb70ab69884a0d056fa864bf5a0a6b",
+    "queuePath": "docs/features/2026-11-29-promises-page/specs/.joycraft-spec-queue.json",
+    "specId": 1,
+    "specPath": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+    "criteria": [
+      {
+        "id": "spec-1-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-4",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-5",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-6",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-7",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-8",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-1-9",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "CHANGELOG.md",
+        "kind": "code",
+        "sha256": "251e4420f976f14557b788adf6e49f08683a933b30dde2b07418e35ef74224f7",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "run-promises",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "a5d6aab85b433dd9f91d86c1ff5c249a716835ce290b1c01bf586cd132d74266",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "8a633737cf62621270828e56baf0d572cb9f2311afb0dacb1b536f61696ed541",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+        "kind": "requirement",
+        "sha256": "0133db07319bc511492a9e79e586f2c172e851f98ee100fa829e61585b8258c0",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-session-end/SKILL.md",
+        "kind": "code",
+        "sha256": "844401a2f20ad44071c756cd0e5d24490d355e7681df82c0f2a3304c329466ac",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/cleanup.md",
+        "kind": "code",
+        "sha256": "12c5df165b3d6d6b38dd7ad81b490134f49cbfca643f15d15060dee5e710e7dc",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/cleanup.mjs",
+        "kind": "code",
+        "sha256": "6183d861a189547fdf709e46f7e4882cd6684895dbf72bd24b959c98eb998a52",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/close.mjs",
+        "kind": "code",
+        "sha256": "f2554612e6771b38c6f5d7134618c2758937f1417e418806409e206853f6426b",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/promises-page-text.test.ts",
+        "kind": "check",
+        "sha256": "0ffaa769f01498728b9e9d470cd01f47f85ea50ab7808dc49eba44ce9a7d5c15",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-cleanup-checks.test.ts",
+        "kind": "check",
+        "sha256": "6523c1294c51ebfdb4ab2fdf69bb67f4aa6f25e80d7ddeb2723fdab1493be145",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-cleanup-promises.test.ts",
+        "kind": "check",
+        "sha256": "fc66a11c9b4993554719567d735e7c7f63da3f4473cda6522903c7334fe9d194",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-promises-page/brief.md",
+          "anchors": [
+            "run-promises",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "8d9c1d83ac9455aa30e91b119fba1f168f1c6105310101018f9e97391000e647"
+  },
+  "implementerSessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d"
+  },
+  "reviewer": {
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+      "agentId": "a1d324035006ee8e2"
+    }
+  },
+  "verdict": "PASS",
+  "createdAt": "2026-11-29T22:08:47.699201Z",
+  "flows": [
+    {
+      "id": "flow-spec-1-1",
+      "subjectIdentity": "8d9c1d83ac9455aa30e91b119fba1f168f1c6105310101018f9e97391000e647",
+      "criteria": [
+        "spec-1-1"
+      ],
+      "representativeInput": "A temp project whose promises page has two rows, `true` and `exit 0`.",
+      "expected": "No promise finding.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T220705109Z-89283-1.log",
+              "sha256": "843d37d3e6e825e65c5af420f191dcdfe76a5fdfb9a2c33dabd20926c3584fa2"
+            }
+          ],
+          "actual": "Focused run at 5bf54e8f: 3 files, 27 tests, exit 0; [AC:spec-1-1] green."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "cleanup.mjs, close.mjs and references/cleanup.md are byte-identical to the round-2 subject; this round re-checked the edited inputs (session-end skill, CHANGELOG, promises-page-text test).",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-2",
+      "subjectIdentity": "8d9c1d83ac9455aa30e91b119fba1f168f1c6105310101018f9e97391000e647",
+      "criteria": [
+        "spec-1-2"
+      ],
+      "representativeInput": "A row `exit 3`; and a fenced ``` format example table above the real table.",
+      "expected": "One promise finding at the real row, detail `Promise broke: <promise> (<command> exit <n>)`, fixable false; the fenced example never runs.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T220705109Z-89283-1.log",
+              "sha256": "843d37d3e6e825e65c5af420f191dcdfe76a5fdfb9a2c33dabd20926c3584fa2"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-probes-r3.log",
+              "sha256": "51c484c11c701adb0532aa08cfad340206f1809f0c2e13c55a4a336aa2681e16"
+            }
+          ],
+          "actual": "Focused run at 5bf54e8f: 3 files, 27 tests, exit 0; [AC:spec-1-2] green. Probe P1 (escaped pipe inside the backticked command, real tidy CLI): one finding at line 5, `Promise broke: Pipe (echo hi | grep -q nope exit 1)`; P3: only the first matching table runs."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "cleanup.mjs, close.mjs and references/cleanup.md are byte-identical to the round-2 subject; this round re-checked the edited inputs (session-end skill, CHANGELOG, promises-page-text test).",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-3",
+      "subjectIdentity": "8d9c1d83ac9455aa30e91b119fba1f168f1c6105310101018f9e97391000e647",
+      "criteria": [
+        "spec-1-3"
+      ],
+      "representativeInput": "A row naming a missing command; a row past a 1 s timeout override.",
+      "expected": "Both go to skipped with the promise text, not to findings.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T220705109Z-89283-1.log",
+              "sha256": "843d37d3e6e825e65c5af420f191dcdfe76a5fdfb9a2c33dabd20926c3584fa2"
+            }
+          ],
+          "actual": "Focused run at 5bf54e8f: 3 files, 27 tests, exit 0; [AC:spec-1-3] green."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "cleanup.mjs, close.mjs and references/cleanup.md are byte-identical to the round-2 subject; this round re-checked the edited inputs (session-end skill, CHANGELOG, promises-page-text test).",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-4",
+      "subjectIdentity": "8d9c1d83ac9455aa30e91b119fba1f168f1c6105310101018f9e97391000e647",
+      "criteria": [
+        "spec-1-4"
+      ],
+      "representativeInput": "A row that reads a root-relative file.",
+      "expected": "Runs from the project root through runCheck, the customChecks runner.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T220705109Z-89283-1.log",
+              "sha256": "843d37d3e6e825e65c5af420f191dcdfe76a5fdfb9a2c33dabd20926c3584fa2"
+            }
+          ],
+          "actual": "Focused run at 5bf54e8f: 3 files, 27 tests, exit 0; [AC:spec-1-4] green."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "cleanup.mjs, close.mjs and references/cleanup.md are byte-identical to the round-2 subject; this round re-checked the edited inputs (session-end skill, CHANGELOG, promises-page-text test).",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-5",
+      "subjectIdentity": "8d9c1d83ac9455aa30e91b119fba1f168f1c6105310101018f9e97391000e647",
+      "criteria": [
+        "spec-1-5"
+      ],
+      "representativeInput": "A project with no promises page.",
+      "expected": "Tidy output byte-identical to a run without the feature.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T220705109Z-89283-1.log",
+              "sha256": "843d37d3e6e825e65c5af420f191dcdfe76a5fdfb9a2c33dabd20926c3584fa2"
+            }
+          ],
+          "actual": "Focused run at 5bf54e8f: 3 files, 27 tests, exit 0; [AC:spec-1-5] green."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "cleanup.mjs, close.mjs and references/cleanup.md are byte-identical to the round-2 subject; this round re-checked the edited inputs (session-end skill, CHANGELOG, promises-page-text test).",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-6",
+      "subjectIdentity": "8d9c1d83ac9455aa30e91b119fba1f168f1c6105310101018f9e97391000e647",
+      "criteria": [
+        "spec-1-6"
+      ],
+      "representativeInput": "A row that writes a marker file; run quick advice and plain cleanup.mjs.",
+      "expected": "Marker absent after both.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T220705109Z-89283-1.log",
+              "sha256": "843d37d3e6e825e65c5af420f191dcdfe76a5fdfb9a2c33dabd20926c3584fa2"
+            }
+          ],
+          "actual": "Focused run at 5bf54e8f: 3 files, 27 tests, exit 0; [AC:spec-1-6] green."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "cleanup.mjs, close.mjs and references/cleanup.md are byte-identical to the round-2 subject; this round re-checked the edited inputs (session-end skill, CHANGELOG, promises-page-text test).",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-7",
+      "subjectIdentity": "8d9c1d83ac9455aa30e91b119fba1f168f1c6105310101018f9e97391000e647",
+      "criteria": [
+        "spec-1-7"
+      ],
+      "representativeInput": "A row whose Check cell has no backticked command.",
+      "expected": "One `Promise has no command` finding at its row.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T220705109Z-89283-1.log",
+              "sha256": "843d37d3e6e825e65c5af420f191dcdfe76a5fdfb9a2c33dabd20926c3584fa2"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-probes-r3.log",
+              "sha256": "51c484c11c701adb0532aa08cfad340206f1809f0c2e13c55a4a336aa2681e16"
+            }
+          ],
+          "actual": "Focused run at 5bf54e8f: 3 files, 27 tests, exit 0; [AC:spec-1-7] green. Probe P2: a Check cell with two backticked commands runs only the first."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "cleanup.mjs, close.mjs and references/cleanup.md are byte-identical to the round-2 subject; this round re-checked the edited inputs (session-end skill, CHANGELOG, promises-page-text test).",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-8",
+      "subjectIdentity": "8d9c1d83ac9455aa30e91b119fba1f168f1c6105310101018f9e97391000e647",
+      "criteria": [
+        "spec-1-8"
+      ],
+      "representativeInput": "Session-end skill text and close.mjs --feature with a broken promise.",
+      "expected": "Session end holds the push on a promise finding and names the three choices; no finding pushes as today.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T220705109Z-89283-1.log",
+              "sha256": "843d37d3e6e825e65c5af420f191dcdfe76a5fdfb9a2c33dabd20926c3584fa2"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-revert-r3.log",
+              "sha256": "929fc85ffa860501c481d70cc91bde6cd00c010048a19516350e9abde1183a8d"
+            }
+          ],
+          "actual": "Focused run at 5bf54e8f: 3 files, 27 tests, exit 0; [AC:spec-1-8] green. Revert in a scratch copy (hold sentence removed from One push): [AC:spec-1-8] fails, vitest exit 1 (spec-1-reviewer-revert-r3.log). Current One push text and close.mjs `Hold the push` line agree; payload and both installed session-end copies are identical."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "cleanup.mjs, close.mjs and references/cleanup.md are byte-identical to the round-2 subject; this round re-checked the edited inputs (session-end skill, CHANGELOG, promises-page-text test).",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-1-9",
+      "subjectIdentity": "8d9c1d83ac9455aa30e91b119fba1f168f1c6105310101018f9e97391000e647",
+      "criteria": [
+        "spec-1-9"
+      ],
+      "representativeInput": "cleanup.mjs --checks.",
+      "expected": "Lists `promise` with its kind.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-promises.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-1-reviewer-focused-20261129T220705109Z-89283-1.log",
+              "sha256": "843d37d3e6e825e65c5af420f191dcdfe76a5fdfb9a2c33dabd20926c3584fa2"
+            }
+          ],
+          "actual": "Focused run at 5bf54e8f: 3 files, 27 tests, exit 0; [AC:spec-1-9] green."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "cleanup.mjs, close.mjs and references/cleanup.md are byte-identical to the round-2 subject; this round re-checked the edited inputs (session-end skill, CHANGELOG, promises-page-text test).",
+        "Revert and probes ran in a scratch copy and temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/promises-page-text.test.ts:28",
+      "summary": "Spec 2 added tests [AC:spec-2-1..6] to this file and changed its imports; the [AC:spec-1-8] test is unchanged and still fails with the hold text reverted (spec-1-reviewer-revert-r3.log). Test change matches class 1 (new tests for new behavior)."
+    },
+    {
+      "id": "f2",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-session-end/SKILL.md:116",
+      "summary": "The One push hold text is unchanged by spec 2 and matches close.mjs:363 (`Hold the push: ... fix it in one more spec, open the PR anyway, or remove the promise`). The CHANGELOG spec-1 entries are unchanged and still match cleanup.mjs and close.mjs."
+    },
+    {
+      "id": "f3",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.agents/skills/joycraft-session-end/SKILL.md:85",
+      "summary": "Spec 2 shortened \"Archive last\": it dropped the sentence that archive is never a completion action (not from complete, verify or a hook) and the explicit `--apply` command line; the text now says to run the preview \"again with `--apply`\". The statement is true against archive.mjs (it accepts --apply), but the removed guard is outside both specs' stated scope; the coordinator may want to confirm the trim was intended.",
+      "assumption": "Read as an intended trim by spec 2; not a spec-1 criterion."
+    },
+    {
+      "id": "f4",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/runtime/cleanup.mjs",
+      "summary": "Outside paths (installed copies, installation.json, payload/PIN, tests/runtime-close-feature.test.ts, receipts, earlier reports, queue): installed session-end skills match payload, `node scripts/pin-payload.mjs --check` passes."
+    }
+  ]
+}

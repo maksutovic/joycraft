@@ -90,6 +90,12 @@ describe('cleanup lists its own checks', () => {
     expect(drift.fix).toContain('verified:');
     expect(drift.fix).not.toMatch(/unchanged/);
   });
+
+  // Spec: docs/features/2026-11-29-promises-page/specs/01-run-promises.md
+  it('[AC:spec-1-9] --checks lists promise with its kind', () => {
+    const lines = run(tmpdir(), ['--checks']).stdout.trim().split('\n');
+    expect(lines.find(line => line.startsWith('promise\t'))).toMatch(/^promise\treport\t\S/);
+  });
 });
 
 describe('cleanup review fixes', () => {

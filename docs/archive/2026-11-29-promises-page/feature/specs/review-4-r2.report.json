@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "b1f248c6bcbe9b636efac567679899f2b7121063",
+    "queuePath": "docs/features/2026-11-29-promises-page/specs/.joycraft-spec-queue.json",
+    "specId": 4,
+    "specPath": "docs/features/2026-11-29-promises-page/specs/04-review-follow-ups.md",
+    "criteria": [
+      {
+        "id": "spec-4-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/04-review-follow-ups.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-4-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/04-review-follow-ups.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "CHANGELOG.md",
+        "kind": "code",
+        "sha256": "1bbf0e751921e9d9b9616b8a34927b840ca902df4c3f1d35c038497d08919f9f",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/context/promises.md",
+        "kind": "code",
+        "sha256": "cfd04144a3348480624600387637fbb0e42eb7718a8fb576a7a810405a45e8d5",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/brief.md",
+        "kind": "requirement",
+        "sha256": "322a6c7773d6e2017cb8132c022db37622998062646e0708f61c37157dc33811",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "584dc3c87895539476415e173b26c3457ff74a652e0c3af9c6abc3215b4870ef",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/specs/04-review-follow-ups.md",
+        "kind": "requirement",
+        "sha256": "ea9304eae6772561fd85a647caf488b9a91b714bc192058d5b9fbaebffa6a347",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.joycraft/references/knowledge.md",
+        "kind": "code",
+        "sha256": "9420b7ae78d8fcf345110b5a1eb71c04d67871d0d5aedcbc47e9494d60f42a90",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/cleanup.mjs",
+        "kind": "code",
+        "sha256": "274a470cb8639c90d93f865fc266f17ace2e22c6b68bfde4e0e1bf47ee01ab47",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/promises-page-text.test.ts",
+        "kind": "check",
+        "sha256": "d4ec1fd79dcdb189f84eb4528ccfd009275c0ab8fa1837b17b5113925b064db0",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-cleanup-tidy.test.ts",
+        "kind": "check",
+        "sha256": "28682523a10f8d686f0213afc1b4879f91a99d6e26fa6471fb2fd9186129603f",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "governing": []
+    },
+    "identity": "51f7aa70f6f40805be073a284a2ae002df45d99d2c9e82a1f662c53f9a720426"
+  },
+  "implementerSessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d"
+  },
+  "reviewer": {
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+      "agentId": "a2e095d89b544e846"
+    }
+  },
+  "verdict": "PASS",
+  "createdAt": "2026-11-29T22:23:53.559Z",
+  "flows": [
+    {
+      "id": "flow-spec-4-1",
+      "subjectIdentity": "51f7aa70f6f40805be073a284a2ae002df45d99d2c9e82a1f662c53f9a720426",
+      "criteria": [
+        "spec-4-1"
+      ],
+      "representativeInput": "Temp repo on a feature branch adding docs/context/{backtick,anchor,dotslash,angle,refstyle,imported,fenced,query,claudebt,unnamed}.md; AGENTS.md names them as a backticked path, [a](..#top), [d](./..), [g](<..>), a reference-style link, an @-import, a backticked path inside a fenced block, and [q](..?x=1); CLAUDE.md names claudebt.md in backticks.",
+      "expected": "new-doc skips every page an entry file names in backticks, links or imports; unnamed.md (and the fenced example) still count.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-tidy.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-4-reviewer-focused-20261129T222211856Z-16764-1.log",
+              "sha256": "52d6f5386400dc2032117b646f095bba7974c6b8a2790ff8281fac1103de44a2"
+            }
+          ],
+          "actual": "21/21 pass, including [AC:spec-4-1] \"new-doc skips a page the map names\" (tests/runtime-cleanup-tidy.test.ts:104), which now also covers a #anchor link and a ./ link."
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "bash",
+              "probe.sh"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-4-reviewer-probes-r2.log",
+              "sha256": "da4e53f13648f1f154ebce1df4a4b126d25538321119e593efb62c13f024ae76"
+            }
+          ],
+          "actual": "tidy exit 2; new-doc files = [docs/context/fenced.md, docs/context/query.md, docs/context/unnamed.md]. Round-1 defect f1 is closed: anchor and ./ links are skipped, as are angle, reference-style, @-import and CLAUDE.md backtick names. fenced.md counting is correct (fenced code is an example, not a name). query.md is follow-up f2."
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "bash",
+              "revert.sh",
+              "<scratch export>"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-4-reviewer-revert-r2.log",
+              "sha256": "92d52823d1768789fcf7bb4081f1d8beda588db681cd9201430fef3542e8f022"
+            }
+          ],
+          "actual": "Restoring the round-1 entryNamed (exact `path` / ](path) match) in the scratch export turns [AC:spec-4-1] red (vitest exit 1, 3 files instead of 1); restored, green."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer; focused tests only.",
+        "Probe and revert ran in a temp repo and a git-archive export of HEAD b1f248c6 under the scratchpad; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-4-2",
+      "subjectIdentity": "51f7aa70f6f40805be073a284a2ae002df45d99d2c9e82a1f662c53f9a720426",
+      "criteria": [
+        "spec-4-2"
+      ],
+      "representativeInput": "payload/.joycraft/references/knowledge.md and docs/context/promises.md at b1f248c6.",
+      "expected": "Both say Codex stops reading AGENTS.md at 32,768 bytes; no shipped or context file says Codex drops it.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-cleanup-tidy.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-4-reviewer-focused-20261129T222211856Z-16764-1.log",
+              "sha256": "52d6f5386400dc2032117b646f095bba7974c6b8a2790ff8281fac1103de44a2"
+            }
+          ],
+          "actual": "[AC:spec-4-2] \"the 32 KB promise names the Codex read limit\" passes. Neither file changed in the fix round (5d089123); round-1 revert proof still holds. grep for \"Codex drops\" in payload/, docs/context/, .joycraft/references/ and CHANGELOG.md finds nothing."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer; focused tests only.",
+        "Probe and revert ran in a temp repo and a git-archive export of HEAD b1f248c6 under the scratchpad; the worker tree was only read, except for review receipts and this report."
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-4-1",
+      "at": "payload/.joycraft/runtime/cleanup.mjs:563",
+      "summary": "Fix round: round-1 blocking finding f1 (anchor and ./ links) is closed. entryNamed now reuses references() as unmapped does (cleanup.mjs:365); probe and revert receipts show it. A side effect is correct: a backticked path inside a fenced block no longer counts as named."
+    },
+    {
+      "id": "f2",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/cleanup.mjs:155",
+      "summary": "A link with a query string, [q](docs/context/query.md?x=1), is not seen as naming the page (references() cuts # but not ?), so new-doc still lists it (probe receipt). The unmapped check reads it the same way. Rare form for a local Markdown link.",
+      "assumption": "\"links\" in the criterion means the link forms unmapped reads; a ?query link to a local page is outside what a user writes in an entry file."
+    },
+    {
+      "id": "f3",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/runtime-cleanup-tidy.test.ts:104",
+      "summary": "Test change: the fix round extends the class-1 test with an #anchor and a ./ link; it goes red when the fix is reverted (revert receipt). Matches the spec’s Test changes."
+    },
+    {
+      "id": "f4",
+      "class": "note",
+      "origin": "new",
+      "at": "CHANGELOG.md:39",
+      "summary": "Docs against code: the Fixed entry (\"links, names in backticks or @-imports, as the unmapped check reads them\") matches cleanup.mjs:563-568 and the unmapped reader at cleanup.mjs:365-366. Installed .joycraft/runtime/cleanup.mjs equals payload; pin-payload --check passes."
+    },
+    {
+      "id": "f5",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/installation.json",
+      "summary": "Outside paths in startup scope (installed copies, follow-ups.json, receipts, review reports, the queue, payload/PIN, tests/runtime-close-feature.test.ts) are declared by no spec. The fix commit 5d089123 touches spec 4 files, their installed copies, PIN and review receipts/reports only."
+    }
+  ]
+}

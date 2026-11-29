@@ -40,6 +40,18 @@ the map has no home for it.
 | Reference (where something lives, how to run or look it up) | reference | A reference page the map links |
 | Production fact (deploy, environments, data, external services) | reference | The production page, default `docs/context/production.md` |
 | Feature intent and product choices for live work | | The feature brief; do not copy them into a context home |
+| Promise: a standing guarantee about the product and the command that checks it | reference | The promises page, default `<paths.context>/promises.md` |
+
+The promises page is one table, `| Promise | Check | Why |`. Each Check is one
+backticked command that runs from the project root. A Check must pass on a
+clean checkout with no local env files. Session end runs every row.
+Its map row reads "Changing anything a promise covers, or adding a promise".
+
+```md
+| Promise | Check | Why |
+|---|---|---|
+| AGENTS.md stays under 32 KB | `test $(wc -c < AGENTS.md) -lt 32768` | Codex stops reading AGENTS.md at 32,768 bytes |
+```
 
 For each fact:
 

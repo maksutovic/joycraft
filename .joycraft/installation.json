@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "joycraft": "1.11.0",
-  "tag": "payload-7659c7130277",
-  "sourceRevision": "7659c71302771d96fc24bf67befb526b20d718d1c697206a9b46639999eacac7",
+  "joycraft": "1.13.0",
+  "tag": "payload-c3827dfc68e4",
+  "sourceRevision": "c3827dfc68e4c04131c41dd3149972eedc079f5171a4f55ad528d523fa9100e5",
   "harness": "claude",
   "hosts": [
     "claude",
@@ -42,7 +42,7 @@
     },
     {
       "path": ".agents/skills/joycraft-session-end/SKILL.md",
-      "sha256": "3971f49d5d016463198bb8d91cadad5e18549eb0072c7951f1d3fe29271de462"
+      "sha256": "9ddc4c83c5bfe521a9b8e595b128a9d4baf10aed3ae9cf73f6eece774bf271f5"
     },
     {
       "path": ".agents/skills/joycraft-testing/SKILL.md",
@@ -102,7 +102,7 @@
     },
     {
       "path": ".claude/skills/joycraft-session-end/SKILL.md",
-      "sha256": "3971f49d5d016463198bb8d91cadad5e18549eb0072c7951f1d3fe29271de462"
+      "sha256": "9ddc4c83c5bfe521a9b8e595b128a9d4baf10aed3ae9cf73f6eece774bf271f5"
     },
     {
       "path": ".claude/skills/joycraft-testing/SKILL.md",
@@ -154,7 +154,7 @@
     },
     {
       "path": ".joycraft/references/cleanup.md",
-      "sha256": "d8650a9484c1555cb0ce94be3c4b70f3babc417302e2506f400a92853e8f7ce4"
+      "sha256": "12c5df165b3d6d6b38dd7ad81b490134f49cbfca643f15d15060dee5e710e7dc"
     },
     {
       "path": ".joycraft/references/completion.md",
@@ -182,7 +182,7 @@
     },
     {
       "path": ".joycraft/references/knowledge.md",
-      "sha256": "4cadd5679179e66422820058c29314241aac906657ef9f9e44f4adcf2fd92172"
+      "sha256": "151a12d49d1558b6c96c37787d26de9f3ddabf1095cc7b747a6fd0bef1e6d23b"
     },
     {
       "path": ".joycraft/references/recurring-failures.md",
@@ -198,7 +198,7 @@
     },
     {
       "path": ".joycraft/references/setup.md",
-      "sha256": "a22ca10bbecb95dcbf289c8f7fb0b839cc3e66f392144fd1d0d5c97c0b698010"
+      "sha256": "9ea7eaf4f9b365f4a7b50c9e41f62e8537bfe50333af2ec33252dba9a6980317"
     },
     {
       "path": ".joycraft/references/testing-page.md",
@@ -258,11 +258,11 @@
     },
     {
       "path": ".joycraft/runtime/cleanup.mjs",
-      "sha256": "765ee4bf9b3545ef47872e755e817b98344cc1e8cb61e91bbd9f7a995fd8bd0c"
+      "sha256": "625dec539087362284a8d1d7c3bb7682f3d2b6fc505e4372f29078c8555409e5"
     },
     {
       "path": ".joycraft/runtime/close.mjs",
-      "sha256": "0009fae273e0ad9606bd74d2519f7ec5dcefb4061e0988960604d0e828152007"
+      "sha256": "9e7307f1613f91d2adc2162daa31ec225aab53095d0272ee9fc1f173f3c33608"
     },
     {
       "path": ".joycraft/runtime/completion.mjs",

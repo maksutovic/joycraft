@@ -1,0 +1,18 @@
+init exit=0
+promises files after init:
+(end)
+| Promise | Check | Why |
+|---|---|---|
+| AGENTS.md stays under 32 KB | `test $(wc -c < AGENTS.md) -lt 32768` | Codex stops reading AGENTS.md at 32,768 bytes |
+| tampered: AGENTS.md under 3 bytes | `test $(wc -c < AGENTS.md) -lt 3` | probe |
+| tampered: no command | none | probe |
+tidy exit=2
+out.json:11:        "docs/context/promises.md"
+out.json:18:      "check": "promise",
+out.json:19:      "path": "docs/context/promises.md",
+out.json:21:      "detail": "Promise broke: tampered: AGENTS.md under 3 bytes (test $(wc -c < AGENTS.md) -lt 3 exit 1)",
+out.json:22:      "fix": "Fix it in one more spec, open the PR anyway, or remove the promise from the page.",
+out.json:26:      "check": "promise",
+out.json:27:      "path": "docs/context/promises.md",
+out.json:29:      "detail": "Promise has no command: tampered: no command",
+joycraft-evidence: {"wallMs":691,"load":[12.232421875,12.232421875],"cores":14,"loaded":false,"argv":["sh","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/r2b/probe.sh"],"exitCode":0,"timedOut":false,"revision":"dbec5728ff0cfa911dffdf706aedff3a836bf15c","dirty":true}

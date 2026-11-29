@@ -1,0 +1,23 @@
+
+> joycraft@1.13.0 test /Users/compiler/Developer/Joycraft/projects/joycraft
+> vitest tests/runtime-close-feature.test.ts tests/promises-page-text.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/projects/joycraft[39m
+
+ [32m✓[39m tests/promises-page-text.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m tests/runtime-close-feature.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 7934[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs --feature[2m > [22m[AC:spec-2-1] a broken promise holds before the archive: exit 3, one run, one Hold the push line, folder not moved [33m 911[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs --feature[2m > [22m[AC:spec-2-2] accepted promise archives: --accept-promise <page>:<line> continues, notes the row, exits 0 [33m 1595[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs --feature[2m > [22m[AC:spec-2-3] a passing promise closes as today with exit 0 [33m 1379[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs --feature[2m > [22m[AC:sl3-05-close] a done, accepted queue closes with at most 2 commits, an archived folder, a released lease and the one line [33m 1175[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs --feature[2m > [22m[AC:sl3-05-refuse] an in-review spec, a dirty tree and a missing context page give exit 2, all three named, nothing changed [33m 580[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs --feature[2m > [22m[AC:sl3-05-refuse] another session's lease stops the close [33m 437[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs --feature[2m > [22m[AC:sl3-05-same-checks] [AC:spec-10-1] the archive is byte-equal to the one the manual session-end steps write [33m 1821[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m17 passed[39m[22m[90m (17)[39m
+[2m   Start at [22m 15:03:11
+[2m   Duration [22m 8.12s[2m (transform 230ms, setup 0ms, collect 66ms, tests 7.98s, environment 0ms, prepare 67ms)[22m
+
+joycraft-evidence: {"wallMs":8721,"load":[3.46142578125,3.61767578125],"cores":14,"loaded":false,"argv":["pnpm","test","tests/runtime-close-feature.test.ts","tests/promises-page-text.test.ts"],"exitCode":0,"timedOut":false,"revision":"48c6a8bcd5275ac10e0a223295d2160af745eeab","dirty":true}

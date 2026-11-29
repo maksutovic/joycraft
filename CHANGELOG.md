@@ -7,6 +7,50 @@ claim that a release has shipped.
 
 ---
 
+## 1.13.0 — Promises a project keeps, checked at every session end
+
+### Added
+
+- **Tidy runs the promises page.** When `<paths.context>/promises.md` holds a
+  `| Promise | Check | Why |` table, `cleanup.mjs tidy` runs each row's
+  backticked command from the project root through the same runner as
+  `checks:`. A non-zero exit is one `promise` finding at the row:
+  `Promise broke: <promise> (<command> exit <n>)`. A row with no command is a
+  `Promise has no command` finding. A command that is not installed or runs past
+  120 seconds is listed under `skipped`. Start advice and the plain
+  `cleanup.mjs` report run no promise command, and with no page tidy prints
+  what it printed before. `cleanup.mjs --checks` lists `promise`.
+- **A broken promise holds the PR.** Session end stops before its one push when
+  tidy reports a `promise` finding. `close.mjs --feature` runs the promises
+  before the archive: on a broken one it prints a `Hold the push` line for each,
+  archives nothing and exits 3. The agent asks the person to fix it in one more
+  spec, change or remove the promise, or open the PR anyway, then runs the close
+  again. `--accept-promise <page>:<line>` (repeatable) opens anyway
+  past that row and prints a note naming it.
+- **Setup and feature close propose promises.** The knowledge reference routes
+  a standing guarantee and the command that checks it to the promises page,
+  with the table format, one example row and the map row "Changing anything a
+  promise covers, or adding a promise". Setup proposes a promise only for a
+  guarantee the project states or CI checks that the recorded test gate does
+  not cover. It runs each command on the current checkout first and drops one
+  that fails or needs local env files; with none left it says nothing about
+  promises. It writes the page only on a yes. A promise command must pass on a
+  clean checkout with no local env files. At feature close, session end proposes one promise row for each brief
+  `Done when` line that sets a level that should keep holding, with its command
+  and the measured value; a feature with no such line gets no question. `init`
+  writes no promises page.
+
+### Fixed
+
+- **No more update offer for the version you have.** An `update` that changes no
+  file now records the running version in `.joycraft/installation.json`. Before,
+  a release that changed no installed file left the old version there, and the
+  session-start check kept offering it.
+- **tidy no longer flags a mapped new page.** `new-doc` skips an added page that
+  `AGENTS.md` or `CLAUDE.md` links, names in backticks or @-imports, as the
+  `unmapped` check reads them; other new pages still count.
+
+
 ## 1.12.0 — Ask only real choices on a page, and a measured reviewer effort
 
 The open items of the Lance Martin talk panel on 1.11.0: rules that asked for more

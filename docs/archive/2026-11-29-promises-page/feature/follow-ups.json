@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "spec": 1,
+      "finding": "f3",
+      "outcome": "dismissed",
+      "reason": "The archive-is-never-a-completion-action rule still lives in archive.md lines 3-5, which the skill tells the agent to read before archiving; both reviewers found nothing lost"
+    },
+    {
+      "spec": 2,
+      "finding": "f2",
+      "outcome": "dismissed",
+      "reason": "The archive-is-never-a-completion-action rule still lives in archive.md lines 3-5, which the skill tells the agent to read before archiving; both reviewers found nothing lost"
+    },
+    {
+      "spec": 3,
+      "finding": "f2",
+      "outcome": "fixed",
+      "by": 4
+    },
+    {
+      "spec": 3,
+      "finding": "f3",
+      "outcome": "fixed",
+      "by": 4
+    },
+    {
+      "spec": 4,
+      "finding": "f2",
+      "outcome": "dismissed",
+      "reason": "query strings in entry-file links are not a form agents write; unmapped reads them the same way"
+    }
+  ]
+}

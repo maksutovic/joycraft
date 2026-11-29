@@ -1,0 +1,13 @@
+== P1 escaped pipe inside the backticked command
+tidy exit 2
+promise findings: [[5,"Promise broke: Pipe (echo hi | grep -q nope exit 1)"]]
+skipped: []
+== P2 command that writes outside root via ../ (runs as written)
+tidy exit 2
+promise findings: []
+skipped: []
+== P3 second table with same header is ignored
+tidy exit 2
+promise findings: []
+skipped: []
+joycraft-evidence: {"wallMs":1245,"load":[6.9912109375,6.9912109375],"cores":14,"loaded":false,"argv":["bash","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/probes-r3.sh"],"exitCode":0,"timedOut":false,"revision":"5bf54e8f51eb70ab69884a0d056fa864bf5a0a6b","dirty":true}

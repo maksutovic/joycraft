@@ -1,0 +1,4 @@
+--- tidy output (new-doc only)
+tidy exit=2
+[["docs/context",["docs/context/fenced.md","docs/context/query.md","docs/context/unnamed.md"]]]
+joycraft-evidence: {"wallMs":446,"load":[7.70849609375,7.70849609375],"cores":14,"loaded":false,"argv":["bash","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/spec4-r2-k7q/probe.sh"],"exitCode":0,"timedOut":false,"revision":"b1f248c6bcbe9b636efac567679899f2b7121063","dirty":true}

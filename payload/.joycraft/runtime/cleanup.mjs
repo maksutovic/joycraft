@@ -283,6 +283,7 @@ export const checkList = [
   ['tidy', 'report', 'tidy: the range cannot be read (shallow clone or no Git); everything else is skipped'],
   ['gone-symbol', 'mechanical', 'tidy: a backticked name in a mapped page that the range removed from all code (report-only in an entry file)'],
   ['new-doc', 'report', 'tidy: Markdown the range added under the docs root, outside features, archive and backlog, by folder'],
+  ['promise', 'report', 'tidy: a promise on <paths.context>/promises.md whose Check command exits non-zero, or a row with no command'],
 ];
 
 /** Report stale working material, link problems, unmapped pages and code drift. */
@@ -557,10 +558,17 @@ function rangeFindings(root, config, range, read = file => readText(root, file))
   const { features, archive } = config.paths;
   const docs = docsRoot(config.paths);
   const findings = goneSymbols(root, config, range, read);
-  // new-doc: Markdown the range added under the docs root, outside the work folders and the backlog.
+  // new-doc: Markdown the range added under the docs root, outside the work folders and the backlog,
+  // that no entry file names (a page the map names already has its home).
+  // Read the entry files as unmapped does: links (anchor and ./ stripped), backticked paths and @-imports.
+  const named = new Set(entryNames.filter(file => existsSync(path.join(root, file))).flatMap(file => {
+    const { links, mentions, imports } = references(file, read(file) ?? '');
+    return [...links, ...mentions, ...imports].map(ref => ref.target);
+  }));
+  const entryNamed = file => named.has(file);
   const added = git(root, ['diff', '--name-only', '--diff-filter=A', '-z', range.base, range.head, '--', docs]).split('\0')
     .filter(file => file.endsWith('.md') && !inside(file, features) && !inside(file, archive)
-      && !backlogFile(docs === '.' ? file : file.slice(docs.length + 1)));
+      && !backlogFile(docs === '.' ? file : file.slice(docs.length + 1)) && !entryNamed(file));
   const groups = new Map();
   for (const file of added) { const folder = path.posix.dirname(file); groups.set(folder, [...(groups.get(folder) ?? []), file]); }
   for (const [folder, files] of groups) {
@@ -625,15 +633,9 @@ function ownNotFound(stderr, run) {
 function customChecks(root, checks, skipped) {
   const findings = [];
   for (const { name, run, timeout = 120 } of checks) {
-    const result = spawnSync(process.execPath, ['-e', runner, run, String(timeout * 1000)],
-      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: (timeout + 30) * 1000, maxBuffer: 64 * 1024 * 1024 });
+    const { result, skip } = runCheck(root, run, timeout);
+    if (skip) { skipped.push({ check: name, reason: skip }); continue; }
     const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
-    if (result.error?.code === 'ETIMEDOUT' || (result.status === 124 && (result.stderr ?? '').includes('\0joycraft-timeout'))) {
-      skipped.push({ check: name, reason: `timed out after ${timeout}s` }); continue;
-    }
-    if (result.error?.code === 'ENOENT' || result.status === 127 || /is not recognized as an internal or external command/.test(result.stderr ?? '')) {
-      skipped.push({ check: name, reason: `Command not found: ${run}` }); continue;
-    }
     let found = 0;
     for (const text of output.split(/\r?\n/)) {
       const finding = checkFinding(text, root);
@@ -649,14 +651,85 @@ function customChecks(root, checks, skipped) {
 }
 
 /**
- * The tidy report: range findings, context pages first, at most `limit` of them.
- * `quick` (start advice) skips the project's own checkers and the standing count.
+ * Run one check command from the project root. `skip` is set when the command
+ * is not found or runs past `timeout` seconds; otherwise `result` is the run.
  */
-export function tidyReport({ root = process.cwd(), base, now = Date.now(), limit = 10, quick = false } = {}) {
+function runCheck(root, run, timeout) {
+  const result = spawnSync(process.execPath, ['-e', runner, run, String(timeout * 1000)],
+    { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: (timeout + 30) * 1000, maxBuffer: 64 * 1024 * 1024 });
+  if (result.error?.code === 'ETIMEDOUT' || (result.status === 124 && (result.stderr ?? '').includes('\0joycraft-timeout'))) return { result, skip: `timed out after ${timeout}s` };
+  if (result.error?.code === 'ENOENT' || result.status === 127 || /is not recognized as an internal or external command/.test(result.stderr ?? '')) return { result, skip: `Command not found: ${run}` };
+  return { result, skip: null };
+}
+
+/** The cells of one Markdown table row; `\\|` and a `|` inside a code span stay in the cell. */
+function tableCells(line) {
+  const cells = [];
+  let cell = '', code = false;
+  const text = line.trim().replace(/^\|/, '').replace(/\|$/, '');
+  for (let at = 0; at < text.length; at += 1) {
+    const char = text[at];
+    if (char === '\\' && text[at + 1] === '|') { cell += '|'; at += 1; continue; }
+    if (char === '`') code = !code;
+    if (char === '|' && !code) { cells.push(cell.trim()); cell = ''; continue; }
+    cell += char;
+  }
+  cells.push(cell.trim());
+  return cells;
+}
+
+/**
+ * The rows of the first `| Promise | Check | Why |` table on the promises page
+ * (`<paths.context>/promises.md`), outside fenced code: `{ line, promise, command }`, command null
+ * when the Check cell holds no backticked command. No page gives no rows.
+ */
+export function promiseRows(root, context) {
+  const page = path.posix.join(context, 'promises.md');
+  let text;
+  try { if (!statSync(path.join(root, page)).isFile()) return { page, rows: [] }; text = readFileSync(path.join(root, page), 'utf8'); } catch { return { page, rows: [] }; }
+  // A fenced format example is not the table: blank it, keeping line numbers.
+  const lines = blankFences(text.replace(/\r\n/g, '\n')).split('\n');
+  const header = lines.findIndex(line => /^\|?\s*Promise\s*\|\s*Check\s*\|\s*Why\s*\|?\s*$/i.test(line.trim()));
+  if (header === -1) return { page, rows: [] };
+  const rows = [];
+  for (let at = header + 1; at < lines.length && lines[at].trim().startsWith('|'); at += 1) {
+    const cells = tableCells(lines[at]);
+    if (cells.every(cell => /^:?-+:?$/.test(cell))) continue;
+    const command = /`([^`]+)`/.exec(cells[1] ?? '')?.[1].trim() || null;
+    rows.push({ line: at + 1, promise: cells[0] ?? '', command });
+  }
+  return { page, rows };
+}
+
+/**
+ * Run each promise on the promises page through the `customChecks` runner. A
+ * non-zero exit is one finding at its row; a command not found or past
+ * `timeout` seconds is skipped with the promise text.
+ */
+export function promiseChecks(root, context, skipped, { timeout = 120 } = {}) {
+  const { page, rows } = promiseRows(root, context);
+  const findings = [];
+  const fix = 'Fix it in one more spec, change or remove the promise, or open the PR anyway.';
+  for (const { line, promise, command } of rows) {
+    if (!command) { findings.push({ check: 'promise', path: page, line, detail: `Promise has no command: ${promise}`, fix: 'Put one backticked command in the Check cell.', fixable: false }); continue; }
+    const { result, skip } = runCheck(root, command, timeout);
+    if (skip || (result.status === 0 && ownNotFound(result.stderr ?? '', command))) {
+      skipped.push({ check: 'promise', promise, reason: skip ?? `Command not found: ${command}` }); continue;
+    }
+    if (result.status !== 0) findings.push({ check: 'promise', path: page, line, detail: `Promise broke: ${promise} (${command} exit ${result.status ?? result.signal})`, fix, fixable: false });
+  }
+  return findings;
+}
+
+/**
+ * The tidy report: range findings, context pages first, at most `limit` of them.
+ * `quick` (start advice) skips the project's own checkers, the promises and the standing count.
+ */
+export function tidyReport({ root = process.cwd(), base, now = Date.now(), limit = 10, quick = false, promiseTimeout = 120 } = {}) {
   const config = readConfig(root);
   const range = tidyRange(root, { base, now });
   const out = { base: range.base ?? null, head: range.head ?? null, approximate: range.approximate ?? false, findings: [], more: 0, standing: 0, skipped: [] };
-  const all = quick ? [] : customChecks(root, config.checks, out.skipped);
+  const all = quick ? [] : [...customChecks(root, config.checks, out.skipped), ...promiseChecks(root, config.paths.context, out.skipped, { timeout: promiseTimeout })];
   if (range.skipped) out.skipped.push({ check: 'tidy', reason: range.skipped });
   else all.push(...rangeFindings(root, config, range));
   const rank = item => (inside(item.path, config.paths.context) ? 0 : 1);
