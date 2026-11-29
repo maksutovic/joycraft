@@ -1,0 +1,19 @@
+
+> joycraft@1.11.0 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+> vitest tests/text-small-job.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups[39m
+
+ [32m✓[39m tests/text-small-job.test.ts [2m([22m[2m62 tests[22m[2m)[22m[33m 3545[2mms[22m[39m
+   [33m[2m✓[22m[39m a queue-less brief in the runtime[2m > [22m[AC:sl1-01] wiring exits 0 on a fresh install that carries the new block [33m 649[2mms[22m[39m
+   [33m[2m✓[22m[39m a queue-less brief in the runtime[2m > [22m[AC:sl2-03] a line outside the block that names a missing page is a missing path [33m 621[2mms[22m[39m
+   [33m[2m✓[22m[39m a queue-less brief in the runtime[2m > [22m[AC:fix-1-10-1-entry-check] entry-check reports a page that the block names and the project lacks [33m 792[2mms[22m[39m
+   [33m[2m✓[22m[39m a queue-less brief in the runtime[2m > [22m[AC:sl1-01] an open brief and a hand-closed one (no queue) add nothing to wiring, status, cleanup or gate check [33m 1436[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m62 passed[39m[22m[90m (62)[39m
+[2m   Start at [22m 17:57:04
+[2m   Duration [22m 3.82s[2m (transform 58ms, setup 0ms, collect 89ms, tests 3.54s, environment 0ms, prepare 32ms)[22m
+
+joycraft-evidence: {"wallMs":4498,"load":[20.1357421875,29.01318359375],"cores":14,"loaded":true,"argv":["pnpm","test","tests/text-small-job.test.ts"],"exitCode":0,"timedOut":false,"revision":"e9e226b2d2fea7bd7ece8817ee54d966d4cf9d03","dirty":true}

@@ -120,6 +120,18 @@
             "AGENTS.md",
             "payload/.joycraft/runtime/wiring.mjs"
           ]
+        },
+        {
+          "at": "2026-11-29T01:59:53.404Z",
+          "reason": "spec 8 fix round restored 'for this brief' and trimmed three Work-line words (ask line unchanged)",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r3.report.json",
+            "sha256": "9a68dfcbcaa9e55f81b6a50a50b05e94f57aa8eb0792365eb317fb3c2a598b00"
+          },
+          "changed": [
+            "AGENTS.md",
+            "payload/.joycraft/runtime/wiring.mjs"
+          ]
         }
       ]
     },
@@ -214,6 +226,19 @@
           "report": {
             "path": "docs/features/2026-11-29-panel-followups/specs/review-2.report.json",
             "sha256": "05229a12b5104dbc9aef7e9e276841eebf3fccf9360237ab1f63868a6b2fadeb"
+          },
+          "changed": [
+            "AGENTS.md",
+            "payload/.joycraft/runtime/wiring.mjs",
+            "tests/text-small-job.test.ts"
+          ]
+        },
+        {
+          "at": "2026-11-29T01:59:53.453Z",
+          "reason": "spec 8 fix round restored 'for this brief' and trimmed three Work-line words (ask line unchanged)",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-2-r2.report.json",
+            "sha256": "fc87b252669dd6bcabd5bb12061174bc4e25d77b7968e072f7f23d3f7abe1bb4"
           },
           "changed": [
             "AGENTS.md",

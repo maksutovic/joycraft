@@ -15,12 +15,6 @@
     },
     {
       "spec": 2,
-      "finding": "f2",
-      "outcome": "fixed",
-      "by": 8
-    },
-    {
-      "spec": 2,
       "finding": "f3",
       "outcome": "fixed",
       "by": 8
@@ -36,6 +30,12 @@
       "finding": "f5",
       "outcome": "dismissed",
       "reason": "Accepting any non-empty Look result predates this spec; the new refusal covers the empty not-needed case the spec asked for."
+    },
+    {
+      "spec": 2,
+      "finding": "f2",
+      "outcome": "fixed",
+      "by": 8
     }
   ]
 }
