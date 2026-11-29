@@ -1,0 +1,82 @@
+# Probe r5: temp git project; CLAUDE.md @-imports docs/context/promises.md (new in range, rows 'exit 3', 'true', and a tampered row whose Check cell has no backticks); AGENTS.md links [p](./docs/context/promises.md#top) in variant B; unmapped docs/context/other.md also new; node <worker>/payload/.joycraft/runtime/cleanup.mjs tidy --base HEAD~1 --root <proj>, then plain report and --checks
+## variant A: @-import only
+{
+  "base": "421393ccf7d29417e0c905f0ca2f48c4d1bba4cb",
+  "head": "848896c75b5723cf35655f1dcf053e47192d19d2",
+  "approximate": false,
+  "findings": [
+    {
+      "check": "new-doc",
+      "path": "docs/context",
+      "count": 1,
+      "files": [
+        "docs/context/other.md"
+      ],
+      "fixable": false,
+      "detail": "1 new doc(s) in this range.",
+      "fix": "Carry durable facts to their context home; leave the doc as working material."
+    },
+    {
+      "check": "promise",
+      "path": "docs/context/promises.md",
+      "line": 5,
+      "detail": "Promise broke: Broken (exit 3 exit 3)",
+      "fix": "Fix it in one more spec, open the PR anyway, or remove the promise from the page.",
+      "fixable": false
+    },
+    {
+      "check": "promise",
+      "path": "docs/context/promises.md",
+      "line": 7,
+      "detail": "Promise has no command: Tampered",
+      "fix": "Put one backticked command in the Check cell.",
+      "fixable": false
+    }
+  ],
+  "more": 0,
+  "standing": 2,
+  "skipped": []
+}
+exit=2
+## variant B: ./ link with anchor, base HEAD~2
+{
+  "base": "421393ccf7d29417e0c905f0ca2f48c4d1bba4cb",
+  "head": "fc6e986bb4335f2c7c843aff814a56a72ee2527d",
+  "approximate": false,
+  "findings": [
+    {
+      "check": "new-doc",
+      "path": "docs/context",
+      "count": 1,
+      "files": [
+        "docs/context/other.md"
+      ],
+      "fixable": false,
+      "detail": "1 new doc(s) in this range.",
+      "fix": "Carry durable facts to their context home; leave the doc as working material."
+    },
+    {
+      "check": "promise",
+      "path": "docs/context/promises.md",
+      "line": 5,
+      "detail": "Promise broke: Broken (exit 3 exit 3)",
+      "fix": "Fix it in one more spec, open the PR anyway, or remove the promise from the page.",
+      "fixable": false
+    },
+    {
+      "check": "promise",
+      "path": "docs/context/promises.md",
+      "line": 7,
+      "detail": "Promise has no command: Tampered",
+      "fix": "Put one backticked command in the Check cell.",
+      "fixable": false
+    }
+  ],
+  "more": 0,
+  "standing": 1,
+  "skipped": []
+}
+exit=2
+## plain report (no promise run expected)
+0
+exit=1

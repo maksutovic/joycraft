@@ -24,6 +24,12 @@
       "finding": "f3",
       "outcome": "fixed",
       "by": 4
+    },
+    {
+      "spec": 4,
+      "finding": "f2",
+      "outcome": "dismissed",
+      "reason": "query strings in entry-file links are not a form agents write; unmapped reads them the same way"
     }
   ]
 }
