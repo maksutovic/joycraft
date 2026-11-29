@@ -1,0 +1,4 @@
+# scratch copy at HEAD 8a25d8f, --from <old-format results.json, FAIL counts> --record (probe.mjs)
+prev=(committed record) => exit 1; recorded scripts/trial/reviewer-bench.json (FAIL); model=null scorerSha256=null attempts=6 verdict=FAIL
+prev={"textSha256":"3b955afab7deb11ecc2244a777b228b784eab28702f49c3c6603c8290aab94a7","attempts":4,"verdict":"PASS"} => exit 1; recorded scripts/trial/reviewer-bench.json (FAIL); model=null scorerSha256=null attempts=5 verdict=FAIL
+# exit status: 0

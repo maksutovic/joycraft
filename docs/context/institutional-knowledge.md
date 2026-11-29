@@ -37,4 +37,4 @@ last_updated_by: Maximilian Maksutovic
 
 - The maintainer's subjects folder for `scripts/trial/reviewer-bench.mjs --subjects` is `/Users/compiler/Developer/ride-trial/loop/checks` on the maintainer's machine. It is outside the repo, the bench only reads it, and the script must not name it (`tests/trial-reviewer-bench.test.ts`).
 - It holds: `replay/` (`replay-catalogue.json` and the scorer prompt `replay/score-prompt.md`, whose sha256 a record keeps as `scorerSha256`), `r6/` (R6 subjects, request prompt, seed list), `control/` (control subjects and `control/part2/`, the vacuous-test subjects), plus earlier trial runs in `bench/`, `diagnose/` and `routing/` that the bench does not read.
-- A run costs about $30; tests use the stub fixtures in `tests/fixtures/reviewer-bench/` instead.
+- A default run reviews each subject with this tree's reviewer text and main's, 3 times each, and prints its expected cost before it starts (about $124 at medium effort); tests use the stub fixtures in `tests/fixtures/reviewer-bench/` instead.
