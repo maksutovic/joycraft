@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-setup-proposal.md",
       "depends_on": [],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -88,10 +88,20 @@
       "submitted": {
         "at": "2026-11-29T22:57:41.132Z"
       },
-      "acceptedReport": {
-        "path": "docs/features/2026-11-29-promises-trial-fixes/specs/review-1.report.json",
-        "sha256": "dcb122426ecaf8b52288a783bf0f8e623f3f31e58a795b60ada2a89d27f0a082"
-      }
+      "reopened": [
+        {
+          "at": "2026-11-29T23:04:08.389Z",
+          "reason": "spec 2 edited CHANGELOG and promises-page-text test",
+          "report": {
+            "path": "docs/features/2026-11-29-promises-trial-fixes/specs/review-1.report.json",
+            "sha256": "dcb122426ecaf8b52288a783bf0f8e623f3f31e58a795b60ada2a89d27f0a082"
+          },
+          "changed": [
+            "CHANGELOG.md",
+            "tests/promises-page-text.test.ts"
+          ]
+        }
+      ]
     },
     {
       "id": 2,
