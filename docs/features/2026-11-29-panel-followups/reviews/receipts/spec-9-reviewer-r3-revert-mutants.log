@@ -1,0 +1,27 @@
+# spec 9, review round 3: one-line reverts of fix round 2 (d95e628), each applied to a scratch copy of HEAD (git archive of d95e628, outside the repository; node_modules is a link to the worker root's) and run against the whole focused file. The worker tree was not changed. After the last run the copy's script was equal to HEAD's (cmp).
+# [AC:sl3-07-bench-current] is red in every run, on the unchanged copy too (n0): the red the coordinator named (spec 6 records a new run). It is left out of each count.
+# Scripts: <scratch>/probe/mutants3.mjs and <scratch>/probe/mutant-f2.mjs.
+$ cd <scratch copy of HEAD d95e628> && npx vitest run tests/trial-reviewer-bench.test.ts   (per mutant; RED n = n tests failed besides [AC:sl3-07-bench-current])
+n0 no change (the copy as HEAD has it): exit 1; no other test red  [1 failed | 35 passed (36)]
+n1 r2-f1: the tool caches stay in a staged copy: exit 1; RED 1: [AC:spec-9-1] a review's stage holds only its own subject: no other subject's,  [2 failed | 34 passed (36)]
+n2 r2-f1: the staged copy is not searched for files that name a hidden folder: exit 1; RED 1: [AC:spec-9-1] a review's stage holds only its own subject: no other subject's,  [2 failed | 34 passed (36)]
+n3 r2-f1: a tracked file that names a hidden folder is removed and the subject is reviewed: exit 1; RED 1: [AC:spec-9-1] a review's stage holds only its own subject: no other subject's,  [2 failed | 34 passed (36)]
+n4 r2-f2: a stage is made with a recursive mkdir again: exit 1; NO OTHER TEST RED (the mutant survives)  [1 failed | 35 passed (36)]
+n5 r2-f2: jobs go on starting after one threw: exit 1; RED 1: [AC:spec-9-1] a run that is stopped (SIGTERM) or that throws ends its calls an  [2 failed | 34 passed (36)]
+n6 r2-f2: the calls in flight are not ended when a job throws (only after the others return): exit 1; RED 1: [AC:spec-9-1] a run that is stopped (SIGTERM) or that throws ends its calls an  [2 failed | 34 passed (36)]
+n7 r2-f2: the run folder is removed as soon as a job throws (before the others return): exit 1; NO OTHER TEST RED (the mutant survives)  [1 failed | 35 passed (36)]
+n8 r2-f6: a call inherits the session variables: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arguments,   [2 failed | 34 passed (36)]
+n9 r2-f6: only the CLAUDE and ANTHROPIC_ names are left out (SESSION_VARIABLES ignored): exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arguments,   [2 failed | 34 passed (36)]
+n10 r2-f6: the sign-in variables are left out too: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arguments,   [2 failed | 34 passed (36)]
+n11 r2-f6: every call runs at medium whatever --effort says: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arguments,   [2 failed | 34 passed (36)]
+n12 r2-f5: a pstack record says the skill did not load when the stream does not show it: exit 1; RED 1: --reviewer pstack installs its .claude/ in the subject, starts with /poteto-mo  [2 failed | 34 passed (36)]
+n13 r2-f6: MAX_THINKING_TOKENS is not in SESSION_VARIABLES: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arguments,   [2 failed | 34 passed (36)]
+restored the copy; 11 of 13 mutants turned a test red.
+mutants exit 0
+
+$ cd <scratch copy of HEAD d95e628> && npx vitest run tests/trial-reviewer-bench.test.ts   (n14: r2-f2's fix undone as a whole: the pool throws on the first error while its other workers go on, and a stage is made with a recursive mkdir)
+n14: exit 1; RED 1: [AC:spec-9-1] a run that is stopped (SIGTERM) or that throws ends its calls and removes it  [2 failed | 34 passed (36)]
+  inputs-1: expected [ 'review-<x>' ] to deeply equal []
+restored the copy.
+
+# Read: 11 of 13 one-line reverts turn a test red, each in the test that holds its assertion (n1 to n3 the stage test, n5 and n6 the stopped-or-throws test, n8 to n11 and n13 the blind test, n12 the pstack test). Two survive. n4: the recursive mkdir alone changes nothing while no job starts after a throw. n7: the run folder removed at once when a job throws, before the jobs in flight return; no job makes it again, so nothing is left for the test to see. With r2-f2's fix undone as a whole (n14) the test fails as round 2 found it: a review-<x> folder is left in the system temp folder.

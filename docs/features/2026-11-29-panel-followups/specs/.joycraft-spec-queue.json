@@ -802,7 +802,7 @@
       "depends_on": [
         5
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -881,6 +881,10 @@
       },
       "submitted": {
         "at": "2026-11-29T03:12:17.341Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-9-r3.report.json",
+        "sha256": "37d8ce1b7b16c062955f2fe4efb90d242b12eed50d2a631e23cc675f4f1a7e73"
       }
     }
   ]

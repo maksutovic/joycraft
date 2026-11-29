@@ -96,6 +96,12 @@
       "finding": "f7",
       "outcome": "fixed",
       "by": 9
+    },
+    {
+      "spec": 9,
+      "finding": "r3-f1",
+      "outcome": "dismissed",
+      "reason": "Both omitted cases are stricter than the header sentence says; the comment at the code and the setup log state the full rule, and no real subject is such a case."
     }
   ]
 }
