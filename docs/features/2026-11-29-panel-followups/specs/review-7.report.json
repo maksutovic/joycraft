@@ -1,0 +1,1228 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "dbd461d169ee04add7469e137f3b560ec8788c77",
+    "queuePath": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+    "specId": 7,
+    "specPath": "docs/features/2026-11-29-panel-followups/specs/07-release-1-12-0.md",
+    "criteria": [
+      {
+        "id": "spec-7-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/07-release-1-12-0.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-7-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/07-release-1-12-0.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "CHANGELOG.md",
+        "kind": "code",
+        "sha256": "076ebb141bd3c239642d6bb06f33167f6592e9880c674890e1c559021d24896a",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "release",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "bd6f2407834609c940b0a9f65aba9a85da566bcfd5cbe04a21c1c1e70cac2535",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "94c17e878560c8c0524b8107d0cb93e89dfd686916df1cc4ecaced13b2bd5b30",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/07-release-1-12-0.md",
+        "kind": "requirement",
+        "sha256": "433e7f04ca1dc28cbb956a4d00cf4ab4520edccbde03e3ee68655a80a24ee152",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "package.json",
+        "kind": "code",
+        "sha256": "d7b1164e5f7a16b93a8fcd689ee4930876d9748c7bcf787bffaa71cd5ba41d1e",
+        "normalization": "none"
+      },
+      {
+        "path": "src/joycraft-release.json",
+        "kind": "code",
+        "sha256": "9cc720b033deaf00c60989dec829fcec196bc848db22d9812c769282dc3588a9",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/public-docs.test.ts",
+        "kind": "check",
+        "sha256": "30ef70eaad8c3a24990133b133c22c1a58b58653a7c0e6ead560d2dda7d94781",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-panel-followups/brief.md",
+          "anchors": [
+            "release",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "0958631e70ad012bcb6357c91316ef280fc5e0487cd05475d514ad3fb9047e3a"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a99ebdaad3022c9ea"
+    }
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "flow-spec-7-1",
+      "criteria": [
+        "spec-7-1"
+      ],
+      "subjectIdentity": "0958631e70ad012bcb6357c91316ef280fc5e0487cd05475d514ad3fb9047e3a",
+      "representativeInput": "package.json version, joycraft.release, joycraft.summary; src/joycraft-release.json releaseVersion.",
+      "expected": "All say 1.12.0; summary is one line of at most 300 characters.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator gate receipt spec-7-gate-1.log).",
+        "Mutants and the close.mjs probe ran in a scratch copy and a temp project outside the worker root.",
+        "The spec-7-2 test checks only that a 1.12.0 entry exists; the truth of each statement was checked by reading the code and git diff origin/main."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/public-docs.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-7-reviewer-focused-20261129T133556479Z-3708-1.log",
+              "sha256": "a767537010a0da6168a61740f85a1fcaeebc6754501343a25542a5ec75c8eaf5"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-7-reviewer-mutants-and-close-probe.log",
+              "sha256": "bdee13a04603672619a2554dbdcbe6b651bc5ed2c62563e751405380746feee5"
+            }
+          ],
+          "actual": "version 1.12.0, joycraft.release 1.12.0, releaseVersion 1.12.0; summary is 189 characters, one line. Focused run: 18 passed, exit 0. Mutants in a scratch copy: releaseVersion 1.11.0 -> red (expected 1.11.0 to be 1.12.0); summary of 301 chars -> red. Test diff is tags only (class 1)."
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-7-2",
+      "criteria": [
+        "spec-7-2"
+      ],
+      "subjectIdentity": "0958631e70ad012bcb6357c91316ef280fc5e0487cd05475d514ad3fb9047e3a",
+      "representativeInput": "CHANGELOG.md 1.12.0 entry against git diff origin/main of wiring.mjs, close.mjs, joycraft-reviewer.md, entry SKILL.md, setup.md, verify SKILL.md, workflow.md, and docs/research/2026-11-29-reviewer-effort-sweep.md.",
+      "expected": "A 1.12.0 entry above 1.11.0 that states each user-visible change truthfully, with an Update notes line on the managed ask line, and no bench (specs 4, 5, 9) product claims.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator gate receipt spec-7-gate-1.log).",
+        "Mutants and the close.mjs probe ran in a scratch copy and a temp project outside the worker root.",
+        "The spec-7-2 test checks only that a 1.12.0 entry exists; the truth of each statement was checked by reading the code and git diff origin/main."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/public-docs.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-7-reviewer-focused-20261129T133556479Z-3708-1.log",
+              "sha256": "a767537010a0da6168a61740f85a1fcaeebc6754501343a25542a5ec75c8eaf5"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-7-reviewer-mutants-and-close-probe.log",
+              "sha256": "bdee13a04603672619a2554dbdcbe6b651bc5ed2c62563e751405380746feee5"
+            }
+          ],
+          "actual": "Entry sits above 1.11.0. Ask line: main said \"answer or approve anything only through\"; HEAD says \"choose between options only through\" plus the yes/no chat sentence; workflow.md and setup.md (both places) dropped their copies; the entry skill keeps the exact managed words. Look: wiring Work line adds \"Skip these rules and the look when no output a person reads changes ... write `Look: not needed: <why>`\" (spec 8 wording included); close.mjs probe on a temp project: \"Look: not needed: refactor...\" closes exit 0, \"Look: not needed\" and \"Look: not needed:   \" refuse exit 2 with the no-reason message, no Look line refuses. Reviewer: main has no effort key, HEAD has effort: medium; sweep record gives R6 3 vs 5 at low, high gains nothing beyond tolerance, cost 144.62/94.04 = 1.54x; record states the Agent effort parameter and CLAUDE_CODE_EFFORT_LEVEL override it. Removed: entry and setup.md drop the model/effort/role/concurrency reuse sentences, verify drops \"project-selected reviewer model\"; question style and host inspection stay. No statement describes the benchmark changes. Mutant: renaming the 1.12.0 heading -> red."
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "n1",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-7-2",
+      "at": "CHANGELOG.md:10",
+      "summary": "Every statement of the 1.12.0 entry matches the code on HEAD and each \"Before, ...\" matches origin/main; spec 8 wording is covered by the Look bullet; specs 4, 5, 9 are not described as product changes."
+    },
+    {
+      "id": "n2",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-7-1",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-7-reviewer-mutants-and-close-probe.log",
+      "summary": "Can the test fail: releaseVersion, CHANGELOG heading and summary-length mutants each turn tests/public-docs.test.ts red (exit 1). Test change is tags only, matching its class 1 declaration."
+    },
+    {
+      "id": "n3",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-7-2",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-7-reviewer-mutants-and-close-probe.log",
+      "summary": "Probe: tampered Look lines on a real close.mjs run behave as the CHANGELOG says (with reason closes; bare or blank reason and missing line refuse, exit 2; refusal can be overridden with --accept like every soft close problem)."
+    },
+    {
+      "id": "o1",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".agents/skills/joycraft-entry/SKILL.md",
+      "summary": "Changed path not declared by any spec of this queue: .agents/skills/joycraft-entry/SKILL.md."
+    },
+    {
+      "id": "o2",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".agents/skills/joycraft-verify/SKILL.md",
+      "summary": "Changed path not declared by any spec of this queue: .agents/skills/joycraft-verify/SKILL.md."
+    },
+    {
+      "id": "o3",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".claude/agents/joycraft-reviewer.md",
+      "summary": "Changed path not declared by any spec of this queue: .claude/agents/joycraft-reviewer.md."
+    },
+    {
+      "id": "o4",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".claude/skills/joycraft-entry/SKILL.md",
+      "summary": "Changed path not declared by any spec of this queue: .claude/skills/joycraft-entry/SKILL.md."
+    },
+    {
+      "id": "o5",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".claude/skills/joycraft-verify/SKILL.md",
+      "summary": "Changed path not declared by any spec of this queue: .claude/skills/joycraft-verify/SKILL.md."
+    },
+    {
+      "id": "o6",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/installation.json",
+      "summary": "Changed path not declared by any spec of this queue: .joycraft/installation.json."
+    },
+    {
+      "id": "o7",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/references/setup.md",
+      "summary": "Changed path not declared by any spec of this queue: .joycraft/references/setup.md."
+    },
+    {
+      "id": "o8",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/references/workflow.md",
+      "summary": "Changed path not declared by any spec of this queue: .joycraft/references/workflow.md."
+    },
+    {
+      "id": "o9",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/runtime/close.mjs",
+      "summary": "Changed path not declared by any spec of this queue: .joycraft/runtime/close.mjs."
+    },
+    {
+      "id": "o10",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/runtime/wiring.mjs",
+      "summary": "Changed path not declared by any spec of this queue: .joycraft/runtime/wiring.mjs."
+    },
+    {
+      "id": "o11",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/follow-ups.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/follow-ups.json."
+    },
+    {
+      "id": "o12",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-1-implementer-fails-before.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-1-implementer-fails-before.log."
+    },
+    {
+      "id": "o13",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-2-implementer-fails-before.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-2-implementer-fails-before.log."
+    },
+    {
+      "id": "o14",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-2-implementer-focused-20261129T014531473Z-26574-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-2-implementer-focused-20261129T014531473Z-26574-1.log."
+    },
+    {
+      "id": "o15",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-3-implementer-fails-before.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-3-implementer-fails-before.log."
+    },
+    {
+      "id": "o16",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-4-implementer-fails-before.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-4-implementer-fails-before.log."
+    },
+    {
+      "id": "o17",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-4-implementer-focused-20261129T020507750Z-7692-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-4-implementer-focused-20261129T020507750Z-7692-1.log."
+    },
+    {
+      "id": "o18",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-5-implementer-fails-before.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-5-implementer-fails-before.log."
+    },
+    {
+      "id": "o19",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-5-implementer-focused-20261129T021240967Z-25133-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-5-implementer-focused-20261129T021240967Z-25133-1.log."
+    },
+    {
+      "id": "o20",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-6-gate-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-6-gate-1.log."
+    },
+    {
+      "id": "o21",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-6-gate-2.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-6-gate-2.log."
+    },
+    {
+      "id": "o22",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-8-fix1-focused.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-8-fix1-focused.log."
+    },
+    {
+      "id": "o23",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-8-implementer-fails-before.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-8-implementer-fails-before.log."
+    },
+    {
+      "id": "o24",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-8-implementer-focused.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-8-implementer-focused.log."
+    },
+    {
+      "id": "o25",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-fails-before.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-fails-before.log."
+    },
+    {
+      "id": "o26",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-focused-spec9-tags.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-focused-spec9-tags.log."
+    },
+    {
+      "id": "o27",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-probes.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-probes.log."
+    },
+    {
+      "id": "o28",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-effort-probe.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-effort-probe.log."
+    },
+    {
+      "id": "o29",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-fails-before-2.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-fails-before-2.log."
+    },
+    {
+      "id": "o30",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-fails-before.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-fails-before.log."
+    },
+    {
+      "id": "o31",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-focused-spec9-tags.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-focused-spec9-tags.log."
+    },
+    {
+      "id": "o32",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-probes.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-probes.log."
+    },
+    {
+      "id": "o33",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-fails-before.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-fails-before.log."
+    },
+    {
+      "id": "o34",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T024600928Z-44528-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T024600928Z-44528-1.log."
+    },
+    {
+      "id": "o35",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T034614588Z-93112-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T034614588Z-93112-1.log."
+    },
+    {
+      "id": "o36",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T045807066Z-67711-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T045807066Z-67711-1.log."
+    },
+    {
+      "id": "o37",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T045807066Z-67711-2.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T045807066Z-67711-2.log."
+    },
+    {
+      "id": "o38",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-spec9-tags.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-spec9-tags.log."
+    },
+    {
+      "id": "o39",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T014312923Z-21166-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T014312923Z-21166-1.log."
+    },
+    {
+      "id": "o40",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T015119564Z-30110-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T015119564Z-30110-1.log."
+    },
+    {
+      "id": "o41",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T015641645Z-55787-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T015641645Z-55787-1.log."
+    },
+    {
+      "id": "o42",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T020120724Z-75532-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T020120724Z-75532-1.log."
+    },
+    {
+      "id": "o43",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T021031104Z-91465-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T021031104Z-91465-1.log."
+    },
+    {
+      "id": "o44",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r2-revert-askline.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r2-revert-askline.log."
+    },
+    {
+      "id": "o45",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r3-revert-askline.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r3-revert-askline.log."
+    },
+    {
+      "id": "o46",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r4-revert-askline.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r4-revert-askline.log."
+    },
+    {
+      "id": "o47",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r5-revert-askline.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r5-revert-askline.log."
+    },
+    {
+      "id": "o48",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-revert-references.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-revert-references.log."
+    },
+    {
+      "id": "o49",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-revert-wiring.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-revert-wiring.log."
+    },
+    {
+      "id": "o50",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T015114538Z-29931-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T015114538Z-29931-1.log."
+    },
+    {
+      "id": "o51",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T015638611Z-55611-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T015638611Z-55611-1.log."
+    },
+    {
+      "id": "o52",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T020116210Z-75334-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T020116210Z-75334-1.log."
+    },
+    {
+      "id": "o53",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T021038854Z-91678-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T021038854Z-91678-1.log."
+    },
+    {
+      "id": "o54",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r2-revert-wiring-close.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r2-revert-wiring-close.log."
+    },
+    {
+      "id": "o55",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r3-revert-wiring-close.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r3-revert-wiring-close.log."
+    },
+    {
+      "id": "o56",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r4-revert-wiring-close.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r4-revert-wiring-close.log."
+    },
+    {
+      "id": "o57",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-revert-wiring-close.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-revert-wiring-close.log."
+    },
+    {
+      "id": "o58",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T020448459Z-7400-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T020448459Z-7400-1.log."
+    },
+    {
+      "id": "o59",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T021027415Z-91316-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T021027415Z-91316-1.log."
+    },
+    {
+      "id": "o60",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-full-suite.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-full-suite.log."
+    },
+    {
+      "id": "o61",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-pointers.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-pointers.log."
+    },
+    {
+      "id": "o62",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-verify-only.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-verify-only.log."
+    },
+    {
+      "id": "o63",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-revert-pointers.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-revert-pointers.log."
+    },
+    {
+      "id": "o64",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T020708265Z-88652-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T020708265Z-88652-1.log."
+    },
+    {
+      "id": "o65",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T022745310Z-59892-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T022745310Z-59892-1.log."
+    },
+    {
+      "id": "o66",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T031333084Z-30045-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T031333084Z-30045-1.log."
+    },
+    {
+      "id": "o67",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T132816575Z-89685-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T132816575Z-89685-1.log."
+    },
+    {
+      "id": "o68",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-spec4-tags.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-spec4-tags.log."
+    },
+    {
+      "id": "o69",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-probe-tampered-record.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-probe-tampered-record.log."
+    },
+    {
+      "id": "o70",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-default-cost.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-default-cost.log."
+    },
+    {
+      "id": "o71",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-probe-from-record.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-probe-from-record.log."
+    },
+    {
+      "id": "o72",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-revert-attempts.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-revert-attempts.log."
+    },
+    {
+      "id": "o73",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-default-cost.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-default-cost.log."
+    },
+    {
+      "id": "o74",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-focused-spec4-tags.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-focused-spec4-tags.log."
+    },
+    {
+      "id": "o75",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-revert-attempts.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-revert-attempts.log."
+    },
+    {
+      "id": "o76",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r4-default-cost.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r4-default-cost.log."
+    },
+    {
+      "id": "o77",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r4-revert-attempts.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r4-revert-attempts.log."
+    },
+    {
+      "id": "o78",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-revert-attempts.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-revert-attempts.log."
+    },
+    {
+      "id": "o79",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-revert-script.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-revert-script.log."
+    },
+    {
+      "id": "o80",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-20261129T022736474Z-59650-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-20261129T022736474Z-59650-1.log."
+    },
+    {
+      "id": "o81",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-20261129T031324620Z-29774-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-20261129T031324620Z-29774-1.log."
+    },
+    {
+      "id": "o82",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-20261129T132834793Z-90407-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-20261129T132834793Z-90407-1.log."
+    },
+    {
+      "id": "o83",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-spec5-tags.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-spec5-tags.log."
+    },
+    {
+      "id": "o84",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-probes.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-probes.log."
+    },
+    {
+      "id": "o85",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r2-focused-spec5-tags.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r2-focused-spec5-tags.log."
+    },
+    {
+      "id": "o86",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r2-revert-and-probes.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r2-revert-and-probes.log."
+    },
+    {
+      "id": "o87",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r3-probes.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r3-probes.log."
+    },
+    {
+      "id": "o88",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r3-revert-mutants-2.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r3-revert-mutants-2.log."
+    },
+    {
+      "id": "o89",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r3-revert-mutants.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r3-revert-mutants.log."
+    },
+    {
+      "id": "o90",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-revert-mutants.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-revert-mutants.log."
+    },
+    {
+      "id": "o91",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-rule-simulation.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-rule-simulation.log."
+    },
+    {
+      "id": "o92",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-6-reviewer-focused-20261129T132811257Z-89524-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-6-reviewer-focused-20261129T132811257Z-89524-1.log."
+    },
+    {
+      "id": "o93",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-6-reviewer-revert-mutants.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-6-reviewer-revert-mutants.log."
+    },
+    {
+      "id": "o94",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T015633317Z-55417-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T015633317Z-55417-1.log."
+    },
+    {
+      "id": "o95",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T020111219Z-75142-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T020111219Z-75142-1.log."
+    },
+    {
+      "id": "o96",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T021045504Z-92027-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T021045504Z-92027-1.log."
+    },
+    {
+      "id": "o97",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-r2-revert-nopage.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-r2-revert-nopage.log."
+    },
+    {
+      "id": "o98",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-r3-revert-flag.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-r3-revert-flag.log."
+    },
+    {
+      "id": "o99",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-revert-wiring.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-revert-wiring.log."
+    },
+    {
+      "id": "o100",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T031318641Z-29573-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T031318641Z-29573-1.log."
+    },
+    {
+      "id": "o101",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T042303024Z-2982-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T042303024Z-2982-1.log."
+    },
+    {
+      "id": "o102",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T052026336Z-79212-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T052026336Z-79212-1.log."
+    },
+    {
+      "id": "o103",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T132830623Z-90198-1.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T132830623Z-90198-1.log."
+    },
+    {
+      "id": "o104",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-spec9-tags.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-spec9-tags.log."
+    },
+    {
+      "id": "o105",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-probes.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-probes.log."
+    },
+    {
+      "id": "o106",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-focused-spec9-tags.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-focused-spec9-tags.log."
+    },
+    {
+      "id": "o107",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-probes.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-probes.log."
+    },
+    {
+      "id": "o108",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-revert-mutants.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-revert-mutants.log."
+    },
+    {
+      "id": "o109",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-focused-spec9-tags.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-focused-spec9-tags.log."
+    },
+    {
+      "id": "o110",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-probes.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-probes.log."
+    },
+    {
+      "id": "o111",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-revert-mutants.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-revert-mutants.log."
+    },
+    {
+      "id": "o112",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r4-mutants-probes.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r4-mutants-probes.log."
+    },
+    {
+      "id": "o113",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-revert-mutants.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-revert-mutants.log."
+    },
+    {
+      "id": "o114",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-simulation.log",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-simulation.log."
+    },
+    {
+      "id": "o115",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json."
+    },
+    {
+      "id": "o116",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-1-r2.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-1-r2.report.json."
+    },
+    {
+      "id": "o117",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-1-r3.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-1-r3.report.json."
+    },
+    {
+      "id": "o118",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-1-r4.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-1-r4.report.json."
+    },
+    {
+      "id": "o119",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-1-r5.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-1-r5.report.json."
+    },
+    {
+      "id": "o120",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-1.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-1.report.json."
+    },
+    {
+      "id": "o121",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-2-r2.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-2-r2.report.json."
+    },
+    {
+      "id": "o122",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-2-r3.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-2-r3.report.json."
+    },
+    {
+      "id": "o123",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-2-r4.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-2-r4.report.json."
+    },
+    {
+      "id": "o124",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-2.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-2.report.json."
+    },
+    {
+      "id": "o125",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-3-r2.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-3-r2.report.json."
+    },
+    {
+      "id": "o126",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-3.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-3.report.json."
+    },
+    {
+      "id": "o127",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-4-r2.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-4-r2.report.json."
+    },
+    {
+      "id": "o128",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-4-r3.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-4-r3.report.json."
+    },
+    {
+      "id": "o129",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-4-r4.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-4-r4.report.json."
+    },
+    {
+      "id": "o130",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-4.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-4.report.json."
+    },
+    {
+      "id": "o131",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-5-r2.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-5-r2.report.json."
+    },
+    {
+      "id": "o132",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-5-r3.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-5-r3.report.json."
+    },
+    {
+      "id": "o133",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-5.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-5.report.json."
+    },
+    {
+      "id": "o134",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-6.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-6.report.json."
+    },
+    {
+      "id": "o135",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-8-r2.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-8-r2.report.json."
+    },
+    {
+      "id": "o136",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-8-r3.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-8-r3.report.json."
+    },
+    {
+      "id": "o137",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-8.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-8.report.json."
+    },
+    {
+      "id": "o138",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-9-r2.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-9-r2.report.json."
+    },
+    {
+      "id": "o139",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-9-r3.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-9-r3.report.json."
+    },
+    {
+      "id": "o140",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-9-r4.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-9-r4.report.json."
+    },
+    {
+      "id": "o141",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/specs/review-9.report.json",
+      "summary": "Changed path not declared by any spec of this queue: docs/features/2026-11-29-panel-followups/specs/review-9.report.json."
+    },
+    {
+      "id": "o142",
+      "class": "note",
+      "origin": "unknown",
+      "at": "payload/PIN",
+      "summary": "Changed path not declared by any spec of this queue: payload/PIN."
+    }
+  ],
+  "createdAt": "2026-11-29T13:38:35.381Z"
+}
