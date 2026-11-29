@@ -24,6 +24,15 @@ claim that a release has shipped.
   tidy reports a `promise` finding, and `close.mjs --feature` prints a
   `Hold the push` line for each one. The agent asks the person to fix it in one
   more spec, open the PR anyway, or remove the promise.
+- **Setup and feature close propose promises.** The knowledge reference routes
+  a standing guarantee and the command that checks it to the promises page,
+  with the table format, one example row and the map row "Changing anything a
+  promise covers, or adding a promise". Setup proposes up to three promises the
+  project already keeps, each with its command, and writes the page only on a
+  yes. At feature close, session end proposes one promise row for each brief
+  `Done when` line that sets a level that should keep holding, with its command
+  and the measured value; a feature with no such line gets no question. `init`
+  writes no promises page.
 
 ## 1.12.0 — Ask only real choices on a page, and a measured reviewer effort
 
