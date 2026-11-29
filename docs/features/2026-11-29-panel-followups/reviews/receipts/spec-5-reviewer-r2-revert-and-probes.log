@@ -1,0 +1,50 @@
+# spec 5 review r2: revert mutants (scratch copy of HEAD 79feaa9, each mutant alone, vitest -t <tag>)
+M1 baseline arm reads the candidate text [-t spec-5-1] exit 1: × reviewer benchmark (sl3-07) > [AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once 1513ms |       Tests  1 failed | 2 passed | 29 skipped (32) | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    × reviewer benchmark (sl3-07) > [AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 
+M2 baseline reps forced to 1 (reps ignored for baseline) [-t spec-5-1] exit 1: × reviewer benchmark (sl3-07) > [AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once 1314ms |       Tests  1 failed | 2 passed | 29 skipped (32) | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    × reviewer benchmark (sl3-07) > [AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 
+M3 replay judged (added to JUDGED) [-t noop-control] exit 0: Tests  12 passed | 20 skipped (32)
+M4 spread ignored: tolerance is floor only [-t spec-5-2] exit 1: × reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main's spread PASSes with exit 0; one step worse in any judged group FAILs with exit 1; a cap stop is incomplete with exit 3 37ms |    × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged against main's runs, not against a fixed rate, with a tolerance of at least 3 reviews per run 3ms |    × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread is below it; replay is not judged; a group better by more than that is a gain 1ms |       Tests  3 failed | 5 passed | 24 skipped (32) | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+    × reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main's spread PASSes with exit 0; one step worse in a
+    × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged against main's runs, not against a fixed rate, with a tolera
+    × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread i
+M5 controls direction flipped [-t spec-5-2] exit 1: × reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main's spread PASSes with exit 0; one step worse in any judged group FAILs with exit 1; a cap stop is incomplete with exit 3 101ms |    × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread is below it; replay is not judged; a group better by more than that is a gain 1ms |    × reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than the tolerance 1862ms |       Tests  3 failed | 5 passed | 24 skipped (32) | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+    × reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main's spread PASSes with exit 0; one step worse in a
+    × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread i
+    × reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than the tolerance 1862ms
+M6 no gain [-t spec-5-2] exit 1: × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread is below it; replay is not judged; a group better by more than that is a gain 4ms |    × reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than the tolerance 1074ms |       Tests  2 failed | 6 passed | 24 skipped (32) | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+    × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread i
+    × reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than the tolerance 1074ms
+M7 record drops baselineSha256 [-t spec-5-2] exit 1: × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by more than the floor fails, and the record keeps both arms per group 1814ms |       Tests  1 failed | 7 passed | 24 skipped (32) | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by mor
+M8 record drops baseline arm per group [-t spec-5-2] exit 1: × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by more than the floor fails, and the record keeps both arms per group 2039ms |       Tests  1 failed | 7 passed | 24 skipped (32) | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by mor
+M9 same text still runs two arms [-t spec-5-3] exit 1: × reviewer benchmark (sl3-07) > [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm and ends same-text, which --record refuses 1625ms |       Tests  1 failed | 31 skipped (32) | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    × reviewer benchmark (sl3-07) > [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm 
+M10 same-text not announced [-t spec-5-3] exit 1: × reviewer benchmark (sl3-07) > [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm and ends same-text, which --record refuses 1083ms |       Tests  1 failed | 31 skipped (32) | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    × reviewer benchmark (sl3-07) > [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm 
+M11 default reps 1 [-t spec-5-1] exit 1: × reviewer benchmark (sl3-07) > [AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once 6ms |       Tests  1 failed | 2 passed | 29 skipped (32) | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+    × reviewer benchmark (sl3-07) > [AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 
+
+# probes on the real script at HEAD
+$ node scripts/trial/reviewer-bench.mjs --from tampered-verdict.json   (saved verdict "PASS", rules holds:true; counts candidate r6 1,1,1 vs baseline 5,4,6)
+Arms: candidate = this tree (sha256 unknown); baseline = unknown (sha256 unknown).
+Rule: PASS when in no judged group the candidate's mean is worse than the baseline's mean by more than the tolerance: the baseline's spread (its highest run minus its lowest), or the floor when the spread is below it.
+
+1. R6 defects found per run: candidate 1, 1, 1 of 8 (mean 1); baseline 5, 4, 6 of 8 (mean 5, spread 2): holds: no
+2. Controls false blocking findings per run: candidate 0, 0, 0 (mean 0); baseline 0, 1, 0 (mean 0.33, spread 1): holds: yes
+3. Vacuous test found per run: candidate 15, 15, 15 of 20 (mean 15); baseline 16, 12, 17 of 20 (mean 15, spread 5): holds: yes
+Replay (reported, not judged): candidate caught 5 of 18; baseline caught 5 of 18
+
+cost $0.00, median 0 s per review
+
+FAIL
+exit 1
+$ node scripts/trial/reviewer-bench.mjs --from tampered-onearm.json --record   (no baseline arm, sameText false)
+--record needs a run with a baseline arm
+usage: node scripts/trial/reviewer-bench.mjs --subjects <dir> [--baseline origin/main] [--reps 3] [--effort medium] [--model <id>] [--reviewer joycraft|vanilla|pstack] [--pstack-from <.claude dir>] [--only replay,r6,controls,vacuous] [--jobs 4] [--budget-usd 400] [--review-budget-usd 3] [--vacuous-runs 20] [--out <dir>] [--record] [--help]
+exit 2
+$ --baseline -x
+--baseline needs a Git ref
+$ --reps 0
+--reps needs a positive number

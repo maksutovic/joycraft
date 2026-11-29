@@ -1,0 +1,62 @@
+# spec 9 reviewer: can the spec-9 tests fail? Each mutant undoes one line of spec 9 in a scratch copy of the tree (rsync of the worker root without node_modules, .git, dist and .joycraft/local; node_modules linked); the worker root is not touched.
+# Before any mutant, the scratch copy: vitest run tests/trial-reviewer-bench.test.ts -t spec-9 -> 10 passed, 22 skipped, exit 0.
+$ node mutants.mjs   (per mutant: vitest run tests/trial-reviewer-bench.test.ts -t spec-9 --reporter=json; RED n = n spec-9 tests failed)
+M1 blind: the call again gets its arm and run in its environment: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arg
+M2 blind: the stage is a folder inside <out>: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arg
+M3 blind: the work folder is named by arm, run and subject: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arg
+M4 blind: the text folder is named by its arm: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arg
+M5 blind: a checkout review is given the inputs in the subjects folder: exit 1; RED 1: [AC:spec-9-1] blind: a review gets no arm name in its environment, arg
+M6 floor: every floor is 0: exit 1; RED 5: [AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged ag | [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main  | [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call  | [AC:spec-9-2] the tolerance of a group is never below its floor, a nam | [AC:spec-9-2] simulated default runs: an equal text fails at most 10% 
+M7 floor: compareGroup ignores the floor: exit 1; RED 5: [AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged ag | [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main  | [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call  | [AC:spec-9-2] the tolerance of a group is never below its floor, a nam | [AC:spec-9-2] simulated default runs: an equal text fails at most 10% 
+M8 vacuous reviews per run back to 5: exit 1; RED 3: [AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged ag | [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call  | [AC:spec-9-2] simulated default runs: an equal text fails at most 10% 
+M9 vacuous floor 6, not 3: exit 1; RED 4: [AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged ag | [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call  | [AC:spec-9-2] the tolerance of a group is never below its floor, a nam | [AC:spec-9-2] simulated default runs: an equal text fails at most 10% 
+M10 controls floor 3 per arm, not 1: exit 1; RED 2: [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call  | [AC:spec-9-2] the tolerance of a group is never below its floor, a nam
+M11 hash: no name and length: exit 1; RED 1: [AC:spec-9-3] the text hash covers each file's name and length, so tex
+M12 same text ends PASS: exit 1; RED 1: [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's 
+M13 record: same text not refused: exit 1; RED 1: [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's 
+M14 record: another reviewer not refused: exit 1; RED 1: [AC:spec-9-4] --record keeps real comparisons only: not fewer than 2 r
+M15 record: one run per arm not refused: exit 1; RED 1: [AC:spec-9-4] --record keeps real comparisons only: not fewer than 2 r
+M16 record: --from does not refuse: exit 1; RED 2: [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's  | [AC:spec-9-4] --record keeps real comparisons only: not fewer than 2 r
+M17 unparsed review counted as before: exit 1; RED 1: [AC:spec-9-4] a review that exits 0 with no parseable result makes the
+
+[exited with code 0]
+# 17 of 17 mutants turn at least one spec-9 test red; none survives.
+
+## source: mutants.mjs
+// Revert runs in a scratch copy of the tree (the worker root is not touched): each mutant undoes one line of spec 9,
+// then the spec-9 tests run. A mutant that leaves every test green is a test that cannot fail for that line.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+const copy = new URL('./copy/', import.meta.url).pathname;
+const file = copy + 'scripts/trial/reviewer-bench.mjs';
+const original = readFileSync(new URL('./original.mjs', import.meta.url), 'utf8');
+const M = [
+  ['M1 blind: the call again gets its arm and run in its environment', "JOYCRAFT_BENCH_JOB: token };", "JOYCRAFT_BENCH_JOB: token, JOYCRAFT_BENCH_TAG: tag };"],
+  ['M2 blind: the stage is a folder inside <out>', "const stage = realpathSync(mkdtempSync(path.join(tmpdir(), 'review-')));", "const stage = path.join(out, 'stage'); mkdirSync(stage, { recursive: true });"],
+  ['M3 blind: the work folder is named by arm, run and subject', "label === 'review' ? token : `${token}-${label}`", "label === 'review' ? `${tag}.${subject.id}` : `${token}-${label}`"],
+  ['M4 blind: the text folder is named by its arm', "const dir = path.join(stage, 'text', token());", "const dir = path.join(stage, 'text', name);"],
+  ['M5 blind: a checkout review is given the inputs in the subjects folder', "const inputsDir = subject.inputsDir ? stagedInputs(context.stage, subject) : null;", "const inputsDir = subject.inputsDir ?? null;"],
+  ['M6 floor: every floor is 0', "export const FLOOR = { r6: { counts: 1, per: 'arm' }, controls: { counts: 1, per: 'arm' }, vacuous: { counts: 3, per: 'run' } };", "export const FLOOR = { r6: { counts: 0, per: 'arm' }, controls: { counts: 0, per: 'arm' }, vacuous: { counts: 0, per: 'run' } };"],
+  ['M7 floor: compareGroup ignores the floor', "const allowed = Math.max(spread * scale, floor.per === 'arm' ? floor.counts * baseline.length : floor.counts * scale);", "const allowed = spread * scale;"],
+  ['M8 vacuous reviews per run back to 5', "export const VACUOUS_RUNS = 20;", "export const VACUOUS_RUNS = 5;"],
+  ['M9 vacuous floor 6, not 3', "vacuous: { counts: 3, per: 'run' } };", "vacuous: { counts: 6, per: 'run' } };"],
+  ['M10 controls floor 3 per arm, not 1', "controls: { counts: 1, per: 'arm' }, vacuous: { counts: 3", "controls: { counts: 3, per: 'arm' }, vacuous: { counts: 3"],
+  ['M11 hash: no name and length', "    hash.update(`${name}\\n${bytes.length}\\n`);\n", ""],
+  ['M12 same text ends PASS', ": summary.sameText ? 'same-text' : 'reported';", ": summary.sameText ? 'PASS' : 'reported';"],
+  ['M13 record: same text not refused', "  if (sameText) return `--record needs two reviewer texts", "  if (false) return `--record needs two reviewer texts"],
+  ['M14 record: another reviewer not refused', "  if (reviewer !== 'joycraft') return", "  if (false) return"],
+  ['M15 record: one run per arm not refused', "  if (!(runs >= 2)) return", "  if (false) return"],
+  ['M16 record: --from does not refuse', "    if (why) throw new UsageError(why);\n    if (saved.textSha256", "    if (saved.textSha256"],
+  ['M17 unparsed review counted as before', "  if (!output || (subject.group === 'controls' && !findings)) return { ...record, incomplete: true, why: 'review unparsed' };\n", ""],
+];
+const only = process.argv[2];
+for (const [name, from, to] of M) {
+  if (only && !name.startsWith(only + ' ')) continue;
+  if (!original.includes(from)) { console.log(`${name}: SOURCE LINE NOT FOUND`); continue; }
+  writeFileSync(file, original.replace(from, to));
+  const run = spawnSync('node_modules/.bin/vitest', ['run', 'tests/trial-reviewer-bench.test.ts', '-t', 'spec-9', '--reporter=json'], { cwd: copy, encoding: 'utf8', env: { ...process.env, CI: '1' } });
+  let failed = [];
+  try { const j = JSON.parse(run.stdout.slice(run.stdout.indexOf('{'))); failed = j.testResults.flatMap(t => t.assertionResults).filter(a => a.status === 'failed').map(a => a.title.match(/\[AC:spec-9-\d\][^:]*?: ?(.{0,60})/)?.[0] ?? a.title.slice(0, 90)); } catch (e) { failed = ['(could not parse vitest output) ' + run.stderr.slice(0, 200)]; }
+  console.log(`${name}: exit ${run.status}; ${failed.length ? 'RED ' + failed.length + ': ' + failed.map(f => f.slice(0, 70)).join(' | ') : 'ALL GREEN (mutant survives)'}`);
+}
+writeFileSync(file, original);

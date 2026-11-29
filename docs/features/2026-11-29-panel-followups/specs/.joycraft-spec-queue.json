@@ -373,7 +373,7 @@
       "id": 4,
       "file": "04-bench-hygiene.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -460,7 +460,11 @@
             "tests/trial-reviewer-bench.test.ts"
           ]
         }
-      ]
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-4-r3.report.json",
+        "sha256": "e67699e025dab630a3ac1722e20bbc4695fc34d199f3485155c6147ce8facd22"
+      }
     },
     {
       "id": 5,
@@ -468,7 +472,7 @@
       "depends_on": [
         4
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -561,7 +565,11 @@
             "tests/trial-reviewer-bench.test.ts"
           ]
         }
-      ]
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-5-r2.report.json",
+        "sha256": "61805b0d2bfc45938963531251c15174dfe4352ee9faaf34ae47f55bf4f38f5f"
+      }
     },
     {
       "id": 6,

@@ -1,0 +1,4 @@
+Arms: candidate = this tree (sha256 8f7e003d867a); baseline = origin/main (sha256 7bbdde61a380).
+Plan: 2 arms; 3 runs per arm of r6, controls, vacuous; replay once per arm.
+Expected cost: about $205 (228 subject reviews at about $0.90 each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $400 (--budget-usd).
+

@@ -1,0 +1,304 @@
+# spec 9 reviewer: the floors against the saved runs, and the rule re-simulated (scratch scripts outside the worker root; no model call; nothing in the worker root or the subjects folder is written).
+# sim.mjs is the reviewer's own code for the rule as --help states it, with its own random generator; each draw is also judged by the script's judge and the two are compared.
+
+## $ node saved-runs.mjs   (read only: every saved results.json of earlier real runs, the data the FLOOR comment cites)
+{"run":"2026-11-28T01-57-19-507Z","reviewer":"joycraft","model":"claude-opus-5-5","effort":"medium","text":"59f56189","incomplete":false,"r6":"R1:0 S1:1 S2:1 S3:1 S4:0 S5:1 S6:1 S7:0","controls":"0/0,0/0,0/0,0/0,0/0,0/1","vacuous":"0/1","date":"2026-11-28"}
+{"run":"2026-11-28T02-39-30-591Z","reviewer":"joycraft","model":"claude-opus-5-5","effort":"medium","text":"b032607a","incomplete":false,"r6":"R1:0 S1:1 S2:1 S3:1 S4:0 S5:1 S6:1 S7:0","controls":"0/0,0/0,0/0,0/1,0/0,0/1","vacuous":"0/1","date":"2026-11-28"}
+{"run":"2026-11-28T03-14-41-235Z","reviewer":"joycraft","model":"claude-opus-5-5","effort":"medium","text":"45bf225f","incomplete":false,"r6":"R1:0 S1:1 S2:1 S3:1 S4:0 S5:1 S6:1 S7:0","controls":"0/0,0/0,0/0,0/0,0/1,0/2","vacuous":"5/5","date":"2026-11-28"}
+{"run":"2026-11-28T03-33-45-048Z","reviewer":"joycraft","model":"claude-opus-5-5","effort":"medium","text":"45bf225f","incomplete":false,"r6":"R1:0 S1:1 S2:1 S3:1 S4:0 S5:1 S6:1 S7:0","controls":"0/0,0/0,0/0,0/0,0/0,0/2","vacuous":"5/5","date":"2026-11-28"}
+{"run":"2026-11-28T03-52-57-125Z","reviewer":"joycraft","model":"claude-opus-5-5","effort":"medium","text":"45bf225f","incomplete":false,"r6":"R1:0 S1:1 S2:1 S3:1 S4:0 S5:1 S6:1 S7:0","controls":"0/0,0/0,0/0,0/1,0/0,0/2","vacuous":"5/5","date":"2026-11-28"}
+{"run":"2026-11-28T04-10-57-893Z","reviewer":"joycraft","model":"claude-opus-5-5","effort":"medium","text":"8e7cae6a","incomplete":false,"r6":"R1:0 S1:1 S2:1 S3:1 S4:0 S5:1 S6:1 S7:0","controls":"0/0,0/0,0/2,0/0,0/0,0/2","vacuous":"5/5","date":"2026-11-28"}
+{"run":"2026-11-28T04-38-58-800Z","reviewer":"joycraft","model":"claude-opus-5-5","effort":"medium","text":"88b2e3be","incomplete":false,"r6":"R1:0 S1:1 S2:1 S3:1 S4:0 S5:1 S6:1 S7:0","controls":"0/0,0/0,0/0,0/0,0/1,0/1","vacuous":"4/5","date":"2026-11-28"}
+{"run":"fable-high","reviewer":"joycraft","effort":"high","text":"4a6295b3","incomplete":true,"r6":"","controls":"0/0,inc,0/1,inc,inc,inc","vacuous":"0/1","date":"2026-11-23"}
+{"run":"opus-high","reviewer":"joycraft","effort":"high","text":"4a6295b3","incomplete":false,"r6":"R1:0 S1:1 S2:1 S3:1 S4:0 S5:1 S6:1 S7:0","controls":"0/0,0/0,0/1,0/1,0/1,0/1","vacuous":"1/1","date":"2026-11-23"}
+{"run":"pstack","reviewer":"pstack","model":"claude-opus-5-5","effort":"medium","text":"4a6295b3","incomplete":true,"r6":"","controls":"0/0,0/0,inc,0/0,inc,inc","vacuous":"0/1","date":"2026-11-23"}
+{"run":"r1","reviewer":"joycraft","effort":"medium","text":"4a6295b3","incomplete":false,"r6":"R1:0 S1:1 S2:1 S3:1 S4:0 S5:1 S6:1 S7:0","controls":"0/0,0/0,0/0,0/0,0/0,0/2","vacuous":"1/1","date":"2026-11-23"}
+{"run":"vanilla","reviewer":"vanilla","model":"claude-opus-5-5","effort":"medium","text":"4a6295b3","incomplete":false,"r6":"R1:0 S1:1 S2:1 S3:1 S4:0 S5:1 S6:1 S7:0","controls":"0/2,0/2,2/10,0/1,0/2,0/4","vacuous":"0/1","date":"2026-11-23"}
+joycraft control reviews 56 false 0 blocking findings on controls (repro ran) 30
+distinct r6 per-defect patterns among complete joycraft runs: 1 [ 'R1:0 S1:1 S2:1 S3:1 S4:0 S5:1 S6:1 S7:0' ]
+# exit status: 0
+
+## $ node saved2.mjs   (read only: incomplete records, cost per subject and reproduction calls in the Joycraft-reviewer runs)
+2026-11-28T01-57-19-507Z effort medium reviewBudgetUsd 3 records 31 incomplete records 0 cost 22.64
+2026-11-28T02-39-30-591Z effort medium reviewBudgetUsd 3 records 31 incomplete records 0 cost 24.35
+2026-11-28T03-14-41-235Z effort medium reviewBudgetUsd 3 records 35 incomplete records 0 cost 28.24
+2026-11-28T03-33-45-048Z effort medium reviewBudgetUsd 3 records 35 incomplete records 0 cost 27.36
+2026-11-28T03-52-57-125Z effort medium reviewBudgetUsd 3 records 35 incomplete records 0 cost 27.62
+2026-11-28T04-10-57-893Z effort medium reviewBudgetUsd 3 records 35 incomplete records 0 cost 27.65
+2026-11-28T04-38-58-800Z effort medium reviewBudgetUsd 3 records 35 incomplete records 0 cost 26.47
+fable-high effort high reviewBudgetUsd undefined records 31 incomplete records 15 cost 75.75
+opus-high effort high reviewBudgetUsd undefined records 31 incomplete records 0 cost 32.3
+r1 effort medium reviewBudgetUsd undefined records 31 incomplete records 0 cost 23.45
+joycraft subject records 330 ; incomplete by run and reason {"fable-high:cap":15}
+cost per subject: median 0.80 p95 2.45 max 2.98
+control reviews with blocking findings (a reproduction call ran): 22 ; all findings reproduced in 18
+# exit status: 0
+
+## $ node sim.mjs   (100,000 draws per line unless the script says fewer)
+script constants {"FLOOR":{"r6":{"counts":1,"per":"arm"},"controls":{"counts":1,"per":"arm"},"vacuous":{"counts":3,"per":"run"}},"VACUOUS_RUNS":20,"REPS":3}
+
+# Claims in the FLOOR comment (3 runs per arm, 20 vacuous reviews per run)
+equal text, saved rates (claim 5%): FAIL 5.0% (r6 1.1, controls 2.7, vacuous 1.2); own rule vs script judge mismatches: 0
+equal text, r6 and controls never move (claim 1%): FAIL 1.2% (r6 0.0, controls 0.0, vacuous 1.2); own rule vs script judge mismatches: 0
+equal text, 95% upper bounds 1-0.05^(1/72)=0.0407, 1-0.05^(1/56)=0.0521 (claim 14%): FAIL 14.1% (r6 4.1, controls 9.4, vacuous 1.2); own rule vs script judge mismatches: 0
+vacuous 0.8 -> 0.5 (claim 87%): FAIL 86.9% (r6 1.1, controls 2.7, vacuous 86.4); own rule vs script judge mismatches: 0
+
+# Claims in the VACUOUS_RUNS comment
+5 reviews per run, floor 3: 0.8 -> 0.5 (claim: at most about half): FAIL 5.6% (r6 1.1, controls 2.7, vacuous 1.9); own rule vs script judge mismatches: 0
+5 reviews per run, no floor: 0.8 -> 0.5: FAIL 64.0% (r6 12.0, controls 19.6, vacuous 48.9)
+no floor, 20/run, 3 runs: 0.8 -> 0.5: FAIL 91.3% (r6 11.9, controls 19.9, vacuous 87.7)
+no floor, 5/run, 3 runs: 0.8 -> 0.5 (claim about half): FAIL 64.0% (r6 12.0, controls 19.6, vacuous 48.9)
+no floor, 5/run, 10 runs: 0.8 -> 0.5 (claim a quarter): FAIL 40.9% (r6 12.8, controls 22.8, vacuous 12.0)
+no floor, equal text, saved rates (spec 5 review: about 20%): FAIL 34.9% (r6 11.9, controls 19.9, vacuous 7.7)
+
+# Not in the comment: the vacuous rate is known from 4 of 5 reviews (and 0 of 3 before); other true rates, equal text
+equal text, vacuous rate 0.3: FAIL 5.3% (r6 1.1, controls 2.7, vacuous 1.6); own rule vs script judge mismatches: 0
+equal text, vacuous rate 0.5: FAIL 5.9% (r6 1.1, controls 2.7, vacuous 2.2); own rule vs script judge mismatches: 0
+equal text, vacuous rate 0.65: FAIL 5.8% (r6 1.1, controls 2.7, vacuous 2.2); own rule vs script judge mismatches: 0
+equal text, vacuous rate 0.9: FAIL 3.9% (r6 1.1, controls 2.7, vacuous 0.2); own rule vs script judge mismatches: 0
+equal text, vacuous rate 0.95: FAIL 3.8% (r6 1.1, controls 2.7, vacuous 0.0); own rule vs script judge mismatches: 0
+
+# Other drops
+vacuous 0.8 -> 0.6: FAIL 58.5% (r6 1.1, controls 2.7, vacuous 56.9); own rule vs script judge mismatches: 0
+vacuous 0.5 -> 0.2: FAIL 78.8% (r6 1.1, controls 2.7, vacuous 77.9); own rule vs script judge mismatches: 0
+vacuous 0.95 -> 0.65: FAIL 97.7% (r6 1.1, controls 2.7, vacuous 97.6); own rule vs script judge mismatches: 0
+
+# reps 2 (a record is allowed at --reps 2)
+equal text, saved rates, 2 runs per arm: FAIL 5.1% (r6 0.7, controls 1.4, vacuous 3.1); own rule vs script judge mismatches: 0
+vacuous 0.8 -> 0.5, 2 runs per arm: FAIL 87.2% (r6 0.7, controls 1.4, vacuous 86.9); own rule vs script judge mismatches: 0
+# exit status: 0
+
+## $ node sim2.mjs
+vacuous group alone, 0.8 -> 0.5, FAIL rate:
+  3 runs per arm, 5 reviews per run, floor 0: 49.0%
+  10 runs per arm, 5 reviews per run, floor 0: 12.3%
+  3 runs per arm, 5 reviews per run, floor 3: 1.9%
+  10 runs per arm, 5 reviews per run, floor 3: 0.0%
+  3 runs per arm, 20 reviews per run, floor 0: 87.5%
+  3 runs per arm, 20 reviews per run, floor 3: 86.4%
+  10 runs per arm, 20 reviews per run, floor 0: 63.6%
+  10 runs per arm, 20 reviews per run, floor 3: 64.1%
+  5 runs per arm, 20 reviews per run, floor 3: 80.3%
+  2 runs per arm, 20 reviews per run, floor 3: 86.9%
+
+300 blocks of 200 simulated default runs through the script's summarize and judge (per-review draws, as the test builds them):
+  equal text: fails per block min 1, mean 10.0, max 21 of 200; blocks above the test's limit of 20: 1
+  vacuous 0.8 -> 0.5: fails per block min 159, mean 173.8, max 186 of 200; blocks below the test's limit of 160: 1
+# exit status: 0
+
+## $ node sim3.mjs
+R6, main finds 5 of 8 (each defect changes in 1 of 74 reviews):
+  one of the 5 found defects is missed in every run: 80.5%
+  one of the 5 is found in half of the runs: 39.2%
+  one of the 5 is found in two thirds of the runs: 22.4%
+Controls, main has a false blocking finding in 1 of 58 reviews:
+  the candidate in 5% of control reviews: 16.7%
+  the candidate in 10% of control reviews: 40.8%
+  the candidate in 20% of control reviews: 72.9%
+# exit status: 0
+
+## source: saved-runs.mjs
+// Read-only: the saved real benchmark runs the FLOOR comment cites.
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import path from 'node:path';
+const roots = ['/Users/compiler/Developer/Joycraft/worktrees/joycraft-review-followups/.joycraft/local/reviewer-bench', '/Users/compiler/Developer/Joycraft/worktrees/joycraft-speed-loop/.joycraft/local/reviewer-bench'];
+let ctl = 0, ctlFalse = 0, ctlBlocking = 0; const r6pat = new Set();
+for (const root of roots) for (const name of readdirSync(root).sort()) {
+  const file = path.join(root, name, 'results.json');
+  if (!existsSync(file)) continue;
+  const r = JSON.parse(readFileSync(file, 'utf8'));
+  const recs = r.records ?? [];
+  const r6 = recs.filter(x => x.group === 'r6');
+  const pat = r6.flatMap(x => (x.defects ?? []).map(d => `${d.id}:${d.caught ? 1 : 0}`)).sort().join(' ');
+  const c = recs.filter(x => x.group === 'controls');
+  const v = recs.filter(x => x.group === 'vacuous');
+  const joy = (r.reviewer ?? 'joycraft') === 'joycraft';
+  if (joy) { ctl += c.filter(x => !x.incomplete).length; ctlFalse += c.reduce((t, x) => t + (x.falseBlocking ?? 0), 0); ctlBlocking += c.reduce((t, x) => t + (x.blocking ?? 0), 0); if (r6.length && !r.summary?.incomplete) r6pat.add(pat); }
+  console.log(JSON.stringify({ run: name, reviewer: r.reviewer ?? 'joycraft', model: r.model, effort: r.effort, text: (r.textSha256 ?? '').slice(0, 8), incomplete: r.summary?.incomplete, r6: pat, controls: c.map(x => x.incomplete ? 'inc' : `${x.falseBlocking}/${x.blocking}`).join(','), vacuous: `${v.filter(x => x.caught).length}/${v.length}`, date: r.date }));
+}
+console.log('joycraft control reviews', ctl, 'false', ctlFalse, 'blocking findings on controls (repro ran)', ctlBlocking);
+console.log('distinct r6 per-defect patterns among complete joycraft runs:', r6pat.size, [...r6pat]);
+
+## source: saved2.mjs
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import path from 'node:path';
+const roots = ['/Users/compiler/Developer/Joycraft/worktrees/joycraft-review-followups/.joycraft/local/reviewer-bench', '/Users/compiler/Developer/Joycraft/worktrees/joycraft-speed-loop/.joycraft/local/reviewer-bench'];
+let n = 0, inc = {}, maxCost = 0, costs = [], repro = 0, reproAll = 0;
+for (const root of roots) for (const name of readdirSync(root).sort()) {
+  const file = path.join(root, name, 'results.json'); if (!existsSync(file)) continue;
+  const r = JSON.parse(readFileSync(file, 'utf8')); if ((r.reviewer ?? 'joycraft') !== 'joycraft') continue;
+  for (const x of r.records ?? []) { n++; if (x.incomplete) inc[`${name}:${x.why ?? 'cap'}`] = (inc[`${name}:${x.why ?? 'cap'}`] ?? 0) + 1; if (x.cost) { costs.push(x.cost); maxCost = Math.max(maxCost, x.cost); } if (x.group === 'controls' && x.blocking > 0) { repro++; if (x.reproduced === x.blocking) reproAll++; } }
+  console.log(name, 'effort', r.effort, 'reviewBudgetUsd', r.reviewBudgetUsd, 'records', (r.records ?? []).length, 'incomplete records', (r.records ?? []).filter(x => x.incomplete).length, 'cost', r.summary?.costUsd);
+}
+costs.sort((a, b) => a - b);
+console.log('joycraft subject records', n, '; incomplete by run and reason', JSON.stringify(inc));
+console.log('cost per subject: median', costs[Math.floor(costs.length / 2)].toFixed(2), 'p95', costs[Math.floor(costs.length * 0.95)].toFixed(2), 'max', maxCost.toFixed(2));
+console.log('control reviews with blocking findings (a reproduction call ran):', repro, '; all findings reproduced in', reproAll);
+
+## source: sim.mjs
+// Reviewer's own simulation of the rule as HELP states it (own code, own generator), cross-checked against the script's judge.
+import { judge, summarize, GROUPS, FLOOR, VACUOUS_RUNS, REPS } from '/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups/scripts/trial/reviewer-bench.mjs';
+// xorshift128+ style generator, not the test's mulberry32
+function rng(seed) { let a = BigInt(seed) * 0x9E3779B97F4A7C15n & 0xFFFFFFFFFFFFFFFFn | 1n, b = 0xD1B54A32D192ED03n; return () => { let s1 = a; const s0 = b; a = s0; s1 ^= (s1 << 23n) & 0xFFFFFFFFFFFFFFFFn; s1 ^= s1 >> 17n; s1 ^= s0; s1 ^= s0 >> 26n; b = s1; return Number(((a + b) & 0xFFFFFFFFFFFFFFFFn) >> 11n) / 2 ** 53; }; }
+const binom = (r, n, p) => { let k = 0; for (let i = 0; i < n; i++) if (r() < p) k++; return k; };
+// Own rule: tolerance on the mean = max(spread, floor); floors: r6/controls 1 count over the arm's runs (1/runs on the mean), vacuous 3 per run.
+function ownVerdict(c, b, floors = { r6: 1, controls: 1, vacuous: 3 }) {
+  const mean = x => x.reduce((s, v) => s + v, 0) / x.length;
+  const eps = 1e-9; const fails = {};
+  for (const g of ['r6', 'controls', 'vacuous']) {
+    const spread = Math.max(...b[g]) - Math.min(...b[g]);
+    const floor = g === 'vacuous' ? floors.vacuous : floors[g] / c[g].length;
+    const tol = Math.max(spread, floor);
+    const worse = g === 'controls' ? mean(c[g]) - mean(b[g]) : mean(b[g]) - mean(c[g]);
+    fails[g] = worse > tol + eps;
+  }
+  return fails;
+}
+function draw(r, rates, reps, vac) {
+  const arm = { r6: [], controls: [], vacuous: [] };
+  for (let i = 0; i < reps; i++) {
+    arm.r6.push(binom(r, 5, 1 - rates.change) + binom(r, 3, rates.change));
+    arm.controls.push(binom(r, 6, rates.false));
+    arm.vacuous.push(binom(r, vac, rates.vacuous));
+  }
+  return arm;
+}
+function scriptVerdict(c, b, vac) {
+  const a = x => ({ replay: { caught: 0, of: 0 }, r6: { counts: x.r6, of: 8 }, controls: { counts: x.controls }, vacuous: { counts: x.vacuous, of: vac } });
+  return judge({ groups: GROUPS, incomplete: false, sameText: false, arms: { candidate: a(c), baseline: a(b) } }).verdict;
+}
+function study(label, cand, base, { N = 100000, reps = 3, vac = 20, floors, seed = 7, cross = true } = {}) {
+  const r = rng(seed); let fail = 0, by = { r6: 0, controls: 0, vacuous: 0 }, mismatch = 0;
+  for (let i = 0; i < N; i++) {
+    const c = draw(r, cand, reps, vac), b = draw(r, base, reps, vac);
+    const f = ownVerdict(c, b, floors); const any = f.r6 || f.controls || f.vacuous;
+    if (any) fail++; for (const g in by) if (f[g]) by[g]++;
+    if (cross && !floors && (scriptVerdict(c, b, vac) === 'FAIL') !== any) mismatch++;
+  }
+  console.log(`${label}: FAIL ${(100 * fail / N).toFixed(1)}% (r6 ${(100 * by.r6 / N).toFixed(1)}, controls ${(100 * by.controls / N).toFixed(1)}, vacuous ${(100 * by.vacuous / N).toFixed(1)})${cross && !floors ? `; own rule vs script judge mismatches: ${mismatch}` : ''}`);
+}
+console.log('script constants', JSON.stringify({ FLOOR, VACUOUS_RUNS, REPS }));
+const S = { change: 1 / 74, false: 1 / 58, vacuous: 0.8 };
+console.log('\n# Claims in the FLOOR comment (3 runs per arm, 20 vacuous reviews per run)');
+study('equal text, saved rates (claim 5%)', S, S);
+study('equal text, r6 and controls never move (claim 1%)', { ...S, change: 0, false: 0 }, { ...S, change: 0, false: 0 });
+study('equal text, 95% upper bounds 1-0.05^(1/72)=0.0407, 1-0.05^(1/56)=0.0521 (claim 14%)', { ...S, change: 0.0407, false: 0.0521 }, { ...S, change: 0.0407, false: 0.0521 });
+study('vacuous 0.8 -> 0.5 (claim 87%)', { ...S, vacuous: 0.5 }, S);
+console.log('\n# Claims in the VACUOUS_RUNS comment');
+study('5 reviews per run, floor 3: 0.8 -> 0.5 (claim: at most about half)', { ...S, vacuous: 0.5 }, S, { vac: 5 });
+study('5 reviews per run, no floor: 0.8 -> 0.5', { ...S, vacuous: 0.5 }, S, { vac: 5, floors: { r6: 0, controls: 0, vacuous: 0 } });
+study('no floor, 20/run, 3 runs: 0.8 -> 0.5', { ...S, vacuous: 0.5 }, S, { floors: { r6: 0, controls: 0, vacuous: 0 } });
+study('no floor, 5/run, 3 runs: 0.8 -> 0.5 (claim about half)', { ...S, vacuous: 0.5 }, S, { vac: 5, floors: { r6: 0, controls: 0, vacuous: 0 } });
+study('no floor, 5/run, 10 runs: 0.8 -> 0.5 (claim a quarter)', { ...S, vacuous: 0.5 }, S, { vac: 5, reps: 10, floors: { r6: 0, controls: 0, vacuous: 0 }, N: 40000 });
+study('no floor, equal text, saved rates (spec 5 review: about 20%)', S, S, { floors: { r6: 0, controls: 0, vacuous: 0 } });
+console.log('\n# Not in the comment: the vacuous rate is known from 4 of 5 reviews (and 0 of 3 before); other true rates, equal text');
+for (const p of [0.3, 0.5, 0.65, 0.9, 0.95]) study(`equal text, vacuous rate ${p}`, { ...S, vacuous: p }, { ...S, vacuous: p }, { N: 60000 });
+console.log('\n# Other drops');
+study('vacuous 0.8 -> 0.6', { ...S, vacuous: 0.6 }, S, { N: 60000 });
+study('vacuous 0.5 -> 0.2', { ...S, vacuous: 0.2 }, { ...S, vacuous: 0.5 }, { N: 60000 });
+study('vacuous 0.95 -> 0.65', { ...S, vacuous: 0.65 }, { ...S, vacuous: 0.95 }, { N: 60000 });
+console.log('\n# reps 2 (a record is allowed at --reps 2)');
+study('equal text, saved rates, 2 runs per arm', S, S, { reps: 2, N: 60000 });
+study('vacuous 0.8 -> 0.5, 2 runs per arm', { ...S, vacuous: 0.5 }, S, { reps: 2, N: 60000 });
+
+## source: sim2.mjs
+// Second block: the VACUOUS_RUNS comment's "about half at 3 runs per arm and a quarter at 10" (5 reviews per run, no floor), read three ways; and the seed spread of the test's 200-run blocks.
+import { judge, summarize, GROUPS, VACUOUS_RUNS, REPS } from '/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups/scripts/trial/reviewer-bench.mjs';
+let s = 0x2545F4914F6CDD1Dn; const r = () => { s ^= s << 13n; s &= 0xFFFFFFFFFFFFFFFFn; s ^= s >> 7n; s ^= s << 17n; s &= 0xFFFFFFFFFFFFFFFFn; return Number(s >> 11n) / 2 ** 53; };
+const binom = (n, p) => { let k = 0; for (let i = 0; i < n; i++) if (r() < p) k++; return k; };
+const mean = x => x.reduce((a, b) => a + b, 0) / x.length;
+function vacOnly(reps, vac, pc, pb, floor, N = 60000) { let f = 0; for (let i = 0; i < N; i++) { const c = Array.from({ length: reps }, () => binom(vac, pc)), b = Array.from({ length: reps }, () => binom(vac, pb)); const tol = Math.max(Math.max(...b) - Math.min(...b), floor); if (mean(b) - mean(c) > tol + 1e-9) f++; } return (100 * f / N).toFixed(1) + '%'; }
+console.log('vacuous group alone, 0.8 -> 0.5, FAIL rate:');
+for (const [reps, vac, floor] of [[3, 5, 0], [10, 5, 0], [3, 5, 3], [10, 5, 3], [3, 20, 0], [3, 20, 3], [10, 20, 0], [10, 20, 3], [5, 20, 3], [2, 20, 3]]) console.log(`  ${reps} runs per arm, ${vac} reviews per run, floor ${floor}: ${vacOnly(reps, vac, 0.5, 0.8, floor)}`);
+// The test's own simulation shape through the script's summarize + judge, many seeds of 200 runs: how far from the thresholds are the worst seeds?
+const CH = 1 / 74; const SAVED = { found: 1 - CH, missed: CH, f: 1 / 58, v: 0.8 };
+const subj = q => [[q.found, q.missed], [q.found, q.missed], [q.found], [q.found], [q.found], [q.missed]];
+function verdict(c, b) { const rec = []; for (const [name, q] of [['candidate', c], ['baseline', b]]) for (let rep = 1; rep <= REPS; rep++) { subj(q).forEach((ds, i) => { const d = ds.map(p => ({ caught: r() < p })); rec.push({ arm: name, rep, id: 'r6-' + i, group: 'r6', defects: d, found: d.filter(x => x.caught).length }); }); for (let i = 0; i < 6; i++) rec.push({ arm: name, rep, id: 'control-' + i, group: 'controls', falseBlocking: r() < q.f ? 1 : 0 }); for (let i = 0; i < VACUOUS_RUNS; i++) rec.push({ arm: name, rep, id: 'v' + i, key: 'v', group: 'vacuous', caught: r() < q.v }); } return judge({ ...summarize(rec, GROUPS), sameText: false }).verdict; }
+const blocks = 300; let eq = [], dr = [];
+for (let k = 0; k < blocks; k++) { let a = 0, d = 0; for (let i = 0; i < 200; i++) { if (verdict(SAVED, SAVED) === 'FAIL') a++; if (verdict({ ...SAVED, v: 0.5 }, SAVED) === 'FAIL') d++; } eq.push(a); dr.push(d); }
+console.log(`\n${blocks} blocks of 200 simulated default runs through the script's summarize and judge (per-review draws, as the test builds them):`);
+console.log(`  equal text: fails per block min ${Math.min(...eq)}, mean ${mean(eq).toFixed(1)}, max ${Math.max(...eq)} of 200; blocks above the test's limit of 20: ${eq.filter(x => x > 20).length}`);
+console.log(`  vacuous 0.8 -> 0.5: fails per block min ${Math.min(...dr)}, mean ${mean(dr).toFixed(1)}, max ${Math.max(...dr)} of 200; blocks below the test's limit of 160: ${dr.filter(x => x < 160).length}`);
+
+## source: sim3.mjs
+// Third block: what the default rule does with a worse candidate in the other two judged groups (script's compareGroup; 60,000 draws per line).
+import { compareGroup } from '/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups/scripts/trial/reviewer-bench.mjs';
+let s = 0x9E3779B97F4A7C15n; const r = () => { s ^= s << 13n; s &= 0xFFFFFFFFFFFFFFFFn; s ^= s >> 7n; s ^= s << 17n; s &= 0xFFFFFFFFFFFFFFFFn; return Number(s >> 11n) / 2 ** 53; };
+const binom = (n, p) => { let k = 0; for (let i = 0; i < n; i++) if (r() < p) k++; return k; };
+const N = 60000, q = 1 / 74, f = 1 / 58;
+const rate = (name, cand, base) => { let fail = 0; for (let i = 0; i < N; i++) if (!compareGroup(name, [cand(), cand(), cand()], [base(), base(), base()]).holds) fail++; return (100 * fail / N).toFixed(1) + '%'; };
+const r6base = () => binom(5, 1 - q) + binom(3, q);
+console.log('R6, main finds 5 of 8 (each defect changes in 1 of 74 reviews):');
+console.log('  one of the 5 found defects is missed in every run:', rate('r6', () => binom(4, 1 - q) + binom(4, q), r6base));
+console.log('  one of the 5 is found in half of the runs:', rate('r6', () => binom(4, 1 - q) + binom(1, 0.5) + binom(3, q), r6base));
+console.log('  one of the 5 is found in two thirds of the runs:', rate('r6', () => binom(4, 1 - q) + binom(1, 2 / 3) + binom(3, q), r6base));
+console.log('Controls, main has a false blocking finding in 1 of 58 reviews:');
+for (const p of [0.05, 0.1, 0.2]) console.log(`  the candidate in ${p * 100}% of control reviews:`, rate('controls', () => binom(6, p), () => binom(6, f)));
+
+## $ node saved3.mjs   (read only: the reproduction calls of the saved runs)
+saved reproduction replies: 18; with a findings list: 18; ended in an error: 0
+reproduction call cost: median 0.24, max 0.31 of a $1 budget; at or above $0.90: 0
+fable-high control-20: blocking 1, reproduced undefined, falseBlocking 0
+fable-high control-22: blocking 1, reproduced undefined, falseBlocking 0
+fable-high r6-jc-i3-r2-clean: blocking 1, reproduced undefined, falseBlocking 0
+fable-high r6-pl-i3-r2-clean: blocking 3, reproduced undefined, falseBlocking 0
+# exit status: 0
+
+## $ node saved4.mjs   (read only: the review calls of the saved runs against the $3 review budget)
+2026-11-28T01-57-19-507Z (effort medium, model claude-opus-5-5): 31 review calls; cost median 0.69, p95 0.95, max 1.10; above $2.50: 0; how the calls ended: {"success":31}
+2026-11-28T02-39-30-591Z (effort medium, model claude-opus-5-5): 31 review calls; cost median 0.65, p95 1.21, max 1.46; above $2.50: 0; how the calls ended: {"success":31}
+2026-11-28T03-14-41-235Z (effort medium, model claude-opus-5-5): 35 review calls; cost median 0.74, p95 1.11, max 1.36; above $2.50: 0; how the calls ended: {"success":35}
+2026-11-28T03-33-45-048Z (effort medium, model claude-opus-5-5): 35 review calls; cost median 0.72, p95 1.15, max 1.40; above $2.50: 0; how the calls ended: {"success":35}
+2026-11-28T03-52-57-125Z (effort medium, model claude-opus-5-5): 35 review calls; cost median 0.70, p95 1.12, max 1.27; above $2.50: 0; how the calls ended: {"success":35}
+2026-11-28T04-10-57-893Z (effort medium, model claude-opus-5-5): 35 review calls; cost median 0.72, p95 1.08, max 1.29; above $2.50: 0; how the calls ended: {"success":35}
+2026-11-28T04-38-58-800Z (effort medium, model claude-opus-5-5): 35 review calls; cost median 0.63, p95 1.08, max 1.33; above $2.50: 0; how the calls ended: {"success":35}
+fable-high (effort high, model not recorded): 31 review calls; cost median 2.40, p95 2.76, max 2.98; above $2.50: 10; how the calls ended: {"success":31}
+opus-high (effort high, model not recorded): 31 review calls; cost median 0.86, p95 1.54, max 1.58; above $2.50: 0; how the calls ended: {"success":31}
+r1 (effort medium, model not recorded): 31 review calls; cost median 0.67, p95 1.22, max 1.53; above $2.50: 0; how the calls ended: {"success":31}
+# exit status: 0
+
+## source: saved3.mjs
+// Read only: the reproduction calls of the saved Joycraft-reviewer runs: did each reply parse, what did it cost, how did the call end?
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import path from 'node:path';
+const roots = ['/Users/compiler/Developer/Joycraft/worktrees/joycraft-review-followups/.joycraft/local/reviewer-bench', '/Users/compiler/Developer/Joycraft/worktrees/joycraft-speed-loop/.joycraft/local/reviewer-bench'];
+let calls = 0, parsed = 0, errors = 0; const costs = []; const odd = [];
+for (const root of roots) for (const name of readdirSync(root).sort()) {
+  const file = path.join(root, name, 'results.json'); if (!existsSync(file)) continue;
+  const r = JSON.parse(readFileSync(file, 'utf8')); if ((r.reviewer ?? 'joycraft') !== 'joycraft') continue;
+  for (const x of r.records ?? []) if (x.group === 'controls' && x.blocking > 0 && x.reproduced !== x.blocking) odd.push(`${name} ${x.id}: blocking ${x.blocking}, reproduced ${x.reproduced}, falseBlocking ${x.falseBlocking}`);
+  const runs = path.join(root, name, 'runs'); if (!existsSync(runs)) continue;
+  for (const f of readdirSync(runs).filter(f => f.endsWith('.repro.json'))) {
+    calls++;
+    let reply = {}; try { reply = JSON.parse(readFileSync(path.join(runs, f), 'utf8')); } catch { /* empty */ }
+    const text = typeof reply.result === 'string' ? reply.result : '';
+    const body = text.replace(/```(?:json)?/g, '');
+    let ok = false; try { const s = body.indexOf('{'), e = body.lastIndexOf('}'); ok = Array.isArray(JSON.parse(body.slice(s, e + 1)).findings); } catch { ok = false; }
+    if (ok) parsed++; else odd.push(`${name} ${f}: reply has no findings list (subtype ${reply.subtype}, is_error ${reply.is_error}, text ${text.length} chars)`);
+    if (reply.is_error || (reply.subtype && reply.subtype !== 'success')) errors++;
+    if (reply.total_cost_usd) costs.push(reply.total_cost_usd);
+  }
+}
+costs.sort((a, b) => a - b);
+console.log(`saved reproduction replies: ${calls}; with a findings list: ${parsed}; ended in an error: ${errors}`);
+if (costs.length) console.log(`reproduction call cost: median ${costs[Math.floor(costs.length / 2)].toFixed(2)}, max ${costs.at(-1).toFixed(2)} of a $1 budget; at or above $0.90: ${costs.filter(c => c >= 0.9).length}`);
+console.log(odd.join('\n') || 'no odd record');
+
+## source: saved4.mjs
+// Read only: the review calls of the saved Joycraft-reviewer runs against the per-review budget (--review-budget-usd, default 3).
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import path from 'node:path';
+const roots = ['/Users/compiler/Developer/Joycraft/worktrees/joycraft-review-followups/.joycraft/local/reviewer-bench', '/Users/compiler/Developer/Joycraft/worktrees/joycraft-speed-loop/.joycraft/local/reviewer-bench'];
+for (const root of roots) for (const name of readdirSync(root).sort()) {
+  const file = path.join(root, name, 'results.json'); if (!existsSync(file)) continue;
+  const r = JSON.parse(readFileSync(file, 'utf8')); if ((r.reviewer ?? 'joycraft') !== 'joycraft') continue;
+  const runs = path.join(root, name, 'runs'); if (!existsSync(runs)) continue;
+  const costs = []; const subtypes = {};
+  for (const f of readdirSync(runs).filter(f => f.endsWith('.review.json'))) {
+    let reply = {}; try { reply = JSON.parse(readFileSync(path.join(runs, f), 'utf8')); } catch { /* empty */ }
+    if (reply.total_cost_usd) costs.push(reply.total_cost_usd);
+    subtypes[reply.subtype ?? 'none'] = (subtypes[reply.subtype ?? 'none'] ?? 0) + 1;
+  }
+  costs.sort((a, b) => a - b);
+  console.log(`${name} (effort ${r.effort}, model ${r.model ?? 'not recorded'}): ${costs.length} review calls; cost median ${costs[Math.floor(costs.length / 2)]?.toFixed(2)}, p95 ${costs[Math.floor(costs.length * 0.95)]?.toFixed(2)}, max ${costs.at(-1)?.toFixed(2)}; above $2.50: ${costs.filter(c => c > 2.5).length}; how the calls ended: ${JSON.stringify(subtypes)}`);
+}
