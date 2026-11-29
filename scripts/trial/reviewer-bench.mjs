@@ -27,27 +27,42 @@
 // token, not an arm, run, subject or group, and <root> cannot be listed (mode
 // 0300), so a review cannot find another job's stage by walking up. A stage is
 // removed when its review ends, and <root> when the run ends, is stopped
-// (SIGINT, SIGTERM, SIGHUP) or throws.
+// (SIGINT, SIGTERM, SIGHUP) or throws. When one job throws, the calls in
+// flight are ended and no further job starts; <root> is removed once the jobs
+// in flight have returned, and no job makes it again.
 // Only a kill -9 leaves <root> behind: chmod 700 it, then remove it.
 //
 // Nothing a review is given names <out>, the subjects folder or the
 // repository. Its PWD is its working folder; OLDPWD, INIT_CWD and every
 // inherited variable whose value names one of the three are left out. A
 // checkout subject holds its own Git objects (fetched: no alternates file,
-// and no commit made after its revision), and a copied subject loses its
-// reflog. --out may not be inside the system temp folder. While reviews run,
-// <out> names its files by job token and the map from token to arm, run and
-// subject is in memory only; jobs.json and the files' names by arm are written
-// when no call is running any more.
+// and no commit made after its revision). A copied subject loses its reflog
+// and its tool caches (TOOL_CACHES), and then every file of the copy is read:
+// one that still names one of the three is removed when the subject's Git
+// does not track it, and stops the subject's setup when it does (the subject
+// is not reviewed and the run is incomplete). --out may not be inside the
+// system temp folder. While reviews run, <out> names its files by job token
+// and the map from token to arm, run and subject is in memory only; jobs.json
+// and the files' names by arm are written when no call is running any more.
+//
+// Every call starts from the benchmark's environment without Claude Code's
+// own variables: the names that start with CLAUDE or ANTHROPIC_ and those in
+// SESSION_VARIABLES are left out, but for what the CLI signs in with
+// (AUTH_VARIABLES). A benchmark started from a Claude Code session's shell
+// would hand each call that session's effort, model, session id and messaging
+// socket; a call's effort and model are its --effort and --model alone.
 //
 // Not closed: a review runs with --dangerously-skip-permissions (it must run
 // the subject's tests), so this keeps answers and arms out of its way, not out
 // of reach of a search of the disk or of the process list. The benchmark's own
 // command line names the subjects folder, the two texts are in <out> and in
-// the repository, Claude Code keeps each call's transcript under the home
-// folder (the scorer's prompts hold the answers), a subject's own tracked
-// files may name the folder it was made in, and the reviews share the system
-// temp folder for the files they make themselves.
+// the repository, a checkout subject's own tracked files may name the folder
+// it was made in, and the reviews share the system temp folder for the files
+// they make themselves. No call saves a transcript (--no-session-persistence),
+// but the transcripts of runs made before that flag (9c97626) are still under
+// the home folder, the scorer's prompts with the answers among them. A setting
+// from outside the environment still binds a call: a managed or project
+// setting (effortLevel, maxEffortLevel) can change or cap its effort.
 //
 // Each subject gets one fresh `claude -p` review, then a text-only
 // scorer run against the answer key. A blocking finding on a control is false
@@ -70,7 +85,7 @@
 // with it set is not blind, and says so.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { chmodSync, constants, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, constants, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { cp } from 'node:fs/promises';
 import { constants as osConstants, tmpdir } from 'node:os';
 import path from 'node:path';
@@ -450,12 +465,12 @@ export function traceOf(events) {
   return trace;
 }
 
-/** Whether the session transcript holds the expanded /poteto-mode (its SKILL.md body). stream-json does not echo it. */
-function skillInTranscript(cwd, sessionId) {
-  if (!sessionId || !process.env.HOME) return false;
-  const file = path.join(process.env.HOME, '.claude', 'projects', cwd.replace(/[^A-Za-z0-9]/g, '-'), `${sessionId}.jsonl`);
-  return existsSync(file) && readFileSync(file, 'utf8').includes('# Poteto mode');
-}
+/**
+ * A pstack record's `trace.skillLoaded` when the stream does not show /poteto-mode loading. stream-json does not echo
+ * an expanded slash command; the session transcript did, and no call saves one any more (--no-session-persistence).
+ * So this is not `false`: whether the skill loaded was not checked. `skillRead` (its SKILL.md was read) still is.
+ */
+export const SKILL_NOT_CHECKED = 'not checked';
 
 /** The built-in review's text plus its ReportFindings, shown so the scorer sees what blocks (`important`). */
 export function vanillaReviewText(text, findings) {
@@ -579,7 +594,27 @@ function realPath(file) {
 }
 
 /**
- * The environment of one call: the benchmark's own, without what could lead a review to its arm or to an answer.
+ * The only variables of Claude Code a call inherits: what the CLI signs in with (a key or a token), where it sends
+ * them (the base URL) and where a stored login is (the config folder). With none of them set the CLI uses the login
+ * stored in the default config folder, which needs HOME only. Another provider's variables (Bedrock, Vertex) are
+ * not here: add them before a run that needs them.
+ */
+export const AUTH_VARIABLES = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDE_CONFIG_DIR'];
+/**
+ * Variables that Claude Code reads and that do not start with CLAUDE or ANTHROPIC_: the ones a Claude Code session
+ * sets for the commands it starts, and MAX_THINKING_TOKENS, a thinking budget set apart from a call's --effort.
+ */
+export const SESSION_VARIABLES = ['AI_AGENT', 'API_TIMEOUT_MS', 'BAGGAGE', 'ENABLE_TOOL_SEARCH', 'MAX_THINKING_TOKENS', 'MCP_CONNECTION_NONBLOCKING', 'MCP_SERVER_CONNECTION_BATCH_SIZE', 'TRACEPARENT'];
+/**
+ * Whether a variable is Claude Code's own and not for signing in. A shell that a Claude Code session started has
+ * about 40 of them: its effort (CLAUDE_EFFORT), its session id, entry point, account and messaging socket. Claude
+ * Code 2.1.332 lets CLAUDE_CODE_EFFORT_LEVEL set the effort of a session, and ANTHROPIC_MODEL its model.
+ */
+const sessionVariable = name => (/^(CLAUDE|ANTHROPIC_)/.test(name) && !AUTH_VARIABLES.includes(name)) || SESSION_VARIABLES.includes(name);
+
+/**
+ * The environment of one call: the benchmark's own, without what could lead a review to its arm or to an answer and
+ * without Claude Code's own variables (see sessionVariable), so a call's effort and model are its flags' alone.
  * PWD is the call's working folder, not the folder the benchmark was started in. OLDPWD and INIT_CWD are left out,
  * and so is every variable whose value names a folder in `hide` (<out>, the subjects folder, the repository); PATH
  * loses only the entries that do.
@@ -588,7 +623,7 @@ export function callEnv(base, { hide, cwd, role, token }) {
   const names = value => hide.some(dir => value.includes(dir));
   const env = {};
   for (const [name, value] of Object.entries(base)) {
-    if (value === undefined || name === 'PWD' || name === 'OLDPWD' || name === 'INIT_CWD') continue;
+    if (value === undefined || name === 'PWD' || name === 'OLDPWD' || name === 'INIT_CWD' || sessionVariable(name)) continue;
     if (name === 'PATH') env.PATH = value.split(path.delimiter).filter(entry => !names(entry)).join(path.delimiter);
     else if (!names(value)) env[name] = value;
   }
@@ -627,6 +662,27 @@ function nameFiles(out, jobs) {
 }
 
 /**
+ * Caches that a subject's tools leave in a copy subject and that Git does not track. A test runner's manifest there
+ * names the folder the subject was run in: a folder in the subjects folder, two folders from the R6 answer key.
+ */
+export const TOOL_CACHES = ['node_modules/.vitest-cache', 'node_modules/.vite', 'node_modules/.cache'];
+
+/** Every file and link under `dir`, links not followed, whose bytes (or target) name a folder in `hide`. */
+function filesNaming(dir, hide) {
+  const found = [];
+  const walk = at => {
+    for (const item of readdirSync(at, { withFileTypes: true })) {
+      const file = path.join(at, item.name);
+      if (item.isDirectory()) { walk(file); continue; }
+      const bytes = item.isSymbolicLink() ? readlinkSync(file) : item.isFile() ? readFileSync(file) : '';
+      if (hide.some(folder => bytes.includes(folder))) found.push(file);
+    }
+  };
+  walk(dir);
+  return found;
+}
+
+/**
  * A fresh stage for one call of one job, with the subject in its work/ folder: a checkout with its own objects, or a
  * copy. Returns { stage, dir, ok }; the caller removes the stage.
  */
@@ -635,7 +691,8 @@ async function prepare(context, { subject, token }, label) {
   const stage = path.join(context.root, label === 'review' ? token : `${token}-${label}`);
   const dir = path.join(stage, 'work');
   rmSync(stage, { recursive: true, force: true });
-  mkdirSync(stage, { recursive: true });
+  // Not recursive: a stage is made in the run folder that exists, and never makes a removed run folder again.
+  mkdirSync(stage);
   const log = [];
   const step = async (command, args, cwd) => {
     const result = await run(command, args, { cwd });
@@ -649,7 +706,18 @@ async function prepare(context, { subject, token }, label) {
       await cp(subject.source, dir, { recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE });
       // A reflog can say where the subject was cloned from: a folder in the subjects folder, beside the answers.
       rmSync(path.join(dir, '.git', 'logs'), { recursive: true, force: true });
+      for (const cache of TOOL_CACHES) rmSync(path.join(dir, cache), { recursive: true, force: true });
       log.push(`copy ${subject.source} -> ${dir}\nok`);
+      // Whatever else in the copy names <out>, the subjects folder or the repository. A file Git does not track (a
+      // report, another cache) is removed. A tracked file, or one of Git's own, cannot be removed without changing
+      // the subject under review, so the subject is not reviewed.
+      for (const file of filesNaming(dir, context.hide)) {
+        const name = path.relative(dir, file);
+        const untracked = name.split(path.sep)[0] !== '.git' && (await run('git', ['-C', dir, 'ls-files', '--error-unmatch', '--', name])).code === 1;
+        if (untracked) rmSync(file, { force: true });
+        else ok = false;
+        log.push(untracked ? `removed ${name}: it names a hidden folder and Git does not track it` : `setup failed: ${name} names a hidden folder (<out>, the subjects folder or the repository) and is tracked by Git or not known to be untracked`);
+      }
     } catch (error) {
       log.push(`copy ${subject.source} -> ${dir}\n${error}`);
       ok = false;
@@ -710,15 +778,18 @@ export function release(context, budget, cost) {
   for (const wake of context.waiters.splice(0)) wake();
 }
 
+/** The arguments of one `claude -p` call. No transcript is saved, and user settings are not read. */
+export const callArgs = ({ prompt, model, effort, budget, stream = false, extra = [] }) => ['-p', prompt, '--model', model, '--effort', effort, '--setting-sources', 'project,local', '--no-session-persistence', '--output-format', stream ? 'stream-json' : 'json', ...(stream ? ['--verbose'] : []), '--max-budget-usd', String(budget), ...extra];
+
 /** One `claude -p` call of one job, or null when the cap guard stops it. Both arms draw on the one cap. */
 async function callClaude(context, { token }, { role, cwd, prompt, budget, effort, model = MODEL, extra = [], stream = false }) {
   if (!await reserve(context, budget)) return null;
   // Named by the job's token while the run lasts: a file named by arm with the token inside would be the job map.
   const name = `${token}.${role}`;
   writeFileSync(path.join(context.out, 'prompts', `${name}.md`), prompt);
-  const args = ['-p', prompt, '--model', model, '--effort', effort, '--setting-sources', 'project,local', '--no-session-persistence', '--output-format', stream ? 'stream-json' : 'json', ...(stream ? ['--verbose'] : []), '--max-budget-usd', String(budget), ...extra];
+  const args = callArgs({ prompt, model, effort, budget, stream, extra });
   // Blind: the call learns its role and its job's token, never its arm, run or subject, and no variable it inherits
-  // names <out>, the subjects folder or the repository (see callEnv).
+  // names <out>, the subjects folder or the repository or is Claude Code's own (see callEnv).
   const env = callEnv(process.env, { hide: context.hide, cwd, role, token });
   const result = await run(context.claude, args, { cwd, env, timeout: CALL_TIMEOUT_MS });
   writeFileSync(path.join(context.out, 'runs', `${name}.${stream ? 'jsonl' : 'json'}`), result.stdout);
@@ -805,8 +876,8 @@ async function runSubject(context, job) {
   if (!review) return { ...record, incomplete: true, why: 'cap' };
   if (!joycraft) {
     const trace = traceOf(review.events);
-    if (context.reviewer === 'pstack') trace.skillLoaded ||= skillInTranscript(work.dir, trace.sessionId);
-    record.trace = { subtype: review.subtype, skillLoaded: trace.skillLoaded, skillRead: trace.skillRead, agents: trace.agents, dropped: trace.dropped, joycraftUsed: trace.joycraftUsed, reportFindings: trace.reportFindings.length };
+    const skillLoaded = trace.skillLoaded || (context.reviewer === 'pstack' ? SKILL_NOT_CHECKED : false);
+    record.trace = { subtype: review.subtype, skillLoaded, skillRead: trace.skillRead, agents: trace.agents, dropped: trace.dropped, joycraftUsed: trace.joycraftUsed, reportFindings: trace.reportFindings.length };
     if (context.reviewer === 'vanilla') review.text = vanillaReviewText(review.text, trace.reportFindings);
     writeFileSync(path.join(context.out, 'runs', `${job.token}.review.text.md`), review.text);
   }
@@ -1012,16 +1083,28 @@ export function report({ records = [], summary, rules, gains = [], verdict, revi
   return lines.join('\n');
 }
 
-/** Run `jobs` tasks at a time. */
-async function pool(items, jobs, task) {
+/**
+ * Run `jobs` tasks at a time. When one throws, `onError` is called at once, no further task starts, and the error is
+ * thrown again once the tasks in flight have returned: none is still at work when the caller cleans up.
+ */
+async function pool(items, jobs, task, onError) {
   const results = new Array(items.length);
   let next = 0;
+  let failed = null;
   await Promise.all(Array.from({ length: Math.min(jobs, items.length) }, async () => {
-    while (next < items.length) {
+    while (next < items.length && !failed) {
       const index = next++;
-      results[index] = await task(items[index]);
+      try {
+        results[index] = await task(items[index]);
+      } catch (error) {
+        if (!failed) {
+          failed = { error };
+          onError(error);
+        }
+      }
     }
   }));
+  if (failed) throw failed.error;
   return results;
 }
 
@@ -1150,7 +1233,8 @@ async function bench(options) {
     console.log(`Plan: ${arms.length} arm${arms.length > 1 ? 's' : ''}; ${options.reps} run${options.reps > 1 ? 's' : ''} per arm of ${options.only.filter(group => group !== 'replay').join(', ') || 'no judged group'}${options.only.includes('replay') ? '; replay once per arm' : ''}.`);
     console.log(`Expected cost: about $${Math.round(expected)} (${jobs.length} subject reviews at about $${SUBJECT_USD.toFixed(2)} each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $${options.budgetUsd} (--budget-usd).${expected > options.budgetUsd ? ' The cap is below the expected cost: the run will stop early and be incomplete.' : ''}`);
     console.log('');
-    const records = await pool(jobs, options.jobs, job => runSubject(context, job));
+    // One job threw: the other jobs' calls are ended at once, not left to run on in folders that are removed.
+    const records = await pool(jobs, options.jobs, job => runSubject(context, job), () => stopCalls(context));
     const summary = { ...summarize(records, options.only, context.stopped), sameText };
     const { rules, gains, verdict } = judge(summary);
     const result = {
@@ -1163,11 +1247,11 @@ async function bench(options) {
     if (options.record) console.log(writeRecord(result));
     return context.interrupted ? exitCode(context.interrupted) : EXIT[verdict];
   } catch (error) {
-    // One job threw: the other jobs' calls are ended too, not left to run on in folders that are removed.
     stopCalls(context);
     throw error;
   } finally {
-    // Every call has ended here, or is ended now. Only then are the files named by arm and the job map written.
+    // Every job has returned here and every call has ended, or is ended now. Only then is the run folder removed,
+    // are the files named by arm and is the job map written.
     if (!await settled(5000)) {
       for (const child of running) child.kill('SIGKILL');
       await settled(2000);

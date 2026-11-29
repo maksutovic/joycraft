@@ -4,7 +4,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative, sep } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { FLOOR, GROUPS, REPS, REVIEWER_FILES, VACUOUS_RUNS, compareGroup, judge, parseArgs, rewriteInputs, summarize, textSha256 } from '../scripts/trial/reviewer-bench.mjs';
+import { AUTH_VARIABLES, FLOOR, GROUPS, REPS, REVIEWER_FILES, VACUOUS_RUNS, compareGroup, judge, parseArgs, rewriteInputs, summarize, textSha256, traceOf } from '../scripts/trial/reviewer-bench.mjs';
 
 // Spec: .joycraft/local/loop/iter4/spec-reviewer.md, sl3-07 Change 7 (the standing benchmark).
 const root = join(__dirname, '..');
@@ -96,6 +96,7 @@ if (role === 'review' && addDirs[0] && existsSync(join(addDirs[0], 'SKILL.md')))
 const look = () => {
   entry.env = Object.fromEntries(Object.entries(process.env).filter(([name]) => name.startsWith('JOYCRAFT_BENCH_')));
   entry.shell = { PWD: process.env.PWD, OLDPWD: process.env.OLDPWD, INIT_CWD: process.env.INIT_CWD };
+  entry.names = Object.keys(process.env).sort();
   // Every variable whose value names <out>, the repository or the subjects folder.
   entry.envPointers = Object.entries(process.env).filter(([, value]) => where.hidden.some(dir => value.includes(dir))).map(([name]) => name).sort();
   if (role !== 'review') return;
@@ -152,6 +153,16 @@ if (process.env.STUB_LOOK) {
   return file;
 }
 
+/** What a Claude Code session's shell hands a command it starts (names as Claude Code 2.1.332 sets or reads them). */
+const SESSION_ENV = {
+  CLAUDECODE: '1', CLAUDE_EFFORT: 'high', CLAUDE_CODE_EFFORT_LEVEL: 'max', CLAUDE_CODE_CHILD_SESSION: '1', CLAUDE_CODE_SESSION_ID: 'the-shell-session',
+  CLAUDE_CODE_ENTRYPOINT: 'claude-desktop', CLAUDE_CODE_MESSAGING_SOCKET: '/made/up.sock', CLAUDE_CODE_MESSAGING_TOKEN: 'made-up', CLAUDE_PID: '1',
+  ANTHROPIC_MODEL: 'another-model', MAX_THINKING_TOKENS: '1', AI_AGENT: 'claude-code', ENABLE_TOOL_SEARCH: 'true', TRACEPARENT: '00-made-up', BAGGAGE: 'made-up=1',
+  API_TIMEOUT_MS: '900000', MCP_CONNECTION_NONBLOCKING: 'true', MCP_SERVER_CONNECTION_BATCH_SIZE: '3',
+};
+/** The only variables of Claude Code a call may inherit: what the CLI signs in with, and where. */
+const AUTH = ['ANTHROPIC_API_KEY', 'ANTHROPIC_AUTH_TOKEN', 'ANTHROPIC_BASE_URL', 'CLAUDE_CODE_OAUTH_TOKEN', 'CLAUDE_CONFIG_DIR'];
+
 type BenchOptions = {
   from?: string; repo?: string; reps?: string; fail?: string; failAfter?: string; cost?: string; sleepMs?: string; events?: object[]; canned?: Record<string, string>;
   /** No job map for the stub, as in a real run; the stub logs what it can reach. */
@@ -182,6 +193,9 @@ function benchPlan(args: string[], { from = subjects, repo = '', reps = '1', fai
     // Started as a maintainer starts it: in the repository, come from the folder above it, with variables that
     // name the repository and <out>.
     Object.assign(env, { PWD: home, OLDPWD: dirname(home), INIT_CWD: dirname(home), TOOL_HOME: join(home, 'tools'), TOOL_LOG: join(out, 'tool.log'), PATH: `${join(home, 'node_modules', '.bin')}${delimiter}${env.PATH}` });
+    // And from a Claude Code session's shell, as a maintainer's agent starts it: the session's own variables, two
+    // that set how hard a call thinks, one that names another model, and what the CLI signs in with (made up).
+    Object.assign(env, SESSION_ENV, { ANTHROPIC_API_KEY: 'made-up-key', CLAUDE_CODE_OAUTH_TOKEN: 'made-up-token' });
   } else env.JOYCRAFT_BENCH_JOBS = join(dir, 'jobs-map.json');
   if (checkout) {
     mkdirSync(join(dir, 'bin'));
@@ -442,6 +456,12 @@ describe('reviewer benchmark (sl3-07)', () => {
     const record = JSON.parse(readFileSync(join(out, 'results.json'), 'utf8')).records[0];
     expect(record.trace).toMatchObject({ skillRead: true, agents: [{ model: 'gemini-4-neon-xhigh' }, { model: 'opus', effort: 'high' }], dropped: [{ model: 'gemini-4-neon-xhigh' }] });
     expect(record.caught).toBe(true);
+    // No call saves a transcript (--no-session-persistence), and the stream does not echo an expanded slash command:
+    // when the stream does not show the skill loading, the record says it was not checked, not that it did not load.
+    expect(record.trace.skillLoaded).toBe('not checked');
+    const loaded = [{ type: 'assistant', message: { content: [{ type: 'tool_use', id: 's1', name: 'Skill', input: { skill: 'poteto-mode' } }] } }];
+    expect(traceOf(loaded).skillLoaded).toBe(true);
+    expect(traceOf(events).skillLoaded).toBe(false);
   });
 
   // The Commands row is part of [AC:sl3-07-bench-current]; it holds before any run is recorded.
@@ -730,7 +750,7 @@ describe('reviewer benchmark (sl3-07)', () => {
   it('[AC:spec-9-1] blind: a review gets no arm name in its environment, arguments, prompt or folder, nothing it is given leads to the scores or to its arm, and no score, scorer prompt, earlier result or job map is where it can read', () => {
     // --jobs 1: each later review starts after earlier reviews were scored, so score files exist while it runs.
     // No job map for the stub (blind), and the bench is started in the repository with variables that name it.
-    const { run, out, calls, temp } = bench(['--reps', '2', '--jobs', '1'], { repo: twoArmRepo(), blind: true });
+    const { run, out, calls, temp } = bench(['--reps', '2', '--jobs', '1', '--effort', 'high'], { repo: twoArmRepo(), blind: true });
     expect(run.status).toBe(0);
     const reviews = calls.filter(call => call.role === 'review');
     expect(new Set(reviews.map(call => `${call.arm}.${call.rep}`))).toEqual(new Set(['candidate.1', 'candidate.2', 'baseline.1', 'baseline.2']));
@@ -743,7 +763,16 @@ describe('reviewer benchmark (sl3-07)', () => {
       // Its PWD is its own working folder, not the folder the bench was started in (the repository), and it is not
       // told the folder the bench came from or was started from either (OLDPWD, INIT_CWD).
       expect(call.shell, call.key).toEqual({ PWD: call.cwd });
+      // The bench was started from a Claude Code session's shell. No variable of that session reaches a call: not
+      // its effort, its session, its entry point or another model. What the CLI signs in with does.
+      const claudeCode = call.names.filter((name: string) => /^(CLAUDE|ANTHROPIC_)/.test(name) || name in SESSION_ENV);
+      expect(claudeCode.filter((name: string) => !AUTH.includes(name)), call.key).toEqual([]);
+      expect(claudeCode, call.key).toEqual(expect.arrayContaining(['ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN']));
+      expect(call.names, call.key).toEqual(expect.arrayContaining(['HOME', 'PATH']));
+      // The effort of a call is the flag's alone: --effort for a review, the bench's own for the other roles.
+      expect(call.args[call.args.indexOf('--effort') + 1], call.key).toBe({ review: 'high', repro: 'medium', score: 'low', level: 'low' }[call.role as string]);
     }
+    expect(AUTH_VARIABLES).toEqual(AUTH);
     const roots = new Set<string>();
     for (const call of reviews) {
       const label = `${call.key} ${call.arm} run ${call.rep}`;
@@ -814,10 +843,24 @@ describe('reviewer benchmark (sl3-07)', () => {
     mkdirSync(inputs);
     writeFileSync(join(inputs, 'diff.patch'), 'diff --git a/src/a.mjs b/src/a.mjs\n');
     writeFileSync(join(inputs, 'prompt.md'), `You are dispatched as the independent reviewer for demo spec 1, round 2.\n\n- verify skill: \`/checks/control/today/SKILL.md\`\n- the change: \`${join(inputs, 'diff.patch')}\`\n\nOpen blocking findings from the previous round:\n\n- \`src/a.mjs:10\`: ${MARK} A path from the user is read without a check.\n`);
-    // A copied subject whose reflog names the folder it was cloned from, as three of the real subjects' do.
-    const logs = join(from, 'r6', 'subjects', 'demo-r1', '.git', 'logs');
+    // A copied subject as the real ones are: a Git repository whose reflog names the folder it was cloned from (three
+    // of the real subjects' do), with files Git does not track that name the subject's own folder. That folder is in
+    // the subjects folder, two folders from the R6 answer key: a test runner's cache under node_modules (all nine
+    // real copy subjects have one) and a coverage report.
+    const demo = join(from, 'r6', 'subjects', 'demo-r1');
+    git(demo, 'init', '-q');
+    git(demo, 'add', '-A');
+    git(demo, 'commit', '-q', '-m', 'subject');
+    const logs = join(demo, '.git', 'logs');
     mkdirSync(logs, { recursive: true });
-    writeFileSync(join(logs, 'HEAD'), `0000000 1111111 t <t@example.invalid> 0 +0000\tclone: from ${join(from, 'r6', 'subjects', 'demo-r1')}\n`);
+    writeFileSync(join(logs, 'HEAD'), `0000000 1111111 t <t@example.invalid> 0 +0000\tclone: from ${demo}\n`);
+    mkdirSync(join(demo, 'node_modules', '.vitest-cache'), { recursive: true });
+    writeFileSync(join(demo, 'node_modules', '.vitest-cache', '_manifest-demo-r1-0a1b2c.json'), JSON.stringify({ root: demo, files: {} }));
+    writeFileSync(join(demo, 'node_modules', '.vitest-cache', 'results.json'), '{}');
+    mkdirSync(join(demo, 'node_modules', 'dep'));
+    writeFileSync(join(demo, 'node_modules', 'dep', 'index.js'), 'export default 1;\n');
+    mkdirSync(join(demo, 'coverage'));
+    writeFileSync(join(demo, 'coverage', 'lcov.info'), `SF:${join(demo, 'src', 'api.ts')}\n`);
     // Real checkouts (only pnpm is faked), no job map, and all 8 reviews running at once: each looks around only
     // when the other 7 have their folders too.
     const { run, calls, temp } = bench(['--only', 'replay,r6', '--jobs', '8'], { repo, from, blind: true, checkout: true, together: 8, marks: [MARK], later });
@@ -837,6 +880,9 @@ describe('reviewer benchmark (sl3-07)', () => {
       expect(call.pointers, label).toEqual([]);
       if (call.key === 'r6-demo-r1.review') {
         expect(call.readme, label).toBe(true);
+        // The copy keeps the subject and its packages, and loses the cache and the report that named its folder.
+        expect(call.seen, label).toContain(join(call.cwd, 'node_modules', 'dep', 'index.js'));
+        expect(call.seen.filter((file: string) => /\.vitest-cache|lcov\.info/.test(file)), label).toEqual([]);
         continue;
       }
       // Its inputs are its own subject's two files, and the saved prompt is the prompt it got.
@@ -853,6 +899,17 @@ describe('reviewer benchmark (sl3-07)', () => {
       expect(call.pointers, call.key).toEqual([]);
       expect(call.marked, call.key).toEqual([]);
     }
+    // A file Git tracks that names the subjects folder cannot be removed without changing the subject, so the
+    // subject is not reviewed, and its setup log says which file.
+    writeFileSync(join(demo, 'NOTES.md'), `Made in ${demo}.\n`);
+    git(demo, 'add', 'NOTES.md');
+    git(demo, 'commit', '-q', '-m', 'notes');
+    const tracked = bench(['--only', 'r6'], { from, blind: true });
+    expect(tracked.calls).toEqual([]);
+    expect(tracked.run.stdout).toContain('| r6-demo-r1 | not run (setup) |');
+    expect(tracked.run.status).toBe(3);
+    expect(readFileSync(join(tracked.out, 'runs', 'candidate.rep1.r6-demo-r1.review.setup.log'), 'utf8')).toContain('NOTES.md');
+    expect(readdirSync(tracked.temp)).toEqual([]);
   });
 
   it('[AC:spec-9-1] --out inside the system temp folder, or a folder that holds it, is refused before any review: a review could walk up to the scores', () => {
@@ -906,6 +963,29 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(broken.run.stderr).toContain('ENOENT');
     expect(broken.calls).toHaveLength(1);
     expect(readdirSync(broken.temp)).toEqual([]);
+
+    // With three jobs at a time, one job throws (its prompt cannot be read) and the rest of the 16 wait: the first
+    // job, before any call has started, and the fifth, while other reviews are in flight. The calls in flight are
+    // ended and no job starts after it, so no stage is made in a run folder that is gone: nothing is left in the
+    // system temp folder, and every file of <out> has its name by arm.
+    for (const [inputs, setUp, inFlight] of [['inputs-1', 3, 0], ['inputs-3', 5, 3]] as const) {
+      const from = join(tempDir(), 'subjects');
+      cpSync(subjects, from, { recursive: true });
+      rmSync(join(from, 'control', 'work', inputs, 'prompt.md'));
+      mkdirSync(join(from, 'control', 'work', inputs, 'prompt.md'));
+      const many = bench(['--jobs', '3', '--reps', '2'], { repo: twoArmRepo(), from, sleepMs: '400' });
+      expect(many.run.status, inputs).toBe(1);
+      expect(many.run.stderr, inputs).toContain('EISDIR');
+      expect(many.calls.length, inputs).toBeGreaterThanOrEqual(inFlight);
+      expect(readdirSync(many.temp), inputs).toEqual([]);
+      const files = ['prompts', 'runs'].flatMap(dir => readdirSync(join(many.out, dir)));
+      expect(files.filter(name => !/^(candidate|baseline)\.rep\d\./.test(name)), inputs).toEqual([]);
+      // The jobs up to the one that threw were set up, that one as far as its prompt; the later ones never were.
+      expect(files.filter(name => name.endsWith('.review.setup.log')).length, inputs).toBeLessThanOrEqual(setUp);
+      expect(many.calls.filter(call => call.role === 'review').length, inputs).toBeLessThanOrEqual(setUp - 1);
+      // The fourth job's review was in flight when the fifth threw: it was ended there, so it was never scored.
+      if (inputs === 'inputs-3') expect(many.calls.filter(call => call.arm === 'baseline' && call.key.startsWith('replay-2.') && call.role !== 'review'), inputs).toEqual([]);
+    }
   });
 
   it('[AC:spec-9-2] the tolerance of a group is never below its floor, a named constant with its reason beside it', () => {
