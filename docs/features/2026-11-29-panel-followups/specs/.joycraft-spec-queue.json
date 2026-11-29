@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-ask-rule.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -133,7 +133,11 @@
             "payload/.joycraft/runtime/wiring.mjs"
           ]
         }
-      ]
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r4.report.json",
+        "sha256": "739b5ef079cefcccf244c47685f030759d7a54078530949e83c872ee2671458f"
+      }
     },
     {
       "id": 2,
@@ -141,7 +145,7 @@
       "depends_on": [
         1
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -246,7 +250,11 @@
             "tests/text-small-job.test.ts"
           ]
         }
-      ]
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-2-r3.report.json",
+        "sha256": "80abd67064a49eed303179dcd43b7900552f2eb5614dd8642c6379d5e8c23720"
+      }
     },
     {
       "id": 3,
@@ -648,7 +656,7 @@
       "depends_on": [
         2
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -697,6 +705,10 @@
       },
       "submitted": {
         "at": "2026-11-29T01:55:03.550Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-8-r2.report.json",
+        "sha256": "559e381d5a81a34308a3c7123d2ac350c83ceee4b94c38abfea3eeab4c4309f9"
       }
     }
   ]
