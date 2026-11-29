@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-setup-proposal.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -101,7 +101,11 @@
             "tests/promises-page-text.test.ts"
           ]
         }
-      ]
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-promises-trial-fixes/specs/review-1-r2.report.json",
+        "sha256": "e1892d926f24379d766d9d83d84ad08779239acaedae69688bf1324740591d85"
+      }
     },
     {
       "id": 2,
@@ -109,7 +113,7 @@
       "depends_on": [
         1
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -208,6 +212,10 @@
       },
       "submitted": {
         "at": "2026-11-29T23:03:27.660Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-promises-trial-fixes/specs/review-2.report.json",
+        "sha256": "c90e2cfe229141cfda6d20c4399cb1aff9a0e0fb620eea2678ae4542ce4ca4ea"
       }
     }
   ]

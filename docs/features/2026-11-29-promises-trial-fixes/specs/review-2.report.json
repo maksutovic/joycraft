@@ -1,0 +1,465 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "fc662b72a44ea49ebd8e135aada3e869bcf75318",
+    "queuePath": "docs/features/2026-11-29-promises-trial-fixes/specs/.joycraft-spec-queue.json",
+    "specId": 2,
+    "specPath": "docs/features/2026-11-29-promises-trial-fixes/specs/02-hold-order.md",
+    "criteria": [
+      {
+        "id": "spec-2-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/specs/02-hold-order.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-2-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/specs/02-hold-order.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-2-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/specs/02-hold-order.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-2-4",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/specs/02-hold-order.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-2-5",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-trial-fixes/specs/02-hold-order.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "CHANGELOG.md",
+        "kind": "code",
+        "sha256": "dab21e3aaaa857c6329e821391162057d4f838e4b8f19a065aa8ee88d4af1055",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-trial-fixes/brief.md",
+        "kind": "requirement",
+        "sha256": "5d850fc197e1244bd6129cf8115d6e147951c3ba0f873a641c7355616d7ecbcd",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-trial-fixes/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "ec944779957d031e964bfd64dbed2f04cf692b2364dc40ac1da3ed96727bfffb",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-trial-fixes/specs/02-hold-order.md",
+        "kind": "requirement",
+        "sha256": "0bf8e32b9d84616b950b31eeb52e340cc4f63bdc98b85f8110f9b4be55ac7261",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "docs/research/2026-11-29-promises-trial.md",
+        "kind": "requirement",
+        "sha256": "335c3fd7eb2ffd1a4090b163df8c6e844e334c21ba86862881e99bd66bc0fa17",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-session-end/SKILL.md",
+        "kind": "code",
+        "sha256": "9ddc4c83c5bfe521a9b8e595b128a9d4baf10aed3ae9cf73f6eece774bf271f5",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/cleanup.mjs",
+        "kind": "code",
+        "sha256": "625dec539087362284a8d1d7c3bb7682f3d2b6fc505e4372f29078c8555409e5",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/close.mjs",
+        "kind": "code",
+        "sha256": "9e7307f1613f91d2adc2162daa31ec225aab53095d0272ee9fc1f173f3c33608",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/promises-page-text.test.ts",
+        "kind": "check",
+        "sha256": "317cdb319eedbcfd7726a42744a31704f32be96507ddef10789258d3e1d66ee1",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-close-feature.test.ts",
+        "kind": "check",
+        "sha256": "5a0f89917aa67bf938357e51b143503c90673074c8db0aa465cbc8cafd82a338",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2
+        ]
+      },
+      "governing": []
+    },
+    "identity": "cff6f8b12549d8c2b1487e780b5ac605256cc16191b89837869024e67ce55dee"
+  },
+  "implementerSessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+  "reviewer": {
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude",
+      "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+      "agentId": "a2f30c6a777dcf1ae"
+    }
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "flow-spec-2-1",
+      "subjectIdentity": "cff6f8b12549d8c2b1487e780b5ac605256cc16191b89837869024e67ce55dee",
+      "criteria": [
+        "spec-2-1"
+      ],
+      "representativeInput": "Promises page with a broken row at close.mjs --feature",
+      "expected": "Exit 3, Hold the push line, no archive, folder stays, one promise run",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused run 17/17 green (exit 0); spec-2-1 test asserts exit 3, counter \"run\\n\" (one run), one Hold line, brief still under docs/features/x, no docs/archive/x, no \"docs: archive\" commit, last commit \"docs: session-end records\". E2E probe in a scratch git project (dist/cli.js init --harness claude --yes, one done spec, promises page with one passing and one broken row): exit 3, printed \"Held: nothing archived\" and one Hold line for promises.md:6, docs/features/x still present, no docs/archive. Mutation (Hold throw disabled in scratch copy) turns spec-2-1 and spec-2-2 red (exit 1).",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-2-reviewer-focused-20261129T230423907Z-55224-1.log",
+              "sha256": "87091101121648ac741c804f48d10c06ce9d17856f9c91b19b8594bcc7547662"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-close-feature.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "flow-spec-2-2",
+      "subjectIdentity": "cff6f8b12549d8c2b1487e780b5ac605256cc16191b89837869024e67ce55dee",
+      "criteria": [
+        "spec-2-2"
+      ],
+      "representativeInput": "--accept-promise <page>:<line>, right row, wrong row, and two broken rows with one accepted",
+      "expected": "Accepted row archives and exits 0 with a note; unaccepted row still holds",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "spec-2-2 test green: wrong line holds (exit 3), right row exits 0 with \"Note: promise accepted: docs/context/promises.md:5\" and \"docs: archive x\". E2E probe in a scratch git project (dist/cli.js init --harness claude --yes, one done spec, promises page with one passing and one broken row): rerun with \"./docs/context/promises.md:6\" (tampered spelling) still holds exit 3; correct row exits 0, archives to docs/archive/x with the note; two broken rows with one accepted holds on the other (exit 3) and notes the accepted one; --accept-promise with no value exits 1 with the usage line.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-2-reviewer-focused-20261129T230423907Z-55224-1.log",
+              "sha256": "87091101121648ac741c804f48d10c06ce9d17856f9c91b19b8594bcc7547662"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-close-feature.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "flow-spec-2-3",
+      "subjectIdentity": "cff6f8b12549d8c2b1487e780b5ac605256cc16191b89837869024e67ce55dee",
+      "criteria": [
+        "spec-2-3"
+      ],
+      "representativeInput": "All promises passing, or no promises page",
+      "expected": "Close as today, exit 0",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "spec-2-3 test (passing promise) and the existing sl3-05 tests (no page) are green. E2E: after removing the broken rows and committing, close exits 0 and archives.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-2-reviewer-focused-20261129T230423907Z-55224-1.log",
+              "sha256": "87091101121648ac741c804f48d10c06ce9d17856f9c91b19b8594bcc7547662"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-close-feature.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "flow-spec-2-4",
+      "subjectIdentity": "cff6f8b12549d8c2b1487e780b5ac605256cc16191b89837869024e67ce55dee",
+      "criteria": [
+        "spec-2-4"
+      ],
+      "representativeInput": "Session-end skill \"One push\" section",
+      "expected": "Lists fix / change the promise / open anyway / remove, then rerun close.mjs (--accept-promise for open anyway)",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "spec-2-4 test green. payload and installed SKILL.md read: \"ask to fix it in one more spec, change or remove the promise, or open the PR anyway (`--accept-promise <page>:<line>`), then rerun `close.mjs`\". Installed .claude copy byte-identical to payload; file is 1,113 words (cap).",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-2-reviewer-focused-20261129T230423907Z-55224-1.log",
+              "sha256": "87091101121648ac741c804f48d10c06ce9d17856f9c91b19b8594bcc7547662"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-close-feature.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "Text-only; agent behaviour on a real hold was not exercised."
+      ]
+    },
+    {
+      "id": "flow-spec-2-5",
+      "subjectIdentity": "cff6f8b12549d8c2b1487e780b5ac605256cc16191b89837869024e67ce55dee",
+      "criteria": [
+        "spec-2-5"
+      ],
+      "representativeInput": "close.mjs --feature with no other args",
+      "expected": "Usage line names --accept-promise",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "spec-2-5 test green; E2E usage output contains \"[--accept-promise <page>:<line>]...\".",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-2-reviewer-focused-20261129T230423907Z-55224-1.log",
+              "sha256": "87091101121648ac741c804f48d10c06ce9d17856f9c91b19b8594bcc7547662"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-close-feature.test.ts",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": []
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "note-outside-1",
+      "class": "note",
+      "origin": "new",
+      "at": ".agents/skills/joycraft-session-end/SKILL.md",
+      "summary": "Changed file not declared by any spec of the queue: .agents/skills/joycraft-session-end/SKILL.md. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-2",
+      "class": "note",
+      "origin": "new",
+      "at": ".claude/skills/joycraft-session-end/SKILL.md",
+      "summary": "Changed file not declared by any spec of the queue: .claude/skills/joycraft-session-end/SKILL.md. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-3",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/installation.json",
+      "summary": "Changed file not declared by any spec of the queue: .joycraft/installation.json. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-4",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/references/knowledge.md",
+      "summary": "Changed file not declared by any spec of the queue: .joycraft/references/knowledge.md. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-5",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/references/setup.md",
+      "summary": "Changed file not declared by any spec of the queue: .joycraft/references/setup.md. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-6",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/runtime/cleanup.mjs",
+      "summary": "Changed file not declared by any spec of the queue: .joycraft/runtime/cleanup.mjs. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-7",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/runtime/close.mjs",
+      "summary": "Changed file not declared by any spec of the queue: .joycraft/runtime/close.mjs. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-8",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/follow-ups.json",
+      "summary": "Changed file not declared by any spec of the queue: docs/features/2026-11-29-promises-trial-fixes/follow-ups.json. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-9",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/receipts/spec-1-implementer-focused-20261129T225647552Z-3723-1.log",
+      "summary": "Changed file not declared by any spec of the queue: docs/features/2026-11-29-promises-trial-fixes/receipts/spec-1-implementer-focused-20261129T225647552Z-3723-1.log. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-10",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/receipts/spec-2-implementer-focused-20261129T230039204Z-6507-1.log",
+      "summary": "Changed file not declared by any spec of the queue: docs/features/2026-11-29-promises-trial-fixes/receipts/spec-2-implementer-focused-20261129T230039204Z-6507-1.log. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-11",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-focused-20261129T225812107Z-5201-1.log",
+      "summary": "Changed file not declared by any spec of the queue: docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-focused-20261129T225812107Z-5201-1.log. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-12",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-mutation-20261129T2310-5705.log",
+      "summary": "Changed file not declared by any spec of the queue: docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-1-reviewer-mutation-20261129T2310-5705.log. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-13",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/specs/.joycraft-spec-queue.json",
+      "summary": "Changed file not declared by any spec of the queue: docs/features/2026-11-29-promises-trial-fixes/specs/.joycraft-spec-queue.json. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-14",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/specs/review-1.report.json",
+      "summary": "Changed file not declared by any spec of the queue: docs/features/2026-11-29-promises-trial-fixes/specs/review-1.report.json. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-outside-15",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Changed file not declared by any spec of the queue: payload/PIN. Expected by-product (installed copy sync, re-pin, queue/receipt/report bookkeeping); installed close.mjs and session-end SKILL.md are byte-identical to payload."
+    },
+    {
+      "id": "note-can-fail",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-trial-fixes/reviews/receipts/spec-2-reviewer-mutation-20261129T2315-55224.log",
+      "summary": "Can-the-test-fail: with `if (held.length) throw new Hold` disabled in a scratch copy, spec-2-1 and spec-2-2 go red (2 failed, 6 passed, exit 1)."
+    },
+    {
+      "id": "note-test-change",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/runtime-close-feature.test.ts:65",
+      "summary": "Test changes match declared class 1: the spec-1-8 close test now expects exit 3 / no archive (renamed spec-2-1); spec-2-2, spec-2-3, spec-2-5 added; promises-page-text hold test now asserts the new question sentence (spec-2-4)."
+    },
+    {
+      "id": "note-trace-collision",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/promises-page-text.test.ts:64",
+      "summary": "Startup trace lists promises-page-text.test.ts:64 under spec-2-4 and :68 under spec-2-5; those tags belong to the earlier promises-page feature (same ids, different spec). The real spec-2-4/2-5 tests are at :13 and runtime-close-feature.test.ts:103."
+    },
+    {
+      "id": "note-docs",
+      "class": "note",
+      "origin": "new",
+      "at": "CHANGELOG.md:23",
+      "summary": "CHANGELOG 1.13.0 line (\"runs the promises before the archive ... archives nothing and exits 3 ... --accept-promise <page>:<line> (repeatable)\") and the close.mjs header comment match the code and the E2E run. The cleanup.mjs promise fix text was updated to the same four options."
+    },
+    {
+      "id": "followup-held-lease",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/close.mjs:374",
+      "summary": "A held close stops before prune and lease release, so the lease stays with the closing session. E2E: rerun with a different --session exits 2 \"Queue x is coordinated by session s1, not s2.\" If the owner answers the hold in a new session, the skill does not say to release or reclaim the lease first.",
+      "assumption": "Session end reruns close in the same session, which is the common case; the spec does not decide the cross-session case."
+    }
+  ],
+  "createdAt": "2026-11-29T23:07:05.119Z",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d"
+  }
+}

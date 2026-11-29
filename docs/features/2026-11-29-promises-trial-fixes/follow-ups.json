@@ -6,6 +6,12 @@
       "finding": "followup-gate-order",
       "outcome": "dismissed",
       "reason": "setup drafts tests.gate in the same Propose step; the agent compares against the gate it drafts"
+    },
+    {
+      "spec": 2,
+      "finding": "followup-held-lease",
+      "outcome": "dismissed",
+      "reason": "the held close is rerun by the same session; a new session takes the queue with coordinator.mjs claim --take-over once the owner says the old one ended, as implement already says"
     }
   ]
 }
