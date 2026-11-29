@@ -1,6 +1,6 @@
 ---
 id: 2
-status: in-review
+status: done
 ---
 # The small-job Look and answer rules apply only to output a person reads
 

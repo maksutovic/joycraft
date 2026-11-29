@@ -1,0 +1,24 @@
+
+> joycraft@1.11.0 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+> vitest tests/text-ask-rule.test.ts tests/install-v1.test.ts tests/runtime-trust-sentence.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups[39m
+
+ [32m✓[39m tests/text-ask-rule.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 89[2mms[22m[39m
+ [32m✓[39m tests/install-v1.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 3893[2mms[22m[39m
+   [33m[2m✓[22m[39m sl3-02: update refreshes the managed block[2m > [22m[AC:sl3-02-rewrite] [AC:sl3-02-backup-line] update --yes replaces the 1.9.4 block and keeps every byte outside the markers [33m 301[2mms[22m[39m
+   [33m[2m✓[22m[39m sl3-02: update refreshes the managed block[2m > [22m[AC:sl3-02-no-touch] no markers, one marker, a fenced block, a current block, init and --plan leave AGENTS.md as it is [33m 1150[2mms[22m[39m
+   [33m[2m✓[22m[39m sl3-02: update refreshes the managed block[2m > [22m[AC:fix-1-10-1-plan] update --plan says what update --yes then does to the block, and a current block plans no change [33m 527[2mms[22m[39m
+   [33m[2m✓[22m[39m sl3-02: update refreshes the managed block[2m > [22m[AC:fix-1-10-1-guard] a project guard that every backticked page in AGENTS.md exists stays green after update from a 1.9 block [33m 416[2mms[22m[39m
+ [32m✓[39m tests/runtime-trust-sentence.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 4676[2mms[22m[39m
+   [33m[2m✓[22m[39m trust sentence in the managed block[2m > [22m[AC:spec-5-2] an AGENTS.md with the previous four-line block gets a managed-block finding (changed) [33m 1935[2mms[22m[39m
+   [33m[2m✓[22m[39m trust sentence in the managed block[2m > [22m[AC:sl3-01-block-current] the block before the small-job rewrite (public-API, time limit) gets a managed-block finding [33m 462[2mms[22m[39m
+   [33m[2m✓[22m[39m trust sentence in the managed block[2m > [22m[AC:spec-5-3] this repository's AGENTS.md carries the current block [33m 2228[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m22 passed[39m[22m[90m (22)[39m
+[2m   Start at [22m 18:10:48
+[2m   Duration [22m 4.90s[2m (transform 96ms, setup 0ms, collect 116ms, tests 8.66s, environment 0ms, prepare 131ms)[22m
+
+joycraft-evidence: {"wallMs":5588,"load":[4.89306640625,6.7431640625],"cores":14,"loaded":false,"argv":["pnpm","test","tests/text-ask-rule.test.ts","tests/install-v1.test.ts","tests/runtime-trust-sentence.test.ts"],"exitCode":0,"timedOut":false,"revision":"fdc7452263be9201341e17c9600561526c8e8076","dirty":false}

@@ -1,6 +1,6 @@
 ---
 id: 3
-status: in-review
+status: done
 ---
 # No text tells an agent to reuse model or effort choices nothing records; the Execution Profile block is gone
 

@@ -1,0 +1,31 @@
+
+> joycraft@1.11.0 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+> vitest tests/text-small-job.test.ts tests/runtime-close.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups[39m
+
+ [32m✓[39m tests/text-small-job.test.ts [2m([22m[2m62 tests[22m[2m)[22m[33m 4287[2mms[22m[39m
+   [33m[2m✓[22m[39m a queue-less brief in the runtime[2m > [22m[AC:sl1-01] wiring exits 0 on a fresh install that carries the new block [33m 1170[2mms[22m[39m
+   [33m[2m✓[22m[39m a queue-less brief in the runtime[2m > [22m[AC:sl2-03] a line outside the block that names a missing page is a missing path [33m 671[2mms[22m[39m
+   [33m[2m✓[22m[39m a queue-less brief in the runtime[2m > [22m[AC:fix-1-10-1-entry-check] entry-check reports a page that the block names and the project lacks [33m 880[2mms[22m[39m
+   [33m[2m✓[22m[39m a queue-less brief in the runtime[2m > [22m[AC:sl1-01] an open brief and a hand-closed one (no queue) add nothing to wiring, status, cleanup or gate check [33m 1492[2mms[22m[39m
+ [32m✓[39m tests/runtime-close.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 7988[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs[2m > [22m[AC:sl2-01] archives an untracked brief in a repository with a commit, and the move is in HEAD [33m 1026[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs[2m > [22m[AC:sl2-01] an unborn HEAD gives one commit and sets the first-commit flag [33m 345[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs[2m > [22m[AC:sl2-01] an unmarked line gives exit 2 and moves nothing; --accept closes and counts it as not checked [33m 446[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs[2m > [22m[AC:spec-2-2] accepts `Look: not needed: <why>` without --accept, and refuses it with no reason [33m 564[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs[2m > [22m[AC:sl2-01] a stale "not established" line outside the managed block stops the close; --accept passes it [33m 444[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs[2m > [22m[AC:sl2-01] no brief stops the close; notes name unstaged files and other open briefs [33m 397[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs runs the recorded tests (sl3-01)[2m > [22m[AC:sl3-01-close-green] one passing test file: exit 0 and "Tests: 1 files passed." [33m 389[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs runs the recorded tests (sl3-01)[2m > [22m[AC:sl3-01-close-red] a failing test file: exit 2 names the command and status and moves nothing; --accept closes [33m 767[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs runs the recorded tests (sl3-01)[2m > [22m[AC:sl3-01-close-no-command] no joycraft.yaml: exit 0 and the line says no test command is recorded [33m 701[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs runs the recorded tests (sl3-01)[2m > [22m[AC:sl3-01-close-no-command] a command but no `test:` line: exit 0 and nothing runs [33m 490[2mms[22m[39m
+   [33m[2m✓[22m[39m close.mjs in the sl1-01 fixture[2m > [22m[AC:sl2-01] wiring, status, cleanup and gate check report nothing new after a close [33m 1962[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m76 passed[39m[22m[90m (76)[39m
+[2m   Start at [22m 18:10:52
+[2m   Duration [22m 8.39s[2m (transform 92ms, setup 0ms, collect 191ms, tests 12.27s, environment 0ms, prepare 115ms)[22m
+
+joycraft-evidence: {"wallMs":9169,"load":[6.7431640625,17.50634765625],"cores":14,"loaded":false,"argv":["pnpm","test","tests/text-small-job.test.ts","tests/runtime-close.test.ts"],"exitCode":0,"timedOut":false,"revision":"fdc7452263be9201341e17c9600561526c8e8076","dirty":true}
