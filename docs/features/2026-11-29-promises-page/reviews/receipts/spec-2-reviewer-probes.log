@@ -1,0 +1,11 @@
+init exit=0
+promises files after init:
+(end)
+| Promise | Check | Why |
+|---|---|---|
+| AGENTS.md stays under 32 KB | `test $(wc -c < AGENTS.md) -lt 32768` | Codex drops the file past 32,768 bytes |
+| tampered: AGENTS.md under 3 bytes | `test $(wc -c < AGENTS.md) -lt 3` | probe |
+tidy exit=2
+promise findings: [[4,"Promise broke: tampered: AGENTS.md under 3 bytes (test $(wc -c < AGENTS.md) -lt 3 exit 1)"]]
+promise skipped: []
+joycraft-evidence: {"wallMs":581,"load":[7.556640625,7.556640625],"cores":14,"loaded":false,"argv":["sh","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/r2/probe.sh"],"exitCode":0,"timedOut":false,"revision":"5bf54e8f51eb70ab69884a0d056fa864bf5a0a6b","dirty":true}

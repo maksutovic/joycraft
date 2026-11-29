@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-run-promises.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -170,7 +170,11 @@
             "tests/promises-page-text.test.ts"
           ]
         }
-      ]
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-promises-page/specs/review-1-r3.report.json",
+        "sha256": "2c6bdd478297dd5561ce5448e5eef0443d9a51a3fa2401563a927d4b542aec4f"
+      }
     },
     {
       "id": 2,
@@ -178,7 +182,7 @@
       "depends_on": [
         1
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -289,6 +293,10 @@
       },
       "submitted": {
         "at": "2026-11-29T22:06:23.623Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-promises-page/specs/review-2.report.json",
+        "sha256": "08a4ecad7f8ce609045efad6f105d74f8b560cbfcb0feb141c38e38233fa69d0"
       }
     },
     {

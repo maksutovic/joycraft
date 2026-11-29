@@ -1,0 +1,14 @@
+== reverted One push:
+## One push
+
+Make one push that carries these commits and opens the PR, or updates the
+open one. With no remote, make the same commits, skip the push and say the work
+is local. After merge, session end does nothing more: say that the next session
+start checks, read-only, that the change deployed and works.
+[31m   [31m×[31m promises page text[2m > [22m[AC:spec-1-8] session end holds the push on a broken promise[39m[32m 2[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[41m[1m FAIL [22m[49m tests/promises-page-text.test.ts[2m > [22mpromises page text[2m > [22m[AC:spec-1-8] session end holds the push on a broken promise
+[31m[1mAssertionError[22m: One push names the promise finding: expected undefined to be defined[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[33m6 skipped[39m[90m (7)[39m
+vitest exit 1
+joycraft-evidence: {"wallMs":2048,"load":[6.47998046875,6.6015625],"cores":14,"loaded":false,"argv":["bash","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/revert-r3.sh"],"exitCode":0,"timedOut":false,"revision":"5bf54e8f51eb70ab69884a0d056fa864bf5a0a6b","dirty":true}

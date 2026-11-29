@@ -1,0 +1,61 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/r2/copy[39m
+
+ [31m❯[39m tests/promises-page-text.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 45[2mms[22m[39m
+   [32m✓[39m promises page text[2m > [22m[AC:spec-1-8] session end holds the push on a broken promise[32m 1[2mms[22m[39m
+   [32m✓[39m promises page text[2m > [22m[AC:spec-2-1] knowledge routes promises[32m 0[2mms[22m[39m
+[31m   [31m×[31m promises page text[2m > [22m[AC:spec-2-2] setup offers promises in one sentence[39m[32m 3[2mms[22m[39m
+[31m     → expected '' to match /propose up to three promises the proj…/[39m
+[31m   [31m×[31m promises page text[2m > [22m[AC:spec-2-3] close proposes a promise from a level-setting goal[39m[32m 0[2mms[22m[39m
+[31m     → expected '' to match /brief `Done when` line that sets a le…/[39m
+   [32m✓[39m promises page text[2m > [22m[AC:spec-2-4] the map row reads when a promise is changed or added[32m 0[2mms[22m[39m
+   [32m✓[39m promises page text[2m > [22m[AC:spec-2-5] the reviewer agent has no promise wording[32m 0[2mms[22m[39m
+   [32m✓[39m promises page text[2m > [22m[AC:spec-2-6] init writes no page[32m 41[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/promises-page-text.test.ts[2m > [22mpromises page text[2m > [22m[AC:spec-2-2] setup offers promises in one sentence
+[31m[1mAssertionError[22m: expected '' to match /propose up to three promises the proj…/[39m
+
+[32m- Expected:[39m 
+/propose up to three promises the project already keeps \(a CI check, a size budget, a documented guarantee\), each with its command/
+
+[31m+ Received:[39m 
+""
+
+[36m [2m❯[22m tests/promises-page-text.test.ts:[2m40:20[22m[39m
+    [90m 38| [39m    const bullet = propose.slice(propose.indexOf('**Promises**'), prop…
+    [90m 39| [39m    [34mexpect[39m(bullet[33m.[39m[34mmatch[39m([36m/\. /g[39m) [33m??[39m [][33m,[39m [32m'one sentence'[39m)[33m.[39m[34mtoHaveLength[39m([34m0[39m)[33m;[39m
+    [90m 40| [39m    expect(bullet).toMatch(/propose up to three promises the project a…
+    [90m   | [39m                   [31m^[39m
+    [90m 41| [39m    expect(bullet).toMatch(/write the promises page and its map row on…
+    [90m 42| [39m    [34mexpect[39m(bullet)[33m.[39m[34mtoMatch[39m([36m/propose none when nothing qualifies/[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/promises-page-text.test.ts[2m > [22mpromises page text[2m > [22m[AC:spec-2-3] close proposes a promise from a level-setting goal
+[31m[1mAssertionError[22m: expected '' to match /brief `Done when` line that sets a le…/[39m
+
+[32m- Expected:[39m 
+/brief `Done when` line that sets a level that should keep holding, propose one promise row with its command and the measured value/
+
+[31m+ Received:[39m 
+""
+
+[36m [2m❯[22m tests/promises-page-text.test.ts:[2m48:18[22m[39m
+    [90m 46| [39m    [35mconst[39m skill [33m=[39m [34mflat[39m([32m'.agents/skills/joycraft-session-end/SKILL.md'[39m)[33m;[39m
+    [90m 47| [39m    const rule = skill.slice(skill.indexOf('At feature close'), skill.…
+    [90m 48| [39m    expect(rule).toMatch(/brief `Done when` line that sets a level tha…
+    [90m   | [39m                 [31m^[39m
+    [90m 49| [39m    [34mexpect[39m(rule)[33m.[39m[34mtoMatch[39m([36m/write it only on a yes/[39m)[33m;[39m
+    [90m 50| [39m    [34mexpect[39m(rule)[33m.[39m[34mtoMatch[39m([36m/With no such line, ask no question/[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m5 passed[39m[22m[90m (7)[39m
+[2m   Start at [22m 14:08:35
+[2m   Duration [22m 262ms[2m (transform 31ms, setup 0ms, collect 38ms, tests 45ms, environment 0ms, prepare 35ms)[22m
+
+joycraft-evidence: {"wallMs":563,"load":[6.810546875,6.810546875],"cores":14,"loaded":false,"argv":["node_modules/.bin/vitest","run","--root","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-ajDsEe/37f91d5c-6e39-4df5-bd00-6169e4a0bf0d/scratchpad/r2/copy","tests/promises-page-text.test.ts"],"exitCode":1,"timedOut":false,"revision":"5bf54e8f51eb70ab69884a0d056fa864bf5a0a6b","dirty":true}
