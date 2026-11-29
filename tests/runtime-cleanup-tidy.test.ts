@@ -101,6 +101,18 @@ describe('tidy reports', () => {
     expect(docs.map((item: { path: string; count: number }) => [item.path, item.count])).toEqual([['docs/notes', 1], ['docs/research/x', 3]]);
   });
 
+  it('[AC:spec-4-1] new-doc skips a page the map names', () => {
+    // Spec: docs/features/2026-11-29-promises-page/specs/04-review-follow-ups.md
+    const root = repo();
+    git(root, ['checkout', '-q', '-b', 'feature']);
+    put(join(root, 'docs/context/promises.md'), '# Promises\n');
+    put(join(root, 'docs/context/loose.md'), '# Loose\n');
+    put(join(root, 'AGENTS.md'), '| Document | Read it when |\n|---|---|\n| `docs/context/promises.md` | Changing anything a promise covers |\n');
+    git(root, ['add', '.']); git(root, ['commit', '-q', '-m', 'docs']);
+    const docs = tidy(root).json.findings.filter((item: { check: string }) => item.check === 'new-doc');
+    expect(docs.map((item: { path: string; files: string[] }) => [item.path, item.files])).toEqual([['docs/context', ['docs/context/loose.md']]]);
+  });
+
   it('[AC:spec-2-4] at most 10 findings, context pages first, then more', () => {
     const root = repo();
     git(root, ['checkout', '-q', '-b', 'feature']);

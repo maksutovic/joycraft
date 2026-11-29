@@ -34,6 +34,12 @@ claim that a release has shipped.
   and the measured value; a feature with no such line gets no question. `init`
   writes no promises page.
 
+### Fixed
+
+- **tidy no longer flags a mapped new page.** `new-doc` skips an added page that
+  `AGENTS.md` or `CLAUDE.md` already names; other new pages still count.
+
+
 ## 1.12.0 — Ask only real choices on a page, and a measured reviewer effort
 
 The open items of the Lance Martin talk panel on 1.11.0: rules that asked for more

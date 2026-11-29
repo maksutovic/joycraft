@@ -49,7 +49,7 @@ Its map row reads "Changing anything a promise covers, or adding a promise".
 ```md
 | Promise | Check | Why |
 |---|---|---|
-| AGENTS.md stays under 32 KB | `test $(wc -c < AGENTS.md) -lt 32768` | Codex drops the file past 32,768 bytes |
+| AGENTS.md stays under 32 KB | `test $(wc -c < AGENTS.md) -lt 32768` | Codex stops reading AGENTS.md at 32,768 bytes |
 ```
 
 For each fact:

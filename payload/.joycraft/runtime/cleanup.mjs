@@ -558,10 +558,13 @@ function rangeFindings(root, config, range, read = file => readText(root, file))
   const { features, archive } = config.paths;
   const docs = docsRoot(config.paths);
   const findings = goneSymbols(root, config, range, read);
-  // new-doc: Markdown the range added under the docs root, outside the work folders and the backlog.
+  // new-doc: Markdown the range added under the docs root, outside the work folders and the backlog,
+  // that no entry file names (a page the map names already has its home).
+  const entries = entryNames.filter(file => existsSync(path.join(root, file))).map(file => read(file) ?? '');
+  const entryNamed = file => entries.some(text => text.includes(`\`${file}\``) || text.includes(`](${file})`));
   const added = git(root, ['diff', '--name-only', '--diff-filter=A', '-z', range.base, range.head, '--', docs]).split('\0')
     .filter(file => file.endsWith('.md') && !inside(file, features) && !inside(file, archive)
-      && !backlogFile(docs === '.' ? file : file.slice(docs.length + 1)));
+      && !backlogFile(docs === '.' ? file : file.slice(docs.length + 1)) && !entryNamed(file));
   const groups = new Map();
   for (const file of added) { const folder = path.posix.dirname(file); groups.set(folder, [...(groups.get(folder) ?? []), file]); }
   for (const [folder, files] of groups) {

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "joycraft": "1.12.0",
-  "tag": "payload-155b5d2da62b",
-  "sourceRevision": "155b5d2da62b88643ce93a510cbd3ed8e321fef91bd0e1bdedf56d8908a8c14f",
+  "tag": "payload-157a7f2abe1a",
+  "sourceRevision": "157a7f2abe1a2669829724b2a089e392580964e7591d6649ce2c0b73ccb6e866",
   "harness": "claude",
   "hosts": [
     "claude",
@@ -182,7 +182,7 @@
     },
     {
       "path": ".joycraft/references/knowledge.md",
-      "sha256": "cec822c7ed8d15a4a45a15d69e9f3fcb3994639373480032eeba6aec90c4f2f8"
+      "sha256": "9420b7ae78d8fcf345110b5a1eb71c04d67871d0d5aedcbc47e9494d60f42a90"
     },
     {
       "path": ".joycraft/references/recurring-failures.md",
@@ -258,7 +258,7 @@
     },
     {
       "path": ".joycraft/runtime/cleanup.mjs",
-      "sha256": "6183d861a189547fdf709e46f7e4882cd6684895dbf72bd24b959c98eb998a52"
+      "sha256": "bf4ad01c90585a52b885108773ec24137d3a1c60d4b883381ad73b55b8219357"
     },
     {
       "path": ".joycraft/runtime/close.mjs",

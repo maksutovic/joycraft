@@ -70,4 +70,11 @@ describe('promises page text', () => {
       expect(files.filter(file => /promises\.md$/.test(file))).toEqual([]);
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
+  it('[AC:spec-4-2] the 32 KB promise names the Codex read limit', () => {
+    // Spec: docs/features/2026-11-29-promises-page/specs/04-review-follow-ups.md
+    for (const text of [flat('.joycraft/references/knowledge.md'), readFileSync(join(__dirname, '..', 'docs', 'context', 'promises.md'), 'utf8')]) {
+      expect(text).toContain('Codex stops reading AGENTS.md at 32,768 bytes');
+      expect(text).not.toMatch(/Codex drops/);
+    }
+  });
 });
