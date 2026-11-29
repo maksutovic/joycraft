@@ -1,6 +1,6 @@
 ---
 id: 1
-status: in-review
+status: done
 ---
 # The always-loaded ask rule matches the chat yes/no exception
 

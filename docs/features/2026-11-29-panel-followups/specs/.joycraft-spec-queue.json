@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-ask-rule.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -109,7 +109,11 @@
             "payload/.joycraft/runtime/wiring.mjs"
           ]
         }
-      ]
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r2.report.json",
+        "sha256": "bb02f02e339f001ba9f332fd00129fae8f75ce9aae62e23645b4f85ae01ee5ce"
+      }
     },
     {
       "id": 2,
@@ -117,7 +121,7 @@
       "depends_on": [
         1
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -194,13 +198,17 @@
       },
       "submitted": {
         "at": "2026-11-29T01:49:24.493Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-2.report.json",
+        "sha256": "05229a12b5104dbc9aef7e9e276841eebf3fccf9360237ab1f63868a6b2fadeb"
       }
     },
     {
       "id": 3,
       "file": "03-dead-pointers.md",
       "depends_on": [
-        2
+        8
       ],
       "status": "todo",
       "mode": "batch",
@@ -581,6 +589,60 @@
             "id": "spec-7-2",
             "requirement": {
               "path": "docs/features/2026-11-29-panel-followups/specs/07-release-1-12-0.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "file": "08-work-line-wording.md",
+      "depends_on": [
+        2
+      ],
+      "status": "todo",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-panel-followups/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "look-scope",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-29-panel-followups/specs/08-work-line-wording.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/wiring.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "AGENTS.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/text-small-job.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-8-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/08-work-line-wording.md",
               "anchor": "acceptance"
             },
             "requiredKinds": [

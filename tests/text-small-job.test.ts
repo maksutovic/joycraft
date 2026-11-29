@@ -39,21 +39,21 @@ describe('small-job rules in the managed block', () => {
     'When Git has no commit, first commit what is there as `chore: set up Joycraft`.',
     'Write brief.md in a slug folder under `paths.features` in `joycraft.yaml` (default docs/features):',
     "the user's request word for word, then a \"Done when\" list with one group per goal.",
-    'Each line is a state or input with its expected result and its check (`test: <file>` or `seen: <render>`).',
+    'Each line names a state or input, its expected result and its check (`test: <file>` or `seen: <render>`).',
     'Write one line per thing the user asked for, in their words, and one for a missing input.',
     // spec-2: the answer rules and the look hold only for output a person reads.
-    "The first line gives the output's one answer, also in each repeated item, when its inputs disagree.",
-    'Other statements give reasons for that answer. Answers name the hours, days or items covered, with no gap.',
-    'Test an outside source through its caller, with the network call stubbed, for a good reply and a failed one.',
-    'Build no page for this brief.',
-    'Build, and check each line.',
+    // spec-8: the screen, "there" and the reasons scope come back from the 1.11 wording.
+    "The first line gives the screen's or output's one answer, also in each repeated item there, when its inputs disagree.",
+    'Every other statement there is a reason. Answers name the hours, days or items covered, with no gap.',
+    'Test an outside source through its caller, network stubbed, for a good and a failed reply.',
+    'Build no page. Build and check each line.',
     // Look: fresh eyes on the first line's inputs, one question, two quotes block.
     "give a fresh agent (Claude Code: agent type `joycraft-look`) only the user's words and renders (under `.joycraft/local/looks/`) of the default state and one where the first line's inputs disagree.",
     'A switch that fakes data says so on the screen.',
     'Give it no brief or code.',
     'Ask: "Quote any two statements on this screen that disagree about the main answer, or reply OK. At most 8 lines."',
     'Two such quotes block the close: fix, then look again once. With no separate agent',
-    'With no separate agent, look yourself and say it was not independent.',
+    'With no separate agent, read the renders yourself and say it was not independent.',
     // Close: marks, docs, traps, rules, close.mjs, final message.
     'Close: mark each line `test: <file>`, `seen: <render>` or `not checked: <why>`, and add a `Look:` line with the result.',
     'Update what the change makes stale, here and in the mapped page, with how to run and look at the result.',
@@ -83,9 +83,9 @@ describe('small-job rules in the managed block', () => {
     expect(workLines.join('\n')).not.toContain(phrase);
   });
 
-  it('[AC:spec-2-1] [AC:spec-2-3] a job that changes no output a person reads skips the answer rules and the look', () => {
+  it('[AC:spec-2-1] [AC:spec-2-3] [AC:spec-8-1] a job that changes no output a person reads skips the answer rules and the look', () => {
     const small = workLines.find(line => line.startsWith('  - Small job:')) ?? '';
-    const skip = 'Skip these rules and the look when no output a person reads changes (a refactor, a CLI flag): write `Look: not needed: <why>`.';
+    const skip = 'Skip these rules and the look when no output a person reads changes (a refactor, a flag with no output change): write `Look: not needed: <why>`.';
     expect(small).toContain(skip);
     // The skip comes right after the three answer rules that it names.
     expect(small).toContain('with no gap. ' + skip);
