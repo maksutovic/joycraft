@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-run-promises.md",
       "depends_on": [],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -169,12 +169,21 @@
             "payload/.agents/skills/joycraft-session-end/SKILL.md",
             "tests/promises-page-text.test.ts"
           ]
+        },
+        {
+          "at": "2026-11-29T22:16:22.552Z",
+          "reason": "spec 4 fixed review-3 follow-ups f2 (new-doc skips mapped pages) and f3 (Codex read-limit wording)",
+          "report": {
+            "path": "docs/features/2026-11-29-promises-page/specs/review-1-r3.report.json",
+            "sha256": "2c6bdd478297dd5561ce5448e5eef0443d9a51a3fa2401563a927d4b542aec4f"
+          },
+          "changed": [
+            "CHANGELOG.md",
+            "payload/.joycraft/runtime/cleanup.mjs",
+            "tests/promises-page-text.test.ts"
+          ]
         }
-      ],
-      "acceptedReport": {
-        "path": "docs/features/2026-11-29-promises-page/specs/review-1-r3.report.json",
-        "sha256": "2c6bdd478297dd5561ce5448e5eef0443d9a51a3fa2401563a927d4b542aec4f"
-      }
+      ]
     },
     {
       "id": 2,
@@ -182,7 +191,7 @@
       "depends_on": [
         1
       ],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -294,10 +303,21 @@
       "submitted": {
         "at": "2026-11-29T22:06:23.623Z"
       },
-      "acceptedReport": {
-        "path": "docs/features/2026-11-29-promises-page/specs/review-2.report.json",
-        "sha256": "08a4ecad7f8ce609045efad6f105d74f8b560cbfcb0feb141c38e38233fa69d0"
-      }
+      "reopened": [
+        {
+          "at": "2026-11-29T22:16:22.615Z",
+          "reason": "spec 4 fixed review-3 follow-ups f2 (new-doc skips mapped pages) and f3 (Codex read-limit wording)",
+          "report": {
+            "path": "docs/features/2026-11-29-promises-page/specs/review-2.report.json",
+            "sha256": "08a4ecad7f8ce609045efad6f105d74f8b560cbfcb0feb141c38e38233fa69d0"
+          },
+          "changed": [
+            "CHANGELOG.md",
+            "payload/.joycraft/references/knowledge.md",
+            "tests/promises-page-text.test.ts"
+          ]
+        }
+      ]
     },
     {
       "id": 3,
@@ -306,7 +326,7 @@
         1,
         2
       ],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -371,10 +391,19 @@
       "submitted": {
         "at": "2026-11-29T22:12:09.575Z"
       },
-      "acceptedReport": {
-        "path": "docs/features/2026-11-29-promises-page/specs/review-3.report.json",
-        "sha256": "e20807eae101c4395e46947a371b76955413d3d46b24c7e551686388021211f6"
-      }
+      "reopened": [
+        {
+          "at": "2026-11-29T22:16:22.674Z",
+          "reason": "spec 4 fixed review-3 follow-ups f2 (new-doc skips mapped pages) and f3 (Codex read-limit wording)",
+          "report": {
+            "path": "docs/features/2026-11-29-promises-page/specs/review-3.report.json",
+            "sha256": "e20807eae101c4395e46947a371b76955413d3d46b24c7e551686388021211f6"
+          },
+          "changed": [
+            "docs/context/promises.md"
+          ]
+        }
+      ]
     },
     {
       "id": 4,
