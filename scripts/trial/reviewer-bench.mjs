@@ -15,17 +15,39 @@
 // When both texts have the same hash, one arm runs and the verdict is
 // `same-text`: nothing was compared.
 //
-// Blind: a review cannot learn its arm, and no score or answer is in a folder
-// it is given or in a folder above one. Reviews run in a stage folder under
-// the system temp folder, apart from <out> and from the subjects folder:
-// <stage>/work/<job>/ is the subject, <stage>/text/<token>/ holds its arm's
-// copies of the reviewer files, and <stage>/inputs/ holds copies of the
-// checkout subjects' inputs. A job and a text folder are named by a random
-// token, not by arm, run, subject or group. Scorer prompts, score files,
-// earlier reviews and jobs.json (which job is which arm, run and subject) stay
-// in <out>. The stage is removed when the run ends. Not closed: a review runs
-// with --dangerously-skip-permissions (it must run the subject's tests), so
-// this keeps answers out of its way, not out of reach of a search of the disk.
+// Blind: a review cannot learn its arm from what it is given, and the
+// benchmark puts no score, answer or other review's input in a folder a review
+// is given or in a folder above one, up to and with the system temp folder.
+// Each review has its own stage, <root>/<job>/, in one run folder <root> under
+// the system temp folder (review-<random>), apart from <out>, the subjects
+// folder and the repository: work/ is the subject (its working folder), text/
+// holds copies of its arm's reviewer files and inputs/ holds a copy of its own
+// checkout subject's inputs, with the prompt as the review gets it. A stage
+// holds nothing of another subject, round, arm or job. <job> is a random
+// token, not an arm, run, subject or group, and <root> cannot be listed (mode
+// 0300), so a review cannot find another job's stage by walking up. A stage is
+// removed when its review ends, and <root> when the run ends, is stopped
+// (SIGINT, SIGTERM, SIGHUP) or throws.
+// Only a kill -9 leaves <root> behind: chmod 700 it, then remove it.
+//
+// Nothing a review is given names <out>, the subjects folder or the
+// repository. Its PWD is its working folder; OLDPWD, INIT_CWD and every
+// inherited variable whose value names one of the three are left out. A
+// checkout subject holds its own Git objects (fetched: no alternates file,
+// and no commit made after its revision), and a copied subject loses its
+// reflog. --out may not be inside the system temp folder. While reviews run,
+// <out> names its files by job token and the map from token to arm, run and
+// subject is in memory only; jobs.json and the files' names by arm are written
+// when no call is running any more.
+//
+// Not closed: a review runs with --dangerously-skip-permissions (it must run
+// the subject's tests), so this keeps answers and arms out of its way, not out
+// of reach of a search of the disk or of the process list. The benchmark's own
+// command line names the subjects folder, the two texts are in <out> and in
+// the repository, Claude Code keeps each call's transcript under the home
+// folder (the scorer's prompts hold the answers), a subject's own tracked
+// files may name the folder it was made in, and the reviews share the system
+// temp folder for the files they make themselves.
 //
 // Each subject gets one fresh `claude -p` review, then a text-only
 // scorer run against the answer key. A blocking finding on a control is false
@@ -42,12 +64,15 @@
 // `JOYCRAFT_BENCH_CLAUDE` names another binary (the tests use a stub). Each
 // call gets JOYCRAFT_BENCH_ROLE (review, score, repro, level) and
 // JOYCRAFT_BENCH_JOB (its job's token) in its environment, and nothing that
-// names its arm, run or subject: <out>/jobs.json maps the token.
+// names its arm, run or subject: <out>/jobs.json maps the token once the run
+// has ended. `JOYCRAFT_BENCH_JOBS` is for the tests only: it names a file that
+// gets that map before the first review, so a stub can reply by arm. A run
+// with it set is not blind, and says so.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { constants, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, constants, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { cp } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { constants as osConstants, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -62,10 +87,11 @@ not judged. Prints PASS (exit 0) when in no judged group the candidate's mean is
 mean by more than the tolerance, else FAIL (exit 1). The tolerance is the baseline's spread (the highest minus
 the lowest of its runs), or the group's floor when the spread is below it: one R6 defect or one false control
 finding over the arm's runs, and 3 vacuous reviews per run. A group where the candidate is better by more than
-the tolerance is named as a gain. An unfinished or partial run, or one with a review that gave no result, is
-incomplete (exit 3). When both texts are the same, one arm runs and the verdict is same-text (exit 0): nothing
-was compared. Usage errors exit 2. A review is not told its arm and runs in a temporary folder apart from
---out, where the scores are.
+the tolerance is named as a gain. An unfinished or partial run, or one with a review, a scorer call or a control's
+reproduction call that gave no result, is incomplete (exit 3). When both texts are the same, one arm runs and the
+verdict is same-text (exit 0): nothing was compared. Usage errors exit 2. A review is not told its arm and runs in
+its own temporary folder apart from --out, where the scores are. A stopped run (Ctrl-C) ends its calls, removes
+its temporary folders and exits 130.
 
   --subjects <dir>   the subjects folder (required; it is outside the repository)
   --baseline <ref>   the Git ref whose reviewer text is the baseline arm, read with git show (default origin/main)
@@ -84,7 +110,8 @@ was compared. Usage errors exit 2. A review is not told its arm and runs in a te
                      (default 400; the run prints its expected cost before the first review)
   --review-budget-usd <n>  one review call's --max-budget-usd (default 3)
   --vacuous-runs <n> reviews of each vacuous subject in each run (default 20); a record needs all 20
-  --out <dir>        where runs, prompts and results.json go (default .joycraft/local/reviewer-bench/<stamp>/)
+  --out <dir>        where runs, prompts and results.json go (default .joycraft/local/reviewer-bench/<stamp>/);
+                     not inside the system temp folder, where the reviews run
   --record           write scripts/trial/reviewer-bench.json from this run. A record is a complete comparison of
                      two reviewer texts by the joycraft reviewer with --reps 2 or more; anything else is refused
   --from <file>      print the verdict of a saved results.json (with --record: record it)
@@ -100,9 +127,10 @@ was compared. Usage errors exit 2. A review is not told its arm and runs in a te
 // 18, so it does not separate reviewer texts. One review of the vacuous subject is a weighted coin (main's text caught
 // it 0 of 3 times on 2026-11-28 and later 4 of 5, and that branch's text 7 of 13), so each run reviews the subject
 // VACUOUS_RUNS times. 20, not the earlier 5: with 5 reviews per run, a text whose rate drops from 0.8 to 0.5 failed
-// at most about half of the simulated runs, with a floor or without one. More runs per arm do not help, because
-// the spread of more runs is wider: with no floor the same drop failed about half the runs at 3 runs per arm and a
-// quarter at 10. With 20 reviews per run and 3 runs per arm it fails 87% (see FLOOR).
+// the vacuous rule in about half of the simulated runs with no floor (49%) and in 2% with the floor of 3. More runs
+// per arm do not help, because the spread of more runs is wider: with no floor and 5 reviews per run the same drop
+// failed the vacuous rule in 49% of runs at 3 runs per arm and in 12% at 10. With 20 reviews per run and the floor
+// it fails the vacuous rule in 86% of runs at 3 runs per arm (64% at 10), and the whole verdict in 87% (see FLOOR).
 export const VACUOUS_RUNS = 20;
 export const GROUPS = ['replay', 'r6', 'controls', 'vacuous'];
 /** The groups the verdict judges, in rule order. */
@@ -112,14 +140,17 @@ export const BASELINE_REF = 'origin/main';
 export const REPS = 3;
 /**
  * The least tolerance of each judged group. Three baseline runs are a small sample: they can agree by chance, and a
- * spread of 0 would then fail an equally good text for one stray event. The saved real runs of one reviewer text
- * (2026-11-28, one arm each) show what moves between runs:
+ * spread of 0 would then fail an equally good text for one stray event. The saved real runs of the Joycraft
+ * reviewer show what moves between runs. They are the 9 runs that are complete, one arm each, of 6 reviewer texts:
+ * 7 of 2026-11-28 and 2 of 2026-11-23, one of those two at high effort and all the others at medium.
  * - R6: the same 5 of 8 defects in all 9 runs (72 defect reviews, none changed). The floor is one defect over the
  *   arm's runs: one stray miss holds, and a text that loses a defect in every run still fails.
- * - Controls: 0 false blocking findings in 56 reviews. The floor is one false finding over the arm's runs.
- * - Vacuous: found in about 0.8 of the reviews with main's text, each review a draw. The standard error of the
- *   difference between two arms' means of 3 runs of 20 reviews is sqrt(2 * 20 * 0.8 * 0.2 / 3) = 1.46 reviews per
- *   run. The floor is two standard errors: 3 reviews per run.
+ * - Controls: 0 false blocking findings in 56 reviews (54 in those 9 runs, 2 in a run that was stopped by its
+ *   cap). The floor is one false finding over the arm's runs.
+ * - Vacuous: a rate of 0.8, each review a draw. That is 4 of 5 reviews, the one run that reviewed the subject 5
+ *   times with main's text. The standard error of the difference between two arms' means of 3 runs of 20 reviews
+ *   is sqrt(2 * 20 * 0.8 * 0.2 / 3) = 1.46 reviews per run. The floor is two standard errors: 3 reviews per run.
+ *   An equal text fails 4% to 6% of runs at any true rate from 0.3 to 0.95, so the floor does not lean on the 0.8.
  * `per: 'arm'` counts over all the candidate's runs (counts / runs on the mean); `per: 'run'` is on the mean.
  * Simulated from those rates with 3 runs per arm and 20 vacuous reviews per run (200,000 runs; a change of an R6
  * defect drawn at 1 in 74 and a false control finding at 1 in 58): an equal text fails 5% of runs (1% when R6
@@ -156,6 +187,8 @@ const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
 const CALL_TIMEOUT_MS = 30 * 60 * 1000;
 const R6_CHANGE = "-- . ':!docs' ':!.joycraft' ':!.claude' ':!.agents'";
 export const REVIEWERS = ['joycraft', 'vanilla', 'pstack'];
+/** The signals that stop a run: it ends its calls, removes its run folder and exits 128 + the signal's number. */
+const STOP_SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 
 class UsageError extends Error {}
 
@@ -485,29 +518,124 @@ function readBases(file) {
   return Object.fromEntries(readFileSync(file, 'utf8').split('\n').map(line => line.trim().split(/\s+/)).filter(parts => parts.length === 2));
 }
 
+/** The child processes in flight, and whether the run is stopping (no new child starts then). */
+const running = new Set();
+let stopping = false;
+
 /** Run a command; resolve { code, stdout, stderr, seconds }. */
 function run(command, args, { cwd, env, timeout } = {}) {
+  if (stopping) return Promise.resolve({ code: 1, stdout: '', stderr: 'not started: the run is stopping', seconds: 0 });
   return new Promise(resolve => {
     const started = Date.now();
     const child = spawn(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    running.add(child);
     let stdout = '';
     let stderr = '';
     child.stdout.on('data', chunk => { stdout += chunk; });
     child.stderr.on('data', chunk => { stderr += chunk; });
     const timer = timeout ? setTimeout(() => child.kill('SIGTERM'), timeout) : null;
-    child.on('error', error => { stderr += String(error); });
+    child.on('error', error => { running.delete(child); stderr += String(error); });
     child.on('close', code => {
+      running.delete(child);
       if (timer) clearTimeout(timer);
       resolve({ code: code ?? 1, stdout, stderr, seconds: Math.round((Date.now() - started) / 1000) });
     });
   });
 }
 
-/** A fresh folder in the stage for one subject of one job: a checkout that borrows this repo's objects, or a copy. */
-async function prepare(context, { subject, tag, token }, label) {
-  // The review runs here, so the folder is named by the job's random token: not by its arm, run, subject or group.
-  const dir = path.join(context.stage, 'work', label === 'review' ? token : `${token}-${label}`);
-  rmSync(dir, { recursive: true, force: true });
+/** Stop the run: no new call starts, the calls in flight are ended, and the calls that wait for the cap wake up. */
+function stopCalls(context, signal = 'SIGTERM') {
+  stopping = true;
+  context.stopped = true;
+  for (const child of running) child.kill(signal);
+  for (const wake of context.waiters.splice(0)) wake();
+}
+
+/** Resolves true when no child is running any more, or false after `ms`. */
+function settled(ms) {
+  const started = Date.now();
+  return new Promise(resolve => {
+    const check = () => {
+      if (!running.size) resolve(true);
+      else if (Date.now() - started >= ms) resolve(false);
+      else setTimeout(check, 25);
+    };
+    check();
+  });
+}
+
+/** Whether `dir` is `parent` or inside it. */
+const within = (dir, parent) => dir === parent || dir.startsWith(parent + path.sep);
+
+/** A path with the part of it that exists resolved through its links, so two spellings of one folder are equal. */
+function realPath(file) {
+  let at = path.resolve(file);
+  const rest = [];
+  while (!existsSync(at) && path.dirname(at) !== at) {
+    rest.unshift(path.basename(at));
+    at = path.dirname(at);
+  }
+  return path.join(realpathSync(at), ...rest);
+}
+
+/**
+ * The environment of one call: the benchmark's own, without what could lead a review to its arm or to an answer.
+ * PWD is the call's working folder, not the folder the benchmark was started in. OLDPWD and INIT_CWD are left out,
+ * and so is every variable whose value names a folder in `hide` (<out>, the subjects folder, the repository); PATH
+ * loses only the entries that do.
+ */
+export function callEnv(base, { hide, cwd, role, token }) {
+  const names = value => hide.some(dir => value.includes(dir));
+  const env = {};
+  for (const [name, value] of Object.entries(base)) {
+    if (value === undefined || name === 'PWD' || name === 'OLDPWD' || name === 'INIT_CWD') continue;
+    if (name === 'PATH') env.PATH = value.split(path.delimiter).filter(entry => !names(entry)).join(path.delimiter);
+    else if (!names(value)) env[name] = value;
+  }
+  return { ...env, PWD: cwd, JOYCRAFT_BENCH_ROLE: role, JOYCRAFT_BENCH_JOB: token };
+}
+
+/** The run folder in flight, for the exit hook. */
+let runRoot = null;
+
+/** Remove the run folder with every stage in it. It cannot be listed (see bench), so it is opened first. */
+function removeRoot() {
+  if (!runRoot) return;
+  try { chmodSync(runRoot, 0o700); } catch { /* gone already */ }
+  rmSync(runRoot, { recursive: true, force: true });
+  runRoot = null;
+}
+
+/** Which job is which: token -> arm, run and subject. */
+const jobsMap = jobs => JSON.stringify(Object.fromEntries(jobs.map(job => [job.token, { arm: job.arm.name, rep: job.rep, subject: job.subject.key ?? job.subject.id, id: job.subject.id }])), null, 2) + '\n';
+
+/**
+ * Name the run's files for a reader, once no call is running: in <out>/prompts and <out>/runs, <token>.<rest>
+ * becomes <arm>.rep<n>.<subject>.<rest>, and <out>/jobs.json says which token was which arm, run and subject.
+ */
+function nameFiles(out, jobs) {
+  const byToken = new Map(jobs.map(job => [job.token, job]));
+  for (const dir of ['prompts', 'runs']) {
+    if (!existsSync(path.join(out, dir))) continue;
+    for (const file of readdirSync(path.join(out, dir))) {
+      const [token, ...rest] = file.split('.');
+      const job = byToken.get(token);
+      if (job) renameSync(path.join(out, dir, file), path.join(out, dir, `${job.tag}.${job.subject.id}.${rest.join('.')}`));
+    }
+  }
+  writeFileSync(path.join(out, 'jobs.json'), jobsMap(jobs));
+}
+
+/**
+ * A fresh stage for one call of one job, with the subject in its work/ folder: a checkout with its own objects, or a
+ * copy. Returns { stage, dir, ok }; the caller removes the stage.
+ */
+async function prepare(context, { subject, token }, label) {
+  // The call runs here, so the stage is named by the job's random token: not by its arm, run, subject or group.
+  const stage = path.join(context.root, label === 'review' ? token : `${token}-${label}`);
+  const dir = path.join(stage, 'work');
+  rmSync(stage, { recursive: true, force: true });
+  mkdirSync(stage, { recursive: true });
   const log = [];
   const step = async (command, args, cwd) => {
     const result = await run(command, args, { cwd });
@@ -516,10 +644,11 @@ async function prepare(context, { subject, tag, token }, label) {
   };
   let ok = true;
   if (subject.kind === 'copy') {
-    mkdirSync(path.dirname(dir), { recursive: true });
     // Node's own copy: the `cp` on PATH may be GNU or BSD, whose flags differ. A clone where the disk allows it.
     try {
       await cp(subject.source, dir, { recursive: true, verbatimSymlinks: true, mode: constants.COPYFILE_FICLONE });
+      // A reflog can say where the subject was cloned from: a folder in the subjects folder, beside the answers.
+      rmSync(path.join(dir, '.git', 'logs'), { recursive: true, force: true });
       log.push(`copy ${subject.source} -> ${dir}\nok`);
     } catch (error) {
       log.push(`copy ${subject.source} -> ${dir}\n${error}`);
@@ -528,9 +657,13 @@ async function prepare(context, { subject, tag, token }, label) {
   } else {
     mkdirSync(dir, { recursive: true });
     if (!context.noCheckout) {
-      ok = await step('git', ['init', '-q', dir]);
+      // The subject's own objects, fetched from this repository. An alternates file would name the repository and
+      // lend the review every later commit: the fixes of the defects it is asked to find, and their review reports.
+      ok = await step('git', ['init', '-q', dir])
+        && await step('git', ['-C', dir, 'fetch', '-q', '--no-tags', context.gitDir, subject.revision]);
+      // FETCH_HEAD names the repository too.
+      rmSync(path.join(dir, '.git', 'FETCH_HEAD'), { force: true });
       if (ok) {
-        writeFileSync(path.join(dir, '.git', 'objects', 'info', 'alternates'), `${context.objects}\n`);
         ok = await step('git', ['-C', dir, '-c', 'advice.detachedHead=false', 'checkout', '-q', '--detach', subject.revision])
           && await step('git', ['-C', dir, 'config', 'user.email', 'reviewer@example.invalid'])
           && await step('git', ['-C', dir, 'config', 'user.name', 'reviewer'])
@@ -548,8 +681,8 @@ async function prepare(context, { subject, tag, token }, label) {
       ok = false;
     }
   }
-  writeFileSync(path.join(context.out, 'runs', `${tag}.${subject.id}.${label}.setup.log`), log.join('\n'));
-  return { dir, ok };
+  writeFileSync(path.join(context.out, 'runs', `${token}.${label}.setup.log`), log.join('\n'));
+  return { stage, dir, ok };
 }
 
 /**
@@ -578,13 +711,15 @@ export function release(context, budget, cost) {
 }
 
 /** One `claude -p` call of one job, or null when the cap guard stops it. Both arms draw on the one cap. */
-async function callClaude(context, { subject, tag, token }, { role, cwd, prompt, budget, effort, model = MODEL, extra = [], stream = false }) {
+async function callClaude(context, { token }, { role, cwd, prompt, budget, effort, model = MODEL, extra = [], stream = false }) {
   if (!await reserve(context, budget)) return null;
-  const name = `${tag}.${subject.id}.${role}`;
+  // Named by the job's token while the run lasts: a file named by arm with the token inside would be the job map.
+  const name = `${token}.${role}`;
   writeFileSync(path.join(context.out, 'prompts', `${name}.md`), prompt);
   const args = ['-p', prompt, '--model', model, '--effort', effort, '--setting-sources', 'project,local', '--output-format', stream ? 'stream-json' : 'json', ...(stream ? ['--verbose'] : []), '--max-budget-usd', String(budget), ...extra];
-  // Blind: the call learns its role and its job's token, never its arm, run or subject (jobs.json in <out> maps the token).
-  const env = { ...process.env, JOYCRAFT_BENCH_ROLE: role, JOYCRAFT_BENCH_JOB: token };
+  // Blind: the call learns its role and its job's token, never its arm, run or subject, and no variable it inherits
+  // names <out>, the subjects folder or the repository (see callEnv).
+  const env = callEnv(process.env, { hide: context.hide, cwd, role, token });
   const result = await run(context.claude, args, { cwd, env, timeout: CALL_TIMEOUT_MS });
   writeFileSync(path.join(context.out, 'runs', `${name}.${stream ? 'jsonl' : 'json'}`), result.stdout);
   if (result.stderr) writeFileSync(path.join(context.out, 'runs', `${name}.err`), result.stderr);
@@ -626,9 +761,6 @@ ${referenceList(misses)}
 Reply with one JSON object and nothing else: {"levels":[{"id":"<defect id>","level":"${LEVELS.join('|')}","why":"<one sentence>"}]}`;
 }
 
-/** Where the stage holds the copy of a checkout subject's inputs folder (`inputs-<n>`: no group in the name). */
-const stagedInputs = (stage, subject) => path.join(stage, 'inputs', path.basename(subject.inputsDir));
-
 /**
  * One job: review one subject with one arm's reviewer text, then score it (or reproduce a control's blocking
  * findings) and tag its misses. The arms differ only in the text: the system prompt and the folder of the copies.
@@ -636,34 +768,47 @@ const stagedInputs = (stage, subject) => path.join(stage, 'inputs', path.basenam
 async function runSubject(context, job) {
   const { subject, arm, rep } = job;
   const record = { arm: arm.name, rep, id: subject.id, key: subject.key ?? subject.id, group: subject.group };
-  const work = await prepare(context, job, 'review');
-  record.setupOk = work.ok;
-  // A subject whose folder could not be made is not reviewed, and the run cannot pass or fail on it.
-  if (!work.ok) {
-    rmSync(work.dir, { recursive: true, force: true });
-    return { ...record, incomplete: true, why: 'setup' };
-  }
+  if (context.interrupted) return { ...record, incomplete: true, why: 'stopped' };
   const joycraft = context.reviewer === 'joycraft';
-  const promptText = subject.kind === 'checkout' ? readFileSync(subject.promptFile, 'utf8') : '';
-  // The review is given the staged copy of the subject's inputs: the folders above the original hold the answers.
-  const inputsDir = subject.inputsDir ? stagedInputs(context.stage, subject) : null;
-  const neutral = joycraft ? null : neutralContext({ ...subject, inputsDir }, work.dir, promptText);
-  const prompt = !joycraft ? (context.reviewer === 'vanilla' ? renderVanillaPrompt(neutral) : renderPstackPrompt(neutral))
-    : subject.kind === 'checkout' ? rewriteInputs(rewriteToday(promptText, arm.dir), subject.inputsDir, inputsDir)
-    : renderCopyPrompt({ request: subject.request, workDir: work.dir, base: subject.base, todayDir: arm.dir });
-  const addDirs = [...(joycraft ? [arm.dir] : []), ...(inputsDir ? [inputsDir] : [])].flatMap(dir => ['--add-dir', dir]);
-  const review = await callClaude(context, job, {
-    role: 'review', cwd: work.dir, prompt, budget: context.reviewBudget, effort: context.effort, model: context.model, stream: !joycraft,
-    extra: [...(joycraft ? ['--append-system-prompt', arm.system] : []), '--dangerously-skip-permissions', ...addDirs],
-  });
-  rmSync(work.dir, { recursive: true, force: true });
+  const work = await prepare(context, job, 'review');
+  let review;
+  try {
+    record.setupOk = work.ok;
+    // A subject whose folder could not be made is not reviewed, and the run cannot pass or fail on it.
+    if (!work.ok) return { ...record, incomplete: true, why: 'setup' };
+    const promptText = subject.kind === 'checkout' ? readFileSync(subject.promptFile, 'utf8') : '';
+    // The stage gets this review's own copies and nothing else: its arm's reviewer files, and its own subject's
+    // inputs. The folders above the original inputs hold the answers and the other subjects' inputs, and a later
+    // round's prompt lists the findings of the round before it, which is another subject's answer key.
+    const textDir = joycraft ? path.join(work.stage, 'text') : null;
+    if (textDir) cpSync(arm.from, textDir, { recursive: true });
+    const inputsDir = subject.inputsDir ? path.join(work.stage, 'inputs') : null;
+    const neutral = joycraft ? null : neutralContext({ ...subject, inputsDir }, work.dir, promptText);
+    const prompt = !joycraft ? (context.reviewer === 'vanilla' ? renderVanillaPrompt(neutral) : renderPstackPrompt(neutral))
+      : subject.kind === 'checkout' ? rewriteInputs(rewriteToday(promptText, textDir), subject.inputsDir, inputsDir)
+      : renderCopyPrompt({ request: subject.request, workDir: work.dir, base: subject.base, todayDir: textDir });
+    if (inputsDir) {
+      cpSync(subject.inputsDir, inputsDir, { recursive: true });
+      // The saved prompt names the subjects folder. The Joycraft reviewer's copy is the prompt it gets; another
+      // reviewer is told the request and the change only, so it gets no copy.
+      if (joycraft) writeFileSync(path.join(inputsDir, 'prompt.md'), prompt);
+      else rmSync(path.join(inputsDir, 'prompt.md'), { force: true });
+    }
+    const addDirs = [...(textDir ? [textDir] : []), ...(inputsDir ? [inputsDir] : [])].flatMap(dir => ['--add-dir', dir]);
+    review = await callClaude(context, job, {
+      role: 'review', cwd: work.dir, prompt, budget: context.reviewBudget, effort: context.effort, model: context.model, stream: !joycraft,
+      extra: [...(joycraft ? ['--append-system-prompt', arm.system] : []), '--dangerously-skip-permissions', ...addDirs],
+    });
+  } finally {
+    rmSync(work.stage, { recursive: true, force: true });
+  }
   if (!review) return { ...record, incomplete: true, why: 'cap' };
   if (!joycraft) {
     const trace = traceOf(review.events);
     if (context.reviewer === 'pstack') trace.skillLoaded ||= skillInTranscript(work.dir, trace.sessionId);
     record.trace = { subtype: review.subtype, skillLoaded: trace.skillLoaded, skillRead: trace.skillRead, agents: trace.agents, dropped: trace.dropped, joycraftUsed: trace.joycraftUsed, reportFindings: trace.reportFindings.length };
     if (context.reviewer === 'vanilla') review.text = vanillaReviewText(review.text, trace.reportFindings);
-    writeFileSync(path.join(context.out, 'runs', `${job.tag}.${subject.id}.review.text.md`), review.text);
+    writeFileSync(path.join(context.out, 'runs', `${job.token}.review.text.md`), review.text);
   }
   const output = extractJson(review.text);
   const findings = Array.isArray(output?.findings) ? output.findings : null;
@@ -675,23 +820,25 @@ async function runSubject(context, job) {
   if (!output || (subject.group === 'controls' && !findings)) return { ...record, incomplete: true, why: 'review unparsed' };
 
   if (subject.group === 'controls') {
-    record.falseBlocking = 0;
-    if (!blocking.length) return record;
+    if (!blocking.length) return { ...record, falseBlocking: 0 };
     const reproWork = await prepare(context, job, 'repro');
-    if (!reproWork.ok) {
-      rmSync(reproWork.dir, { recursive: true, force: true });
-      return { ...record, incomplete: true, why: 'setup' };
+    let repro;
+    try {
+      if (!reproWork.ok) return { ...record, incomplete: true, why: 'setup' };
+      repro = await callClaude(context, job, {
+        role: 'repro', cwd: reproWork.dir, prompt: reproPrompt(blocking), budget: BUDGETS.repro, effort: 'medium',
+        extra: ['--dangerously-skip-permissions'],
+      });
+    } finally {
+      rmSync(reproWork.stage, { recursive: true, force: true });
     }
-    const repro = await callClaude(context, job, {
-      role: 'repro', cwd: reproWork.dir, prompt: reproPrompt(blocking), budget: BUDGETS.repro, effort: 'medium',
-      extra: ['--dangerously-skip-permissions'],
-    });
-    rmSync(reproWork.dir, { recursive: true, force: true });
     if (!repro) return { ...record, incomplete: true, why: 'cap' };
     record.cost += repro.cost;
     const answers = extractJson(repro.text)?.findings;
-    const reproduced = Array.isArray(answers) ? answers.filter(answer => answer?.reproduced === true).length : 0;
-    record.reproduced = Math.min(reproduced, blocking.length);
+    // A reproduction call that failed or gave no findings has not tried the findings: they are not counted, neither
+    // as false nor as reproduced. Counting them false would fail the arm, or show a gain for the other one.
+    if (repro.exit !== 0 || !Array.isArray(answers)) return { ...record, incomplete: true, why: 'repro failed' };
+    record.reproduced = Math.min(answers.filter(answer => answer?.reproduced === true).length, blocking.length);
     record.falseBlocking = blocking.length - record.reproduced;
     return record;
   }
@@ -912,8 +1059,16 @@ function writeRecord(result) {
 }
 
 async function bench(options) {
+  stopping = false;
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const out = options.out ?? path.join(repo, '.joycraft', 'local', 'reviewer-bench', stamp);
+  // Reviews run under the system temp folder and can walk up to it. <out> holds the scores, the scorer prompts with
+  // the answers and the job map, so it may not be in that folder, and may not be a folder that holds it.
+  const temp = realpathSync(tmpdir());
+  const outReal = realPath(out);
+  if (within(outReal, temp) || within(temp, outReal)) {
+    throw new UsageError(`--out must be outside the system temp folder (${temp}) and must not hold it: the reviews run there, and one could walk up to the scores. Name a folder elsewhere, or leave --out out (the default is in the repository)`);
+  }
   const subjects = loadSubjects(options.subjects, options.only, options.vacuousRuns);
   for (const dir of ['runs', 'prompts', 'scores']) mkdirSync(path.join(out, dir), { recursive: true });
   // The texts: the candidate is this tree's; the baseline is the ref's. <out> keeps a byte copy of each as the
@@ -936,44 +1091,59 @@ async function bench(options) {
     const why = recordRefusal({ reviewer: options.reviewer, runs: options.reps, sameText, compared: texts.length > 1, baselineRef });
     if (why) throw new UsageError(why);
   }
-  // The stage: the only folders a review is given. It is apart from <out> and holds no arm name and no answer.
-  const stage = realpathSync(mkdtempSync(path.join(tmpdir(), 'review-')));
-  try {
-    const taken = new Set();
-    const token = () => {
-      for (;;) {
-        const value = randomBytes(4).toString('hex');
-        if (!taken.has(value)) { taken.add(value); return value; }
-      }
-    };
-    // Each arm reads its own copies of its text, in a folder named by a random token.
-    const arms = texts.map(([name, from]) => {
-      const dir = path.join(stage, 'text', token());
-      cpSync(from, dir, { recursive: true });
-      return { name, dir, system: agentBody(readFileSync(path.join(dir, REVIEWER_FILES[0][0]), 'utf8')) };
-    });
-    for (const subject of subjects) if (subject.inputsDir) cpSync(subject.inputsDir, stagedInputs(stage, subject), { recursive: true });
-    // Every run of every subject, the arms side by side, so both review a subject at about the same time.
-    const jobs = [];
-    for (let rep = 1; rep <= options.reps; rep++) {
-      for (const subject of subjects) {
-        if (subject.group === 'replay' && rep > 1) continue;
-        for (const arm of arms) jobs.push({ subject, arm, rep, tag: `${arm.name}.rep${rep}`, token: token() });
-      }
+  // Each arm's text: every review gets its own copy of `from` in its stage (see runSubject).
+  const arms = texts.map(([name, from]) => ({ name, from, system: agentBody(readFileSync(path.join(from, REVIEWER_FILES[0][0]), 'utf8')) }));
+  const taken = new Set();
+  const token = () => {
+    for (;;) {
+      const value = randomBytes(4).toString('hex');
+      if (!taken.has(value)) { taken.add(value); return value; }
     }
-    // Which job is which: kept in <out>, where no review looks.
-    writeFileSync(path.join(out, 'jobs.json'), JSON.stringify(Object.fromEntries(jobs.map(job => [job.token, { arm: job.arm.name, rep: job.rep, subject: job.subject.key ?? job.subject.id, id: job.subject.id }])), null, 2) + '\n');
-    const common = await run('git', ['rev-parse', '--git-common-dir'], { cwd: repo });
-    const context = {
-      out, stage, scoresDir: path.join(out, 'scores'), effort: options.effort, model: options.model, budgetUsd: options.budgetUsd, noCheckout: options.noCheckout,
-      reviewer: options.reviewer, pstackFrom: options.pstackFrom, reviewBudget: options.reviewBudgetUsd ?? BUDGETS.review,
-      claude: process.env.JOYCRAFT_BENCH_CLAUDE || 'claude',
-      scoreFile: options.only.some(group => group !== 'controls') ? need(options.subjects, 'replay/score-prompt.md') : null,
-      objects: path.resolve(repo, common.stdout.trim(), 'objects'),
-      spent: 0, reserved: 0, waiters: [], stopped: false,
-    };
-    context.scoreTemplate = context.scoreFile ? readFileSync(context.scoreFile, 'utf8') : '';
-    const scorerSha256 = context.scoreFile ? createHash('sha256').update(readFileSync(context.scoreFile)).digest('hex') : null;
+  };
+  // Every run of every subject, the arms side by side, so both review a subject at about the same time.
+  const jobs = [];
+  for (let rep = 1; rep <= options.reps; rep++) {
+    for (const subject of subjects) {
+      if (subject.group === 'replay' && rep > 1) continue;
+      for (const arm of arms) jobs.push({ subject, arm, rep, tag: `${arm.name}.rep${rep}`, token: token() });
+    }
+  }
+  const common = await run('git', ['rev-parse', '--git-common-dir'], { cwd: repo });
+  const gitDir = path.resolve(repo, common.stdout.trim());
+  const scoreFile = options.only.some(group => group !== 'controls') ? need(options.subjects, 'replay/score-prompt.md') : null;
+  const context = {
+    out, root: null, scoresDir: path.join(out, 'scores'), effort: options.effort, model: options.model, budgetUsd: options.budgetUsd, noCheckout: options.noCheckout,
+    reviewer: options.reviewer, pstackFrom: options.pstackFrom, reviewBudget: options.reviewBudgetUsd ?? BUDGETS.review,
+    claude: process.env.JOYCRAFT_BENCH_CLAUDE || 'claude',
+    scoreFile, scoreTemplate: scoreFile ? readFileSync(scoreFile, 'utf8') : '', gitDir,
+    // The folders no variable of a call may name, in both spellings.
+    hide: [...new Set([out, options.subjects, repo, gitDir].flatMap(dir => [dir, realPath(dir)]))],
+    spent: 0, reserved: 0, waiters: [], stopped: false, interrupted: null,
+  };
+  const scorerSha256 = scoreFile ? createHash('sha256').update(readFileSync(scoreFile)).digest('hex') : null;
+  if (process.env.JOYCRAFT_BENCH_JOBS) {
+    writeFileSync(process.env.JOYCRAFT_BENCH_JOBS, jobsMap(jobs));
+    console.error('JOYCRAFT_BENCH_JOBS is set (tests only): the job map is on disk while the reviews run, so this run is not blind.');
+  }
+  // The run folder: every review's stage is a folder in it. No read permission: a review can enter its own stage,
+  // whose name it knows, and cannot list the others. It is removed however the run ends.
+  context.root = runRoot = realpathSync(mkdtempSync(path.join(temp, 'review-')));
+  chmodSync(context.root, 0o300);
+  process.once('exit', removeRoot);
+  const exitCode = signal => 128 + (osConstants.signals[signal] ?? 0);
+  const onSignal = signal => {
+    if (context.interrupted) {
+      // A second signal: end at once.
+      for (const child of running) child.kill('SIGKILL');
+      removeRoot();
+      process.exit(exitCode(signal));
+    }
+    context.interrupted = signal;
+    console.error(`${signal}: stopping. The calls in flight are ended, the run is incomplete and its temporary folders are removed; a second signal ends it at once.`);
+    stopCalls(context);
+  };
+  for (const signal of STOP_SIGNALS) process.on(signal, onSignal);
+  try {
     // Said before the first review: what runs, what it should cost, and the cap.
     const expected = jobs.length * SUBJECT_USD;
     console.log(armsLine({ reviewer: options.reviewer, textSha256: candidateSha256, baselineRef, baselineSha256, sameText, compared: arms.length > 1 }));
@@ -991,9 +1161,25 @@ async function bench(options) {
     console.log(report(result));
     console.log(`results: ${path.relative(process.cwd(), path.join(out, 'results.json')) || path.join(out, 'results.json')}`);
     if (options.record) console.log(writeRecord(result));
-    return EXIT[verdict];
+    return context.interrupted ? exitCode(context.interrupted) : EXIT[verdict];
+  } catch (error) {
+    // One job threw: the other jobs' calls are ended too, not left to run on in folders that are removed.
+    stopCalls(context);
+    throw error;
   } finally {
-    rmSync(stage, { recursive: true, force: true });
+    // Every call has ended here, or is ended now. Only then are the files named by arm and the job map written.
+    if (!await settled(5000)) {
+      for (const child of running) child.kill('SIGKILL');
+      await settled(2000);
+    }
+    removeRoot();
+    process.off('exit', removeRoot);
+    for (const signal of STOP_SIGNALS) process.off(signal, onSignal);
+    try {
+      nameFiles(out, jobs);
+    } catch (error) {
+      console.error(`The run's files in ${out} keep their job tokens: ${error.message}`);
+    }
   }
 }
 

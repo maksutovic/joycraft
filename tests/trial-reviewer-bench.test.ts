@@ -1,8 +1,8 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, sep } from 'node:path';
+import { delimiter, dirname, join, relative, sep } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { FLOOR, GROUPS, REPS, REVIEWER_FILES, VACUOUS_RUNS, compareGroup, judge, parseArgs, rewriteInputs, summarize, textSha256 } from '../scripts/trial/reviewer-bench.mjs';
 
@@ -63,65 +63,151 @@ function benchRepo(candidate: Record<string, string> = {}) {
 const twoArmRepo = () => benchRepo({ [AGENT_FILE]: readFileSync(join(root, AGENT_FILE), 'utf8') + '\nCANDIDATE-MARK\n' });
 
 /**
- * A stub `claude` that answers from CANNED and logs each call. The bench tells a call only its role and an opaque
- * job, so the stub looks the job up in the bench's private jobs.json, whose path the test gives it (STUB_JOBS; the
- * bench does not). A reply is looked up as `<arm>.<rep>.<subject>.<role>`, then `<arm>.<subject>.<role>`, then
- * `<subject>.<role>`, so a test can script one arm or one run of one arm. With STUB_SEEN a call also logs the
- * bench's variables in its environment, and a review logs every file under the folders it could walk up to.
+ * A stub `claude` that logs each call and replies. The bench tells a call only its role and an opaque job.
+ * Scripted (the default): the test has the bench write its job map to a file (JOYCRAFT_BENCH_JOBS, a variable for
+ * tests only), so the stub knows its arm, run and subject and answers from CANNED. A reply is looked up as
+ * `<arm>.<rep>.<subject>.<role>`, then `<arm>.<subject>.<role>`, then `<subject>.<role>`, so a test can script one
+ * arm or one run of one arm. Blind (STUB_LOOK): no map, as in a real run. The stub replies by its role alone, and
+ * just before it replies it logs what a curious review process can reach: its environment, every file it can list
+ * from its folders, the folders above them and the system temp folder, which of those files name a hidden folder
+ * or hold an answer mark, and what <out> holds at that moment. The test tells it where <out> is (STUB_WHERE); the
+ * bench does not.
  */
 function stub(dir: string, canned: Record<string, string> = {}) {
   const file = join(dir, 'claude-stub.mjs');
   writeFileSync(file, `#!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, sep } from 'node:path';
+import { basename, dirname, join } from 'node:path';
+const started = Date.now();
 const role = process.env.JOYCRAFT_BENCH_ROLE;
-const job = JSON.parse(readFileSync(process.env.STUB_JOBS, 'utf8'))[process.env.JOYCRAFT_BENCH_JOB];
-const { arm, rep } = job;
-const key = job.subject + '.' + role;
+const token = process.env.JOYCRAFT_BENCH_JOB;
+const where = JSON.parse(readFileSync(process.env.STUB_WHERE, 'utf8'));
+const job = process.env.JOYCRAFT_BENCH_JOBS ? JSON.parse(readFileSync(process.env.JOYCRAFT_BENCH_JOBS, 'utf8'))[token] : null;
+const key = job ? job.subject + '.' + role : null;
 const args = process.argv.slice(2);
 const addDirs = args.filter((arg, index) => args[index - 1] === '--add-dir');
-const entry = { key, arm, rep: Number(rep), cwd: process.cwd(), readme: existsSync('README.md'), pstack: existsSync('.claude/skills/poteto-mode/SKILL.md'), args };
+const entry = { job: token, role, pid: process.pid, cwd: process.cwd(), readme: existsSync('README.md'), pstack: existsSync('.claude/skills/poteto-mode/SKILL.md'), args };
+if (job) Object.assign(entry, { key, arm: job.arm, rep: Number(job.rep) });
 // The reviewer files a review is pointed at: the sha256 of each file in its first --add-dir.
 if (role === 'review' && addDirs[0] && existsSync(join(addDirs[0], 'SKILL.md'))) entry.text = Object.fromEntries(readdirSync(addDirs[0]).map(name => [name, createHash('sha256').update(readFileSync(join(addDirs[0], name))).digest('hex')]));
-if (process.env.STUB_SEEN) {
+const look = () => {
   entry.env = Object.fromEntries(Object.entries(process.env).filter(([name]) => name.startsWith('JOYCRAFT_BENCH_')));
-  if (role === 'review') {
-    const temp = realpathSync(tmpdir());
-    // The highest folder a review could walk up to from a folder it is given: the one directly under the system temp folder.
-    const top = dir => { if (!dir.startsWith(temp + sep)) return dir; let at = dir; while (dirname(at) !== temp) at = dirname(at); return at; };
-    const walk = dir => { let items = []; try { items = readdirSync(dir, { withFileTypes: true }); } catch { /* removed meanwhile */ } return items.flatMap(item => item.isDirectory() ? walk(join(dir, item.name)) : [join(dir, item.name)]); };
-    entry.addDirs = addDirs;
-    entry.roots = [...new Set([process.cwd(), ...addDirs].map(top))];
-    entry.seen = entry.roots.flatMap(walk);
-  }
-}
-appendFileSync(process.env.STUB_LOG, JSON.stringify(entry) + '\\n');
-if (key === process.env.STUB_FAIL) process.exit(1);
+  entry.shell = { PWD: process.env.PWD, OLDPWD: process.env.OLDPWD, INIT_CWD: process.env.INIT_CWD };
+  // Every variable whose value names <out>, the repository or the subjects folder.
+  entry.envPointers = Object.entries(process.env).filter(([, value]) => where.hidden.some(dir => value.includes(dir))).map(([name]) => name).sort();
+  if (role !== 'review') return;
+  const stage = dirname(process.cwd());
+  const walk = dir => { let items = []; try { items = readdirSync(dir, { withFileTypes: true }); } catch { /* not listable, or removed meanwhile */ } return items.flatMap(item => item.isDirectory() ? walk(join(dir, item.name)) : [join(dir, item.name)]); };
+  const listable = dir => { try { readdirSync(dir); return true; } catch { return false; } };
+  const read = file => { try { return readFileSync(file, 'utf8'); } catch { return ''; } };
+  entry.addDirs = addDirs;
+  entry.aboveListable = listable(dirname(stage));
+  // Everything it can list: the system temp folder and all under it, the folder above its working folder, each folder it is given.
+  entry.seen = [...new Set([realpathSync(tmpdir()), stage, ...addDirs].flatMap(walk))];
+  entry.pointers = entry.seen.filter(file => where.hidden.some(dir => read(file).includes(dir)));
+  entry.marked = entry.seen.filter(file => where.marks.some(mark => read(file).includes(mark)));
+  const named = ['prompts', 'runs'].flatMap(dir => existsSync(join(where.out, dir)) ? readdirSync(join(where.out, dir)) : []);
+  entry.outNow = { jobs: existsSync(join(where.out, 'jobs.json')), files: named.length, armNamed: named.filter(name => /candidate|baseline/i.test(name)) };
+  const inputs = addDirs.find(dir => basename(dir) === 'inputs');
+  if (inputs) entry.inputs = { files: readdirSync(inputs).sort(), promptIsMine: read(join(inputs, 'prompt.md')) === args[args.indexOf('-p') + 1] };
+  if (existsSync('.git/HEAD')) entry.git = { head: spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim(), alternates: existsSync('.git/objects/info/alternates'), later: where.later ? spawnSync('git', ['cat-file', '-e', where.later]).status === 0 : null };
+};
+// With a barrier, a review looks around only once that many reviews are running, so each has its folders by then.
+const together = done => {
+  if (!where.barrier || role !== 'review') return done();
+  mkdirSync(where.barrier.dir, { recursive: true });
+  writeFileSync(join(where.barrier.dir, String(process.pid)), '');
+  const poll = () => {
+    entry.together = readdirSync(where.barrier.dir).length;
+    if (entry.together >= where.barrier.count || Date.now() - started > 15000) done(); else setTimeout(poll, 20);
+  };
+  poll();
+};
 const canned = JSON.parse(readFileSync(process.env.STUB_CANNED, 'utf8'));
-const result = { type: 'result', result: canned[arm + '.' + rep + '.' + key] ?? canned[arm + '.' + key] ?? canned[key] ?? '', total_cost_usd: Number(process.env.STUB_COST || 0.1) };
+const byRole = { review: JSON.stringify({ verdict: 'PASS', criteria: [], findings: [] }), score: JSON.stringify({ findings: [] }) };
+const replyText = job ? canned[job.arm + '.' + job.rep + '.' + key] ?? canned[job.arm + '.' + key] ?? canned[key] ?? '' : byRole[role] ?? '{}';
+const result = { type: 'result', result: replyText, total_cost_usd: Number(process.env.STUB_COST || 0.1) };
 const events = JSON.parse(process.env.STUB_EVENTS || '[]');
-const reply = () => process.stdout.write(process.argv.includes('stream-json') ? [...events, result].map(event => JSON.stringify(event)).join('\\n') + '\\n' : JSON.stringify(result));
-setTimeout(reply, Number(process.env.STUB_SLEEP_MS || 0));
+const reply = () => {
+  process.stdout.write(process.argv.includes('stream-json') ? [...events, result].map(event => JSON.stringify(event)).join('\\n') + '\\n' : JSON.stringify(result));
+  // A call that gives its result and then fails, as one stopped by its budget can.
+  if (key !== null && key === process.env.STUB_FAIL_AFTER) process.exitCode = 1;
+};
+const sleep = Number(process.env.STUB_SLEEP_MS || 0);
+if (process.env.STUB_LOOK) {
+  setTimeout(() => together(() => { look(); appendFileSync(process.env.STUB_LOG, JSON.stringify(entry) + '\\n'); reply(); }), sleep);
+} else {
+  appendFileSync(process.env.STUB_LOG, JSON.stringify(entry) + '\\n');
+  if (key !== null && key === process.env.STUB_FAIL) process.exit(1);
+  // A broken run: the folder the bench writes this call's result to is gone when the call returns.
+  if (process.env.STUB_BREAK && role === 'review') rmSync(join(where.out, 'runs'), { recursive: true, force: true });
+  setTimeout(reply, sleep);
+}
 `);
   chmodSync(file, 0o755);
   writeFileSync(join(dir, 'canned.json'), JSON.stringify({ ...CANNED, ...canned }));
   return file;
 }
 
+type BenchOptions = {
+  from?: string; repo?: string; reps?: string; fail?: string; failAfter?: string; cost?: string; sleepMs?: string; events?: object[]; canned?: Record<string, string>;
+  /** No job map for the stub, as in a real run; the stub logs what it can reach. */
+  blind?: boolean;
+  /** A real checkout of each checkout subject (no `--no-checkout`); only `pnpm` is faked. */
+  checkout?: boolean;
+  /** Where <out> is, from the run's own folder (default `<dir>/out`). */
+  outAt?: (dir: string) => string;
+  marks?: string[]; later?: string; together?: number; breakRuns?: boolean;
+};
+
 /**
- * One run of the script inside `repo` (default: a repository whose text equals origin/main's, so one arm runs).
- * `--reps 1` and `--vacuous-runs 1` unless `args` say otherwise; `reps: ''` leaves the script's default.
+ * The command, environment and folders of one run of the script inside `repo` (default: a repository whose text
+ * equals origin/main's, so one arm runs). `--reps 1` and `--vacuous-runs 1` unless `args` say otherwise; `reps: ''`
+ * leaves the script's default. The run's system temp folder is `<dir>/tmp`, the test's own: <out> is outside it,
+ * as the bench demands, and a stub can list all of it.
  */
-function bench(args: string[], { from = subjects, repo = '', reps = '1', fail = '', cost = '0.1', sleepMs = '0', events = [] as object[], canned = {} as Record<string, string>, seen = false } = {}) {
+function benchPlan(args: string[], { from = subjects, repo = '', reps = '1', fail = '', failAfter = '', cost = '0.1', sleepMs = '0', events = [], canned = {}, blind = false, checkout = false, outAt, marks = [], later = '', together = 0, breakRuns = false }: BenchOptions = {}) {
   const dir = tempDir();
-  const out = join(dir, 'out');
   const home = repo || benchRepo();
-  const env = { ...process.env, JOYCRAFT_BENCH_CLAUDE: stub(dir, canned), STUB_CANNED: join(dir, 'canned.json'), STUB_LOG: join(dir, 'calls.log'), STUB_JOBS: join(out, 'jobs.json'), STUB_SEEN: seen ? '1' : '', STUB_FAIL: fail, STUB_COST: cost, STUB_SLEEP_MS: sleepMs, STUB_EVENTS: JSON.stringify(events) };
-  const run = spawnSync(process.execPath, [join(home, 'scripts', 'trial', 'reviewer-bench.mjs'), '--subjects', from, '--out', out, '--no-checkout', '--jobs', '2', '--vacuous-runs', '1', ...(reps ? ['--reps', reps] : []), ...args], { cwd: home, encoding: 'utf8', env });
-  const calls = existsSync(env.STUB_LOG) ? readFileSync(env.STUB_LOG, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : [];
-  return { run, out, calls, dir, repo: home, record: join(home, 'scripts', 'trial', 'reviewer-bench.json') };
+  const temp = join(dir, 'tmp');
+  mkdirSync(temp);
+  const out = outAt ? outAt(dir) : join(dir, 'out');
+  writeFileSync(join(dir, 'where.json'), JSON.stringify({ out, hidden: [out, home, from], marks, later, barrier: together ? { dir: join(dir, 'barrier'), count: together } : null }));
+  const env: Record<string, string | undefined> = { ...process.env, TMPDIR: temp, JOYCRAFT_BENCH_CLAUDE: stub(dir, canned), STUB_CANNED: join(dir, 'canned.json'), STUB_LOG: join(dir, 'calls.log'), STUB_WHERE: join(dir, 'where.json'), STUB_LOOK: blind ? '1' : '', STUB_FAIL: fail, STUB_FAIL_AFTER: failAfter, STUB_COST: cost, STUB_SLEEP_MS: sleepMs, STUB_EVENTS: JSON.stringify(events), STUB_BREAK: breakRuns ? '1' : '' };
+  delete env.JOYCRAFT_BENCH_JOBS;
+  if (blind) {
+    // Started as a maintainer starts it: in the repository, come from the folder above it, with variables that
+    // name the repository and <out>.
+    Object.assign(env, { PWD: home, OLDPWD: dirname(home), INIT_CWD: dirname(home), TOOL_HOME: join(home, 'tools'), TOOL_LOG: join(out, 'tool.log'), PATH: `${join(home, 'node_modules', '.bin')}${delimiter}${env.PATH}` });
+  } else env.JOYCRAFT_BENCH_JOBS = join(dir, 'jobs-map.json');
+  if (checkout) {
+    mkdirSync(join(dir, 'bin'));
+    writeFileSync(join(dir, 'bin', 'pnpm'), '#!/bin/sh\nexit 0\n');
+    chmodSync(join(dir, 'bin', 'pnpm'), 0o755);
+    env.PATH = `${join(dir, 'bin')}${delimiter}${env.PATH}`;
+  }
+  const argv = [join(home, 'scripts', 'trial', 'reviewer-bench.mjs'), '--subjects', from, '--out', out, ...(checkout ? [] : ['--no-checkout']), '--jobs', '2', '--vacuous-runs', '1', ...(reps ? ['--reps', reps] : []), ...args];
+  return { argv, env, dir, out, temp, repo: home, log: join(dir, 'calls.log'), record: join(home, 'scripts', 'trial', 'reviewer-bench.json') };
+}
+
+/** The stub's log. A blind call's arm, run and subject come from <out>/jobs.json, which the bench writes when the run ends. */
+function callsOf(plan: { log: string; out: string }) {
+  if (!existsSync(plan.log)) return [];
+  const map = existsSync(join(plan.out, 'jobs.json')) ? JSON.parse(readFileSync(join(plan.out, 'jobs.json'), 'utf8')) : {};
+  return readFileSync(plan.log, 'utf8').trim().split('\n').map(line => JSON.parse(line)).map(call => {
+    const job = map[call.job];
+    return call.key || !job ? call : { ...call, key: `${job.subject}.${call.role}`, arm: job.arm, rep: job.rep };
+  });
+}
+
+/** One run of the script, to its end. */
+function bench(args: string[], options: BenchOptions = {}) {
+  const plan = benchPlan(args, options);
+  const run = spawnSync(process.execPath, plan.argv, { cwd: plan.repo, encoding: 'utf8', env: plan.env });
+  return { run, calls: callsOf(plan), ...plan };
 }
 
 function fromSummary(summary: object) {
@@ -639,53 +725,185 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(results.baselineSha256).toBe(textSha256(same));
   });
 
-  it('[AC:spec-9-1] blind: a review gets no arm name in its environment, arguments, prompt or folder, and no score, scorer prompt or earlier result is under any folder it can read', () => {
+  it('[AC:spec-9-1] blind: a review gets no arm name in its environment, arguments, prompt or folder, nothing it is given leads to the scores or to its arm, and no score, scorer prompt, earlier result or job map is where it can read', () => {
     // --jobs 1: each later review starts after earlier reviews were scored, so score files exist while it runs.
-    const { run, out, calls } = bench(['--reps', '2', '--jobs', '1'], { repo: twoArmRepo(), seen: true });
+    // No job map for the stub (blind), and the bench is started in the repository with variables that name it.
+    const { run, out, calls, temp } = bench(['--reps', '2', '--jobs', '1'], { repo: twoArmRepo(), blind: true });
     expect(run.status).toBe(0);
-    const temp = realpathSync(tmpdir());
-    const reviews = calls.filter(call => call.key.endsWith('.review'));
+    const reviews = calls.filter(call => call.role === 'review');
     expect(new Set(reviews.map(call => `${call.arm}.${call.rep}`))).toEqual(new Set(['candidate.1', 'candidate.2', 'baseline.1', 'baseline.2']));
+    expect(calls.some(call => call.role === 'score')).toBe(true);
     // Every call, the scorer's too, gets only its role and an opaque job from the bench (JOYCRAFT_BENCH_CLAUDE is the test's).
     for (const call of calls) {
       expect(Object.keys(call.env).sort(), call.key).toEqual(['JOYCRAFT_BENCH_CLAUDE', 'JOYCRAFT_BENCH_JOB', 'JOYCRAFT_BENCH_ROLE']);
       expect(call.env.JOYCRAFT_BENCH_JOB, call.key).toMatch(/^[0-9a-f]{8}$/);
       expect(call.env.JOYCRAFT_BENCH_ROLE, call.key).toBe(call.key.split('.').at(-1));
+      // Its PWD is its own working folder, not the folder the bench was started in (the repository), and it is not
+      // told the folder the bench came from or was started from either (OLDPWD, INIT_CWD).
+      expect(call.shell, call.key).toEqual({ PWD: call.cwd });
     }
-    const stages = new Set<string>();
+    const roots = new Set<string>();
     for (const call of reviews) {
       const label = `${call.key} ${call.arm} run ${call.rep}`;
-      // Everything a review can read (its folder, each --add-dir and the folders above them) is one folder
-      // directly under the system temp folder, and <out> is nowhere in it or beside it.
-      expect(call.roots, label).toHaveLength(1);
-      const [stage] = call.roots;
-      stages.add(stage);
-      expect(dirname(stage), label).toBe(temp);
-      expect(out.startsWith(stage + sep), label).toBe(false);
-      expect(stage.startsWith(dirname(out) + sep), label).toBe(false);
-      for (const dir of [call.cwd, ...call.addDirs]) expect(dir.startsWith(stage + sep), `${label} ${dir}`).toBe(true);
+      // No variable of a review names <out>, the repository or the subjects folder: not PWD, not PATH, not a tool's own.
+      expect(call.envPointers, label).toEqual([]);
+      // Its stage is its own: one folder under the run folder, which is directly under the system temp folder.
+      // <out> is not in the system temp folder at all.
+      const stage = dirname(call.cwd);
+      roots.add(dirname(stage));
+      expect(dirname(dirname(stage)), label).toBe(temp);
+      expect(out.startsWith(temp + sep), label).toBe(false);
+      for (const dir of call.addDirs) expect(dirname(dir), `${label} ${dir}`).toBe(stage);
+      // All it can list, from its folders up to and through the system temp folder, is in its own stage.
+      expect(call.seen.length, label).toBeGreaterThan(0);
+      for (const file of call.seen) expect(file.startsWith(stage + sep), `${label} ${file}`).toBe(true);
       // No arm name in what it is told or in any file name it can list (the system prompt is the text under test).
       const inside = (file: string) => relative(stage, file);
-      const told = [call.env.JOYCRAFT_BENCH_JOB, call.env.JOYCRAFT_BENCH_ROLE, inside(call.cwd), ...call.args.filter((arg: string) => !arg.includes('CANDIDATE-MARK')), ...call.seen.map(inside)].join('\n');
+      const told = [call.env.JOYCRAFT_BENCH_JOB, call.env.JOYCRAFT_BENCH_ROLE, relative(temp, call.cwd), ...call.args.filter((arg: string) => !arg.includes('CANDIDATE-MARK')), ...call.seen.map(inside)].join('\n');
       expect(told, label).not.toMatch(/candidate|baseline/i);
       // Its folders do not name its subject's group or its run either.
-      expect([inside(call.cwd), ...call.addDirs.slice(0, 1).map(inside), call.env.JOYCRAFT_BENCH_JOB].join('\n'), label).not.toMatch(/control|vacuous|r6|replay|rep\d/i);
-      // No score, scorer prompt, answer key, saved review or result among the files it can read.
+      expect([inside(call.cwd), ...call.addDirs.map(inside), call.env.JOYCRAFT_BENCH_JOB].join('\n'), label).not.toMatch(/control|vacuous|r6|replay|rep\d/i);
+      // No score, scorer prompt, answer key, saved review or result among the files it can read, and none of them
+      // names <out>, the repository or the subjects folder.
       expect(call.seen.map(inside).filter((file: string) => /score|\.review\.|results|jobs\.json|seed|catalogue|subjects\.json/i.test(file)), label).toEqual([]);
-      expect(call.seen.some((file: string) => file.startsWith(call.addDirs[0] + sep) && file.endsWith('SKILL.md')), label).toBe(true);
+      expect(call.pointers, label).toEqual([]);
+      expect(call.seen, label).toContain(join(call.addDirs[0], 'SKILL.md'));
+      // While it runs, nothing on disk says which job is which arm: no jobs.json, and no file of <out> named by arm.
+      expect(call.outNow.jobs, label).toBe(false);
+      expect(call.outNow.armNamed, label).toEqual([]);
     }
-    expect(stages.size).toBe(1);
-    // A checkout subject's inputs are a copy inside the stage, not the subjects folder (whose parents hold the answers).
+    expect(roots.size).toBe(1);
+    expect(new Set(reviews.map(call => dirname(call.cwd))).size).toBe(reviews.length);
+    // The later reviews did run beside the earlier jobs' prompts, reviews and scores in <out>.
+    expect(Math.max(...reviews.map(call => call.outNow.files))).toBeGreaterThan(10);
+    // A checkout subject's inputs are a copy in its own stage, not the subjects folder (whose parents hold the answers).
     const replay = reviews.find(call => call.key === 'replay-1.review');
     expect(replay.addDirs).toHaveLength(2);
-    expect(replay.seen).toContain(join(replay.addDirs[1], 'diff.patch'));
+    expect(replay.inputs).toEqual({ files: ['diff.patch', 'prompt.md'], promptIsMine: true });
     expect(replay.addDirs[1].startsWith(subjects)).toBe(false);
     expect(rewriteInputs('patch `/x/checks/control/work/inputs-3/diff.patch`, not /x/checks/control/work/inputs-31/a; dir /x/checks/control/work/inputs-3.', '/y/control/work/inputs-3', '/stage/inputs/inputs-3'))
       .toBe('patch `/stage/inputs/inputs-3/diff.patch`, not /x/checks/control/work/inputs-31/a; dir /stage/inputs/inputs-3.');
-    // The scores and scorer prompts that existed while the later reviews ran are in <out>; the stage is gone after the run.
-    for (const file of ['prompts/candidate.rep1.r6-demo-r1.score.md', 'runs/baseline.rep1.r6-demo-r1.score.json', 'jobs.json', 'results.json']) expect(existsSync(join(out, file)), file).toBe(true);
-    expect(existsSync([...stages][0])).toBe(false);
+    // When the run has ended: the scores, the scorer prompts and the job map are in <out>, named by arm for a
+    // reader, and the run folder is gone.
+    for (const file of ['prompts/candidate.rep1.r6-demo-r1.score.md', 'runs/baseline.rep1.r6-demo-r1.score.json', 'prompts/baseline.rep2.control-3.review.md', 'jobs.json', 'results.json']) expect(existsSync(join(out, file)), file).toBe(true);
+    const map = JSON.parse(readFileSync(join(out, 'jobs.json'), 'utf8'));
+    expect(map[replay.job]).toEqual({ arm: replay.arm, rep: replay.rep, subject: 'replay-1', id: 'replay-1' });
+    expect(readdirSync(temp)).toEqual([]);
     expect(existsSync(join(out, 'work'))).toBe(false);
+  });
+
+  it('[AC:spec-9-1] a review\'s stage holds only its own subject: no other subject\'s, round\'s or arm\'s inputs, no path to the subjects folder or the repository, and its own Git history only', () => {
+    const repo = twoArmRepo();
+    const revision = String(git(repo, 'rev-parse', 'HEAD')).trim();
+    // A later commit of the repository, as the fix of a replayed defect is: no replayed review may find it.
+    git(repo, 'commit', '-q', '--allow-empty', '-m', 'fix: the defect of spec 1');
+    const later = String(git(repo, 'rev-parse', 'HEAD')).trim();
+    // The real subjects' shape: a later round of spec 1, whose prompt lists the open blocking findings of round 1.
+    // Those are the answer key of replay-1. Its prompt also names its own inputs folder inside the subjects folder.
+    const from = join(tempDir(), 'subjects');
+    cpSync(subjects, from, { recursive: true });
+    const MARK = 'ANSWER-OF-SPEC-1-ROUND-1';
+    const listFile = join(from, 'control', 'subjects.json');
+    const list = JSON.parse(readFileSync(listFile, 'utf8')).map((entry: object) => ({ ...entry, revision }));
+    writeFileSync(listFile, JSON.stringify([...list, { n: 4, kind: 'later-round', feature: 'demo', spec: 1, round: 2, revision }]));
+    const catalogueFile = join(from, 'replay', 'replay-catalogue.json');
+    writeFileSync(catalogueFile, JSON.stringify([...JSON.parse(readFileSync(catalogueFile, 'utf8')), { feature: 'demo', spec: 1, round: 2, blocking: [{ id: 'd4-still-open', at: 'src/a.mjs:12', text: 'The fix checks one of two paths.' }] }]));
+    const inputs = join(from, 'control', 'work', 'inputs-4');
+    mkdirSync(inputs);
+    writeFileSync(join(inputs, 'diff.patch'), 'diff --git a/src/a.mjs b/src/a.mjs\n');
+    writeFileSync(join(inputs, 'prompt.md'), `You are dispatched as the independent reviewer for demo spec 1, round 2.\n\n- verify skill: \`/checks/control/today/SKILL.md\`\n- the change: \`${join(inputs, 'diff.patch')}\`\n\nOpen blocking findings from the previous round:\n\n- \`src/a.mjs:10\`: ${MARK} A path from the user is read without a check.\n`);
+    // A copied subject whose reflog names the folder it was cloned from, as three of the real subjects' do.
+    const logs = join(from, 'r6', 'subjects', 'demo-r1', '.git', 'logs');
+    mkdirSync(logs, { recursive: true });
+    writeFileSync(join(logs, 'HEAD'), `0000000 1111111 t <t@example.invalid> 0 +0000\tclone: from ${join(from, 'r6', 'subjects', 'demo-r1')}\n`);
+    // Real checkouts (only pnpm is faked), no job map, and all 8 reviews running at once: each looks around only
+    // when the other 7 have their folders too.
+    const { run, calls, temp } = bench(['--only', 'replay,r6', '--jobs', '8'], { repo, from, blind: true, checkout: true, together: 8, marks: [MARK], later });
+    expect(run.stdout).not.toContain('not run');
+    const reviews = calls.filter(call => call.role === 'review');
+    expect(reviews.map(call => `${call.arm} ${call.key}`).sort()).toEqual(['candidate', 'baseline'].flatMap(name => ['replay-1', 'replay-2', 'replay-4', 'r6-demo-r1'].map(id => `${name} ${id}.review`)).sort());
+    for (const call of reviews) {
+      const label = `${call.key} ${call.arm}`;
+      const stage = dirname(call.cwd);
+      expect(call.together, label).toBe(8);
+      // It can list its own stage and nothing else: the run folder above it cannot be listed (root can list anything).
+      for (const file of call.seen) expect(file.startsWith(stage + sep), `${label} ${file}`).toBe(true);
+      if (process.getuid?.() !== 0) expect(call.aboveListable, label).toBe(false);
+      // Round 1's findings are in the hands of round 2's own review only: they are its task, and replay-1's answer.
+      expect(call.marked, label).toEqual(call.key === 'replay-4.review' ? [join(stage, 'inputs', 'prompt.md')] : []);
+      // No file it can read names the subjects folder, the repository or <out>: not the saved prompt, not Git's files.
+      expect(call.pointers, label).toEqual([]);
+      if (call.key === 'r6-demo-r1.review') {
+        expect(call.readme, label).toBe(true);
+        continue;
+      }
+      // Its inputs are its own subject's two files, and the saved prompt is the prompt it got.
+      expect(call.inputs, label).toEqual({ files: ['diff.patch', 'prompt.md'], promptIsMine: true });
+      // A real checkout of its revision with its own objects: no alternates file, and no commit made after the revision.
+      expect(call.git, label).toEqual({ head: revision, alternates: false, later: false });
+    }
+    expect(readdirSync(temp)).toEqual([]);
+    // Another reviewer is told the request and the change only: its inputs hold the patch, not the Joycraft prompt.
+    const vanilla = bench(['--only', 'replay', '--reviewer', 'vanilla'], { from, blind: true }).calls.filter(call => call.role === 'review');
+    expect(vanilla.map(call => call.key).sort()).toEqual(['replay-1.review', 'replay-2.review', 'replay-4.review']);
+    for (const call of vanilla) {
+      expect(call.inputs, call.key).toEqual({ files: ['diff.patch'], promptIsMine: false });
+      expect(call.pointers, call.key).toEqual([]);
+      expect(call.marked, call.key).toEqual([]);
+    }
+  });
+
+  it('[AC:spec-9-1] --out inside the system temp folder, or a folder that holds it, is refused before any review: a review could walk up to the scores', () => {
+    const places: [string, (dir: string) => string][] = [
+      ['inside it', dir => join(dir, 'tmp', 'bench-out')],
+      ['the folder itself', dir => join(dir, 'tmp')],
+      ['a folder that holds it', dir => dir],
+      ['inside it through a link', dir => { symlinkSync(join(dir, 'tmp'), join(dir, 'link')); return join(dir, 'link', 'bench-out'); }],
+    ];
+    for (const [name, outAt] of places) {
+      const { run, calls, temp, out } = bench(['--only', 'vacuous'], { outAt });
+      expect(run.status, name).toBe(2);
+      expect(run.stderr, name).toContain('--out must be outside the system temp folder');
+      expect(calls, name).toEqual([]);
+      expect(readdirSync(temp), name).toEqual([]);
+      expect(existsSync(join(out, 'runs')), name).toBe(false);
+    }
+    // The default <out> is in the repository; a folder beside the system temp folder is fine too.
+    expect(bench(['--only', 'vacuous']).run.status).toBe(3);
+  });
+
+  it('[AC:spec-9-1] a run that is stopped (SIGTERM) or that throws ends its calls and removes its stage', async () => {
+    const plan = benchPlan(['--only', 'vacuous'], { sleepMs: '60000' });
+    const child = spawn(process.execPath, plan.argv, { cwd: plan.repo, env: plan.env, stdio: 'ignore' });
+    const ended = new Promise<number | null>(resolve => child.on('close', code => resolve(code)));
+    try {
+      // Wait for the review to be in flight: the stub logs its call when it starts.
+      for (let waited = 0; !existsSync(plan.log) && waited < 15000; waited += 50) await new Promise(resolve => setTimeout(resolve, 50));
+      expect(existsSync(plan.log)).toBe(true);
+      expect(readdirSync(plan.temp)).toHaveLength(1);
+      child.kill('SIGTERM');
+      // 143 = 128 + SIGTERM: the run says it was stopped, after it has cleaned up.
+      expect(await ended).toBe(143);
+    } finally {
+      child.kill('SIGKILL');
+    }
+    expect(readdirSync(plan.temp)).toEqual([]);
+    const [call] = callsOf(plan);
+    expect(call).toMatchObject({ key: 'vacuous-demo-vacuous.review', arm: 'candidate' });
+    // The review process is ended too, not left to run on in a folder that is gone.
+    const alive = (pid: number) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+    for (let waited = 0; alive(call.pid) && waited < 5000; waited += 50) await new Promise(resolve => setTimeout(resolve, 50));
+    expect(alive(call.pid)).toBe(false);
+    // What it had done is kept and labelled: an incomplete result and the job map.
+    expect(JSON.parse(readFileSync(join(plan.out, 'results.json'), 'utf8'))).toMatchObject({ verdict: 'incomplete', records: [{ incomplete: true }] });
+    expect(existsSync(join(plan.out, 'jobs.json'))).toBe(true);
+
+    // A thrown error: the folder for the call's result is gone when the review returns.
+    const broken = bench(['--only', 'r6,vacuous', '--jobs', '1'], { breakRuns: true });
+    expect(broken.run.status).toBe(1);
+    expect(broken.run.stderr).toContain('ENOENT');
+    expect(broken.calls).toHaveLength(1);
+    expect(readdirSync(broken.temp)).toEqual([]);
   });
 
   it('[AC:spec-9-2] the tolerance of a group is never below its floor, a named constant with its reason beside it', () => {
@@ -694,6 +912,12 @@ describe('reviewer benchmark (sl3-07)', () => {
     const comment = source.slice(source.lastIndexOf('/**', source.indexOf('export const FLOOR')), source.indexOf('export const FLOOR'));
     expect(comment.trimEnd().endsWith('*/')).toBe(true);
     for (const reason of ['9 runs', '56 reviews', '0.8']) expect(comment, reason).toContain(reason);
+    // Where those numbers come from, as the saved runs show it: 6 texts on two dates, and 4 of 5 reviews in one run.
+    for (const origin of ['6 reviewer texts', '2026-11-23', 'high effort', '4 of 5']) expect(comment, origin).toContain(origin);
+    expect(comment).not.toContain('of one reviewer text');
+    const vacuousNote = source.slice(source.indexOf('// Replay is reported, not judged'), source.indexOf('export const VACUOUS_RUNS'));
+    expect(vacuousNote).toContain('12%');
+    expect(vacuousNote).not.toContain('a quarter at 10');
     // A steady main (spread 0). R6: one stray miss over the arm's runs holds; two, or one in every run, do not.
     expect(compareGroup('r6', [5, 5, 4], [5, 5, 5])).toEqual({ spread: 0, tolerance: 0.33, holds: true, gain: false });
     expect(compareGroup('r6', [5, 4, 4], [5, 5, 5]).holds).toBe(false);
@@ -727,9 +951,10 @@ describe('reviewer benchmark (sl3-07)', () => {
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
-    // The rates fit the 9 saved real runs of one reviewer text (2026-11-28). R6: the same 5 of 8 defects found in
-    // every run, so 72 defect reviews with no change; a change is drawn at (0 + 1) / (72 + 2). Controls: 0 false
-    // blocking findings in 56 reviews, drawn at (0 + 1) / (56 + 2). Vacuous: about 0.8 with main's text.
+    // The rates fit the 9 complete saved real runs of the Joycraft reviewer (6 reviewer texts, 2026-11-23 and
+    // 2026-11-28). R6: the same 5 of 8 defects found in every run, so 72 defect reviews with no change; a change
+    // is drawn at (0 + 1) / (72 + 2). Controls: 0 false blocking findings in 56 reviews, drawn at (0 + 1) / (56 + 2).
+    // Vacuous: 0.8, the 4 of 5 reviews that found it in the one run of main's text with 5 reviews.
     const CHANGE = 1 / 74;
     const SAVED = { found: 1 - CHANGE, missed: CHANGE, falsePerControl: 1 / 58, vacuous: 0.8 };
     type Rates = typeof SAVED;
@@ -829,6 +1054,41 @@ describe('reviewer benchmark (sl3-07)', () => {
     // A control result with an empty findings list is a clean control.
     const clean = bench(['--only', 'controls'], { canned: { 'control-3.review': review([]) } });
     expect(clean.run.stdout).toContain('| control-3 | 0 false of 0 |');
+  });
+
+  it('[AC:spec-9-4] a control\'s reproduction call that fails or gives no parseable result makes the run incomplete: its findings are counted neither false nor reproduced', () => {
+    // main's reproduction calls come back empty. Counted as "none reproduced", both findings of each would be false
+    // and the candidate would show a gain on the controls.
+    const { run, out } = bench(['--reps', '2'], { repo: twoArmRepo(), canned: { 'baseline.control-3.repro': '' } });
+    expect(run.stdout).toContain('| baseline | 1 | control-3 | not run (repro failed) |');
+    expect(run.stdout).toContain('| candidate | 1 | control-3 | 1 false of 2 |');
+    expect(run.stdout).not.toContain('Gain:');
+    expect(run.stdout.trim().split('\n')).toContain('incomplete');
+    expect(run.stdout.trim().split('\n')).not.toContain('PASS');
+    expect(run.status).toBe(3);
+    const records = JSON.parse(readFileSync(join(out, 'results.json'), 'utf8')).records.filter((record: { id: string; arm: string }) => record.id === 'control-3' && record.arm === 'baseline');
+    expect(records).toHaveLength(2);
+    for (const record of records) {
+      expect(record).toMatchObject({ blocking: 2, incomplete: true, why: 'repro failed' });
+      expect(record.falseBlocking).toBeUndefined();
+      expect(record.reproduced).toBeUndefined();
+    }
+    // A call that exits non-zero (stopped by its budget, say) is not a count of false findings either.
+    const failed = bench(['--only', 'controls'], { fail: 'control-3.repro' });
+    expect(failed.run.stdout).toContain('| control-3 | not run (repro failed) |');
+    expect(failed.run.status).toBe(3);
+    // The same when the call gave a result before it failed: a call that did not end well has not tried the findings.
+    const failedLate = bench(['--only', 'controls'], { failAfter: 'control-3.repro' });
+    expect(failedLate.run.stdout).toContain('| control-3 | not run (repro failed) |');
+    expect(failedLate.run.status).toBe(3);
+    // Nor is prose, or a result with no findings list.
+    for (const text of ['I could not reproduce either finding.', '{"reproduced":false}']) {
+      const control = bench(['--only', 'controls'], { canned: { 'control-3.repro': text } });
+      expect(control.run.stdout, text).toContain('| control-3 | not run (repro failed) |');
+      expect(control.run.status, text).toBe(3);
+    }
+    // A parsed reply still counts: one of the two findings reproduced leaves one false finding.
+    expect(bench(['--only', 'controls']).run.stdout).toContain('| control-3 | 1 false of 2 |');
   });
 
   // Red until a real run is recorded and passes (it needs the subjects folder and about $30):
