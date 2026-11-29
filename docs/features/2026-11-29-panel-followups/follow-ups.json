@@ -102,6 +102,12 @@
       "finding": "r3-f1",
       "outcome": "dismissed",
       "reason": "Both omitted cases are stricter than the header sentence says; the comment at the code and the setup log state the full rule, and no real subject is such a case."
+    },
+    {
+      "spec": 6,
+      "finding": "f1",
+      "outcome": "dismissed",
+      "reason": "The old fixed pins, replay >= 4 among them, are retired by decision baseline-arm (answer default): spec 5 removed the fixed pass marks and made replay reported, not judged. The rewritten pin checks the two-arm record shape that spec-6-3 requires."
     }
   ]
 }

@@ -1,0 +1,49 @@
+== mutant 1: drop effort key from payload reviewer agent (expect spec-6-2 red)
+   [32m✓[39m reviewer effort (spec 6)[2m > [22m[AC:spec-6-1] the sweep record has its rule before its results, and each level's counts, cost and time[32m 1[2mms[22m[39m
+[31m   [31m×[31m reviewer effort (spec 6)[2m > [22m[AC:spec-6-2] the reviewer agent states the effort the record picked, under the key the record names[39m[32m 2[2mms[22m[39m
+[31m   [31m×[31m reviewer effort (spec 6)[2m > [22m[AC:spec-6-3] the benchmark record is a two-arm run of this tree's reviewer text[39m[32m 2[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (3)[39m
+== mutant 2: effort high (expect spec-6-2 red)
+   [32m✓[39m reviewer effort (spec 6)[2m > [22m[AC:spec-6-1] the sweep record has its rule before its results, and each level's counts, cost and time[32m 1[2mms[22m[39m
+[31m   [31m×[31m reviewer effort (spec 6)[2m > [22m[AC:spec-6-2] the reviewer agent states the effort the record picked, under the key the record names[39m[32m 2[2mms[22m[39m
+[31m   [31m×[31m reviewer effort (spec 6)[2m > [22m[AC:spec-6-3] the benchmark record is a two-arm run of this tree's reviewer text[39m[32m 2[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (3)[39m
+== mutant 3: drop Cost row from sweep record (expect spec-6-1 red)
+[31m   [31m×[31m reviewer effort (spec 6)[2m > [22m[AC:spec-6-1] the sweep record has its rule before its results, and each level's counts, cost and time[39m[32m 3[2mms[22m[39m
+   [32m✓[39m reviewer effort (spec 6)[2m > [22m[AC:spec-6-2] the reviewer agent states the effort the record picked, under the key the record names[32m 0[2mms[22m[39m
+   [32m✓[39m reviewer effort (spec 6)[2m > [22m[AC:spec-6-3] the benchmark record is a two-arm run of this tree's reviewer text[32m 1[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+== mutant 4: one-arm record (baselineSha=textSha, 1 baseline run) (expect spec-6-3 and bench-current red)
+   [32m✓[39m reviewer effort (spec 6)[2m > [22m[AC:spec-6-1] the sweep record has its rule before its results, and each level's counts, cost and time[32m 1[2mms[22m[39m
+   [32m✓[39m reviewer effort (spec 6)[2m > [22m[AC:spec-6-2] the reviewer agent states the effort the record picked, under the key the record names[32m 0[2mms[22m[39m
+[31m   [31m×[31m reviewer effort (spec 6)[2m > [22m[AC:spec-6-3] the benchmark record is a two-arm run of this tree's reviewer text[39m[32m 2[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-current] --record refuses to overwrite the record from an incomplete run [33m 576[2mms[22m[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-current] the recorded run compared this tree's reviewer text with a baseline arm and passed[39m[32m 4[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[2m | [22m[33m34 skipped[39m[90m (36)[39m
+== mutant 5: reviewer text changed after record (expect spec-6-3 and bench-current red)
+   [32m✓[39m reviewer effort (spec 6)[2m > [22m[AC:spec-6-1] the sweep record has its rule before its results, and each level's counts, cost and time[32m 1[2mms[22m[39m
+   [32m✓[39m reviewer effort (spec 6)[2m > [22m[AC:spec-6-2] the reviewer agent states the effort the record picked, under the key the record names[32m 0[2mms[22m[39m
+[31m   [31m×[31m reviewer effort (spec 6)[2m > [22m[AC:spec-6-3] the benchmark record is a two-arm run of this tree's reviewer text[39m[32m 4[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (3)[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-current] --record refuses to overwrite the record from an incomplete run [33m 465[2mms[22m[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-current] the recorded run compared this tree's reviewer text with a baseline arm and passed[39m[32m 5[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[2m | [22m[33m34 skipped[39m[90m (36)[39m
+== restored
+ [32m✓[39m tests/text-reviewer-effort.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+== rule recomputed with the bench's compareGroup (candidate vs medium)
+low r6 {"spread":0,"tolerance":0.33,"holds":false,"gain":false}
+low controls {"spread":0,"tolerance":0.33,"holds":true,"gain":false}
+low vacuous {"spread":2,"tolerance":3,"holds":true,"gain":false}
+high r6 {"spread":0,"tolerance":0.33,"holds":true,"gain":false}
+high controls {"spread":0,"tolerance":0.33,"holds":true,"gain":false}
+high vacuous {"spread":2,"tolerance":3,"holds":true,"gain":false}
+joycraft-evidence: {"wallMs":6938,"load":[17.6025390625,17.31396484375],"cores":14,"loaded":true,"argv":["bash","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/probe6.sh","/private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad"],"exitCode":0,"timedOut":false,"revision":"2980772ff6f632b32f4232f3fced809408a9a227","dirty":true}

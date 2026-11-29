@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "2980772ff6f632b32f4232f3fced809408a9a227",
+    "queuePath": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+    "specId": 4,
+    "specPath": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+    "criteria": [
+      {
+        "id": "spec-4-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-4-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-4-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "AGENTS.md",
+        "kind": "code",
+        "sha256": "b88a4e9f3c2a166641a5f06889c5103a4b76760b71824540b008e3b82b2f502e",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/context/institutional-knowledge.md",
+        "kind": "code",
+        "sha256": "83370bc0be7bef358bd4ec5cd6232eda80ee3b31e55235386dc3661f0799b260",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "bench",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "dd9efb3477a6a82d8251e8c3721161ffe76967a21dffcf35820a3221b6bf3572",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "c0411e771bf582c685536bcd2aba71a4dd4ca63e0c9b5ad7407636c2a2572b53",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+        "kind": "requirement",
+        "sha256": "57d6ef725177c48e71797e2f1a4bf64808ef195450e97757c2f78f6f2bf4b429",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "scripts/trial/reviewer-bench.mjs",
+        "kind": "code",
+        "sha256": "35144b9d65ce11d988d6dcd62da1e1a0496cf80c62c787adb4f734fb745ed769",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/trial-reviewer-bench.test.ts",
+        "kind": "check",
+        "sha256": "ae384fd13fce40f001fa2e0d27233a4d1116628854c9f7a30f2771d15eb1b43d",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          4
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-panel-followups/brief.md",
+          "anchors": [
+            "bench",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "b091a6a162542559a381f24de962c2b2d3ef22a7f03910bd651667715985ac2e"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a5129e9b06a508f50"
+    }
+  },
+  "verdict": "PASS",
+  "createdAt": "2026-11-29T13:31:59.000Z",
+  "flows": [
+    {
+      "id": "flow-spec-4-1",
+      "criteria": [
+        "spec-4-1"
+      ],
+      "subjectIdentity": "b091a6a162542559a381f24de962c2b2d3ef22a7f03910bd651667715985ac2e",
+      "representativeInput": "Comment above the old bar (scripts/trial/reviewer-bench.mjs:135-140) at 2980772.",
+      "expected": "No \"written before any run\"; names 5de27d6 and 06c422e and says spec 5 replaced it.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator's gate receipt: docs/features/2026-11-29-panel-followups/receipts/spec-6-gate-2.log).",
+        "Real benchmark not run (spends money); model calls stubbed (tests) or replaced by /usr/bin/false (plan print, stopped by timeout after the plan and cost lines)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-reviewer-bench.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T132816575Z-89685-1.log",
+              "sha256": "ca64f8a645ed074c5d609c3912ca90fa163466ed3451b7957f72c50eb3cad21e"
+            }
+          ],
+          "actual": "Focused file at HEAD: 36 passed, 0 failed, exit 0 (sl3-07-bench-current now green too). [AC:spec-4-1] passes. Lines 136-139: \"There is no fixed pass bar. The old one was set and changed after runs had been seen (5de27d6 ... 06c422e ...)\" and \"It was replaced by spec 5\"; judge has no fixed bar, so the comment matches the code."
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-4-2",
+      "criteria": [
+        "spec-4-2"
+      ],
+      "subjectIdentity": "b091a6a162542559a381f24de962c2b2d3ef22a7f03910bd651667715985ac2e",
+      "representativeInput": "Stubbed two-arm --record FAIL runs (test); scratch copy with attempts forced to 1; the real committed record.",
+      "expected": "Record holds model, scorerSha256, attempts counting this text hash with FAILs; a FAIL is recorded; the revert goes red.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator's gate receipt: docs/features/2026-11-29-panel-followups/receipts/spec-6-gate-2.log).",
+        "Real benchmark not run (spends money); model calls stubbed (tests) or replaced by /usr/bin/false (plan print, stopped by timeout after the plan and cost lines)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-reviewer-bench.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T132816575Z-89685-1.log",
+              "sha256": "ca64f8a645ed074c5d609c3912ca90fa163466ed3451b7957f72c50eb3cad21e"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r4-revert-attempts.log",
+              "sha256": "e0e8926c10b6a27041b9c26784101a753b378585a3bc364d540b8a266b98c76f"
+            }
+          ],
+          "actual": "Focused file 36 passed, exit 0; [AC:spec-4-2] passes. writeRecord (lines 1111-1140) is unchanged in what it writes: model, effort, scorerSha256, attempts (previous+1 only for the same textSha256) beside the two-arm fields; only incomplete or short-vacuous runs (and spec 9 refusals) are not written, so a FAIL is recorded. scorerSha256 is now computed before the run from the same scoreFile (line 1206). Revert in a scratch copy (attempts always 1): -t spec-4 exits 1, 1 failed 2 passed. Real record scripts/trial/reviewer-bench.json holds model claude-opus-5-5, scorerSha256 281feb43..., which equals shasum of the maintainer subjects replay/score-prompt.md, and attempts 1 (the earlier record at 4273356 had another textSha256, c03ac93a..., so 1 is right)."
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-4-3",
+      "criteria": [
+        "spec-4-3"
+      ],
+      "subjectIdentity": "b091a6a162542559a381f24de962c2b2d3ef22a7f03910bd651667715985ac2e",
+      "representativeInput": "docs/context/institutional-knowledge.md Reviewer Benchmark Subjects (lines 36-41); AGENTS.md Commands row; default run plan with claude replaced by /usr/bin/false.",
+      "expected": "Page names the folder and what it holds truthfully, cost line true at HEAD; AGENTS.md row points there; script holds no home path.",
+      "limits": [
+        "Project gate not run by the reviewer (coordinator's gate receipt: docs/features/2026-11-29-panel-followups/receipts/spec-6-gate-2.log).",
+        "Real benchmark not run (spends money); model calls stubbed (tests) or replaced by /usr/bin/false (plan print, stopped by timeout after the plan and cost lines)."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-reviewer-bench.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T132816575Z-89685-1.log",
+              "sha256": "ca64f8a645ed074c5d609c3912ca90fa163466ed3451b7957f72c50eb3cad21e"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r4-default-cost.log",
+              "sha256": "4d5c472c010520ba2b2818485ad3dafd40c362daeaaea8021677f18325388970"
+            }
+          ],
+          "actual": "Focused file 36 passed, exit 0: [AC:spec-4-3], the AGENTS.md row test and [AC:sl3-07-bench-args] (no /Users/, ~/ or homedir in the script) pass. Page lines 38-40 unchanged since round 3; line 41 changed by spec 9 (blind stages, --out not in temp, jobs.json written at the end), which matches bench() (temp check, chmod 0300 run root, job map written in finally). Default plan at HEAD prints \"Expected cost: about $205 (228 subject reviews ...)\" with 2 arms (2bee1d2f vs origin/main 7bbdde61), matching line 40."
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/trial-reviewer-bench.test.ts:1178",
+      "summary": "Pin [AC:sl3-07-bench-current] rewritten by specs 5/6: fixed-bar asserts (replay>=4, r6>=5, controlsFalse<=1, vacuousFound) replaced by two-arm asserts plus model and scorerSha256; required by spec 5 Test changes (\"an assertion that pins the old BAR changes to it\") and spec 6 bullet 2. Now green against the real record. It does not assert attempts; [AC:spec-4-2] still covers that.",
+      "criterion": "spec-4-2"
+    },
+    {
+      "id": "f2",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/trial-reviewer-bench.test.ts:474",
+      "summary": "Spec 4 tests ([AC:spec-4-1/2/3]) unchanged since round 3; other test changes since 79feaa9 are spec 9 (blind, scrubbed env, repro failures) and spec 6; class 1, match their declarations."
+    },
+    {
+      "id": "f3",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/context/institutional-knowledge.md:41",
+      "summary": "Line 41 is spec 9 text; checked against bench() and true, judged further by spec 9 review."
+    },
+    {
+      "id": "f4",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-panel-followups/",
+      "summary": "Outside paths from startup (installed .agents/.claude skills, .joycraft/*, payload/PIN, follow-ups.json, queue, receipts, review reports): no spec declares them; not reviewed here."
+    }
+  ],
+  "unresolved": []
+}

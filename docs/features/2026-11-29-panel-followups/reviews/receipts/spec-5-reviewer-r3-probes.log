@@ -1,0 +1,15 @@
+r6 {"spread":1,"tolerance":1,"holds":true,"gain":false} recorded holds true tol 1
+controls {"spread":0,"tolerance":0.33,"holds":true,"gain":false} recorded holds true tol 0.33
+vacuous {"spread":1,"tolerance":3,"holds":true,"gain":false} recorded holds true tol 3
+textSha256(HEAD tree) 2bee1d2feeab62a2d350d773e9414948d3f63d666705a9dc88092fe2a7b7f1a3 recorded 2bee1d2feeab62a2d350d773e9414948d3f63d666705a9dc88092fe2a7b7f1a3
+--subjects x --reps 0 -> refused: --reps needs a positive number
+--subjects x --reps 1.5 -> refused: --reps needs a positive number
+--subjects x --baseline --record -> refused: --baseline needs a value
+--subjects x --reps 1 --record -> refused: --record needs --reps 2 or more: one run per arm has no run-to-run spread, so its verdict is not a measurement
+--subjects x -> reps 3 baseline origin/main budget 400
+r6 worse by exactly spread 2 (base 6,4,6 cand mean 3.33): {"spread":2,"tolerance":2,"holds":true,"gain":false}
+r6 worse by > spread: {"spread":2,"tolerance":2,"holds":false,"gain":false}
+r6 gain: {"spread":2,"tolerance":2,"holds":true,"gain":true}
+controls more fp > spread: {"spread":2,"tolerance":2,"holds":true,"gain":false}
+exit 0
+folderSha256(git show origin/main reviewer files) 7bbdde61a3804b04cbac701c590680ea57dad672afa7a0306f7eb19d63dbc5b0

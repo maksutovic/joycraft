@@ -1,0 +1,34 @@
+== scratch copy of HEAD 2980772ff6f632b32f4232f3fced809408a9a227 (rsync, node_modules linked)
+== m1 (spec-9-3): same-text verdict becomes PASS
+1041:    : summary.sameText ? 'PASS' : 'reported';
+   × reviewer benchmark (sl3-07) > [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm and ends same-text, which --record refuses 1130ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-3] the text hash covers each file's name and length, so text moved from one file to the next is another text  630ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 1 passed | 34 skipped (36)
+exit=1
+== m2 (spec-9-4): --record no longer refuses --reps below 2
+267:  if (false) return '--record needs --reps 2 or more: one run per arm has no run-to-run spread, so its verdict is not a measurement';
+   × reviewer benchmark (sl3-07) > [AC:spec-9-4] --record keeps real comparisons only: not fewer than 2 runs per arm and not another reviewer's run, also through --from 5ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-4] a review that exits 0 with no parseable result makes the run incomplete, never a clean control  2405ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-4] a control's reproduction call that fails or gives no parseable result makes the run incomplete: its findings are counted neither false nor reproduced  2872ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 2 passed | 33 skipped (36)
+exit=1
+== m3 (spec-9-2): vacuous floor 3 -> 0
+177:export const FLOOR = { r6: { counts: 1, per: 'arm' }, controls: { counts: 1, per: 'arm' }, vacuous: { counts: 0, per: 'run' } };
+   × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged against main's runs, not against a fixed rate, with a tolerance of at least 3 reviews per run 7ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread is below it; replay is not judged; a group better by more than that is a gain 33ms
+   × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by more than the floor fails, and the record keeps both arms per group 1999ms
+   × reviewer benchmark (sl3-07) > [AC:spec-9-2] the tolerance of a group is never below its floor, a named constant with its reason beside it 1ms
+   × reviewer benchmark (sl3-07) > [AC:spec-9-2] simulated default runs: an equal text fails at most 10% of 200 runs, and a text whose vacuous rate drops from 0.8 to 0.5 fails at least 80% 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  4 failed | 1 passed | 31 skipped (36)
+exit=1
+== probes on the real CLI in the worker tree (no review starts)
+--record needs --reps 2 or more: one run per arm has no run-to-run spread, so its verdict is not a measurement
+exit=2
+--record keeps the Joycraft reviewer's run only
+exit=2
+== spec 6's edit to the test file since round 3's subject d95e628
+ tests/trial-reviewer-bench.test.ts | 20 +++++++++++++-------
+ 1 file changed, 13 insertions(+), 7 deletions(-)

@@ -1,0 +1,337 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "2980772ff6f632b32f4232f3fced809408a9a227",
+    "queuePath": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+    "specId": 9,
+    "specPath": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+    "criteria": [
+      {
+        "id": "spec-9-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-9-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-9-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-9-4",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/context/institutional-knowledge.md",
+        "kind": "code",
+        "sha256": "83370bc0be7bef358bd4ec5cd6232eda80ee3b31e55235386dc3661f0799b260",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "bench",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "dd9efb3477a6a82d8251e8c3721161ffe76967a21dffcf35820a3221b6bf3572",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "b6100f3180d731d5c93d5a9e6f2fc0facabb7d11133f215a404d2c3c596d8448",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+        "kind": "requirement",
+        "sha256": "b9a5c829822ad2280daf408e30f0a290ac78de53a0ee5a2edd3536b933fcecfd",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "scripts/trial/reviewer-bench.mjs",
+        "kind": "code",
+        "sha256": "35144b9d65ce11d988d6dcd62da1e1a0496cf80c62c787adb4f734fb745ed769",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/trial-reviewer-bench.test.ts",
+        "kind": "check",
+        "sha256": "ae384fd13fce40f001fa2e0d27233a4d1116628854c9f7a30f2771d15eb1b43d",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          4,
+          5,
+          9
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-panel-followups/brief.md",
+          "anchors": [
+            "bench",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "4f0fb83b29725d74e9a05cc637f399ce24bfd72f9683cdab648a65cefed725ce"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "aa8382e7cdd84a649"
+    }
+  },
+  "verdict": "PASS",
+  "createdAt": "2026-11-29T13:32:34.470Z",
+  "flows": [
+    {
+      "id": "flow-spec-9-1",
+      "criteria": [
+        "spec-9-1"
+      ],
+      "subjectIdentity": "4f0fb83b29725d74e9a05cc637f399ce24bfd72f9683cdab648a65cefed725ce",
+      "representativeInput": "The spec-9-1 tagged tests in the whole focused file at HEAD 2980772.",
+      "expected": "No review can learn its arm or read a score or answer key.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator names it green in receipts/spec-6-gate-2.log (read, not run again).",
+        "The real benchmark was not run. The recorded run in scripts/trial/reviewer-bench.json was read, not reproduced.",
+        "scripts/trial/reviewer-bench.mjs and docs/context/institutional-knowledge.md are byte-identical to round 3's accepted subject d95e628; round 3's probes of the blind stage, the copy cleanup and the call environment were not run again.",
+        "Reverts ran in a scratch copy of HEAD (rsync, node_modules linked); the worker tree was only read, apart from this reviewer's receipts and report."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-reviewer-bench.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T132830623Z-90198-1.log",
+              "sha256": "4a1b044c5526b3cfd067b537ab66fc4a04308d60460fdb46641e1b319d32c7ca"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r4-mutants-probes.log",
+              "sha256": "a64ff87ce6a2e0767f3eb10e9c569e81b710c595c3dffb1911dcf4e7a6d68a7d"
+            }
+          ],
+          "actual": "Whole focused file: 36 of 36 pass, exit 0, including every [AC:spec-9-1] test. The bench script has not changed since round 3 accepted it (git diff d95e628 HEAD is empty for it), so round 3's blind-stage evidence still describes HEAD."
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-9-2",
+      "criteria": [
+        "spec-9-2"
+      ],
+      "subjectIdentity": "4f0fb83b29725d74e9a05cc637f399ce24bfd72f9683cdab648a65cefed725ce",
+      "representativeInput": "The spec-9-2 tests, and the vacuous FLOOR set from 3 to 0 in a scratch copy.",
+      "expected": "Tolerance never below a named floor; the seeded simulation bounds hold; the test goes red without the floor.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator names it green in receipts/spec-6-gate-2.log (read, not run again).",
+        "The real benchmark was not run. The recorded run in scripts/trial/reviewer-bench.json was read, not reproduced.",
+        "scripts/trial/reviewer-bench.mjs and docs/context/institutional-knowledge.md are byte-identical to round 3's accepted subject d95e628; round 3's probes of the blind stage, the copy cleanup and the call environment were not run again.",
+        "Reverts ran in a scratch copy of HEAD (rsync, node_modules linked); the worker tree was only read, apart from this reviewer's receipts and report."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-reviewer-bench.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T132830623Z-90198-1.log",
+              "sha256": "4a1b044c5526b3cfd067b537ab66fc4a04308d60460fdb46641e1b319d32c7ca"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r4-mutants-probes.log",
+              "sha256": "a64ff87ce6a2e0767f3eb10e9c569e81b710c595c3dffb1911dcf4e7a6d68a7d"
+            }
+          ],
+          "actual": "All [AC:spec-9-2] tests pass on HEAD. With the vacuous floor at 0, 4 of 5 spec-9-2 tests fail, the 200-run simulation among them (exit 1)."
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-9-3",
+      "criteria": [
+        "spec-9-3"
+      ],
+      "subjectIdentity": "4f0fb83b29725d74e9a05cc637f399ce24bfd72f9683cdab648a65cefed725ce",
+      "representativeInput": "The spec-9-3 tests, and the same-text verdict turned to PASS in a scratch copy.",
+      "expected": "Equal text ends same-text, never PASS, and --record refuses it; the hash covers file names and lengths.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator names it green in receipts/spec-6-gate-2.log (read, not run again).",
+        "The real benchmark was not run. The recorded run in scripts/trial/reviewer-bench.json was read, not reproduced.",
+        "scripts/trial/reviewer-bench.mjs and docs/context/institutional-knowledge.md are byte-identical to round 3's accepted subject d95e628; round 3's probes of the blind stage, the copy cleanup and the call environment were not run again.",
+        "Reverts ran in a scratch copy of HEAD (rsync, node_modules linked); the worker tree was only read, apart from this reviewer's receipts and report."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-reviewer-bench.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T132830623Z-90198-1.log",
+              "sha256": "4a1b044c5526b3cfd067b537ab66fc4a04308d60460fdb46641e1b319d32c7ca"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r4-mutants-probes.log",
+              "sha256": "a64ff87ce6a2e0767f3eb10e9c569e81b710c595c3dffb1911dcf4e7a6d68a7d"
+            }
+          ],
+          "actual": "Both [AC:spec-9-3] tests pass on HEAD. With same-text turned into PASS the same-text test fails (exit 1). The recorded run has textSha256 2bee1d2f... (equal to this tree's, per the bench-current test) and baselineSha256 7bbdde61..., so it is a real two-text comparison, verdict PASS."
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-9-4",
+      "criteria": [
+        "spec-9-4"
+      ],
+      "subjectIdentity": "4f0fb83b29725d74e9a05cc637f399ce24bfd72f9683cdab648a65cefed725ce",
+      "representativeInput": "The spec-9-4 tests; the reps guard removed in a scratch copy; the real CLI with --record --reps 1 and with --record --reviewer vanilla.",
+      "expected": "--record refuses reps below 2 and a non-joycraft reviewer; an unparseable exit-0 review makes the run incomplete.",
+      "limits": [
+        "Project gate not run by the reviewer; the coordinator names it green in receipts/spec-6-gate-2.log (read, not run again).",
+        "The real benchmark was not run. The recorded run in scripts/trial/reviewer-bench.json was read, not reproduced.",
+        "scripts/trial/reviewer-bench.mjs and docs/context/institutional-knowledge.md are byte-identical to round 3's accepted subject d95e628; round 3's probes of the blind stage, the copy cleanup and the call environment were not run again.",
+        "Reverts ran in a scratch copy of HEAD (rsync, node_modules linked); the worker tree was only read, apart from this reviewer's receipts and report."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-reviewer-bench.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T132830623Z-90198-1.log",
+              "sha256": "4a1b044c5526b3cfd067b537ab66fc4a04308d60460fdb46641e1b319d32c7ca"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r4-mutants-probes.log",
+              "sha256": "a64ff87ce6a2e0767f3eb10e9c569e81b710c595c3dffb1911dcf4e7a6d68a7d"
+            }
+          ],
+          "actual": "All 3 [AC:spec-9-4] tests pass on HEAD. With the reps guard removed the --record test fails (exit 1). The real CLI refuses --reps 1 and --reviewer vanilla with --record before any review, exit 2 each. The record has reps 3."
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "r4-n1",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/trial-reviewer-bench.test.ts:1176",
+      "summary": "Spec 6's edit to the [AC:sl3-07-bench-current] pin does not weaken a spec 9 test. It is the only change to the file since round 3 (13 added, 7 removed lines, one test). It drops four fixed-bar asserts (replay caught >= 4, r6 found >= 5, controls false <= 1, vacuousFound), which spec 5 removed from the rule (replay is reported, not judged), as spec 5's class-1 line allows. It adds asserts that match spec 9: baselineSha256 differs from textSha256 (9-3, no same-text record), reps >= 2 (9-4), and per-group candidate and baseline arrays of reps length with holds true. No [AC:spec-9-*] test changed."
+    },
+    {
+      "id": "r4-n2",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r4-mutants-probes.log",
+      "summary": "Can the tests fail: three one-line reverts in a scratch copy each turn spec 9 tests red: same-text to PASS (9-3), no reps guard (9-4), vacuous floor 0 (9-2, 4 tests, the simulation among them)."
+    },
+    {
+      "id": "r4-n3",
+      "class": "note",
+      "origin": "new",
+      "at": "scripts/trial/reviewer-bench.json",
+      "summary": "The recorded run fits spec 9: verdict PASS (not same-text), baselineRef origin/main with another hash, reps 3, model and scorerSha256 present; the pin's \"about $205\" matches institutional-knowledge.md line 40 and the script's cost comment (line 180)."
+    },
+    {
+      "id": "r4-n4",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/text-reviewer-effort.test.ts",
+      "summary": "Other changes since round 3 (the reviewer agent file, the effort test, the sweep doc, payload PIN, queue and spec status lines) belong to spec 6 and the queue; not reviewed here. test-changes.mjs lists them as undeclared for spec 9 because they are other specs' files."
+    },
+    {
+      "id": "r4-n5",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "scripts/trial/reviewer-bench.mjs:41",
+      "summary": "Round 3's follow-up r3-f1 (header sentence leaves out two untracked-file cases) is unchanged on HEAD; it is not repeated as new."
+    }
+  ]
+}

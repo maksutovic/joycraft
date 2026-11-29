@@ -1,0 +1,16 @@
+=== mutant E: default reps 2
+   × reviewer benchmark (sl3-07) > [AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 2 passed | 33 skipped (36)
+=== mutant F: default baseline HEAD
+   × reviewer benchmark (sl3-07) > [AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 2 passed | 33 skipped (36)
+=== mutant G: record drops a baseline run
+   × reviewer benchmark (sl3-07) > [AC:sl3-07-bench-current] the recorded run compared this tree's reviewer text with a baseline arm and passed 6ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 1 passed | 34 skipped (36)
+=== mutant H: record baseline hash equals candidate
+   × reviewer benchmark (sl3-07) > [AC:sl3-07-bench-current] the recorded run compared this tree's reviewer text with a baseline arm and passed 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed | 1 passed | 34 skipped (36)

@@ -373,7 +373,7 @@
       "id": 4,
       "file": "04-bench-hygiene.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -473,7 +473,11 @@
             "tests/trial-reviewer-bench.test.ts"
           ]
         }
-      ]
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-4-r4.report.json",
+        "sha256": "0bf065b519f6072e77a5782d068fb5d065150e6c38a06096f3a1c29460cecc3e"
+      }
     },
     {
       "id": 5,
@@ -481,7 +485,7 @@
       "depends_on": [
         4
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -587,7 +591,11 @@
             "tests/trial-reviewer-bench.test.ts"
           ]
         }
-      ]
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-5-r3.report.json",
+        "sha256": "e212215d51a891c76ad9397e8220a0cb1f2190f77d3a9e8cb2ef4dcec7a871e0"
+      }
     },
     {
       "id": 6,
@@ -596,7 +604,7 @@
         3,
         9
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -673,6 +681,10 @@
       },
       "submitted": {
         "at": "2026-11-29T11:12:01.422Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-6.report.json",
+        "sha256": "3d4f6bf8a5935b182ce8ba00811c561da6ff6408eb896f5d72942e177ca6fa69"
       }
     },
     {
@@ -823,7 +835,7 @@
       "depends_on": [
         5
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -915,7 +927,11 @@
             "tests/trial-reviewer-bench.test.ts"
           ]
         }
-      ]
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-9-r4.report.json",
+        "sha256": "acb171739e24fbcd2b8891dd9fe769a9029f890c701bf61a177ff3734a23cf82"
+      }
     }
   ]
 }

@@ -1,0 +1,98 @@
+=== no-op control
+ ✓ tests/trial-reviewer-bench.test.ts (36 tests | 24 skipped) 15683ms
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-score] [AC:spec-5-2] partly counts as missed, a control finding is false only when its reproduction fails, and the three rule lines and the replay line print  1046ms
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main's spread PASSes with exit 0; one step worse in any judged group FAILs with exit 1; a cap stop is incomplete with exit 3  483ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-2] the vacuous subject is reviewed --vacuous-runs times in each run, the rule judges the count per run, and a record needs 20 reviews  2144ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once  1857ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] --baseline names another ref; a ref that git cannot show is a usage error before any review  716ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] one cap covers both arms: with room for one review, the other arm's review never starts  703ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by more than the floor fails, and the record keeps both arms per group  2594ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] PASS: a candidate inside main's own spread passes, where the same drop against a steady main would fail  838ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than the tolerance  2269ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm and ends same-text, which --record refuses  3000ms
+      Tests  12 passed | 24 skipped (36)
+exit 
+=== mutant A: tolerance ignores spread (floor only)
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-score] [AC:spec-5-2] partly counts as missed, a control finding is false only when its reproduction fails, and the three rule lines and the replay line print  859ms
+   × reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main's spread PASSes with exit 0; one step worse in any judged group FAILs with exit 1; a cap stop is incomplete with exit 3 36ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-2] the vacuous subject is reviewed --vacuous-runs times in each run, the rule judges the count per run, and a record needs 20 reviews  1808ms
+   × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged against main's runs, not against a fixed rate, with a tolerance of at least 3 reviews per run 3ms
+   ↓ reviewer benchmark (sl3-07) > [AC:spec-4-2] --record writes model, scorerSha256 and attempts; a FAIL is recorded and attempts count this text hash
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once  1795ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] --baseline names another ref; a ref that git cannot show is a usage error before any review  515ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] one cap covers both arms: with room for one review, the other arm's review never starts  653ms
+   × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread is below it; replay is not judged; a group better by more than that is a gain 1ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by more than the floor fails, and the record keeps both arms per group  2303ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] PASS: a candidate inside main's own spread passes, where the same drop against a steady main would fail  700ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than the tolerance  1978ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm and ends same-text, which --record refuses  2057ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/trial-reviewer-bench.test.ts > reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main's spread PASSes with exit 0; one step worse in any judged group FAILs with exit 1; a cap stop is incomplete with exit 3
++ FAIL
+ FAIL  tests/trial-reviewer-bench.test.ts > reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged against main's runs, not against a fixed rate, with a tolerance of at least 3 reviews per run
+ FAIL  tests/trial-reviewer-bench.test.ts > reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread is below it; replay is not judged; a group better by more than that is a gain
+      Tests  3 failed | 9 passed | 24 skipped (36)
+exit 
+=== mutant B: same text never detected
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-score] [AC:spec-5-2] partly counts as missed, a control finding is false only when its reproduction fails, and the three rule lines and the replay line print  785ms
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main's spread PASSes with exit 0; one step worse in any judged group FAILs with exit 1; a cap stop is incomplete with exit 3  341ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-2] the vacuous subject is reviewed --vacuous-runs times in each run, the rule judges the count per run, and a record needs 20 reviews  1560ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged against main's runs, not against a fixed rate, with a tolerance of at least 3 reviews per run 1ms
+   ↓ reviewer benchmark (sl3-07) > [AC:spec-4-2] --record writes model, scorerSha256 and attempts; a FAIL is recorded and attempts count this text hash
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once  1763ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] --baseline names another ref; a ref that git cannot show is a usage error before any review  491ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] one cap covers both arms: with room for one review, the other arm's review never starts  678ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread is below it; replay is not judged; a group better by more than that is a gain 31ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by more than the floor fails, and the record keeps both arms per group  1798ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] PASS: a candidate inside main's own spread passes, where the same drop against a steady main would fail  593ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than the tolerance  1601ms
+   × reviewer benchmark (sl3-07) > [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm and ends same-text, which --record refuses 913ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/trial-reviewer-bench.test.ts > reviewer benchmark (sl3-07) > [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm and ends same-text, which --record refuses
+      Tests  1 failed | 11 passed | 24 skipped (36)
+exit 
+=== mutant C: every group holds
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-score] [AC:spec-5-2] partly counts as missed, a control finding is false only when its reproduction fails, and the three rule lines and the replay line print  696ms
+   × reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main's spread PASSes with exit 0; one step worse in any judged group FAILs with exit 1; a cap stop is incomplete with exit 3 60ms
+     → {"r6":[3,3,2]}: expected 'PASS' to be 'FAIL' // Object.is equality
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-2] the vacuous subject is reviewed --vacuous-runs times in each run, the rule judges the count per run, and a record needs 20 reviews  1388ms
+   × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged against main's runs, not against a fixed rate, with a tolerance of at least 3 reviews per run 2ms
+   ↓ reviewer benchmark (sl3-07) > [AC:spec-4-2] --record writes model, scorerSha256 and attempts; a FAIL is recorded and attempts count this text hash
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once  1293ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] --baseline names another ref; a ref that git cannot show is a usage error before any review  430ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] one cap covers both arms: with room for one review, the other arm's review never starts  662ms
+   × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread is below it; replay is not judged; a group better by more than that is a gain 1ms
+   × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by more than the floor fails, and the record keeps both arms per group 1660ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] PASS: a candidate inside main's own spread passes, where the same drop against a steady main would fail  588ms
+   × reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than the tolerance 1587ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm and ends same-text, which --record refuses  2092ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/trial-reviewer-bench.test.ts > reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main's spread PASSes with exit 0; one step worse in any judged group FAILs with exit 1; a cap stop is incomplete with exit 3
+AssertionError: {"r6":[3,3,2]}: expected 'PASS' to be 'FAIL' // Object.is equality
+Expected: "FAIL"
+ FAIL  tests/trial-reviewer-bench.test.ts > reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged against main's runs, not against a fixed rate, with a tolerance of at least 3 reviews per run
+ FAIL  tests/trial-reviewer-bench.test.ts > reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread is below it; replay is not judged; a group better by more than that is a gain
+ FAIL  tests/trial-reviewer-bench.test.ts > reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by more than the floor fails, and the record keeps both arms per group
+    636|     expect(run.stdout.trim().split('\n')).toContain('FAIL');
+ FAIL  tests/trial-reviewer-bench.test.ts > reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than the tolerance
+      Tests  5 failed | 7 passed | 24 skipped (36)
+exit 
+=== mutant D: no gain
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-score] [AC:spec-5-2] partly counts as missed, a control finding is false only when its reproduction fails, and the three rule lines and the replay line print  704ms
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main's spread PASSes with exit 0; one step worse in any judged group FAILs with exit 1; a cap stop is incomplete with exit 3  325ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-2] the vacuous subject is reviewed --vacuous-runs times in each run, the rule judges the count per run, and a record needs 20 reviews  1391ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged against main's runs, not against a fixed rate, with a tolerance of at least 3 reviews per run 1ms
+   ↓ reviewer benchmark (sl3-07) > [AC:spec-4-2] --record writes model, scorerSha256 and attempts; a FAIL is recorded and attempts count this text hash
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once  1277ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] --baseline names another ref; a ref that git cannot show is a usage error before any review  426ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-1] one cap covers both arms: with room for one review, the other arm's review never starts  653ms
+   × reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread is below it; replay is not judged; a group better by more than that is a gain 5ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by more than the floor fails, and the record keeps both arms per group  1700ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] PASS: a candidate inside main's own spread passes, where the same drop against a steady main would fail  572ms
+   × reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than the tolerance 888ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm and ends same-text, which --record refuses  2387ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/trial-reviewer-bench.test.ts > reviewer benchmark (sl3-07) > [AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread is below it; replay is not judged; a group better by more than that is a gain
+ FAIL  tests/trial-reviewer-bench.test.ts > reviewer benchmark (sl3-07) > [AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than the tolerance
+      Tests  2 failed | 10 passed | 24 skipped (36)
+exit 

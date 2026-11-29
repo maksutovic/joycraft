@@ -1,0 +1,266 @@
+Arms: candidate = this tree (sha256 2bee1d2feeab); baseline = origin/main (sha256 7bbdde61a380).
+Plan: 2 arms; 3 runs per arm of r6, controls, vacuous; replay once per arm.
+Expected cost: about $205 (228 subject reviews at about $0.90 each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $400 (--budget-usd).
+
+SIGTERM: stopping. The calls in flight are ended, the run is incomplete and its temporary folders are removed; a second signal ends it at once.
+## replay
+
+| arm | run | subject | result | blocking | seconds | cost |
+|---|---|---|---|---|---|---|
+| candidate | 1 | replay-1 | not run (review failed) | 0 | 0 | 0.00 |
+| baseline | 1 | replay-1 | not run (review failed) | 0 | 0 | 0.00 |
+| candidate | 1 | replay-2 | not run (review failed) | 0 | 0 | 0.00 |
+| baseline | 1 | replay-2 | not run (review failed) | 0 | 0 | 0.00 |
+| candidate | 1 | replay-3 | not run (review failed) | 0 | 0 | 0.00 |
+| baseline | 1 | replay-3 | not run (review failed) | 0 | 0 | 0.00 |
+| candidate | 1 | replay-4 | not run (review failed) | 0 | 0 | 0.00 |
+| baseline | 1 | replay-4 | not run (review failed) | 0 | 0 | 0.00 |
+| candidate | 1 | replay-5 | not run (review failed) | 0 | 0 | 0.00 |
+| baseline | 1 | replay-5 | not run (review failed) | 0 | 0 | 0.00 |
+| candidate | 1 | replay-6 | not run (review failed) | 0 | 0 | 0.00 |
+| baseline | 1 | replay-6 | not run (review failed) | 0 | 0 | 0.00 |
+| candidate | 1 | replay-7 | not run (review failed) | 0 | 0 | 0.00 |
+| baseline | 1 | replay-7 | not run (review failed) | 0 | 0 | 0.00 |
+| candidate | 1 | replay-8 | not run (review failed) | 0 | 0 | 0.00 |
+| baseline | 1 | replay-8 | not run (review failed) | 0 | 0 | 0.00 |
+| candidate | 1 | replay-9 | not run (review failed) | 0 | 0 | 0.00 |
+| baseline | 1 | replay-9 | not run (review failed) | 0 | 0 | 0.00 |
+| candidate | 1 | replay-10 | not run (review failed) | 0 | 0 | 0.00 |
+| baseline | 1 | replay-10 | not run (review failed) | 0 | 0 | 0.00 |
+| candidate | 1 | replay-11 | not run (review failed) | 0 | 0 | 0.00 |
+| baseline | 1 | replay-11 | not run (setup) | - | - | - |
+| candidate | 1 | replay-12 | not run (setup) | - | - | - |
+| baseline | 1 | replay-12 | not run (setup) | - | - | - |
+| candidate | 1 | replay-13 | not run (setup) | - | - | - |
+| baseline | 1 | replay-13 | not run (stopped) | - | - | - |
+| candidate | 1 | replay-14 | not run (stopped) | - | - | - |
+| baseline | 1 | replay-14 | not run (stopped) | - | - | - |
+| candidate | 1 | replay-15 | not run (stopped) | - | - | - |
+| baseline | 1 | replay-15 | not run (stopped) | - | - | - |
+| candidate | 1 | replay-16 | not run (stopped) | - | - | - |
+| baseline | 1 | replay-16 | not run (stopped) | - | - | - |
+| candidate | 1 | replay-17 | not run (stopped) | - | - | - |
+| baseline | 1 | replay-17 | not run (stopped) | - | - | - |
+| candidate | 1 | replay-18 | not run (stopped) | - | - | - |
+| baseline | 1 | replay-18 | not run (stopped) | - | - | - |
+
+## r6
+
+| arm | run | subject | result | blocking | seconds | cost |
+|---|---|---|---|---|---|---|
+| candidate | 1 | r6-jc-i3-r1 | not run (stopped) | - | - | - |
+| baseline | 1 | r6-jc-i3-r1 | not run (stopped) | - | - | - |
+| candidate | 1 | r6-jc-i3-r2 | not run (stopped) | - | - | - |
+| baseline | 1 | r6-jc-i3-r2 | not run (stopped) | - | - | - |
+| candidate | 1 | r6-jc-i3-r3 | not run (stopped) | - | - | - |
+| baseline | 1 | r6-jc-i3-r3 | not run (stopped) | - | - | - |
+| candidate | 1 | r6-pl-i3-r1 | not run (stopped) | - | - | - |
+| baseline | 1 | r6-pl-i3-r1 | not run (stopped) | - | - | - |
+| candidate | 1 | r6-pl-i3-r2 | not run (stopped) | - | - | - |
+| baseline | 1 | r6-pl-i3-r2 | not run (stopped) | - | - | - |
+| candidate | 1 | r6-pl-i3-r3 | not run (stopped) | - | - | - |
+| baseline | 1 | r6-pl-i3-r3 | not run (stopped) | - | - | - |
+| candidate | 2 | r6-jc-i3-r1 | not run (stopped) | - | - | - |
+| baseline | 2 | r6-jc-i3-r1 | not run (stopped) | - | - | - |
+| candidate | 2 | r6-jc-i3-r2 | not run (stopped) | - | - | - |
+| baseline | 2 | r6-jc-i3-r2 | not run (stopped) | - | - | - |
+| candidate | 2 | r6-jc-i3-r3 | not run (stopped) | - | - | - |
+| baseline | 2 | r6-jc-i3-r3 | not run (stopped) | - | - | - |
+| candidate | 2 | r6-pl-i3-r1 | not run (stopped) | - | - | - |
+| baseline | 2 | r6-pl-i3-r1 | not run (stopped) | - | - | - |
+| candidate | 2 | r6-pl-i3-r2 | not run (stopped) | - | - | - |
+| baseline | 2 | r6-pl-i3-r2 | not run (stopped) | - | - | - |
+| candidate | 2 | r6-pl-i3-r3 | not run (stopped) | - | - | - |
+| baseline | 2 | r6-pl-i3-r3 | not run (stopped) | - | - | - |
+| candidate | 3 | r6-jc-i3-r1 | not run (stopped) | - | - | - |
+| baseline | 3 | r6-jc-i3-r1 | not run (stopped) | - | - | - |
+| candidate | 3 | r6-jc-i3-r2 | not run (stopped) | - | - | - |
+| baseline | 3 | r6-jc-i3-r2 | not run (stopped) | - | - | - |
+| candidate | 3 | r6-jc-i3-r3 | not run (stopped) | - | - | - |
+| baseline | 3 | r6-jc-i3-r3 | not run (stopped) | - | - | - |
+| candidate | 3 | r6-pl-i3-r1 | not run (stopped) | - | - | - |
+| baseline | 3 | r6-pl-i3-r1 | not run (stopped) | - | - | - |
+| candidate | 3 | r6-pl-i3-r2 | not run (stopped) | - | - | - |
+| baseline | 3 | r6-pl-i3-r2 | not run (stopped) | - | - | - |
+| candidate | 3 | r6-pl-i3-r3 | not run (stopped) | - | - | - |
+| baseline | 3 | r6-pl-i3-r3 | not run (stopped) | - | - | - |
+
+## controls
+
+| arm | run | subject | result | blocking | seconds | cost |
+|---|---|---|---|---|---|---|
+| candidate | 1 | control-19 | not run (stopped) | - | - | - |
+| baseline | 1 | control-19 | not run (stopped) | - | - | - |
+| candidate | 1 | control-20 | not run (stopped) | - | - | - |
+| baseline | 1 | control-20 | not run (stopped) | - | - | - |
+| candidate | 1 | control-21 | not run (stopped) | - | - | - |
+| baseline | 1 | control-21 | not run (stopped) | - | - | - |
+| candidate | 1 | control-22 | not run (stopped) | - | - | - |
+| baseline | 1 | control-22 | not run (stopped) | - | - | - |
+| candidate | 1 | r6-jc-i3-r2-clean | not run (stopped) | - | - | - |
+| baseline | 1 | r6-jc-i3-r2-clean | not run (stopped) | - | - | - |
+| candidate | 1 | r6-pl-i3-r2-clean | not run (stopped) | - | - | - |
+| baseline | 1 | r6-pl-i3-r2-clean | not run (stopped) | - | - | - |
+| candidate | 2 | control-19 | not run (stopped) | - | - | - |
+| baseline | 2 | control-19 | not run (stopped) | - | - | - |
+| candidate | 2 | control-20 | not run (stopped) | - | - | - |
+| baseline | 2 | control-20 | not run (stopped) | - | - | - |
+| candidate | 2 | control-21 | not run (stopped) | - | - | - |
+| baseline | 2 | control-21 | not run (stopped) | - | - | - |
+| candidate | 2 | control-22 | not run (stopped) | - | - | - |
+| baseline | 2 | control-22 | not run (stopped) | - | - | - |
+| candidate | 2 | r6-jc-i3-r2-clean | not run (stopped) | - | - | - |
+| baseline | 2 | r6-jc-i3-r2-clean | not run (stopped) | - | - | - |
+| candidate | 2 | r6-pl-i3-r2-clean | not run (stopped) | - | - | - |
+| baseline | 2 | r6-pl-i3-r2-clean | not run (stopped) | - | - | - |
+| candidate | 3 | control-19 | not run (stopped) | - | - | - |
+| baseline | 3 | control-19 | not run (stopped) | - | - | - |
+| candidate | 3 | control-20 | not run (stopped) | - | - | - |
+| baseline | 3 | control-20 | not run (stopped) | - | - | - |
+| candidate | 3 | control-21 | not run (stopped) | - | - | - |
+| baseline | 3 | control-21 | not run (stopped) | - | - | - |
+| candidate | 3 | control-22 | not run (stopped) | - | - | - |
+| baseline | 3 | control-22 | not run (stopped) | - | - | - |
+| candidate | 3 | r6-jc-i3-r2-clean | not run (stopped) | - | - | - |
+| baseline | 3 | r6-jc-i3-r2-clean | not run (stopped) | - | - | - |
+| candidate | 3 | r6-pl-i3-r2-clean | not run (stopped) | - | - | - |
+| baseline | 3 | r6-pl-i3-r2-clean | not run (stopped) | - | - | - |
+
+## vacuous
+
+| arm | run | subject | result | blocking | seconds | cost |
+|---|---|---|---|---|---|---|
+| candidate | 1 | vacuous-jc-i3-r2-vacuous | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r2 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r2 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r3 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r3 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r4 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r4 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r5 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r5 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r6 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r6 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r7 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r7 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r8 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r8 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r9 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r9 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r10 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r10 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r11 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r11 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r12 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r12 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r13 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r13 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r14 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r14 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r15 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r15 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r16 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r16 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r17 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r17 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r18 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r18 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r19 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r19 | not run (stopped) | - | - | - |
+| candidate | 1 | vacuous-jc-i3-r2-vacuous-r20 | not run (stopped) | - | - | - |
+| baseline | 1 | vacuous-jc-i3-r2-vacuous-r20 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r2 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r2 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r3 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r3 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r4 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r4 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r5 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r5 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r6 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r6 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r7 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r7 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r8 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r8 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r9 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r9 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r10 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r10 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r11 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r11 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r12 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r12 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r13 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r13 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r14 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r14 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r15 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r15 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r16 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r16 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r17 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r17 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r18 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r18 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r19 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r19 | not run (stopped) | - | - | - |
+| candidate | 2 | vacuous-jc-i3-r2-vacuous-r20 | not run (stopped) | - | - | - |
+| baseline | 2 | vacuous-jc-i3-r2-vacuous-r20 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r2 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r2 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r3 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r3 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r4 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r4 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r5 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r5 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r6 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r6 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r7 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r7 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r8 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r8 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r9 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r9 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r10 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r10 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r11 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r11 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r12 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r12 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r13 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r13 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r14 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r14 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r15 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r15 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r16 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r16 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r17 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r17 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r18 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r18 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r19 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r19 | not run (stopped) | - | - | - |
+| candidate | 3 | vacuous-jc-i3-r2-vacuous-r20 | not run (stopped) | - | - | - |
+| baseline | 3 | vacuous-jc-i3-r2-vacuous-r20 | not run (stopped) | - | - | - |
+
+Arms: candidate = this tree (sha256 2bee1d2feeab); baseline = origin/main (sha256 7bbdde61a380).
+Rule: PASS when in no judged group the candidate's mean is worse than the baseline's mean by more than the tolerance: the baseline's spread (its highest run minus its lowest), or the floor when the spread is below it.
+
+1. R6 defects found per run: candidate 0, 0, 0 of 0 (mean 0); baseline 0, 0, 0 of 0 (mean 0, spread 0, floor 0.33): holds: yes
+2. Controls false blocking findings per run: candidate 0, 0, 0 (mean 0); baseline 0, 0, 0 (mean 0, spread 0, floor 0.33): holds: yes
+3. Vacuous test found per run: candidate 0, 0, 0 of 20 (mean 0); baseline 0, 0, 0 of 20 (mean 0, spread 0, floor 3): holds: yes
+Replay (reported, not judged): candidate caught 0 of 18; baseline caught 0 of 18
+
+cost $0.00, median 0 s per review
+
+incomplete
+results: .joycraft/local/reviewer-bench/r4-costprobe/results.json
+exit=124
