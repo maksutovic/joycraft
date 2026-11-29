@@ -1,0 +1,15 @@
+
+> joycraft@1.13.0 test /Users/compiler/Developer/Joycraft/projects/joycraft
+> vitest tests/promises-page-text.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/projects/joycraft[39m
+
+ [32m✓[39m tests/promises-page-text.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 14:58:23
+[2m   Duration [22m 287ms[2m (transform 37ms, setup 0ms, collect 40ms, tests 50ms, environment 0ms, prepare 43ms)[22m
+
+joycraft-evidence: {"wallMs":964,"load":[5.74169921875,5.74169921875],"cores":14,"loaded":false,"argv":["pnpm","test","tests/promises-page-text.test.ts"],"exitCode":0,"timedOut":false,"revision":"32e0af9666f74c2f087e2693b112c80965284c96","dirty":false}
