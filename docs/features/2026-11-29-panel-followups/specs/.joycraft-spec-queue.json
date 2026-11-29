@@ -54,6 +54,10 @@
           {
             "path": "tests/runtime-trust-sentence.test.ts",
             "kind": "check"
+          },
+          {
+            "path": "AGENTS.md",
+            "kind": "code"
           }
         ],
         "criteria": [
