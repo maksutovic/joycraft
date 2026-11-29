@@ -716,7 +716,7 @@ async function callClaude(context, { token }, { role, cwd, prompt, budget, effor
   // Named by the job's token while the run lasts: a file named by arm with the token inside would be the job map.
   const name = `${token}.${role}`;
   writeFileSync(path.join(context.out, 'prompts', `${name}.md`), prompt);
-  const args = ['-p', prompt, '--model', model, '--effort', effort, '--setting-sources', 'project,local', '--output-format', stream ? 'stream-json' : 'json', ...(stream ? ['--verbose'] : []), '--max-budget-usd', String(budget), ...extra];
+  const args = ['-p', prompt, '--model', model, '--effort', effort, '--setting-sources', 'project,local', '--no-session-persistence', '--output-format', stream ? 'stream-json' : 'json', ...(stream ? ['--verbose'] : []), '--max-budget-usd', String(budget), ...extra];
   // Blind: the call learns its role and its job's token, never its arm, run or subject, and no variable it inherits
   // names <out>, the subjects folder or the repository (see callEnv).
   const env = callEnv(process.env, { hide: context.hide, cwd, role, token });

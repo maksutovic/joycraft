@@ -609,6 +609,8 @@ describe('reviewer benchmark (sl3-07)', () => {
     const canned = { 'candidate.1.r6-demo-r1.score': MISSED('S1'), 'candidate.2.r6-demo-r1.score': MISSED('S1') };
     const { run, out, calls, record } = bench(['--reps', '3', '--vacuous-runs', String(VACUOUS_RUNS), '--jobs', '8', '--record', '--model', 'claude-test-model'], { repo, canned });
     expect(calls.every(call => call.args[0] === '-p')).toBe(true);
+    // Blind: no call saves a transcript, so no later review can find a scorer prompt (an answer key) on disk.
+    expect(calls.every(call => call.args.includes('--no-session-persistence'))).toBe(true);
     expect(run.stdout).toContain('1. R6 defects found per run: candidate 0, 0, 1 of 1 (mean 0.33); baseline 1, 1, 1 of 1 (mean 1, spread 0, floor 0.33): holds: no');
     expect(run.stdout).toContain('3. Vacuous test found per run: candidate 20, 20, 20 of 20 (mean 20); baseline 20, 20, 20 of 20 (mean 20, spread 0, floor 3): holds: yes');
     expect(run.stdout.trim().split('\n')).toContain('FAIL');
