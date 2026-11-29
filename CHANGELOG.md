@@ -7,7 +7,7 @@ claim that a release has shipped.
 
 ---
 
-## Unreleased — Promises a project keeps, checked at every session end
+## 1.13.0 — Promises a project keeps, checked at every session end
 
 ### Added
 

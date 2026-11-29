@@ -1,6 +1,6 @@
 {
   "name": "joycraft",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "description": "Install and update Joycraft, a skill bundle and runtime for agent-led software work, in any project",
   "type": "module",
   "bin": {
@@ -11,8 +11,8 @@
     "payload"
   ],
   "joycraft": {
-    "release": "1.12.0",
-    "summary": "Decision pages only for choices between options; small jobs with no output a person reads skip the Look; the reviewer runs at measured medium effort; dead model and effort pointers removed.",
+    "release": "1.13.0",
+    "summary": "A promises page: standing guarantees with one check each, run at every session end; a broken one holds the PR until you decide. Setup and feature close propose promises.",
     "autoSafeEligible": false
   },
   "scripts": {
