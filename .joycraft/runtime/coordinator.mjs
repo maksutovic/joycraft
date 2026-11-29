@@ -129,11 +129,11 @@ export function nextCommand({ root = process.cwd(), queuePath, prefer }) {
   return `${line(['node', '.joycraft/runtime/dispatch-start.mjs', '--queue', queuePath, '--spec', spec.id, '--role', role, ...(lease ? ['--coordinator-session', lease.sessionId] : [])])}${lease ? '' : ' --native-session <your-session-id>'}`;
 }
 
-/** Files changed since the lease's baseRevision (tracked, as `git diff --name-only`), or null when the queue's lease has none. */
+/** Files changed since the lease's baseRevision (tracked, as `git diff --name-only -z`, so names stay unquoted), or null when the queue's lease has none. */
 export function changedSinceBase(root, feature) {
   const base = readLease(root, feature)?.baseRevision;
   if (!nonempty(base)) return null;
-  try { return execFileSync('git', ['diff', '--name-only', base, '--'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean); } catch { return null; }
+  try { return execFileSync('git', ['diff', '--name-only', '-z', base, '--'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\0').filter(Boolean); } catch { return null; }
 }
 
 const isStale = (lease, now, staleMinutes) => now - Date.parse(lease.heartbeatAt) >= staleMinutes * 60_000;

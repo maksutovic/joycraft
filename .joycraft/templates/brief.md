@@ -12,7 +12,8 @@ behavior together. Link existing briefs when they already own part of the scope.
 ## Context and authorization
 
 Link relevant existing decisions/facts and record the authorization already given.
-Keep assumptions explicit. Remove the example decision when no choice is needed.
+Keep assumptions explicit, and add the confirmed restatement of a long request
+with the user's corrections in their words. Remove the example decision when no choice is needed.
 
 ## Goals
 

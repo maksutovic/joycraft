@@ -4,8 +4,9 @@
 // plain line, then stays quiet about that version for seven days. An automatic update
 // or a migration prints JSON for the flow in references/update.md. The one request reads the public package document
 // (every version's metadata, about 25 KB compressed), never project data.
-import { lstatSync, mkdirSync, openSync, closeSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { existsSync, lstatSync, mkdirSync, openSync, closeSync, readFileSync, realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const registry = 'https://registry.npmjs.org/joycraft';
@@ -26,9 +27,28 @@ const readJson = path => {
   } catch { return {}; }
 };
 
-/** Return the path of a file in .joycraft/local, or null when a parent is a link. */
-function localPath(root, name) {
-  let current = resolve(root);
+/**
+ * Where settings, snooze and cache live: the same project folder in the repo's main
+ * checkout when root is in a linked worktree and Joycraft is installed there, else root.
+ */
+export function sharedRoot(root) {
+  try {
+    const listing = execFileSync('git', ['worktree', 'list', '--porcelain'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: deadline });
+    const listed = [...listing.matchAll(/^worktree (.+)$/gm)].map(match => match[1]);
+    if (!listed.length || !existsSync(listed[0])) return root;
+    const trees = listed.filter(path => existsSync(path)).map(path => realpathSync(path));
+    const here = realpathSync(root);
+    const own = trees.filter(tree => here === tree || here.startsWith(`${tree}${sep}`)).sort((a, b) => b.length - a.length)[0];
+    if (!own || own === trees[0]) return root;
+    const counterpart = join(trees[0], relative(own, here));
+    if (existsSync(join(counterpart, '.joycraft', 'installation.json'))) return counterpart;
+  } catch { /* not a Git repo */ }
+  return root;
+}
+
+/** Return the path of a file in base's .joycraft/local, or null when a parent is a link. */
+function localPath(base, name) {
+  let current = resolve(base);
   for (const part of ['.joycraft', 'local']) {
     current = join(current, part);
     try { if (!lstatSync(current).isDirectory()) return null; }
@@ -102,16 +122,16 @@ async function latestRelease(root, { fetcher, now }) {
   } finally { release(); }
 }
 
-export async function check(root, { fetcher = fetch, now = Date.now() } = {}) {
+export async function check(root, { fetcher = fetch, now = Date.now(), base = sharedRoot(root) } = {}) {
   const installed = readJson(join(root, '.joycraft/installation.json')).joycraft;
   if (typeof installed !== 'string' || !stable.test(installed)) return null;
-  const { update = {} } = readJson(join(root, '.joycraft/local/preferences.json'));
+  const { update, snoozes } = updateSettings(root, base);
   const policy = policies.includes(update.policy) ? update.policy : 'notify';
   if (policy === 'off') return null;
-  const cache = await latestRelease(root, { fetcher, now });
+  const cache = await latestRelease(base, { fetcher, now });
   const latest = cache?.version;
   if (typeof latest !== 'string' || !isNewer(latest, installed)) return null;
-  if (update.snoozed?.version === latest && now < update.snoozed.until) return null;
+  if (snoozes.some(snoozed => snoozed?.version === latest && now < snoozed.until)) return null;
   const kind = updateKind(latest, installed);
   const summary = cache.summary || 'See the changelog for what changed.';
   if (update.pin === true) return { action: 'note', installed, latest, kind, message: `Joycraft ${latest} is available. This project stays on ${installed} by choice.` };
@@ -135,6 +155,18 @@ function describe(releases) {
   return `${shown.join(' ')}${more > 0 ? ` and ${more} more.` : ''}`;
 }
 
+/**
+ * The update settings for root. Every write goes to base's file and changes one key there.
+ * A linked worktree's own file is only read: it supplies each key that base's file does
+ * not set, and a snooze in either file holds. So a write changes the key it sets and no other.
+ */
+function updateSettings(root, base) {
+  const { update: shared = {} } = readJson(join(base, '.joycraft/local/preferences.json'));
+  if (base === root) return { update: shared, snoozes: [shared?.snoozed] };
+  const { update: own = {} } = readJson(join(root, '.joycraft/local/preferences.json'));
+  return { update: { ...own, ...shared }, snoozes: [shared?.snoozed, own?.snoozed] };
+}
+
 function savePreference(root, change) {
   const path = localPath(root, 'preferences.json');
   if (!path) throw new Error('.joycraft/local is not a plain directory');
@@ -142,17 +174,17 @@ function savePreference(root, change) {
   return writeLocal(root, 'preferences.json', { ...preferences, update: change(preferences.update ?? {}) });
 }
 
-export const snooze = (root, version, now = Date.now()) => {
+export const snooze = (root, version, now = Date.now(), base = sharedRoot(root)) => {
   if (!stable.test(version ?? '')) throw new Error('Snooze needs a version');
-  return savePreference(root, update => ({ ...update, snoozed: { version, until: now + snoozeFor } }));
+  return savePreference(base, update => ({ ...update, snoozed: { version, until: now + snoozeFor } }));
 };
 
 export const setPolicy = (root, policy) => {
   if (!policies.includes(policy)) throw new Error(`Policy must be one of: ${policies.join(', ')}`);
-  return savePreference(root, update => ({ ...update, policy }));
+  return savePreference(sharedRoot(root), update => ({ ...update, policy }));
 };
 
-export const setPin = (root, pin) => savePreference(root, update => ({ ...update, pin }));
+export const setPin = (root, pin) => savePreference(sharedRoot(root), update => ({ ...update, pin }));
 
 /** The one line for a release the user only needs to hear about; null when the JSON flow applies. */
 export function notice(result) {
@@ -165,11 +197,12 @@ export async function main(argv, root = process.cwd(), options = {}) {
   const [command = 'check', value] = argv;
   if (command === 'check') {
     let result = null;
-    try { result = await check(root, options); } catch { /* a version check never stops a session */ }
+    const base = sharedRoot(root);
+    try { result = await check(root, { ...options, base }); } catch { /* a version check never stops a session */ }
     const line = notice(result);
     if (line) {
       console.log(line);
-      try { snooze(root, result.latest, options.now ?? Date.now()); } catch { /* the line still showed */ }
+      try { snooze(root, result.latest, options.now ?? Date.now(), base); } catch { /* the line still showed */ }
     } else if (result) console.log(JSON.stringify(result, null, 2));
     return result;
   }
