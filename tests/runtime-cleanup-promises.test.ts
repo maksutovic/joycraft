@@ -53,6 +53,18 @@ describe('tidy runs the promises page', () => {
     expect(found[0]).toMatchObject({ check: 'promise', path: PAGE, line: rowLine(1), detail: 'Promise broke: Search stays fast (exit 3 exit 3)', fixable: false });
   });
 
+  it('[AC:spec-1-2] a fenced format example above the table is not run', () => {
+    const root = project();
+    const fenced = ['# Promises', '', 'Format:', '', '```markdown', '| Promise | Check | Why |', '|---|---|---|', '| Example | `touch example-ran.txt; exit 9` | Shows the format |', '```', '',
+      '| Promise | Check | Why |', '|---|---|---|', '| Real one holds | `exit 4` | It matters |', ''].join('\n');
+    put(root, PAGE, fenced);
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'page');
+    const found = promises(tidy(root).findings);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatchObject({ path: PAGE, line: 13, detail: 'Promise broke: Real one holds (exit 4 exit 4)' });
+    expect(existsSync(join(root, 'example-ran.txt'))).toBe(false);
+  });
+
   it('[AC:spec-1-3] missing tool is skipped, and so is a command past its timeout', () => {
     const root = project(['| Lint is clean | `definitely-not-a-tool-xyz --check` | Style |']);
     const out = tidy(root);

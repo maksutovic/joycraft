@@ -52,6 +52,21 @@ const files = (dir: string, base = dir): string[] => readdirSync(dir).flatMap(na
 }).sort();
 
 describe('close.mjs --feature', () => {
+  // Spec: docs/features/2026-11-29-promises-page/specs/01-run-promises.md
+  it('[AC:spec-1-8] a broken promise runs once per close and prints one Hold the push line', () => {
+    const root = fixture();
+    const counter = join(realpathSync(mkdtempSync(join(tmpdir(), 'jc-close-promise-'))), 'runs.txt');
+    dirs.push(dirname(counter));
+    put(join(root, 'docs/context/promises.md'), `# Promises\n\n| Promise | Check | Why |\n|---|---|---|\n| It holds | \`echo run >> '${counter}'; exit 4\` | Counted |\n`);
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'promises');
+    const result = runClose(root, '--context', context);
+    expect(result.status, result.stderr).toBe(0);
+    expect(readFileSync(counter, 'utf8')).toBe('run\n');
+    const held = result.stdout.split('\n').filter(line => line.startsWith('Hold the push'));
+    expect(held).toHaveLength(1);
+    expect(held[0]).toContain('docs/context/promises.md:5: Promise broke: It holds');
+  });
+
   it('[AC:sl3-05-close] a done, accepted queue closes with at most 2 commits, an archived folder, a released lease and the one line', () => {
     const root = fixture();
     const before = Number(git(root, 'rev-list', '--count', 'HEAD'));

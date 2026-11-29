@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "joycraft": "1.12.0",
-  "tag": "payload-a1fad7bd2f1a",
-  "sourceRevision": "a1fad7bd2f1a94525933318fb6822275796d62302638d45621b7af420dab769b",
+  "tag": "payload-2fbc145a075e",
+  "sourceRevision": "2fbc145a075e931429c8a016bf7336a54d46e294f26078d3acd07dfc5cf749d0",
   "harness": "claude",
   "hosts": [
     "claude",
@@ -258,7 +258,7 @@
     },
     {
       "path": ".joycraft/runtime/cleanup.mjs",
-      "sha256": "1d55aaac3feb10b602af288e31f368c5b38ed271ff8eab9d5f8c2de11943becf"
+      "sha256": "6183d861a189547fdf709e46f7e4882cd6684895dbf72bd24b959c98eb998a52"
     },
     {
       "path": ".joycraft/runtime/close.mjs",

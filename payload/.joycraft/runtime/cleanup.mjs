@@ -673,14 +673,15 @@ function tableCells(line) {
 
 /**
  * The rows of the first `| Promise | Check | Why |` table on the promises page
- * (`<paths.context>/promises.md`): `{ line, promise, command }`, command null
+ * (`<paths.context>/promises.md`), outside fenced code: `{ line, promise, command }`, command null
  * when the Check cell holds no backticked command. No page gives no rows.
  */
 export function promiseRows(root, context) {
   const page = path.posix.join(context, 'promises.md');
   let text;
   try { if (!statSync(path.join(root, page)).isFile()) return { page, rows: [] }; text = readFileSync(path.join(root, page), 'utf8'); } catch { return { page, rows: [] }; }
-  const lines = text.split(/\r?\n/);
+  // A fenced format example is not the table: blank it, keeping line numbers.
+  const lines = blankFences(text.replace(/\r\n/g, '\n')).split('\n');
   const header = lines.findIndex(line => /^\|?\s*Promise\s*\|\s*Check\s*\|\s*Why\s*\|?\s*$/i.test(line.trim()));
   if (header === -1) return { page, rows: [] };
   const rows = [];
