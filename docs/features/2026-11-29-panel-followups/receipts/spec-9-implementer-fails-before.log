@@ -1,0 +1,826 @@
+
+> joycraft@1.11.0 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+> vitest tests/trial-reviewer-bench.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups[39m
+
+ [31m❯[39m tests/trial-reviewer-bench.test.ts [2m([22m[2m32 tests[22m[2m | [22m[31m25 failed[39m[2m)[22m[33m 10830[2mms[22m[39m
+   [32m✓[39m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-args] without --subjects it exits 2 with its usage line; --help exits 0; the source holds no home path[32m 58[2mms[22m[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-score] [AC:spec-5-2] partly counts as missed, a control finding is false only when its reproduction fails, and the three rule lines and the replay line print[39m[33m 557[2mms[22m[39m
+[31m     → candidate: expected { replay: { caught: +0, of: 2 }, …(3) } to deeply equal { replay: { caught: 1, of: 2 }, …(3) }[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main's spread PASSes with exit 0; one step worse in any judged group FAILs with exit 1; a cap stop is incomplete with exit 3 [33m 313[2mms[22m[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-today] <out>/today holds byte copies of the four reviewer files, and a saved prompt points at the copies the review reads[39m[33m 382[2mms[22m[39m
+[31m     → Cannot read properties of undefined (reading 'args')[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-score] each R6 and vacuous review runs in a copy of its subject[39m[33m 399[2mms[22m[39m
+[31m     → r6-demo-r1.review: expected undefined to be defined[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-score] a subject that cannot be copied, or a review that exits non-zero with no output, makes the run incomplete[39m[33m 584[2mms[22m[39m
+[31m     → expected [] to deeply equal [ 'vacuous-demo-vacuous.review' ][39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-bar] the cap reserves each call's budget when it starts, so calls in flight cannot overrun it[39m[33m 375[2mms[22m[39m
+[31m     → expected [] to have a length of 1 but got +0[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-2] the vacuous subject is reviewed --vacuous-runs times in each run, the rule judges the count per run, and a record needs 5 reviews[39m[33m 423[2mms[22m[39m
+[31m     → expected [] to have a length of 5 but got +0[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged against main's runs, not against a fixed rate, with a tolerance of at least 3 reviews per run[39m[32m 0[2mms[22m[39m
+[31m     → expected 5 to be 20 // Object.is equality[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-score] a failed scorer call makes the subject incomplete, not missed[39m[33m 342[2mms[22m[39m
+[31m     → expected { arm: 'candidate', rep: 1, …(11) } to match object { incomplete: true, …(1) }
+(11 matching properties omitted from actual)[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-current] --record refuses to overwrite the record from an incomplete run [33m 404[2mms[22m[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m--reviewer vanilla runs the built-in /code-review with no Joycraft text, and its important findings block[39m[33m 319[2mms[22m[39m
+[31m     → Cannot read properties of undefined (reading 'args')[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m--reviewer pstack installs its .claude/ in the subject, starts with /poteto-mode, and logs the skill read and dropped runners[39m[33m 400[2mms[22m[39m
+[31m     → Cannot read properties of undefined (reading 'pstack')[39m
+   [32m✓[39m reviewer benchmark (sl3-07)[2m > [22mAGENTS.md holds the reviewer benchmark row in ## Commands[32m 0[2mms[22m[39m
+   [32m✓[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-4-3] the context page says where the maintainer's subjects folder is and what it holds[32m 0[2mms[22m[39m
+   [32m✓[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-4-1] the bar comment no longer claims it was written before any run, and names the commits that set it[32m 0[2mms[22m[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-4-2] --record writes model, scorerSha256 and attempts; a FAIL is recorded and attempts count this text hash[39m[33m 555[2mms[22m[39m
+[31m     → expected 3 to be 1 // Object.is equality[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once[39m[33m 1251[2mms[22m[39m
+[31m     → expected 3 to be +0 // Object.is equality[39m
+   [33m[2m✓[22m[39m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-1] --baseline names another ref; a ref that git cannot show is a usage error before any review [33m 426[2mms[22m[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-1] one cap covers both arms: with room for one review, the other arm's review never starts[39m[33m 373[2mms[22m[39m
+[31m     → expected [] to have a length of 1 but got +0[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread is below it; replay is not judged; a group better by more than that is a gain[39m[32m 1[2mms[22m[39m
+[31m     → expected { name: 'r6', spread: 2, …(3) } to match object { spread: 2, tolerance: 2, …(2) }
+(2 matching properties omitted from actual)[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by more than the floor fails, and the record keeps both arms per group[39m[33m 538[2mms[22m[39m
+[31m     → expected 'Arms: candidate = this tree (sha256 d…' to contain '1. R6 defects found per run: candidat…'[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-2] [AC:spec-5-4] PASS: a candidate inside main's own spread passes, where the same drop against a steady main would fail[39m[33m 477[2mms[22m[39m
+[31m     → expected 'Arms: candidate = this tree (sha256 d…' to contain '1. R6 defects found per run: candidat…'[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than the tolerance[39m[33m 534[2mms[22m[39m
+[31m     → expected 'Arms: candidate = this tree (sha256 d…' to contain '3. Vacuous test found per run: candid…'[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm and ends same-text, which --record refuses[39m[33m 549[2mms[22m[39m
+[31m     → expected 0 to be greater than 0[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-3] the text hash covers each file's name and length, so text moved from one file to the next is another text[39m[32m 158[2mms[22m[39m
+[31m     → expected '3b955afab7deb11ecc2244a777b228b784eab…' not to be '3b955afab7deb11ecc2244a777b228b784eab…' // Object.is equality[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-1] blind: a review gets no arm name in its environment, arguments, prompt or folder, and no score, scorer prompt or earlier result is under any folder it can read[39m[33m 789[2mms[22m[39m
+[31m     → expected 3 to be +0 // Object.is equality[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-2] the tolerance of a group is never below its floor, a named constant with its reason beside it[39m[32m 0[2mms[22m[39m
+[31m     → expected undefined to deeply equal { r6: { counts: 1, per: 'arm' }, …(2) }[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-2] simulated default runs: an equal text fails at most 10% of 200 runs, and a text whose vacuous rate drops from 0.8 to 0.5 fails at least 80%[39m[32m 9[2mms[22m[39m
+[31m     → equal text, seed 1: expected 74 to be less than or equal to 20[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-4] --record keeps real comparisons only: not fewer than 2 runs per arm and not another reviewer's run, also through --from[39m[32m 0[2mms[22m[39m
+[31m     → expected [Function] to throw an error[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-4] a review that exits 0 with no parseable result makes the run incomplete, never a clean control[39m[33m 611[2mms[22m[39m
+[31m     → expected 'Arms: candidate = this tree (sha256 d…' to contain '| control-3 | not run (review unparse…'[39m
+[31m   [31m×[31m reviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-current] the recorded run passes the bar and reviewed the reviewer text in this tree[39m[32m 1[2mms[22m[39m
+[31m     → expected '88b2e3be829cf4fa82e561aa3e721ee464b80…' to be '3b955afab7deb11ecc2244a777b228b784eab…' // Object.is equality[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 25 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-score] [AC:spec-5-2] partly counts as missed, a control finding is false only when its reproduction fails, and the three rule lines and the replay line print
+[31m[1mAssertionError[22m: candidate: expected { replay: { caught: +0, of: 2 }, …(3) } to deeply equal { replay: { caught: 1, of: 2 }, …(3) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "controls": {[22m
+[2m      "counts": [[22m
+[32m-       1,[39m
+[31m+       0,[39m
+[2m      ],[22m
+[2m    },[22m
+[2m    "r6": {[22m
+[2m      "counts": [[22m
+[32m-       1,[39m
+[31m+       0,[39m
+[2m      ],[22m
+[32m-     "of": 1,[39m
+[31m+     "of": 0,[39m
+[2m    },[22m
+[2m    "replay": {[22m
+[32m-     "caught": 1,[39m
+[31m+     "caught": 0,[39m
+[2m      "of": 2,[22m
+[2m    },[22m
+[2m    "vacuous": {[22m
+[2m      "counts": [[22m
+[32m-       1,[39m
+[31m+       0,[39m
+[2m      ],[22m
+[2m      "of": 1,[22m
+[2m    },[22m
+[2m  }[22m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m165:48[22m[39m
+    [90m163| [39m    const results = JSON.parse(readFileSync(join(out, 'results.json'),…
+    [90m164| [39m    [35mfor[39m ([35mconst[39m name [35mof[39m [[32m'candidate'[39m[33m,[39m [32m'baseline'[39m]) {
+    [90m165| [39m      expect(results.summary.arms[name], name).toEqual({ replay: { cau…
+    [90m   | [39m                                               [31m^[39m
+    [90m166| [39m      expect(results.records.find((record: { id: string; arm: string }…
+    [90m167| [39m    }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-today] <out>/today holds byte copies of the four reviewer files, and a saved prompt points at the copies the review reads
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'args')[39m
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m211:31[22m[39m
+    [90m209| [39m    const reviewCall = calls.find(call => call.key === 'replay-1.revie…
+    [90m210| [39m    // The review reads its own copies, outside <out> (blind, [AC:spec…
+    [90m211| [39m    const copies = reviewCall.args[reviewCall.args.indexOf('--add-dir'…
+    [90m   | [39m                              [31m^[39m
+    [90m212| [39m    for (const [name, file] of REVIEWER_FILES) expect(reviewCall.text[…
+    [90m213| [39m    const prompt = readFileSync(join(out, 'prompts', 'candidate.rep1.r…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-score] each R6 and vacuous review runs in a copy of its subject
+[31m[1mAssertionError[22m: r6-demo-r1.review: expected undefined to be defined[39m
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m225:25[22m[39m
+    [90m223| [39m    for (const key of ['r6-demo-r1.review', 'vacuous-demo-vacuous.revi…
+    [90m224| [39m      [35mconst[39m call [33m=[39m calls[33m.[39m[34mfind[39m(item [33m=>[39m item[33m.[39mkey [33m===[39m key)[33m;[39m
+    [90m225| [39m      [34mexpect[39m(call[33m,[39m key)[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m   | [39m                        [31m^[39m
+    [90m226| [39m      [34mexpect[39m(call[33m.[39mreadme[33m,[39m key)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m227| [39m    }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-score] a subject that cannot be copied, or a review that exits non-zero with no output, makes the run incomplete
+[31m[1mAssertionError[22m: expected [] to deeply equal [ 'vacuous-demo-vacuous.review' ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   "vacuous-demo-vacuous.review",[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m245:53[22m[39m
+    [90m243| [39m
+    [90m244| [39m    const reviewFails = bench(['--only', 'vacuous'], { fail: 'vacuous-…
+    [90m245| [39m    expect(reviewFails.calls.map(call => call.key)).toEqual(['vacuous-…
+    [90m   | [39m                                                    [31m^[39m
+    [90m246| [39m    expect(reviewFails.run.stdout).toContain('| vacuous-demo-vacuous |…
+    [90m247| [39m    [34mexpect[39m(reviewFails[33m.[39mrun[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m3[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-bar] the cap reserves each call's budget when it starts, so calls in flight cannot overrun it
+[31m[1mAssertionError[22m: expected [] to have a length of 1 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m254:64[22m[39m
+    [90m252| [39m    // a second review no longer fits, so it never starts. Counting on…
+    [90m253| [39m    const { run, calls } = bench(['--only', 'r6,vacuous', '--budget-us…
+    [90m254| [39m    expect(calls.filter(call => call.key.endsWith('.review'))).toHaveL…
+    [90m   | [39m                                                               [31m^[39m
+    [90m255| [39m    [34mexpect[39m(run[33m.[39mstdout)[33m.[39m[34mtoContain[39m([32m'not run (cap)'[39m)[33m;[39m
+    [90m256| [39m    [34mexpect[39m(run[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m3[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-2] the vacuous subject is reviewed --vacuous-runs times in each run, the rule judges the count per run, and a record needs 5 reviews
+[31m[1mAssertionError[22m: expected [] to have a length of 5 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 5[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m264:78[22m[39m
+    [90m262| [39m  it(`[AC:spec-5-2] the vacuous subject is reviewed --vacuous-runs tim…
+    [90m263| [39m    const { run, out, calls } = bench(['--only', 'vacuous', '--vacuous…
+    [90m264| [39m    expect(calls.filter(call => call.key === 'vacuous-demo-vacuous.rev…
+    [90m   | [39m                                                                             [31m^[39m
+    [90m265| [39m    expect(JSON.parse(readFileSync(join(out, 'results.json'), 'utf8'))…
+    [90m266| [39m    expect(run.stdout).toContain('3. Vacuous test found per run: 5 of …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged against main's runs, not against a fixed rate, with a tolerance of at least 3 reviews per run
+[31m[1mAssertionError[22m: expected 5 to be 20 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 20[39m
+[31m+ 5[39m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m278:26[22m[39m
+    [90m276| [39m  it('[AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is jud…
+    [90m277| [39m    // 20 reviews per run, not 5: see the comment on VACUOUS_RUNS for …
+    [90m278| [39m    [34mexpect[39m([33mVACUOUS_RUNS[39m)[33m.[39m[34mtoBe[39m([34m20[39m)[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m279| [39m    /** Three runs of 20 reviews per arm; `caught[i]` reviews of run i…
+    [90m280| [39m    const runs = (name: string, caught: number[]) => caught.flatMap((c…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-score] a failed scorer call makes the subject incomplete, not missed
+[31m[1mAssertionError[22m: expected { arm: 'candidate', rep: 1, …(11) } to match object { incomplete: true, …(1) }
+(11 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "incomplete": true,[22m
+[32m-   "why": "score failed",[39m
+[31m+   "why": "review failed",[39m
+[2m  }[22m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m305:20[22m[39m
+    [90m303| [39m    const { run, out } = bench(['--only', 'vacuous'], { fail: 'vacuous…
+    [90m304| [39m    const record = JSON.parse(readFileSync(join(out, 'results.json'), …
+    [90m305| [39m    expect(record).toMatchObject({ incomplete: true, why: 'score faile…
+    [90m   | [39m                   [31m^[39m
+    [90m306| [39m    [34mexpect[39m(record[33m.[39mcaught)[33m.[39m[34mtoBeUndefined[39m()[33m;[39m
+    [90m307| [39m    expect(run.stdout).toContain('| vacuous-demo-vacuous | not run (sc…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m--reviewer vanilla runs the built-in /code-review with no Joycraft text, and its important findings block
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'args')[39m
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m326:17[22m[39m
+    [90m324| [39m    const { run, out, calls } = bench(['--only', 'vacuous', '--reviewe…
+    [90m325| [39m    const call = calls.find(item => item.key === 'vacuous-demo-vacuous…
+    [90m326| [39m    [34mexpect[39m(call[33m.[39margs)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'--append-system-prompt'[39m)[33m;[39m
+    [90m   | [39m                [31m^[39m
+    [90m327| [39m    [34mexpect[39m(call[33m.[39margs)[33m.[39m[34mtoContain[39m([32m'stream-json'[39m)[33m;[39m
+    [90m328| [39m    expect(call.args[call.args.indexOf('-p') + 1].startsWith('/code-re…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m--reviewer pstack installs its .claude/ in the subject, starts with /poteto-mode, and logs the skill read and dropped runners
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'pstack')[39m
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m354:17[22m[39m
+    [90m352| [39m    const { out, calls } = bench(['--only', 'vacuous', '--reviewer', '…
+    [90m353| [39m    const call = calls.find(item => item.key === 'vacuous-demo-vacuous…
+    [90m354| [39m    [34mexpect[39m(call[33m.[39mpstack)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   | [39m                [31m^[39m
+    [90m355| [39m    expect(call.args[call.args.indexOf('-p') + 1].startsWith('/poteto-…
+    [90m356| [39m    const record = JSON.parse(readFileSync(join(out, 'results.json'), …
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-4-2] --record writes model, scorerSha256 and attempts; a FAIL is recorded and attempts count this text hash
+[31m[1mAssertionError[22m: expected 3 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 3[39m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m392:30[22m[39m
+    [90m390| [39m    writeFileSync(record, JSON.stringify({ textSha256: 'other-text', a…
+    [90m391| [39m    const first = bench([...full, '--model', 'claude-test-model'], { r…
+    [90m392| [39m    [34mexpect[39m(first[33m.[39mrun[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   | [39m                             [31m^[39m
+    [90m393| [39m    expect(first.run.stdout).toContain('recorded scripts/trial/reviewe…
+    [90m394| [39m    [35mconst[39m one [33m=[39m [33mJSON[39m[33m.[39m[34mparse[39m([34mreadFileSync[39m(record[33m,[39m [32m'utf8'[39m))[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-1] by default a run reviews the same subjects with origin/main's text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once
+[31m[1mAssertionError[22m: expected 3 to be +0 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 3[39m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m407:24[22m[39m
+    [90m405| [39m    [35mconst[39m repo [33m=[39m [34mtwoArmRepo[39m()[33m;[39m
+    [90m406| [39m    [35mconst[39m { run[33m,[39m out[33m,[39m calls } [33m=[39m [34mbench[39m([][33m,[39m { repo[33m,[39m reps[33m:[39m [32m''[39m })[33m;[39m
+    [90m407| [39m    [34mexpect[39m(run[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m   | [39m                       [31m^[39m
+    [90m408| [39m    const shown = (file: string) => execFileSync('git', ['show', `orig…
+    [90m409| [39m    [35mfor[39m ([35mconst[39m [name[33m,[39m file] [35mof[39m [33mREVIEWER_FILES[39m) {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-1] one cap covers both arms: with room for one review, the other arm's review never starts
+[31m[1mAssertionError[22m: expected [] to have a length of 1 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m473:64[22m[39m
+    [90m471| [39m  it('[AC:spec-5-1] one cap covers both arms: with room for one review…
+    [90m472| [39m    const { run, calls } = bench(['--only', 'vacuous', '--budget-usd',…
+    [90m473| [39m    expect(calls.filter(call => call.key.endsWith('.review'))).toHaveL…
+    [90m   | [39m                                                               [31m^[39m
+    [90m474| [39m    [34mexpect[39m(run[33m.[39mstdout)[33m.[39m[34mtoContain[39m([32m'not run (cap)'[39m)[33m;[39m
+    [90m475| [39m    [34mexpect[39m(run[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m3[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main's spread, or the floor when the spread is below it; replay is not judged; a group better by more than that is a gain
+[31m[1mAssertionError[22m: expected { name: 'r6', spread: 2, …(3) } to match object { spread: 2, tolerance: 2, …(2) }
+(2 matching properties omitted from actual)[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[2m    "gain": false,[22m
+[2m    "holds": true,[22m
+[2m    "spread": 2,[22m
+[32m-   "tolerance": 2,[39m
+[2m  }[22m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m484:84[22m[39m
+    [90m482| [39m    [34mexpect[39m(inside[33m.[39mgains)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m483| [39m    expect(inside.rules.map((rule: { name: string }) => rule.name)).to…
+    [90m484| [39m    expect(ruleOf(summaryOf(arm([6, 5, 6], [0, 0, 1], [15, 15, 15]), M…
+    [90m   | [39m                                                                                   [31m^[39m
+    [90m485| [39m    // Worse by exactly the spread holds; a third of a defect more doe…
+    [90m486| [39m    expect(ruleOf(summaryOf(arm([3, 3, 3], [0, 1, 0], MAIN_VACUOUS), M…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by more than the floor fails, and the record keeps both arms per group
+[31m[1mAssertionError[22m: expected 'Arms: candidate = this tree (sha256 d…' to contain '1. R6 defects found per run: candidat…'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1. R6 defects found per run: candidate 0, 0, 1 of 1 (mean 0.33); baseline 1, 1, 1 of 1 (mean 1, spread 0, floor 0.33): holds: no[39m
+[31m+ Arms: candidate = this tree (sha256 def422304d5e); baseline = origin/main (sha256 3b955afab7de).[39m
+[31m+ Plan: 2 arms; 3 runs per arm of r6, controls, vacuous; replay once per arm.[39m
+[31m+ Expected cost: about $41 (46 subject reviews at about $0.90 each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $400 (--budget-usd).[39m
+[31m+[39m
+[31m+ ## replay[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | replay-1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | replay-1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 1 | replay-2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | replay-2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ ## r6[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ ## controls[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ ## vacuous[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 1 | vacuous-demo-vacuous-r2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | vacuous-demo-vacuous-r2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 1 | vacuous-demo-vacuous-r3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | vacuous-demo-vacuous-r3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 1 | vacuous-demo-vacuous-r4 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | vacuous-demo-vacuous-r4 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 1 | vacuous-demo-vacuous-r5 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | vacuous-demo-vacuous-r5 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | vacuous-demo-vacuous-r2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | vacuous-demo-vacuous-r2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | vacuous-demo-vacuous-r3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | vacuous-demo-vacuous-r3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | vacuous-demo-vacuous-r4 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | vacuous-demo-vacuous-r4 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | vacuous-demo-vacuous-r5 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | vacuous-demo-vacuous-r5 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | vacuous-demo-vacuous-r2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | vacuous-demo-vacuous-r2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | vacuous-demo-vacuous-r3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | vacuous-demo-vacuous-r3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | vacuous-demo-vacuous-r4 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | vacuous-demo-vacuous-r4 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | vacuous-demo-vacuous-r5 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | vacuous-demo-vacuous-r5 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ Arms: candidate = this tree (sha256 def422304d5e); baseline = origin/main (sha256 3b955afab7de).[39m
+[31m+ Rule: PASS when in no judged group the candidate's mean is worse than the baseline's mean by more than the baseline's spread (its highest run minus its lowest).[39m
+[31m+[39m
+[31m+ 1. R6 defects found per run: candidate 0, 0, 0 of 0 (mean 0); baseline 0, 0, 0 of 0 (mean 0, spread 0): holds: yes[39m
+[31m+ 2. Controls false blocking findings per run: candidate 0, 0, 0 (mean 0); baseline 0, 0, 0 (mean 0, spread 0): holds: yes[39m
+[31m+ 3. Vacuous test found per run: candidate 0, 0, 0 of 5 (mean 0); baseline 0, 0, 0 of 5 (mean 0, spread 0): holds: yes[39m
+[31m+ Replay (reported, not judged): candidate caught 0 of 2; baseline caught 0 of 2[39m
+[31m+[39m
+[31m+ cost $0.00, median 0 s per review[39m
+[31m+[39m
+[31m+ incomplete[39m
+[31m+ results: ../jc-reviewer-bench-1cTfDd/out/results.json[39m
+[31m+ not recorded: the run is incomplete, so scripts/trial/reviewer-bench.json keeps its last complete run[39m
+[31m+[39m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m526:24[22m[39m
+    [90m524| [39m    const { run, out, calls, record } = bench(['--reps', '3', '--vacuo…
+    [90m525| [39m    [34mexpect[39m(calls[33m.[39m[34mevery[39m(call [33m=>[39m call[33m.[39margs[[34m0[39m] [33m===[39m [32m'-p'[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m526| [39m    expect(run.stdout).toContain('1. R6 defects found per run: candida…
+    [90m   | [39m                       [31m^[39m
+    [90m527| [39m    expect(run.stdout).toContain('3. Vacuous test found per run: candi…
+    [90m528| [39m    [34mexpect[39m(run[33m.[39mstdout[33m.[39m[34mtrim[39m()[33m.[39m[34msplit[39m([32m'\n'[39m))[33m.[39m[34mtoContain[39m([32m'FAIL'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-2] [AC:spec-5-4] PASS: a candidate inside main's own spread passes, where the same drop against a steady main would fail
+[31m[1mAssertionError[22m: expected 'Arms: candidate = this tree (sha256 d…' to contain '1. R6 defects found per run: candidat…'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1. R6 defects found per run: candidate 0, 0, 1 of 1 (mean 0.33); baseline 1, 0, 1 of 1 (mean 0.67, spread 1): holds: yes[39m
+[31m+ Arms: candidate = this tree (sha256 def422304d5e); baseline = origin/main (sha256 3b955afab7de).[39m
+[31m+ Plan: 2 arms; 3 runs per arm of r6, controls, vacuous; replay once per arm.[39m
+[31m+ Expected cost: about $20 (22 subject reviews at about $0.90 each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $400 (--budget-usd).[39m
+[31m+[39m
+[31m+ ## replay[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | replay-1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | replay-1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 1 | replay-2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | replay-2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ ## r6[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ ## controls[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ ## vacuous[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ Arms: candidate = this tree (sha256 def422304d5e); baseline = origin/main (sha256 3b955afab7de).[39m
+[31m+ Rule: PASS when in no judged group the candidate's mean is worse than the baseline's mean by more than the baseline's spread (its highest run minus its lowest).[39m
+[31m+[39m
+[31m+ 1. R6 defects found per run: candidate 0, 0, 0 of 0 (mean 0); baseline 0, 0, 0 of 0 (mean 0, spread 0): holds: yes[39m
+[31m+ 2. Controls false blocking findings per run: candidate 0, 0, 0 (mean 0); baseline 0, 0, 0 (mean 0, spread 0): holds: yes[39m
+[31m+ 3. Vacuous test found per run: candidate 0, 0, 0 of 1 (mean 0); baseline 0, 0, 0 of 1 (mean 0, spread 0): holds: yes[39m
+[31m+ Replay (reported, not judged): candidate caught 0 of 2; baseline caught 0 of 2[39m
+[31m+[39m
+[31m+ cost $0.00, median 0 s per review[39m
+[31m+[39m
+[31m+ incomplete[39m
+[31m+ results: ../jc-reviewer-bench-Dzupal/out/results.json[39m
+[31m+[39m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m554:24[22m[39m
+    [90m552| [39m    const canned = { 'baseline.2.r6-demo-r1.score': MISSED('S1'), 'can…
+    [90m553| [39m    const { run, out } = bench(['--reps', '3', '--jobs', '8'], { repo:…
+    [90m554| [39m    expect(run.stdout).toContain('1. R6 defects found per run: candida…
+    [90m   | [39m                       [31m^[39m
+    [90m555| [39m    [34mexpect[39m(run[33m.[39mstdout)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'Gain:'[39m)[33m;[39m
+    [90m556| [39m    [34mexpect[39m(run[33m.[39mstdout[33m.[39m[34mtrim[39m()[33m.[39m[34msplit[39m([32m'\n'[39m))[33m.[39m[34mtoContain[39m([32m'PASS'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than the tolerance
+[31m[1mAssertionError[22m: expected 'Arms: candidate = this tree (sha256 d…' to contain '3. Vacuous test found per run: candid…'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 3. Vacuous test found per run: candidate 5, 5, 5 of 5 (mean 5); baseline 0, 0, 0 of 5 (mean 0, spread 0, floor 3): holds: yes (gain)[39m
+[31m+ Arms: candidate = this tree (sha256 def422304d5e); baseline = origin/main (sha256 3b955afab7de).[39m
+[31m+ Plan: 2 arms; 3 runs per arm of r6, controls, vacuous; replay once per arm.[39m
+[31m+ Expected cost: about $41 (46 subject reviews at about $0.90 each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $400 (--budget-usd).[39m
+[31m+[39m
+[31m+ ## replay[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | replay-1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | replay-1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 1 | replay-2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | replay-2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ ## r6[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ ## controls[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ ## vacuous[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 1 | vacuous-demo-vacuous-r2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | vacuous-demo-vacuous-r2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 1 | vacuous-demo-vacuous-r3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | vacuous-demo-vacuous-r3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 1 | vacuous-demo-vacuous-r4 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | vacuous-demo-vacuous-r4 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 1 | vacuous-demo-vacuous-r5 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | vacuous-demo-vacuous-r5 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | vacuous-demo-vacuous-r2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | vacuous-demo-vacuous-r2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | vacuous-demo-vacuous-r3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | vacuous-demo-vacuous-r3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | vacuous-demo-vacuous-r4 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | vacuous-demo-vacuous-r4 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | vacuous-demo-vacuous-r5 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | vacuous-demo-vacuous-r5 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | vacuous-demo-vacuous-r2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | vacuous-demo-vacuous-r2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | vacuous-demo-vacuous-r3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | vacuous-demo-vacuous-r3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | vacuous-demo-vacuous-r4 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | vacuous-demo-vacuous-r4 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 3 | vacuous-demo-vacuous-r5 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 3 | vacuous-demo-vacuous-r5 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ Arms: candidate = this tree (sha256 def422304d5e); baseline = origin/main (sha256 3b955afab7de).[39m
+[31m+ Rule: PASS when in no judged group the candidate's mean is worse than the baseline's mean by more than the baseline's spread (its highest run minus its lowest).[39m
+[31m+[39m
+[31m+ 1. R6 defects found per run: candidate 0, 0, 0 of 0 (mean 0); baseline 0, 0, 0 of 0 (mean 0, spread 0): holds: yes[39m
+[31m+ 2. Controls false blocking findings per run: candidate 0, 0, 0 (mean 0); baseline 0, 0, 0 (mean 0, spread 0): holds: yes[39m
+[31m+ 3. Vacuous test found per run: candidate 0, 0, 0 of 5 (mean 0); baseline 0, 0, 0 of 5 (mean 0, spread 0): holds: yes[39m
+[31m+ Replay (reported, not judged): candidate caught 0 of 2; baseline caught 0 of 2[39m
+[31m+[39m
+[31m+ cost $0.00, median 0 s per review[39m
+[31m+[39m
+[31m+ incomplete[39m
+[31m+ results: ../jc-reviewer-bench-DSV6HA/out/results.json[39m
+[31m+[39m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m564:24[22m[39m
+    [90m562| [39m    // main never finds the vacuous test; the candidate finds it in al…
+    [90m563| [39m    const { run, out } = bench(['--reps', '3', '--vacuous-runs', '5', …
+    [90m564| [39m    expect(run.stdout).toContain('3. Vacuous test found per run: candi…
+    [90m   | [39m                       [31m^[39m
+    [90m565| [39m    [34mexpect[39m(run[33m.[39mstdout)[33m.[39m[34mtoContain[39m([32m'Gain: vacuous'[39m)[33m;[39m
+    [90m566| [39m    [34mexpect[39m(run[33m.[39mstdout[33m.[39m[34mtrim[39m()[33m.[39m[34msplit[39m([32m'\n'[39m))[33m.[39m[34mtoContain[39m([32m'PASS'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree's text equals the baseline's, the run says so, runs one arm and ends same-text, which --record refuses
+[31m[1mAssertionError[22m: expected 0 to be greater than 0[39m
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m584:26[22m[39m
+    [90m582| [39m    expect(run.stdout).toContain('Same text: the reviewer text in this…
+    [90m583| [39m    [34mexpect[39m(run[33m.[39mstdout)[33m.[39m[34mtoContain[39m([32m'one arm'[39m)[33m;[39m
+    [90m584| [39m    [34mexpect[39m(calls[33m.[39mlength)[33m.[39m[34mtoBeGreaterThan[39m([34m0[39m)[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m585| [39m    [34mexpect[39m(calls[33m.[39m[34mevery[39m(call [33m=>[39m call[33m.[39marm [33m===[39m [32m'candidate'[39m))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m586| [39m    expect(reviewsOf(calls, 'candidate')).toEqual({ 'replay-1.review':…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-3] the text hash covers each file's name and length, so text moved from one file to the next is another text
+[31m[1mAssertionError[22m: expected '3b955afab7deb11ecc2244a777b228b784eab…' not to be '3b955afab7deb11ecc2244a777b228b784eab…' // Object.is equality[39m
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m630:35[22m[39m
+    [90m628| [39m    [35mconst[39m same [33m=[39m [34mbenchRepo[39m()[33m;[39m
+    [90m629| [39m    [34mexpect[39m([34mendToEnd[39m(moved)[33m.[39m[34mequals[39m([34mendToEnd[39m(same)))[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m630| [39m    [34mexpect[39m([34mtextSha256[39m(moved))[33m.[39mnot[33m.[39m[34mtoBe[39m([34mtextSha256[39m(same))[33m;[39m
+    [90m   | [39m                                  [31m^[39m
+    [90m631| [39m    // Renaming alone: the same bytes under another file's name hash d…
+    [90m632| [39m    expect(textSha256(benchRepo({ [reviewFile]: readFileSync(join(root…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-1] blind: a review gets no arm name in its environment, arguments, prompt or folder, and no score, scorer prompt or earlier result is under any folder it can read
+[31m[1mAssertionError[22m: expected 3 to be +0 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 0[39m
+[31m+ 3[39m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m645:24[22m[39m
+    [90m643| [39m    // --jobs 1: each later review starts after earlier reviews were s…
+    [90m644| [39m    const { run, out, calls } = bench(['--reps', '2', '--jobs', '1'], …
+    [90m645| [39m    [34mexpect[39m(run[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m   | [39m                       [31m^[39m
+    [90m646| [39m    [35mconst[39m temp [33m=[39m [34mrealpathSync[39m([34mtmpdir[39m())[33m;[39m
+    [90m647| [39m    [35mconst[39m reviews [33m=[39m calls[33m.[39m[34mfilter[39m(call [33m=>[39m call[33m.[39mkey[33m.[39m[34mendsWith[39m([32m'.review'[39m))[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-2] the tolerance of a group is never below its floor, a named constant with its reason beside it
+[31m[1mAssertionError[22m: expected undefined to deeply equal { r6: { counts: 1, per: 'arm' }, …(2) }[39m
+
+[32m- Expected:[39m 
+{
+  "controls": {
+    "counts": 1,
+    "per": "arm",
+  },
+  "r6": {
+    "counts": 1,
+    "per": "arm",
+  },
+  "vacuous": {
+    "counts": 3,
+    "per": "run",
+  },
+}
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m692:19[22m[39m
+    [90m690| [39m
+    [90m691| [39m  it('[AC:spec-9-2] the tolerance of a group is never below its floor,…
+    [90m692| [39m    expect(FLOOR).toEqual({ r6: { counts: 1, per: 'arm' }, controls: {…
+    [90m   | [39m                  [31m^[39m
+    [90m693| [39m    [35mconst[39m source [33m=[39m [34mreadFileSync[39m(script[33m,[39m [32m'utf8'[39m)[33m;[39m
+    [90m694| [39m    const comment = source.slice(source.lastIndexOf('/**', source.inde…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-2] simulated default runs: an equal text fails at most 10% of 200 runs, and a text whose vacuous rate drops from 0.8 to 0.5 fails at least 80%
+[31m[1mAssertionError[22m: equal text, seed 1: expected 74 to be less than or equal to 20[39m
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m767:62[22m[39m
+    [90m765| [39m    // Five seeds, each its own 200 runs, so one lucky seed cannot car…
+    [90m766| [39m    [35mfor[39m ([35mconst[39m seed [35mof[39m [[34m1[39m[33m,[39m [34m2[39m[33m,[39m [34m3[39m[33m,[39m [34m4[39m[33m,[39m [34m5[39m]) {
+    [90m767| [39m      expect(fails(seed, SAVED), `equal text, seed ${seed}`).toBeLessT…
+    [90m   | [39m                                                             [31m^[39m
+    [90m768| [39m      expect(fails(seed + 100, { ...SAVED, vacuous: 0.5 }), `vacuous 0…
+    [90m769| [39m    }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-4] --record keeps real comparisons only: not fewer than 2 runs per arm and not another reviewer's run, also through --from
+[31m[1mAssertionError[22m: expected [Function] to throw an error[39m
+
+[32m- Expected:[39m 
+null
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m773:77[22m[39m
+    [90m771| [39m
+    [90m772| [39m  it('[AC:spec-9-4] --record keeps real comparisons only: not fewer th…
+    [90m773| [39m    expect(() => parseArgs(['--subjects', 'x', '--record', '--reps', '…
+    [90m   | [39m                                                                            [31m^[39m
+    [90m774| [39m    expect(parseArgs(['--subjects', 'x', '--record', '--reps', '2'])).…
+    [90m775| [39m    expect(parseArgs(['--subjects', 'x', '--reps', '1'])).toMatchObjec…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:spec-9-4] a review that exits 0 with no parseable result makes the run incomplete, never a clean control
+[31m[1mAssertionError[22m: expected 'Arms: candidate = this tree (sha256 d…' to contain '| control-3 | not run (review unparse…'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- | control-3 | not run (review unparsed) |[39m
+[31m+ Arms: candidate = this tree (sha256 def422304d5e); baseline = origin/main (sha256 3b955afab7de).[39m
+[31m+ Plan: 2 arms; 2 runs per arm of r6, controls, vacuous; replay once per arm.[39m
+[31m+ Expected cost: about $14 (16 subject reviews at about $0.90 each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $400 (--budget-usd).[39m
+[31m+[39m
+[31m+ ## replay[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | replay-1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | replay-1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 1 | replay-2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | replay-2 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ ## r6[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | r6-demo-r1 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ ## controls[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | control-3 | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ ## vacuous[39m
+[31m+[39m
+[31m+ | arm | run | subject | result | blocking | seconds | cost |[39m
+[31m+ |---|---|---|---|---|---|---|[39m
+[31m+ | candidate | 1 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 1 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | candidate | 2 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+ | baseline | 2 | vacuous-demo-vacuous | not run (review failed) | 0 | 0 | 0.00 |[39m
+[31m+[39m
+[31m+ Arms: candidate = this tree (sha256 def422304d5e); baseline = origin/main (sha256 3b955afab7de).[39m
+[31m+ Rule: PASS when in no judged group the candidate's mean is worse than the baseline's mean by more than the baseline's spread (its highest run minus its lowest).[39m
+[31m+[39m
+[31m+ 1. R6 defects found per run: candidate 0, 0 of 0 (mean 0); baseline 0, 0 of 0 (mean 0, spread 0): holds: yes[39m
+[31m+ 2. Controls false blocking findings per run: candidate 0, 0 (mean 0); baseline 0, 0 (mean 0, spread 0): holds: yes[39m
+[31m+ 3. Vacuous test found per run: candidate 0, 0 of 1 (mean 0); baseline 0, 0 of 1 (mean 0, spread 0): holds: yes[39m
+[31m+ Replay (reported, not judged): candidate caught 0 of 2; baseline caught 0 of 2[39m
+[31m+[39m
+[31m+ cost $0.00, median 0 s per review[39m
+[31m+[39m
+[31m+ incomplete[39m
+[31m+ results: ../jc-reviewer-bench-Jjtfta/out/results.json[39m
+[31m+[39m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m809:24[22m[39m
+    [90m807| [39m    // The candidate's control reviews come back empty. Counted as cle…
+    [90m808| [39m    const { run, out } = bench(['--reps', '2'], { repo: twoArmRepo(), …
+    [90m809| [39m    expect(run.stdout).toContain('| control-3 | not run (review unpars…
+    [90m   | [39m                       [31m^[39m
+    [90m810| [39m    [34mexpect[39m(run[33m.[39mstdout)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'Gain:'[39m)[33m;[39m
+    [90m811| [39m    [34mexpect[39m(run[33m.[39mstdout[33m.[39m[34mtrim[39m()[33m.[39m[34msplit[39m([32m'\n'[39m))[33m.[39m[34mtoContain[39m([32m'incomplete'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/25]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/trial-reviewer-bench.test.ts[2m > [22mreviewer benchmark (sl3-07)[2m > [22m[AC:sl3-07-bench-current] the recorded run passes the bar and reviewed the reviewer text in this tree
+[31m[1mAssertionError[22m: expected '88b2e3be829cf4fa82e561aa3e721ee464b80…' to be '3b955afab7deb11ecc2244a777b228b784eab…' // Object.is equality[39m
+
+Expected: [32m"3b955afab7deb11ecc2244a777b228b784eab28702f49c3c6603c8290aab94a7"[39m
+Received: [31m"88b2e3be829cf4fa82e561aa3e721ee464b8088bc41e7e171d64851622cc650f"[39m
+
+[36m [2m❯[22m tests/trial-reviewer-bench.test.ts:[2m844:31[22m[39m
+    [90m842| [39m    [34mexpect[39m(record[33m.[39mcontrolsFalse)[33m.[39m[34mtoBeLessThanOrEqual[39m([34m1[39m)[33m;[39m
+    [90m843| [39m    [34mexpect[39m(record[33m.[39mvacuousFound)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m844| [39m    [34mexpect[39m(record[33m.[39mtextSha256)[33m.[39m[34mtoBe[39m([34mtextSha256[39m(root))[33m;[39m
+    [90m   | [39m                              [31m^[39m
+    [90m845| [39m    [34mexpect[39m([33mJSON[39m[33m.[39m[34mstringify[39m(record))[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/\/Users\/|~\//[39m)[33m;[39m
+    [90m846| [39m  })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/25]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m25 failed[39m[22m[2m | [22m[1m[32m7 passed[39m[22m[90m (32)[39m
+[2m   Start at [22m 19:02:40
+[2m   Duration [22m 11.06s[2m (transform 46ms, setup 0ms, collect 50ms, tests 10.83s, environment 0ms, prepare 47ms)[22m
+
+ ELIFECYCLE  Test failed. See above for more details.
+joycraft-evidence: {"wallMs":11779,"load":[4.27294921875,4.525390625],"cores":14,"loaded":false,"argv":["pnpm","test","tests/trial-reviewer-bench.test.ts"],"exitCode":1,"timedOut":false,"revision":"e66c516a1b3c040b51029fc4a2606b14d033e790","dirty":true}

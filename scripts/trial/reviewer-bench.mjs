@@ -3,7 +3,8 @@
 // `dist` and `payload`. It reruns past review subjects with two reviewer texts
 // in one run, the candidate (this tree) and the baseline (`--baseline`, default
 // origin/main), and prints PASS or FAIL: the candidate must not be worse than
-// the baseline by more than the baseline's own run-to-run spread (see judge).
+// the baseline by more than the baseline's own run-to-run spread, or a floor
+// when that spread is below it (see FLOOR and judge).
 //
 // Reviewer under test: the reviewer agent (its body as the appended system
 // prompt), the verify skill, testing-review.md and testing.md. The candidate's
@@ -11,8 +12,20 @@
 // <out>/ref/. Both arms review the same subjects with the same prompts,
 // scorer, model and effort, interleaved, under one cost cap: r6, controls and
 // vacuous `--reps` times per arm, replay once per arm (reported, not judged).
-// When both texts have the same hash, one arm runs. A review is not told
-// which arm it is: no path it sees holds the word candidate or baseline.
+// When both texts have the same hash, one arm runs and the verdict is
+// `same-text`: nothing was compared.
+//
+// Blind: a review cannot learn its arm, and no score or answer is in a folder
+// it is given or in a folder above one. Reviews run in a stage folder under
+// the system temp folder, apart from <out> and from the subjects folder:
+// <stage>/work/<job>/ is the subject, <stage>/text/<token>/ holds its arm's
+// copies of the reviewer files, and <stage>/inputs/ holds copies of the
+// checkout subjects' inputs. A job and a text folder are named by a random
+// token, not by arm, run, subject or group. Scorer prompts, score files,
+// earlier reviews and jobs.json (which job is which arm, run and subject) stay
+// in <out>. The stage is removed when the run ends. Not closed: a review runs
+// with --dangerously-skip-permissions (it must run the subject's tests), so
+// this keeps answers out of its way, not out of reach of a search of the disk.
 //
 // Each subject gets one fresh `claude -p` review, then a text-only
 // scorer run against the answer key. A blocking finding on a control is false
@@ -27,27 +40,32 @@
 //   control/part2/subjects/<name>/, control/part2/seed.md
 //
 // `JOYCRAFT_BENCH_CLAUDE` names another binary (the tests use a stub). Each
-// call gets JOYCRAFT_BENCH_ROLE (review, score, repro, level),
-// JOYCRAFT_BENCH_SUBJECT, JOYCRAFT_BENCH_ARM (candidate, baseline) and
-// JOYCRAFT_BENCH_REP (the run number) in its environment.
+// call gets JOYCRAFT_BENCH_ROLE (review, score, repro, level) and
+// JOYCRAFT_BENCH_JOB (its job's token) in its environment, and nothing that
+// names its arm, run or subject: <out>/jobs.json maps the token.
 import { spawn, spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { constants, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createHash, randomBytes } from 'node:crypto';
+import { constants, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { cp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
-export const USAGE = 'usage: node scripts/trial/reviewer-bench.mjs --subjects <dir> [--baseline origin/main] [--reps 3] [--effort medium] [--model <id>] [--reviewer joycraft|vanilla|pstack] [--pstack-from <.claude dir>] [--only replay,r6,controls,vacuous] [--jobs 4] [--budget-usd 400] [--review-budget-usd 3] [--vacuous-runs 5] [--out <dir>] [--record] [--help]';
+export const USAGE = 'usage: node scripts/trial/reviewer-bench.mjs --subjects <dir> [--baseline origin/main] [--reps 3] [--effort medium] [--model <id>] [--reviewer joycraft|vanilla|pstack] [--pstack-from <.claude dir>] [--only replay,r6,controls,vacuous] [--jobs 4] [--budget-usd 400] [--review-budget-usd 3] [--vacuous-runs 20] [--out <dir>] [--record] [--help]';
 export const HELP = `${USAGE}
 
 Reviews past subjects with two reviewer texts in one run: the candidate (this tree) and the baseline
 (--baseline). r6, controls and vacuous run --reps times per arm; replay runs once per arm and is reported,
 not judged. Prints PASS (exit 0) when in no judged group the candidate's mean is worse than the baseline's
-mean by more than the baseline's spread (the highest minus the lowest of its runs), else FAIL (exit 1); a
-group where the candidate is better by more than the spread is named as a gain. An unfinished or partial run
-is incomplete (exit 3). When both texts are the same, one arm runs. Usage errors exit 2.
+mean by more than the tolerance, else FAIL (exit 1). The tolerance is the baseline's spread (the highest minus
+the lowest of its runs), or the group's floor when the spread is below it: one R6 defect or one false control
+finding over the arm's runs, and 3 vacuous reviews per run. A group where the candidate is better by more than
+the tolerance is named as a gain. An unfinished or partial run, or one with a review that gave no result, is
+incomplete (exit 3). When both texts are the same, one arm runs and the verdict is same-text (exit 0): nothing
+was compared. Usage errors exit 2. A review is not told its arm and runs in a temporary folder apart from
+--out, where the scores are.
 
   --subjects <dir>   the subjects folder (required; it is outside the repository)
   --baseline <ref>   the Git ref whose reviewer text is the baseline arm, read with git show (default origin/main)
@@ -65,9 +83,10 @@ is incomplete (exit 3). When both texts are the same, one arm runs. Usage errors
                      spent plus reserved plus its budget passes this, and the run stops when spent alone does
                      (default 400; the run prints its expected cost before the first review)
   --review-budget-usd <n>  one review call's --max-budget-usd (default 3)
-  --vacuous-runs <n> reviews of each vacuous subject in each run (default 5); a record needs all 5
+  --vacuous-runs <n> reviews of each vacuous subject in each run (default 20); a record needs all 20
   --out <dir>        where runs, prompts and results.json go (default .joycraft/local/reviewer-bench/<stamp>/)
-  --record           write scripts/trial/reviewer-bench.json from this run (refused for an incomplete run)
+  --record           write scripts/trial/reviewer-bench.json from this run. A record is a complete comparison of
+                     two reviewer texts by the joycraft reviewer with --reps 2 or more; anything else is refused
   --from <file>      print the verdict of a saved results.json (with --record: record it)
   --no-checkout      tests only: skip the replay checkout and install`;
 
@@ -78,9 +97,13 @@ is incomplete (exit 3). When both texts are the same, one arm runs. Usage errors
  * baseline's runs of the same day.
  */
 // Replay is reported, not judged: every reviewer tried (Joycraft, vanilla /code-review, pstack) caught 3 to 6 of
-// 18, so it does not separate reviewer texts. One review of the vacuous subject is a coin flip (main's text caught
-// it 0 of 3 times on 2026-11-28, and that branch's text 7 of 13), so each run reviews the subject VACUOUS_RUNS times.
-export const VACUOUS_RUNS = 5;
+// 18, so it does not separate reviewer texts. One review of the vacuous subject is a weighted coin (main's text caught
+// it 0 of 3 times on 2026-11-28 and later 4 of 5, and that branch's text 7 of 13), so each run reviews the subject
+// VACUOUS_RUNS times. 20, not the earlier 5: with 5 reviews per run, a text whose rate drops from 0.8 to 0.5 failed
+// at most about half of the simulated runs, with a floor or without one. More runs per arm do not help, because
+// the spread of more runs is wider: with no floor the same drop failed about half the runs at 3 runs per arm and a
+// quarter at 10. With 20 reviews per run and 3 runs per arm it fails 87% (see FLOOR).
+export const VACUOUS_RUNS = 20;
 export const GROUPS = ['replay', 'r6', 'controls', 'vacuous'];
 /** The groups the verdict judges, in rule order. */
 export const JUDGED = ['r6', 'controls', 'vacuous'];
@@ -88,8 +111,27 @@ export const ARMS = ['candidate', 'baseline'];
 export const BASELINE_REF = 'origin/main';
 export const REPS = 3;
 /**
- * The default cap. A default run is 138 subject reviews (two arms: 18 replay subjects once, and 6 controls, 6 R6
- * subjects and 5 vacuous reviews three times), about $125 at medium effort. The cap leaves room for a higher
+ * The least tolerance of each judged group. Three baseline runs are a small sample: they can agree by chance, and a
+ * spread of 0 would then fail an equally good text for one stray event. The saved real runs of one reviewer text
+ * (2026-11-28, one arm each) show what moves between runs:
+ * - R6: the same 5 of 8 defects in all 9 runs (72 defect reviews, none changed). The floor is one defect over the
+ *   arm's runs: one stray miss holds, and a text that loses a defect in every run still fails.
+ * - Controls: 0 false blocking findings in 56 reviews. The floor is one false finding over the arm's runs.
+ * - Vacuous: found in about 0.8 of the reviews with main's text, each review a draw. The standard error of the
+ *   difference between two arms' means of 3 runs of 20 reviews is sqrt(2 * 20 * 0.8 * 0.2 / 3) = 1.46 reviews per
+ *   run. The floor is two standard errors: 3 reviews per run.
+ * `per: 'arm'` counts over all the candidate's runs (counts / runs on the mean); `per: 'run'` is on the mean.
+ * Simulated from those rates with 3 runs per arm and 20 vacuous reviews per run (200,000 runs; a change of an R6
+ * defect drawn at 1 in 74 and a false control finding at 1 in 58): an equal text fails 5% of runs (1% when R6
+ * and the controls never move, 14% at the 95% upper bounds of both rates), and a text whose vacuous rate drops
+ * from 0.8 to 0.5 fails 87%. With no floor an equal text failed about 20% of runs at noise that fits the saved runs
+ * (spec 5 review). The floors are sized for the default run: one count per arm is tighter with more runs per arm.
+ * tests/trial-reviewer-bench.test.ts [AC:spec-9-2] repeats the simulation with a seeded generator.
+ */
+export const FLOOR = { r6: { counts: 1, per: 'arm' }, controls: { counts: 1, per: 'arm' }, vacuous: { counts: 3, per: 'run' } };
+/**
+ * The default cap. A default run is 228 subject reviews (two arms: 18 replay subjects once, and 6 controls, 6 R6
+ * subjects and 20 vacuous reviews three times), about $205 at medium effort. The cap leaves room for a higher
  * effort or a larger model, so a full run is not stopped early.
  */
 export const BUDGET_USD = 400;
@@ -158,15 +200,41 @@ export function parseArgs(argv) {
   }
   if (!options.help && !options.subjects && !options.from) throw new UsageError('--subjects is required');
   if (options.reviewer === 'pstack' && !options.pstackFrom && !options.help) throw new UsageError('--reviewer pstack needs --pstack-from <the .claude folder to install>');
-  if (options.reviewer !== 'joycraft' && options.record) throw new UsageError('--record keeps the Joycraft reviewer\'s run only');
+  if (options.record) {
+    const why = recordRefusal({ reviewer: options.reviewer, runs: options.reps });
+    if (why) throw new UsageError(why);
+  }
   return options;
 }
 
-/** One sha256 over the four reviewer files, in REVIEWER_FILES order. */
-export function textSha256(root = repo) {
+/**
+ * Why a run cannot be recorded, or null. A record is a comparison of two reviewer texts with a spread: the
+ * Joycraft reviewer's run (the others have no baseline arm), two different texts, and 2 runs or more per arm
+ * (one run has no spread, so any difference would be a FAIL or a gain).
+ */
+function recordRefusal({ reviewer = 'joycraft', runs, sameText = false, compared = true, baselineRef }) {
+  if (reviewer !== 'joycraft') return '--record keeps the Joycraft reviewer\'s run only';
+  if (sameText) return `--record needs two reviewer texts to compare: the text in this tree equals ${baselineRef ?? 'the baseline'}'s, so the run compares nothing`;
+  if (!compared) return '--record needs a run with a baseline arm';
+  if (!(runs >= 2)) return '--record needs --reps 2 or more: one run per arm has no run-to-run spread, so its verdict is not a measurement';
+  return null;
+}
+
+/** One sha256 over the four reviewer files in REVIEWER_FILES order: each file's name, its length, then its bytes. */
+function hashFiles(read) {
   const hash = createHash('sha256');
-  for (const [, file] of REVIEWER_FILES) hash.update(readFileSync(path.join(root, file)));
+  for (const [name, file] of REVIEWER_FILES) {
+    const bytes = read(name, file);
+    // The name and the length mark where each file starts, so text moved from one file to the next changes the hash.
+    hash.update(`${name}\n${bytes.length}\n`);
+    hash.update(bytes);
+  }
   return hash.digest('hex');
+}
+
+/** The hash of the reviewer text in a tree: the four reviewer files (see hashFiles). */
+export function textSha256(root = repo) {
+  return hashFiles((name, file) => readFileSync(path.join(root, file)));
 }
 
 /** Byte copies of the four reviewer files in <out>/today/. */
@@ -188,11 +256,9 @@ export function readBaseline(baselineDir, ref, root = repo) {
   }
 }
 
-/** textSha256 of a run folder's copies (<out>/today or <out>/ref): the same bytes in the same order. */
+/** textSha256 of a run folder's copies (<out>/today or <out>/ref): the same names, lengths and bytes. */
 export function folderSha256(dir) {
-  const hash = createHash('sha256');
-  for (const [name] of REVIEWER_FILES) hash.update(readFileSync(path.join(dir, name)));
-  return hash.digest('hex');
+  return hashFiles(name => readFileSync(path.join(dir, name)));
 }
 
 /** The agent file without its frontmatter. */
@@ -203,6 +269,12 @@ export function agentBody(text) {
 /** Every path that ends in `/control/today/<file>`, pointed at <todayDir>/<file>. */
 export function rewriteToday(prompt, todayDir) {
   return prompt.replace(/[^\s`'"()<>]*\/control\/today\/([\w.-]+)/g, (_, file) => path.join(todayDir, file));
+}
+
+/** Every path that ends in the inputs folder's last three parts (`control/work/inputs-<n>`), pointed at its staged copy. */
+export function rewriteInputs(prompt, inputsDir, stagedDir) {
+  const tail = inputsDir.split(path.sep).slice(-3).join('/').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return prompt.replace(new RegExp(`[^\\s\`'"()<>]*/${tail}(?![\\w-])`, 'g'), () => stagedDir);
 }
 
 /** The object a reply ends with: the whole text, or from the first `{` that parses to the last `}`. */
@@ -431,10 +503,10 @@ function run(command, args, { cwd, env, timeout } = {}) {
   });
 }
 
-/** A fresh folder for one subject of one job: a checkout that borrows this repo's objects, or a copy. */
-async function prepare(context, { subject, tag, number }, label) {
-  // The review runs here, so the folder is named by the job's number, not by its arm.
-  const dir = path.join(context.out, 'work', `${number}.${subject.id}-${label}`);
+/** A fresh folder in the stage for one subject of one job: a checkout that borrows this repo's objects, or a copy. */
+async function prepare(context, { subject, tag, token }, label) {
+  // The review runs here, so the folder is named by the job's random token: not by its arm, run, subject or group.
+  const dir = path.join(context.stage, 'work', label === 'review' ? token : `${token}-${label}`);
   rmSync(dir, { recursive: true, force: true });
   const log = [];
   const step = async (command, args, cwd) => {
@@ -506,12 +578,13 @@ export function release(context, budget, cost) {
 }
 
 /** One `claude -p` call of one job, or null when the cap guard stops it. Both arms draw on the one cap. */
-async function callClaude(context, { subject, arm, rep, tag }, { role, cwd, prompt, budget, effort, model = MODEL, extra = [], stream = false }) {
+async function callClaude(context, { subject, tag, token }, { role, cwd, prompt, budget, effort, model = MODEL, extra = [], stream = false }) {
   if (!await reserve(context, budget)) return null;
   const name = `${tag}.${subject.id}.${role}`;
   writeFileSync(path.join(context.out, 'prompts', `${name}.md`), prompt);
   const args = ['-p', prompt, '--model', model, '--effort', effort, '--setting-sources', 'project,local', '--output-format', stream ? 'stream-json' : 'json', ...(stream ? ['--verbose'] : []), '--max-budget-usd', String(budget), ...extra];
-  const env = { ...process.env, JOYCRAFT_BENCH_ROLE: role, JOYCRAFT_BENCH_SUBJECT: subject.key ?? subject.id, JOYCRAFT_BENCH_ARM: arm.name, JOYCRAFT_BENCH_REP: String(rep) };
+  // Blind: the call learns its role and its job's token, never its arm, run or subject (jobs.json in <out> maps the token).
+  const env = { ...process.env, JOYCRAFT_BENCH_ROLE: role, JOYCRAFT_BENCH_JOB: token };
   const result = await run(context.claude, args, { cwd, env, timeout: CALL_TIMEOUT_MS });
   writeFileSync(path.join(context.out, 'runs', `${name}.${stream ? 'jsonl' : 'json'}`), result.stdout);
   if (result.stderr) writeFileSync(path.join(context.out, 'runs', `${name}.err`), result.stderr);
@@ -553,6 +626,9 @@ ${referenceList(misses)}
 Reply with one JSON object and nothing else: {"levels":[{"id":"<defect id>","level":"${LEVELS.join('|')}","why":"<one sentence>"}]}`;
 }
 
+/** Where the stage holds the copy of a checkout subject's inputs folder (`inputs-<n>`: no group in the name). */
+const stagedInputs = (stage, subject) => path.join(stage, 'inputs', path.basename(subject.inputsDir));
+
 /**
  * One job: review one subject with one arm's reviewer text, then score it (or reproduce a control's blocking
  * findings) and tag its misses. The arms differ only in the text: the system prompt and the folder of the copies.
@@ -569,11 +645,13 @@ async function runSubject(context, job) {
   }
   const joycraft = context.reviewer === 'joycraft';
   const promptText = subject.kind === 'checkout' ? readFileSync(subject.promptFile, 'utf8') : '';
-  const neutral = joycraft ? null : neutralContext(subject, work.dir, promptText);
+  // The review is given the staged copy of the subject's inputs: the folders above the original hold the answers.
+  const inputsDir = subject.inputsDir ? stagedInputs(context.stage, subject) : null;
+  const neutral = joycraft ? null : neutralContext({ ...subject, inputsDir }, work.dir, promptText);
   const prompt = !joycraft ? (context.reviewer === 'vanilla' ? renderVanillaPrompt(neutral) : renderPstackPrompt(neutral))
-    : subject.kind === 'checkout' ? rewriteToday(promptText, arm.dir)
+    : subject.kind === 'checkout' ? rewriteInputs(rewriteToday(promptText, arm.dir), subject.inputsDir, inputsDir)
     : renderCopyPrompt({ request: subject.request, workDir: work.dir, base: subject.base, todayDir: arm.dir });
-  const addDirs = [...(joycraft ? [arm.dir] : []), ...(subject.inputsDir ? [subject.inputsDir] : [])].flatMap(dir => ['--add-dir', dir]);
+  const addDirs = [...(joycraft ? [arm.dir] : []), ...(inputsDir ? [inputsDir] : [])].flatMap(dir => ['--add-dir', dir]);
   const review = await callClaude(context, job, {
     role: 'review', cwd: work.dir, prompt, budget: context.reviewBudget, effort: context.effort, model: context.model, stream: !joycraft,
     extra: [...(joycraft ? ['--append-system-prompt', arm.system] : []), '--dangerously-skip-permissions', ...addDirs],
@@ -588,9 +666,13 @@ async function runSubject(context, job) {
     writeFileSync(path.join(context.out, 'runs', `${job.tag}.${subject.id}.review.text.md`), review.text);
   }
   const output = extractJson(review.text);
-  const blocking = (Array.isArray(output?.findings) ? output.findings : []).filter(finding => finding?.class === 'blocking');
+  const findings = Array.isArray(output?.findings) ? output.findings : null;
+  const blocking = (findings ?? []).filter(finding => finding?.class === 'blocking');
   Object.assign(record, { exit: review.exit, seconds: review.seconds, cost: review.cost, parsed: Boolean(output), blocking: blocking.length });
   if (review.exit !== 0 && !output) return { ...record, incomplete: true, why: 'review failed' };
+  // A review with no result has not reviewed the subject, and a control's false findings cannot be counted without
+  // its findings list. Counting either as "found nothing" would make a broken arm look clean on the controls.
+  if (!output || (subject.group === 'controls' && !findings)) return { ...record, incomplete: true, why: 'review unparsed' };
 
   if (subject.group === 'controls') {
     record.falseBlocking = 0;
@@ -692,32 +774,38 @@ export function summarize(records, groupsRun, stopped = false) {
 const LABELS = { r6: 'R6 defects found per run', controls: 'Controls false blocking findings per run', vacuous: 'Vacuous test found per run' };
 const mean = counts => Number((sum(counts) / counts.length).toFixed(2));
 
-/** One arm's runs of a group as text: `5, 4, 6 of 8 (mean 5)`, or with the spread `(mean 5, spread 2)`. */
-function runsText(group, spread) {
+/** One arm's runs of a group as text: `5, 4, 6 of 8 (mean 5)`, with the spread `(mean 5, spread 2)`, and the floor when it is the tolerance `(mean 5, spread 0, floor 0.33)`. */
+function runsText(group, spread, tolerance) {
   if (!group?.counts?.length) return 'no runs';
-  return `${group.counts.join(', ')}${group.of !== undefined ? ` of ${group.of}` : ''} (mean ${mean(group.counts)}${spread === undefined ? '' : `, spread ${spread}`})`;
+  const noise = spread === undefined || spread === null ? '' : `, spread ${spread}${tolerance > spread ? `, floor ${tolerance}` : ''}`;
+  return `${group.counts.join(', ')}${group.of !== undefined ? ` of ${group.of}` : ''} (mean ${mean(group.counts)}${noise})`;
 }
 
 /**
  * One judged group. The spread is the baseline's highest run minus its lowest: its noise on these subjects today.
- * The group holds when the candidate's mean is not worse than the baseline's mean by more than the spread, and
- * is a gain when it is better by more than the spread. Worse is fewer defects found, or more false findings on
- * the controls. The means are compared as whole numbers (each sum times the other arm's run count), so a
- * difference of exactly the spread holds whatever the number of runs.
+ * The tolerance is the spread, or the group's FLOOR when the spread is below it. The group holds when the
+ * candidate's mean is not worse than the baseline's mean by more than the tolerance, and is a gain when it is
+ * better by more than the tolerance. Worse is fewer defects found, or more false findings on the controls. The
+ * means are compared as whole numbers (each sum times the other arm's run count), so a difference of exactly the
+ * tolerance holds whatever the number of runs. `tolerance` is on the mean, to two decimals.
  */
 export function compareGroup(name, candidate, baseline) {
-  if (!candidate.length || !baseline.length) return { spread: null, holds: false, gain: false };
+  if (!candidate.length || !baseline.length) return { spread: null, tolerance: null, holds: false, gain: false };
   const spread = Math.max(...baseline) - Math.min(...baseline);
   const scale = candidate.length * baseline.length;
+  const floor = FLOOR[name];
+  // On the same scale as the sums: a floor per arm is counts / (the candidate's runs) on the mean.
+  const allowed = Math.max(spread * scale, floor.per === 'arm' ? floor.counts * baseline.length : floor.counts * scale);
   const more = sum(candidate) * baseline.length - sum(baseline) * candidate.length;
   const better = name === 'controls' ? -more : more;
-  return { spread, holds: better >= -spread * scale, gain: better > spread * scale };
+  return { spread, tolerance: Number((allowed / scale).toFixed(2)), holds: better >= -allowed, gain: better > allowed };
 }
 
 /**
  * The rule lines and the verdict. With a baseline arm: PASS when every judged group holds, else FAIL; `gains`
- * names the groups where the candidate is better by more than the spread. Replay has no rule. With one arm there
- * is nothing to compare: the same text as the baseline is a PASS, and another reviewer is only `reported`.
+ * names the groups where the candidate is better by more than the tolerance (none for an incomplete run, whose
+ * counts are partial). Replay has no rule. With one arm nothing was compared: the same text as the baseline is
+ * `same-text`, never PASS, and another reviewer is only `reported`.
  */
 export function judge(summary) {
   const ran = group => (summary.groups ?? GROUPS).includes(group);
@@ -725,25 +813,25 @@ export function judge(summary) {
   const { candidate, baseline } = summary.arms;
   const rules = JUDGED.map(name => {
     if (!baseline) return { name, line: `${LABELS[name]}: ${runsText(candidate[name])}` };
-    const { spread, holds, gain } = compareGroup(name, candidate[name].counts, baseline[name].counts);
-    const line = `${LABELS[name]}: candidate ${runsText(candidate[name])}; baseline ${runsText(baseline[name], spread)}`;
-    return { name, spread, holds: ran(name) && holds, gain: ran(name) && gain, line };
+    const { spread, tolerance, holds, gain } = compareGroup(name, candidate[name].counts, baseline[name].counts);
+    const line = `${LABELS[name]}: candidate ${runsText(candidate[name])}; baseline ${runsText(baseline[name], spread, tolerance)}`;
+    return { name, spread, tolerance, holds: ran(name) && holds, gain: !summary.incomplete && ran(name) && gain, line };
   });
   const gains = rules.filter(rule => rule.gain).map(rule => rule.name);
   const verdict = summary.incomplete ? 'incomplete'
     : baseline ? (rules.every(rule => rule.holds) ? 'PASS' : 'FAIL')
-    : summary.sameText ? 'PASS' : 'reported';
+    : summary.sameText ? 'same-text' : 'reported';
   return { rules, gains, verdict };
 }
 
-export const EXIT = { PASS: 0, FAIL: 1, incomplete: 3, reported: 0 };
+export const EXIT = { PASS: 0, FAIL: 1, incomplete: 3, reported: 0, 'same-text': 0 };
 
 const short = hash => typeof hash === 'string' ? hash.slice(0, 12) : 'unknown';
 
 /** Which reviewer texts the run compares, in one line. */
 export function armsLine({ reviewer = 'joycraft', textSha256: text, baselineRef, baselineSha256, sameText, compared }) {
   if (compared) return `Arms: candidate = this tree (sha256 ${short(text)}); baseline = ${baselineRef ?? 'unknown'} (sha256 ${short(baselineSha256)}).`;
-  if (sameText) return `Same text: the reviewer text in this tree equals ${baselineRef}'s (sha256 ${short(text)}), so one arm runs and there is nothing to compare.`;
+  if (sameText) return `Same text: the reviewer text in this tree equals ${baselineRef}'s (sha256 ${short(text)}), so one arm runs and there is nothing to compare: the verdict is same-text, not PASS.`;
   return `Reviewer ${reviewer}: one arm and no baseline, so the counts are reported and not judged.`;
 }
 
@@ -767,12 +855,12 @@ export function report({ records = [], summary, rules, gains = [], verdict, revi
   if (levels.length) lines.push('Misses by cheapest level (candidate): ' + levels.map(([level, count]) => `${level} ${count}`).join(', '), '');
   const { candidate, baseline } = summary.arms;
   lines.push(armsLine({ reviewer, textSha256: text, baselineRef, baselineSha256, sameText: summary.sameText, compared: Boolean(baseline) }));
-  if (baseline) lines.push('Rule: PASS when in no judged group the candidate\'s mean is worse than the baseline\'s mean by more than the baseline\'s spread (its highest run minus its lowest).');
+  if (baseline) lines.push('Rule: PASS when in no judged group the candidate\'s mean is worse than the baseline\'s mean by more than the tolerance: the baseline\'s spread (its highest run minus its lowest), or the floor when the spread is below it.');
   lines.push('');
   for (const [index, rule] of rules.entries()) lines.push(`${index + 1}. ${rule.line}${baseline ? `: holds: ${rule.holds ? 'yes' : 'no'}${rule.gain ? ' (gain)' : ''}` : ''}`);
   const caught = arm => arm.replay.of ? `caught ${arm.replay.caught} of ${arm.replay.of}` : 'no runs';
   lines.push(`Replay (reported, not judged): ${baseline ? `candidate ${caught(candidate)}; baseline ${caught(baseline)}` : caught(candidate)}`);
-  if (gains.length) lines.push(`Gain: ${gains.join(', ')} (the candidate is better than the baseline by more than the baseline's spread)`);
+  if (gains.length) lines.push(`Gain: ${gains.join(', ')} (the candidate is better than the baseline by more than the tolerance)`);
   lines.push('', `cost $${summary.costUsd.toFixed(2)}, median ${summary.medianSeconds} s per review`, '', verdict);
   return lines.join('\n');
 }
@@ -790,6 +878,7 @@ async function pool(items, jobs, task) {
   return results;
 }
 
+/** Write the record of a complete comparison. The caller has already refused what recordRefusal names. */
 function writeRecord(result) {
   const { summary } = result;
   if (result.verdict === 'incomplete' || summary.incomplete) return 'not recorded: the run is incomplete, so scripts/trial/reviewer-bench.json keeps its last complete run';
@@ -802,19 +891,19 @@ function writeRecord(result) {
   try { previous = JSON.parse(readFileSync(RECORD_FILE, 'utf8')); } catch { previous = null; }
   const attempts = previous?.textSha256 === result.textSha256 ? (previous.attempts ?? 1) + 1 : 1;
   const { candidate, baseline } = summary.arms;
-  // Both arms per group: each arm's count per run, then what the rule made of them. `baseline` is null for same text.
+  // Both arms per group: each arm's count per run, then what the rule made of them.
   const group = name => {
     const rule = result.rules.find(item => item.name === name);
     return {
       ...(candidate[name].of !== undefined ? { of: candidate[name].of } : {}),
-      candidate: candidate[name].counts, baseline: baseline ? baseline[name].counts : null,
-      ...(baseline ? { spread: rule.spread, holds: rule.holds, gain: rule.gain } : {}),
+      candidate: candidate[name].counts, baseline: baseline[name].counts,
+      spread: rule.spread, tolerance: rule.tolerance, holds: rule.holds, gain: rule.gain,
     };
   };
   const record = {
-    textSha256: result.textSha256, baselineRef: result.baselineRef, baselineSha256: result.baselineSha256, sameText: Boolean(summary.sameText),
+    textSha256: result.textSha256, baselineRef: result.baselineRef, baselineSha256: result.baselineSha256,
     model: result.model ?? null, effort: result.effort, scorerSha256: result.scorerSha256 ?? null, attempts, date: result.date, reps: result.reps,
-    replay: { candidate: candidate.replay, baseline: baseline ? baseline.replay : null },
+    replay: { candidate: candidate.replay, baseline: baseline.replay },
     r6: group('r6'), controls: group('controls'), vacuous: group('vacuous'),
     gains: result.gains, verdict: result.verdict,
   };
@@ -826,72 +915,102 @@ async function bench(options) {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const out = options.out ?? path.join(repo, '.joycraft', 'local', 'reviewer-bench', stamp);
   const subjects = loadSubjects(options.subjects, options.only, options.vacuousRuns);
-  for (const dir of ['runs', 'prompts', 'work', 'scores']) mkdirSync(path.join(out, dir), { recursive: true });
-  // The arms: the candidate is this tree's text; the baseline is the ref's. Other reviewers have no Joycraft text.
-  const armOf = (name, dir) => ({ name, dir, system: agentBody(readFileSync(path.join(dir, REVIEWER_FILES[0][0]), 'utf8')) });
+  for (const dir of ['runs', 'prompts', 'scores']) mkdirSync(path.join(out, dir), { recursive: true });
+  // The texts: the candidate is this tree's; the baseline is the ref's. <out> keeps a byte copy of each as the
+  // run's record (the second folder is named for the Git ref). Other reviewers have no Joycraft text.
   const todayDir = path.join(out, 'today');
   copyToday(todayDir);
   const candidateSha256 = textSha256();
-  const arms = [armOf('candidate', todayDir)];
+  const texts = [['candidate', todayDir]];
   let baselineSha256 = null;
   if (options.reviewer === 'joycraft') {
-    // The folder is named for the Git ref, not for the arm: the reviewer reads its path.
     const baselineDir = path.join(out, 'ref');
     readBaseline(baselineDir, options.baseline);
     baselineSha256 = folderSha256(baselineDir);
-    if (baselineSha256 !== candidateSha256) arms.push(armOf('baseline', baselineDir));
+    if (baselineSha256 !== candidateSha256) texts.push(['baseline', baselineDir]);
   }
   const sameText = baselineSha256 === candidateSha256;
   const baselineRef = options.reviewer === 'joycraft' ? options.baseline : null;
-  // Every run of every subject, the arms side by side, so both review a subject at about the same time.
-  const jobs = [];
-  for (let rep = 1; rep <= options.reps; rep++) {
-    for (const subject of subjects) {
-      if (subject.group === 'replay' && rep > 1) continue;
-      for (const arm of arms) jobs.push({ subject, arm, rep, tag: `${arm.name}.rep${rep}`, number: jobs.length + 1 });
-    }
+  if (options.record) {
+    // Refused before any review is paid for.
+    const why = recordRefusal({ reviewer: options.reviewer, runs: options.reps, sameText, compared: texts.length > 1, baselineRef });
+    if (why) throw new UsageError(why);
   }
-  const common = await run('git', ['rev-parse', '--git-common-dir'], { cwd: repo });
-  const context = {
-    out, scoresDir: path.join(out, 'scores'), effort: options.effort, model: options.model, budgetUsd: options.budgetUsd, noCheckout: options.noCheckout,
-    reviewer: options.reviewer, pstackFrom: options.pstackFrom, reviewBudget: options.reviewBudgetUsd ?? BUDGETS.review,
-    claude: process.env.JOYCRAFT_BENCH_CLAUDE || 'claude',
-    scoreFile: options.only.some(group => group !== 'controls') ? need(options.subjects, 'replay/score-prompt.md') : null,
-    objects: path.resolve(repo, common.stdout.trim(), 'objects'),
-    spent: 0, reserved: 0, waiters: [], stopped: false,
-  };
-  context.scoreTemplate = context.scoreFile ? readFileSync(context.scoreFile, 'utf8') : '';
-  const scorerSha256 = context.scoreFile ? createHash('sha256').update(readFileSync(context.scoreFile)).digest('hex') : null;
-  // Said before the first review: what runs, what it should cost, and the cap.
-  const expected = jobs.length * SUBJECT_USD;
-  console.log(armsLine({ reviewer: options.reviewer, textSha256: candidateSha256, baselineRef, baselineSha256, sameText, compared: arms.length > 1 }));
-  console.log(`Plan: ${arms.length} arm${arms.length > 1 ? 's' : ''}; ${options.reps} run${options.reps > 1 ? 's' : ''} per arm of ${options.only.filter(group => group !== 'replay').join(', ') || 'no judged group'}${options.only.includes('replay') ? '; replay once per arm' : ''}.`);
-  console.log(`Expected cost: about $${Math.round(expected)} (${jobs.length} subject reviews at about $${SUBJECT_USD.toFixed(2)} each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $${options.budgetUsd} (--budget-usd).${expected > options.budgetUsd ? ' The cap is below the expected cost: the run will stop early and be incomplete.' : ''}`);
-  console.log('');
-  const records = await pool(jobs, options.jobs, job => runSubject(context, job));
-  rmSync(path.join(out, 'work'), { recursive: true, force: true });
-  const summary = { ...summarize(records, options.only, context.stopped), sameText };
-  const { rules, gains, verdict } = judge(summary);
-  const result = {
-    date: new Date().toISOString().slice(0, 10), reviewer: options.reviewer, model: options.model, effort: options.effort, reviewBudgetUsd: context.reviewBudget,
-    reps: options.reps, textSha256: candidateSha256, baselineRef, baselineSha256, scorerSha256, summary, rules, gains, verdict, records,
-  };
-  writeFileSync(path.join(out, 'results.json'), JSON.stringify(result, null, 2) + '\n');
-  console.log(report(result));
-  console.log(`results: ${path.relative(process.cwd(), path.join(out, 'results.json')) || path.join(out, 'results.json')}`);
-  if (options.record) console.log(writeRecord(result));
-  return EXIT[verdict];
+  // The stage: the only folders a review is given. It is apart from <out> and holds no arm name and no answer.
+  const stage = realpathSync(mkdtempSync(path.join(tmpdir(), 'review-')));
+  try {
+    const taken = new Set();
+    const token = () => {
+      for (;;) {
+        const value = randomBytes(4).toString('hex');
+        if (!taken.has(value)) { taken.add(value); return value; }
+      }
+    };
+    // Each arm reads its own copies of its text, in a folder named by a random token.
+    const arms = texts.map(([name, from]) => {
+      const dir = path.join(stage, 'text', token());
+      cpSync(from, dir, { recursive: true });
+      return { name, dir, system: agentBody(readFileSync(path.join(dir, REVIEWER_FILES[0][0]), 'utf8')) };
+    });
+    for (const subject of subjects) if (subject.inputsDir) cpSync(subject.inputsDir, stagedInputs(stage, subject), { recursive: true });
+    // Every run of every subject, the arms side by side, so both review a subject at about the same time.
+    const jobs = [];
+    for (let rep = 1; rep <= options.reps; rep++) {
+      for (const subject of subjects) {
+        if (subject.group === 'replay' && rep > 1) continue;
+        for (const arm of arms) jobs.push({ subject, arm, rep, tag: `${arm.name}.rep${rep}`, token: token() });
+      }
+    }
+    // Which job is which: kept in <out>, where no review looks.
+    writeFileSync(path.join(out, 'jobs.json'), JSON.stringify(Object.fromEntries(jobs.map(job => [job.token, { arm: job.arm.name, rep: job.rep, subject: job.subject.key ?? job.subject.id, id: job.subject.id }])), null, 2) + '\n');
+    const common = await run('git', ['rev-parse', '--git-common-dir'], { cwd: repo });
+    const context = {
+      out, stage, scoresDir: path.join(out, 'scores'), effort: options.effort, model: options.model, budgetUsd: options.budgetUsd, noCheckout: options.noCheckout,
+      reviewer: options.reviewer, pstackFrom: options.pstackFrom, reviewBudget: options.reviewBudgetUsd ?? BUDGETS.review,
+      claude: process.env.JOYCRAFT_BENCH_CLAUDE || 'claude',
+      scoreFile: options.only.some(group => group !== 'controls') ? need(options.subjects, 'replay/score-prompt.md') : null,
+      objects: path.resolve(repo, common.stdout.trim(), 'objects'),
+      spent: 0, reserved: 0, waiters: [], stopped: false,
+    };
+    context.scoreTemplate = context.scoreFile ? readFileSync(context.scoreFile, 'utf8') : '';
+    const scorerSha256 = context.scoreFile ? createHash('sha256').update(readFileSync(context.scoreFile)).digest('hex') : null;
+    // Said before the first review: what runs, what it should cost, and the cap.
+    const expected = jobs.length * SUBJECT_USD;
+    console.log(armsLine({ reviewer: options.reviewer, textSha256: candidateSha256, baselineRef, baselineSha256, sameText, compared: arms.length > 1 }));
+    console.log(`Plan: ${arms.length} arm${arms.length > 1 ? 's' : ''}; ${options.reps} run${options.reps > 1 ? 's' : ''} per arm of ${options.only.filter(group => group !== 'replay').join(', ') || 'no judged group'}${options.only.includes('replay') ? '; replay once per arm' : ''}.`);
+    console.log(`Expected cost: about $${Math.round(expected)} (${jobs.length} subject reviews at about $${SUBJECT_USD.toFixed(2)} each, the medium-effort claude-opus-5-5 average; a higher effort or a larger model costs more); cap $${options.budgetUsd} (--budget-usd).${expected > options.budgetUsd ? ' The cap is below the expected cost: the run will stop early and be incomplete.' : ''}`);
+    console.log('');
+    const records = await pool(jobs, options.jobs, job => runSubject(context, job));
+    const summary = { ...summarize(records, options.only, context.stopped), sameText };
+    const { rules, gains, verdict } = judge(summary);
+    const result = {
+      date: new Date().toISOString().slice(0, 10), reviewer: options.reviewer, model: options.model, effort: options.effort, reviewBudgetUsd: context.reviewBudget,
+      reps: options.reps, textSha256: candidateSha256, baselineRef, baselineSha256, scorerSha256, summary, rules, gains, verdict, records,
+    };
+    writeFileSync(path.join(out, 'results.json'), JSON.stringify(result, null, 2) + '\n');
+    console.log(report(result));
+    console.log(`results: ${path.relative(process.cwd(), path.join(out, 'results.json')) || path.join(out, 'results.json')}`);
+    if (options.record) console.log(writeRecord(result));
+    return EXIT[verdict];
+  } finally {
+    rmSync(stage, { recursive: true, force: true });
+  }
 }
 
 function fromResults(options) {
   const saved = JSON.parse(readFileSync(options.from, 'utf8'));
   // The verdict is judged again from the saved counts of both arms, not read from the file.
   const { rules, gains, verdict } = judge(saved.summary ?? {});
-  console.log(report({ ...saved, summary: { costUsd: 0, medianSeconds: 0, missLevels: {}, ...saved.summary }, rules, gains, verdict }));
   if (options.record) {
+    // The same refusals as a run with --record, from what the saved run says it was.
+    const { candidate, baseline } = saved.summary.arms;
+    const fewest = baseline ? Math.min(...JUDGED.flatMap(name => [candidate[name].counts.length, baseline[name].counts.length])) : 0;
+    const why = recordRefusal({ reviewer: saved.reviewer, runs: saved.reps ?? fewest, sameText: Boolean(saved.summary.sameText), compared: Boolean(baseline), baselineRef: saved.baselineRef });
+    if (why) throw new UsageError(why);
     if (saved.textSha256 !== textSha256()) throw new UsageError('the saved run reviewed other reviewer text than this tree; run the benchmark again');
-    console.log(writeRecord({ ...saved, rules, gains, verdict }));
   }
+  console.log(report({ ...saved, summary: { costUsd: 0, medianSeconds: 0, missLevels: {}, ...saved.summary }, rules, gains, verdict }));
+  if (options.record) console.log(writeRecord({ ...saved, rules, gains, verdict }));
   return EXIT[verdict];
 }
 

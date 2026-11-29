@@ -2,9 +2,9 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { GROUPS, REVIEWER_FILES, VACUOUS_RUNS, judge, parseArgs, summarize, textSha256 } from '../scripts/trial/reviewer-bench.mjs';
+import { FLOOR, GROUPS, REPS, REVIEWER_FILES, VACUOUS_RUNS, compareGroup, judge, parseArgs, rewriteInputs, summarize, textSha256 } from '../scripts/trial/reviewer-bench.mjs';
 
 // Spec: .joycraft/local/loop/iter4/spec-reviewer.md, sl3-07 Change 7 (the standing benchmark).
 const root = join(__dirname, '..');
@@ -13,6 +13,7 @@ const subjects = join(root, 'tests', 'fixtures', 'reviewer-bench');
 const recordFile = join(root, 'scripts', 'trial', 'reviewer-bench.json');
 const AGENT_FILE = REVIEWER_FILES[0][1];
 const MISSED = (id: string) => JSON.stringify({ findings: [{ id, score: 'missed' }] });
+const sha = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
@@ -62,19 +63,43 @@ function benchRepo(candidate: Record<string, string> = {}) {
 const twoArmRepo = () => benchRepo({ [AGENT_FILE]: readFileSync(join(root, AGENT_FILE), 'utf8') + '\nCANDIDATE-MARK\n' });
 
 /**
- * A stub `claude` that answers from CANNED and logs each call. A reply is looked up as `<arm>.<rep>.<subject>.<role>`,
- * then `<arm>.<subject>.<role>`, then `<subject>.<role>`, so a test can script one arm or one run of one arm.
+ * A stub `claude` that answers from CANNED and logs each call. The bench tells a call only its role and an opaque
+ * job, so the stub looks the job up in the bench's private jobs.json, whose path the test gives it (STUB_JOBS; the
+ * bench does not). A reply is looked up as `<arm>.<rep>.<subject>.<role>`, then `<arm>.<subject>.<role>`, then
+ * `<subject>.<role>`, so a test can script one arm or one run of one arm. With STUB_SEEN a call also logs the
+ * bench's variables in its environment, and a review logs every file under the folders it could walk up to.
  */
 function stub(dir: string, canned: Record<string, string> = {}) {
   const file = join(dir, 'claude-stub.mjs');
   writeFileSync(file, `#!/usr/bin/env node
-import { appendFileSync, existsSync, readFileSync } from 'node:fs';
-const key = process.env.JOYCRAFT_BENCH_SUBJECT + '.' + process.env.JOYCRAFT_BENCH_ROLE;
-const arm = process.env.JOYCRAFT_BENCH_ARM;
-const rep = process.env.JOYCRAFT_BENCH_REP;
-const canned = JSON.parse(readFileSync(process.env.STUB_CANNED, 'utf8'));
-appendFileSync(process.env.STUB_LOG, JSON.stringify({ key, arm, rep: Number(rep), cwd: process.cwd(), readme: existsSync('README.md'), pstack: existsSync('.claude/skills/poteto-mode/SKILL.md'), args: process.argv.slice(2) }) + '\\n');
+import { createHash } from 'node:crypto';
+import { appendFileSync, existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, sep } from 'node:path';
+const role = process.env.JOYCRAFT_BENCH_ROLE;
+const job = JSON.parse(readFileSync(process.env.STUB_JOBS, 'utf8'))[process.env.JOYCRAFT_BENCH_JOB];
+const { arm, rep } = job;
+const key = job.subject + '.' + role;
+const args = process.argv.slice(2);
+const addDirs = args.filter((arg, index) => args[index - 1] === '--add-dir');
+const entry = { key, arm, rep: Number(rep), cwd: process.cwd(), readme: existsSync('README.md'), pstack: existsSync('.claude/skills/poteto-mode/SKILL.md'), args };
+// The reviewer files a review is pointed at: the sha256 of each file in its first --add-dir.
+if (role === 'review' && addDirs[0] && existsSync(join(addDirs[0], 'SKILL.md'))) entry.text = Object.fromEntries(readdirSync(addDirs[0]).map(name => [name, createHash('sha256').update(readFileSync(join(addDirs[0], name))).digest('hex')]));
+if (process.env.STUB_SEEN) {
+  entry.env = Object.fromEntries(Object.entries(process.env).filter(([name]) => name.startsWith('JOYCRAFT_BENCH_')));
+  if (role === 'review') {
+    const temp = realpathSync(tmpdir());
+    // The highest folder a review could walk up to from a folder it is given: the one directly under the system temp folder.
+    const top = dir => { if (!dir.startsWith(temp + sep)) return dir; let at = dir; while (dirname(at) !== temp) at = dirname(at); return at; };
+    const walk = dir => { let items = []; try { items = readdirSync(dir, { withFileTypes: true }); } catch { /* removed meanwhile */ } return items.flatMap(item => item.isDirectory() ? walk(join(dir, item.name)) : [join(dir, item.name)]); };
+    entry.addDirs = addDirs;
+    entry.roots = [...new Set([process.cwd(), ...addDirs].map(top))];
+    entry.seen = entry.roots.flatMap(walk);
+  }
+}
+appendFileSync(process.env.STUB_LOG, JSON.stringify(entry) + '\\n');
 if (key === process.env.STUB_FAIL) process.exit(1);
+const canned = JSON.parse(readFileSync(process.env.STUB_CANNED, 'utf8'));
 const result = { type: 'result', result: canned[arm + '.' + rep + '.' + key] ?? canned[arm + '.' + key] ?? canned[key] ?? '', total_cost_usd: Number(process.env.STUB_COST || 0.1) };
 const events = JSON.parse(process.env.STUB_EVENTS || '[]');
 const reply = () => process.stdout.write(process.argv.includes('stream-json') ? [...events, result].map(event => JSON.stringify(event)).join('\\n') + '\\n' : JSON.stringify(result));
@@ -89,11 +114,11 @@ setTimeout(reply, Number(process.env.STUB_SLEEP_MS || 0));
  * One run of the script inside `repo` (default: a repository whose text equals origin/main's, so one arm runs).
  * `--reps 1` and `--vacuous-runs 1` unless `args` say otherwise; `reps: ''` leaves the script's default.
  */
-function bench(args: string[], { from = subjects, repo = '', reps = '1', fail = '', cost = '0.1', sleepMs = '0', events = [] as object[], canned = {} as Record<string, string> } = {}) {
+function bench(args: string[], { from = subjects, repo = '', reps = '1', fail = '', cost = '0.1', sleepMs = '0', events = [] as object[], canned = {} as Record<string, string>, seen = false } = {}) {
   const dir = tempDir();
   const out = join(dir, 'out');
   const home = repo || benchRepo();
-  const env = { ...process.env, JOYCRAFT_BENCH_CLAUDE: stub(dir, canned), STUB_CANNED: join(dir, 'canned.json'), STUB_LOG: join(dir, 'calls.log'), STUB_FAIL: fail, STUB_COST: cost, STUB_SLEEP_MS: sleepMs, STUB_EVENTS: JSON.stringify(events) };
+  const env = { ...process.env, JOYCRAFT_BENCH_CLAUDE: stub(dir, canned), STUB_CANNED: join(dir, 'canned.json'), STUB_LOG: join(dir, 'calls.log'), STUB_JOBS: join(out, 'jobs.json'), STUB_SEEN: seen ? '1' : '', STUB_FAIL: fail, STUB_COST: cost, STUB_SLEEP_MS: sleepMs, STUB_EVENTS: JSON.stringify(events) };
   const run = spawnSync(process.execPath, [join(home, 'scripts', 'trial', 'reviewer-bench.mjs'), '--subjects', from, '--out', out, '--no-checkout', '--jobs', '2', '--vacuous-runs', '1', ...(reps ? ['--reps', reps] : []), ...args], { cwd: home, encoding: 'utf8', env });
   const calls = existsSync(env.STUB_LOG) ? readFileSync(env.STUB_LOG, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : [];
   return { run, out, calls, dir, repo: home, record: join(home, 'scripts', 'trial', 'reviewer-bench.json') };
@@ -106,11 +131,15 @@ function fromSummary(summary: object) {
   return spawnSync(process.execPath, [script, '--from', file], { cwd: root, encoding: 'utf8' });
 }
 /** One arm's counts: per-run counts of the judged groups, and replay once. */
-const arm = (r6: number[], controls: number[], vacuous: number[], replayCaught = 5) => ({ replay: { caught: replayCaught, of: 18 }, r6: { counts: r6, of: 8 }, controls: { counts: controls }, vacuous: { counts: vacuous, of: 5 } });
+const arm = (r6: number[], controls: number[], vacuous: number[], replayCaught = 5) => ({ replay: { caught: replayCaught, of: 18 }, r6: { counts: r6, of: 8 }, controls: { counts: controls }, vacuous: { counts: vacuous, of: VACUOUS_RUNS } });
 const summaryOf = (candidate: object, baseline?: object, more: object = {}) => ({ groups: GROUPS, incomplete: false, sameText: false, arms: baseline ? { candidate, baseline } : { candidate }, ...more });
 const ruleOf = (summary: object, name: string) => judge(summary).rules.find((rule: { name: string }) => rule.name === name);
-/** main's runs in the tests below: R6 5, 4, 6 (spread 2), controls 0, 1, 0 (spread 1), vacuous 2, 1, 3 (spread 2). */
-const MAIN = arm([5, 4, 6], [0, 1, 0], [2, 1, 3]);
+/**
+ * main's runs in the tests below: R6 5, 4, 6 (spread 2), controls 0, 1, 0 (spread 1), vacuous 16, 12, 17 of 20
+ * (mean 15, spread 5). Each spread is above its group's floor, so the spread is the tolerance.
+ */
+const MAIN_VACUOUS = [16, 12, 17];
+const MAIN = arm([5, 4, 6], [0, 1, 0], MAIN_VACUOUS);
 const reviewsOf = (calls: { key: string; arm: string }[], name: string) => {
   const count: Record<string, number> = {};
   for (const call of calls) if (call.arm === name && call.key.endsWith('.review')) count[call.key] = (count[call.key] ?? 0) + 1;
@@ -137,9 +166,10 @@ describe('reviewer benchmark (sl3-07)', () => {
       expect(results.records.find((record: { id: string; arm: string }) => record.id === 'replay-2' && record.arm === name).caught, name).toBe(false);
     }
     expect(results.summary.missLevels).toEqual({ 'static-check': 1 });
-    for (const rule of ['1. R6 defects found per run: candidate 1 of 1 (mean 1); baseline 1 of 1 (mean 1, spread 0): holds: yes',
-      '2. Controls false blocking findings per run: candidate 1 (mean 1); baseline 1 (mean 1, spread 0): holds: yes',
-      '3. Vacuous test found per run: candidate 1 of 1 (mean 1); baseline 1 of 1 (mean 1, spread 0): holds: yes',
+    // One run per arm has no spread, so each group's floor is its tolerance.
+    for (const rule of ['1. R6 defects found per run: candidate 1 of 1 (mean 1); baseline 1 of 1 (mean 1, spread 0, floor 1): holds: yes',
+      '2. Controls false blocking findings per run: candidate 1 (mean 1); baseline 1 (mean 1, spread 0, floor 1): holds: yes',
+      '3. Vacuous test found per run: candidate 1 of 1 (mean 1); baseline 1 of 1 (mean 1, spread 0, floor 3): holds: yes',
       'Replay (reported, not judged): candidate caught 1 of 2; baseline caught 1 of 2']) {
       expect(run.stdout).toContain(rule);
     }
@@ -149,16 +179,16 @@ describe('reviewer benchmark (sl3-07)', () => {
   });
 
   it('[AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main\'s spread PASSes with exit 0; one step worse in any judged group FAILs with exit 1; a cap stop is incomplete with exit 3', () => {
-    // Means: R6 3 against 5 (spread 2), controls 1.33 against 0.33 (spread 1), vacuous 0 against 2 (spread 2).
-    const atEdge = { r6: [3, 3, 3], controls: [1, 1, 2], vacuous: [0, 0, 0] };
+    // Means: R6 3 against 5 (spread 2), controls 1.33 against 0.33 (spread 1), vacuous 10 against 15 (spread 5).
+    const atEdge = { r6: [3, 3, 3], controls: [1, 1, 2], vacuous: [10, 10, 10] };
     const pass = fromSummary(summaryOf(arm(atEdge.r6, atEdge.controls, atEdge.vacuous), MAIN));
     expect(pass.stdout).toContain('1. R6 defects found per run: candidate 3, 3, 3 of 8 (mean 3); baseline 5, 4, 6 of 8 (mean 5, spread 2): holds: yes');
     expect(pass.stdout).toContain('2. Controls false blocking findings per run: candidate 1, 1, 2 (mean 1.33); baseline 0, 1, 0 (mean 0.33, spread 1): holds: yes');
     expect(pass.stdout.trim().split('\n').at(-1)).toBe('PASS');
     expect(pass.status).toBe(0);
-    for (const below of [{ r6: [3, 3, 2] }, { controls: [2, 1, 2] }, { vacuous: [0, 0, 0], main: arm([5, 4, 6], [0, 1, 0], [2, 2, 3]) }] as { r6?: number[]; controls?: number[]; vacuous?: number[]; main?: object }[]) {
+    for (const below of [{ r6: [3, 3, 2] }, { controls: [2, 1, 2] }, { vacuous: [10, 10, 9] }] as { r6?: number[]; controls?: number[]; vacuous?: number[] }[]) {
       const counts = { ...atEdge, ...below };
-      const fail = fromSummary(summaryOf(arm(counts.r6, counts.controls, counts.vacuous), below.main ?? MAIN));
+      const fail = fromSummary(summaryOf(arm(counts.r6, counts.controls, counts.vacuous), MAIN));
       expect(fail.stdout.trim().split('\n').at(-1), JSON.stringify(below)).toBe('FAIL');
       expect(fail.stdout, JSON.stringify(below)).toContain(': holds: no');
       expect(fail.status).toBe(1);
@@ -173,14 +203,17 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(capped.run.status).toBe(3);
   });
 
-  it('[AC:sl3-07-bench-today] <out>/today holds byte copies of the four reviewer files, and a saved prompt points at them', () => {
+  it('[AC:sl3-07-bench-today] <out>/today holds byte copies of the four reviewer files, and a saved prompt points at the copies the review reads', () => {
     const { out, calls, repo } = bench(['--only', 'replay'], { repo: twoArmRepo() });
     for (const [name, file] of REVIEWER_FILES) expect(readFileSync(join(out, 'today', name)).equals(readFileSync(join(repo, file)))).toBe(true);
-    const prompt = readFileSync(join(out, 'prompts', 'candidate.rep1.replay-1.review.md'), 'utf8');
-    expect(prompt).toContain(`\`${join(out, 'today', 'SKILL.md')}\``);
-    expect(prompt).toContain(`\`${join(out, 'today', 'testing-review.md')}\``);
-    expect(prompt).not.toContain('/checks/control/today/');
     const reviewCall = calls.find(call => call.key === 'replay-1.review' && call.arm === 'candidate');
+    // The review reads its own copies, outside <out> (blind, [AC:spec-9-1]): the same bytes.
+    const copies = reviewCall.args[reviewCall.args.indexOf('--add-dir') + 1];
+    for (const [name, file] of REVIEWER_FILES) expect(reviewCall.text[name], name).toBe(sha(readFileSync(join(repo, file))));
+    const prompt = readFileSync(join(out, 'prompts', 'candidate.rep1.replay-1.review.md'), 'utf8');
+    expect(prompt).toContain(`\`${join(copies, 'SKILL.md')}\``);
+    expect(prompt).toContain(`\`${join(copies, 'testing-review.md')}\``);
+    expect(prompt).not.toContain('/checks/control/today/');
     expect(reviewCall.args).toContain('--append-system-prompt');
     expect(reviewCall.args[reviewCall.args.indexOf('--append-system-prompt') + 1]).toContain('You are an independent reviewer in a fresh context.');
   });
@@ -226,40 +259,44 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(roomy.calls.filter(call => call.key.endsWith('.review'))).toHaveLength(2);
   });
 
-  it('[AC:spec-9-3] [AC:spec-5-2] the vacuous subject is reviewed --vacuous-runs times in each run, the rule judges the count per run, and a record needs 5 reviews', () => {
+  it(`[AC:spec-5-2] the vacuous subject is reviewed --vacuous-runs times in each run, the rule judges the count per run, and a record needs ${VACUOUS_RUNS} reviews`, () => {
     const { run, out, calls } = bench(['--only', 'vacuous', '--vacuous-runs', '5']);
     expect(calls.filter(call => call.key === 'vacuous-demo-vacuous.review')).toHaveLength(5);
     expect(JSON.parse(readFileSync(join(out, 'results.json'), 'utf8')).summary.arms.candidate.vacuous).toEqual({ counts: [5], of: 5 });
     expect(run.stdout).toContain('3. Vacuous test found per run: 5 of 5 (mean 5)');
     expect(run.stdout).toContain('| vacuous-demo-vacuous-r5 | caught |');
-    const repo = benchRepo();
+    const repo = twoArmRepo();
     const record = join(repo, 'scripts', 'trial', 'reviewer-bench.json');
     writeFileSync(record, '{"kept":true}\n');
-    const { run: one } = bench(['--record'], { repo });
-    expect(one.stdout).toContain('not recorded: a record needs 5 reviews of each vacuous subject');
+    const { run: one } = bench(['--record'], { repo, reps: '2' });
+    expect(one.stdout).toContain(`not recorded: a record needs ${VACUOUS_RUNS} reviews of each vacuous subject`);
     expect(readFileSync(record, 'utf8')).toBe('{"kept":true}\n');
   });
 
-  it('[AC:spec-9-3] [AC:spec-5-2] the vacuous count of each run is judged against main\'s runs, not against a fixed rate', () => {
-    expect(VACUOUS_RUNS).toBe(5);
-    /** Three runs of 5 reviews per arm; `caught[i]` reviews of run i + 1 find the vacuous test. */
-    const runs = (name: string, caught: number[]) => caught.flatMap((count, rep) => Array.from({ length: 5 }, (_, index) => (
+  it('[AC:spec-9-2] [AC:spec-5-2] the vacuous count of each run is judged against main\'s runs, not against a fixed rate, with a tolerance of at least 3 reviews per run', () => {
+    // 20 reviews per run, not 5: see the comment on VACUOUS_RUNS for what 5 could not detect.
+    expect(VACUOUS_RUNS).toBe(20);
+    /** Three runs of 20 reviews per arm; `caught[i]` reviews of run i + 1 find the vacuous test. */
+    const runs = (name: string, caught: number[]) => caught.flatMap((count, rep) => Array.from({ length: VACUOUS_RUNS }, (_, index) => (
       { arm: name, rep: rep + 1, id: index ? `vacuous-s-r${index + 1}` : 'vacuous-s', key: 'vacuous-s', group: 'vacuous', caught: index < count })));
     const vacuousRule = (candidate: number[], baseline: number[]) => {
       const summary = summarize([...runs('candidate', candidate), ...runs('baseline', baseline)], ['vacuous']);
       return { summary, rule: judge(summary).rules.find((rule: { name: string }) => rule.name === 'vacuous') };
     };
-    // main found it 2, 1, 3 times (mean 2, spread 2): a candidate that never finds it is still inside main's noise.
-    const never = vacuousRule([0, 0, 0], [2, 1, 3]);
-    expect(never.summary.arms.candidate.vacuous).toEqual({ counts: [0, 0, 0], of: 5 });
-    expect(never.summary.arms.baseline.vacuous).toEqual({ counts: [2, 1, 3], of: 5 });
-    expect(never.rule.holds).toBe(true);
-    expect(never.rule.line).toBe('Vacuous test found per run: candidate 0, 0, 0 of 5 (mean 0); baseline 2, 1, 3 of 5 (mean 2, spread 2)');
-    // main at 2, 2, 3 (mean 2.33, spread 1): 1, 1, 1 is below it by 1.33.
-    expect(vacuousRule([1, 1, 1], [2, 2, 3]).rule.holds).toBe(false);
-    expect(vacuousRule([2, 1, 1], [2, 2, 3]).rule.holds).toBe(true);
-    // The old fixed rate would pass 2 of 5; against a steady main at 4 of 5 it fails.
-    expect(vacuousRule([2, 2, 2], [4, 4, 4]).rule.holds).toBe(false);
+    // main found it 16, 12, 17 times (mean 15, spread 5): a candidate at 10 every run is at the edge of main's noise.
+    const edge = vacuousRule([10, 10, 10], MAIN_VACUOUS);
+    expect(edge.summary.arms.candidate.vacuous).toEqual({ counts: [10, 10, 10], of: 20 });
+    expect(edge.summary.arms.baseline.vacuous).toEqual({ counts: [16, 12, 17], of: 20 });
+    expect(edge.rule).toMatchObject({ spread: 5, tolerance: 5, holds: true });
+    expect(edge.rule.line).toBe('Vacuous test found per run: candidate 10, 10, 10 of 20 (mean 10); baseline 16, 12, 17 of 20 (mean 15, spread 5)');
+    expect(vacuousRule([10, 10, 9], MAIN_VACUOUS).rule.holds).toBe(false);
+    // main at 16, 16, 17 (mean 16.33, spread 1): the floor of 3 is the tolerance, so 3.33 below fails and 3 below holds.
+    const floored = vacuousRule([13, 13, 13], [16, 16, 17]);
+    expect(floored.rule).toMatchObject({ spread: 1, tolerance: 3, holds: false });
+    expect(floored.rule.line).toBe('Vacuous test found per run: candidate 13, 13, 13 of 20 (mean 13); baseline 16, 16, 17 of 20 (mean 16.33, spread 1, floor 3)');
+    expect(vacuousRule([14, 13, 13], [16, 16, 17]).rule.holds).toBe(true);
+    // The old fixed rate passed 2 of 5 (40%); against a steady main at 16 of 20, 8 of 20 fails.
+    expect(vacuousRule([8, 8, 8], [16, 16, 16]).rule.holds).toBe(false);
   });
 
   it('[AC:sl3-07-bench-score] a failed scorer call makes the subject incomplete, not missed', () => {
@@ -272,10 +309,10 @@ describe('reviewer benchmark (sl3-07)', () => {
   });
 
   it('[AC:sl3-07-bench-current] --record refuses to overwrite the record from an incomplete run', () => {
-    const repo = benchRepo();
+    const repo = twoArmRepo();
     const record = join(repo, 'scripts', 'trial', 'reviewer-bench.json');
     writeFileSync(record, '{"kept":true}\n');
-    const { run } = bench(['--only', 'vacuous', '--record'], { repo });
+    const { run } = bench(['--only', 'vacuous', '--record'], { repo, reps: '2' });
     expect(run.stdout).toContain('not recorded: the run is incomplete');
     expect(readFileSync(record, 'utf8')).toBe('{"kept":true}\n');
     expect(run.status).toBe(3);
@@ -347,16 +384,17 @@ describe('reviewer benchmark (sl3-07)', () => {
     const scorer = createHash('sha256').update(readFileSync(join(subjects, 'replay', 'score-prompt.md'))).digest('hex');
     const repo = twoArmRepo();
     const record = join(repo, 'scripts', 'trial', 'reviewer-bench.json');
-    // The candidate misses the R6 defect that main's text finds, so the run FAILs.
+    // The candidate misses the R6 defect that main's text finds in both runs, so the run FAILs.
     const canned = { 'candidate.r6-demo-r1.score': MISSED('S1') };
+    const full = ['--record', '--vacuous-runs', String(VACUOUS_RUNS), '--jobs', '8'];
     writeFileSync(record, JSON.stringify({ textSha256: 'other-text', attempts: 7, verdict: 'PASS' }));
-    const first = bench(['--record', '--vacuous-runs', '5', '--model', 'claude-test-model'], { repo, canned });
+    const first = bench([...full, '--model', 'claude-test-model'], { repo, canned, reps: '2' });
     expect(first.run.status).toBe(1);
     expect(first.run.stdout).toContain('recorded scripts/trial/reviewer-bench.json (FAIL)');
     const one = JSON.parse(readFileSync(record, 'utf8'));
     expect(one).toMatchObject({ verdict: 'FAIL', model: 'claude-test-model', scorerSha256: scorer, attempts: 1, textSha256: textSha256(repo), effort: 'medium' });
     expect(one.replay.candidate).toEqual({ caught: 1, of: 2 });
-    bench(['--record', '--vacuous-runs', '5'], { repo, canned });
+    bench(full, { repo, canned, reps: '2' });
     const two = JSON.parse(readFileSync(record, 'utf8'));
     expect(two).toMatchObject({ verdict: 'FAIL', model: 'claude-opus-5-5', attempts: 2 });
   });
@@ -387,21 +425,27 @@ describe('reviewer benchmark (sl3-07)', () => {
       expect(argOf(candidate, '--append-system-prompt'), key).toContain('CANDIDATE-MARK');
       expect(argOf(baseline, '--append-system-prompt'), key).not.toContain('CANDIDATE-MARK');
       expect(argOf(baseline, '--append-system-prompt'), key).toContain('You are an independent reviewer in a fresh context.');
-      expect(argOf(baseline, '-p'), key).toContain(`\`${join(out, 'ref', 'SKILL.md')}\``);
-      expect(argOf(baseline, '-p'), key).not.toContain(join(out, 'today'));
-      expect(argOf(candidate, '-p'), key).toContain(`\`${join(out, 'today', 'SKILL.md')}\``);
-      expect(baseline.args).toContain(join(out, 'ref'));
-      expect(baseline.args).not.toContain(join(out, 'today'));
-      // The prompts differ only in the folder of the copies and the number of the work folder.
-      const neutral = (prompt: string, folder: string) => prompt.split(join(out, folder)).join('<text>').replace(/\/work\/\d+\./g, '/work/<n>.');
-      expect(neutral(argOf(baseline, '-p'), 'ref'), key).toBe(neutral(argOf(candidate, '-p'), 'today'));
+      // The copies a review reads are its arm's own folder, outside <out> (blind, [AC:spec-9-1]).
+      const copies = (call: { args: string[] }) => argOf(call, '--add-dir');
+      expect(copies(baseline), key).not.toBe(copies(candidate));
+      expect(argOf(baseline, '-p'), key).toContain(`\`${join(copies(baseline), 'SKILL.md')}\``);
+      expect(argOf(baseline, '-p'), key).not.toContain(copies(candidate));
+      expect(argOf(candidate, '-p'), key).toContain(`\`${join(copies(candidate), 'SKILL.md')}\``);
+      expect(baseline.args).not.toContain(copies(candidate));
+      for (const [name, file] of REVIEWER_FILES) {
+        expect(baseline.text[name], `${key} ${name}`).toBe(sha(shown(file)));
+        expect(candidate.text[name], `${key} ${name}`).toBe(sha(readFileSync(join(repo, file))));
+      }
+      // The prompts differ only in the folder of the copies and the work folder.
+      const neutral = (call: { args: string[]; cwd: string }) => argOf(call, '-p').split(copies(call)).join('<text>').split(call.cwd).join('<work>');
+      expect(neutral(baseline), key).toBe(neutral(candidate));
       // A review is not told which arm it is: not in its prompt, its folder or any other argument.
       for (const call of [candidate, baseline]) expect(`${call.cwd}\n${call.args.filter((arg: string) => !arg.includes('CANDIDATE-MARK')).join('\n')}`, `${key} ${call.arm}`).not.toMatch(/candidate|baseline/i);
     }
     const results = JSON.parse(readFileSync(join(out, 'results.json'), 'utf8'));
-    const baselineSha256 = createHash('sha256');
-    for (const [, file] of REVIEWER_FILES) baselineSha256.update(shown(file));
-    expect(results).toMatchObject({ baselineRef: 'origin/main', baselineSha256: baselineSha256.digest('hex'), textSha256: textSha256(repo), reps: 3 });
+    // The baseline's hash is the hash of a tree that holds origin/main's four files.
+    expect(results).toMatchObject({ baselineRef: 'origin/main', baselineSha256: textSha256(benchRepo()), textSha256: textSha256(repo), reps: 3 });
+    expect(results.baselineSha256).not.toBe(results.textSha256);
     expect(results.summary.arms.baseline.r6.counts).toEqual([1, 1, 1]);
     expect(results.summary.arms.candidate.replay).toEqual({ caught: 1, of: 2 });
     // The expected cost and the cap are said before any review starts.
@@ -431,71 +475,74 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(run.status).toBe(3);
   });
 
-  it('[AC:spec-5-2] the rule: no judged group worse than main by more than main\'s spread; replay is not judged; a group better by more than the spread is a gain', () => {
+  it('[AC:spec-9-2] [AC:spec-5-2] the rule: no judged group worse than main by more than main\'s spread, or the floor when the spread is below it; replay is not judged; a group better by more than that is a gain', () => {
     // Inside main's range in every group.
-    const inside = judge(summaryOf(arm([6, 5, 6], [0, 0, 1], [2, 2, 2]), MAIN));
+    const inside = judge(summaryOf(arm([6, 5, 6], [0, 0, 1], [15, 15, 15]), MAIN));
     expect(inside.verdict).toBe('PASS');
     expect(inside.gains).toEqual([]);
     expect(inside.rules.map((rule: { name: string }) => rule.name)).toEqual(['r6', 'controls', 'vacuous']);
-    expect(ruleOf(summaryOf(arm([6, 5, 6], [0, 0, 1], [2, 2, 2]), MAIN), 'r6')).toMatchObject({ spread: 2, holds: true, gain: false });
+    expect(ruleOf(summaryOf(arm([6, 5, 6], [0, 0, 1], [15, 15, 15]), MAIN), 'r6')).toMatchObject({ spread: 2, tolerance: 2, holds: true, gain: false });
     // Worse by exactly the spread holds; a third of a defect more does not. Thirds must compare exactly.
-    expect(ruleOf(summaryOf(arm([3, 3, 3], [0, 1, 0], [2, 1, 3]), MAIN), 'r6').holds).toBe(true);
-    expect(ruleOf(summaryOf(arm([3, 3, 2], [0, 1, 0], [2, 1, 3]), MAIN), 'r6').holds).toBe(false);
-    expect(judge(summaryOf(arm([3, 3, 2], [0, 1, 0], [2, 1, 3]), MAIN)).verdict).toBe('FAIL');
+    expect(ruleOf(summaryOf(arm([3, 3, 3], [0, 1, 0], MAIN_VACUOUS), MAIN), 'r6').holds).toBe(true);
+    expect(ruleOf(summaryOf(arm([3, 3, 2], [0, 1, 0], MAIN_VACUOUS), MAIN), 'r6').holds).toBe(false);
+    expect(judge(summaryOf(arm([3, 3, 2], [0, 1, 0], MAIN_VACUOUS), MAIN)).verdict).toBe('FAIL');
     // Controls count false positives, so more is worse: 1.33 against 0.33 is exactly the spread of 1.
-    expect(ruleOf(summaryOf(arm([5, 4, 6], [1, 1, 2], [2, 1, 3]), MAIN), 'controls').holds).toBe(true);
-    expect(ruleOf(summaryOf(arm([5, 4, 6], [2, 1, 2], [2, 1, 3]), MAIN), 'controls').holds).toBe(false);
-    expect(judge(summaryOf(arm([5, 4, 6], [2, 1, 2], [2, 1, 3]), MAIN)).verdict).toBe('FAIL');
-    // A steady main has spread 0: any drop fails.
-    expect(ruleOf(summaryOf(arm([5, 5, 4], [0, 0, 0], [2, 2, 2]), arm([5, 5, 5], [0, 0, 0], [2, 2, 2])), 'r6')).toMatchObject({ spread: 0, holds: false });
+    expect(ruleOf(summaryOf(arm([5, 4, 6], [1, 1, 2], MAIN_VACUOUS), MAIN), 'controls').holds).toBe(true);
+    expect(ruleOf(summaryOf(arm([5, 4, 6], [2, 1, 2], MAIN_VACUOUS), MAIN), 'controls').holds).toBe(false);
+    expect(judge(summaryOf(arm([5, 4, 6], [2, 1, 2], MAIN_VACUOUS), MAIN)).verdict).toBe('FAIL');
+    // A steady main has spread 0: the floor is the tolerance, so one stray miss over the runs holds and two fail.
+    const steady = arm([5, 5, 5], [0, 0, 0], [15, 15, 15]);
+    expect(ruleOf(summaryOf(arm([5, 5, 4], [0, 0, 0], [15, 15, 15]), steady), 'r6')).toMatchObject({ spread: 0, tolerance: 0.33, holds: true });
+    expect(ruleOf(summaryOf(arm([5, 4, 4], [0, 0, 0], [15, 15, 15]), steady), 'r6')).toMatchObject({ spread: 0, tolerance: 0.33, holds: false });
     // Gain: better by more than the spread. For controls that is fewer false positives.
-    expect(ruleOf(summaryOf(arm([7, 7, 7], [0, 1, 0], [2, 1, 3]), MAIN), 'r6').gain).toBe(false);
-    expect(ruleOf(summaryOf(arm([8, 7, 7], [0, 1, 0], [2, 1, 3]), MAIN), 'r6').gain).toBe(true);
-    const fewer = judge(summaryOf(arm([8, 7, 7], [0, 0, 1], [2, 1, 3]), arm([5, 4, 6], [2, 3, 2], [2, 1, 3])));
+    expect(ruleOf(summaryOf(arm([7, 7, 7], [0, 1, 0], MAIN_VACUOUS), MAIN), 'r6').gain).toBe(false);
+    expect(ruleOf(summaryOf(arm([8, 7, 7], [0, 1, 0], MAIN_VACUOUS), MAIN), 'r6').gain).toBe(true);
+    const fewer = judge(summaryOf(arm([8, 7, 7], [0, 0, 1], MAIN_VACUOUS), arm([5, 4, 6], [2, 3, 2], MAIN_VACUOUS)));
     expect(fewer.gains).toEqual(['r6', 'controls']);
     expect(fewer.verdict).toBe('PASS');
     // A gain in one group does not excuse a loss in another.
-    const mixed = judge(summaryOf(arm([8, 7, 7], [2, 1, 2], [2, 1, 3]), MAIN));
+    const mixed = judge(summaryOf(arm([8, 7, 7], [2, 1, 2], MAIN_VACUOUS), MAIN));
     expect(mixed.gains).toEqual(['r6']);
     expect(mixed.verdict).toBe('FAIL');
     // Replay is reported only: 0 of 18 against main's 18 of 18 changes nothing.
-    expect(judge(summaryOf(arm([5, 4, 6], [0, 1, 0], [2, 1, 3], 0), arm([5, 4, 6], [0, 1, 0], [2, 1, 3], 18))).verdict).toBe('PASS');
+    expect(judge(summaryOf(arm([5, 4, 6], [0, 1, 0], MAIN_VACUOUS, 0), arm([5, 4, 6], [0, 1, 0], MAIN_VACUOUS, 18))).verdict).toBe('PASS');
     // An incomplete run has no verdict, and arms with unequal runs still compare by their means.
-    expect(judge(summaryOf(arm([6, 5, 6], [0, 0, 1], [2, 2, 2]), MAIN, { incomplete: true })).verdict).toBe('incomplete');
-    expect(ruleOf(summaryOf(arm([3, 3], [0, 1], [2, 1]), MAIN), 'r6').holds).toBe(true);
-    expect(ruleOf(summaryOf(arm([3, 2], [0, 1], [2, 1]), MAIN), 'r6').holds).toBe(false);
-    const gained = fromSummary(summaryOf(arm([8, 7, 7], [0, 1, 0], [2, 1, 3]), MAIN));
+    expect(judge(summaryOf(arm([6, 5, 6], [0, 0, 1], [15, 15, 15]), MAIN, { incomplete: true })).verdict).toBe('incomplete');
+    expect(ruleOf(summaryOf(arm([3, 3], [0, 1], [15, 15]), MAIN), 'r6').holds).toBe(true);
+    expect(ruleOf(summaryOf(arm([3, 2], [0, 1], [15, 15]), MAIN), 'r6').holds).toBe(false);
+    const gained = fromSummary(summaryOf(arm([8, 7, 7], [0, 1, 0], MAIN_VACUOUS), MAIN));
     expect(gained.stdout).toContain('1. R6 defects found per run: candidate 8, 7, 7 of 8 (mean 7.33); baseline 5, 4, 6 of 8 (mean 5, spread 2): holds: yes (gain)');
     expect(gained.stdout).toContain('Gain: r6');
     expect(gained.status).toBe(0);
   });
 
-  it('[AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main fails, and the record keeps both arms per group', () => {
+  it('[AC:spec-9-2] [AC:spec-5-2] [AC:spec-5-4] FAIL: with every model call stubbed, a candidate that drops below a steady main by more than the floor fails, and the record keeps both arms per group', () => {
     const repo = twoArmRepo();
     const scorer = createHash('sha256').update(readFileSync(join(subjects, 'replay', 'score-prompt.md'))).digest('hex');
-    // main finds the R6 defect in all three runs; the candidate misses it in run 2.
-    const { run, out, calls, record } = bench(['--reps', '3', '--vacuous-runs', '5', '--jobs', '8', '--record', '--model', 'claude-test-model'], { repo, canned: { 'candidate.2.r6-demo-r1.score': MISSED('S1') } });
+    // main finds the R6 defect in all three runs; the candidate misses it in runs 1 and 2 (one miss would be inside the floor).
+    const canned = { 'candidate.1.r6-demo-r1.score': MISSED('S1'), 'candidate.2.r6-demo-r1.score': MISSED('S1') };
+    const { run, out, calls, record } = bench(['--reps', '3', '--vacuous-runs', String(VACUOUS_RUNS), '--jobs', '8', '--record', '--model', 'claude-test-model'], { repo, canned });
     expect(calls.every(call => call.args[0] === '-p')).toBe(true);
-    expect(run.stdout).toContain('1. R6 defects found per run: candidate 1, 0, 1 of 1 (mean 0.67); baseline 1, 1, 1 of 1 (mean 1, spread 0): holds: no');
-    expect(run.stdout).toContain('3. Vacuous test found per run: candidate 5, 5, 5 of 5 (mean 5); baseline 5, 5, 5 of 5 (mean 5, spread 0): holds: yes');
+    expect(run.stdout).toContain('1. R6 defects found per run: candidate 0, 0, 1 of 1 (mean 0.33); baseline 1, 1, 1 of 1 (mean 1, spread 0, floor 0.33): holds: no');
+    expect(run.stdout).toContain('3. Vacuous test found per run: candidate 20, 20, 20 of 20 (mean 20); baseline 20, 20, 20 of 20 (mean 20, spread 0, floor 3): holds: yes');
     expect(run.stdout.trim().split('\n')).toContain('FAIL');
     expect(run.status).toBe(1);
     const results = JSON.parse(readFileSync(join(out, 'results.json'), 'utf8'));
     const saved = JSON.parse(readFileSync(record, 'utf8'));
     expect(saved).toEqual({
-      textSha256: textSha256(repo), baselineRef: 'origin/main', baselineSha256: results.baselineSha256, sameText: false,
+      textSha256: textSha256(repo), baselineRef: 'origin/main', baselineSha256: results.baselineSha256,
       model: 'claude-test-model', effort: 'medium', scorerSha256: scorer, attempts: 1, date: results.date, reps: 3,
       replay: { candidate: { caught: 1, of: 2 }, baseline: { caught: 1, of: 2 } },
-      r6: { of: 1, candidate: [1, 0, 1], baseline: [1, 1, 1], spread: 0, holds: false, gain: false },
-      controls: { candidate: [1, 1, 1], baseline: [1, 1, 1], spread: 0, holds: true, gain: false },
-      vacuous: { of: 5, candidate: [5, 5, 5], baseline: [5, 5, 5], spread: 0, holds: true, gain: false },
+      r6: { of: 1, candidate: [0, 0, 1], baseline: [1, 1, 1], spread: 0, tolerance: 0.33, holds: false, gain: false },
+      controls: { candidate: [1, 1, 1], baseline: [1, 1, 1], spread: 0, tolerance: 0.33, holds: true, gain: false },
+      vacuous: { of: 20, candidate: [20, 20, 20], baseline: [20, 20, 20], spread: 0, tolerance: 3, holds: true, gain: false },
       gains: [], verdict: 'FAIL',
     });
     expect(saved.baselineSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(saved.baselineSha256).not.toBe(saved.textSha256);
     // --from prints the same verdict from the saved run, and records it again.
     const again = spawnSync(process.execPath, [join(repo, 'scripts', 'trial', 'reviewer-bench.mjs'), '--from', join(out, 'results.json'), '--record'], { cwd: repo, encoding: 'utf8' });
-    expect(again.stdout).toContain('baseline 1, 1, 1 of 1 (mean 1, spread 0): holds: no');
+    expect(again.stdout).toContain('baseline 1, 1, 1 of 1 (mean 1, spread 0, floor 0.33): holds: no');
     expect(again.status).toBe(1);
     expect(JSON.parse(readFileSync(record, 'utf8'))).toEqual({ ...saved, attempts: 2 });
   });
@@ -511,26 +558,27 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(JSON.parse(readFileSync(join(out, 'results.json'), 'utf8'))).toMatchObject({ verdict: 'PASS', gains: [] });
   });
 
-  it('[AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than main\'s spread', () => {
-    // main never finds the vacuous test; the candidate finds it in every run.
-    const { run, out } = bench(['--reps', '3', '--jobs', '8'], { repo: twoArmRepo(), canned: { 'baseline.vacuous-demo-vacuous.score': MISSED('V1') } });
-    expect(run.stdout).toContain('3. Vacuous test found per run: candidate 1, 1, 1 of 1 (mean 1); baseline 0, 0, 0 of 1 (mean 0, spread 0): holds: yes (gain)');
+  it('[AC:spec-5-2] [AC:spec-5-4] gain: the output names the group where the candidate beats main by more than the tolerance', () => {
+    // main never finds the vacuous test; the candidate finds it in all 5 reviews of every run (5 is above the floor of 3).
+    const { run, out } = bench(['--reps', '3', '--vacuous-runs', '5', '--jobs', '8'], { repo: twoArmRepo(), canned: { 'baseline.vacuous-demo-vacuous.score': MISSED('V1') } });
+    expect(run.stdout).toContain('3. Vacuous test found per run: candidate 5, 5, 5 of 5 (mean 5); baseline 0, 0, 0 of 5 (mean 0, spread 0, floor 3): holds: yes (gain)');
     expect(run.stdout).toContain('Gain: vacuous');
     expect(run.stdout.trim().split('\n')).toContain('PASS');
     expect(run.status).toBe(0);
     expect(JSON.parse(readFileSync(join(out, 'results.json'), 'utf8')).gains).toEqual(['vacuous']);
     // When main also blocks nothing on the control, the candidate's one false finding per run is a loss there:
     // the gain is still named, and the run fails.
-    const worse = bench(['--reps', '2', '--jobs', '8'], { repo: twoArmRepo(), canned: { 'baseline.vacuous-demo-vacuous.score': MISSED('V1'), 'baseline.control-3.review': review([]) } });
-    expect(worse.run.stdout).toContain('2. Controls false blocking findings per run: candidate 1, 1 (mean 1); baseline 0, 0 (mean 0, spread 0): holds: no');
+    const worse = bench(['--reps', '2', '--vacuous-runs', '5', '--jobs', '8'], { repo: twoArmRepo(), canned: { 'baseline.vacuous-demo-vacuous.score': MISSED('V1'), 'baseline.control-3.review': review([]) } });
+    expect(worse.run.stdout).toContain('2. Controls false blocking findings per run: candidate 1, 1 (mean 1); baseline 0, 0 (mean 0, spread 0, floor 0.5): holds: no');
     expect(worse.run.stdout).toContain('Gain: vacuous');
     expect(worse.run.stdout.trim().split('\n')).toContain('FAIL');
     expect(worse.run.status).toBe(1);
   });
 
-  it('[AC:spec-5-3] [AC:spec-5-4] same text: when this tree\'s text equals the baseline\'s, the run says so and runs one arm', () => {
+  it('[AC:spec-9-3] [AC:spec-5-3] [AC:spec-5-4] same text: when this tree\'s text equals the baseline\'s, the run says so, runs one arm and ends same-text, which --record refuses', () => {
     const repo = benchRepo();
-    const { run, out, calls, record } = bench(['--reps', '2', '--vacuous-runs', '5', '--record'], { repo });
+    const record = join(repo, 'scripts', 'trial', 'reviewer-bench.json');
+    const { run, out, calls } = bench(['--reps', '2', '--vacuous-runs', '5'], { repo });
     expect(run.stdout).toContain('Same text: the reviewer text in this tree equals origin/main\'s');
     expect(run.stdout).toContain('one arm');
     expect(calls.length).toBeGreaterThan(0);
@@ -543,17 +591,244 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(results.textSha256).toBe(textSha256(repo));
     expect(results.summary.sameText).toBe(true);
     expect(Object.keys(results.summary.arms)).toEqual(['candidate']);
-    expect(run.stdout.trim().split('\n')).toContain('PASS');
+    // Nothing was compared, so the verdict is not PASS.
+    expect(results.verdict).toBe('same-text');
+    expect(run.stdout.trim().split('\n').at(-2)).toBe('same-text');
+    expect(run.stdout.trim().split('\n')).not.toContain('PASS');
     expect(run.status).toBe(0);
-    expect(JSON.parse(readFileSync(record, 'utf8'))).toMatchObject({
-      sameText: true, baselineRef: 'origin/main', baselineSha256: textSha256(repo), reps: 2, verdict: 'PASS', gains: [],
-      replay: { candidate: { caught: 1, of: 2 }, baseline: null }, r6: { of: 1, candidate: [1, 1], baseline: null }, vacuous: { of: 5, candidate: [5, 5], baseline: null },
-    });
+    expect(judge(summaryOf(arm([5, 5], [0, 0], [16, 16]), undefined, { sameText: true })).verdict).toBe('same-text');
+    // --record refuses it before any review, and refuses the saved run through --from: a record is a comparison.
+    writeFileSync(record, '{"kept":true}\n');
+    const refused = bench(['--reps', '2', '--vacuous-runs', String(VACUOUS_RUNS), '--record'], { repo });
+    expect(refused.run.status).toBe(2);
+    expect(refused.run.stderr).toContain('--record needs two reviewer texts');
+    expect(refused.calls).toEqual([]);
+    const full = bench(['--reps', '2', '--vacuous-runs', String(VACUOUS_RUNS), '--jobs', '8'], { repo });
+    expect(JSON.parse(readFileSync(join(full.out, 'results.json'), 'utf8'))).toMatchObject({ verdict: 'same-text', summary: { incomplete: false } });
+    const from = spawnSync(process.execPath, [join(repo, 'scripts', 'trial', 'reviewer-bench.mjs'), '--from', join(full.out, 'results.json'), '--record'], { cwd: repo, encoding: 'utf8' });
+    expect(from.status).toBe(2);
+    expect(from.stderr).toContain('--record needs two reviewer texts');
+    expect(readFileSync(record, 'utf8')).toBe('{"kept":true}\n');
     // One word of difference in any of the four files brings the second arm back.
     const skill = REVIEWER_FILES[1][1];
     const changed = bench(['--only', 'vacuous'], { repo: benchRepo({ [skill]: readFileSync(join(root, skill), 'utf8') + 'x\n' }) });
     expect(changed.run.stdout).not.toContain('Same text:');
     expect(changed.calls.map(call => call.arm).sort()).toContain('baseline');
+  });
+
+  it('[AC:spec-9-3] the text hash covers each file\'s name and length, so text moved from one file to the next is another text', () => {
+    // The last line of testing-review.md becomes the first line of testing.md: the four files end to end hold the same bytes.
+    const [, reviewFile] = REVIEWER_FILES[2];
+    const [, testingFile] = REVIEWER_FILES[3];
+    const reviewText = readFileSync(join(root, reviewFile), 'utf8');
+    const cut = reviewText.lastIndexOf('\n', reviewText.length - 2) + 1;
+    expect(cut).toBeGreaterThan(0);
+    const moved = benchRepo({ [reviewFile]: reviewText.slice(0, cut), [testingFile]: reviewText.slice(cut) + readFileSync(join(root, testingFile), 'utf8') });
+    const endToEnd = (repo: string) => Buffer.concat(REVIEWER_FILES.map(([, file]) => readFileSync(join(repo, file))));
+    const same = benchRepo();
+    expect(endToEnd(moved).equals(endToEnd(same))).toBe(true);
+    expect(textSha256(moved)).not.toBe(textSha256(same));
+    // Renaming alone: the same bytes under another file's name hash differently too.
+    expect(textSha256(benchRepo({ [reviewFile]: readFileSync(join(root, testingFile), 'utf8'), [testingFile]: reviewText }))).not.toBe(textSha256(same));
+    // So the run compares the two texts instead of calling them the same.
+    const { run, out, calls } = bench(['--only', 'vacuous'], { repo: moved });
+    expect(run.stdout).not.toContain('Same text:');
+    expect(new Set(calls.map(call => call.arm))).toEqual(new Set(['candidate', 'baseline']));
+    const results = JSON.parse(readFileSync(join(out, 'results.json'), 'utf8'));
+    expect(results.textSha256).toBe(textSha256(moved));
+    expect(results.baselineSha256).toBe(textSha256(same));
+  });
+
+  it('[AC:spec-9-1] blind: a review gets no arm name in its environment, arguments, prompt or folder, and no score, scorer prompt or earlier result is under any folder it can read', () => {
+    // --jobs 1: each later review starts after earlier reviews were scored, so score files exist while it runs.
+    const { run, out, calls } = bench(['--reps', '2', '--jobs', '1'], { repo: twoArmRepo(), seen: true });
+    expect(run.status).toBe(0);
+    const temp = realpathSync(tmpdir());
+    const reviews = calls.filter(call => call.key.endsWith('.review'));
+    expect(new Set(reviews.map(call => `${call.arm}.${call.rep}`))).toEqual(new Set(['candidate.1', 'candidate.2', 'baseline.1', 'baseline.2']));
+    // Every call, the scorer's too, gets only its role and an opaque job from the bench (JOYCRAFT_BENCH_CLAUDE is the test's).
+    for (const call of calls) {
+      expect(Object.keys(call.env).sort(), call.key).toEqual(['JOYCRAFT_BENCH_CLAUDE', 'JOYCRAFT_BENCH_JOB', 'JOYCRAFT_BENCH_ROLE']);
+      expect(call.env.JOYCRAFT_BENCH_JOB, call.key).toMatch(/^[0-9a-f]{8}$/);
+      expect(call.env.JOYCRAFT_BENCH_ROLE, call.key).toBe(call.key.split('.').at(-1));
+    }
+    const stages = new Set<string>();
+    for (const call of reviews) {
+      const label = `${call.key} ${call.arm} run ${call.rep}`;
+      // Everything a review can read (its folder, each --add-dir and the folders above them) is one folder
+      // directly under the system temp folder, and <out> is nowhere in it or beside it.
+      expect(call.roots, label).toHaveLength(1);
+      const [stage] = call.roots;
+      stages.add(stage);
+      expect(dirname(stage), label).toBe(temp);
+      expect(out.startsWith(stage + sep), label).toBe(false);
+      expect(stage.startsWith(dirname(out) + sep), label).toBe(false);
+      for (const dir of [call.cwd, ...call.addDirs]) expect(dir.startsWith(stage + sep), `${label} ${dir}`).toBe(true);
+      // No arm name in what it is told or in any file name it can list (the system prompt is the text under test).
+      const inside = (file: string) => relative(stage, file);
+      const told = [call.env.JOYCRAFT_BENCH_JOB, call.env.JOYCRAFT_BENCH_ROLE, inside(call.cwd), ...call.args.filter((arg: string) => !arg.includes('CANDIDATE-MARK')), ...call.seen.map(inside)].join('\n');
+      expect(told, label).not.toMatch(/candidate|baseline/i);
+      // Its folders do not name its subject's group or its run either.
+      expect([inside(call.cwd), ...call.addDirs.slice(0, 1).map(inside), call.env.JOYCRAFT_BENCH_JOB].join('\n'), label).not.toMatch(/control|vacuous|r6|replay|rep\d/i);
+      // No score, scorer prompt, answer key, saved review or result among the files it can read.
+      expect(call.seen.map(inside).filter((file: string) => /score|\.review\.|results|jobs\.json|seed|catalogue|subjects\.json/i.test(file)), label).toEqual([]);
+      expect(call.seen.some((file: string) => file.startsWith(call.addDirs[0] + sep) && file.endsWith('SKILL.md')), label).toBe(true);
+    }
+    expect(stages.size).toBe(1);
+    // A checkout subject's inputs are a copy inside the stage, not the subjects folder (whose parents hold the answers).
+    const replay = reviews.find(call => call.key === 'replay-1.review');
+    expect(replay.addDirs).toHaveLength(2);
+    expect(replay.seen).toContain(join(replay.addDirs[1], 'diff.patch'));
+    expect(replay.addDirs[1].startsWith(subjects)).toBe(false);
+    expect(rewriteInputs('patch `/x/checks/control/work/inputs-3/diff.patch`, not /x/checks/control/work/inputs-31/a; dir /x/checks/control/work/inputs-3.', '/y/control/work/inputs-3', '/stage/inputs/inputs-3'))
+      .toBe('patch `/stage/inputs/inputs-3/diff.patch`, not /x/checks/control/work/inputs-31/a; dir /stage/inputs/inputs-3.');
+    // The scores and scorer prompts that existed while the later reviews ran are in <out>; the stage is gone after the run.
+    for (const file of ['prompts/candidate.rep1.r6-demo-r1.score.md', 'runs/baseline.rep1.r6-demo-r1.score.json', 'jobs.json', 'results.json']) expect(existsSync(join(out, file)), file).toBe(true);
+    expect(existsSync([...stages][0])).toBe(false);
+    expect(existsSync(join(out, 'work'))).toBe(false);
+  });
+
+  it('[AC:spec-9-2] the tolerance of a group is never below its floor, a named constant with its reason beside it', () => {
+    expect(FLOOR).toEqual({ r6: { counts: 1, per: 'arm' }, controls: { counts: 1, per: 'arm' }, vacuous: { counts: 3, per: 'run' } });
+    const source = readFileSync(script, 'utf8');
+    const comment = source.slice(source.lastIndexOf('/**', source.indexOf('export const FLOOR')), source.indexOf('export const FLOOR'));
+    expect(comment.trimEnd().endsWith('*/')).toBe(true);
+    for (const reason of ['9 runs', '56 reviews', '0.8']) expect(comment, reason).toContain(reason);
+    // A steady main (spread 0). R6: one stray miss over the arm's runs holds; two, or one in every run, do not.
+    expect(compareGroup('r6', [5, 5, 4], [5, 5, 5])).toEqual({ spread: 0, tolerance: 0.33, holds: true, gain: false });
+    expect(compareGroup('r6', [5, 4, 4], [5, 5, 5]).holds).toBe(false);
+    expect(compareGroup('r6', [4, 4, 4], [5, 5, 5]).holds).toBe(false);
+    // Controls: one stray false finding holds; two do not.
+    expect(compareGroup('controls', [0, 1, 0], [0, 0, 0])).toEqual({ spread: 0, tolerance: 0.33, holds: true, gain: false });
+    expect(compareGroup('controls', [1, 1, 0], [0, 0, 0]).holds).toBe(false);
+    // Vacuous: 3 reviews per run.
+    expect(compareGroup('vacuous', [13, 13, 13], [16, 16, 16])).toEqual({ spread: 0, tolerance: 3, holds: true, gain: false });
+    expect(compareGroup('vacuous', [13, 13, 12], [16, 16, 16]).holds).toBe(false);
+    // A gain needs more than the same tolerance.
+    expect(compareGroup('r6', [5, 5, 6], [5, 5, 5]).gain).toBe(false);
+    expect(compareGroup('r6', [5, 6, 6], [5, 5, 5]).gain).toBe(true);
+    expect(compareGroup('vacuous', [19, 19, 19], [16, 16, 16]).gain).toBe(false);
+    expect(compareGroup('vacuous', [20, 19, 19], [16, 16, 16]).gain).toBe(true);
+    // A spread above the floor is the tolerance, as before.
+    expect(compareGroup('r6', [3, 3, 3], [5, 4, 6])).toEqual({ spread: 2, tolerance: 2, holds: true, gain: false });
+    // End to end, stubbed: main finds the R6 defect in all three runs and the candidate misses it once. It passes.
+    const { run } = bench(['--reps', '3', '--jobs', '8'], { repo: twoArmRepo(), canned: { 'candidate.2.r6-demo-r1.score': MISSED('S1') } });
+    expect(run.stdout).toContain('1. R6 defects found per run: candidate 1, 0, 1 of 1 (mean 0.67); baseline 1, 1, 1 of 1 (mean 1, spread 0, floor 0.33): holds: yes');
+    expect(run.stdout).toContain('or the floor when the spread is below it');
+    expect(run.stdout.trim().split('\n')).toContain('PASS');
+    expect(run.status).toBe(0);
+  });
+
+  it('[AC:spec-9-2] simulated default runs: an equal text fails at most 10% of 200 runs, and a text whose vacuous rate drops from 0.8 to 0.5 fails at least 80%', () => {
+    /** A seeded generator (mulberry32): the same draws on every machine. */
+    const seeded = (seed: number) => () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    // The rates fit the 9 saved real runs of one reviewer text (2026-11-28). R6: the same 5 of 8 defects found in
+    // every run, so 72 defect reviews with no change; a change is drawn at (0 + 1) / (72 + 2). Controls: 0 false
+    // blocking findings in 56 reviews, drawn at (0 + 1) / (56 + 2). Vacuous: about 0.8 with main's text.
+    const CHANGE = 1 / 74;
+    const SAVED = { found: 1 - CHANGE, missed: CHANGE, falsePerControl: 1 / 58, vacuous: 0.8 };
+    type Rates = typeof SAVED;
+    /** The real subjects' shape: 6 R6 subjects with 8 seeded defects (5 found, 3 missed), 6 controls, 1 vacuous subject. */
+    const r6Subjects = (rates: Rates) => [[rates.found, rates.missed], [rates.found, rates.missed], [rates.found], [rates.found], [rates.found], [rates.missed]];
+    /** One stubbed default run: every review's result is a draw at its subject's rate. Its verdict comes from the script. */
+    const verdictOf = (random: () => number, candidate: Rates, baseline: Rates) => {
+      const records: object[] = [];
+      for (const [name, rates] of [['candidate', candidate], ['baseline', baseline]] as [string, Rates][]) {
+        for (let rep = 1; rep <= REPS; rep++) {
+          r6Subjects(rates).forEach((defectRates, index) => {
+            const defects = defectRates.map(rate => ({ caught: random() < rate }));
+            records.push({ arm: name, rep, id: `r6-s${index + 1}`, group: 'r6', defects, found: defects.filter(defect => defect.caught).length });
+          });
+          for (let index = 1; index <= 6; index++) records.push({ arm: name, rep, id: `control-${index}`, group: 'controls', falseBlocking: random() < rates.falsePerControl ? 1 : 0 });
+          for (let index = 1; index <= VACUOUS_RUNS; index++) records.push({ arm: name, rep, id: `vacuous-s-r${index}`, key: 'vacuous-s', group: 'vacuous', caught: random() < rates.vacuous });
+        }
+      }
+      return judge({ ...summarize(records, GROUPS), sameText: false }).verdict;
+    };
+    expect(REPS).toBe(3);
+    const RUNS = 200;
+    const fails = (seed: number, candidate: Rates) => {
+      const random = seeded(seed);
+      let count = 0;
+      for (let run = 0; run < RUNS; run++) {
+        const verdict = verdictOf(random, candidate, SAVED);
+        expect(['PASS', 'FAIL']).toContain(verdict);
+        if (verdict === 'FAIL') count++;
+      }
+      return count;
+    };
+    // Five seeds, each its own 200 runs, so one lucky seed cannot carry the claim.
+    for (const seed of [1, 2, 3, 4, 5]) {
+      expect(fails(seed, SAVED), `equal text, seed ${seed}`).toBeLessThanOrEqual(RUNS * 0.1);
+      expect(fails(seed + 100, { ...SAVED, vacuous: 0.5 }), `vacuous 0.8 to 0.5, seed ${seed + 100}`).toBeGreaterThanOrEqual(RUNS * 0.8);
+    }
+  });
+
+  it('[AC:spec-9-4] --record keeps real comparisons only: not fewer than 2 runs per arm and not another reviewer\'s run, also through --from', () => {
+    expect(() => parseArgs(['--subjects', 'x', '--record', '--reps', '1'])).toThrow(/--record needs --reps 2 or more/);
+    expect(parseArgs(['--subjects', 'x', '--record', '--reps', '2'])).toMatchObject({ record: true, reps: 2 });
+    expect(parseArgs(['--subjects', 'x', '--reps', '1'])).toMatchObject({ record: false, reps: 1 });
+    const repo = twoArmRepo();
+    const record = join(repo, 'scripts', 'trial', 'reviewer-bench.json');
+    writeFileSync(record, '{"kept":true}\n');
+    const from = (file: string) => spawnSync(process.execPath, [join(repo, 'scripts', 'trial', 'reviewer-bench.mjs'), '--from', file, '--record'], { cwd: repo, encoding: 'utf8' });
+    const full = ['--vacuous-runs', String(VACUOUS_RUNS), '--jobs', '8'];
+    // One run per arm: refused before any review, and refused when its saved result is recorded later.
+    const direct = bench([...full, '--record'], { repo, reps: '1' });
+    expect(direct.run.status).toBe(2);
+    expect(direct.run.stderr).toContain('--record needs --reps 2 or more');
+    expect(direct.calls).toEqual([]);
+    const single = bench(full, { repo, reps: '1' });
+    expect(JSON.parse(readFileSync(join(single.out, 'results.json'), 'utf8'))).toMatchObject({ reps: 1, verdict: 'PASS', summary: { incomplete: false } });
+    const fromSingle = from(join(single.out, 'results.json'));
+    expect(fromSingle.status).toBe(2);
+    expect(fromSingle.stderr).toContain('--record needs --reps 2 or more');
+    // Another reviewer's run has no baseline: refused directly, and through --from.
+    expect(() => parseArgs(['--subjects', 'x', '--reviewer', 'vanilla', '--record'])).toThrow(/Joycraft reviewer's run only/);
+    const vanilla = bench([...full, '--reviewer', 'vanilla'], { repo, reps: '2' });
+    expect(JSON.parse(readFileSync(join(vanilla.out, 'results.json'), 'utf8'))).toMatchObject({ reviewer: 'vanilla', verdict: 'reported', summary: { incomplete: false } });
+    const fromVanilla = from(join(vanilla.out, 'results.json'));
+    expect(fromVanilla.status).toBe(2);
+    expect(fromVanilla.stderr).toContain('--record keeps the Joycraft reviewer\'s run only');
+    expect(fromVanilla.stdout).not.toContain('recorded scripts/trial/reviewer-bench.json');
+    expect(readFileSync(record, 'utf8')).toBe('{"kept":true}\n');
+    // The same folder's two-run comparison is recorded.
+    const two = bench([...full, '--record'], { repo, reps: '2' });
+    expect(two.run.stdout).toContain('recorded scripts/trial/reviewer-bench.json (PASS)');
+    expect(JSON.parse(readFileSync(record, 'utf8'))).toMatchObject({ reps: 2, verdict: 'PASS', baselineRef: 'origin/main' });
+  });
+
+  it('[AC:spec-9-4] a review that exits 0 with no parseable result makes the run incomplete, never a clean control', () => {
+    // The candidate's control reviews come back empty. Counted as clean they would beat main's one false finding.
+    const { run, out } = bench(['--reps', '2'], { repo: twoArmRepo(), canned: { 'candidate.control-3.review': '' } });
+    expect(run.stdout).toContain('| control-3 | not run (review unparsed) |');
+    expect(run.stdout).not.toContain('Gain:');
+    expect(run.stdout.trim().split('\n')).toContain('incomplete');
+    expect(run.stdout.trim().split('\n')).not.toContain('PASS');
+    expect(run.status).toBe(3);
+    const records = JSON.parse(readFileSync(join(out, 'results.json'), 'utf8')).records.filter((record: { id: string; arm: string }) => record.id === 'control-3' && record.arm === 'candidate');
+    expect(records).toHaveLength(2);
+    for (const record of records) {
+      expect(record).toMatchObject({ exit: 0, parsed: false, incomplete: true, why: 'review unparsed' });
+      expect(record.falseBlocking).toBeUndefined();
+    }
+    // Prose with no JSON, and a control result with no findings list, cannot be counted either.
+    for (const text of ['I found nothing that blocks this change.', '{"verdict":"PASS"}']) {
+      const control = bench(['--only', 'controls'], { canned: { 'control-3.review': text } });
+      expect(control.run.stdout, text).toContain('| control-3 | not run (review unparsed) |');
+      expect(control.run.status, text).toBe(3);
+    }
+    const r6 = bench(['--only', 'r6'], { canned: { 'r6-demo-r1.review': 'The change looks fine.' } });
+    expect(r6.run.stdout).toContain('| r6-demo-r1 | not run (review unparsed) |');
+    expect(r6.calls.map(call => call.key)).toEqual(['r6-demo-r1.review']);
+    // A control result with an empty findings list is a clean control.
+    const clean = bench(['--only', 'controls'], { canned: { 'control-3.review': review([]) } });
+    expect(clean.run.stdout).toContain('| control-3 | 0 false of 0 |');
   });
 
   // Red until a real run is recorded and passes (it needs the subjects folder and about $30):
