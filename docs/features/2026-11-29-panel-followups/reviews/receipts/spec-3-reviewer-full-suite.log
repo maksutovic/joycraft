@@ -1,0 +1,552 @@
+
+> joycraft@1.11.0 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+> vitest
+
+
+ RUN  v3.2.4 /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+
+ ❯ tests/trial-reviewer-bench.test.ts (15 tests | 1 failed) 5236ms
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-args] without --subjects it exits 2 with its usage line; --help exits 0; the source holds no home path 72ms
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-score] partly counts as missed, a control finding is false only when its reproduction fails, and the four rule lines print  579ms
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] counts at the bar PASS with exit 0; one below any rule FAILs with exit 1; a cap stop is incomplete with exit 3 278ms
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-today] <out>/today holds byte copies of the four reviewer files, and a saved prompt points at them  349ms
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-score] each R6 and vacuous review runs in a copy of its subject 280ms
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-score] a subject that cannot be copied, or a review that exits non-zero with no output, makes the run incomplete  397ms
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] the cap reserves each call's budget when it starts, so calls in flight cannot overrun it  915ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-3] the vacuous subject is reviewed --vacuous-runs times, the rule judges the rate, and a record needs 5 reviews  964ms
+   ✓ reviewer benchmark (sl3-07) > [AC:spec-9-3] the vacuous rule holds at 2 of 5 caught reviews and fails at 1 of 5 1ms
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-score] a failed scorer call makes the subject incomplete, not missed  329ms
+   ✓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-current] --record refuses to overwrite the record from an incomplete run  387ms
+   ✓ reviewer benchmark (sl3-07) > --reviewer vanilla runs the built-in /code-review with no Joycraft text, and its important findings block  331ms
+   ✓ reviewer benchmark (sl3-07) > --reviewer pstack installs its .claude/ in the subject, starts with /poteto-mode, and logs the skill read and dropped runners  349ms
+   ✓ reviewer benchmark (sl3-07) > AGENTS.md holds the reviewer benchmark row in ## Commands 1ms
+   × reviewer benchmark (sl3-07) > [AC:sl3-07-bench-current] the recorded run passes the bar and reviewed the reviewer text in this tree 5ms
+     → expected '88b2e3be829cf4fa82e561aa3e721ee464b80…' to be '3b955afab7deb11ecc2244a777b228b784eab…' // Object.is equality
+ ✓ tests/runtime-test-changes.test.ts (15 tests) 12805ms
+   ✓ test-changes > [AC:spec-11-1] lists changed test files by convention and exports isTestPath  557ms
+   ✓ test-changes > [AC:spec-11-2] splits the changed test files by the spec's Test changes section  965ms
+   ✓ test-changes > [AC:spec-11-3] lists each changed test line that names a path under the features folder  546ms
+   ✓ test-changes > [AC:spec-11-4] reviewer startup adds testChanges with --changes-base, and nothing without it  1432ms
+   ✓ test-changes > [AC:spec-11-1] lists a renamed test under both paths and a deleted tag-only test from its base  978ms
+   ✓ test-changes > [AC:spec-11-1] applies the AC tag rule only to code files outside the work folders  472ms
+   ✓ test-changes > [AC:spec-11-2] skips a submodule path and a refused declared path without losing the result  1403ms
+   ✓ test-changes > [review-17-2] reads declarations from the spec at the base; one added later is listed apart and never declared  1007ms
+   ✓ test-changes > [review-17-2] a spec that did not exist at the base declares nothing; all its bullets are added after the base  678ms
+   ✓ test-changes > [AC:spec-11-4] reviewer startup with an unknown --changes-base says so plainly and stays ready  1317ms
+   ✓ test-changes base, declarations and file rules (spec 27) > [AC:spec-27-11] a base that is not an ancestor of HEAD exits 1  531ms
+   ✓ test-changes base, declarations and file rules (spec 27) > [AC:spec-27-11] a class-1 bullet whose requiring text changed after the base is listed under rewritten  489ms
+   ✓ test-changes base, declarations and file rules (spec 27) > [AC:spec-27-12] a declaration of one path of a rename covers both paths  930ms
+   ✓ test-changes base, declarations and file rules (spec 27) > [AC:spec-27-12] JVM-style names count only in a test source set; a removed submodule is skipped, not a test  1498ms
+ ✓ tests/runtime-close.test.ts (14 tests) 13829ms
+   ✓ close.mjs > [AC:sl2-01] archives an untracked brief in a repository with a commit, and the move is in HEAD  1208ms
+   ✓ close.mjs > [AC:sl2-01] an unborn HEAD gives one commit and sets the first-commit flag  770ms
+   ✓ close.mjs > [AC:sl2-01] an unmarked line gives exit 2 and moves nothing; --accept closes and counts it as not checked  1031ms
+   ✓ close.mjs > [AC:sl2-01] names every problem together: no look, a missing test file, an existing target  639ms
+   ✓ close.mjs > [AC:spec-2-2] accepts `Look: not needed: <why>` without --accept, and refuses it with no reason  1254ms
+   ✓ close.mjs > [AC:sl2-01] a stale "not established" line outside the managed block stops the close; --accept passes it  1039ms
+   ✓ close.mjs > [AC:sl2-01] no brief stops the close; notes name unstaged files and other open briefs  785ms
+   ✓ close.mjs runs the recorded tests (sl3-01) > [AC:sl3-01-close-green] one passing test file: exit 0 and "Tests: 1 files passed."  780ms
+   ✓ close.mjs runs the recorded tests (sl3-01) > [AC:sl3-01-close-red] a failing test file: exit 2 names the command and status and moves nothing; --accept closes  1034ms
+   ✓ close.mjs runs the recorded tests (sl3-01) > [AC:sl3-01-close-no-command] no joycraft.yaml: exit 0 and the line says no test command is recorded  638ms
+   ✓ close.mjs runs the recorded tests (sl3-01) > [AC:sl3-01-close-no-command] a command but no `test:` line: exit 0 and nothing runs  702ms
+   ✓ close.mjs in the sl1-01 fixture > [AC:sl2-01] wiring, status, cleanup and gate check report nothing new after a close  3653ms
+ ✓ tests/runtime-report-gate.test.ts (7 tests) 14691ms
+   ✓ check-report refuses a report that ran the gate > [AC:spec-6-1] a report whose observation ran the recorded gate is refused, also in a shell form  938ms
+   ✓ check-report refuses a report that ran the gate > [AC:spec-6-2] a report that ran only focused commands passes, and a project with no gate is not checked  795ms
+   ✓ report gate wrappers and a broken joycraft.yaml (spec 27) > [AC:spec-27-3] each shell or env wrapper of the gate is refused; more arguments pass; a broken joycraft.yaml refuses  3694ms
+   ✓ report gate runner aliases and a done spec re-check (1.9.1 spec 2) > [AC:spec-2-1] npx, pnpm exec and the run of pnpm run name the same gate; a focused npx run passes  2026ms
+   ✓ report gate runner aliases and a done spec re-check (1.9.1 spec 2) > [AC:spec-2-2] a done spec re-checked with its accepted report is unchanged after tests.gate is recorded; an in-review one is refused  1086ms
+   ✓ report gate parts of a chained gate (1.9.2 spec 1) > [AC:spec-1-1] [AC:spec-10-1] one part of a chained gate is refused like the whole gate; focused runs and a one-part gate are unchanged  5320ms
+   ✓ report gate parts of a chained gate (1.9.2 spec 1) > [AC:spec-1-2] a done spec re-checked with a report that ran a gate part stays done; gateRuns still turns the check off  831ms
+ ✓ tests/runtime-evidence-patch.test.ts (8 tests) 15620ms
+   ✓ evidence.mjs run --patch > [AC:spec-9-1] refuses a dirty tree, a patch that does not apply, and a path outside the project, applying nothing  820ms
+   ✓ evidence.mjs run --patch > [AC:spec-9-2] applies the fault, runs, reverses it and reports restored: true  1087ms
+   ✓ evidence.mjs run --patch > [AC:spec-9-3] restores the tree after a passing run and after a timeout  2498ms
+   ✓ evidence.mjs run --patch > [AC:spec-9-3] a failed restore reports restored: false and exits 1, never a pass  905ms
+   ✓ evidence.mjs run --patch > [AC:spec-9-4] a timeout keeps timedOut and exitCode null, and the footer records the patch  1446ms
+   ✓ evidence.mjs run --patch polish (spec 27) > [AC:spec-27-6] a SIGTERM while git apply runs ends with 143 and the tree restored  2180ms
+   ✓ evidence.mjs run --patch polish (spec 27) > [AC:spec-27-7] a change to another tracked file, a commit or a stash gives restored: false; the plain fault run stays true  5189ms
+   ✓ evidence.mjs run --patch polish (spec 27) > [AC:spec-27-8] a project in a repository subfolder runs its fault; a patch outside the subfolder is refused  1494ms
+ ✓ tests/runtime-cleanup-tidy.test.ts (12 tests) 16960ms
+   ✓ tidy finds a stateless range > [AC:spec-2-1] a feature branch uses the merge base with main  1599ms
+   ✓ tidy finds a stateless range > [AC:spec-2-1] a trunk-only repo uses the last 7 days, approximate  2121ms
+   ✓ tidy finds a stateless range > [AC:spec-2-1] a trunk-only repo uses at most 100 commits when the 7 days hold more  1233ms
+   ✓ tidy finds a stateless range > [AC:spec-2-1] after a squash merge the branch still measures from its fork point; --base overrides  2093ms
+   ✓ tidy finds a stateless range > [AC:spec-2-2] a shallow clone and a plain folder each give one skipped entry and exit 0  729ms
+   ✓ tidy reports > [AC:spec-2-3] new-doc groups added Markdown by folder, outside features and archive  1021ms
+   ✓ tidy reports > [AC:spec-2-4] at most 10 findings, context pages first, then more  982ms
+   ✓ tidy review fixes > [review-a-1] removing a 2.4 MB lockfile and a 2.4 MB source file does not overflow the Git buffer  1392ms
+   ✓ tidy review fixes > [review-a-7] a detached HEAD at the trunk tip reads the recent window, like the trunk  1258ms
+   ✓ tidy 1.9.1 cleanup fixes > [AC:spec-3-1] new-doc skips a backlog* file under the docs root, in any case; other new docs still count  1304ms
+   ✓ tidy 1.9.1 cleanup fixes > [AC:spec-3-5] tidy run from a subfolder finds the project root: same findings, and its checks: run  2193ms
+   ✓ tidy 1.9.2 backlog folder in any case > [AC:spec-2-2] new-doc skips a file in a backlog folder of any letter case; other new docs still count  1033ms
+ ✓ tests/runtime-archive-merge-amendment.test.ts (5 tests) 11623ms
+   ✓ archive brief amendments across a merge commit > [AC:merge-keeps-parent-brief] a --no-ff merge into a main without the brief needs no amendment record  1528ms
+   ✓ archive brief amendments across a merge commit > [AC:merge-changes-brief] a merge whose brief differs from every parent still needs its own record  2600ms
+   ✓ archive brief amendments across a merge commit > [AC:spec-5-1] a missing amendment record names each later commit with its hashes and the reference that shows the record  2249ms
+   ✓ archive brief amendments across a merge commit > [AC:spec-6-1] a commit whose first parent has no brief is named with fromSha256 null, and a record with null passes  3850ms
+   ✓ archive brief amendments across a merge commit > [AC:spec-6-2] with two later brief commits and no record, the refusal names both in commit order joined by "; "  1395ms
+ ✓ tests/runtime-dispatch-parallel.test.ts (9 tests) 17705ms
+   ✓ parallel worker startup > [AC:spec-1-1] both parallel specs start in their worktrees.mjs trees with no workspace flags, from a main or a linked coordinator  5465ms
+   ✓ parallel worker startup > [AC:spec-1-2] a tree with no worktrees.mjs record takes its coordinator from the lease; explicit flags still win  1603ms
+   ✓ parallel worker startup > [AC:spec-1-3] with neither a record nor a lease, startup refuses and prints the exact startup with the workspace flags added  1347ms
+   ✓ parallel worker startup > [AC:spec-2-1] worktrees.mjs create warns when a project agent type sets isolation: worktree  1359ms
+   ✓ parallel worker startup > [AC:spec-6-1] the isolation warning skips a directory named *.md and reads agent files in subfolders  1003ms
+   ✓ a coordinator in a linked worktree ahead of main > [AC:spec-1-1] the worker tree starts from the coordinator HEAD, not main  1318ms
+   ✓ a coordinator in a linked worktree ahead of main > [AC:spec-1-2] create succeeds when the queue exists only on the coordinator branch  1432ms
+   ✓ a coordinator in a linked worktree ahead of main > [AC:spec-1-3] prune with no --into removes the done, merged tree and keeps the unfinished one  2708ms
+   ✓ a coordinator in a linked worktree ahead of main > [AC:spec-1-4] a coordinator in the main checkout still bases trees on main and prunes against main  1468ms
+ ✓ tests/runtime-follow-ups-ledger.test.ts (10 tests) 17793ms
+   ✓ follow-ups ledger > [AC:spec-3-1] follow-ups.mjs records fixed, decided and dismissed entries and refuses what the accepted report or queue lacks  1623ms
+   ✓ follow-ups ledger > [AC:spec-3-2] fixed by a done spec: no question; the other follow-up still is one  1598ms
+   ✓ follow-ups ledger > [AC:spec-3-2] fixed by a spec that is not done: still a question  1329ms
+   ✓ follow-ups ledger > [AC:spec-3-2] decided by an answered decision: no question; by an open or assigned one: still a question  1289ms
+   ✓ follow-ups ledger > [AC:spec-3-2] dismissed with a reason: no question; with an empty reason: still a question  1066ms
+   ✓ follow-ups ledger > [AC:spec-3-2] a malformed follow-ups.json is a problem naming the file, and every follow-up stays a question  1264ms
+   ✓ follow-ups ledger > [AC:spec-3-2] a malformed follow-ups.json makes gate check and close --feature name the file  1598ms
+   ✓ follow-ups ledger > [AC:spec-3-3] close refuses on exactly the unhandled follow-up, naming follow-ups.mjs, then archives with follow-ups.json once both are handled  4095ms
+   ✓ follow-ups ledger > [AC:spec-3-4] a feature whose report holds old follow-ups closes once each is dismissed, with no report bytes changed  3929ms
+ ✓ tests/runtime-archive-named-files.test.ts (14 tests) 18556ms
+   ✓ archive lists files that name the feature folder > [AC:spec-13-1] the preview, strict and as-is, lists the test first and the script, and moves nothing  492ms
+   ✓ archive lists files that name the feature folder > [review-13-2] only the features home path with a path boundary names the folder  340ms
+   ✓ archive lists files that name the feature folder > [review-13-6] a migration is listed and marked, so the agent leaves it as it is  337ms
+   ✓ archive lists only (spec 30) > [AC:spec-30-1] a strict and an --as-is preview write nothing and move nothing, also beside an old pending record  542ms
+   ✓ archive lists only (spec 30) > [AC:spec-30-2] namedFiles lists the full path, split segments and the dated name, not look-alikes; marks only a non-test migration  797ms
+   ✓ archive lists only (spec 30) > [AC:spec-30-3] --apply moves as 1.8.1 does, edits nothing outside the docs root, and names each listed test in next  677ms
+   ✓ archive lists only (spec 30) > [AC:spec-30-4] --rewrite is an unknown argument, and neither a preview nor an --apply writes under .joycraft/local  688ms
+   ✓ archive list follow-ups (spec 32) > [AC:spec-32-1] namedFiles lists the }/, ../, ../../ and features/<slug>/ forms and none of the five look-alikes  402ms
+   ✓ archive owner check of spec 13 > [owner-check-n1] [AC:spec-30-5] [AC:spec-32-2] two plain applies of one feature: one archives, the other exits 2 with no manual step and no stage folder (check)  812ms
+   ✓ archive owner check of spec 13 > [owner-check-n1] [AC:spec-30-5] [AC:spec-32-2] two plain applies of one feature: one archives, the other exits 2 with no manual step and no stage folder (stage)  858ms
+   ✓ archive owner check of spec 13 > [AC:spec-1-5] next names only tests that name the folder outside a comment, at that line; namedFiles matches the preview  2317ms
+   ✓ archive owner check of spec 13 > [AC:spec-9-1] only sure comments are comment-only; a closed /* */ before code, a .ts #field and a bare * line are code  5031ms
+   ✓ archive owner check of spec 13 > [AC:spec-9-2] when every listed test names the folder only in comments, next says to run the gate  680ms
+   ✓ archive reads every line ending (1.9.2 spec 4) > [AC:spec-4-2] a CR-only test file gets real line numbers and its comment line counts as a comment; LF, CRLF, U+2028 and U+2029 agree  4582ms
+ ✓ tests/runtime-cleanup-age-out.test.ts (19 tests) 20960ms
+   ✓ age-out > [AC:spec-9-1] --days 14 lists only the working doc last committed 20 days ago, with count and age  573ms
+   ✓ age-out > [AC:spec-9-2] --apply moves the doc under the archive with git mv and commits nothing  712ms
+   ✓ age-out review fixes > [review-a-1] about 3 MB of log names does not overflow the Git buffer  12602ms
+   ✓ age-out review fixes > [review-a-2] entry files, project files, mapped pages and backlog files are not working docs  518ms
+   ✓ age-out review fixes > [review-a-2] a dirty or missing doc is skipped, every other doc moves, and non-ASCII names work  573ms
+   ✓ age-out review 9 fixes > [review-9-1] dot segments and installed files are never working docs  393ms
+   ✓ age-out review 9 fixes > [review-9-2] a backticked name with #anchor, :line or a docs-root-relative path is map-reached  446ms
+   ✓ age-out review 9 fixes > [review-9-3] a doc changed in a merge counts as changed  792ms
+   ✓ age-out review 9 fixes > [review-9-4] CLAUDE.local.md is never a working doc  402ms
+   ✓ age-out review 9 fixes > [review-9-r2-2] a symlinked docs root, or a symlink on the way to it, gives one skipped entry  838ms
+   ✓ age-out review 9 fixes > [review-9-r2-3] a tracked symlink doc is never listed or moved; it is skipped with a reason  669ms
+   ✓ age-out review 9 fixes > [review-9-r2-5] a project in a subfolder of its repository lists its old docs and skips a dirty one  587ms
+   ✓ age-out 1.9.1 cleanup fixes > [AC:spec-3-2] a doc whose name holds a double quote or a tab gets its real age  410ms
+   ✓ age-out 1.9.1 cleanup fixes > [AC:spec-3-3] a docs root in a case Git does not track names both cases; with no folder the message stays  646ms
+npm warn Unknown env config "verify-deps-before-run". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "_jsr-registry". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "only-built-dependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown user config "onlyBuiltDependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "verify-deps-before-run". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "_jsr-registry". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "only-built-dependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown user config "onlyBuiltDependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+ ✓ tests/package-acceptance.test.ts (5 tests) 11536ms
+   ✓ package compatibility contract > runs the real retained package CLI in isolated consumers and writes a complete report  8415ms
+   ✓ package compatibility contract > reports every row failed when an installed packaged executable is a no-op  1520ms
+   ✓ package compatibility contract > retains structured CLI errors when the packaged process exits unsuccessfully  1597ms
+ ✓ tests/v1-install.test.ts (35 tests) 10800ms
+   ✓ spec 12: install and update from the payload > AC1: init installs for each stack type and doctor passes  826ms
+   ✓ spec 13: a 0.7 install gets a dry run > AC1–AC3: 0.7.0 is detected, nothing changes, and all three choices are named  304ms
+   ✓ spec 13: a 0.7 install gets a dry run > AC1–AC3: 0.7.10 is detected, nothing changes, and all three choices are named  374ms
+   ✓ spec 13: a 0.7 install gets a dry run > AC1–AC3: mixed-0.7.2-0.7.17 is detected, nothing changes, and all three choices are named  558ms
+   ✓ spec 14: migrate from 0.7 > AC1/AC3: 0.7.8 migrates cleanly; 0.7 files are moved, never deleted  302ms
+   ✓ spec 14: migrate from 0.7 > AC1/AC3: 0.7.10 migrates cleanly; 0.7 files are moved, never deleted  314ms
+   ✓ spec 14: migrate from 0.7 > AC1/AC3: mixed-0.7.2-0.7.17 migrates cleanly; 0.7 files are moved, never deleted  304ms
+   ✓ spec 15: rollback > AC1: migrate then roll back 0.7.0 restores the tree byte for byte  355ms
+   ✓ spec 15: rollback > AC1: migrate then roll back 0.7.8 restores the tree byte for byte  525ms
+   ✓ spec 15: rollback > AC1: migrate then roll back 0.7.10 restores the tree byte for byte  629ms
+   ✓ spec 15: rollback > AC1: migrate then roll back 0.7.15 restores the tree byte for byte  318ms
+   ✓ spec 15: rollback > AC1: migrate then roll back mixed-0.7.2-0.7.17 restores the tree byte for byte  426ms
+   ✓ spec 15: rollback > AC2/AC3: without --yes nothing changes; a 1.0 file edited after the migration is kept unless forced  308ms
+   ✓ spec 15: rollback > gates on with no settings backup: rollback removes only the gate Stop hook  403ms
+   ✓ spec 15: rollback > gates on with no settings backup and no state record: the hook is cut, other bytes stay  376ms
+   ✓ spec 15: rollback > gates on, gate.mjs edited and kept: rollback still removes the hook, since its imports go  396ms
+   ✓ spec 15: rollback > gates on with a settings backup: rollback restores the backup as before  344ms
+ ✓ tests/runtime-trust-sentence.test.ts (4 tests) 6992ms
+   ✓ trust sentence in the managed block > [AC:spec-5-2] an AGENTS.md with the previous four-line block gets a managed-block finding (changed)  3565ms
+   ✓ trust sentence in the managed block > [AC:sl3-01-block-current] the block before the small-job rewrite (public-API, time limit) gets a managed-block finding  755ms
+   ✓ trust sentence in the managed block > [AC:spec-5-3] this repository's AGENTS.md carries the current block  2626ms
+ ✓ tests/runtime-cleanup-checks.test.ts (11 tests) 7755ms
+   ✓ cleanup lists its own checks > [AC:spec-1-3] missing-path filters ignored paths with one check-ignore process  1271ms
+   ✓ cleanup lists its own checks > [AC:spec-1-4] impact-drift asks to update the page or add a verified: line  1101ms
+   ✓ cleanup review fixes > [review-a-4] a path beyond a symlink or in a submodule does not hide the other ignored paths  1234ms
+   ✓ entry-size counts only the project's own text > [AC:spec-4-1] leaves out Joycraft's block and the review-loop section  1539ms
+   ✓ entry-size counts only the project's own text > [AC:spec-4-2] the detail gives the own-text count and says Joycraft's sections are not counted  693ms
+   ✓ entry-size counts only the project's own text > [AC:spec-4-3] a file with no markers, or an unclosed managed block, is counted whole  1558ms
+ ✓ tests/runtime-start-advice.test.ts (9 tests) 7905ms
+   ✓ session start advice from the tidy range > [AC:spec-11-1] a gone-symbol finding gives at most 3 lines, the last naming cleanup.mjs tidy; a clean fixture gives none  1784ms
+   ✓ session start advice from the tidy range > [AC:spec-11-2] advice does not change the exit code and edits no file  1707ms
+   ✓ session start advice from the tidy range > [AC:spec-11-3] a depth-1 clone gives no tidy advice and no error  708ms
+   ✓ start advice polish (spec 27) > [AC:spec-27-17] an entry-check.mjs that throws on import gives the same wiring result with no tidy advice  1098ms
+   ✓ start advice polish (spec 27) > [AC:spec-27-17] on the default branch the advice says recent commits removed the symbol  744ms
+   ✓ no-git start advice (sl1-03) > [AC:sl1-03-detect] kickoff detect prints "git": false with no Git and true in a repository  343ms
+   ✓ no-git start advice (sl1-03) > [AC:sl1-03-advice] no Git gives no-git advice, never a finding, and wiring keeps its exit code  1436ms
+ ✓ tests/runtime-reopen.test.ts (6 tests) 8987ms
+   ✓ reopen a done spec (1.9.4) > [AC:spec-1-1] reopen moves a done spec with a changed accepted input back to in-review and keeps the old report on record  1510ms
+   ✓ reopen a done spec (1.9.4) > [AC:spec-1-2] reopen refuses a spec that is not done, one with no changed input, and one without --reason  1041ms
+   ✓ reopen a done spec (1.9.4) > [AC:spec-1-3] submitting another spec warns that a done spec's accepted input changed, with the reopen command  1817ms
+   ✓ reopen a done spec (1.9.4) > [AC:spec-1-4] after a reopen, reviewer startup counts rounds afresh and gives the next review its own report path  1710ms
+   ✓ reopen a done spec (1.9.4) > [AC:spec-5-1] reopen and submit say when a done spec's accepted report is missing or unreadable  1071ms
+   ✓ reopen a done spec (1.9.4) > [AC:spec-5-2] reviewer startup in a worker tree skips a report path that exists only in the coordinator tree  1837ms
+ ✓ tests/runtime-cleanup-checks-seam.test.ts (10 tests) 8945ms
+   ✓ checks: in joycraft.yaml > [AC:spec-10-2] each path:line: message output line is a finding with the check name; other lines are ignored  1160ms
+   ✓ checks: in joycraft.yaml > [AC:spec-10-3] a command not found is one skipped entry and tidy exits 0  1081ms
+   ✓ checks: review fixes > [review-a-5] stderr lines count, stack-trace lines do not  1009ms
+   ✓ checks: review fixes > [review-a-5] a check past its timeout is skipped, even when it pipes  2090ms
+   ✓ checks seam line forms (spec 27) > [AC:spec-27-16] reads the markdownlint-cli2 form and project-absolute paths; host:port lines are not findings  934ms
+   ✓ checks: 1.9.1 cleanup fixes > [AC:spec-3-4] a missing tool in a pipeline that exits 0 is skipped as not found; a check with a finding is unchanged  1167ms
+   ✓ checks: 1.9.2 own not-found line only > [AC:spec-2-1] a not-found line skips a check only when it names a word of run; a working checker that prints one is not skipped  943ms
+ ✓ tests/runtime-close-feature.test.ts (4 tests) 10614ms
+   ✓ close.mjs --feature > [AC:sl3-05-close] a done, accepted queue closes with at most 2 commits, an archived folder, a released lease and the one line  3291ms
+   ✓ close.mjs --feature > [AC:sl3-05-refuse] an in-review spec, a dirty tree and a missing context page give exit 2, all three named, nothing changed  1386ms
+   ✓ close.mjs --feature > [AC:sl3-05-refuse] another session's lease stops the close  1081ms
+   ✓ close.mjs --feature > [AC:sl3-05-same-checks] [AC:spec-10-1] the archive is byte-equal to the one the manual session-end steps write  4856ms
+ ✓ tests/release-consumer-process.test.ts (3 tests) 13143ms
+   ✓ retained release consumer subprocesses > executes fresh init and a real previous-init to candidate-update sequence  4011ms
+   ✓ retained release consumer subprocesses > rejects the candidate when its actual updater fails despite successful npm installation  4276ms
+   ✓ retained release consumer subprocesses > uses real full and compact npm caches primed before the fixture registry publishes a candidate  4855ms
+ ✓ tests/publication-workflow.test.ts (2 tests) 6232ms
+   ✓ production publication workflow > publishes once and resumes with retained identity (first verification fails: false)  5664ms
+   ✓ production publication workflow > publishes once and resumes with retained identity (first verification fails: true)  568ms
+To /var/folders/7b/hnd5l9kd7k3cgpzjfdh0vf040000gn/T/joycraft-git-release-Mu5Pvh/remote.git
+ * [new branch]      main -> main
+Cloning into '/var/folders/7b/hnd5l9kd7k3cgpzjfdh0vf040000gn/T/joycraft-git-release-Mu5Pvh/work'...
+done.
+Switched to a new branch 'release/joycraft'
+To /var/folders/7b/hnd5l9kd7k3cgpzjfdh0vf040000gn/T/joycraft-git-release-Mu5Pvh/remote.git
+ * [new branch]      release/joycraft -> release/joycraft
+Switched to branch 'main'
+To /var/folders/7b/hnd5l9kd7k3cgpzjfdh0vf040000gn/T/joycraft-git-release-Mu5Pvh/remote.git
+   04f6c03..86876a3  main -> main
+ ✓ tests/install-v1.test.ts (15 tests) 4206ms
+   ✓ sl3-02: update refreshes the managed block > [AC:sl3-02-rewrite] [AC:sl3-02-backup-line] update --yes replaces the 1.9.4 block and keeps every byte outside the markers  324ms
+   ✓ sl3-02: update refreshes the managed block > [AC:sl3-02-no-touch] no markers, one marker, a fenced block, a current block, init and --plan leave AGENTS.md as it is  1299ms
+   ✓ sl3-02: update refreshes the managed block > [AC:fix-1-10-1-plan] update --plan says what update --yes then does to the block, and a current block plans no change  548ms
+ ✓ tests/runtime-update-check.test.ts (20 tests) 4223ms
+   ✓ update check across linked worktrees > [AC:spec-5-1] policy off in the main checkout silences a linked worktree with no fetch  307ms
+   ✓ update check across linked worktrees > [AC:spec-5-2] a snooze and cache from the main checkout hold in a linked worktree  322ms
+   ✓ update check when only some trees have Joycraft > [AC:spec-5-1] a linked worktree whose main checkout has no Joycraft leaves main clean  347ms
+   ✓ settings saved earlier in a linked worktree > [AC:spec-5-1] a pin saved earlier in a linked worktree survives the snooze its own note writes  318ms
+   ✓ settings saved earlier in a linked worktree > [AC:spec-5-1] that pin survives a snooze from the main checkout and a policy change, and ends on unpin  457ms
+   ✓ settings saved earlier in a linked worktree > [AC:spec-5-1] policy off saved earlier in a linked worktree holds after main writes, until main sets a policy  345ms
+   ✓ settings saved earlier in a linked worktree > [AC:spec-5-2] a long snooze of an older release saved earlier in a linked worktree does not repeat the line for a newer one  341ms
+ ✓ tests/runtime-evidence-env.test.ts (3 tests) 4106ms
+   ✓ evidence.mjs machine-local environment map > [AC:spec-12-1] passes the map to the child, CI wins, and lists the applied names  538ms
+   ✓ evidence.mjs machine-local environment map > [AC:spec-12-2] a malformed map or a tracked map refuses with exit 2 naming the file; no map runs as before  1594ms
+   ✓ evidence.mjs environment map checks (spec 27) > [AC:spec-27-9] refuses bad names and NULs, never applies CI or JOYCRAFT_EVIDENCE in any case, and needs an ignored map  1974ms
+ ✓ tests/runtime-archive-links.test.ts (9 tests) 4861ms
+   ✓ archive rewrites live links > [AC:spec-7-1] a context page link into the feature points at its archive path after apply, and resolves  507ms
+   ✓ archive rewrites live links > [AC:spec-7-2] live Markdown naming the folder in prose and a tracked non-Markdown file are listed and unchanged  539ms
+   ✓ archive rewrites live links > [AC:spec-7-3] a page inside the archive that links the feature folder is byte-identical after apply  536ms
+   ✓ archive rewrites live links > [review-b-1] Markdown under paths.features (another feature's receipt) is byte-identical and listed  528ms
+   ✓ archive rewrites live links > [review-b-2] a tracked symlink to a file outside the project is not followed or rewritten  579ms
+   ✓ archive rewrites live links > [review-b-3] links in inline code, indented code and fences (a ``` line inside ~~~) stay; a link after the fence is rewritten  537ms
+   ✓ archive rewrites live links > [review-b-6] with paths.* under one work folder, entry files at any depth are listed, never rewritten  630ms
+   ✓ archive rewrites live links > [AC:spec-32-5] with paths.context: docs the docs root is docs: a root README.md link stays and is listed, docs/guide.md is rewritten  461ms
+   ✓ archive rewrites live links > [AC:spec-1-1] a .MD and a .markdown file are rewritten like .md; a .txt that names the folder is listed, unedited  542ms
+ ✓ tests/runtime-trace-archived.test.ts (5 tests) 4302ms
+   ✓ a reviewer is not shown its siblings' work or archived tags as its own > [AC:spec-2-1] a tag of an archived feature is an archived tag, not unknown; reviewer startup carries it  2256ms
+   ✓ a reviewer is not shown its siblings' work or archived tags as its own > [AC:spec-2-2] reviewer startup lists a sibling spec's changed files as siblings, apart from outside  1596ms
+   ✓ a reviewer is not shown its siblings' work or archived tags as its own > [AC:spec-7-1] a tag naming a current spec's criterion stays unknown even when an archived queue reuses its ID  449ms
+ ✓ tests/release-preparation.test.ts (21 tests) 4614ms
+   ✓ release preparation > coalesces docs pushes after a prepared baseline while retaining later product changes  1148ms
+   ✓ release preparation > rejects a package whose descriptor is outside the approved dist path  363ms
+   ✓ release preparation > refreshes an existing release branch with ordinary Git operations and edits one PR  2256ms
+ ✓ tests/runtime-cleanup-gone-symbol.test.ts (5 tests) 5312ms
+   ✓ gone-symbol > [AC:spec-3-1] a name removed from code and still named in a context page is one finding at that line  1012ms
+   ✓ gone-symbol > [AC:spec-3-2] a name moved to another file in the range is not reported  1059ms
+   ✓ gone-symbol > [AC:spec-3-3] the same works for Python  1091ms
+   ✓ gone-symbol > [AC:spec-3-4] a hit in an entry file is fixable: false  1049ms
+   ✓ gone-symbol review fixes > [review-a-6] plain words and short capitals in backticks are not reported  1100ms
+ ✓ tests/runtime-delivery-lock.test.ts (6 tests) 5608ms
+   ✓ delivery lock holder > [AC:lock-dead-holder-taken] takes a lock whose recorded PID is not running on this host and pushes  1464ms
+   ✓ delivery lock holder > [AC:lock-dead-takeover-taken] takes over a takeover directory that a dead taker left behind  1445ms
+   ✓ delivery lock holder > [AC:lock-live-holder-refused] refuses a lock held by a live PID  409ms
+   ✓ delivery lock holder > [AC:lock-other-host-refused] refuses a dead-looking PID recorded on another host  500ms
+   ✓ delivery lock holder > [AC:lock-no-holder-refused] refuses a lock with no holder record, as before  408ms
+   ✓ delivery lock holder > [AC:lock-records-holder] a free lock records this PID and host and is released after the push  1381ms
+ ✓ tests/runtime-archive-as-is.test.ts (10 tests) 5670ms
+   ✓ archive as is > [AC:spec-8-1] a feature with one in-review spec is refused by default and archived with --as-is --owner-instruction  533ms
+   ✓ archive as is > [AC:spec-8-2] unverified.md names the spec, the missing receipt and the instruction; queue and report bytes are preserved; nothing claims acceptance  540ms
+   ✓ archive as is > [AC:spec-8-2] a done spec whose report receipt is missing is listed with that receipt  575ms
+   ✓ archive as is > [review-b-4] --as-is on a fully accepted feature is the normal archive: no unverified.md, not archived as is  654ms
+   ✓ archive as is > [review-b-5] a repeat archive of an as-is archive names the unverified note  502ms
+   ✓ archive as is > [AC:spec-1-3] an in-review spec lists the missing receipts of its latest report file in the specs folder  1621ms
+   ✓ archive as is: a blank owner instruction (1.9.2 spec 4) > [AC:spec-4-1] a blank or empty --owner-instruction says it needs the owner's words without the -- clause; a -- value keeps it; nothing changes  499ms
+ ✓ tests/runtime-cleanup-gate-rule.test.ts (6 tests) 4092ms
+   ✓ cleanup gate-rule > [AC:spec-8-1] an entry-file rule line naming the recorded gate gives exactly one finding  633ms
+   ✓ cleanup gate-rule > [AC:spec-8-2] the Commands table row gives no finding, and a project with no recorded gate is not checked  1269ms
+   ✓ cleanup gate-rule polish (spec 27) > [AC:spec-27-1] a plain-text rule line naming the gate before a word gives one finding  524ms
+   ✓ cleanup gate-rule polish (spec 27) > [review-27-1] a rule line running the gate with a file or path argument gives no finding  511ms
+   ✓ cleanup gate-rule polish (spec 27) > [AC:spec-27-4] gate-rule --record writes cleanup.gateRule and keeps other keys; --check reads it; bad values and symlinks change nothing  1104ms
+ ✓ tests/legacy-guard.test.ts (10 tests) 2893ms
+   ✓ legacy-guard-retire spec 1 > [AC:ask-once] the question names the guard, says 1.x does not maintain it and names curl | bash; changes are flagged  362ms
+   ✓ legacy-guard-retire spec 1 > [AC:no-guess] no terminal and no answer changes nothing; --yes keeps it without recording  370ms
+   ✓ legacy-guard-retire spec 1 > [AC:keep] keep changes no guard file, is recorded, and is not asked again  300ms
+   ✓ legacy-guard-retire spec 1 > [AC:migrate] migration asks the same question; remove is undone by rollback  492ms
+   ✓ legacy-guard-retire spec 1 > [AC:migrate] migration with keep records the answer  317ms
+ ✓ tests/runtime-dispatch-manifest.test.ts (4 tests) 2771ms
+   ✓ dispatch installed-manifest check > [AC:spec-2-1] a blank line added to an unrelated installed skill (Claude and Codex copies) does not refuse implementer dispatch  665ms
+   ✓ dispatch installed-manifest check > [AC:spec-2-2] a role file whose only change is LF to CRLF does not refuse  709ms
+   ✓ dispatch installed-manifest check > [AC:spec-2-3] a real content edit to a role file still refuses with the message naming the file  756ms
+   ✓ dispatch installed-manifest check > [AC:spec-2-4] the installation manifest is read once per dispatch and unrelated files are not hashed  641ms
+ ✓ tests/runtime-worktrees-prune.test.ts (3 tests) 3047ms
+   ✓ worktrees prune and cited receipts > [AC:prune-keeps-cited-receipt] keeps a tree holding an ignored receipt the accepted report cites  1094ms
+   ✓ worktrees prune and cited receipts > [AC:prune-without-cited-receipt] prunes a tree with no such file as before  1133ms
+   ✓ worktrees prune and cited receipts > [AC:prune-receipt-copied] prunes once the cited receipt also exists in the main checkout  819ms
+ ✓ tests/runtime-archive-ignore.test.ts (8 tests) 3733ms
+   ✓ archive.mjs ignore > [AC:spec-6-1] --check reports missing on a fresh fixture; --apply adds the line once; a second --apply is byte-identical  397ms
+   ✓ archive.mjs ignore > [AC:spec-6-2] a custom paths.archive in joycraft.yaml is used  303ms
+   ✓ archive.mjs ignore > [review-b-7] a line with leading spaces is not the archive line; CRLF stays CRLF; equivalent spellings count as present  605ms
+   ✓ archive.mjs ignore > [AC:spec-29-4] a symlinked .ignore is refused; docs/archive/* counts as present; a run from a subfolder uses the root .ignore  845ms
+   ✓ archive.mjs ignore > [AC:spec-1-6] ignore --check from a subfolder prints the root status; archive.mjs keeps no projectRoot of its own  328ms
+   ✓ archive.mjs ignore > [AC:spec-9-3] archive from a subfolder previews and applies against the project root  983ms
+ ✓ tests/runtime-status-load.test.ts (5 tests) 4217ms
+   ✓ status.mjs load line > [AC:spec-10-1] counts loaded runs across feature receipts and report-cited receipts, each once  445ms
+   ✓ status.mjs load line > [AC:spec-10-2] no loaded run, or receipts without a footer, give no load field  999ms
+   ✓ status.mjs load line wording (spec 27) > [AC:spec-27-10] says why, names each distinct core count, and drops the count when no footer has one  885ms
+   ✓ status.mjs --queue and openBriefs (sl1-05) > [AC:sl1-05-status] openBriefs lists a queue-less brief, and the exit code is unchanged  794ms
+   ✓ status.mjs --queue and openBriefs (sl1-05) > [AC:sl1-05-status] --queue reports only that queue, relative or absolute  1093ms
+ ✓ tests/runtime-evidence-facts.test.ts (5 tests) 2634ms
+   ✓ evidence.mjs run facts > [AC:spec-3-1] the child sees CI=1 and JOYCRAFT_EVIDENCE=1  373ms
+   ✓ evidence.mjs run facts > [AC:spec-3-2] the printed result carries wallMs, load, cores and loaded  365ms
+   ✓ evidence.mjs run facts > [AC:spec-3-3] the receipt ends with one footer line that the printed sha256 covers  523ms
+   ✓ evidence.mjs run facts > [AC:spec-3-4] a failing run prints the last 40 output lines as tail; a passing run has none  697ms
+   ✓ evidence.mjs run facts > [AC:spec-3-5] one run writes one receipt and no other file; exit codes are as before  676ms
+ ✓ tests/runtime-review-notes.test.ts (4 tests) 3701ms
+   ✓ note findings > [AC:spec-1-1] a note with no criterion or at passes check-report and finalize-review; an unknown class names note  1084ms
+   ✓ note findings > [AC:spec-1-2] status lists a question for the follow-up of an accepted report, none for its note  753ms
+   ✓ note findings > [AC:spec-1-3] a report with only the three old classes, and one with no findings, validate as before  1861ms
+ ✓ tests/runtime-changed-paths.test.ts (2 tests) 2830ms
+   ✓ changed-file lists keep non-ASCII names > [AC:spec-6-1] the coordinator changed list holds src/café.ts, not a quoted octal string  1052ms
+   ✓ changed-file lists keep non-ASCII names > [AC:spec-6-2] submit lists the plain name, and a reviewer start keeps a declared non-ASCII input out of outside  1777ms
+ ✓ tests/runtime-evidence-receipt.test.ts (8 tests) 3671ms
+   ✓ evidence.mjs run receipts > [AC:receipt-refuses-json] refuses a .json or .jsonl receipt with exit 2 and writes nothing  334ms
+   ✓ evidence.mjs run receipts > [AC:receipt-revision] a run prints the HEAD commit and a dirty flag  588ms
+   ✓ evidence.mjs receipt tail and long footer (spec 27) > [AC:spec-27-5] readFooter returns a footer longer than 64 KiB; the failing tail starts at a line start  544ms
+   ✓ report argv as evidence.mjs emits it (sl1-05) > [AC:sl1-05-argv] an emitted argv with an empty word passes check-report  732ms
+   ✓ report argv as evidence.mjs emits it (sl1-05) > [AC:sl1-05-argv] argv [] and a blank first word are still refused  1304ms
+npm warn Unknown env config "verify-deps-before-run". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "_jsr-registry". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown env config "only-built-dependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm warn Unknown user config "onlyBuiltDependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+ ✓ tests/payload.test.ts (6 tests) 685ms
+   ✓ vendored payload > npm pack includes the payload  510ms
+ ✓ tests/text-test-changes.test.ts (4 tests) 882ms
+   ✓ declared test changes text > [AC:spec-17-1] the spec template has ## Test changes with "none" and the three classes, and test-changes.mjs parses its example bullet  880ms
+ ✓ tests/text-fault-proof.test.ts (10 tests) 1069ms
+   ✓ fault proof text > [AC:spec-18-5] fault patches and receipts go in a git-ignored path: there --patch runs and restores; an untracked patch is refused  1056ms
+ ✓ tests/payload-entry-check.test.ts (5 tests) 1343ms
+   ✓ shipped entry check > [AC:payload-entry-check] a clean project prints nothing and exits 0, also with --ci  331ms
+   ✓ shipped entry check > [AC:payload-entry-check] the exact block is clean; a block with one changed word is one advisory and --ci exits 0  674ms
+ ✓ tests/runtime-cleanup-tidy-verify.test.ts (30 tests) 36039ms
+   ✓ tidy --verify > [AC:spec-4-1] after the named line is fixed, the finding is gone and verify exits 0  1147ms
+   ✓ tidy --verify > [AC:spec-4-2] an edit to AGENTS.md is refused, naming it, with no message  1135ms
+   ✓ tidy --verify > [AC:spec-4-2] an edit to an unlisted context page is refused, naming it  1167ms
+   ✓ tidy --verify > [AC:spec-4-2] an edit to an unnamed line of a named page is refused  1190ms
+   ✓ tidy --verify > [AC:spec-4-3] a pass prints the subject and the Joycraft-Tidy trailer; no edits prints nothing to commit  1761ms
+   ✓ tidy --verify review fixes > [review-a-3] a hunk that replaces the named line and adds lines after it is refused  1016ms
+   ✓ tidy --verify review fixes > [review-a-3] an untracked file is refused  1132ms
+   ✓ tidy --verify review fixes > [review-a-3] a staged edit that the working tree hides is refused  1214ms
+   ✓ tidy --verify review fixes > [review-a-3] an edit to the named line that still names the gone symbol is refused  1122ms
+   ✓ tidy --verify review-4 fixes > [review-4-1] a named page rewritten past the hunk reader is refused: a page with a NUL byte  1134ms
+   ✓ tidy --verify review-4 fixes > [review-4-1] a named page rewritten past the hunk reader is refused: .git/info/attributes *.md binary  1214ms
+   ✓ tidy --verify review-4 fixes > [review-4-1] a named page rewritten past the hunk reader is refused: a textconv driver  1211ms
+   ✓ tidy --verify review-4 fixes > [review-4-1] a named page rewritten past the hunk reader is refused: a committed .gitattributes *.md -diff  1088ms
+   ✓ tidy --verify review-4 fixes > [review-4-1] a named page rewritten past the hunk reader is refused: a mode-only change of the named page  1211ms
+   ✓ tidy --verify review-4 fixes > [review-4-1] a named page rewritten past the hunk reader is refused: a mode change with the valid fix  1082ms
+   ✓ tidy --verify review-4 fixes > [review-4-1] a pass never prints "tidy 0 doc lines"  1464ms
+   ✓ tidy --verify review-4 fixes > [review-4-2] AGENTS.override.md is an entry file: its edit is refused  1307ms
+   ✓ tidy --verify review-4 fixes > [review-4-3] an index that holds part of the change is refused; a fully staged fix passes  2098ms
+   ✓ tidy --verify review-4 fixes > [review-4-4] a named line that still names the gone symbol is refused: a space inside the backticks  1089ms
+   ✓ tidy --verify review-4 fixes > [review-4-4] a named line that still names the gone symbol is refused: no backticks  1179ms
+   ✓ tidy --verify review-4 fixes > [review-4-4] a named line that still names the gone symbol is refused: inner spaces  1066ms
+   ✓ tidy --verify review-4 fixes > [review-4-5] an entry file with --assume-unchanged is refused  1080ms
+   ✓ tidy --verify review-4 fixes > [review-4-5] an entry file with --skip-worktree is refused  1027ms
+   ✓ tidy --verify review-4-r2 fixes: the diff is read line by line > [review-4-r2-1] LS1: a U+2028 funcname context does not hide an edit to an unnamed line  1037ms
+   ✓ tidy --verify review-4-r2 fixes: the diff is read line by line > [review-4-r2-2] LS2: a named line that still names the gone symbol after U+2028 is refused  1080ms
+   ✓ tidy --verify review-4-r2 fixes: the diff is read line by line > [review-4-r2-3] CR2: on a CRLF page a named line that still names the gone symbol is refused  1165ms
+   ✓ tidy --verify review-4-r2 fixes: the diff is read line by line > [review-4-r2-3] CR3: on a CRLF page a named line that still names the gone symbol is refused  1109ms
+   ✓ tidy --verify review-4-r2 fixes: the diff is read line by line > [review-4-r2-4] a valid fix on a CRLF page and on a page with U+2028 still passes  2402ms
+   ✓ tidy --verify ignores the user diff environment (spec 27) > [AC:spec-27-15] with GIT_DIFF_OPTS=--unified=5 set, verify accepts the valid fix as without it  1068ms
+ ✓ tests/runtime-queue-check-gate.test.ts (14 tests) 2255ms
+   ✓ queue-check gate matching in prose (spec 27) > [AC:spec-27-1] plain text followed by a word or a dash, and a fenced line holding only the gate, name it; argument forms do not  544ms
+   ✓ queue-check gate-in-spec chains, scope and comment (1.9.1 spec 4) > [AC:spec-4-2] a scope bullet naming the recorded gate gets one gate-in-spec gap at its line; "the recorded gate" gets none; a done spec is skipped  452ms
+ ✓ tests/text-follow-up-triage.test.ts (4 tests) 1806ms
+   ✓ follow-up triage > [AC:spec-5-2] a fix spec appended after spec 1 is done leaves its accepted report valid and passes queue-check  1804ms
+ ✓ tests/publish-gate.test.ts (5 tests) 1862ms
+   ✓ publish gate > [AC:docs-only-skips] a push that changes only docs and tests does not publish  466ms
+   ✓ publish gate > [AC:product-publishes] a push that changes payload or src publishes and names the files  562ms
+   ✓ publish gate > [AC:product-publishes] an unpublished product change still publishes on a later docs-only push  501ms
+   ✓ publish gate > [AC:no-tag-publishes] a repository without a release tag publishes  331ms
+ ✓ tests/text-wave-gate.test.ts (9 tests) 858ms
+ ✓ tests/text-session-end-pr.test.ts (10 tests) 2038ms
+   ✓ session end review-25 runtime > [review-25-1] a records commit, then the tidy fix: tidy --verify passes on the new HEAD  2035ms
+stdout | tests/payload-guard.test.ts > shipped payload text > [AC:spec-1-2] [AC:spec-7-2] [AC:spec-2-4] every-spec and on-demand words stay under their own caps
+every-spec words: 12168 (cap 12256, 88 spare)
+on-demand words: 20802 (cap 21163, 361 spare)
+
+ ✓ tests/runtime-stop-hook.test.ts (4 tests) 851ms
+   ✓ gate.mjs check as the Stop hook > [AC:spec-4-3] a first stop blocks for both kinds, as before  396ms
+ ✓ tests/payload-guard.test.ts (16 tests) 1957ms
+   ✓ shipped payload text > [AC:vendored-legacy-acceptance] accept-owner --legacy accepts done specs on a decision file, and then the gates turn on  323ms
+   ✓ shipped payload text > [AC:vendored-archive-dated-folder] a dated folder with an undated queue feature archives by the feature name, and replays by either name  681ms
+ ✓ tests/runtime-config-tests.test.ts (5 tests) 774ms
+ ✓ tests/text-owner-gate-lines.test.ts (5 tests) 689ms
+   ✓ owner gate lines > [AC:spec-16-2] [AC:spec-28-3] setup and update show the entry-check gate-rule finding once and records the answer; cleanup.md names the check  687ms
+ ✓ tests/publication-readiness.test.ts (18 tests) 827ms
+   ✓ published package readiness > revalidates delayed metadata through real npm against a local registry  719ms
+ ✓ tests/text-spec-tier.test.ts (4 tests) 224ms
+ ✓ tests/text-test-review.test.ts (4 tests) 355ms
+   ✓ test review as the cleanup path > [AC:spec-21-1] measures the full suite once through evidence.mjs with its run facts, then ranks by what every run pays and finds CI-keyed controls and nested runners  353ms
+ ✓ tests/runtime-review-tools-record.test.ts (2 tests) 151ms
+ ✓ tests/runtime-command-spawn.test.ts (7 tests) 665ms
+   ✓ callers > [AC:spec-3-3] close with a missing focused command says it could not start  438ms
+stdout | tests/artifact-pages.test.ts > claude-artifact-pages > [AC:pages-default] pages default to claude, and a recorded choice wins
+{
+  "pages": "claude",
+  "source": "default"
+}
+
+ ✓ tests/text-lane-cap.test.ts (4 tests) 445ms
+   ✓ lane cap text > [AC:spec-19-2] setup offers a cap keyed on JOYCRAFT_EVIDENCE, never on CI, explains why, and gives the three-step order  443ms
+ ✓ tests/release-report.test.ts (12 tests) 651ms
+   ✓ required validation report resolution > executes the publish validation shell step against a retained local tarball and a prior producer attempt  637ms
+stdout | tests/artifact-pages.test.ts > claude-artifact-pages > [AC:pages-default] pages default to claude, and a recorded choice wins
+{
+  "pages": "local",
+  "source": ".joycraft/preferences.json"
+}
+
+stdout | tests/artifact-pages.test.ts > claude-artifact-pages > [AC:pages-default] pages default to claude, and a recorded choice wins
+{
+  "pages": "local",
+  "source": ".joycraft/preferences.json"
+}
+
+ ✓ tests/text-fewer-tests.test.ts (5 tests) 601ms
+   ✓ fewer, sharper tests text > [AC:spec-22-5] the two rules spec 1 cut are back in the payload  599ms
+stdout | tests/artifact-pages.test.ts > claude-artifact-pages > [AC:one-page] a Claude build shows the document above its questions on one page
+{
+  "path": "/private/var/folders/7b/hnd5l9kd7k3cgpzjfdh0vf040000gn/T/joycraft-pages-dcpAHS/page.html",
+  "mode": "claude",
+  "source": {
+    "path": "docs/brief.md",
+    "revision": "a7e7c4bb7bfe56c215b6f6a016adc67cf3b59258fd27436e64b22ee0f051b9b7",
+    "viewRevision": "36efa1ad07ccfb6b3e2d15cced35997475b687cc163b72530d59416f1c83bfb5"
+  },
+  "documents": [
+    "docs/findings.md"
+  ],
+  "instruction": "Use the available Claude host artifact tools to create or update an HTML artifact from these bytes. This command has not published or uploaded it."
+}
+
+ ✓ tests/readme.test.ts (6 tests) 67ms
+ ✓ tests/artifact-pages.test.ts (5 tests) 187ms
+ ✓ tests/text-worker-commands.test.ts (19 tests) 484ms
+   ✓ worker commands text > [AC:spec-23-2] attended setup sends a runner worker variable to the machine-local evidence-env.json, which evidence applies  473ms
+ ✓ tests/text-ask-rule.test.ts (3 tests) 111ms
+ ✓ tests/ste-lint.test.ts (3 tests | 1 skipped) 69ms
+ ✓ tests/release-promotion-safety.test.ts (6 tests) 91ms
+ ✓ tests/trial-breakdown.test.ts (52 tests) 491ms
+ ✓ tests/release-verification.test.ts (8 tests) 13ms
+ ✓ tests/text-restate.test.ts (8 tests) 52ms
+ ✓ tests/public-docs.test.ts (18 tests) 19ms
+ ✓ tests/text-reviewer-can-fail.test.ts (1 test) 1ms
+ ✓ tests/text-dead-pointers.test.ts (3 tests) 40ms
+ ✓ tests/release-promotion.test.ts (8 tests) 35ms
+ ✓ tests/release-validation.test.ts (4 tests) 41ms
+ ✓ tests/text-archive-tests.test.ts (6 tests) 16ms
+ ✓ tests/text-sota-page.test.ts (6 tests) 4ms
+ ✓ tests/drift-tidy-text.test.ts (7 tests) 3ms
+ ✓ tests/check-docs-sync.test.ts (10 tests) 2ms
+ ✓ tests/automatic-release.test.ts (2 tests) 13ms
+ ✓ tests/text-worker-start.test.ts (2 tests) 1ms
+ ✓ tests/text-stop-hook-docs.test.ts (1 test) 2ms
+ ✓ tests/release-readiness-safety.test.ts (3 tests) 1ms
+ ↓ tests/upgrade-from-published.test.ts (5 tests | 5 skipped)
+ ✓ tests/vitest-config.test.ts (1 test) 1ms
+ ✓ tests/text-small-job.test.ts (62 tests) 7084ms
+   ✓ a queue-less brief in the runtime > [AC:sl1-01] wiring exits 0 on a fresh install that carries the new block  1330ms
+   ✓ a queue-less brief in the runtime > [AC:sl2-03] a line outside the block that names a missing page is a missing path  1584ms
+   ✓ a queue-less brief in the runtime > [AC:fix-1-10-1-entry-check] entry-check reports a page that the block names and the project lacks  1728ms
+   ✓ a queue-less brief in the runtime > [AC:sl1-01] an open brief and a hand-closed one (no queue) add nothing to wiring, status, cleanup or gate check  2411ms
+ ✓ tests/runtime-dispatch-commands.test.ts (33 tests) 42168ms
+   ✓ task startup commands > [AC:spec-5-1] implementer and reviewer startup print the focused command built from the check inputs  1939ms
+   ✓ task startup commands > [AC:spec-5-2] each step is one plain command with literal paths  1694ms
+   ✓ task startup commands > [AC:spec-5-3] without tests.focused or without check inputs, focused is null with a note and startup succeeds  1393ms
+   ✓ task startup commands > [review-5-1] printed commands run as printed through /bin/sh with a space in the worker root or a check path  4123ms
+   ✓ task startup commands > [review-5-2] {files} inside a word is replaced in place and quoted template arguments stay whole  2247ms
+   ✓ task startup commands > [review-5-3] two startups in the same second print different receipt paths  782ms
+   ✓ task startup commands > [review-5-4] reviewer receipts go to reviews/receipts and implementer receipts to receipts  1718ms
+   ✓ task startup commands > [AC:spec-29-1] a check path holding the literal {files} is never expanded again  736ms
+   ✓ task startup commands > [AC:spec-29-2] an unclosed quote in tests.focused gives focused null with a note, and startup exits 0  1073ms
+   ✓ task startup commands > [AC:spec-29-3] a focused command with shell syntax runs as sh -c under evidence  6830ms
+   ✓ task startup commands > [AC:spec-4-1] --help prints the ready-to-run startup with placeholders and exits 0  554ms
+   ✓ task startup commands > [AC:spec-7-1] implementer startup prints its own queue entry and no other spec entry  741ms
+   ✓ packet readFirst (sl1-05) > [AC:sl1-05-readfirst] each packet lists AGENTS.md and the role skill only, with no runtime .mjs  1157ms
+   ✓ startup flag defaults (sl2-06a) > [AC:sl2-06a-defaults] on a claimed queue, queue, spec, role and coordinator session are enough for both roles  1994ms
+   ✓ startup flag defaults (sl2-06a) > [AC:spec-10-1] in a linked worktree whose main checkout has no install, startup pins this tree's manifest  1446ms
+   ✓ startup flag defaults (sl2-06a) > [AC:spec-11-1] the expected manifest default takes this tree's worker record first, then the lease root, then this tree  1346ms
+   ✓ startup flag defaults (sl2-06a) > [AC:sl2-06a-one-refusal] one refusal lists every missing flag  683ms
+   ✓ startup flag defaults (sl2-06a) > [AC:sl2-06a-explicit-wins] explicit flags win, and --coordinator-session stays explicit  1310ms
+   ✓ startup flag defaults (sl2-06a) > [AC:sl2-06a-help] --help names each default and says the capabilities default is a claim  597ms
+   ✓ reviewer agent ID bound at finish (sl2-06c) > [AC:sl2-06c-check] check-report skips only the child-ID check in agent-at-finish mode  932ms
+   ✓ reviewer agent ID bound at finish (sl2-06c) > [AC:sl2-06c-finish] finalize-review writes the launch-result ID into the report, then checks and hashes it  997ms
+   ✓ reviewer agent ID bound at finish (sl2-06c) > [AC:sl2-06c-distinct] the distinct-actor check stays: the implementer's own ID or a different recorded ID is refused  1650ms
+   ✓ reviewer agent ID bound at finish (sl2-06c) > [AC:sl2-06c-unchanged] a refused finalize leaves the report bytes unchanged, and the correct ID is accepted afterwards  767ms
+   ✓ reviewer agent ID bound at finish (sl2-06c) > [AC:sl2-06c-owner] a FAIL report from the agent-at-finish flow takes its ID with bind-reviewer, then accept-owner accepts it  820ms
+   ✓ reviewer agent ID bound at finish (sl2-06c) > [AC:sl2-06c-waiver] an UNVERIFIED tool-break report from the agent-at-finish flow takes its ID with bind-reviewer, then accept-waiver --report accepts it  456ms
+   ✓ reviewer agent ID bound at finish (sl2-06c) > [AC:sl2-06c-no-actor] a same-session report with no actor records fails agent-at-finish check-report and says what to write  319ms
+   ✓ reviewer agent ID bound at finish (sl2-06c) > [AC:sl2-06c-commands] a same-session reviewer with no agent ID gets check-report in agent-at-finish mode and no finalize step  648ms
+   ✓ the runtime prints the next command (sl3-04) > [AC:sl3-04-base] a first claim records HEAD as baseRevision; a renewal and a take-over keep it  771ms
+   ✓ the runtime prints the next command (sl3-04) > [AC:sl3-04-next] claim, implementer startup, submit and finalize-review each print a next command that runs unchanged  1163ms
+   ✓ the runtime prints the next command (sl3-04) > [AC:sl3-04-changed] submit lists a changed file the inputs do not name and exits 0; reviewer startup notes it as scope  667ms
+ ✓ tests/runtime-wave-gate.test.ts (20 tests) 57826ms
+   ✓ delivery needs a green gate receipt > [AC:spec-7-1] refuses a missing, non-gate, red or stale receipt with its own code and pushes nothing  5231ms
+   ✓ delivery needs a green gate receipt > [AC:spec-7-2] a green gate receipt on HEAD pushes without a second verifier  1438ms
+   ✓ delivery needs a green gate receipt > [AC:spec-7-2] a project with no tests.gate keeps the -- <verifier> push  1454ms
+   ✓ gate receipt review-7 fixes > [review-7-1] refuses a green receipt of a non-shell program given -c "<gate>"  1217ms
+   ✓ gate receipt review-7 fixes > [review-7-1] still accepts a real shell receipt of sh -c "<gate>"  1708ms
+   ✓ gate receipt review-7 fixes > [review-7-3] reads the footer with evidence.mjs readFooter: only the last line, only an object  1700ms
+   ✓ gate receipt review-7 fixes > [review-7-4] refuses a gate receipt outside the project root  1967ms
+   ✓ gate receipt review-7 fixes > [review-7-r2-1] a gate with shell syntax needs the shell form: split words are refused, a red sh -c run is refused  2252ms
+   ✓ gate receipt review-7 fixes > [review-7-r2-1] the same gate pushes through sh -c when every command is green  2157ms
+   ✓ gate receipt review-7 fixes > [review-7-r2-2] a shell form whose program is a relative path is refused; a bare name or absolute path is accepted  4850ms
+   ✓ spec 27 delivery polish > [AC:spec-27-13] a plain gate in shell form splits on spaces and tabs only; a shell path inside the project or (POSIX) in Windows form is refused  6148ms
+   ✓ spec 27 delivery polish > [AC:spec-27-14] a receipt on an ancestor of HEAD pushes when only docs-root paths changed since; any other path or a non-ancestor stays stale  3734ms
+   ✓ spec 27 delivery polish > [review-27-7] only Markdown and JSON under the docs root, or a non-symlink record file in a feature or archive folder, keeps an old receipt  6768ms
+   ✓ spec 27 delivery polish > [AC:spec-31-3] a feature or archive folder keeps an old receipt only for record extensions; a source file there needs the gate  8626ms
+   ✓ spec 27 delivery polish > [AC:spec-5-1] a manifest or lockfile under the docs root, feature folders too, needs the gate again; other JSON keeps the old receipt  4370ms
+   ✓ spec 27 delivery polish > [AC:spec-3-1] jsconfig, deno.json, deno.jsonc and pnpm-workspace.yaml under the docs root need the gate again; other JSON keeps the old receipt  3750ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/trial-reviewer-bench.test.ts > reviewer benchmark (sl3-07) > [AC:sl3-07-bench-current] the recorded run passes the bar and reviewed the reviewer text in this tree
+AssertionError: expected '88b2e3be829cf4fa82e561aa3e721ee464b80…' to be '3b955afab7deb11ecc2244a777b228b784eab…' // Object.is equality
+
+Expected: [32m"3b955afab7deb11ecc2244a777b228b784eab28702f49c3c6603c8290aab94a7"[39m
+Received: [31m"88b2e3be829cf4fa82e561aa3e721ee464b8088bc41e7e171d64851622cc650f"[39m
+
+ ❯ tests/trial-reviewer-bench.test.ts:275:31
+    273|   it('[AC:spec-4-1] the bar comment no longer claims it was written be…
+    274|     const source = readFileSync(script, 'utf8');
+    275|     expect(source).not.toContain('written before any run');
+       |                               ^
+    276|     expect(source).toContain('5de27d6');
+    277|     expect(source).toContain('06c422e');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 87 passed | 1 skipped (89)
+      Tests  1 failed | 844 passed | 6 skipped (851)
+   Start at  18:05:28
+   Duration  58.12s (transform 1.34s, setup 0ms, collect 4.00s, tests 501.03s, environment 11ms, prepare 3.94s)
+
+ ELIFECYCLE  Test failed. See above for more details.
+exit=1

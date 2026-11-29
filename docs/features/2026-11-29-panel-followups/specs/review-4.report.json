@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "0e1a259373146107f65f23d260c0bdb5ff90c563",
+    "queuePath": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+    "specId": 4,
+    "specPath": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+    "criteria": [
+      {
+        "id": "spec-4-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-4-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-4-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "AGENTS.md",
+        "kind": "code",
+        "sha256": "b88a4e9f3c2a166641a5f06889c5103a4b76760b71824540b008e3b82b2f502e",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/context/institutional-knowledge.md",
+        "kind": "code",
+        "sha256": "1163ae151ce327b379c8fc186fb6873535146f8bd77317cedaead57321f579e5",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "bench",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "dd9efb3477a6a82d8251e8c3721161ffe76967a21dffcf35820a3221b6bf3572",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "c0411e771bf582c685536bcd2aba71a4dd4ca63e0c9b5ad7407636c2a2572b53",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+        "kind": "requirement",
+        "sha256": "57d6ef725177c48e71797e2f1a4bf64808ef195450e97757c2f78f6f2bf4b429",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "scripts/trial/reviewer-bench.mjs",
+        "kind": "code",
+        "sha256": "faf2c1b17cf12edb243cfea6399e5341935faeb951cf1ffab40b208fea7bb38d",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/trial-reviewer-bench.test.ts",
+        "kind": "check",
+        "sha256": "1f976bf085f04f2cc8d3b79a4efad5337c712f19a9b44a87f281f0acc7073953",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          4
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-panel-followups/brief.md",
+          "anchors": [
+            "bench",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "ce9216af38b5c20ae5373993da1dc90f02cb49e315003764fc7aa2499bb20253"
+  },
+  "implementerSessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593"
+  },
+  "reviewer": {
+    "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "5030ebbd-6f55-4385-ab22-00ecf5f22593",
+      "agentId": "a31a484d5c656b59d"
+    }
+  },
+  "verdict": "PASS",
+  "createdAt": "2026-11-29T02:09:33.143Z",
+  "flows": [
+    {
+      "id": "flow-spec-4-1",
+      "criteria": [
+        "spec-4-1"
+      ],
+      "subjectIdentity": "ce9216af38b5c20ae5373993da1dc90f02cb49e315003764fc7aa2499bb20253",
+      "representativeInput": "BAR comment and header in scripts/trial/reviewer-bench.mjs at 0e1a259; git show 5de27d6 and 06c422e on that file; scratch copy with the script from 0e1a259~1.",
+      "expected": "No \"written before any run\"; comment names 5de27d6 and 06c422e truthfully and says spec 5 replaces the bar; the test goes red on the old script.",
+      "limits": [
+        "Project gate not run by the reviewer.",
+        "Real benchmark not run (spends money); model calls stubbed.",
+        "Focused file exits 1 only on [AC:sl3-07-bench-current] (recorded text hash 3b955a... vs tree 88b2e3...), the known red the coordinator named: spec 3 changed the reviewer text and spec 6 re-records."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-reviewer-bench.test.ts",
+              "-t",
+              "spec-4"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-spec4-tags.log",
+              "sha256": "c1d7f0f1a4ce18c04fae93691e6f0fddac978d930ae787a6f8925a0787a351e7"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T020708265Z-88652-1.log",
+              "sha256": "11cd1c42e7e948eae39d1e58fdf92bcb0ad36d52bdb1d74146538723070aa6a9"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-revert-script.log",
+              "sha256": "5f59ebf7ac13e7b9965f6ef2754afce4b689358a232dbe33257fc31ce0025094"
+            }
+          ],
+          "actual": "Spec-4 tagged run (-t spec-4) exit 0, 3 passed. Whole focused file exit 1 only on the known [AC:sl3-07-bench-current] red (separate receipt). [AC:spec-4-1] passes in the focused run. git history agrees with the comment: 5de27d6 changed BAR.replayCaught 12 -> 4, 06c422e added vacuousRate: 0.4 and VACUOUS_RUNS. Revert run (old script, scratch copy) exit 1: spec-4-1 fails on \"written before any run\"."
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-4-2",
+      "criteria": [
+        "spec-4-2"
+      ],
+      "subjectIdentity": "ce9216af38b5c20ae5373993da1dc90f02cb49e315003764fc7aa2499bb20253",
+      "representativeInput": "Stubbed bench --record runs (FAIL verdict) with a prior record of another text hash, then a second run of the same hash; --from --record with a tampered prior reviewer-bench.json; scratch copies with the old script and with the attempts counter forced to 1.",
+      "expected": "Record holds model, scorerSha256 = sha256 of <subjects>/replay/score-prompt.md, attempts 1 after a different hash and 2 on the same hash, FAIL recorded; revert runs go red.",
+      "limits": [
+        "Project gate not run by the reviewer.",
+        "Real benchmark not run (spends money); model calls stubbed.",
+        "Focused file exits 1 only on [AC:sl3-07-bench-current] (recorded text hash 3b955a... vs tree 88b2e3...), the known red the coordinator named: spec 3 changed the reviewer text and spec 6 re-records."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-reviewer-bench.test.ts",
+              "-t",
+              "spec-4"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-spec4-tags.log",
+              "sha256": "c1d7f0f1a4ce18c04fae93691e6f0fddac978d930ae787a6f8925a0787a351e7"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T020708265Z-88652-1.log",
+              "sha256": "11cd1c42e7e948eae39d1e58fdf92bcb0ad36d52bdb1d74146538723070aa6a9"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-revert-script.log",
+              "sha256": "5f59ebf7ac13e7b9965f6ef2754afce4b689358a232dbe33257fc31ce0025094"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-revert-attempts.log",
+              "sha256": "11c78f17871d4b8b026d0c4a79a2f65b1bfdd22fd20934c61f5aa4a5bbe8f35d"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-probe-tampered-record.log",
+              "sha256": "7a83463583c3708e1be69398bed978dabe093ebcff99a0d0af5f00f7771589fd"
+            }
+          ],
+          "actual": "Spec-4 tagged run (-t spec-4) exit 0, 3 passed. Whole focused file exit 1 only on the known [AC:sl3-07-bench-current] red (separate receipt). [AC:spec-4-2] passes. Source: scorerSha256 hashes the bytes of need(subjects, \"replay/score-prompt.md\"), the same file read as the scorer template; attempts = prior.attempts + 1 only when prior textSha256 equals this run, else 1; incomplete and short-vacuous runs return before the counter, so they are not counted; FAIL is written. Revert with the 0e1a259~1 script: exit 1 (record lacks the fields). Revert with attempts forced to 1: exit 1 (expected attempts 2, got 1). Probe: tampered prior record attempts \"3\" gives \"31\", -10 gives -9, invalid JSON resets to 1. Tracked scripts/trial/reviewer-bench.json unchanged after the focused run (git status clean)."
+        }
+      ]
+    },
+    {
+      "id": "flow-spec-4-3",
+      "criteria": [
+        "spec-4-3"
+      ],
+      "subjectIdentity": "ce9216af38b5c20ae5373993da1dc90f02cb49e315003764fc7aa2499bb20253",
+      "representativeInput": "docs/context/institutional-knowledge.md section \"Reviewer Benchmark Subjects\"; AGENTS.md Reviewer benchmark row; ls of /Users/compiler/Developer/ride-trial/loop/checks (read-only); grep of the script for home paths; the paths loadSubjects reads.",
+      "expected": "Page names the folder and its contents truthfully; AGENTS.md row points to the page; script holds no home path.",
+      "limits": [
+        "Project gate not run by the reviewer.",
+        "Real benchmark not run (spends money); model calls stubbed.",
+        "Focused file exits 1 only on [AC:sl3-07-bench-current] (recorded text hash 3b955a... vs tree 88b2e3...), the known red the coordinator named: spec 3 changed the reviewer text and spec 6 re-records."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-reviewer-bench.test.ts",
+              "-t",
+              "spec-4"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-spec4-tags.log",
+              "sha256": "c1d7f0f1a4ce18c04fae93691e6f0fddac978d930ae787a6f8925a0787a351e7"
+            },
+            {
+              "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T020708265Z-88652-1.log",
+              "sha256": "11cd1c42e7e948eae39d1e58fdf92bcb0ad36d52bdb1d74146538723070aa6a9"
+            }
+          ],
+          "actual": "Spec-4 tagged run (-t spec-4) exit 0, 3 passed. Whole focused file exit 1 only on the known [AC:sl3-07-bench-current] red (separate receipt). [AC:spec-4-3], the AGENTS.md row test and [AC:sl3-07-bench-args] (no /Users/, ~/, homedir in the script) pass. ls shows bench, control, diagnose, r6, replay, routing; replay/ holds replay-catalogue.json and score-prompt.md; r6/ holds subjects, prompts, seeds, bases.txt; control/ holds subjects.json and part2/ (seed.md, subjects). The script reads only those paths plus control/work/inputs-N and writes only under --out, so \"the bench only reads it\" is true. grep of the script for /Users, homedir, ride-trial: no match."
+        }
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "spec-4-2",
+      "at": "scripts/trial/reviewer-bench.mjs:669",
+      "summary": "attempts trusts the prior record: a hand-edited attempts \"3\" becomes \"31\" and -10 becomes -9 (receipt spec-4-reviewer-probe-tampered-record.log). Only a hand edit of the tracked record reaches it.",
+      "assumption": "The record file is written only by the script, so a non-number attempts is out of the spec; Number.isInteger guard would close it."
+    },
+    {
+      "id": "f2",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "spec-4-2",
+      "at": "scripts/trial/reviewer-bench.mjs:669",
+      "summary": "attempts is a chain counter over the one retained record: the current committed record has no attempts, so its next same-hash run reads 2 though earlier runs of that text are unknown, and a run of another text resets the count.",
+      "assumption": "Spec says \"records of this text hash\"; counting from the retained record is the closest reading, since the file keeps one record."
+    },
+    {
+      "id": "f3",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "scripts/trial/reviewer-bench.mjs:4",
+      "summary": "Header now says \"a fixed bar (see BAR)\" while the BAR comment says the bar changed after runs; \"fixed\" reads as unchanged. Not in the spec-4-1 check."
+    },
+    {
+      "id": "f4",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/context/institutional-knowledge.md:39",
+      "summary": "The page does not say control/work/inputs-N holds the replay and control prompts the bench reads; the listed contents are true but this read path is not named."
+    },
+    {
+      "id": "f5",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "tests/trial-reviewer-bench.test.ts:282",
+      "summary": "The new spec-4-2 test, like two earlier tests, writes the tracked scripts/trial/reviewer-bench.json and restores it in finally; parallel runs in a shared tree can race on it. Restored correctly in this run."
+    },
+    {
+      "id": "f6",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/trial-reviewer-bench.test.ts",
+      "summary": "Test changes match class 1: three tagged additions and the AGENTS.md row expectation updated to the new row text bullet 3 requires; model calls stay stubbed."
+    },
+    {
+      "id": "f7",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "tests/trial-reviewer-bench.test.ts:303",
+      "summary": "[AC:sl3-07-bench-current] red as the coordinator expected (spec 3 changed the reviewer text; spec 6 re-records)."
+    },
+    {
+      "id": "o1",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".agents/skills/joycraft-entry/SKILL.md",
+      "summary": "Outside path (no spec of this queue declares it): .agents/skills/joycraft-entry/SKILL.md; from other specs or installs, not reviewed here."
+    },
+    {
+      "id": "o2",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".agents/skills/joycraft-verify/SKILL.md",
+      "summary": "Outside path (no spec of this queue declares it): .agents/skills/joycraft-verify/SKILL.md; from other specs or installs, not reviewed here."
+    },
+    {
+      "id": "o3",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".claude/skills/joycraft-entry/SKILL.md",
+      "summary": "Outside path (no spec of this queue declares it): .claude/skills/joycraft-entry/SKILL.md; from other specs or installs, not reviewed here."
+    },
+    {
+      "id": "o4",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".claude/skills/joycraft-verify/SKILL.md",
+      "summary": "Outside path (no spec of this queue declares it): .claude/skills/joycraft-verify/SKILL.md; from other specs or installs, not reviewed here."
+    },
+    {
+      "id": "o5",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/installation.json",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/installation.json; from other specs or installs, not reviewed here."
+    },
+    {
+      "id": "o6",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/references/setup.md",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/references/setup.md; from other specs or installs, not reviewed here."
+    },
+    {
+      "id": "o7",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/references/workflow.md",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/references/workflow.md; from other specs or installs, not reviewed here."
+    },
+    {
+      "id": "o8",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/runtime/close.mjs",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/runtime/close.mjs; from other specs or installs, not reviewed here."
+    },
+    {
+      "id": "o9",
+      "class": "note",
+      "origin": "unknown",
+      "at": ".joycraft/runtime/wiring.mjs",
+      "summary": "Outside path (no spec of this queue declares it): .joycraft/runtime/wiring.mjs; from other specs or installs, not reviewed here."
+    },
+    {
+      "id": "o10",
+      "class": "note",
+      "origin": "unknown",
+      "at": "payload/PIN",
+      "summary": "Outside path (no spec of this queue declares it): payload/PIN; from other specs or installs, not reviewed here."
+    },
+    {
+      "id": "o11",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/follow-ups.json",
+      "summary": "Outside path (no spec of this queue declares it): docs/features/2026-11-29-panel-followups/follow-ups.json; from other specs or installs, not reviewed here."
+    },
+    {
+      "id": "o12",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-panel-followups/receipts",
+      "summary": "Outside paths: implementer and reviewer receipts and review reports of specs 1, 2, 3, 4 and 8 and the queue file; workflow records, not reviewed."
+    }
+  ]
+}

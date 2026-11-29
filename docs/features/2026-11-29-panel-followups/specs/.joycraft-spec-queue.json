@@ -361,7 +361,7 @@
       "id": 4,
       "file": "04-bench-hygiene.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -434,6 +434,10 @@
       },
       "submitted": {
         "at": "2026-11-29T02:06:31.557Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-4.report.json",
+        "sha256": "545a636a813afa684ec1fdab80279796a90dc09a41932be41ce490cfa12ed718"
       }
     },
     {

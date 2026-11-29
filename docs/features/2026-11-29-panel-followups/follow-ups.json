@@ -36,6 +36,24 @@
       "finding": "f2",
       "outcome": "fixed",
       "by": 8
+    },
+    {
+      "spec": 4,
+      "finding": "f1",
+      "outcome": "dismissed",
+      "reason": "Only after a hand edit of the record file; the bench writes it."
+    },
+    {
+      "spec": 4,
+      "finding": "f2",
+      "outcome": "dismissed",
+      "reason": "By design the file keeps one record per reviewer text; a new text starts a new count."
+    },
+    {
+      "spec": 4,
+      "finding": "f3",
+      "outcome": "fixed",
+      "by": 5
     }
   ]
 }

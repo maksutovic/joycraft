@@ -1,0 +1,64 @@
+# scratch copy, attempts line changed to always 1; pnpm test tests/trial-reviewer-bench.test.ts -t spec-4-2
+
+> joycraft@1.11.0 test /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/spec4-revert
+> vitest tests/trial-reviewer-bench.test.ts -t spec-4-2
+
+
+ RUN  v3.2.4 /private/tmp/claude-501/-Users-compiler--claude-spares-spare-6ON7kT/5030ebbd-6f55-4385-ab22-00ecf5f22593/scratchpad/spec4-revert
+
+ ❯ tests/trial-reviewer-bench.test.ts (18 tests | 1 failed | 17 skipped) 1109ms
+   ↓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-args] without --subjects it exits 2 with its usage line; --help exits 0; the source holds no home path
+   ↓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-score] partly counts as missed, a control finding is false only when its reproduction fails, and the four rule lines print
+   ↓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] counts at the bar PASS with exit 0; one below any rule FAILs with exit 1; a cap stop is incomplete with exit 3
+   ↓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-today] <out>/today holds byte copies of the four reviewer files, and a saved prompt points at them
+   ↓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-score] each R6 and vacuous review runs in a copy of its subject
+   ↓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-score] a subject that cannot be copied, or a review that exits non-zero with no output, makes the run incomplete
+   ↓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-bar] the cap reserves each call's budget when it starts, so calls in flight cannot overrun it
+   ↓ reviewer benchmark (sl3-07) > [AC:spec-9-3] the vacuous subject is reviewed --vacuous-runs times, the rule judges the rate, and a record needs 5 reviews
+   ↓ reviewer benchmark (sl3-07) > [AC:spec-9-3] the vacuous rule holds at 2 of 5 caught reviews and fails at 1 of 5
+   ↓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-score] a failed scorer call makes the subject incomplete, not missed
+   ↓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-current] --record refuses to overwrite the record from an incomplete run
+   ↓ reviewer benchmark (sl3-07) > --reviewer vanilla runs the built-in /code-review with no Joycraft text, and its important findings block
+   ↓ reviewer benchmark (sl3-07) > --reviewer pstack installs its .claude/ in the subject, starts with /poteto-mode, and logs the skill read and dropped runners
+   ↓ reviewer benchmark (sl3-07) > AGENTS.md holds the reviewer benchmark row in ## Commands
+   ↓ reviewer benchmark (sl3-07) > [AC:spec-4-3] the context page says where the maintainer's subjects folder is and what it holds
+   ↓ reviewer benchmark (sl3-07) > [AC:spec-4-1] the bar comment no longer claims it was written before any run, and names the commits that set it
+   × reviewer benchmark (sl3-07) > [AC:spec-4-2] --record writes model, scorerSha256 and attempts; a FAIL is recorded and attempts count this text hash 1109ms
+     → expected { …(12) } to match object { verdict: 'FAIL', …(2) }
+(15 matching properties omitted from actual)
+   ↓ reviewer benchmark (sl3-07) > [AC:sl3-07-bench-current] the recorded run passes the bar and reviewed the reviewer text in this tree
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/trial-reviewer-bench.test.ts > reviewer benchmark (sl3-07) > [AC:spec-4-2] --record writes model, scorerSha256 and attempts; a FAIL is recorded and attempts count this text hash
+AssertionError: expected { …(12) } to match object { verdict: 'FAIL', …(2) }
+(15 matching properties omitted from actual)
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "attempts": 2,[39m
+[31m+   "attempts": 1,[39m
+[2m    "model": "claude-opus-5-5",[22m
+[2m    "verdict": "FAIL",[22m
+[2m  }[22m
+
+ ❯ tests/trial-reviewer-bench.test.ts:294:19
+    292|       bench(['--record', '--vacuous-runs', '5']);
+    293|       const two = JSON.parse(readFileSync(recordFile, 'utf8'));
+    294|       expect(two).toMatchObject({ verdict: 'FAIL', model: 'claude-opus…
+       |                   ^
+    295|     } finally {
+    296|       if (before !== null) writeFileSync(recordFile, before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 17 skipped (18)
+   Start at  18:08:05
+   Duration  1.31s (transform 33ms, setup 0ms, collect 36ms, tests 1.11s, environment 0ms, prepare 38ms)
+
+ ELIFECYCLE  Test failed. See above for more details.
+# exit status: 1
