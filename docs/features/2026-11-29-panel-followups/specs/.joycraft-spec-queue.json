@@ -373,7 +373,7 @@
       "id": 4,
       "file": "04-bench-hygiene.md",
       "depends_on": [],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -459,12 +459,21 @@
             "scripts/trial/reviewer-bench.mjs",
             "tests/trial-reviewer-bench.test.ts"
           ]
+        },
+        {
+          "at": "2026-11-29T11:12:18.247Z",
+          "reason": "spec 6 rewrote the [AC:sl3-07-bench-current] pin in tests/trial-reviewer-bench.test.ts for the two-arm record and recorded scripts/trial/reviewer-bench.json; spec 9's fixes changed reviewer-bench.mjs after this spec was accepted",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-4-r3.report.json",
+            "sha256": "e67699e025dab630a3ac1722e20bbc4695fc34d199f3485155c6147ce8facd22"
+          },
+          "changed": [
+            "docs/context/institutional-knowledge.md",
+            "scripts/trial/reviewer-bench.mjs",
+            "tests/trial-reviewer-bench.test.ts"
+          ]
         }
-      ],
-      "acceptedReport": {
-        "path": "docs/features/2026-11-29-panel-followups/specs/review-4-r3.report.json",
-        "sha256": "e67699e025dab630a3ac1722e20bbc4695fc34d199f3485155c6147ce8facd22"
-      }
+      ]
     },
     {
       "id": 5,
@@ -472,7 +481,7 @@
       "depends_on": [
         4
       ],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -564,12 +573,21 @@
             "scripts/trial/reviewer-bench.mjs",
             "tests/trial-reviewer-bench.test.ts"
           ]
+        },
+        {
+          "at": "2026-11-29T11:12:18.309Z",
+          "reason": "spec 6 rewrote the [AC:sl3-07-bench-current] pin in tests/trial-reviewer-bench.test.ts for the two-arm record and recorded scripts/trial/reviewer-bench.json; spec 9's fixes changed reviewer-bench.mjs after this spec was accepted",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-5-r2.report.json",
+            "sha256": "61805b0d2bfc45938963531251c15174dfe4352ee9faaf34ae47f55bf4f38f5f"
+          },
+          "changed": [
+            "scripts/trial/reviewer-bench.json",
+            "scripts/trial/reviewer-bench.mjs",
+            "tests/trial-reviewer-bench.test.ts"
+          ]
         }
-      ],
-      "acceptedReport": {
-        "path": "docs/features/2026-11-29-panel-followups/specs/review-5-r2.report.json",
-        "sha256": "61805b0d2bfc45938963531251c15174dfe4352ee9faaf34ae47f55bf4f38f5f"
-      }
+      ]
     },
     {
       "id": 6,
@@ -578,7 +596,7 @@
         3,
         9
       ],
-      "status": "todo",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -652,6 +670,9 @@
             ]
           }
         ]
+      },
+      "submitted": {
+        "at": "2026-11-29T11:12:01.422Z"
       }
     },
     {
@@ -802,7 +823,7 @@
       "depends_on": [
         5
       ],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -882,10 +903,19 @@
       "submitted": {
         "at": "2026-11-29T03:12:17.341Z"
       },
-      "acceptedReport": {
-        "path": "docs/features/2026-11-29-panel-followups/specs/review-9-r3.report.json",
-        "sha256": "37d8ce1b7b16c062955f2fe4efb90d242b12eed50d2a631e23cc675f4f1a7e73"
-      }
+      "reopened": [
+        {
+          "at": "2026-11-29T11:12:18.356Z",
+          "reason": "spec 6 rewrote the [AC:sl3-07-bench-current] pin in tests/trial-reviewer-bench.test.ts for the two-arm record and recorded scripts/trial/reviewer-bench.json; spec 9's fixes changed reviewer-bench.mjs after this spec was accepted",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-9-r3.report.json",
+            "sha256": "37d8ce1b7b16c062955f2fe4efb90d242b12eed50d2a631e23cc675f4f1a7e73"
+          },
+          "changed": [
+            "tests/trial-reviewer-bench.test.ts"
+          ]
+        }
+      ]
     }
   ]
 }
