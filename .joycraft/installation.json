@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "joycraft": "1.11.0",
-  "tag": "payload-c153b9a47ed6",
-  "sourceRevision": "c153b9a47ed6b13693735af43abb660430d86deccf28c868846dfd3353df3230",
+  "tag": "payload-233420b5b35d",
+  "sourceRevision": "233420b5b35d8339ba6737ae4152cd9539b8303fcff8a237067c31092fa634a5",
   "harness": "claude",
   "hosts": [
     "claude",
@@ -262,7 +262,7 @@
     },
     {
       "path": ".joycraft/runtime/close.mjs",
-      "sha256": "c39d35215af7394298770abb0747d03d347d302412a737f7ba16abc3d3931220"
+      "sha256": "0009fae273e0ad9606bd74d2519f7ec5dcefb4061e0988960604d0e828152007"
     },
     {
       "path": ".joycraft/runtime/completion.mjs",
@@ -366,7 +366,7 @@
     },
     {
       "path": ".joycraft/runtime/wiring.mjs",
-      "sha256": "40029544e1dcdd70866a4239a43b9a15d61fc736d6a367b1460fa5cb321c14a0"
+      "sha256": "051386a16c21945197f2e69b0e4d438dfa7612b5548686ceb3be91c53a4b96bc"
     },
     {
       "path": ".joycraft/runtime/worktrees.mjs",

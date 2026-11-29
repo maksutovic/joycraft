@@ -120,6 +120,21 @@ describe('close.mjs', () => {
     expect(existsSync(join(root, 'docs/features/title/brief.md'))).toBe(true);
   });
 
+  it('[AC:spec-2-2] accepts `Look: not needed: <why>` without --accept, and refuses it with no reason', () => {
+    const root = project();
+    put(join(root, 'docs/features/title/brief.md'), brief(marked, '- Look: not needed'));
+    const empty = runClose(root, 'title', '-m', 'refactor: x');
+    expect(empty.status).toBe(2);
+    expect(empty.stderr).toContain('Look: not needed: <why>');
+    put(join(root, 'docs/features/title/brief.md'), brief(marked, '- Look: not needed:'));
+    expect(runClose(root, 'title', '-m', 'refactor: x').status).toBe(2);
+    put(join(root, 'docs/features/title/brief.md'), brief(marked, '- Look: not needed: a refactor, no output changes.'));
+    const result = runClose(root, 'title', '-m', 'refactor: x');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout.trim().split('\n')[0]).toMatch(linePattern);
+    expect(result.stdout).toContain('Look: not needed: a refactor, no output changes. ');
+  });
+
   it('[AC:sl2-01] a stale "not established" line outside the managed block stops the close; --accept passes it', () => {
     const root = project();
     put(join(root, 'AGENTS.md'), '# Demo\n\nPurpose: not established yet.\n\n<!-- joycraft:managed -->\n- Stack: not established is fine here.\n<!-- /joycraft:managed -->\n');
