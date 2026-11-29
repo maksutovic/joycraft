@@ -27,8 +27,7 @@ Routine refinements within the answer do not require another approval.
 Record each choice between options as a brief decision and ask it in the
 user's question style ([asking questions](artifacts.md#asking-questions)): one
 at a time or as a page, in the artifact or in chat. Save every answer to the
-brief, whatever the surface. Plain chat with no decision record is only for one
-quick yes/no or an open question with no options.
+brief, whatever the surface.
 The brief remains authoritative; artifact data selects what to show and does not
 copy the brief or hold independent answers.
 

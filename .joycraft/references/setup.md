@@ -49,9 +49,8 @@ render nothing, ask nothing: a repeated setup must leave the project unchanged.
    answer before you ask any other setup question. Record it with
    `questions --set pacing=...,surface=...` and say that the user can change it
    for one feature later. Never ask again when a style is recorded. Then ask the
-   other setup decisions in that style ([asking questions](artifacts.md#asking-questions));
-   plain chat with no decision is only for one quick yes/no or an open question
-   with no options. The brief is scratch:
+   other setup decisions in that style ([asking questions](artifacts.md#asking-questions)).
+   The brief is scratch:
    each answer then goes to its home in step 3. Stop when the user says enough. Never ask again
    what the user answered or a home already states. Keep the user's words apart
    from your observations and assumptions. On a bare project, offer the [kickoff](#kickoff-for-a-new-project)
@@ -313,8 +312,7 @@ building an imagined app.
 
 Use the project’s existing interaction home for a choice. Ask a question with
 options in the user's question style ([asking questions](artifacts.md#asking-questions)),
-in the decision artifact or in chat; only one quick yes/no or an open question
-with no options stays in native chat without a decision. Retain a chat answer in
+in the decision artifact or in chat. Retain a chat answer in
 the owning brief and do not ask it again.
 
 ## Finish setup and continue
