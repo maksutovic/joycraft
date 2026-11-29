@@ -1,0 +1,344 @@
+{
+  "schemaVersion": 1,
+  "feature": "promises-page",
+  "specs": [
+    {
+      "id": 1,
+      "file": "01-run-promises.md",
+      "depends_on": [],
+      "status": "todo",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-promises-page/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "run-promises",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/cleanup.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/cleanup.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.agents/skills/joycraft-session-end/SKILL.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/close.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-cleanup-promises.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-cleanup-checks.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/promises-page-text.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "kind": "code"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-1-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-1-2",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-1-3",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-1-4",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-1-5",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-1-6",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-1-7",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-1-8",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-1-9",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/01-run-promises.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "file": "02-promises-page.md",
+      "depends_on": [
+        1
+      ],
+      "status": "todo",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-promises-page/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "promises-page",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/references/knowledge.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/setup.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.agents/skills/joycraft-session-end/SKILL.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.claude/agents/joycraft-reviewer.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/promises-page-text.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "kind": "code"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-2-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-2-2",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-2-3",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-2-4",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-2-5",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-2-6",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "file": "03-dogfood-page.md",
+      "depends_on": [
+        1,
+        2
+      ],
+      "status": "todo",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-promises-page/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "dogfood-page"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-29-promises-page/specs/03-dogfood-page.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/context/promises.md",
+            "kind": "code"
+          },
+          {
+            "path": "AGENTS.md",
+            "kind": "code"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-3-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/03-dogfood-page.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-3-2",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/03-dogfood-page.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-3-3",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/03-dogfood-page.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
