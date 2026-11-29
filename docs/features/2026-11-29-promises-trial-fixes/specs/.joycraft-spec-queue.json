@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-setup-proposal.md",
       "depends_on": [],
-      "status": "todo",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -84,6 +84,9 @@
             ]
           }
         ]
+      },
+      "submitted": {
+        "at": "2026-11-29T22:57:41.132Z"
       }
     },
     {
