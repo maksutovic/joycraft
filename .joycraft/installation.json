@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "joycraft": "1.10.3",
-  "tag": "payload-ae83b0daf3af",
-  "sourceRevision": "ae83b0daf3afad700f9c17913bfa8bc84fbe8847ead6113e20d1087b866087d3",
+  "joycraft": "1.11.0",
+  "tag": "payload-02bcbd1b016f",
+  "sourceRevision": "02bcbd1b016f2b984a033494588ab109d93574774d056ceb1c3b23d9b301788b",
   "harness": "claude",
   "hosts": [
     "claude",
@@ -26,7 +26,7 @@
     },
     {
       "path": ".agents/skills/joycraft-entry/SKILL.md",
-      "sha256": "e4f35d6c63219490a26f87fc93f1fcc7cfc706bbfc11e906d95db5af0b146236"
+      "sha256": "0ddc714284d41ee940c00261657a0d68ccbaf573d36abb51d0fe337c898e13b4"
     },
     {
       "path": ".agents/skills/joycraft-implement/SKILL.md",
@@ -62,7 +62,7 @@
     },
     {
       "path": ".claude/agents/joycraft-implementer.md",
-      "sha256": "8d99b18a3b4ab8ecd39630d1755821649665e8b15aedb71178268857c035d915"
+      "sha256": "0622907b7f6a07e1b8539086ff7981eee910c18573a28acb73dabba089724916"
     },
     {
       "path": ".claude/agents/joycraft-look.md",
@@ -86,7 +86,7 @@
     },
     {
       "path": ".claude/skills/joycraft-entry/SKILL.md",
-      "sha256": "e4f35d6c63219490a26f87fc93f1fcc7cfc706bbfc11e906d95db5af0b146236"
+      "sha256": "0ddc714284d41ee940c00261657a0d68ccbaf573d36abb51d0fe337c898e13b4"
     },
     {
       "path": ".claude/skills/joycraft-implement/SKILL.md",
@@ -170,7 +170,7 @@
     },
     {
       "path": ".joycraft/references/dispatch.md",
-      "sha256": "ab4e1966d0475117cc6d0d46c59cd669edafde65dcfa59abddd0c1c02c531dc0"
+      "sha256": "b0b13aa4fdffcd16872bd5bf21218018d58b6961a9b7b48e40bf20d9ee52e7bd"
     },
     {
       "path": ".joycraft/references/doc-cleanup-LICENSE.md",
@@ -178,7 +178,7 @@
     },
     {
       "path": ".joycraft/references/gates.md",
-      "sha256": "8b24d60bc4995c224d37876f0d7279e6fc1e0ac67a3799201274830c21ea3ace"
+      "sha256": "ded82349681e4ee5751090b6174c8a1bd84a72cb66ef66a5c6c5b0a0aaa429a2"
     },
     {
       "path": ".joycraft/references/knowledge.md",
@@ -258,11 +258,11 @@
     },
     {
       "path": ".joycraft/runtime/cleanup.mjs",
-      "sha256": "d931eb94412feaed8ece8efede6c6f6fee835cf0dc39ef22095cda9294967ab4"
+      "sha256": "765ee4bf9b3545ef47872e755e817b98344cc1e8cb61e91bbd9f7a995fd8bd0c"
     },
     {
       "path": ".joycraft/runtime/close.mjs",
-      "sha256": "b98435ad74d13d79560640057aed94239caf5509633873792bebd4fff9d89ec3"
+      "sha256": "c39d35215af7394298770abb0747d03d347d302412a737f7ba16abc3d3931220"
     },
     {
       "path": ".joycraft/runtime/completion.mjs",
@@ -286,7 +286,7 @@
     },
     {
       "path": ".joycraft/runtime/coordinator.mjs",
-      "sha256": "f258b29d3885a814a11830f68a83805ae993471e1272acdbd1d6d022af49bbc7"
+      "sha256": "64d86e4e932542cdfc47eb8c937cd99f2dd0a30a805cbc55f980812fe03c29e5"
     },
     {
       "path": ".joycraft/runtime/delivery.mjs",
@@ -294,11 +294,11 @@
     },
     {
       "path": ".joycraft/runtime/dispatch-preflight.mjs",
-      "sha256": "b18e1871d6e084f33c6f196e3f519ce3545e4a7cf37e9598e9e845515bef168c"
+      "sha256": "174eb238114db76bbd7c3131c14d3fb1417d07e3fcd9dca72b451f4b60d64345"
     },
     {
       "path": ".joycraft/runtime/dispatch-start.mjs",
-      "sha256": "86d68920cd58ffb5be099ca3f8132f65543d1e4f8cd935de1037dcaf5e130254"
+      "sha256": "f3989a2ac00ab56055f6865802b5f4f5eb95655830ffded08b1d0971269cc472"
     },
     {
       "path": ".joycraft/runtime/entry-check.mjs",
@@ -306,7 +306,7 @@
     },
     {
       "path": ".joycraft/runtime/evidence.mjs",
-      "sha256": "559d114c862a922a6a5e4120155b5f519d33c456a6d6ef36fb8e3f7d5c7b8e8c"
+      "sha256": "04937d981bbf8992b539f9b3dd17de2916e61c6c78cf4482c7a6640f1651d2be"
     },
     {
       "path": ".joycraft/runtime/follow-ups.mjs",
@@ -314,7 +314,7 @@
     },
     {
       "path": ".joycraft/runtime/gate.mjs",
-      "sha256": "e972a85f03fa94cf2d59885a415e627e0507fdce6f7f9d9f4d5e1d9e088eac38"
+      "sha256": "639771ee6820e2b36bc20fc44cf15affc51251a4e547f54b0d269c214bd625f6"
     },
     {
       "path": ".joycraft/runtime/identity.mjs",
@@ -350,7 +350,7 @@
     },
     {
       "path": ".joycraft/runtime/status.mjs",
-      "sha256": "96cae7c5cdadda659ac613280a9849c3362b44348923210e290f5db9735474e8"
+      "sha256": "42d26f8968bfcff7e737426143f81e88ce1aa624967e1817bf4ee185f2b409db"
     },
     {
       "path": ".joycraft/runtime/test-changes.mjs",
@@ -362,7 +362,7 @@
     },
     {
       "path": ".joycraft/runtime/update-check.mjs",
-      "sha256": "a133133614fbda368d411166f7ab563ccbfe9cb325955c3125d84e544221051f"
+      "sha256": "644b5fbcd93a459bb9e8b3c0f1f4bfc8c1d7e254e9ad30105cee374dd40c0dda"
     },
     {
       "path": ".joycraft/runtime/wiring.mjs",
@@ -370,7 +370,7 @@
     },
     {
       "path": ".joycraft/runtime/worktrees.mjs",
-      "sha256": "20c4f02aa87aa4dafe4a8d972b4252a5d54e7b68685b4c7da693d0017a4dcfcd"
+      "sha256": "70366937eeadddfb8b631026bdf4fe7c76a293ac6f39f46a302add30538a8e91"
     },
     {
       "path": ".joycraft/templates/artifact.json",
@@ -378,7 +378,7 @@
     },
     {
       "path": ".joycraft/templates/brief.md",
-      "sha256": "7668b8cfcb8f2208bfa351380070649f2e62c2d6499ca2d30c111fdea15fa91a"
+      "sha256": "a7a5adf95041bbb05df8ecb0f5610d492c485b2c74095ca0547f0ccc4f3a501b"
     },
     {
       "path": ".joycraft/templates/decisions.md",

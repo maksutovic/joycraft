@@ -132,8 +132,8 @@ function loadLine(root, receipts) {
 
 /** Report every queue's specs (in paths.features, or only `queue` when given), drift between queue and frontmatter, features ready to archive,
  * a feature's `load` line when its test runs started loaded, and the questions for the user: follow-ups of accepted reports that follow-ups.json
- * does not record as handled, and decision-needed findings of current reports. */
-export function projectStatus({ root = process.cwd(), fix = false, queue: only = null } = {}) {
+ * does not record as handled, and decision-needed findings of current reports. `worktrees: false` skips the worktree listing. */
+export function projectStatus({ root = process.cwd(), fix = false, queue: only = null, worktrees = true } = {}) {
   const features = [];
   const drift = [];
   const fixed = [];
@@ -183,7 +183,7 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
     features.push({ feature: queue.feature, queuePath, pendingJournal, specs, next, ...(load ? { load } : {}) });
     if (queue.specs.every(spec => spec.status === 'done')) readyToArchive.push({ feature: queue.feature, folder, openDecisions: openDecisions(root, folder) });
   }
-  return { features, drift, fixed, readyToArchive, worktrees: worktreeCounts(root), problems, questions, unreadReports, legacyDecisions, openBriefs: openBriefs(root) };
+  return { features, drift, fixed, readyToArchive, worktrees: worktrees ? worktreeCounts(root) : null, problems, questions, unreadReports, legacyDecisions, openBriefs: openBriefs(root) };
 }
 
 export async function main(argv = process.argv.slice(2)) {

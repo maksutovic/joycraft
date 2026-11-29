@@ -1,7 +1,6 @@
 # Gates
 
-Joycraft's rule is that only an accepted review completes a spec. The gate
-check makes the rule a command, so it does not depend on the agent.
+Only an accepted review completes a spec; the gate check enforces that.
 
 ## What the gate checks
 
@@ -10,12 +9,12 @@ stderr. Each message names its next step:
 
 - a `done` spec with no accepted report, owner acceptance or waiver: at once,
   without asking the user, set it back to `in-review`, get an independent
-  review, then run the completing command that the message names;
-- a spec whose queue status and frontmatter status are different: pending
+  review, then run the completing command the message names;
+- a spec whose queue and frontmatter statuses differ: pending
   journal: run the named `recover` command, stop on a conflict; accepted: run
   `node .joycraft/runtime/status.mjs --fix`; unaccepted `done`: the step above
   first; else set the frontmatter to the queue's status and tell the user;
-- a current queue or spec file that does not parse: repair it and tell the user;
+- a queue or spec file that does not parse: repair it and tell the user;
 - a legacy acceptance whose decision file is missing or changed: restore it
   from git, else stop and tell the user.
 
@@ -24,10 +23,12 @@ A spec held at `in-review` is never a problem. Queues older than
 
 ## The Stop hook
 
-The hook is for Claude Code only for now. When it is on, Claude Code runs the
-gate check each time it is about to stop. On exit 2, the agent gets the
-message and must do the step it names. The hook is not a sandbox: a shell
-command can still write the queue file.
+For now the hook is Claude Code only: it runs the gate check whenever
+Claude Code is about to stop. On exit 2, the agent gets the
+message and must do the step it names. A repeated stop where only a person
+can act (a pending journal, a missing or changed legacy decision file) exits 0
+and shows them to the user; every other problem still blocks. The hook is not a
+sandbox: shell commands can write the queue file.
 
 ## Turn the gates on
 
