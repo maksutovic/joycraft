@@ -1,0 +1,432 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "5d08912378a968a5581ea3a3c7356febb5b4707d",
+    "queuePath": "docs/features/2026-11-29-promises-page/specs/.joycraft-spec-queue.json",
+    "specId": 2,
+    "specPath": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+    "criteria": [
+      {
+        "id": "spec-2-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-2-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-2-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-2-4",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-2-5",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-2-6",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "CHANGELOG.md",
+        "kind": "code",
+        "sha256": "1bbf0e751921e9d9b9616b8a34927b840ca902df4c3f1d35c038497d08919f9f",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "promises-page",
+            "scope-and-limits"
+          ]
+        },
+        "sha256": "6f46a0d7e7a61510fc093edeeac2b7f5f6adb850b6f0cea232e9627b9518519a",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "5b7793ecee8581ab6f1e75d26b070f744508f65d48d36fa868c8477c0ad1894f",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/specs/02-promises-page.md",
+        "kind": "requirement",
+        "sha256": "c546cd6ed5d0a37918c676c028863ac274094c5cc2cadaae134707e345dd0430",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-session-end/SKILL.md",
+        "kind": "code",
+        "sha256": "844401a2f20ad44071c756cd0e5d24490d355e7681df82c0f2a3304c329466ac",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.claude/agents/joycraft-reviewer.md",
+        "kind": "code",
+        "sha256": "d24b2152856a50a4fbb90df3227c188b28d25797b5cdd590cec7e107652888de",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/knowledge.md",
+        "kind": "code",
+        "sha256": "9420b7ae78d8fcf345110b5a1eb71c04d67871d0d5aedcbc47e9494d60f42a90",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/setup.md",
+        "kind": "code",
+        "sha256": "09202e0a9d3bc68ab5bd8c26739934e8ce425c0dc3e8a1708ca18c2aa972fc07",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/promises-page-text.test.ts",
+        "kind": "check",
+        "sha256": "d4ec1fd79dcdb189f84eb4528ccfd009275c0ab8fa1837b17b5113925b064db0",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-promises-page/brief.md",
+          "anchors": [
+            "promises-page",
+            "scope-and-limits"
+          ]
+        }
+      ]
+    },
+    "identity": "9829ea41e1e53b7ce0edf5c8bb183f8746798aadfa32ef60cc10b081a622c59b"
+  },
+  "implementerSessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d"
+  },
+  "reviewer": {
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+      "agentId": "a9e780b16aa835dfd"
+    }
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "flow-spec-2-1",
+      "subjectIdentity": "9829ea41e1e53b7ce0edf5c8bb183f8746798aadfa32ef60cc10b081a622c59b",
+      "criteria": [
+        "spec-2-1"
+      ],
+      "representativeInput": "payload/.joycraft/references/knowledge.md routing table and promises section (current bytes, after spec 4 reworded the example Why cell).",
+      "expected": "A Promise routing row to `<paths.context>/promises.md`, the `| Promise | Check | Why |` format and one example row.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-focused-20261129T222126334Z-16153-1.log",
+              "sha256": "e819f9c8a83eb525d458c217d6eac48ce4a998501306055f5138fe7040a8d82d"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-probes-r2.log",
+              "sha256": "b404dcafb424b521b7405b53b628787c0b396ea5fb38c3569c16867a05f48824"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-revert-r2.log",
+              "sha256": "a6b7c63aba19b3ac2069681118594254a3411eb7c11b177138f72ff9edc20e37"
+            }
+          ],
+          "actual": "[AC:spec-2-1] green (8/8 in file, exit 0). knowledge.md:43-53 has the row, format and the example row (Why now \"Codex stops reading AGENTS.md at 32,768 bytes\"). Probe: the example row grepped from an init-installed knowledge.md onto a temp promises page (with an AGENTS.md) gives no finding in cleanup.mjs tidy; a tampered row beside it reports `Promise broke ... exit 1` and a row with no command reports `Promise has no command`. Revert: deleting the routing row and the example row in a scratch copy turns [AC:spec-2-1] red (revert-r2 log)."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Revert ran in a scratch copy and probes in temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-2-2",
+      "subjectIdentity": "9829ea41e1e53b7ce0edf5c8bb183f8746798aadfa32ef60cc10b081a622c59b",
+      "criteria": [
+        "spec-2-2"
+      ],
+      "representativeInput": "setup.md Propose step.",
+      "expected": "One sentence: up to three promises the project already keeps, each with its command; write page and map row only on a yes; none when nothing qualifies.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-focused-20261129T222126334Z-16153-1.log",
+              "sha256": "e819f9c8a83eb525d458c217d6eac48ce4a998501306055f5138fe7040a8d82d"
+            }
+          ],
+          "actual": "[AC:spec-2-2] green. setup.md:86-89 is one sentence with all three parts; unchanged since round 1."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Revert ran in a scratch copy and probes in temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-2-3",
+      "subjectIdentity": "9829ea41e1e53b7ce0edf5c8bb183f8746798aadfa32ef60cc10b081a622c59b",
+      "criteria": [
+        "spec-2-3"
+      ],
+      "representativeInput": "Session-end skill text before close.mjs --feature.",
+      "expected": "For each level-setting Done when line propose one promise row with command and measured value, write only on a yes; no question without such a line.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-focused-20261129T222126334Z-16153-1.log",
+              "sha256": "e819f9c8a83eb525d458c217d6eac48ce4a998501306055f5138fe7040a8d82d"
+            }
+          ],
+          "actual": "[AC:spec-2-3] green. SKILL.md:16-19 names the rule and the no-question case, before close.mjs --feature; installed .agents and .claude copies match payload byte for byte."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Revert ran in a scratch copy and probes in temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-2-4",
+      "subjectIdentity": "9829ea41e1e53b7ce0edf5c8bb183f8746798aadfa32ef60cc10b081a622c59b",
+      "criteria": [
+        "spec-2-4"
+      ],
+      "representativeInput": "knowledge.md promises section.",
+      "expected": "Map row read-when is \"Changing anything a promise covers, or adding a promise\".",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-focused-20261129T222126334Z-16153-1.log",
+              "sha256": "e819f9c8a83eb525d458c217d6eac48ce4a998501306055f5138fe7040a8d82d"
+            }
+          ],
+          "actual": "[AC:spec-2-4] green. knowledge.md:47 states it; AGENTS.md map row for docs/context/promises.md uses the same words."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Revert ran in a scratch copy and probes in temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-2-5",
+      "subjectIdentity": "9829ea41e1e53b7ce0edf5c8bb183f8746798aadfa32ef60cc10b081a622c59b",
+      "criteria": [
+        "spec-2-5"
+      ],
+      "representativeInput": "payload/.claude/agents/joycraft-reviewer.md.",
+      "expected": "Unchanged; no promise wording.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-focused-20261129T222126334Z-16153-1.log",
+              "sha256": "e819f9c8a83eb525d458c217d6eac48ce4a998501306055f5138fe7040a8d82d"
+            }
+          ],
+          "actual": "[AC:spec-2-5] green; the reviewer agent has no promise wording."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Revert ran in a scratch copy and probes in temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-2-6",
+      "subjectIdentity": "9829ea41e1e53b7ce0edf5c8bb183f8746798aadfa32ef60cc10b081a622c59b",
+      "criteria": [
+        "spec-2-6"
+      ],
+      "representativeInput": "Fresh install on a temp project.",
+      "expected": "No promises page is written.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/promises-page-text.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-focused-20261129T222126334Z-16153-1.log",
+              "sha256": "e819f9c8a83eb525d458c217d6eac48ce4a998501306055f5138fe7040a8d82d"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-2-reviewer-probes-r2.log",
+              "sha256": "b404dcafb424b521b7405b53b628787c0b396ea5fb38c3569c16867a05f48824"
+            }
+          ],
+          "actual": "[AC:spec-2-6] green (planInstall/applyInstall). Probe on the real CLI: `node dist/cli.js init . --yes` in a temp git project exits 0 and `find -name promises*` is empty (probes-r2 log)."
+        }
+      ],
+      "limits": [
+        "Project gate not run by the reviewer (spec focused tests only).",
+        "Revert ran in a scratch copy and probes in temp projects; the worker tree was only read, except for review receipts and this report."
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/promises-page-text.test.ts:73",
+      "summary": "Test changes since round 1: spec 4 appended one [AC:spec-4-2] test; spec 2's six tests are byte-identical to round 1 (git diff 5bf54e8f). Matches spec 4's class 1 listing. unknownTags spec-1-8 and spec-4-2 are sibling specs' tags in this shared file."
+    },
+    {
+      "id": "f2",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/references/knowledge.md:52",
+      "summary": "Spec 4's rewording of the example row keeps it a working promise: the command is unchanged and passes through cleanup.mjs tidy in a temp project (probes-r2 log); spec 2-1's regex still matches."
+    },
+    {
+      "id": "f3",
+      "class": "note",
+      "origin": "new",
+      "at": "CHANGELOG.md:27",
+      "summary": "Docs against code: the \"Setup and feature close propose promises\" bullet matches knowledge.md, setup.md and the session-end skill; the \"Tidy runs the promises page\" lines (120 s skip, `Promise broke`/`Promise has no command` details, `--checks` lists promise) match cleanup.mjs:627-716 and `cleanup.mjs --checks`. The new Fixed section is spec 4's."
+    },
+    {
+      "id": "f4",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/references/knowledge.md",
+      "summary": "Outside paths: installed copies (session-end skill in .agents/.claude, .joycraft/references/knowledge.md, setup.md) match payload/ byte for byte and `node scripts/pin-payload.mjs --check` passes; the remaining outside paths are the queue, review reports, receipts, payload/PIN and tests/runtime-close-feature.test.ts owned by the loop or spec 1."
+    },
+    {
+      "id": "f5",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/runtime/evidence.mjs",
+      "summary": "evidence.mjs run does not rerun when the --receipt file already exists; it leaves the old receipt in place, so a rerun under the same receipt name silently shows stale output. Cost this review one retry (deleted and retook my own probe receipt). Not spec 2's code."
+    }
+  ],
+  "createdAt": "2026-11-29T22:21:42.090Z"
+}

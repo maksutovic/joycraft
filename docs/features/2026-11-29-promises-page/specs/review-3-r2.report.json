@@ -106,7 +106,8 @@
     "scopeReviewed": true,
     "actor": {
       "host": "claude-code",
-      "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d"
+      "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+      "agentId": "a5359501f8d8b8f0b"
     }
   },
   "verdict": "PASS",
