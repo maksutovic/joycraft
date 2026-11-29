@@ -7,6 +7,24 @@ claim that a release has shipped.
 
 ---
 
+## Unreleased — Promises a project keeps, checked at every session end
+
+### Added
+
+- **Tidy runs the promises page.** When `<paths.context>/promises.md` holds a
+  `| Promise | Check | Why |` table, `cleanup.mjs tidy` runs each row's
+  backticked command from the project root through the same runner as
+  `checks:`. A non-zero exit is one `promise` finding at the row:
+  `Promise broke: <promise> (<command> exit <n>)`. A row with no command is a
+  `Promise has no command` finding. A command that is not installed or runs past
+  120 seconds is listed under `skipped`. Start advice and the plain
+  `cleanup.mjs` report run no promise command, and with no page tidy prints
+  what it printed before. `cleanup.mjs --checks` lists `promise`.
+- **A broken promise holds the PR.** Session end stops before its one push when
+  tidy reports a `promise` finding, and `close.mjs --feature` prints a
+  `Hold the push` line for each one. The agent asks the person to fix it in one
+  more spec, open the PR anyway, or remove the promise.
+
 ## 1.12.0 — Ask only real choices on a page, and a measured reviewer effort
 
 The open items of the Lance Martin talk panel on 1.11.0: rules that asked for more

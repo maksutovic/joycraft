@@ -83,12 +83,8 @@ a worker or unfinished dependent needs the feature paths. Read
 [archive guidance](../../../.joycraft/references/archive.md) before
 preparing the host attestation.
 
-Use the archive CLI's default preview first. It requires `phase=session-end`, a
-quiescent host attestation, durable constraints already carried into current
-context, every queue spec `done`, accepted independent PASS reports or
-historical owner-acceptance records bound to their retained failed/unverified
-reports, intact historical receipts, and no completion journal. Apply is the
-separate explicit step:
+Use the archive CLI's default preview first; it names each unmet requirement
+(the archive guidance lists them). Apply is the separate explicit step:
 
 ```sh
 node .joycraft/runtime/archive.mjs archive --feature <slug> --phase session-end --attestation <attestation.json>
@@ -114,7 +110,9 @@ docs it relinked and the path edits in the tests the preview listed.
 
 ## One push
 
-Then make one push that carries these commits and opens the PR, or updates the
+A `promise` finding holds the push (`close.mjs` prints `Hold the push`): ask to
+fix it in one more spec, open the PR anyway, or remove the promise. With no
+`promise` finding, make one push that carries these commits and opens the PR, or updates the
 open one. With no remote, make the same commits, skip the push and say the work
 is local. After merge, session end does nothing more: say that the next session
 start checks, read-only, that the change deployed and works.

@@ -3,7 +3,8 @@
 `cleanup.mjs` reports; only `age-out --apply` moves files. The tidy step edits
 only the lines that `cleanup.mjs tidy` names. Each finding has `check`, `path`,
 `detail` and `fix`. `node .joycraft/runtime/cleanup.mjs --checks` lists every
-check, what it finds, its kind, and whether it is a gate. `entry-check.mjs` prints the
+check, what it finds, its kind, and whether it is a gate. Tidy runs each
+`promises.md` Check command (`promise`). `entry-check.mjs` prints the
 findings about entry files, and nothing when they are clean; `--ci` prints one
 line for each gate finding and exits 2. `entry-size` counts only own text,
 not Joycraft's block or review-loop section.
@@ -70,8 +71,7 @@ A permission and its limits stay together: both in the entry file, or both on
 one page with one line in the entry file, "Read `<page>` before <action>."
 Write that line for each rule that a worker must obey.
 
-Aim for at most half of the current word count, and fewer when that does no
-harm. The target never outranks a rule that must stay in full.
+Aim for at most half of the current word count, or fewer when harmless. The target never outranks a rule that must stay in full.
 
 ## Kinds of page
 

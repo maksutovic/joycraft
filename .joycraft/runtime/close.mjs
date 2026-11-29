@@ -3,7 +3,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realp
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { archiveFeature } from './archive.mjs';
-import { tidyVerify } from './cleanup.mjs';
+import { promiseChecks, tidyVerify } from './cleanup.mjs';
 import { readConfig, workPaths } from './config.mjs';
 import { readLease, release } from './coordinator.mjs';
 import { templateArgv } from './dispatch-start.mjs';
@@ -356,6 +356,13 @@ export function closeFeature(argv) {
     const tidy = tidyVerify({ root });
     if (tidy.status === 'pass' && tidy.message) { run(root, ['commit', '-q', '-a', '-m', tidy.message]); commits.push(run(root, ['rev-parse', '--short', 'HEAD'])); }
   });
+  // A broken promise holds the push: session end asks the person before the PR.
+  const held = [];
+  step('promises', () => {
+    const skipped = [];
+    for (const item of promiseChecks(root, paths.context, skipped)) held.push(`Hold the push: ${item.path}:${item.line}: ${item.detail}. Ask the person: fix it in one more spec, open the PR anyway, or remove the promise.`);
+    for (const item of skipped) notes.push(`Note: promise skipped: ${item.promise} (${item.reason})`);
+  });
   step('prune', () => {
     for (const item of pruneWorktrees({ root, apply: true }).plan) if (item.action === 'keep') notes.push(`Note: kept worktree ${item.path}: ${item.reason}`);
   });
@@ -368,7 +375,7 @@ export function closeFeature(argv) {
   for (const file of namedTests) notes.push(`Note: ${file.path}:${file.line} names ${folder}; if the test reads the folder, change the path to ${archived.destination}/feature, run it, and commit.`);
   if (archived.afterArchive && !archived.afterArchive.ok) notes.push(`Note: the after-archive hook failed (exit ${archived.afterArchive.exitCode}): ${archived.afterArchive.command}`);
   const count = `${specs.length} of ${specs.length} specs done.`;
-  return [`Path: feature. ${count} Commits: ${commits.join(', ')}. Archive: ${archived.destination}.`, ...notes].join('\n');
+  return [`Path: feature. ${count} Commits: ${commits.join(', ')}. Archive: ${archived.destination}.`, ...held, ...notes].join('\n');
 }
 
 export function main(argv = process.argv.slice(2)) {
