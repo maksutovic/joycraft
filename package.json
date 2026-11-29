@@ -47,6 +47,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.13.0",
+    "joycraft": "link:",
     "tsup": "^8.4.0",
     "typescript": "^5.7.0",
     "vitest": "^3.0.0"
