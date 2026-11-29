@@ -468,7 +468,7 @@
       "depends_on": [
         4
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -547,6 +547,10 @@
       },
       "submitted": {
         "at": "2026-11-29T02:26:49.422Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-panel-followups/specs/review-5.report.json",
+        "sha256": "234cf13306ea9ea1ac9232df19e292fba0e10016a7543cc783705572d555c4a1"
       }
     },
     {
@@ -554,7 +558,7 @@
       "file": "06-effort-sweep.md",
       "depends_on": [
         3,
-        5
+        9
       ],
       "status": "todo",
       "mode": "batch",
@@ -772,6 +776,90 @@
       "acceptedReport": {
         "path": "docs/features/2026-11-29-panel-followups/specs/review-8-r3.report.json",
         "sha256": "acb74cac25a800498e314943730bf98ba376d793283ae6ba2a70bfacc1f52875"
+      }
+    },
+    {
+      "id": 9,
+      "file": "09-bench-rule-fixes.md",
+      "depends_on": [
+        5
+      ],
+      "status": "todo",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-panel-followups/brief.md",
+            "kind": "requirement",
+            "scope": {
+              "anchors": [
+                "bench",
+                "scope-and-limits"
+              ]
+            }
+          },
+          {
+            "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "scripts/trial/reviewer-bench.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "docs/context/institutional-knowledge.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/trial-reviewer-bench.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-9-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-9-2",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-9-3",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-9-4",
+            "requirement": {
+              "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
       }
     }
   ]

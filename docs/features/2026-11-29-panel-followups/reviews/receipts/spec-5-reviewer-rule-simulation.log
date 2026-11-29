@@ -1,0 +1,65 @@
+# spec 5 reviewer: what the spread rule does with random counts (scratch script sim.mjs calls the script's own compareGroup; 200000 draws per line; no model call).
+# The noise levels of the second block come from the saved real runs listed at the end (read only; made before spec 5, one arm each).
+
+this tree textSha256 3b955afab7de | origin/main 88b2e3be829c | same text: false
+
+Same distribution in both arms (an unchanged-quality text), per-defect p(r6)=0.625, p(false per control)=0.03, p(vacuous)=0.5
+ reps 1: PASS 32.2% FAIL 67.8% (by r6 39.8%, controls 14.1%, vacuous 37.6%); some gain named 67.8%; baseline spread 0: r6 100.0%, controls 100.0%, vacuous 100.0%
+ reps 2: PASS 54.6% FAIL 45.4% (by r6 17.3%, controls 21.2%, vacuous 16.2%); some gain named 31.3%; baseline spread 0: r6 20.2%, controls 71.8%, vacuous 24.7%
+ reps 3: PASS 65.4% FAIL 34.6% (by r6 7.3%, controls 24.4%, vacuous 6.7%); some gain named 12.7%; baseline spread 0: r6 4.8%, controls 58.3%, vacuous 6.8%
+ reps 5: PASS 74.2% FAIL 25.8% (by r6 1.3%, controls 23.9%, vacuous 1.2%); some gain named 2.0%; baseline spread 0: r6 0.3%, controls 40.1%, vacuous 0.6%
+ reps 10: PASS 86.5% FAIL 13.5% (by r6 0.0%, controls 13.5%, vacuous 0.0%); some gain named 0.0%; baseline spread 0: r6 0.0%, controls 16.1%, vacuous 0.0%
+
+Same distribution, other noise levels, reps 3
+ fp 0.01, vac 0.8: PASS 72.6% FAIL 27.4% (by r6 7.4%, controls 13.8%, vacuous 9.1%); some gain named 11.1%; baseline spread 0: r6 4.8%, controls 83.5%, vacuous 11.2%
+ fp 0.08, vac 0.5: PASS 71.2% FAIL 28.8% (by r6 7.2%, controls 17.9%, vacuous 6.6%); some gain named 15.4%; baseline spread 0: r6 4.7%, controls 25.5%, vacuous 6.9%
+ fp 0 (controls never false), vac 0.5: PASS 86.5% FAIL 13.5% (by r6 7.2%, controls 0.0%, vacuous 6.7%); some gain named 12.3%; baseline spread 0: r6 4.7%, controls 100.0%, vacuous 6.9%
+
+A truly worse candidate, reps 3 (baseline as above)
+ r6 5/8 -> 4/8 found: PASS 56.1% FAIL 43.9% (by r6 20.6%, controls 24.2%, vacuous 6.7%); some gain named 8.4%; baseline spread 0: r6 4.6%, controls 58.0%, vacuous 6.9%
+ r6 5/8 -> 3/8 found: PASS 41.3% FAIL 58.7% (by r6 41.3%, controls 24.5%, vacuous 6.7%); some gain named 7.3%; baseline spread 0: r6 4.7%, controls 58.3%, vacuous 6.9%
+ vacuous 0.5 -> 0.2: PASS 44.7% FAIL 55.3% (by r6 7.2%, controls 24.5%, vacuous 36.1%); some gain named 6.7%; baseline spread 0: r6 4.7%, controls 58.3%, vacuous 6.9%
+ false positives 0.03 -> 0.15 per control: PASS 35.5% FAIL 64.5% (by r6 7.2%, controls 58.9%, vacuous 6.8%); some gain named 12.4%; baseline spread 0: r6 4.7%, controls 58.0%, vacuous 6.9%
+
+A truly better candidate, reps 3
+ r6 5/8 -> 7/8 found: PASS 70.3% FAIL 29.7% (by r6 0.1%, controls 24.5%, vacuous 6.7%); some gain named 43.6%; baseline spread 0: r6 4.6%, controls 58.0%, vacuous 6.8%
+
+Same distribution in both arms, noise as in the saved real runs, reps 3
+ r6 off 5 in 0% of runs, false per control review 0%, vacuous p 0.5: FAIL 6.8% (by r6 0.0%, controls 0.0%, vacuous 6.8%); some gain named 6.7%; baseline spread 0: r6 100.0%, controls 100.0%, vacuous 7.0%
+ r6 off 5 in 0% of runs, false per control review 0%, vacuous p 0.8: FAIL 9.0% (by r6 0.0%, controls 0.0%, vacuous 9.0%); some gain named 5.4%; baseline spread 0: r6 100.0%, controls 100.0%, vacuous 11.3%
+ r6 off 5 in 5% of runs, false per control review 0.5%, vacuous p 0.5: FAIL 19.3% (by r6 6.1%, controls 7.9%, vacuous 6.8%); some gain named 12.4%; baseline spread 0: r6 85.7%, controls 91.3%, vacuous 6.9%
+ r6 off 5 in 5% of runs, false per control review 0.5%, vacuous p 0.8: FAIL 21.1% (by r6 5.8%, controls 7.9%, vacuous 9.0%); some gain named 11.0%; baseline spread 0: r6 85.8%, controls 91.4%, vacuous 11.2%
+ r6 off 5 in 10% of runs, false per control review 1%, vacuous p 0.8: FAIL 29.0% (by r6 9.4%, controls 13.9%, vacuous 9.1%); some gain named 14.3%; baseline spread 0: r6 72.7%, controls 83.5%, vacuous 11.2%
+ r6 off 5 in 10% of runs, false per control review 2%, vacuous p 0.5: FAIL 33.3% (by r6 9.4%, controls 21.0%, vacuous 6.7%); some gain named 15.6%; baseline spread 0: r6 72.9%, controls 69.4%, vacuous 7.0%
+
+A truly worse candidate against that noise (r6 flicker 5%, false 0.5%, vacuous 0.8), reps 3
+ vacuous 0.8 -> 0.5: FAIL 55.5% (by r6 5.9%, controls 7.8%, vacuous 48.7%); some gain named 6.2%; baseline spread 0: r6 85.7%, controls 91.4%, vacuous 11.2%
+ vacuous 0.8 -> 0.2: FAIL 88.2% (by r6 6.0%, controls 7.8%, vacuous 86.4%); some gain named 6.0%; baseline spread 0: r6 85.9%, controls 91.3%, vacuous 11.2%
+ false per control review 0.5% -> 5%: FAIL 61.7% (by r6 5.9%, controls 55.2%, vacuous 9.0%); some gain named 11.0%; baseline spread 0: r6 85.8%, controls 91.3%, vacuous 11.3%
+# exit status: 0
+
+## saved real runs (node saved-runs.mjs)
+{"run":"joycraft-review-followups/2026-11-28T01-57-19-507Z","reviewer":"joycraft","model":"claude-opus-5-5","effort":"medium","text":"59f56189","groups":"replay,r6,controls,vacuous","incomplete":false,"r6":"5/8","controls":"0 false in 6 reviews","vacuous":"0/1","unparsed":0,"verdict":"FAIL"}
+{"run":"joycraft-review-followups/2026-11-28T02-39-30-591Z","reviewer":"joycraft","model":"claude-opus-5-5","effort":"medium","text":"b032607a","groups":"replay,r6,controls,vacuous","incomplete":false,"r6":"5/8","controls":"0 false in 6 reviews","vacuous":"0/1","unparsed":0,"verdict":"FAIL"}
+{"run":"joycraft-review-followups/2026-11-28T03-14-41-235Z","reviewer":"joycraft","model":"claude-opus-5-5","effort":"medium","text":"45bf225f","groups":"replay,r6,controls,vacuous","incomplete":false,"r6":"5/8","controls":"0 false in 6 reviews","vacuous":"5/5","unparsed":0,"verdict":"FAIL"}
+{"run":"joycraft-review-followups/2026-11-28T03-33-45-048Z","reviewer":"joycraft","model":"claude-opus-5-5","effort":"medium","text":"45bf225f","groups":"replay,r6,controls,vacuous","incomplete":false,"r6":"5/8","controls":"0 false in 6 reviews","vacuous":"5/5","unparsed":0,"verdict":"FAIL"}
+{"run":"joycraft-review-followups/2026-11-28T03-52-57-125Z","reviewer":"joycraft","model":"claude-opus-5-5","effort":"medium","text":"45bf225f","groups":"replay,r6,controls,vacuous","incomplete":false,"r6":"5/8","controls":"0 false in 6 reviews","vacuous":"5/5","unparsed":0,"verdict":"FAIL"}
+{"run":"joycraft-review-followups/2026-11-28T04-10-57-893Z","reviewer":"joycraft","model":"claude-opus-5-5","effort":"medium","text":"8e7cae6a","groups":"replay,r6,controls,vacuous","incomplete":false,"r6":"5/8","controls":"0 false in 6 reviews","vacuous":"5/5","unparsed":0,"verdict":"FAIL"}
+{"run":"joycraft-review-followups/2026-11-28T04-38-58-800Z","reviewer":"joycraft","model":"claude-opus-5-5","effort":"medium","text":"88b2e3be","groups":"replay,r6,controls,vacuous","incomplete":false,"r6":"5/8","controls":"0 false in 6 reviews","vacuous":"4/5","unparsed":0,"verdict":"PASS"}
+{"run":"joycraft-speed-loop/fable-high","reviewer":"joycraft","effort":"high","text":"4a6295b3","groups":"replay,r6,controls,vacuous","incomplete":true,"r6":"-","controls":"0 false in 2 reviews","vacuous":"-","unparsed":0,"verdict":"incomplete"}
+{"run":"joycraft-speed-loop/opus-high","reviewer":"joycraft","effort":"high","text":"4a6295b3","groups":"replay,r6,controls,vacuous","incomplete":false,"r6":"5/8","controls":"0 false in 6 reviews","vacuous":"1/1","unparsed":0,"verdict":"FAIL"}
+{"run":"joycraft-speed-loop/pstack","reviewer":"pstack","model":"claude-opus-5-5","effort":"medium","text":"4a6295b3","groups":"replay,r6,controls,vacuous","incomplete":true,"r6":"-","controls":"0 false in 3 reviews","vacuous":"-","unparsed":0,"verdict":"incomplete"}
+{"run":"joycraft-speed-loop/r1","reviewer":"joycraft","effort":"medium","text":"4a6295b3","groups":"replay,r6,controls,vacuous","incomplete":false,"r6":"5/8","controls":"0 false in 6 reviews","vacuous":"1/1","unparsed":0,"verdict":"FAIL"}
+{"run":"joycraft-speed-loop/vanilla","reviewer":"vanilla","model":"claude-opus-5-5","effort":"medium","text":"4a6295b3","groups":"replay,r6,controls,vacuous","incomplete":false,"r6":"5/8","controls":"2 false in 6 reviews","vacuous":"0/1","unparsed":0,"verdict":"FAIL"}
+
+Joycraft-reviewer runs only:
+reviews with a parsed flag: 330; unparsed: 0 (exit 0: 0)
+controls: 0 false blocking findings in 56 control reviews (0.0% per review); per run: 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+r6 found per run: 5, 5, 5, 5, 5, 5, 5, 5, 5
+vacuous per run: 0/1, 0/1, 5/5, 5/5, 5/5, 5/5, 4/5, 1/1, 1/1
+# exit status: 0
+
+## real subjects per group (loadSubjects on the maintainer's subjects folder, read only)
+real subjects per group {"replay":18,"controls":6,"r6":6,"vacuous":5}
+default two-arm run: 138 subject reviews, about $124
+# exit status: 0
