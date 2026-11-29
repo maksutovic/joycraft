@@ -9,7 +9,7 @@ last_updated_by: Maximilian Maksutovic
 
 ## Team Conventions
 
-- Commit style is `verb: concise message` — no conventional commits prefix like `feat:` or `fix:`
+- Commit style is `type: concise message`, with type `feat`, `fix`, `docs`, `chore`, `test` or `release`, as `git log` on main shows; a release commit is `release: <version>`
 - A feature lives in `docs/features/<slug>/` (optionally prefixed `YYYY-MM-DD-`): `brief.md`, and a specs folder with numbered specs and `.joycraft-spec-queue.json` (the status of record; the completion and archive runtime refuse a feature without one)
 - Skills are namespaced `joycraft-*` to avoid collisions with other plugins
 - Discoveries are logged in `docs/discoveries/` — capture surprises, not routine work
