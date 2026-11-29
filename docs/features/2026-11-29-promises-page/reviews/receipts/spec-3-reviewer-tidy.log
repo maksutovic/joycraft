@@ -1,0 +1,28 @@
+$ node .joycraft/runtime/cleanup.mjs tidy
+{
+  "base": "efdb3713f189be2c88a60c1d7f5abda371920a0a",
+  "head": "31ab75f270a54884707c509d06315df89c030f61",
+  "approximate": false,
+  "findings": [
+    {
+      "check": "new-doc",
+      "path": "docs/context",
+      "count": 1,
+      "files": [
+        "docs/context/promises.md"
+      ],
+      "fixable": false,
+      "detail": "1 new doc(s) in this range.",
+      "fix": "Carry durable facts to their context home; leave the doc as working material."
+    }
+  ],
+  "more": 0,
+  "standing": 8,
+  "skipped": []
+}
+exit 2
+$ test $(wc -c < AGENTS.md) -lt 32768
+exit 0
+$ node scripts/pin-payload.mjs --check
+payload/PIN matches payload/.
+exit 0

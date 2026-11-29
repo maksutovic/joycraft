@@ -306,7 +306,7 @@
         1,
         2
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -370,6 +370,80 @@
       },
       "submitted": {
         "at": "2026-11-29T22:12:09.575Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-promises-page/specs/review-3.report.json",
+        "sha256": "e20807eae101c4395e46947a371b76955413d3d46b24c7e551686388021211f6"
+      }
+    },
+    {
+      "id": 4,
+      "file": "04-review-follow-ups.md",
+      "depends_on": [
+        3
+      ],
+      "status": "todo",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-promises-page/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/2026-11-29-promises-page/specs/04-review-follow-ups.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/cleanup.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/knowledge.md",
+            "kind": "code"
+          },
+          {
+            "path": "docs/context/promises.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-cleanup-tidy.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/promises-page-text.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "kind": "code"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "spec-4-1",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/04-review-follow-ups.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "spec-4-2",
+            "requirement": {
+              "path": "docs/features/2026-11-29-promises-page/specs/04-review-follow-ups.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
       }
     }
   ]

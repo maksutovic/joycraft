@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "31ab75f270a54884707c509d06315df89c030f61",
+    "queuePath": "docs/features/2026-11-29-promises-page/specs/.joycraft-spec-queue.json",
+    "specId": 3,
+    "specPath": "docs/features/2026-11-29-promises-page/specs/03-dogfood-page.md",
+    "criteria": [
+      {
+        "id": "spec-3-1",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/03-dogfood-page.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-3-2",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/03-dogfood-page.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "spec-3-3",
+        "requirement": {
+          "path": "docs/features/2026-11-29-promises-page/specs/03-dogfood-page.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "AGENTS.md",
+        "kind": "code",
+        "sha256": "38e4086ecd13f4b377df83cee2fbb0010c61a91c7ffa3e780dcede60615f012d",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/context/promises.md",
+        "kind": "code",
+        "sha256": "8b15552d025a07c0d0fb7d28653b460928878a4dac6cea3a88b40c408fc46b85",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/brief.md",
+        "kind": "requirement",
+        "scope": {
+          "anchors": [
+            "dogfood-page"
+          ]
+        },
+        "sha256": "da7f06912e34316a02af2ac4cf51c8f7b6b21926061c223b0162d9a61bd2c75b",
+        "normalization": "requirement-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "37266297826f3952f054ad406297c25885f53e9cb96d6395e1b66e9f3f6adbe2",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-promises-page/specs/03-dogfood-page.md",
+        "kind": "requirement",
+        "sha256": "1125b1dca0d403af1bbabd60f821829c9ede92792112dbc1ae9c5d0dfc511b07",
+        "normalization": "spec-status"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3
+        ]
+      },
+      "governing": [
+        {
+          "path": "docs/features/2026-11-29-promises-page/brief.md",
+          "anchors": [
+            "dogfood-page"
+          ]
+        }
+      ]
+    },
+    "identity": "f26faa330021fe1eaa61931ab7421576a0daa6d9eeb636525ad04e023379eeb4"
+  },
+  "implementerSessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+  "implementerActor": {
+    "host": "claude-code",
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d"
+  },
+  "reviewer": {
+    "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude-code",
+      "sessionId": "37f91d5c-6e39-4df5-bd00-6169e4a0bf0d",
+      "agentId": "afd5fa1a1367f13d4"
+    }
+  },
+  "verdict": "PASS",
+  "createdAt": "2026-11-29T22:13:30.258Z",
+  "flows": [
+    {
+      "id": "flow-spec-3-1",
+      "subjectIdentity": "f26faa330021fe1eaa61931ab7421576a0daa6d9eeb636525ad04e023379eeb4",
+      "criteria": [
+        "spec-3-1"
+      ],
+      "representativeInput": "docs/context/promises.md rows on the branch at 31ab75f2.",
+      "expected": "Two rows (AGENTS.md under 32,768 bytes; payload/PIN matches payload/), each command exits 0, and tidy shows no promise finding.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "node",
+              "scripts/pin-payload.mjs",
+              "--check"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-3-reviewer-tidy.log",
+              "sha256": "89518d1884da3c44f142632bc63d9c12feda2ca1adb356ab2f309ec3d1c9a7ae"
+            }
+          ],
+          "actual": "promises.md:13-14 hold both rows with the exact commands. `test $(wc -c < AGENTS.md) -lt 32768` exit 0 (AGENTS.md is 8,366 bytes); `node scripts/pin-payload.mjs --check` exit 0. tidy exits 2 only for one `new-doc` finding (docs/context/promises.md); no `promise` finding. Recorded command: the PIN promise check (exit 0); the size check `test $(wc -c < AGENTS.md) -lt 32768` also exit 0, and the tidy run is in the same receipt."
+        }
+      ],
+      "limits": [
+        "Spec has no test files (Test changes: none); runtime evidence is the spec Check commands run directly. Project gate not run by the reviewer.",
+        "Break probes ran in a scratch clone outside the worker tree; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-3-2",
+      "subjectIdentity": "f26faa330021fe1eaa61931ab7421576a0daa6d9eeb636525ad04e023379eeb4",
+      "criteria": [
+        "spec-3-2"
+      ],
+      "representativeInput": "AGENTS.md Context Map.",
+      "expected": "Row `docs/context/promises.md` | Changing anything a promise covers, or adding a promise; tidy reports no broken-link or orphan for the page.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "grep",
+              "-n",
+              "docs/context/promises.md",
+              "AGENTS.md"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-3-reviewer-tidy.log",
+              "sha256": "89518d1884da3c44f142632bc63d9c12feda2ca1adb356ab2f309ec3d1c9a7ae"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-3-reviewer-map.log",
+              "sha256": "69f070c56b041c99389c42a1adea769559d025977ab15313293ef604c7192cf2"
+            }
+          ],
+          "actual": "AGENTS.md:57 has the row with the spec-2 read-when wording. tidy findings contain no `broken-link` or `orphan` entry (only `new-doc`). Recorded command: grep finds the row at AGENTS.md:57 (exit 0); the tidy run (exit 2 from new-doc only) is in the tidy receipt."
+        }
+      ],
+      "limits": [
+        "Spec has no test files (Test changes: none); runtime evidence is the spec Check commands run directly. Project gate not run by the reviewer.",
+        "Break probes ran in a scratch clone outside the worker tree; the worker tree was only read, except for review receipts and this report."
+      ]
+    },
+    {
+      "id": "flow-spec-3-3",
+      "subjectIdentity": "f26faa330021fe1eaa61931ab7421576a0daa6d9eeb636525ad04e023379eeb4",
+      "criteria": [
+        "spec-3-3"
+      ],
+      "representativeInput": "Temp edit in a scratch clone: one PIN file hash zeroed; separately AGENTS.md padded to 33,000 bytes.",
+      "expected": "Exactly one `promise` finding at the broken row; none after revert.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "command": {
+            "argv": [
+              "git",
+              "checkout",
+              "payload/PIN"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-3-reviewer-probes.log",
+              "sha256": "ee47bed2a08374a248470809486c612dfa988db190282e3850181933c71c1d93"
+            },
+            {
+              "path": "docs/features/2026-11-29-promises-page/receipts/spec-3-implementer-break-check.log",
+              "sha256": "c8932aef56ab8fb5dc39c62a38c37e1754760efec59e200ae8d507beff06e9a7"
+            }
+          ],
+          "actual": "Zeroed PIN hash: one `promise` finding at docs/context/promises.md:14, `Promise broke: payload/PIN matches payload/ (node scripts/pin-payload.mjs --check exit 1)`. Padded AGENTS.md (33,000 bytes): one `promise` finding at line 13. After `git checkout` of each file, no `promise` finding. The implementer receipt records the same PIN break and revert in the worker tree. Recorded command: the revert (exit 0); the tidy runs before and after it (exit 2, with and without the promise finding; the remaining exit 2 is new-doc only) are in the probes receipt."
+        }
+      ],
+      "limits": [
+        "Spec has no test files (Test changes: none); runtime evidence is the spec Check commands run directly. Project gate not run by the reviewer.",
+        "Break probes ran in a scratch clone outside the worker tree; the worker tree was only read, except for review receipts and this report."
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "note",
+      "origin": "new",
+      "criterion": "spec-3-3",
+      "summary": "Can the test fail: the spec has no test files; the key check (tidy promise run) was shown to go red by breaking each row in a scratch clone (probes log). Probe: both tampered inputs (PIN hash, AGENTS.md size) were caught at the right row."
+    },
+    {
+      "id": "f2",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-promises-page/reviews/receipts/spec-3-reviewer-tidy.log",
+      "summary": "tidy raises a `new-doc` finding for docs/context/promises.md (exit 2) and advises carrying facts to their context home, though the page is a mapped context page. Session end will see this once for this feature. Assumption: harmless one-time noise; owner may want new-doc to skip pages that a Context Map row reaches."
+    },
+    {
+      "id": "f3",
+      "class": "follow-up",
+      "origin": "new",
+      "at": "docs/context/promises.md:13",
+      "summary": "Docs against code: the Why cell says Codex \"drops\" AGENTS.md past 32,768 bytes; Codex project_doc_max_bytes truncates at that size rather than dropping the file (not verified here; no network). Wording comes from the brief; not a behavior claim about this repo code. Assumption: acceptable as is."
+    },
+    {
+      "id": "f4",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/context/promises.md:8",
+      "summary": "Docs against code: the page intro (tidy runs each Check at session end; a broken one holds the PR) matches cleanup.mjs promise checks and session-end SKILL.md:116-118 (`Hold the push`)."
+    },
+    {
+      "id": "f5",
+      "class": "note",
+      "origin": "new",
+      "at": ".joycraft/installation.json",
+      "summary": "Outside paths in startup scope are spec 1-2 installed copies, receipts, reports, the queue, payload/PIN and tests/runtime-close-feature.test.ts; none belong to spec 3, whose own diff (019a9688) touches only docs/context/promises.md and AGENTS.md. pin-payload --check passes, so installed copies and PIN agree with payload/."
+    }
+  ]
+}
