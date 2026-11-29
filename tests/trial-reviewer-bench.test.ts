@@ -1173,17 +1173,23 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(bench(['--only', 'controls']).run.stdout).toContain('| control-3 | 1 false of 2 |');
   });
 
-  // Red until a real run is recorded and passes (it needs the subjects folder and about $30):
-  // node scripts/trial/reviewer-bench.mjs --subjects <subjects folder> --record
-  it('[AC:sl3-07-bench-current] the recorded run passes the bar and reviewed the reviewer text in this tree', () => {
+  // Red until a real two-arm run of this tree's reviewer text is recorded and passes (it needs the subjects folder
+  // and about $205): node scripts/trial/reviewer-bench.mjs --subjects <subjects folder> --record
+  it('[AC:sl3-07-bench-current] the recorded run compared this tree\'s reviewer text with a baseline arm and passed', () => {
     expect(existsSync(recordFile), 'no recorded run: scripts/trial/reviewer-bench.json').toBe(true);
     const record = JSON.parse(readFileSync(recordFile, 'utf8'));
     expect(record.verdict).toBe('PASS');
-    expect(record.replay.caught).toBeGreaterThanOrEqual(4);
-    expect(record.r6.found).toBeGreaterThanOrEqual(5);
-    expect(record.controlsFalse).toBeLessThanOrEqual(1);
-    expect(record.vacuousFound).toBe(true);
     expect(record.textSha256).toBe(textSha256(root));
+    expect(record.baselineRef).toEqual(expect.any(String));
+    expect(record.baselineSha256).not.toBe(record.textSha256);
+    expect(record.reps).toBeGreaterThanOrEqual(2);
+    expect(record.model).toBe('claude-opus-5-5');
+    expect(record.scorerSha256).toMatch(/^[0-9a-f]{64}$/);
+    for (const name of ['r6', 'controls', 'vacuous']) {
+      expect(record[name].candidate).toHaveLength(record.reps);
+      expect(record[name].baseline).toHaveLength(record.reps);
+      expect(record[name].holds).toBe(true);
+    }
     expect(JSON.stringify(record)).not.toMatch(/\/Users\/|~\//);
   });
 });
