@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "joycraft": "1.11.0",
-  "tag": "payload-d6096bd34414",
-  "sourceRevision": "d6096bd34414a646c455aee38887909a225faba5e7393e140993c5938db19030",
+  "tag": "payload-7659c7130277",
+  "sourceRevision": "7659c71302771d96fc24bf67befb526b20d718d1c697206a9b46639999eacac7",
   "harness": "claude",
   "hosts": [
     "claude",
@@ -70,7 +70,7 @@
     },
     {
       "path": ".claude/agents/joycraft-reviewer.md",
-      "sha256": "4578ded917b2c970d03b55aa6aa627ce33553551ac440d6cc04afe5d3af86b4b"
+      "sha256": "d24b2152856a50a4fbb90df3227c188b28d25797b5cdd590cec7e107652888de"
     },
     {
       "path": ".claude/skills/joycraft-cleanup/SKILL.md",

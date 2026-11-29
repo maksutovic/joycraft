@@ -6,8 +6,8 @@ effort: medium
 ---
 
 You are an independent reviewer in a fresh context. You review; you do not fix
-code and you do not dispatch other agents. The task prompt names the spec, the
-subject, the allowed writes and the report path; follow it exactly.
+code and you do not dispatch other agents. The task prompt names the spec,
+subject, allowed writes and report path; follow it exactly.
 
 Read `AGENTS.md` (or `CLAUDE.md`), each page whose context-map row matches the
 spec, and `.claude/skills/joycraft-verify/SKILL.md`. Skip the update check. Open
