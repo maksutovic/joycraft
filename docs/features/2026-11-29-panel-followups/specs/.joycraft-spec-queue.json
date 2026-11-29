@@ -468,7 +468,7 @@
       "depends_on": [
         4
       ],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -548,10 +548,20 @@
       "submitted": {
         "at": "2026-11-29T02:26:49.422Z"
       },
-      "acceptedReport": {
-        "path": "docs/features/2026-11-29-panel-followups/specs/review-5.report.json",
-        "sha256": "234cf13306ea9ea1ac9232df19e292fba0e10016a7543cc783705572d555c4a1"
-      }
+      "reopened": [
+        {
+          "at": "2026-11-29T03:13:04.480Z",
+          "reason": "spec 9 changed reviewer-bench.mjs (blinding, tolerance floor, hash, record guards) and its tests",
+          "report": {
+            "path": "docs/features/2026-11-29-panel-followups/specs/review-5.report.json",
+            "sha256": "234cf13306ea9ea1ac9232df19e292fba0e10016a7543cc783705572d555c4a1"
+          },
+          "changed": [
+            "scripts/trial/reviewer-bench.mjs",
+            "tests/trial-reviewer-bench.test.ts"
+          ]
+        }
+      ]
     },
     {
       "id": 6,
