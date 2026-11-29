@@ -1,5 +1,5 @@
 {
-  "textSha256": "c03ac93a7cc18ae662c4dfb3b16017f5f1106fb5807f9f57311249d8c3411daa",
+  "textSha256": "2bee1d2feeab62a2d350d773e9414948d3f63d666705a9dc88092fe2a7b7f1a3",
   "baselineRef": "origin/main",
   "baselineSha256": "7bbdde61a3804b04cbac701c590680ea57dad672afa7a0306f7eb19d63dbc5b0",
   "model": "claude-opus-5-5",
@@ -27,11 +27,11 @@
     ],
     "baseline": [
       5,
-      5,
+      4,
       5
     ],
-    "spread": 0,
-    "tolerance": 0.33,
+    "spread": 1,
+    "tolerance": 1,
     "holds": true,
     "gain": false
   },
@@ -56,10 +56,10 @@
     "candidate": [
       0,
       0,
-      0
+      1
     ],
     "baseline": [
-      0,
+      1,
       0,
       1
     ],
