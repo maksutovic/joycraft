@@ -1,0 +1,593 @@
+{
+  "schemaVersion": 1,
+  "kind": "joycraft-archive-recovery",
+  "feature": "panel-followups",
+  "source": "docs/features/2026-11-29-panel-followups",
+  "destination": "docs/archive/2026-11-29-panel-followups",
+  "stage": "docs/archive/.2026-11-29-panel-followups.staging-21251-1795959634732",
+  "phase": "session-end",
+  "featureFiles": [
+    {
+      "path": "docs/features/2026-11-29-panel-followups/brief.md",
+      "sha256": "94d5a3b0e4ae70d86a39708df493d04ee3f09a17b1140a77aef86a2f517a8010"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/follow-ups.json",
+      "sha256": "ff0a8f7d495c4802dca9c4e99f1edb898c44726aa41926abcd425b5863bfe456"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-1-implementer-fails-before.log",
+      "sha256": "c00333f944c6e87ec1e98ab84b457b4c2410181418ce994c37f68aad0aa61ffb"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-2-implementer-fails-before.log",
+      "sha256": "f681f50ab37741b9febb5306b11ec9877ba88147a395b8a2f47ef4af8ad3e10f"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-2-implementer-focused-20261129T014531473Z-26574-1.log",
+      "sha256": "e2144aded15aed089102cabd7f8fd84695deb2c6181502295b79f004a75929f6"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-3-implementer-fails-before.log",
+      "sha256": "a4064b0cd33e455c7b798636b05e7987dd5fc0f921b2619a3639c9f8e52aea55"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-4-implementer-fails-before.log",
+      "sha256": "6a16fe21396b7fb78153d33b400cd8341e764beef99e9f725dbbe130b5aa6b6a"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-4-implementer-focused-20261129T020507750Z-7692-1.log",
+      "sha256": "d009e91d791a5061eae19671104da22f86d5bf23b6e3c8ac844f3775552f9c36"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-5-implementer-fails-before.log",
+      "sha256": "a44ac67ef1708b778e0443088f7a5f3bd74110bda214178fc056c65a84d814d0"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-5-implementer-focused-20261129T021240967Z-25133-1.log",
+      "sha256": "c1c18629b3b70cd4452807108520478bc5c19086bf124ccb58f20b77c5c5b4f3"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-6-gate-1.log",
+      "sha256": "f3c1628b74f315bb573b84c6cce22fe526e8f5dff91724a0ef39b387fc064cee"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-6-gate-2.log",
+      "sha256": "543ac9babf47ed05407337a484ceb7810b2b8a19ca681f72d86c7e082b31f9ce"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-7-gate-1.log",
+      "sha256": "0592677805f4c8fc85e1a74454be8fdedee344ff4be757bb91b472b9ac9a79be"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-8-fix1-focused.log",
+      "sha256": "a99dd74cbff5eb943c8beb8723d3589ed1e2ab25f2911c919240f169c36be02d"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-8-implementer-fails-before.log",
+      "sha256": "5fbc21f1c56c6ef1382521f628abc1830d4702c471ede40b3e099233cae324d3"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-8-implementer-focused.log",
+      "sha256": "ff9eb3a9daf52b375a0eaa7da02716db5246f58b9359b081224c3e759caa2db6"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-fails-before.log",
+      "sha256": "2317aca1e157c9afd5458f2f734735799a1dae83e47e28e27dbb71cf9265f416"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-focused-spec9-tags.log",
+      "sha256": "2e525008181d01bd328f1afc1bf56d4da961803465681f75fc222ba33b38af4e"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix1-probes.log",
+      "sha256": "e0e50623dc20bd6ee9bdd4a0228c35a4e51f09cdf6e995985a5cd6efb54a5a7a"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-effort-probe.log",
+      "sha256": "d43bd50bf45b6c0cb6c55036a29f083d209ed40688b3a74066967ed5eea82022"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-fails-before-2.log",
+      "sha256": "482462b295c2d6077efae2f63538d1345333fcd6066ebd79b45ecc991ee2b3ea"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-fails-before.log",
+      "sha256": "f87b9ff2137d7655fcdddae232c52cdacbfeb9f03fcd914db539a89c44a6e221"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-focused-spec9-tags.log",
+      "sha256": "1a18d2809e809c2aac7e0c2b5c24bacf022898feb4e2b6096976e68d258515c9"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-9-fix2-probes.log",
+      "sha256": "e784bad15150be2ff20bae63351b3f1d9dbcd118a4b7bbd0e3b964d37db82079"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-fails-before.log",
+      "sha256": "20781ffaa4d7dddfaeea0c089d64134c707b372cd3fba7cedb6c507db9e6dad1"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T024600928Z-44528-1.log",
+      "sha256": "36d1dfd002bbf93070ea61cd8db3ecb7e1beb51a7ffafb184e13691c30fdde42"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T034614588Z-93112-1.log",
+      "sha256": "5b9279fe6ae457fce37ccece6cb16cc59c09a18790be31a16d7d38a911ed5415"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T045807066Z-67711-1.log",
+      "sha256": "1faf5bdf049f8258b685b30a2faeac7f1b51873fe47c5485440452f20012575e"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-20261129T045807066Z-67711-2.log",
+      "sha256": "ac439ebd0ab831088102a973d408dac1aae18e0cd63827b50d7ee8afe30e250c"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/receipts/spec-9-implementer-focused-spec9-tags.log",
+      "sha256": "cf355cd067cf00d7cbcff1ad9b04a1ca7295052b4fc8683c16f50fa9003c2ea3"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T014312923Z-21166-1.log",
+      "sha256": "4d5f52770202072afc53d887da91bb32d1bd023094318d68b44e8503e23fc907"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T015119564Z-30110-1.log",
+      "sha256": "f8c134932b737de8988a439eb8d93b79a146ee16ec08a5b6a316a464a509a5eb"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T015641645Z-55787-1.log",
+      "sha256": "fdee7954fb9c5a7fa429be5fc988f8732e0fd7659eb3ab46f59d01b01eae16da"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T020120724Z-75532-1.log",
+      "sha256": "e75f8371d1d3119e31184061577dd5229c1c537a61e1a0cf7066d16c246be2cc"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-focused-20261129T021031104Z-91465-1.log",
+      "sha256": "58c1da59aa9290941cc5d48d388e7a59cb7ab8594466fa29ce0fbc79a119cf6b"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r2-revert-askline.log",
+      "sha256": "31ba084363f58a60e18136f098d3b50b867bc8484dddff4c0599aac055a5f077"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r3-revert-askline.log",
+      "sha256": "385eba77af208bd1514b855f5eb1a3d8375476b698d624f7b7ffa14797fc99e0"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r4-revert-askline.log",
+      "sha256": "a2efcdaae08ed440973530521a3c2ef0818e88e7029ed6d8948b47be7989481e"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-r5-revert-askline.log",
+      "sha256": "247fb7f82b5482131fa864301540610f4497425348566b7ef6683b1bb37b4900"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-revert-references.log",
+      "sha256": "86798d2575d464b026303d608fc2865a402caf6e0b2a368350739db345ca93f1"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-1-reviewer-revert-wiring.log",
+      "sha256": "4ed9365da23f5862c6f73e241b2ff4a26733dd19a8ec3be908c5c6a5edf96c2b"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T015114538Z-29931-1.log",
+      "sha256": "a30db144d723e8eb8bc244613dc759009c5ab191c73f9ed8be60de0b80003942"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T015638611Z-55611-1.log",
+      "sha256": "a3d0d7ed65c397f136c5d19fbaa32b593ebb48f0ff58f2f48cd0fbf337d761a6"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T020116210Z-75334-1.log",
+      "sha256": "90609e144f3d9bbf5e8ad3e1176dec3fd8cad5a58256413b84b0670183b8e39c"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-focused-20261129T021038854Z-91678-1.log",
+      "sha256": "347d4f0b4550ff9bdb4f7b6f9d22c2b1247846e559645f2dbd1abc88a1956161"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r2-revert-wiring-close.log",
+      "sha256": "f2c237cac04b619c96c9988fe4b2dae010df4bec8b8088be1a596216e07f437b"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r3-revert-wiring-close.log",
+      "sha256": "ecedcac0cdc5f3d7ce81203ea28861a4a80f77b2eed6078c023271855957bf25"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-r4-revert-wiring-close.log",
+      "sha256": "13dff10b62e9bb039c52032797960bcf9ef24545e42bca4a2292b8da587cf873"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-2-reviewer-revert-wiring-close.log",
+      "sha256": "2457c65ed96d27d694900de4328f5f5aa8771623f617923cf38572a2a1d9d8b1"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T020448459Z-7400-1.log",
+      "sha256": "3a7d25223d15fb2317779b7787fd189375615f4001755650f8dad5e0822356c4"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-focused-20261129T021027415Z-91316-1.log",
+      "sha256": "5863e4d8809e0c115a5aeb9526fad600b02db7f3186b31eddda6c65e0f308c39"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-full-suite.log",
+      "sha256": "14d35027c6f83b6d75a29fb786eebe68d6705dc1f43b70463235987bb5918e7c"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-pointers.log",
+      "sha256": "f3aecc093e84b9a63dfc1f8c7fc4d4b768170e36ef69cded8b75957f18b7f1a6"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-r2-revert-verify-only.log",
+      "sha256": "9015971ee3ec206fb642d9110733abd2ff3598025de80b2b87dd400c6a672805"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-3-reviewer-revert-pointers.log",
+      "sha256": "fcd091aef808f88dd0151241505dcfd7e5f27bcedb970a01aa3e139c574a817c"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T020708265Z-88652-1.log",
+      "sha256": "11cd1c42e7e948eae39d1e58fdf92bcb0ad36d52bdb1d74146538723070aa6a9"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T022745310Z-59892-1.log",
+      "sha256": "f8028f38f5ee26263f24db7fdf9ac7b4f61780edbda5dec92e52bcfdda1e3f84"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T031333084Z-30045-1.log",
+      "sha256": "6f030be60fe274430b4c4ce9c9c6887bc51e77be1f1c53cf8f31d8d2c57dce66"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-20261129T132816575Z-89685-1.log",
+      "sha256": "ca64f8a645ed074c5d609c3912ca90fa163466ed3451b7957f72c50eb3cad21e"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-focused-spec4-tags.log",
+      "sha256": "c1d7f0f1a4ce18c04fae93691e6f0fddac978d930ae787a6f8925a0787a351e7"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-probe-tampered-record.log",
+      "sha256": "7a83463583c3708e1be69398bed978dabe093ebcff99a0d0af5f00f7771589fd"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-default-cost.log",
+      "sha256": "a8d3b401af25c456609e09a5ceb31e65be0de53455d212ab163bdfaf92c17960"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-probe-from-record.log",
+      "sha256": "050b9ce7f5e197d971b930770719178e9f7cacb12c7911f993a0b6a782975cb6"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r2-revert-attempts.log",
+      "sha256": "116bcd6451cf8bc3f392db75a90a59e99ba75824500aefd63086e32b5005c43d"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-default-cost.log",
+      "sha256": "dea4c85e0e85459af439f0aa96ce3fdd37caec19010796c94ac2e374fc379daf"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-focused-spec4-tags.log",
+      "sha256": "9606fc27818cf86f15369ac377567538a473e55df057d0a3e5d206a1ba318143"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r3-revert-attempts.log",
+      "sha256": "b15f056e45b2aa177cc313700f051da6c69b084dbcad7b61283efd24dac32e09"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r4-default-cost.log",
+      "sha256": "4d5c472c010520ba2b2818485ad3dafd40c362daeaaea8021677f18325388970"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-r4-revert-attempts.log",
+      "sha256": "e0e8926c10b6a27041b9c26784101a753b378585a3bc364d540b8a266b98c76f"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-revert-attempts.log",
+      "sha256": "11c78f17871d4b8b026d0c4a79a2f65b1bfdd22fd20934c61f5aa4a5bbe8f35d"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-4-reviewer-revert-script.log",
+      "sha256": "5f59ebf7ac13e7b9965f6ef2754afce4b689358a232dbe33257fc31ce0025094"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-20261129T022736474Z-59650-1.log",
+      "sha256": "9e1a2996692c56f573b4340a826d7c6de5e7d91af73c77bd1d272e0b66b6d45a"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-20261129T031324620Z-29774-1.log",
+      "sha256": "0a3211866b2475b717b5531fbc36f5453644caf1e63692e022baffb949cc4e34"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-20261129T132834793Z-90407-1.log",
+      "sha256": "8fb3589f4f8f03f99700eae59a1057c6149e79109d0bc3c85985062167dcd72c"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-focused-spec5-tags.log",
+      "sha256": "6b36a14fabd5a6d10409da8b6175fc8e500447455f8b423fcc7ef0adf6774c39"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-probes.log",
+      "sha256": "2a5387c412e21612eba7b76a7d0352d238c4fc852964854121c99d3b0ec0df1d"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r2-focused-spec5-tags.log",
+      "sha256": "35da3be5287c53aa005b765004173311a1a9bbdc4ebf51a1ac874116283eb59e"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r2-revert-and-probes.log",
+      "sha256": "df577618702bc2a4a04a5ab684866933f6bd39224cf55e8db35e4d71ebea65d0"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r3-probes.log",
+      "sha256": "7e446931c8add4740f0bba842a3f824d10fe60ce812fbce20e794bb820c26e6c"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r3-revert-mutants-2.log",
+      "sha256": "85041e5c6fb40f68412c3c312271566e1d436dff855aaeec6c5c72c93b48e48a"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-r3-revert-mutants.log",
+      "sha256": "1a93d53501135c0b08f40711ea83067d2e61be94e037127208b2826c197f3f1c"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-revert-mutants.log",
+      "sha256": "58f98ac1b9fa685f9a5b5f42eb8b68b35fea17fe802762f4115b151eefbf06cb"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-5-reviewer-rule-simulation.log",
+      "sha256": "6e03b001ac5e2aa5468fbb3853d70f6c0bd2571ff9b09cbe9a768da0de2391a6"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-6-reviewer-focused-20261129T132811257Z-89524-1.log",
+      "sha256": "54da4cdb5bd1a1212a43b0e23348e3b66ce1d923045954a663a55568bda79217"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-6-reviewer-revert-mutants.log",
+      "sha256": "7e12dce3335e5e302f1e5f79ccf2cbd6a9815828f2999f5adb2f4c7c336c26e6"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-7-reviewer-focused-20261129T133556479Z-3708-1.log",
+      "sha256": "a767537010a0da6168a61740f85a1fcaeebc6754501343a25542a5ec75c8eaf5"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-7-reviewer-mutants-and-close-probe.log",
+      "sha256": "bdee13a04603672619a2554dbdcbe6b651bc5ed2c62563e751405380746feee5"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T015633317Z-55417-1.log",
+      "sha256": "b688c8cf14614826c24f6a574f443673ad7c7ff695ffe75d0f9bae0b5227cff6"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T020111219Z-75142-1.log",
+      "sha256": "93ac37d7acd296f100f6c22461f276e2039286a124f1b910674acc173f6139dc"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-focused-20261129T021045504Z-92027-1.log",
+      "sha256": "17eb770658591a341384082e9b935992c9a80e64020a69065b32571e08609129"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-r2-revert-nopage.log",
+      "sha256": "beb2b939e6adff943f0eb8820762917e179b911941e563beba85336b8d010495"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-r3-revert-flag.log",
+      "sha256": "aeb8e298374750200a4baed079a9d87f58e0c0c6cd08ec07d2ce20251f527366"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-8-reviewer-revert-wiring.log",
+      "sha256": "c6627b28bc2c577abd3fda861c663fdb7264e68baaa0b34214d45d3d171248af"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T031318641Z-29573-1.log",
+      "sha256": "ccba982c4884f7a8b5fe7811fc9f1d36b710e3ebfc0dd2572c008972d3109338"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T042303024Z-2982-1.log",
+      "sha256": "25fde512c56728d76d1ad4bce208f428528897caff6348e1896e55f842443ba4"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T052026336Z-79212-1.log",
+      "sha256": "cab0cb9a5a05aa8c0cefc2f8ec9976b69791ad696f5d1de2a43bce5ccd487455"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-20261129T132830623Z-90198-1.log",
+      "sha256": "4a1b044c5526b3cfd067b537ab66fc4a04308d60460fdb46641e1b319d32c7ca"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-focused-spec9-tags.log",
+      "sha256": "bf22fd7eaf341e078046ef96e5d4cf3d947b73b97fde305767c3d92efa7dd140"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-probes.log",
+      "sha256": "2bcb84abd7bb63dba21ed10dfff0d3b971dd069c87a1b6fcee128419af07c812"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-focused-spec9-tags.log",
+      "sha256": "a47cef403cf7c35fddc621f200698a8a3d4495a097fdc8bea099e568197c8a6d"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-probes.log",
+      "sha256": "61fc2b950531a8de47e16f1bb16a23d055443836992a8dd98807f70db5a1afcc"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r2-revert-mutants.log",
+      "sha256": "40e1d3a369bf66a45421cab5e11f58581fc896d0c4408560e688010fdfde2044"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-focused-spec9-tags.log",
+      "sha256": "3dc8e905f6300dc8db160ab7eecc856ac827b75bb7927d3d2c4be70a546a7f40"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-probes.log",
+      "sha256": "d8265c454ccfd5f1e0348aab70e46923da79ea96b72da53cd918cc55fa9c0e1e"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r3-revert-mutants.log",
+      "sha256": "faae50cd953a048ad12bc47a3858f0086d1b7d06224fb0e207512fe152c0bd02"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-r4-mutants-probes.log",
+      "sha256": "a64ff87ce6a2e0767f3eb10e9c569e81b710c595c3dffb1911dcf4e7a6d68a7d"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-revert-mutants.log",
+      "sha256": "21fad9d3a276fc02d97774aef2b756a7ae5808b8adae20e9b220aade26b261e2"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/reviews/receipts/spec-9-reviewer-simulation.log",
+      "sha256": "c9ddd40606dd53c82c306f9699601fd9c7470b7e6f541c0b5de5fba43c6821fb"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/.joycraft-spec-queue.json",
+      "sha256": "22d6d73262dd5c8ece63d416b76e629c08f74451807ded2afdd5ff8f0487e46c"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/01-ask-rule.md",
+      "sha256": "15c0efaba94b5c9dac8a8b36124511798ef4ade3b6b801bf1246e01e3a9a0054"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/02-look-scope.md",
+      "sha256": "c74b7a97fe9d3a4571b861a62465fc57bad1a0cf3c3e8f7dc12c725501f95a67"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/03-dead-pointers.md",
+      "sha256": "d04b767d5dc919f5e45d881466d00a5c9dcc8387ef40aefdc4fada868d28da94"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/04-bench-hygiene.md",
+      "sha256": "cde2eb7e49b5724d86b4e2f0e191077fdc5defd7d2106b674b9552ca70710644"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/05-bench-baseline.md",
+      "sha256": "9b062da24dd0cab59b0e6dcf45e046c76a9a224b3f222601d26b4893b84c4a3c"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/06-effort-sweep.md",
+      "sha256": "854ff2f442bb32364a4bd90a1331159b73e1e83d422b6b66e4fcdaa9c7e58afd"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/07-release-1-12-0.md",
+      "sha256": "ffa30a3cf58e446b0bdde96d7b16307aa9f149d4a1c8be4dbafde4272bf347a6"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/08-work-line-wording.md",
+      "sha256": "e8ef7be15f3dcbfa75c2dc22925442c0e8b3dd5e3b6cec2ffdfadd36f991cafe"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/09-bench-rule-fixes.md",
+      "sha256": "45fadb6a057eb4b8689e0192d9cd3e4c905d6aa9ecdcacc0668f760267fceb5f"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r2.report.json",
+      "sha256": "bb02f02e339f001ba9f332fd00129fae8f75ce9aae62e23645b4f85ae01ee5ce"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r3.report.json",
+      "sha256": "9a68dfcbcaa9e55f81b6a50a50b05e94f57aa8eb0792365eb317fb3c2a598b00"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r4.report.json",
+      "sha256": "739b5ef079cefcccf244c47685f030759d7a54078530949e83c872ee2671458f"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-1-r5.report.json",
+      "sha256": "5f149761573db8ca4a1ae48c5b153cb4096041a8e7811845afefb9db1ec72699"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-1.report.json",
+      "sha256": "1f938cf7edb4e6f717ac168ed00fd60905a5b203918c49e93acbb04488da4c70"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-2-r2.report.json",
+      "sha256": "fc87b252669dd6bcabd5bb12061174bc4e25d77b7968e072f7f23d3f7abe1bb4"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-2-r3.report.json",
+      "sha256": "80abd67064a49eed303179dcd43b7900552f2eb5614dd8642c6379d5e8c23720"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-2-r4.report.json",
+      "sha256": "f313c90d2abc468ac91093d9972e888f2c07c608c5c8d43ace1dd4c08a41cd48"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-2.report.json",
+      "sha256": "05229a12b5104dbc9aef7e9e276841eebf3fccf9360237ab1f63868a6b2fadeb"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-3-r2.report.json",
+      "sha256": "9abf282028d10f1910d5f01f7bc8973c581237788cce489cc151ecf07d4aee5e"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-3.report.json",
+      "sha256": "c448f12ad99e637296e7575baab65998209c609f06e45b3005bccfaa83a1a81b"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-4-r2.report.json",
+      "sha256": "9661749888c0f80aa7774282d2964be7e848261373fb60ab777a86abd0a7e972"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-4-r3.report.json",
+      "sha256": "e67699e025dab630a3ac1722e20bbc4695fc34d199f3485155c6147ce8facd22"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-4-r4.report.json",
+      "sha256": "0bf065b519f6072e77a5782d068fb5d065150e6c38a06096f3a1c29460cecc3e"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-4.report.json",
+      "sha256": "545a636a813afa684ec1fdab80279796a90dc09a41932be41ce490cfa12ed718"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-5-r2.report.json",
+      "sha256": "61805b0d2bfc45938963531251c15174dfe4352ee9faaf34ae47f55bf4f38f5f"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-5-r3.report.json",
+      "sha256": "e212215d51a891c76ad9397e8220a0cb1f2190f77d3a9e8cb2ef4dcec7a871e0"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-5.report.json",
+      "sha256": "234cf13306ea9ea1ac9232df19e292fba0e10016a7543cc783705572d555c4a1"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-6.report.json",
+      "sha256": "3d4f6bf8a5935b182ce8ba00811c561da6ff6408eb896f5d72942e177ca6fa69"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-7.report.json",
+      "sha256": "01e32799e7806cb9ab4dcb9ea00789f279cd44b367780ac61cd6c0553f3fbb61"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-8-r2.report.json",
+      "sha256": "559e381d5a81a34308a3c7123d2ac350c83ceee4b94c38abfea3eeab4c4309f9"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-8-r3.report.json",
+      "sha256": "acb74cac25a800498e314943730bf98ba376d793283ae6ba2a70bfacc1f52875"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-8.report.json",
+      "sha256": "c0fa61ae3b09bad285fc6dc18c1e63c668823f4f5b42f894c61347208fde8b1d"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-9-r2.report.json",
+      "sha256": "038280b26af7cc103f6eef0e103b147f98e1a2b3dd4f67ead5356e5704a8b260"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-9-r3.report.json",
+      "sha256": "37d8ce1b7b16c062955f2fe4efb90d242b12eed50d2a631e23cc675f4f1a7e73"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-9-r4.report.json",
+      "sha256": "acb171739e24fbcd2b8891dd9fe769a9029f890c701bf61a177ff3734a23cf82"
+    },
+    {
+      "path": "docs/features/2026-11-29-panel-followups/specs/review-9.report.json",
+      "sha256": "824cf9199b4935da57fda597b8c5e20962bb6961a3b32e9dfd022d359eed62ff"
+    }
+  ],
+  "copiedEvidence": [],
+  "requirementHistory": []
+}
