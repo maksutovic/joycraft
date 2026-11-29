@@ -1,0 +1,76 @@
+
+> joycraft@1.11.0 test /Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups
+> vitest tests/text-ask-rule.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/worktrees/joycraft-panel-followups[39m
+
+ [31m❯[39m tests/text-ask-rule.test.ts [2m([22m[2m3 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[32m 89[2mms[22m[39m
+[31m   [31m×[31m the always-loaded ask rule matches the chat yes/no exception[2m > [22m[AC:spec-1-1] the managed ask line sends a choice to the decision artifact and keeps a quick yes/no in chat[39m[32m 50[2mms[22m[39m
+[31m     → expected '- Ask a person to answer or approve a…' to contain 'Ask a person to choose between option…'[39m
+[31m   [31m×[31m the always-loaded ask rule matches the chat yes/no exception[2m > [22m[AC:spec-1-2] the references and the entry skill keep no second wording of the exception[39m[32m 1[2mms[22m[39m
+[31m     → .joycraft/references/workflow.md: expected '# Brief, slice and queue ## Context a…' not to match /quick yes\/no/no[39m
+[31m   [31m×[31m the always-loaded ask rule matches the chat yes/no exception[2m > [22m[AC:spec-1-3] the pin tests compare against the current block, and their old blocks hold the old line[39m[32m 38[2mms[22m[39m
+[31m     → expected '- Ask a person to answer or approve a…' not to contain 'answer or approve anything only throu…'[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/text-ask-rule.test.ts[2m > [22mthe always-loaded ask rule matches the chat yes/no exception[2m > [22m[AC:spec-1-1] the managed ask line sends a choice to the decision artifact and keeps a quick yes/no in chat
+[31m[1mAssertionError[22m: expected '- Ask a person to answer or approve a…' to contain 'Ask a person to choose between option…'[39m
+
+Expected: [32m"Ask a person to [7mchoose between options only through Joycraft's decision artifact[27m"[39m
+Received: [31m"[7m- [27mAsk a person to [7manswer or approve anything only through Joycraft's decision artifact (`node .joycraft/runtime/artifacts/cli.mjs`, see `.joycraft/references/artifacts.md#asking-questions`), in the project's question style. Every page that shows a person a document, a question or a decision comes from that engine: never write your own HTML page for one. Show every other document a person must read (a plan, spec set, report or review) as an engine page (`--doc`), never only as Markdown in chat, where the person works (see `.joycraft/references/artifacts.md#showing-a-page`), and say where it is.[27m"[39m
+
+[36m [2m❯[22m tests/text-ask-rule.test.ts:[2m25:18[22m[39m
+    [90m 23| [39m  it('[AC:spec-1-1] the managed ask line sends a choice to the decisio…
+    [90m 24| [39m    [35mconst[39m line [33m=[39m [34maskLine[39m()[33m;[39m
+    [90m 25| [39m    expect(line).toContain("Ask a person to choose between options onl…
+    [90m   | [39m                 [31m^[39m
+    [90m 26| [39m    [34mexpect[39m(line)[33m.[39m[34mtoContain[39m([33mEXCEPTION[39m)[33m;[39m
+    [90m 27| [39m    [34mexpect[39m(line)[33m.[39mnot[33m.[39m[34mtoContain[39m([33mOLD[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/text-ask-rule.test.ts[2m > [22mthe always-loaded ask rule matches the chat yes/no exception[2m > [22m[AC:spec-1-2] the references and the entry skill keep no second wording of the exception
+[31m[1mAssertionError[22m: .joycraft/references/workflow.md: expected '# Brief, slice and queue ## Context a…' not to match /quick yes\/no/no[39m
+
+[32m- Expected:[39m 
+/quick yes\/no/i
+
+[31m+ Received:[39m 
+"# Brief, slice and queue ## Context and decisions Read boundaries/context map before retrieving relevant existing decisions and facts. Preserve those homes. The feature brief owns current intent and its frontmatter `decisions:` is the single current decision-state authority. `docs/context/decision-log.md` may link to a decision with reusable rationale; visuals render the brief rather than keeping another answer database. Retain every requested goal. Track factual/agent-only work separately from the human-needed choice. A repair and a feature can share a brief and queue. Explicit assumptions permit exploration and understood work, but do not settle a material uncertainty. Keep questions contextual and short; use detail on demand. An open choice blocks only its affected commitments, so continue independent authorized work. States are `open`, `clarified`, `backlogged`, `discarded`, `assigned`. A clarified answer remains valid until materially affected by new intent or evidence. Reopen that same ID with the reason and affected specs/evidence, clearing the current answer; preserve prior rationale as history. Stop or revise affected production commitments, not unrelated work. Routine refinements within the answer do not require another approval. ## Decision artifacts Record each choice between options as a brief decision and ask it in the user's question style ([asking questions](artifacts.md#asking-questions)): one at a time or as a page, in the artifact or in chat. Save every answer to the brief, whatever the surface. Plain chat with no decision record is only for one quick yes/no or an open question with no options. The brief remains authoritative; artifact data selects what to show and does not copy the brief or hold independent answers. ## Interactive slices The optional `joycraft-ui-slice/scripts/serve.mjs` helper supports a JSON flow array under top-level `decisions:` in YAML frontmatter, as in the brief template. Each displayed record has `id`, `status`, `question`, `answer` (null or an option value), `options` (two or more `{value,label}` records) and `affected` (paths/IDs). Options may additionally have a concise `description`, `example`, `tradeoff`, `recommended: true` and `requiresNote: true`; a decision may have `context`, `why`, `details` and `recommendation` ([decisions](artifacts.md#decisions-and-view-data)). Other record fields and all text outside that array are preserved. Unsupported or malformed frontmatter is rejected; adapt the artifact to an existing project format instead of migrating it without cause. This is an authoring convention, not an additional shared runtime schema. Use the existing decision or review surface for an unanswered choice when it is already runnable and current; otherwise provide a self-contained HTML file. The shell previews it in an isolated iframe; the `choice` query parameter contains the selected option value. With no explicit decision id, the helper selects the first unanswered `open` or `assigned` decision, then advances to the next one when the brief changes. It presents a settled state when none remain; an explicit decision id stays bound. Selecting an option previews it; “Save choice” writes the answer and `clarified` status into the brief. Until that write succeeds, the on-screen choice is only a draft. No localStorage or separate answer file is used. The shell polls the current brief so another answer or relevant evidence change appears without relying on stale page state; it preserves a valid draft when an unrelated brief revision arrives. Reopening/reloading also reads the brief. The helper cannot create production authorization: use the answer only within the scope already authorized by the user. The helper binds loopback, checks its request token and origin, and refuses stale brief revisions. A clarified answer cannot be changed through this form. Reopen it in the brief explicitly, recording the reason and affected specs/evidence first. Backlogged/discarded choices are read-only. Keep the server private and stop it after feedback. It is a local authoring aid, not a production service. Inspect the render and relevant interactions with permitted tools. Record observed outcomes, viewport, route/state and limits. A screenshot or static render is enough for an appearance-only choice only when it is actually inspected; it cannot prove that the answer was saved. Ask concise visual-detail questions before making a pixel-sensitive choice when the available render leaves them material. Check both file state and reload. If a recorded tool breaks or is denied, mark required visual work UNVERIFIED and continue disjoint work; a limit the user agreed to is not UNVERIFIED. Never bypass a denial with another route. ## Commitment and queue Folder names in this guidance are defaults. A project's `joycraft.yaml` can move `paths.features`, `paths.archive` and `paths.context`; run `node .joycraft/runtime/config.mjs` once per session and use the folders it prints wherever a skill or reference says `docs/features`, `docs/archive` or `docs/context`. Use `docs/features/<slug>/specs/.joycraft-spec-queue.json` and the exact shapes in `.joycraft/contracts/types.d.ts`. Only `todo`, `in-review`, `done` are spec statuses, mirrored in spec frontmatter. Open or unknown decision state blocks affected specs. Assigned work needs its answer or explicit permission to work around it, recorded in the brief; backlogged/discarded scope is excluded. Criterion IDs are stable; requirement paths and heading anchors point to the source of the requirement, including clarified choices. Declare visual evidence for relevant UI claims and runtime evidence for persistence/behavior. Structural inspection alone cannot establish either. Keep the list complete against the request. Verification inputs include exact brief/spec, implementation, check and fixture paths; no globs. Include relevant files discovered during implementation. When a clarified answer or relevant evidence changes, update and recheck only the specs, criteria and inputs that depend on it; preserve independent completed or authorized work. For a shared requirement file containing independent work, an optional input `scope` can select governing heading subtrees and decision IDs using the [completion reference](completion.md). Include every current requirement that governs the spec; keep whole-file binding when that boundary is unclear. A selector narrows freshness binding, not human authority or review scope. Prepared worker packets carry the exact selected answered decision records; unanswered or ambiguous records remain visible limitations. New review subjects bind the target queue record and its transitive dependencies; legacy subjects retain their original strict binding. Use dependencies for real ordering, not to serialize independent repairs behind a visual decision. The implementation skill owns autonomous execution and the independent-review/completion path. A queue produced here is not evidence of successful behavior, authorization outside the request, or accepted completion. For each spec in an independent concurrent wave, set `execution: { \"parallel\": true }`; absent `execution` preserves legacy serial behavior. If required worker isolation is unavailable, replan the affected wave and set `execution.parallel` to `false` in the current queue before dispatch, recording the reason; otherwise leave it unstarted. The coordinator applies [worker isolation](worktrees.md) to that plan. "
+
+[36m [2m❯[22m tests/text-ask-rule.test.ts:[2m36:30[22m[39m
+    [90m 34| [39m      [35mconst[39m text [33m=[39m [34mflat[39m(file)[33m;[39m
+    [90m 35| [39m      [35mconst[39m rest [33m=[39m text[33m.[39m[34msplit[39m([33mEXCEPTION[39m)[33m.[39m[34mjoin[39m([32m' '[39m)[33m;[39m
+    [90m 36| [39m      [34mexpect[39m(rest[33m,[39m file)[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/quick yes\/no/i[39m)[33m;[39m
+    [90m   | [39m                             [31m^[39m
+    [90m 37| [39m      [34mexpect[39m(rest[33m,[39m file)[33m.[39mnot[33m.[39m[34mtoMatch[39m([36m/open question with no options/i[39m)[33m;[39m
+    [90m 38| [39m    }
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/text-ask-rule.test.ts[2m > [22mthe always-loaded ask rule matches the chat yes/no exception[2m > [22m[AC:spec-1-3] the pin tests compare against the current block, and their old blocks hold the old line
+[31m[1mAssertionError[22m: expected '- Ask a person to answer or approve a…' not to contain 'answer or approve anything only throu…'[39m
+
+Expected: [32m"answer or approve anything only through"[39m
+Received: [31m"[7m- Ask a person to [27manswer or approve anything only through[7m Joycraft's decision artifact (`node .joycraft/runtime/artifacts/cli.mjs`, see `.joycraft/references/artifacts.md#asking-questions`), in the project's question style. Every page that shows a person a document, a question or a decision comes from that engine: never write your own HTML page for one. Show every other document a person must read (a plan, spec set, report or review) as an engine page (`--doc`), never only as Markdown in chat, where the person works (see `.joycraft/references/artifacts.md#showing-a-page`), and say where it is.[27m"[39m
+
+[36m [2m❯[22m tests/text-ask-rule.test.ts:[2m42:27[22m[39m
+    [90m 40| [39m
+    [90m 41| [39m  it('[AC:spec-1-3] the pin tests compare against the current block, a…
+    [90m 42| [39m    [34mexpect[39m([34maskLine[39m())[33m.[39mnot[33m.[39m[34mtoContain[39m([33mOLD[39m)[33m;[39m
+    [90m   | [39m                          [31m^[39m
+    [90m 43| [39m    for (const file of ['tests/install-v1.test.ts', 'tests/runtime-tru…
+    [90m 44| [39m      [35mconst[39m text [33m=[39m [34mreadFileSync[39m([34mjoin[39m(repo[33m,[39m file)[33m,[39m [32m'utf8'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m   Start at [22m 17:41:00
+[2m   Duration [22m 281ms[2m (transform 18ms, setup 0ms, collect 14ms, tests 89ms, environment 0ms, prepare 45ms)[22m
+
+ ELIFECYCLE  Test failed. See above for more details.
+joycraft-evidence: {"wallMs":1409,"load":[5.03271484375,5.03271484375],"cores":14,"loaded":false,"argv":["pnpm","test","tests/text-ask-rule.test.ts"],"exitCode":1,"timedOut":false,"revision":"cb16b969cddc8e7d1e2bfbc546697d4bea219494","dirty":true}
