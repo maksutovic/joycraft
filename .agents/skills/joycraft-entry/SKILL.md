@@ -31,10 +31,9 @@ one line before any brief or scaffold, and run it on any project on request.
 Continue the user's work after setup; setup alone needs no brief, queue or
 scaffold.
 
-Before you assign work, reuse the explicit model, effort, role, concurrency and
-verification choices in `.joycraft/preferences.json`, if it exists. Then inspect
-what the host can run: planner, implementer, reviewer, testing, UI and fixtures.
-Preferences and fixtures marked unknown are not proof of availability. Until you
+Before you assign work, inspect what the host can run: planner, implementer,
+reviewer, testing, UI and fixtures. Fixtures marked unknown are not proof of
+availability. Until you
 see isolation work, use at most four workers and one UI worker. Acceptance needs
 a relevant inspected render and an independent review; if one cannot run, hold
 only that claim.

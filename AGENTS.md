@@ -45,14 +45,6 @@ pnpm build && node dist/cli.js init /tmp/test-project --yes   # try the CLI as n
 | Full suite | CI: Test workflow on the PR (tarball gates, OS matrix, upgrade from the published release) | .github/workflows/test.yml |
 | Reviewer benchmark | `node scripts/trial/reviewer-bench.mjs --subjects <subjects folder> --record` | Run when the reviewer agent, the verify skill or testing-review.md changes. The subjects are outside the repo. |
 
-## Execution Profile
-
-<!-- joycraft:execution-profile -->
-- claude: Swarms: decompose yes · implement yes · model opus 5.5 · effort high
-- codex: Swarms: decompose yes · implement yes · model 5.6 terra · effort medium
-- pi: Swarms: decompose yes · implement yes · model kimi-k3 · effort max
-<!-- /joycraft:execution-profile -->
-
 ## Context Map
 
 | Document | Read it when… |

@@ -332,9 +332,8 @@ Updates go through the Joycraft CLI; follow [update guidance](update.md). The
 installation manifest `.joycraft/installation.json` records the installed bytes;
 it is dispatch input, not proof that a review was independent.
 
-A new worker reads `.joycraft/preferences.json` before work, reuses explicit
-model, effort, role, concurrency, verification and question-style choices, and inspects the
-host's available planner, implementer, reviewer, testing, UI and fixture
-capabilities instead of assuming a model. It states unavailable roles plainly.
+A new worker reads `.joycraft/preferences.json` before work, reuses its
+question-style choice, and inspects the host's available planner, implementer,
+reviewer, testing, UI and fixture capabilities instead of assuming a model. It states unavailable roles plainly.
 Setup and upgrade never change accepted queues, decision state, user guidance or
 credentials.

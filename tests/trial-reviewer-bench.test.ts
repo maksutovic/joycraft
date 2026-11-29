@@ -258,7 +258,7 @@ describe('reviewer benchmark (sl3-07)', () => {
   // The Commands row is part of [AC:sl3-07-bench-current]; it holds before any run is recorded.
   it('AGENTS.md holds the reviewer benchmark row in ## Commands', () => {
     const agents = readFileSync(join(root, 'AGENTS.md'), 'utf8');
-    const commands = agents.slice(agents.indexOf('## Commands'), agents.indexOf('## Execution Profile'));
+    const commands = agents.slice(agents.indexOf('## Commands'), agents.indexOf('## Context Map'));
     expect(commands).toContain('| Reviewer benchmark | `node scripts/trial/reviewer-bench.mjs --subjects <subjects folder> --record` | Run when the reviewer agent, the verify skill or testing-review.md changes. The subjects are outside the repo. |');
   });
 
