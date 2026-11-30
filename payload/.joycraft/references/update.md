@@ -39,6 +39,10 @@ Use the version that the line or `latest` names:
 
 1. Run `npx joycraft@<latest> update . --plan --json`. Show the user the plan in
    short lists: files changed and files backed up. With `apply`, skip this display.
+   When the plan's `openQueues` is not empty, a feature queue has specs that are not
+   done, and they would follow the new rules. Name each feature and ask once: update
+   now, or after the queue. With `apply`, do not ask: wait until the queue ends, then
+   update.
 2. Run `npx joycraft@<latest> update . --yes`. If `kind` is `migration`, this prints a
    migration plan and stops: show the plan and follow its steps with the user. Never
    apply a migration without the user's yes.

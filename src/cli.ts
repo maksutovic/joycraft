@@ -8,6 +8,7 @@ import { detectLegacy, formatLegacyPlan, migrateLegacy, planLegacy, recoverLegac
 import { applyRollback, formatRollback, planRollback } from './rollback.js';
 import { GUARD_FLAG_HINT, guardQuestion, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { detectHost, HOST_LABELS, HOSTS, parseHosts, type Host } from './payload.js';
+import { openQueueLines, openQueues } from './open-queues.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf-8'));
@@ -150,6 +151,9 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   }
   const hosts = await chooseHosts(root, opts);
   const plan = planInstall(root, hosts);
+  // An unfinished queue would follow the new rules for its remaining specs.
+  const open = mode === 'update' ? await openQueues(root) : [];
+  const openLines = openQueueLines(open, plan.to.joycraft);
   if (opts.plan) {
     // Nothing records the hosts yet, so the check is told which ones were chosen.
     let wiring = await checkWiring(root, { hosts });
@@ -159,8 +163,8 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
       const findings = wiring.findings.filter((finding) => finding.check !== 'managed-block');
       wiring = { ...wiring, findings, wired: !findings.length };
     }
-    out(opts.json, { ...plan, wiring, ...(managedBlock ? { managedBlock } : {}) },
-      [formatPlan(plan), ...formatManagedBlock(managedBlock, { planned: true }), ...formatWiring(wiring, '  ', { planned: true })].join('\n'));
+    out(opts.json, { ...plan, wiring, ...(managedBlock ? { managedBlock } : {}), ...(mode === 'update' ? { openQueues: open } : {}) },
+      [formatPlan(plan), ...formatManagedBlock(managedBlock, { planned: true }), ...formatWiring(wiring, '  ', { planned: true }), ...openLines].join('\n'));
     return;
   }
   const guardAnswer = await answerGuard(plan.guard, opts);
@@ -175,7 +179,9 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
       [`Joycraft ${plan.to.joycraft} is up to date for ${hosts.join(', ')}.`, ...formatManagedBlock(managedBlock), ...formatWiring(wiring)].join('\n'));
     return;
   }
-  if (!(await approved(opts, formatPlan(plan), installed ? 'Update Joycraft?' : 'Install Joycraft?'))) return;
+  if (opts.yes && openLines.length) console.log(openLines.join('\n'));
+  const question = !installed ? 'Install Joycraft?' : openLines.length ? 'Update now? (No waits until the queue ends)' : 'Update Joycraft?';
+  if (!(await approved(opts, [formatPlan(plan), ...openLines].join('\n'), question))) return;
   const result = applyInstall(plan);
   // The CLI writes no entry file, except that `update` rewrites the text between
   // Joycraft's markers in AGENTS.md (backed up); the agent wires up the rest.
