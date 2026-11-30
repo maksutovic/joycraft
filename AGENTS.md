@@ -44,6 +44,7 @@ pnpm build && pnpm jc init /tmp/test-project --yes   # try the branch build in a
 | Focused test | `pnpm test tests/<file>.test.ts` | vitest.config.ts |
 | Project gate | `pnpm test && pnpm typecheck` | package.json |
 | Full suite | CI: Test workflow on the PR (tarball gates, OS matrix, upgrade from the published release) | .github/workflows/test.yml |
+| Fixture run | `node scripts/trial/fixture.mjs` | Before a release PR: try the branch build in fresh and upgraded temp projects (`docs/guides/releasing.md`) |
 | Reviewer benchmark | `node scripts/trial/reviewer-bench.mjs --subjects <subjects folder> --record` | Run when the reviewer agent, the verify skill or testing-review.md changes. The subjects are outside the repo: `docs/context/institutional-knowledge.md` says where. |
 
 ## Context Map
