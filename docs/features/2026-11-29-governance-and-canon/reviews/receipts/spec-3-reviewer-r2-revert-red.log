@@ -1,0 +1,35 @@
+
+> joycraft@1.13.1 test /private/tmp/claude-501/-Users-compiler-Developer-Joycraft/85f58532-404b-4690-a29f-e45bebd900b5/scratchpad/r3r2
+> vitest tests/update-open-queue.test.ts
+
+
+ RUN  v3.2.4 /private/tmp/claude-501/-Users-compiler-Developer-Joycraft/85f58532-404b-4690-a29f-e45bebd900b5/scratchpad/r3r2
+
+ ❯ tests/update-open-queue.test.ts (4 tests | 1 failed) 1137ms
+   ✓ update names unfinished feature queues > [AC:open-queue-detect] counts specs not done per feature, skips done and broken queues, and reads paths.features 33ms
+   ✓ update names unfinished feature queues > [AC:plan-line-json] update --plan prints one line per open feature and --json lists openQueues  367ms
+   × update names unfinished feature queues > [AC:interactive-and-yes] --yes prints the line and updates; no terminal and no --yes changes nothing; init never prints it 326ms
+     → Unexpected non-whitespace character after JSON at position 2 (line 1 column 3)
+   ✓ update names unfinished feature queues > [AC:update-reference] update.md asks once about open queues, and automatic updates wait for the queue 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/update-open-queue.test.ts > update names unfinished feature queues > [AC:interactive-and-yes] --yes prints the line and updates; no terminal and no --yes changes nothing; init never prints it
+SyntaxError: Unexpected non-whitespace character after JSON at position 2 (line 1 column 3)
+ ❯ tests/update-open-queue.test.ts:91:25
+     89|     const applied_json = run(json, 'update', '.', '--yes', '--json');
+     90|     expect(applied_json.status).toBe(0);
+     91|     const parsed = JSON.parse(applied_json.stdout);
+       |                         ^
+     92|     expect(parsed.status).toBe('applied');
+     93|     expect(parsed.openQueues).toEqual([{ feature: 'search', notDone: 1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  16:28:38
+   Duration  1.38s (transform 37ms, setup 0ms, collect 25ms, tests 1.14s, environment 0ms, prepare 47ms)
+
+ ELIFECYCLE  Test failed. See above for more details.
