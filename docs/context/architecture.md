@@ -34,7 +34,7 @@ payload/  ← the source of the installed skills, runtime and references; edit h
 | `scripts/automatic-release.mjs` + `scripts/release-preparation.mjs` + `scripts/release-verification.mjs` | Version preparation, retained tarball, and consumer verification (the previous version's `init` runs with `--yes`) |
 | `scripts/verify-publication.mjs` + `scripts/release-report.mjs` | Registry visibility checks and report reuse across publish attempts |
 | `.claude/skills/release-docs-sync/` + `.agents/skills/release-docs-sync/` | Repo-local maintainer skill, committed by hand (keep both copies identical); never shipped |
-| `.claude/`, `.agents/`, `.joycraft/` | This repo's own Joycraft install, written by `node dist/cli.js update .`; update it with the CLI, never by hand |
+| `.claude/`, `.agents/`, `.joycraft/` | This repo's own Joycraft install, at the newest npm release: `npx joycraft@latest update . --yes` after each release, never the branch build and never by hand |
 | `docs/features/<slug>/specs/` | Atomic specs for building Joycraft itself |
 
 ## Folders

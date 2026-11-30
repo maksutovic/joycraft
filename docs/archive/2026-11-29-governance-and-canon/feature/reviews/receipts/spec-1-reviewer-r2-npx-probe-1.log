@@ -1,0 +1,8 @@
+{"name":"joycraft","version":"0.0.0-local","bin":{"joycraft":"bin/x.js"}}
+--- npx joycraft --version (package named joycraft, no link)
+LOCAL-BIN
+exit 0
+--- npx joycraft@latest --version (same folder)
+1.13.1
+exit 0
+joycraft-evidence: {"wallMs":637,"load":[8.9775390625,8.9775390625],"cores":14,"loaded":false,"argv":["sh","/private/tmp/claude-501/-Users-compiler-Developer-Joycraft/85f58532-404b-4690-a29f-e45bebd900b5/scratchpad/npxprobe.sh"],"exitCode":0,"timedOut":false,"revision":"915e58de4837e0a51858afb4a42dddd414721abc","dirty":true}

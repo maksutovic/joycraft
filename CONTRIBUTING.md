@@ -22,7 +22,7 @@ pnpm typecheck
 pnpm build
 
 # Test locally (simulate npx joycraft update)
-pnpm build && node dist/cli.js init /tmp/test-project --harness codex --yes
+pnpm build && pnpm jc init /tmp/test-project --harness codex --yes
 ```
 
 ## Development Workflow

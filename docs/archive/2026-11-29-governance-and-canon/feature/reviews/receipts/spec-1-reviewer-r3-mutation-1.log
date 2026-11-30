@@ -1,0 +1,52 @@
+
+ RUN  v3.2.4 /private/tmp/claude-501/-Users-compiler-Developer-Joycraft/85f58532-404b-4690-a29f-e45bebd900b5/scratchpad/mut3
+
+ ❯ tests/repo-governance.test.ts (5 tests | 1 failed) 7ms
+   ✓ this repository is governed by the published release > [AC:no-self-link] has no self-link, and pnpm jc runs the branch build 1ms
+   × this repository is governed by the published release > [AC:rules-published-release] Rules name the npm release and never the branch update 4ms
+     → expected '## Commands\n\n```bash\npnpm install …' to contain 'pnpm jc init /tmp/test-project --yes'
+   ✓ this repository is governed by the published release > [AC:bare-npx-trap] Rules and dangerous assumptions warn that bare npx joycraft runs the branch here 0ms
+   ✓ this repository is governed by the published release > [AC:payload-not-instructions] Rules say payload/ is the product, not instructions 0ms
+   ✓ this repository is governed by the published release > [AC:decision-superseded] the decision log supersedes the 2026-11-27 dogfood row 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/repo-governance.test.ts > this repository is governed by the published release > [AC:rules-published-release] Rules name the npm release and never the branch update
+AssertionError: expected '## Commands\n\n```bash\npnpm install …' to contain 'pnpm jc init /tmp/test-project --yes'
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- pnpm jc init /tmp/test-project --yes[39m
+[31m+ ## Commands[39m
+[31m+[39m
+[31m+ ```bash[39m
+[31m+ pnpm install && pnpm build && pnpm typecheck && pnpm test[39m
+[31m+ pnpm build && node dist/cli.js init /tmp/test-project --yes   # try the branch build in a temp folder[39m
+[31m+ ```[39m
+[31m+[39m
+[31m+ | Check | Command | Source |[39m
+[31m+ |---|---|---|[39m
+[31m+ | Focused test | `pnpm test tests/<file>.test.ts` | vitest.config.ts |[39m
+[31m+ | Project gate | `pnpm test && pnpm typecheck` | package.json |[39m
+[31m+ | Full suite | CI: Test workflow on the PR (tarball gates, OS matrix, upgrade from the published release) | .github/workflows/test.yml |[39m
+[31m+ | Fixture run | `node scripts/trial/fixture.mjs` | Before a release PR: try the branch build in fresh and upgraded temp projects (`docs/guides/releasing.md`) |[39m
+[31m+ | Reviewer benchmark | `node scripts/trial/reviewer-bench.mjs --subjects <subjects folder> --record` | Run when the reviewer agent, the verify skill or testing-review.md changes. The subjects are outside the repo: `docs/context/institutional-knowledge.md` says where. |[39m
+[31m+[39m
+
+ ❯ tests/repo-governance.test.ts:34:22
+     32|     expect(rules).toContain('scripts/trial/fixture.mjs');
+     33|     const commands = section(agents, 'Commands');
+     34|     expect(commands).toContain('pnpm jc init /tmp/test-project --yes');
+       |                      ^
+     35|     expect(commands).not.toContain('node dist/cli.js init');
+     36|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  16:34:43
+   Duration  232ms (transform 24ms, setup 0ms, collect 22ms, tests 7ms, environment 0ms, prepare 52ms)
+

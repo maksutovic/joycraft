@@ -1,0 +1,44 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { payloadRoot } from './payload.js';
+
+/** A feature whose queue still has specs that are not done. */
+export interface OpenQueue { feature: string; notDone: number }
+
+const QUEUE = join('specs', '.joycraft-spec-queue.json');
+
+/** The project's features folder: joycraft.yaml `paths.features`, read by this package's own config reader; else the default. */
+async function featuresFolder(root: string): Promise<string> {
+  try {
+    const config = await import(pathToFileURL(join(payloadRoot(), '.joycraft', 'runtime', 'config.mjs')).href);
+    return config.readConfig(root).paths.features;
+  } catch {
+    return 'docs/features';
+  }
+}
+
+/**
+ * Features whose queue has a spec not `done` (`todo` or `in-review`). Read only;
+ * an unreadable queue is skipped. Updating now would make the rest of such a
+ * queue follow the new rules.
+ */
+export async function openQueues(root: string): Promise<OpenQueue[]> {
+  const home = join(root, await featuresFolder(root));
+  if (!existsSync(home)) return [];
+  const open: OpenQueue[] = [];
+  for (const entry of readdirSync(home, { withFileTypes: true }).filter((item) => item.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
+    const file = join(home, entry.name, QUEUE);
+    if (!existsSync(file)) continue;
+    try {
+      const queue = JSON.parse(readFileSync(file, 'utf8'));
+      const notDone = (Array.isArray(queue.specs) ? queue.specs : []).filter((spec: { status?: unknown }) => spec?.status !== 'done').length;
+      if (notDone) open.push({ feature: typeof queue.feature === 'string' ? queue.feature : entry.name, notDone });
+    } catch { /* an unreadable queue names nothing */ }
+  }
+  return open;
+}
+
+export function openQueueLines(open: readonly OpenQueue[], version: string): string[] {
+  return open.map(({ feature, notDone }) => `${notDone} specs in ${feature} are not done. If you update now, they follow Joycraft ${version} rules. You can update after the queue.`);
+}

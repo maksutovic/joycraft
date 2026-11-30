@@ -1,0 +1,19 @@
+update-exit=0
+2 specs in search are not done. If you update now, they follow Joycraft 1.13.1 rules. You can update after the queue.
+<anonymous_script>:1
+2 specs in search are not done. If you update now, they follow Joycraft 1.13.1 rules. You can update after the queue.
+  ^
+
+SyntaxError: Unexpected non-whitespace character after JSON at position 2 (line 1 column 3)
+    at JSON.parse (<anonymous>)
+    at [eval]:1:6
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3
+
+Node.js v24.22.0
+joycraft-evidence: {"wallMs":93,"load":[10.27392578125,10.27392578125],"cores":14,"loaded":false,"argv":["bash","-c","cd /private/tmp/claude-501/-Users-compiler-Developer-Joycraft/85f58532-404b-4690-a29f-e45bebd900b5/scratchpad/r3/p1 && echo old > .joycraft/references/update.md && node /private/tmp/claude-501/-Users-compiler-Developer-Joycraft/85f58532-404b-4690-a29f-e45bebd900b5/scratchpad/r3/dist/cli.js update . --yes --json > out.json; echo update-exit=$?; head -1 out.json; node -e \"JSON.parse(require('fs').readFileSync('out.json','utf8'))\""],"exitCode":1,"timedOut":false,"revision":"e851c3243298819e4e07b115702dad9362f897d5","dirty":true}

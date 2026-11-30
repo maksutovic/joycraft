@@ -7,6 +7,28 @@ claim that a release has shipped.
 
 ---
 
+## 1.14.0 — Update names unfinished queues
+
+### Added
+
+- **Update names unfinished queues.** `update` now lists each feature whose queue
+  has specs that are not done: "2 specs in search are not done. If you update now,
+  they follow Joycraft 1.14.0 rules. You can update after the queue." `update --plan
+  --json` gives the same facts as `openQueues: [{ feature, notDone }]`. In a
+  terminal the question becomes "Update now? (No waits until the queue ends)".
+  The agent's update steps ask once when `openQueues` is not empty, and automatic
+  updates wait until the queue ends. Before, an update in the middle of a queue made
+  the remaining specs follow new rules without a word.
+
+### Changed (this repository only)
+
+- The Joycraft repository runs the newest published release, not the branch build.
+  The `joycraft: link:` devDependency from 1.13.1 is removed: `npx joycraft@latest`
+  updates the repository's own install, and `pnpm jc` runs the branch build on
+  purpose. Nothing changes for projects that install Joycraft.
+
+---
+
 ## 1.13.1 — npx joycraft works inside the Joycraft repository
 
 Inside the Joycraft repository, `npx joycraft` used to fail with "command not

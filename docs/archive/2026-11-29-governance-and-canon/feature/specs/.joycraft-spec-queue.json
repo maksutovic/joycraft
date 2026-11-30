@@ -1,0 +1,324 @@
+{
+  "schemaVersion": 1,
+  "feature": "2026-11-29-governance-and-canon",
+  "specs": [
+    {
+      "id": 1,
+      "file": "01-stable-governance.md",
+      "depends_on": [],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-governance-and-canon/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "package.json",
+            "kind": "code"
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "kind": "code"
+          },
+          {
+            "path": "AGENTS.md",
+            "kind": "code"
+          },
+          {
+            "path": "docs/context/decision-log.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/repo-governance.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "docs/context/dangerous-assumptions.md",
+            "kind": "code"
+          },
+          {
+            "path": "docs/context/architecture.md",
+            "kind": "code"
+          },
+          {
+            "path": "CONTRIBUTING.md",
+            "kind": "code"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "no-self-link",
+            "requirement": {
+              "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "rules-published-release",
+            "requirement": {
+              "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "payload-not-instructions",
+            "requirement": {
+              "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "decision-superseded",
+            "requirement": {
+              "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "bare-npx-trap",
+            "requirement": {
+              "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-30T00:21:08.995Z"
+      },
+      "reopened": [
+        {
+          "at": "2026-11-30T00:33:14.889Z",
+          "reason": "Spec 2 added the Fixture run row to the AGENTS.md Commands table, an accepted input of spec 1",
+          "report": {
+            "path": "docs/features/2026-11-29-governance-and-canon/specs/review-1-r2.report.json",
+            "sha256": "93001cb694f85b69b99b3e75d55996cc9494286906e817193831241db3be57f0"
+          },
+          "changed": [
+            "AGENTS.md"
+          ]
+        }
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-governance-and-canon/specs/review-1-r3.report.json",
+        "sha256": "83a5eb5a2e0a16d647cfec48698f1957560f9ceb06f17ad41a1e647b14edfb3f"
+      }
+    },
+    {
+      "id": 2,
+      "file": "02-fixture-project.md",
+      "depends_on": [
+        1
+      ],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-governance-and-canon/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/2026-11-29-governance-and-canon/specs/02-fixture-project.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "scripts/trial/fixture.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "docs/guides/releasing.md",
+            "kind": "code"
+          },
+          {
+            "path": "AGENTS.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/trial-fixture.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "fixture-projects",
+            "requirement": {
+              "path": "docs/features/2026-11-29-governance-and-canon/specs/02-fixture-project.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "published-step-stub",
+            "requirement": {
+              "path": "docs/features/2026-11-29-governance-and-canon/specs/02-fixture-project.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "checklist",
+            "requirement": {
+              "path": "docs/features/2026-11-29-governance-and-canon/specs/02-fixture-project.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "release-guide",
+            "requirement": {
+              "path": "docs/features/2026-11-29-governance-and-canon/specs/02-fixture-project.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-30T00:33:10.636Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-governance-and-canon/specs/review-2-r2.report.json",
+        "sha256": "cedc0fca37eba05b26bd8eee9a04c04d5edce10fcc07264860c29df5bd2b2bea"
+      }
+    },
+    {
+      "id": 3,
+      "file": "03-update-open-queue.md",
+      "depends_on": [],
+      "status": "done",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/2026-11-29-governance-and-canon/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/2026-11-29-governance-and-canon/specs/03-update-open-queue.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "src/cli.ts",
+            "kind": "code"
+          },
+          {
+            "path": "src/open-queues.ts",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/update.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/status.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/update-open-queue.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "payload/PIN",
+            "kind": "code"
+          },
+          {
+            "path": "tests/install-v1.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "open-queue-detect",
+            "requirement": {
+              "path": "docs/features/2026-11-29-governance-and-canon/specs/03-update-open-queue.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "plan-line-json",
+            "requirement": {
+              "path": "docs/features/2026-11-29-governance-and-canon/specs/03-update-open-queue.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "interactive-and-yes",
+            "requirement": {
+              "path": "docs/features/2026-11-29-governance-and-canon/specs/03-update-open-queue.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "update-reference",
+            "requirement": {
+              "path": "docs/features/2026-11-29-governance-and-canon/specs/03-update-open-queue.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-11-30T00:22:29.326Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-governance-and-canon/specs/review-3-r2.report.json",
+        "sha256": "54a81574954961d0b5237e1a113f410f2a5d24aa76a22ddf19c39ec0ca33df13"
+      }
+    }
+  ]
+}
