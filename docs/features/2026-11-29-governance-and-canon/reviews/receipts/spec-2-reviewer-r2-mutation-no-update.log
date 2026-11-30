@@ -1,0 +1,37 @@
+
+ RUN  v3.2.4 /private/tmp/claude-501/-Users-compiler-Developer-Joycraft/85f58532-404b-4690-a29f-e45bebd900b5/scratchpad/mut-r2
+
+ ❯ tests/trial-fixture.test.ts (6 tests | 1 failed) 2220ms
+   × fixture project for the branch build > [AC:fixture-projects] makes fresh/ and upgrade/ Git projects with the branch version installed 568ms
+     → expected '0.0.1' to be '1.13.1' // Object.is equality
+   ✓ fixture project for the branch build > [AC:published-step-stub] a failed published install stops with one line naming the command; fresh/ stays usable  353ms
+   ✓ fixture project for the branch build > [AC:checklist] prints the fixture path and a checklist of at most 8 lines  543ms
+   ✓ fixture project for the branch build > [AC:fixture-projects] a second run with the same version stops and names the existing folder  544ms
+   ✓ fixture project for the branch build > [review-2] --base with no folder stops with one line 26ms
+   ✓ fixture project for the branch build > [AC:release-guide] the release guide and AGENTS.md name the fixture step 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/trial-fixture.test.ts > fixture project for the branch build > [AC:fixture-projects] makes fresh/ and upgrade/ Git projects with the branch version installed
+AssertionError: expected '0.0.1' to be '1.13.1' // Object.is equality
+
+Expected: "1.13.1"
+Received: "0.0.1"
+
+ ❯ tests/trial-fixture.test.ts:53:37
+     51|       const dir = join(result.folder, name);
+     52|       for (const file of ['package.json', 'src/sum.js', 'test/sum.test…
+     53|       expect(installedVersion(dir)).toBe(version);
+       |                                     ^
+     54|     }
+     55|     // upgrade/: the app, then the published install, each committed; …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  16:37:13
+   Duration  2.41s (transform 18ms, setup 0ms, collect 20ms, tests 2.22s, environment 0ms, prepare 33ms)
+
+exit=1
