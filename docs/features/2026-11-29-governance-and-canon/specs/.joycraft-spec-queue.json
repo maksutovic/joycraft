@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-stable-governance.md",
       "depends_on": [],
-      "status": "done",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -110,10 +110,19 @@
       "submitted": {
         "at": "2026-11-30T00:21:08.995Z"
       },
-      "acceptedReport": {
-        "path": "docs/features/2026-11-29-governance-and-canon/specs/review-1-r2.report.json",
-        "sha256": "93001cb694f85b69b99b3e75d55996cc9494286906e817193831241db3be57f0"
-      }
+      "reopened": [
+        {
+          "at": "2026-11-30T00:33:14.889Z",
+          "reason": "Spec 2 added the Fixture run row to the AGENTS.md Commands table, an accepted input of spec 1",
+          "report": {
+            "path": "docs/features/2026-11-29-governance-and-canon/specs/review-1-r2.report.json",
+            "sha256": "93001cb694f85b69b99b3e75d55996cc9494286906e817193831241db3be57f0"
+          },
+          "changed": [
+            "AGENTS.md"
+          ]
+        }
+      ]
     },
     {
       "id": 2,
