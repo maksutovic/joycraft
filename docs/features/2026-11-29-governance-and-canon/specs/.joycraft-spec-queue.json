@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-stable-governance.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -122,7 +122,11 @@
             "AGENTS.md"
           ]
         }
-      ]
+      ],
+      "acceptedReport": {
+        "path": "docs/features/2026-11-29-governance-and-canon/specs/review-1-r3.report.json",
+        "sha256": "83a5eb5a2e0a16d647cfec48698f1957560f9ceb06f17ad41a1e647b14edfb3f"
+      }
     },
     {
       "id": 2,

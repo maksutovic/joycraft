@@ -1,0 +1,39 @@
+
+ RUN  v3.2.4 /private/tmp/claude-501/-Users-compiler-Developer-Joycraft/85f58532-404b-4690-a29f-e45bebd900b5/scratchpad/mut2
+
+ ❯ tests/trial-fixture.test.ts (5 tests | 1 failed) 2340ms
+   ✓ fixture project for the branch build > [AC:fixture-projects] makes fresh/ and upgrade/ Git projects with the branch version installed  593ms
+   × fixture project for the branch build > [AC:published-step-stub] a failed published install stops with one line naming the command; fresh/ stays usable 380ms
+     → expected [Function] to throw error matching /^The published install failed: npx jo…/ but got 'Command failed: git -c user.name=Joyc…'
+   ✓ fixture project for the branch build > [AC:checklist] prints the fixture path and a checklist of at most 8 lines  581ms
+   ✓ fixture project for the branch build > [AC:fixture-projects] a second run with the same version stops and names the existing folder  597ms
+   ✓ fixture project for the branch build > [AC:release-guide] the release guide and AGENTS.md name the fixture step 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/trial-fixture.test.ts > fixture project for the branch build > [AC:published-step-stub] a failed published install stops with one line naming the command; fresh/ stays usable
+AssertionError: expected [Function] to throw error matching /^The published install failed: npx jo…/ but got 'Command failed: git -c user.name=Joyc…'
+
+[32m- Expected:[39m 
+/^The published install failed: npx joycraft@latest init \. --yes --harness claude \(registry unreachable\)$/
+
+[31m+ Received:[39m 
+"Command failed: git -c user.name=Joycraft fixture -c user.email=fixture@localhost commit -q -m chore: install the published Joycraft"
+
+ ❯ tests/trial-fixture.test.ts:57:5
+     55|     const where = base();
+     56|     const failing = { ...stubs(lines), base: where, publishedInstall: …
+     57|     await expect(setupFixture(failing)).rejects.toThrow(/^The publishe…
+       |     ^
+     58|     expect(installedVersion(join(where, `joycraft-fixture-${version}`,…
+     59|   }, 60000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  16:34:32
+   Duration  2.53s (transform 17ms, setup 0ms, collect 19ms, tests 2.34s, environment 0ms, prepare 34ms)
+
+exit=1

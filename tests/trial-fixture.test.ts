@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -29,7 +29,13 @@ const stubs = (lines: string[]) => ({
   build: false,
   pack: async (folder: string) => join(folder, `joycraft-${version}.tgz`),
   branchCli,
-  publishedInstall: async (cwd: string) => branchCli(['init', '.', '--harness', 'claude', '--yes'], cwd),
+  // A stand-in release that differs from the branch: an older version and one stale file.
+  publishedInstall: async (cwd: string) => {
+    branchCli(['init', '.', '--harness', 'claude', '--yes'], cwd);
+    const manifest = join(cwd, '.joycraft/installation.json');
+    writeFileSync(manifest, JSON.stringify({ ...JSON.parse(readFileSync(manifest, 'utf8')), joycraft: '0.0.1' }, null, 2));
+    writeFileSync(join(cwd, '.joycraft/references/update.md'), 'released text\n');
+  },
   log: (line: string) => lines.push(line),
 });
 const installedVersion = (dir: string) => JSON.parse(readFileSync(join(dir, '.joycraft/installation.json'), 'utf8')).joycraft;
@@ -46,15 +52,19 @@ describe('fixture project for the branch build', () => {
       for (const file of ['package.json', 'src/sum.js', 'test/sum.test.js']) expect(existsSync(join(dir, file)), `${name}/${file}`).toBe(true);
       expect(installedVersion(dir)).toBe(version);
     }
-    // upgrade/: the app, then the published install, each committed before the branch update.
-    expect(commits(join(result.folder, 'upgrade'))).toBeGreaterThanOrEqual(2);
+    // upgrade/: the app, then the published install, each committed; the branch update then changes it.
+    const upgrade = join(result.folder, 'upgrade');
+    expect(commits(upgrade)).toBe(2);
+    expect(execFileSync('git', ['show', 'HEAD:.joycraft/installation.json'], { cwd: upgrade, encoding: 'utf8' })).toContain('"joycraft": "0.0.1"');
+    expect(readFileSync(join(upgrade, '.joycraft/references/update.md'), 'utf8')).not.toBe('released text\n');
   }, 60000);
 
   it('[AC:published-step-stub] a failed published install stops with one line naming the command; fresh/ stays usable', async () => {
     const lines: string[] = [];
     const where = base();
     const failing = { ...stubs(lines), base: where, publishedInstall: async () => { throw new Error('registry unreachable'); } };
-    await expect(setupFixture(failing)).rejects.toThrow(/^The published install failed: npx joycraft@latest init \. --yes --harness claude \(registry unreachable\)$/);
+    const folder = join(where, `joycraft-fixture-${version}`);
+    await expect(setupFixture(failing)).rejects.toThrow(`The published install failed: npx joycraft@latest init . --yes --harness claude (registry unreachable). Delete ${folder} before the next run.`);
     expect(installedVersion(join(where, `joycraft-fixture-${version}`, 'fresh'))).toBe(version);
   }, 60000);
 
@@ -75,6 +85,12 @@ describe('fixture project for the branch build', () => {
     await setupFixture({ ...stubs([]), base: where });
     await expect(setupFixture({ ...stubs([]), base: where })).rejects.toThrow(`A fixture for ${version} already exists: ${join(where, `joycraft-fixture-${version}`)}`);
   }, 60000);
+
+  it('[review-2] --base with no folder stops with one line', () => {
+    const result = spawnSync(process.execPath, [join(repo, 'scripts/trial/fixture.mjs'), '--base'], { encoding: 'utf8' });
+    expect(result.status).toBe(1);
+    expect(result.stderr.trim()).toBe('--base needs a folder: node scripts/trial/fixture.mjs --base <dir>');
+  });
 
   it('[AC:release-guide] the release guide and AGENTS.md name the fixture step', () => {
     const guide = readFileSync(join(repo, 'docs/guides/releasing.md'), 'utf8');

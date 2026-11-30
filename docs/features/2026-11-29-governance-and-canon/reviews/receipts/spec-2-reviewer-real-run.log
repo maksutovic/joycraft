@@ -1,0 +1,9 @@
+Fixture ready: /private/tmp/claude-501/fixture-review-spec2/joycraft-fixture-1.13.1
+Branch build 1.13.1 is installed in fresh/ (init) and upgrade/ (published release, then update).
+1. In fresh/, open your agent and run one small job (for example: "add a subtract function").
+2. In upgrade/, run one short feature: a brief, 2 specs, review and session end.
+3. Check that each new rule in the release notes shows up and nothing old breaks.
+4. Note any problem in the feature brief before you open the release PR.
+5. Delete the folder when you are done: rm -rf /private/tmp/claude-501/fixture-review-spec2/joycraft-fixture-1.13.1
+node scripts/trial/fixture.mjs --base $B  1.89s user 0.88s system 87% cpu 3.175 total
+exit=0

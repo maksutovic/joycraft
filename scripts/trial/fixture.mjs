@@ -91,7 +91,7 @@ export async function setupFixture({
   try {
     await publishedInstall(upgrade);
   } catch (error) {
-    throw new Error(`The published install failed: npx joycraft@latest ${PUBLISHED.join(' ')} (${error.message.trim().split('\n')[0]})`);
+    throw new Error(`The published install failed: npx joycraft@latest ${PUBLISHED.join(' ')} (${error.message.trim().split('\n')[0]}). Delete ${folder} before the next run.`);
   }
   commit(upgrade, 'chore: install the published Joycraft');
   await cli(['update', '.', '--yes'], upgrade);
@@ -111,6 +111,10 @@ export async function setupFixture({
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const at = args.indexOf('--base');
+  if (at >= 0 && (!args[at + 1] || args[at + 1].startsWith('--'))) {
+    console.error('--base needs a folder: node scripts/trial/fixture.mjs --base <dir>');
+    process.exit(1);
+  }
   setupFixture({ base: at < 0 ? tmpdir() : path.resolve(args[at + 1]) }).catch((error) => {
     console.error(error.message);
     process.exit(1);
