@@ -175,7 +175,7 @@
       "id": 3,
       "file": "03-update-open-queue.md",
       "depends_on": [],
-      "status": "todo",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -257,6 +257,9 @@
             ]
           }
         ]
+      },
+      "submitted": {
+        "at": "2026-11-30T00:22:29.326Z"
       }
     }
   ]
