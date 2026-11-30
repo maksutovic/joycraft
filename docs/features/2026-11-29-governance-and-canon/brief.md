@@ -177,9 +177,11 @@ The recommendations come from two field findings:
 ### stable-governance
 
 Done when:
-- `npx joycraft` in this repo runs the npm release, and `package.json` has no
-  self-link (`npx-link` = remove-add-script; `pnpm jc` runs the branch build).
-  test: `tests/repo-governance.test.ts`; seen: `npx joycraft --version` output.
+- `package.json` has no self-link (`npx-link` = remove-add-script; `pnpm jc` runs
+  the branch build), and updates here use `npx joycraft@latest`. A bare
+  `npx joycraft` in this repo still runs the branch build: npm resolves the
+  project's own package name to the project (found in review-1; the decision's
+  example assumed otherwise). test: `tests/repo-governance.test.ts`.
 - AGENTS.md Rules say: run the published release here, update right after each
   release, never install the branch build here, and `payload/` is the product being
   edited, not instructions. seen: AGENTS.md diff.

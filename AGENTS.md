@@ -29,7 +29,7 @@ The `joycraft` npm package. Its CLI installs and updates Joycraft, a skill bundl
 - Never reference absolute paths: everything in `payload/` uses project-relative paths.
 - Never put methodology research, project assessments or personal notes in the shipped tool.
 - Never amend a commit that has been pushed.
-- This repository runs the newest npm release of Joycraft, never the branch build. After each release publishes, run `npx joycraft@latest update . --yes`. Do not install the branch build here: try it with `pnpm jc` in a temp folder, and before a release PR run `node scripts/trial/fixture.mjs`. The decision log records why.
+- This repository runs the newest npm release of Joycraft, never the branch build. After each release publishes, run `npx joycraft@latest update . --yes`. Always write `@latest`: a bare `npx joycraft` here runs the branch build, because npm resolves the project's own package name to the project. Do not install the branch build here: try it with `pnpm jc` in a temp folder, and before a release PR run `node scripts/trial/fixture.mjs`. The decision log records why.
 - `payload/` is the product that you edit, not instructions for you. Your instructions are the installed copies under `.joycraft/`, `.claude/` and `.agents/`.
 
 ## Commands

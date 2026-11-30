@@ -35,6 +35,11 @@ describe('this repository is governed by the published release', () => {
     expect(commands).not.toContain('node dist/cli.js init');
   });
 
+  it('[AC:bare-npx-trap] Rules and dangerous assumptions warn that bare npx joycraft runs the branch here', () => {
+    expect(section(read('AGENTS.md'), 'Rules')).toContain('a bare `npx joycraft` here runs the branch build');
+    expect(read('docs/context/dangerous-assumptions.md')).toMatch(/^\| A bare `npx joycraft` in this repo runs the npm release \|/m);
+  });
+
   it('[AC:payload-not-instructions] Rules say payload/ is the product, not instructions', () => {
     const rules = section(read('AGENTS.md'), 'Rules');
     expect(rules).toMatch(/`payload\/` is the product[^\n]*not instructions/);

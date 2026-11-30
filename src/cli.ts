@@ -179,7 +179,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
       [`Joycraft ${plan.to.joycraft} is up to date for ${hosts.join(', ')}.`, ...formatManagedBlock(managedBlock), ...formatWiring(wiring)].join('\n'));
     return;
   }
-  if (opts.yes && openLines.length) console.log(openLines.join('\n'));
+  if (opts.yes && !opts.json && openLines.length) console.log(openLines.join('\n'));
   const question = !installed ? 'Install Joycraft?' : openLines.length ? 'Update now? (No waits until the queue ends)' : 'Update Joycraft?';
   if (!(await approved(opts, [formatPlan(plan), ...openLines].join('\n'), question))) return;
   const result = applyInstall(plan);
@@ -187,7 +187,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   // Joycraft's markers in AGENTS.md (backed up); the agent wires up the rest.
   const managedBlock = mode === 'update' ? await refreshManagedBlock(root, { backup: result.backup }) : null;
   const wiring = await checkWiring(root);
-  out(opts.json, { status: 'applied', exitCode: 0, version: plan.to.joycraft, hosts, ...result, wiring, ...(managedBlock ? { managedBlock } : {}) }, [
+  out(opts.json, { status: 'applied', exitCode: 0, version: plan.to.joycraft, hosts, ...result, wiring, ...(managedBlock ? { managedBlock } : {}), ...(mode === 'update' ? { openQueues: open } : {}) }, [
     `${installed ? 'Updated' : 'Installed'} Joycraft ${plan.to.joycraft} for ${hosts.join(', ')}: ${result.written.length} written, ${result.removed.length} removed.`,
     ...(result.backup ? [`Previous files are in ${result.backup}/.`] : []),
     ...formatManagedBlock(managedBlock),

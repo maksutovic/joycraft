@@ -1,0 +1,88 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/claude-501/-Users-compiler-Developer-Joycraft/85f58532-404b-4690-a29f-e45bebd900b5/scratchpad/mut[39m
+
+ [31m❯[39m tests/repo-governance.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m2 failed[39m[2m)[22m[32m 7[2mms[22m[39m
+   [32m✓[39m this repository is governed by the published release[2m > [22m[AC:no-self-link] has no self-link, and pnpm jc runs the branch build[32m 1[2mms[22m[39m
+[31m   [31m×[31m this repository is governed by the published release[2m > [22m[AC:rules-published-release] Rules name the npm release and never the branch update[39m[32m 4[2mms[22m[39m
+[31m     → expected '## Rules\n\n- While a spec is built, …' not to contain 'dist/cli.js update'[39m
+[31m   [31m×[31m this repository is governed by the published release[2m > [22m[AC:payload-not-instructions] Rules say payload/ is the product, not instructions[39m[32m 1[2mms[22m[39m
+[31m     → expected '## Rules\n\n- While a spec is built, …' to match /…/` is the product[^\n]*not instructions[39m
+   [32m✓[39m this repository is governed by the published release[2m > [22m[AC:decision-superseded] the decision log supersedes the 2026-11-27 dogfood row[32m 1[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/repo-governance.test.ts[2m > [22mthis repository is governed by the published release[2m > [22m[AC:rules-published-release] Rules name the npm release and never the branch update
+[31m[1mAssertionError[22m: expected '## Rules\n\n- While a spec is built, …' not to contain 'dist/cli.js update'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- dist/cli.js update[39m
+[31m+ ## Rules[39m
+[31m+[39m
+[31m+ - While a spec is built, run only its own test files (the focused test). The gate in the Commands table runs once per spec, before it is accepted; `joycraft.yaml` records both. `pnpm test` runs once in an agent shell or CI; do not add `--run`.[39m
+[31m+ - Commit style: `type: concise message`, with type `feat`, `fix`, `docs`, `chore`, `test` or `release`.[39m
+[31m+ - Work on a feature branch with a descriptive name (`feature/<spec-name>`). Never push to main; every change reaches main through a PR.[39m
+[31m+ - Push after each accepted spec. Session end opens one PR when no spec of the queue can start.[39m
+[31m+ - Implement from the atomic specs in `docs/features/<slug>/specs/`.[39m
+[31m+ - Run `/release-docs-sync` before `gh pr create`: a PR that touches `src/`, `scripts/` or `payload/` must change `CHANGELOG.md` or carry a `Docs: none — <reason>` line in its body.[39m
+[31m+ - A merge to main that changes a product path (`isProductPath` in `scripts/release-preparation.mjs`) publishes to npm and needs its release fields; a docs-only merge publishes nothing. Do not introduce a second release PR, manual promotion approval or new credential gate without the maintainer's explicit approval.[39m
+[31m+ - Never overwrite user files without explicit confirmation or `--force`. One approved exception: an explicit `update` replaces an edited Joycraft-owned file (skill, template, hook, script) after saving the edited copy under `.joycraft-backups/`; user-owned files (`CLAUDE.md`, `AGENTS.md`, settings, `deny-patterns.txt`) are never replaced this way. The text between Joycraft's two markers in `AGENTS.md` is Joycraft's: an explicit `update` rewrites it, with the same backup.[39m
+[31m+ - Never add a runtime dependency that is not strictly necessary.[39m
+[31m+ - Never reference absolute paths: everything in `payload/` uses project-relative paths.[39m
+[31m+ - Never put methodology research, project assessments or personal notes in the shipped tool.[39m
+[31m+ - Never amend a commit that has been pushed.[39m
+[31m+ - Dogfood the release being built: before a queue here, run `pnpm build && node dist/cli.js update . --yes` so reviews use the branch's rules, and update again after each release. The decision log records why.[39m
+[31m+[39m
+
+[36m [2m❯[22m tests/repo-governance.test.ts:[2m29:23[22m[39m
+    [90m 27| [39m    [35mconst[39m agents [33m=[39m [34mread[39m([32m'AGENTS.md'[39m)[33m;[39m
+    [90m 28| [39m    [35mconst[39m rules [33m=[39m [34msection[39m(agents[33m,[39m [32m'Rules'[39m)[33m;[39m
+    [90m 29| [39m    [34mexpect[39m(rules)[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'dist/cli.js update'[39m)[33m;[39m
+    [90m   | [39m                      [31m^[39m
+    [90m 30| [39m    [34mexpect[39m(rules)[33m.[39m[34mtoContain[39m([32m'npx joycraft@latest update . --yes'[39m)[33m;[39m
+    [90m 31| [39m    [34mexpect[39m(rules)[33m.[39m[34mtoContain[39m([32m'pnpm jc'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/repo-governance.test.ts[2m > [22mthis repository is governed by the published release[2m > [22m[AC:payload-not-instructions] Rules say payload/ is the product, not instructions
+[31m[1mAssertionError[22m: expected '## Rules\n\n- While a spec is built, …' to match /…/` is the product[^\n]*not instructions[39m
+
+[32m- Expected:[39m 
+/`payload\/` is the product[^\n]*not instructions/
+
+[31m+ Received:[39m 
+"## Rules
+
+- While a spec is built, run only its own test files (the focused test). The gate in the Commands table runs once per spec, before it is accepted; `joycraft.yaml` records both. `pnpm test` runs once in an agent shell or CI; do not add `--run`.
+- Commit style: `type: concise message`, with type `feat`, `fix`, `docs`, `chore`, `test` or `release`.
+- Work on a feature branch with a descriptive name (`feature/<spec-name>`). Never push to main; every change reaches main through a PR.
+- Push after each accepted spec. Session end opens one PR when no spec of the queue can start.
+- Implement from the atomic specs in `docs/features/<slug>/specs/`.
+- Run `/release-docs-sync` before `gh pr create`: a PR that touches `src/`, `scripts/` or `payload/` must change `CHANGELOG.md` or carry a `Docs: none — <reason>` line in its body.
+- A merge to main that changes a product path (`isProductPath` in `scripts/release-preparation.mjs`) publishes to npm and needs its release fields; a docs-only merge publishes nothing. Do not introduce a second release PR, manual promotion approval or new credential gate without the maintainer's explicit approval.
+- Never overwrite user files without explicit confirmation or `--force`. One approved exception: an explicit `update` replaces an edited Joycraft-owned file (skill, template, hook, script) after saving the edited copy under `.joycraft-backups/`; user-owned files (`CLAUDE.md`, `AGENTS.md`, settings, `deny-patterns.txt`) are never replaced this way. The text between Joycraft's two markers in `AGENTS.md` is Joycraft's: an explicit `update` rewrites it, with the same backup.
+- Never add a runtime dependency that is not strictly necessary.
+- Never reference absolute paths: everything in `payload/` uses project-relative paths.
+- Never put methodology research, project assessments or personal notes in the shipped tool.
+- Never amend a commit that has been pushed.
+- Dogfood the release being built: before a queue here, run `pnpm build && node dist/cli.js update . --yes` so reviews use the branch's rules, and update again after each release. The decision log records why.
+"
+
+[36m [2m❯[22m tests/repo-governance.test.ts:[2m40:19[22m[39m
+    [90m 38| [39m  it('[AC:payload-not-instructions] Rules say payload/ is the product,…
+    [90m 39| [39m    [35mconst[39m rules [33m=[39m [34msection[39m([34mread[39m([32m'AGENTS.md'[39m)[33m,[39m [32m'Rules'[39m)[33m;[39m
+    [90m 40| [39m    expect(rules).toMatch(/`payload\/` is the product[^\n]*not instruc…
+    [90m   | [39m                  [31m^[39m
+    [90m 41| [39m  })[33m;[39m
+    [90m 42| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 16:26:04
+[2m   Duration [22m 212ms[2m (transform 45ms, setup 0ms, collect 41ms, tests 7ms, environment 0ms, prepare 47ms)[22m
+
+joycraft-evidence: {"wallMs":467,"load":[9.28759765625,9.28759765625],"cores":14,"loaded":false,"argv":["node_modules/.bin/vitest","run","--root","/private/tmp/claude-501/-Users-compiler-Developer-Joycraft/85f58532-404b-4690-a29f-e45bebd900b5/scratchpad/mut","tests/repo-governance.test.ts"],"exitCode":1,"timedOut":false,"revision":"e851c3243298819e4e07b115702dad9362f897d5","dirty":true}

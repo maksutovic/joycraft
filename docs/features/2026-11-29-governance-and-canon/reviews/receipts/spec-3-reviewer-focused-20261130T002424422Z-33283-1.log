@@ -1,0 +1,16 @@
+
+> joycraft@1.13.1 test /Users/compiler/Developer/Joycraft/projects/joycraft
+> vitest tests/update-open-queue.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/projects/joycraft[39m
+
+ [32m✓[39m tests/update-open-queue.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 787[2mms[22m[39m
+   [33m[2m✓[22m[39m update names unfinished feature queues[2m > [22m[AC:plan-line-json] update --plan prints one line per open feature and --json lists openQueues [33m 319[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 16:24:51
+[2m   Duration [22m 977ms[2m (transform 35ms, setup 0ms, collect 25ms, tests 787ms, environment 0ms, prepare 30ms)[22m
+
+joycraft-evidence: {"wallMs":1553,"load":[16.287109375,15.462890625],"cores":14,"loaded":true,"argv":["pnpm","test","tests/update-open-queue.test.ts"],"exitCode":0,"timedOut":false,"revision":"e851c3243298819e4e07b115702dad9362f897d5","dirty":true}

@@ -40,6 +40,18 @@
           {
             "path": "tests/repo-governance.test.ts",
             "kind": "check"
+          },
+          {
+            "path": "docs/context/dangerous-assumptions.md",
+            "kind": "code"
+          },
+          {
+            "path": "docs/context/architecture.md",
+            "kind": "code"
+          },
+          {
+            "path": "CONTRIBUTING.md",
+            "kind": "code"
           }
         ],
         "criteria": [
@@ -75,6 +87,16 @@
           },
           {
             "id": "decision-superseded",
+            "requirement": {
+              "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "bare-npx-trap",
             "requirement": {
               "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
               "anchor": "acceptance"
@@ -212,6 +234,14 @@
           },
           {
             "path": "tests/update-open-queue.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "payload/PIN",
+            "kind": "code"
+          },
+          {
+            "path": "tests/install-v1.test.ts",
             "kind": "check"
           }
         ],

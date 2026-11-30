@@ -36,9 +36,13 @@ want the branch build on purpose.").
   (branch build before each queue), revisit (a rule bug reaches users that a fixture
   run would have caught). The 2026-11-27 row stays and gets `Superseded 2026-11-29`
   in its revisit column. Check: `tests/repo-governance.test.ts` finds both.
-- `npx joycraft --version` in this repository prints the npm `latest` version, not
-  the branch version. Check: seen: command output after `pnpm install`, recorded in
-  the review notes.
+- Rules warn that a bare `npx joycraft` in this repository runs the branch build
+  (npm resolves a package with the project's own name to the project itself; review-1
+  `npx-runs-branch`), so every update here uses `npx joycraft@latest`.
+  `docs/context/dangerous-assumptions.md` has the same trap as a row.
+  Check: `tests/repo-governance.test.ts` finds both. Correction 2026-11-29: the first
+  version of this bullet claimed bare `npx joycraft` runs the npm release; that is
+  not possible in a package's own repository.
 
 ## Test changes
 

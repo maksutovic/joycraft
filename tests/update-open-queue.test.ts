@@ -82,6 +82,16 @@ describe('update names unfinished feature queues', () => {
     expect(applied.stdout).toContain('1 specs in search are not done.');
     expect(readFileSync(join(dir, '.joycraft/references/update.md'), 'utf8')).not.toBe('old text\n');
 
+    // review-3 f1: --json output stays one JSON object, with the facts in openQueues.
+    const json = installed();
+    stale(json);
+    write(json, 'docs/features/search/specs/.joycraft-spec-queue.json', queue('search', ['todo']));
+    const applied_json = run(json, 'update', '.', '--yes', '--json');
+    expect(applied_json.status).toBe(0);
+    const parsed = JSON.parse(applied_json.stdout);
+    expect(parsed.status).toBe('applied');
+    expect(parsed.openQueues).toEqual([{ feature: 'search', notDone: 1 }]);
+
     const fresh = project();
     write(fresh, 'AGENTS.md', '# App\n');
     write(fresh, 'docs/features/search/specs/.joycraft-spec-queue.json', queue('search', ['todo']));

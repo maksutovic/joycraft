@@ -1,0 +1,24 @@
+ARGV1=/Users/compiler/.nvm/versions/node/v24.22.0/bin/npx
+npm warn Unknown user config "onlyBuiltDependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+ARGV1=/Users/compiler/.npm/_npx/da1ade84ad55c87d/node_modules/.bin/joycraft
+1.13.1
+{
+  "dependencies": {
+    "joycraft": "file:../../../Developer/Joycraft/projects/joycraft"
+  },
+  "_npx": {
+    "packages": [
+      "/Users/compiler/Developer/Joycraft/projects/joycraft"
+    ]
+  }
+}
+../../../../Developer/Joycraft/projects/joycraft
+../joycraft/dist/cli.js
+npm warn Unknown user config "onlyBuiltDependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+1.13.1
+{"name":"joycraft","version":"0.0.1-local","bin":{"joycraft":"cli.js"}}
+npm warn Unknown user config "onlyBuiltDependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+LOCAL
+npm warn Unknown user config "onlyBuiltDependencies". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+1.13.1
+joycraft-evidence: {"wallMs":1302,"load":[9.48681640625,9.48681640625],"cores":14,"loaded":false,"argv":["sh","-c","NODE_OPTIONS=\"--require /private/tmp/claude-501/-Users-compiler-Developer-Joycraft/85f58532-404b-4690-a29f-e45bebd900b5/scratchpad/argv.cjs\" npx joycraft --version; cat /Users/compiler/.npm/_npx/da1ade84ad55c87d/package.json; readlink /Users/compiler/.npm/_npx/da1ade84ad55c87d/node_modules/joycraft; readlink /Users/compiler/.npm/_npx/da1ade84ad55c87d/node_modules/.bin/joycraft; npm view joycraft dist-tags.latest; cd /private/tmp/claude-501/-Users-compiler-Developer-Joycraft/85f58532-404b-4690-a29f-e45bebd900b5/scratchpad/npxprobe; cat package.json; echo; npx joycraft --version; npx joycraft@latest --version"],"exitCode":0,"timedOut":false,"revision":"e851c3243298819e4e07b115702dad9362f897d5","dirty":true}
