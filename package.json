@@ -1,6 +1,6 @@
 {
   "name": "joycraft",
-  "version": "1.13.1",
+  "version": "1.14.0",
   "description": "Install and update Joycraft, a skill bundle and runtime for agent-led software work, in any project",
   "type": "module",
   "bin": {
@@ -11,8 +11,8 @@
     "payload"
   ],
   "joycraft": {
-    "release": "1.13.1",
-    "summary": "No change to installed files: in the Joycraft repository itself, npx joycraft now runs the repository build.",
+    "release": "1.14.0",
+    "summary": "Update now names each feature whose queue is not finished and asks whether to update now or after the queue, so the remaining specs do not silently follow new rules.",
     "autoSafeEligible": false
   },
   "scripts": {
