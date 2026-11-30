@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // This repository runs the newest published Joycraft, never the branch build
-// (docs/features/2026-11-29-governance-and-canon, spec 01).
+// (docs/archive/2026-11-29-governance-and-canon, spec 01).
 const root = join(import.meta.dirname, '..');
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const section = (text: string, heading: string) => {

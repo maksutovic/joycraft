@@ -15,7 +15,8 @@ last_updated_by: Maximilian Maksutovic
 - Discoveries are logged in `docs/discoveries/` — capture surprises, not routine work
 - Editing a PR body: `gh pr edit` fails in this repo (GraphQL Projects-classic deprecation error, edit silently not applied). Use `gh api repos/<owner>/<repo>/pulls/<N> -X PATCH -F body=@<file>` and verify with `gh pr view <N> --json body`
 - A command quoted in `README.md`, `docs/prompts.md` or the guides must also run in `scripts/release-gates.mjs`, or the "Release gates" step of the Test workflow fails ("Documented but never run"). Every `docs/prompts.md` block must say "Do not commit" (or "Do not post") and "API keys" (`tests/public-docs.test.ts`)
-- The gate can go red with every test passing: vitest's `Timeout calling "onTaskUpdate"` worker error appears when the machine is loaded (Spotlight, rsync, other agents; load average over about 15 on 14 cores). It happens on main too. Check the load (`uptime`) and rerun the gate when it drops; it is not a test failure.
+- The gate can go red with every test passing: vitest's `Timeout calling "onTaskUpdate"` worker error appears when the machine is loaded (Spotlight, rsync, other agents; load average over about 15 on 14 cores). It happens on main too. Check the load (`uptime`) and rerun the gate when it drops; it is not a test failure. Spotlight (`mds_stores`) indexing the suite's temp projects can drive the load up during the run itself (7 at start, 35 at the end); excluding the temp folder from Spotlight is the owner's machine setting.
+- A Claude Code session started in the parent `Joycraft/` folder does not load this repo's `.claude/agents/`, so the `joycraft-reviewer` agent type is missing. Launch a general-purpose agent that reads `.claude/agents/joycraft-reviewer.md` first, and pass the agent ID from its launch result as `--reviewer-agent`.
 
 ## Organizational Constraints
 

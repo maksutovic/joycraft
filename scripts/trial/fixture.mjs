@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // A throwaway fixture project that runs the branch build, so new rules are used
-// for real before they ship (docs/features/2026-11-29-governance-and-canon,
+// for real before they ship (docs/archive/2026-11-29-governance-and-canon,
 // spec 02). This repository itself runs the published release; the branch is
 // tried here. Not shipped: package `files` is `dist` and `payload`.
 //
