@@ -15,9 +15,6 @@ importers:
       '@types/node':
         specifier: ^22.13.0
         version: 22.19.15
-      joycraft:
-        specifier: 'link:'
-        version: 'link:'
       tsup:
         specifier: ^8.4.0
         version: 8.5.1(jiti@2.7.0)(postcss@8.5.8)(typescript@5.9.3)(yaml@2.9.0)
