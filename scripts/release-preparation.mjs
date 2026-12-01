@@ -77,6 +77,63 @@ function validateDescriptor(descriptor, version) {
   if (descriptor.releaseVersion !== version) throw new Error(`Release descriptor releaseVersion ${descriptor.releaseVersion} does not match package version ${version}`);
 }
 
+const CHANGELOG = 'CHANGELOG.md';
+const MAX_SUMMARY_LENGTH = 300;
+const MAINTENANCE_SUMMARY = 'Maintenance release with internal fixes; no change to installed files.';
+
+function summarizeChangelogSection(title, body) {
+  const cleanTitle = String(title ?? '').replace(/\s+/g, ' ').trim();
+  const lines = String(body ?? '').split(/\r?\n/);
+  const paragraph = [];
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line || line === '---' || line.startsWith('#')) {
+      if (paragraph.length) break;
+      continue;
+    }
+    paragraph.push(line.replace(/^[-*]\s+/, ''));
+  }
+  const prose = paragraph.join(' ').replace(/\s+/g, ' ').trim();
+  const firstSentence = prose ? (prose.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? prose) : '';
+  let summary = cleanTitle && firstSentence ? `${cleanTitle}: ${firstSentence}` : (firstSentence || cleanTitle || MAINTENANCE_SUMMARY);
+  if (summary.length > MAX_SUMMARY_LENGTH) {
+    summary = (firstSentence && firstSentence.length <= MAX_SUMMARY_LENGTH ? firstSentence : `${summary.slice(0, MAX_SUMMARY_LENGTH - 1).trimEnd()}…`);
+  }
+  return summary;
+}
+
+/** Keep joycraft.release, joycraft.summary, and CHANGELOG.md in sync on an automatic bump. */
+function syncAutoBumpReleaseNotes({ root, packageJson, version }) {
+  if (!packageJson.joycraft || typeof packageJson.joycraft !== 'object') return;
+  if (packageJson.joycraft.release === version) return;
+  packageJson.joycraft.release = version;
+  const changelogPath = join(root, CHANGELOG);
+  if (!existsSync(changelogPath)) {
+    if (!packageJson.joycraft.summary) packageJson.joycraft.summary = MAINTENANCE_SUMMARY;
+    return;
+  }
+  const changelog = readFileSync(changelogPath, 'utf8');
+  const unreleased = /(^|\n)## Unreleased — ([^\n]+)\n([\s\S]*?)(?=\n## |\n---\r?\n|$)/.exec(changelog);
+  if (unreleased) {
+    const [, prefix, title, body] = unreleased;
+    const updated = changelog.replace(`${prefix}## Unreleased — ${title}`, `${prefix}## ${version} — ${title}`);
+    writeFileSync(changelogPath, updated, 'utf8');
+    packageJson.joycraft.summary = summarizeChangelogSection(title, body);
+    return;
+  }
+  if (changelog.includes(`\n## ${version} — `) || changelog.startsWith(`## ${version} — `)) {
+    if (!packageJson.joycraft.summary) packageJson.joycraft.summary = MAINTENANCE_SUMMARY;
+    return;
+  }
+  const entry = `## ${version} — Maintenance release\n\nInternal fixes; no change to installed files.\n\n---\n\n`;
+  const firstRelease = changelog.indexOf('\n## ');
+  const updated = firstRelease >= 0
+    ? `${changelog.slice(0, firstRelease + 1)}${entry}${changelog.slice(firstRelease + 1)}`
+    : `${changelog.trimEnd()}\n\n${entry}`;
+  writeFileSync(changelogPath, updated, 'utf8');
+  packageJson.joycraft.summary = MAINTENANCE_SUMMARY;
+}
+
 /** Update package.json and its tracked release descriptor as one preparation. */
 export function prepareReleaseFiles({ cwd = process.cwd(), version } = {}) {
   const root = resolve(cwd);
@@ -87,6 +144,7 @@ export function prepareReleaseFiles({ cwd = process.cwd(), version } = {}) {
   const descriptor = descriptorForVersion(version);
   if (existsSync(descriptorPath)) validateDescriptorShape(readJson(descriptorPath));
   packageJson.version = version;
+  syncAutoBumpReleaseNotes({ root, packageJson, version });
   mkdirSync(dirname(descriptorPath), { recursive: true });
   writeFileSync(packagePath, `${JSON.stringify(packageJson, null, 2)}\n`, 'utf8');
   writeFileSync(descriptorPath, `${JSON.stringify(descriptor, null, 2)}\n`, 'utf8');
