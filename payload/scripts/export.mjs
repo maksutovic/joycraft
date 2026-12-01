@@ -163,7 +163,7 @@ export async function migrateBundleDir(targetRoot, { check = false, stamp = new 
 
 /** Copy the explicit public bundle only. Never replace a different user file. */
 export async function exportBundle({ sourceRoot, targetRoot, check = false, hooks = false, harness = 'codex', upgrade = false }) {
-  if (!['codex', 'claude', 'pi', 'omp', 'github-copilot', 'opencode'].includes(harness)) throw new Error('Unknown harness');
+  if (!['codex', 'claude', 'pi', 'omp', 'github-copilot', 'opencode', 'antigravity'].includes(harness)) throw new Error('Unknown harness');
   const source = resolve(sourceRoot);
   const target = resolve(targetRoot);
   if (source === target) throw new Error('Source and target must differ');
@@ -236,7 +236,7 @@ export async function exportBundle({ sourceRoot, targetRoot, check = false, hook
   manifest.files.sort((a, b) => a.path.localeCompare(b.path));
   const manifestBytes = Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`);
   const manifestStat = await statOrNull(join(target, installationManifestPath));
-  const hooksPlan = hooks && !['pi', 'omp', 'opencode'].includes(harness) ? await hookInstaller.planCodexHooks({ targetRoot: target, harness }) : null;
+  const hooksPlan = hooks && !['pi', 'omp', 'opencode', 'antigravity'].includes(harness) ? await hookInstaller.planCodexHooks({ targetRoot: target, harness }) : null;
   const backupRoot = join(target, '.joycraft-backups', `upgrade-${new Date().toISOString().replace(/[:.]/g, '-')}-${randomUUID()}`);
   legacy.archive = legacy.archive.filter(path => !manifest.files.some(file => file.path.startsWith(`${path}/`)));
   if (!check) {
@@ -289,10 +289,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const target = targetIndex >= 0 ? args[targetIndex + 1] : undefined;
     const remaining = args.filter((_, index) => index !== targetIndex && index !== targetIndex + 1);
     if (!target || target.startsWith('--') || remaining.some(arg => !['--check', '--without-hooks', '--upgrade'].includes(arg)) || new Set(remaining).size !== remaining.length) {
-      throw new Error('Usage: node scripts/export.mjs --target <project> [--check] [--upgrade] [--without-hooks] [--harness codex|claude|pi|omp|github-copilot|opencode]');
+      throw new Error('Usage: node scripts/export.mjs --target <project> [--check] [--upgrade] [--without-hooks] [--harness codex|claude|pi|omp|github-copilot|opencode|antigravity]');
     }
     const sourceRoot = fileURLToPath(new URL('..', import.meta.url));
-    const hooks = !remaining.includes('--without-hooks') && harness !== 'opencode';
+    const hooks = !remaining.includes('--without-hooks') && !['opencode', 'antigravity'].includes(harness);
     const result = await exportBundle({ sourceRoot, targetRoot: target, check: remaining.includes('--check'), upgrade: remaining.includes('--upgrade'), hooks, harness });
     let revision = 'unavailable';
     try { revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: sourceRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch {}

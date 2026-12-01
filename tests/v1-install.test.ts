@@ -7,7 +7,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { applyInstall, doctor, planInstall, readManifest } from '../src/install-v1.js';
 import { detectLegacy, migrateLegacy, planLegacy, recoverLegacy } from '../src/legacy-07.js';
 import { applyRollback, formatRollback, GATE_HOOK_COMMAND, planRollback } from '../src/rollback.js';
-import { detectHost } from '../src/payload.js';
+import { detectHost, parseHosts } from '../src/payload.js';
 
 const repo = join(__dirname, '..');
 // Its own build folder, so packaging tests that read dist/ never see a partial build.
@@ -134,7 +134,22 @@ describe('spec 12: install and update from the payload', () => {
     expect(detectHost({ CLAUDECODE: '1' })).toBe('claude');
     expect(detectHost({ CODEX_THREAD_ID: 'x' })).toBe('codex');
     expect(detectHost({ OPENCODE: '1' })).toBe('opencode');
+    expect(detectHost({ ANTIGRAVITY_AGENT: '1' })).toBe('antigravity');
+    expect(detectHost({ ANTIGRAVITY_CONVERSATION_ID: 'x' })).toBe('antigravity');
     expect(detectHost({})).toBe(null);
+  });
+
+  it('antigravity host alias and install layout use .agents/skills without .claude/', () => {
+    expect(parseHosts('antigravity')).toEqual(['antigravity']);
+    expect(parseHosts('agy')).toEqual(['antigravity']);
+    expect(() => parseHosts('unknown-host')).toThrow(/antigravity/);
+    const dir = stack('node');
+    const result = run(dir, 'init', '.', '--harness', 'antigravity', '--yes');
+    expect(result.status).toBe(0);
+    expect(existsSync(join(dir, '.agents/skills/joycraft-entry/SKILL.md'))).toBe(true);
+    expect(existsSync(join(dir, '.joycraft/installation.json'))).toBe(true);
+    expect(existsSync(join(dir, '.claude'))).toBe(false);
+    expect(readManifest(dir)?.hosts).toEqual(['antigravity']);
   });
 });
 

@@ -274,7 +274,7 @@ describe('the joycraft-look agent', () => {
   it('[AC:sl1-02] a Claude install has the agent file; a non-Claude install does not', () => {
     const paths = (hosts: Host[]) => filesForHosts(hosts).map(file => file.path);
     expect(paths(['claude'])).toContain('.claude/agents/joycraft-look.md');
-    for (const host of ['codex', 'pi', 'omp', 'copilot', 'opencode'] as Host[]) {
+    for (const host of ['codex', 'pi', 'omp', 'copilot', 'opencode', 'antigravity'] as Host[]) {
       expect(paths([host]).some(path => path.startsWith('.claude/agents/')), host).toBe(false);
     }
   });

@@ -67,8 +67,8 @@ export function detectLegacy(dir: string): Legacy | null {
   }
   if (!signals.length) return null;
   const hosts = ((manifest?.harnesses ?? state?.harnesses ?? ['claude']) as string[])
-    .map((name) => (name === 'github-copilot' ? 'copilot' : name))
-    .filter((name): name is Host => ['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode'].includes(name));
+    .map((name) => (name === 'github-copilot' ? 'copilot' : name === 'agy' ? 'antigravity' : name))
+    .filter((name): name is Host => ['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode', 'antigravity'].includes(name));
   return { version: manifest?.targetVersion ?? state?.version ?? null, hosts: hosts.length ? hosts : ['claude'], signals: [...new Set(signals)] };
 }
 

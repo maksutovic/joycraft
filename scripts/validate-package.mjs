@@ -30,9 +30,10 @@ export const HARNESS_SELECTIONS = Object.freeze([
   'omp',
   'copilot',
   'opencode',
+  'antigravity',
   'all',
 ]);
-const ALL_HOSTS = ['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode'];
+const ALL_HOSTS = ['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode', 'antigravity'];
 
 const STACK_FIXTURES = Object.freeze({
   node: ['node-npm/package.json'],
@@ -288,7 +289,7 @@ export async function runPackageAcceptance({
     }
     const report = {
       schemaVersion: 1,
-      complete: checks.length === 28 && checks.every(check => check.status === 'passed'),
+      complete: checks.length === STACKS.length * HARNESS_SELECTIONS.length && checks.every(check => check.status === 'passed'),
       releaseSha: retained.releaseSha,
       version: retained.version,
       integrity: retained.integrity,

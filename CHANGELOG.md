@@ -7,6 +7,12 @@ claim that a release has shipped.
 
 ---
 
+## Unreleased — Antigravity host support
+
+Running `joycraft init` inside Antigravity previously rejected `--harness antigravity` and fell back to `claude` when no `--harness` flag was passed, installing skills into `.claude/skills/` where Antigravity does not discover them. Joycraft now registers `antigravity` (with alias `agy`) as a first-class host, auto-detects it from `ANTIGRAVITY_*` environment variables, and installs skills into `.agents/skills/` alongside `.joycraft/`. No existing host installs change.
+
+---
+
 ## 1.13.1 — npx joycraft works inside the Joycraft repository
 
 Inside the Joycraft repository, `npx joycraft` used to fail with "command not
