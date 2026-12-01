@@ -54,10 +54,10 @@ describe('required compatibility validation', () => {
       { os: 'windows', runner: 'windows-latest', node: '24.20.0' },
     ]));
     expect(COMPATIBILITY_STACKS).toEqual(['node', 'python', 'rust', 'go']);
-    expect(HARNESS_SELECTIONS).toEqual(['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode', 'all']);
+    expect(HARNESS_SELECTIONS).toEqual(['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode', 'antigravity', 'all']);
     const matrix = createCompatibilityMatrix(identity);
-    expect(matrix).toHaveLength(196);
-    expect(new Set(matrix.map(cell => cell.id)).size).toBe(196);
+    expect(matrix).toHaveLength(224);
+    expect(new Set(matrix.map(cell => cell.id)).size).toBe(224);
     expect(matrix[0]).toEqual(expect.objectContaining({
       id: 'ubuntu:node-22.23.1:node:claude',
       ...identity,
@@ -74,7 +74,7 @@ describe('required compatibility validation', () => {
     }));
     const result = aggregateValidationReports({ identity, reports, requiredChecks });
     expect(result).toEqual(expect.objectContaining({ schemaVersion: 1, complete: true, ...identity }));
-    expect(result.checks).toHaveLength(196);
+    expect(result.checks).toHaveLength(224);
 
     expect(() => aggregateValidationReports({ identity, reports: reports.slice(1), requiredChecks })).toThrow(/missing/i);
     expect(() => aggregateValidationReports({ identity, reports: reports.map((report, index) => index === 0 ? { ...report, checks: [{ id: report.checks[0].id, status: 'failed' }] } : report), requiredChecks })).toThrow(/failed/i);

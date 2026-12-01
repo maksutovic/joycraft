@@ -43,7 +43,7 @@ describe('README.md — 1.0 prompt-first structure', () => {
 
   it('says what Joycraft is and lists every host with its evidence', () => {
     expect(readme).toMatch(/##\s+What Joycraft is/);
-    for (const host of ['Claude Code', 'Codex', 'Pi', 'Oh My Pi', 'GitHub Copilot CLI', 'OpenCode']) expect(readme).toContain(`| ${host} |`);
+    for (const host of ['Claude Code', 'Codex', 'Pi', 'Oh My Pi', 'GitHub Copilot CLI', 'OpenCode', 'Antigravity']) expect(readme).toContain(`| ${host} |`);
   });
 
   it('names no Jev, no prototype and no absolute path', () => {

@@ -11,7 +11,7 @@ with tests. Then a second agent checks each step before it counts as done.
 ## Install: paste this into your coding agent
 
 Open your coding agent in your project (Claude Code, Codex, Pi, Oh My Pi, GitHub
-Copilot CLI or OpenCode) and paste:
+Copilot CLI, OpenCode or Antigravity) and paste:
 
 ```text
 Install Joycraft in this project.
@@ -523,6 +523,7 @@ Do not commit, publish, or ask me for API keys.
 | Oh My Pi | `.agents/skills/` | Yes |
 | GitHub Copilot CLI | `.agents/skills/` | Installs; full run not tested yet |
 | OpenCode | `.agents/skills/` | Installs; full run not tested yet |
+| Antigravity | `.agents/skills/` | Yes |
 
 "Tested" means: we installed Joycraft in a test project, one agent built a spec, and
 a second, separate agent checked it and passed it.

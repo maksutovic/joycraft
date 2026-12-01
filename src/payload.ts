@@ -12,7 +12,7 @@ export interface Pin {
   files: Record<string, string>;
 }
 
-export const HOSTS = ['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode'] as const;
+export const HOSTS = ['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode', 'antigravity'] as const;
 export type Host = (typeof HOSTS)[number];
 
 export const HOST_LABELS: Record<Host, string> = {
@@ -22,6 +22,7 @@ export const HOST_LABELS: Record<Host, string> = {
   omp: 'Oh My Pi',
   copilot: 'GitHub Copilot CLI',
   opencode: 'OpenCode',
+  antigravity: 'Antigravity',
 };
 
 export const sha256 = (bytes: Buffer | string): string => createHash('sha256').update(bytes).digest('hex');
@@ -75,12 +76,13 @@ export function detectHost(env: NodeJS.ProcessEnv = process.env): Host | null {
   if (Object.keys(env).some((name) => name.startsWith('COPILOT_'))) return 'copilot';
   if (env.OMP_CODING_AGENT || Object.keys(env).some((name) => name.startsWith('OMP_'))) return 'omp';
   if (env.PI_CODING_AGENT) return 'pi';
+  if (env.ANTIGRAVITY_AGENT || Object.keys(env).some((name) => name.startsWith('ANTIGRAVITY_'))) return 'antigravity';
   return null;
 }
 
 export function parseHosts(value: string): Host[] {
   const tokens = value.split(/[\s,]+/).map((token) => token.trim().toLowerCase()).filter(Boolean)
-    .map((token) => (token === 'github-copilot' ? 'copilot' : token));
+    .map((token) => (token === 'github-copilot' ? 'copilot' : token === 'agy' ? 'antigravity' : token));
   const unknown = tokens.filter((token) => !(HOSTS as readonly string[]).includes(token));
   if (unknown.length) throw new Error(`Unknown host: ${unknown.join(', ')}. Use ${HOSTS.join(', ')}`);
   return HOSTS.filter((host) => tokens.includes(host));

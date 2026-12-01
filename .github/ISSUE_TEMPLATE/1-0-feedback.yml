@@ -7,7 +7,7 @@ body:
     id: host
     attributes:
       label: Coding agent
-      description: For example Claude Code, Codex, Pi, Oh My Pi, GitHub Copilot CLI or OpenCode.
+      description: For example Claude Code, Codex, Pi, Oh My Pi, GitHub Copilot CLI, OpenCode or Antigravity.
     validations:
       required: true
   - type: input

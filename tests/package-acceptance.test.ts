@@ -62,11 +62,12 @@ function noopManifest(root: string, body = "process.exit(0);"): string {
 }
 
 describe('package compatibility contract', () => {
-  it('defines the complete four-stack and seven-selection matrix', () => {
+  it('defines the complete four-stack and eight-selection matrix', () => {
     expect(STACKS).toEqual(['node', 'python', 'rust', 'go']);
-    expect(HARNESS_SELECTIONS).toEqual(['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode', 'all']);
-    expect(expectedCompatibilityCheckIds('ubuntu', '22.23.1')).toHaveLength(28);
+    expect(HARNESS_SELECTIONS).toEqual(['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode', 'antigravity', 'all']);
+    expect(expectedCompatibilityCheckIds('ubuntu', '22.23.1')).toHaveLength(32);
     expect(expectedCompatibilityCheckIds('ubuntu', '22.23.1')).toContain('ubuntu:node-22.23.1:node:opencode');
+    expect(expectedCompatibilityCheckIds('ubuntu', '22.23.1')).toContain('ubuntu:node-22.23.1:node:antigravity');
   });
 
   it('runs the real retained package CLI in isolated consumers and writes a complete report', async () => {
@@ -87,7 +88,7 @@ describe('package compatibility contract', () => {
       root: join(root, 'consumer'),
     });
     expect(result.complete).toBe(true);
-    expect(result.checks).toHaveLength(28);
+    expect(result.checks).toHaveLength(32);
     expect(result.checks.every((check) => check.status === 'passed')).toBe(true);
     expect(JSON.parse(readFileSync(output, 'utf8'))).toEqual(result);
     expect(result.integrity).toBe(`sha512-${createHash('sha512').update(readFileSync(retained.tarball)).digest('base64')}`);
@@ -124,7 +125,7 @@ describe('package compatibility contract', () => {
       root: workspace,
     });
     expect(result.complete).toBe(false);
-    expect(result.checks).toHaveLength(28);
+    expect(result.checks).toHaveLength(32);
     expect(result.checks.every((check) => check.status === 'failed')).toBe(true);
     expect(JSON.parse(readFileSync(output, 'utf8')).complete).toBe(false);
     expect(readFileSync(join(workspace, 'package.json'), 'utf8')).toBe(sentinel);
@@ -138,7 +139,7 @@ describe('package compatibility contract', () => {
       output: join(root, 'failed-report.json'), root: join(root, 'consumer'),
     });
     expect(result.complete).toBe(false);
-    expect(result.checks).toHaveLength(28);
+    expect(result.checks).toHaveLength(32);
     expect(result.checks.every((check) => check.error.includes('Cannot sync directory'))).toBe(true);
   }, 60_000);
 
