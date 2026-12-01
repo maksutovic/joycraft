@@ -6,16 +6,12 @@ import { HARNESS_SELECTIONS } from './validate-package.mjs';
 export const COMPATIBILITY_STACKS = Object.freeze(['node', 'python', 'rust', 'go']);
 export { HARNESS_SELECTIONS };
 
-// The two supported consumer lanes plus the explicit minimum-runtime smoke
-// lane. The latter is Linux-only because the approved matrix has one minimum
-// API check; every OS still receives both maintained consumer lanes.
+// Current Node 24 across all three OSes plus the Node 22.0.0 engines floor on
+// Linux, avoiding duplicate macOS/Windows runner lanes for a pure-JS CLI.
 export const REQUIRED_RUNTIME_LANES = Object.freeze([
-  Object.freeze({ os: 'ubuntu', runner: 'ubuntu-latest', node: '22.23.1' }),
   Object.freeze({ os: 'ubuntu', runner: 'ubuntu-latest', node: '24.20.0' }),
   Object.freeze({ os: 'ubuntu', runner: 'ubuntu-latest', node: '22.0.0' }),
-  Object.freeze({ os: 'macos', runner: 'macos-latest', node: '22.23.1' }),
   Object.freeze({ os: 'macos', runner: 'macos-latest', node: '24.20.0' }),
-  Object.freeze({ os: 'windows', runner: 'windows-latest', node: '22.23.1' }),
   Object.freeze({ os: 'windows', runner: 'windows-latest', node: '24.20.0' }),
 ]);
 
