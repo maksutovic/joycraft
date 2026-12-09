@@ -37,8 +37,15 @@ function scalar(text, line) {
 function splitFlow(inner, line) {
   const items = [];
   let current = '', quote = null;
-  for (const char of inner) {
-    if (quote) { current += char; if (char === quote) quote = null; continue; }
+  for (let index = 0; index < inner.length; index += 1) {
+    const char = inner[index];
+    if (quote) {
+      current += char;
+      if (quote === '"' && char === '\\' && index + 1 < inner.length) { current += inner[index += 1]; continue; }
+      if (quote === "'" && char === "'" && inner[index + 1] === "'") { current += inner[index += 1]; continue; }
+      if (char === quote) quote = null;
+      continue;
+    }
     if (char === '"' || char === "'") { quote = char; current += char; continue; }
     requireValue(char !== '[' && char !== '{', `${configFile} line ${line}: nested flow collections are not supported`);
     if (char === ',') { items.push(current); current = ''; continue; }
@@ -54,6 +61,7 @@ const stripComment = text => {
   for (let index = 0; index < text.length; index += 1) {
     const char = text[index];
     if (quote === '"' && char === '\\') { index += 1; continue; }
+    if (quote === "'" && char === "'" && text[index + 1] === "'") { index += 1; continue; }
     if (quote) { if (char === quote) quote = null; continue; }
     if (char === '"' || char === "'") quote = char;
     else if (char === '#' && (index === 0 || /\s/.test(text[index - 1]))) return text.slice(0, index);
@@ -76,6 +84,8 @@ export function parseYaml(text) {
     return first.raw.trimStart().startsWith('- ') || first.raw.trim() === '-' ? list(indent) : map(indent);
   }
 
+  const setKey = (obj, key, value) => Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
+
   function map(indent, target = {}) {
     while (position < lines.length && indentOf(lines[position]) === indent && !lines[position].raw.trimStart().startsWith('-')) {
       const { raw, number } = lines[position];
@@ -84,10 +94,10 @@ export function parseYaml(text) {
       const [, key, rest] = match;
       requireValue(!Object.hasOwn(target, key), `${configFile} line ${number}: duplicate key ${key}`);
       position += 1;
-      if (rest !== undefined && rest.trim() !== '') target[key] = scalar(rest, number);
-      else if (position < lines.length && indentOf(lines[position]) > indent) target[key] = block(indentOf(lines[position]));
-      else if (position < lines.length && indentOf(lines[position]) === indent && /^-(\s|$)/.test(lines[position].raw.trimStart())) target[key] = list(indent);
-      else target[key] = null;
+      if (rest !== undefined && rest.trim() !== '') setKey(target, key, scalar(rest, number));
+      else if (position < lines.length && indentOf(lines[position]) > indent) setKey(target, key, block(indentOf(lines[position])));
+      else if (position < lines.length && indentOf(lines[position]) === indent && /^-(\s|$)/.test(lines[position].raw.trimStart())) setKey(target, key, list(indent));
+      else setKey(target, key, null);
     }
     requireValue(position >= lines.length || indentOf(lines[position]) <= indent, `${configFile} line ${lines[position]?.number}: unexpected indentation`);
     return target;
