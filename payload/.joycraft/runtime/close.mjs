@@ -13,7 +13,7 @@ import { parseJson, readLocal } from './identity.mjs';
 import { gitState } from './kickoff.mjs';
 import { projectStatus } from './status.mjs';
 import { pruneWorktrees } from './worktrees.mjs';
-import { managedClose, managedOpen } from './wiring.mjs';
+import { managedClose, managedOpen, proseLines } from './wiring.mjs';
 
 // The small-job close as one command. It reads the brief's "Done when" lines,
 // refuses once (exit 2) and names every problem, or it moves the brief folder to
@@ -51,27 +51,32 @@ export function parseArgs(argv) {
 
 const itemStart = /^\s*(?:[-*+]|\d+[.)])\s+/;
 const doneWhenText = /^(?:\*\*)?done when\b/i;
+const lookLine = /^\s*(?:[-*+]\s+|#{1,6}\s+)?(?:\*\*)?Look\b(?:\s*\([^)\n]*\))?(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.*)$/i;
 
 /** The "Done when" lines: the items under a "Done when" heading, and any line that starts with "Done when". */
 export function doneWhenLines(brief) {
   const lines = [];
   let inSection = false;
+  let afterBlank = false;
   let current = null;
-  for (const raw of brief.split('\n')) {
+  for (const raw of proseLines(brief)) {
     const heading = /^\s*#{1,6}\s+(.*)$/.exec(raw);
     if (heading) {
       inSection = /^done when\b/i.test(heading[1].trim());
+      afterBlank = false;
       current = null;
       continue;
     }
-    if (!raw.trim()) { if (!inSection) current = null; continue; }
+    if (!raw.trim()) { if (!inSection) current = null; afterBlank = true; continue; }
+    if (lookLine.test(raw)) { current = null; afterBlank = false; continue; }
     const body = raw.replace(itemStart, '').trim();
     const isItem = itemStart.test(raw);
     if ((inSection && isItem) || doneWhenText.test(body)) {
       current = { text: body };
       lines.push(current);
-    } else if (current && (inSection || /^\s/.test(raw))) current.text += ` ${raw.trim()}`;
+    } else if (current && ((inSection && !afterBlank) || /^\s/.test(raw))) current.text += ` ${raw.trim()}`;
     else current = null;
+    afterBlank = false;
   }
   return lines.map(({ text }, index) => {
     const number = index + 1;
@@ -83,8 +88,8 @@ export function doneWhenLines(brief) {
 
 /** The look result from the brief's `Look:` line, or null. */
 export function lookResult(brief) {
-  for (const raw of brief.split('\n')) {
-    const match = /^\s*(?:[-*+]\s+|#{1,6}\s+)?(?:\*\*)?Look\b(?:\s*\([^)\n]*\))?(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.*)$/i.exec(raw);
+  for (const raw of proseLines(brief)) {
+    const match = lookLine.exec(raw);
     if (match) {
       const result = match[1].replace(/\*\*/g, '').trim().replace(/\.$/, '');
       if (result) return result;
