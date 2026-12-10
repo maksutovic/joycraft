@@ -22,13 +22,26 @@ the host you are running inside as the default.
 | Host | What Joycraft adds | Your step |
 |---|---|---|
 | Claude Code | `.claude/skills/joycraft-*`, `.claude/agents/joycraft-implementer.md` and `joycraft-reviewer.md` | Trust the folder when Claude Code asks |
-| Antigravity | `.agents/skills/joycraft-*`, `.agents/agents/joycraft-*.md`, and `.joycraft/runtime/wave-ctl.mjs` | Trust the folder when Antigravity asks |
+| Antigravity | `.agents/skills/joycraft-*`, `.agents/agents/joycraft-*.md` (`joycraft-reviewer` fast `flash` + `joycraft-reviewer-deep`), and `.joycraft/runtime/wave-ctl.mjs` | Trust the folder when Antigravity asks (tune reviewer model/paths via `joycraft.yaml` `review:`) |
 | Codex, Pi, Oh My Pi, GitHub Copilot CLI, OpenCode | `.agents/skills/joycraft-*` | Trust the folder when the host asks |
 | All | The runtime in `.joycraft/` and `.joycraft/installation.json` | Commit them with your project |
 
 Joycraft 1.0 installs no hooks and changes no host settings. Later, you can ask for
 one Claude Code hook, the gate hook: see
 [The gates](../README.md#the-gates-no-spec-is-done-without-an-accepted-review).
+
+### Antigravity review tiers
+
+On Antigravity, standard diffs run through the fast read-only `joycraft-reviewer`
+(`flash` tier) backed by deterministic checks in `wave-ctl.mjs verify`. High-risk
+paths (`auth`, `security`, `crypto`, `migrations`, `billing`, `payments`, `rls`,
+`permissions`, `*.sql`), security flags, repeated review failures, or explicit
+deep-review requests automatically escalate to `joycraft-reviewer-deep`
+(`inherit` by default, or `pro`). Customize `review.model` (`auto`, `flash`,
+`inherit`, or `pro`), `review.escalateTo` (`inherit` or `pro`), and extra
+`review.highRiskPaths` globs in `joycraft.yaml` by asking your agent (for
+example: *"Use deep reviews on this repo"* or *"Escalate `src/payments/**` to
+deep review"*).
 
 ## 3. First use
 

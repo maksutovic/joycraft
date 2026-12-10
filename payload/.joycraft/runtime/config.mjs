@@ -13,6 +13,11 @@ export const defaults = Object.freeze({
   cleanup: Object.freeze({ impact: Object.freeze([]), entryWords: 1000 }),
   checks: Object.freeze([]),
   tests: Object.freeze({ gateRuns: 'spec' }),
+  review: Object.freeze({
+    model: 'auto',
+    escalateTo: 'inherit',
+    highRiskPaths: Object.freeze([]),
+  }),
 });
 
 function scalar(text, line) {
@@ -130,8 +135,34 @@ export function parseYaml(text) {
 }
 
 const known = { paths: ['features', 'archive', 'context'], hooks: ['afterArchive'], cleanup: ['impact', 'entryWords'], checks: null,
-  tests: ['focused', 'gate', 'full', 'gateRuns'] };
+  tests: ['focused', 'gate', 'full', 'gateRuns'], review: ['model', 'escalateTo', 'highRiskPaths'] };
 const testCommands = ['focused', 'gate', 'full'];
+const reviewModels = ['auto', 'flash', 'inherit', 'pro'];
+const escalateModels = ['inherit', 'pro'];
+
+function readReview(parsed) {
+  const review = {
+    model: defaults.review.model,
+    escalateTo: defaults.review.escalateTo,
+    highRiskPaths: [],
+  };
+  if (parsed?.model != null || Object.hasOwn(parsed ?? {}, 'model')) {
+    requireValue(reviewModels.includes(parsed.model), `${configFile}: review.model must be one of ${reviewModels.join(', ')}, not ${JSON.stringify(parsed.model)}`);
+    review.model = parsed.model;
+  }
+  if (parsed?.escalateTo != null || Object.hasOwn(parsed ?? {}, 'escalateTo')) {
+    requireValue(escalateModels.includes(parsed.escalateTo), `${configFile}: review.escalateTo must be one of ${escalateModels.join(', ')}, not ${JSON.stringify(parsed.escalateTo)}`);
+    review.escalateTo = parsed.escalateTo;
+  }
+  if (parsed?.highRiskPaths != null || Object.hasOwn(parsed ?? {}, 'highRiskPaths')) {
+    requireValue(Array.isArray(parsed.highRiskPaths), `${configFile}: review.highRiskPaths must be a list of path globs`);
+    review.highRiskPaths = parsed.highRiskPaths.map((entry, index) => {
+      requireValue(typeof entry === 'string' && entry.trim(), `${configFile}: review.highRiskPaths item ${index + 1} must be a non-empty glob string`);
+      return checkGlob(entry.trim(), `review.highRiskPaths item ${index + 1}`);
+    });
+  }
+  return review;
+}
 
 // tests: the project's test tiers. focused may hold {files}; gateRuns is a recorded
 // choice (per wave or per spec), never a duration.
@@ -206,7 +237,7 @@ export function readConfig(root = process.cwd()) {
     requireValue(entry.timeout == null || (typeof entry.timeout === 'number' && entry.timeout > 0 && Number.isFinite(entry.timeout)), `${label} (${entry.name}): timeout must be a positive number of seconds`);
   }
   return { source: configFile, paths, hooks, cleanup: { impact: impact.map(entry => ({ source: entry.source, docs: entry.docs.map(relativePath) })), entryWords },
-    checks: checks.map(({ name, run, timeout }) => ({ name, run, ...(timeout == null ? {} : { timeout }) })), tests: readTests(parsed.tests) };
+    checks: checks.map(({ name, run, timeout }) => ({ name, run, ...(timeout == null ? {} : { timeout }) })), tests: readTests(parsed.tests), review: readReview(parsed.review) };
 }
 
 /** Project-relative work folders for a project. */

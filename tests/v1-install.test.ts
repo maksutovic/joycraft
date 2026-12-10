@@ -151,6 +151,7 @@ describe('spec 12: install and update from the payload', () => {
     expect(existsSync(join(dir, '.joycraft/runtime/wave-ctl.mjs'))).toBe(true);
     expect(existsSync(join(dir, '.agents/agents/joycraft-implementer.md'))).toBe(true);
     expect(existsSync(join(dir, '.agents/agents/joycraft-reviewer.md'))).toBe(true);
+    expect(existsSync(join(dir, '.agents/agents/joycraft-reviewer-deep.md'))).toBe(true);
     expect(existsSync(join(dir, '.agents/agents/joycraft-look.md'))).toBe(true);
     expect(existsSync(join(dir, '.joycraft/installation.json'))).toBe(true);
     expect(existsSync(join(dir, '.claude'))).toBe(false);
@@ -170,6 +171,16 @@ describe('spec 12: install and update from the payload', () => {
     expect(reviewer).not.toContain('edit_file');
     expect(reviewer).toContain('wave-ctl.mjs verify');
     expect(reviewer).not.toContain('.claude/skills/');
+
+    const deepReviewer = readFileSync(join(dir, '.agents/agents/joycraft-reviewer-deep.md'), 'utf8');
+    expect(deepReviewer).toMatch(/^name: joycraft-reviewer-deep$/m);
+    expect(deepReviewer).not.toMatch(/^model:/m);
+    expect(deepReviewer).toMatch(/^subagent: true$/m);
+    expect(deepReviewer).toMatch(/^mainAgent: false$/m);
+    expect(deepReviewer).toContain(expectedReviewerTools);
+    expect(deepReviewer).not.toContain('write_file');
+    expect(deepReviewer).not.toContain('edit_file');
+    expect(deepReviewer).toContain('wave-ctl.mjs verify');
 
     const implementer = readFileSync(join(dir, '.agents/agents/joycraft-implementer.md'), 'utf8');
     expect(implementer).toMatch(/^name: joycraft-implementer$/m);

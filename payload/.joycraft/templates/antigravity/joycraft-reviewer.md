@@ -26,5 +26,6 @@ Procedure:
 3. Reply immediately in this exact format:
    - `VERDICT: PASS` or `VERDICT: FAIL`
    - `RECEIPT: <receiptSha256>`
+   - If `reviewTier?.tier === 'deep'` and you spot high-risk complexity needing deeper audit, include `ESCALATE: joycraft-reviewer-deep (<reviewTier.model>)`.
    - If `FAIL`: numbered defects with exact `file:line` and required fix.
    - If `PASS`: 1-line summary of verified checks and mutation probes.

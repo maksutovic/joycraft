@@ -4,6 +4,54 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { globToRegExp, readConfig } from './config.mjs';
+
+const DEFAULT_HIGH_RISK_PATTERNS = [
+  /(^|\/)auth(\/|\.|[-_])/i,
+  /(^|\/)security(\/|\.|[-_])/i,
+  /(^|\/)crypto(\/|\.|[-_])/i,
+  /(^|\/)migrations?(\/|\.)/i,
+  /(^|\/)billing(\/|\.|[-_])/i,
+  /(^|\/)payments?(\/|\.|[-_])/i,
+  /(^|\/)rls(\/|\.|[-_])/i,
+  /(^|\/)permissions?(\/|\.|[-_])/i,
+  /\.sql$/i,
+];
+
+/** Select deterministic cold-reviewer tier, agent name, and runtime model alias. */
+export function selectReviewTier({ reviewConfig, changedFiles = [], securityFlags = [], failCount = 0, forceDeep = false } = {}) {
+  const cfg = {
+    model: reviewConfig?.model ?? 'auto',
+    escalateTo: reviewConfig?.escalateTo ?? 'inherit',
+    highRiskPaths: Array.isArray(reviewConfig?.highRiskPaths) ? reviewConfig.highRiskPaths : [],
+  };
+  if (forceDeep) {
+    return { tier: 'deep', agent: 'joycraft-reviewer-deep', model: cfg.escalateTo, reasons: ['explicit-deep-request'] };
+  }
+  if (cfg.model !== 'auto') {
+    return cfg.model === 'flash'
+      ? { tier: 'fast', agent: 'joycraft-reviewer', model: 'flash', reasons: ['config-fixed-model'] }
+      : { tier: 'deep', agent: 'joycraft-reviewer-deep', model: cfg.model, reasons: ['config-fixed-model'] };
+  }
+  const customMatchers = cfg.highRiskPaths.map(globToRegExp);
+  const reasons = [];
+  let pathMatches = 0;
+  for (const rel of changedFiles) {
+    if (!rel || rel.startsWith('.joycraft/') || rel.startsWith('docs/')) continue;
+    const isHighRisk = DEFAULT_HIGH_RISK_PATTERNS.some((pattern) => pattern.test(rel))
+      || customMatchers.some((pattern) => pattern.test(rel));
+    if (isHighRisk) {
+      if (pathMatches < 5) reasons.push(`high-risk-path:${rel}`);
+      pathMatches += 1;
+    }
+  }
+  if (securityFlags.length > 0) reasons.push(`security-flags:${securityFlags.length}`);
+  if (Number(failCount) >= 2) reasons.push(`repeated-review-fail:${Number(failCount)}`);
+  if (reasons.length > 0) {
+    return { tier: 'deep', agent: 'joycraft-reviewer-deep', model: cfg.escalateTo, reasons };
+  }
+  return { tier: 'fast', agent: 'joycraft-reviewer', model: 'flash', reasons: ['standard-diff'] };
+}
 
 function parseArgs(argv) {
   const cmd = argv[0];
@@ -120,6 +168,7 @@ function handleInit(cwd, flags) {
 
   ensureLocalGitignore(cwd);
   const baseSha = git(cwd, ['rev-parse', 'HEAD']);
+  const reviewConfig = readConfig(cwd).review;
   const contextSlice = collectContextSlice(cwd);
   const scripts = readPackageScripts(cwd);
   const repoFiles = listRepoFiles(cwd);
@@ -148,6 +197,8 @@ function handleInit(cwd, flags) {
     title,
     modules,
     baseSha,
+    verifyCount: 0,
+    failCount: 0,
     createdAt: new Date().toISOString(),
   };
   writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`);
@@ -158,6 +209,7 @@ function handleInit(cwd, flags) {
     mode,
     modules,
     baseSha,
+    reviewConfig,
     scripts,
     repoFiles,
     briefPath: `docs/features/${slug}/brief.md`,
@@ -166,7 +218,7 @@ function handleInit(cwd, flags) {
 }
 
 function listChangedFiles(cwd, baseSha) {
-  const statusRaw = execFileSync('git', ['status', '--porcelain'], { cwd, encoding: 'utf8' });
+  const statusRaw = execFileSync('git', ['status', '--porcelain', '-uall'], { cwd, encoding: 'utf8' });
   const changed = new Set();
   try {
     const diffNames = git(cwd, ['diff', '--name-only', baseSha]).split(/\r?\n/).filter(Boolean);
@@ -367,6 +419,20 @@ function handleVerify(cwd, flags) {
     ? runFastMutationProbes(cwd, files, testCmd)
     : { attempted: 0, caught: 0, survived: 0, skipped: delta ? 'delta' : 'checks-failed', details: [] };
 
+  const reviewConfig = readConfig(cwd).review;
+  const failCount = Number(state?.failCount ?? 0);
+  if (state) {
+    state.verifyCount = Number(state.verifyCount ?? 0) + 1;
+    writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`);
+  }
+  const reviewTier = selectReviewTier({
+    reviewConfig,
+    changedFiles: files,
+    securityFlags,
+    failCount,
+    forceDeep: Boolean(flags.deep),
+  });
+
   const ok = Boolean(typecheckRes.ok && buildRes.ok && testRes.ok);
   const testLines = testRes.output.split(/\r?\n/).filter(Boolean);
   const testSummary = testLines.slice(-6).join(' | ').slice(0, 400);
@@ -387,6 +453,7 @@ function handleVerify(cwd, flags) {
     testError: testRes.ok ? null : testRes.output.slice(-800),
     securityFlags,
     mutationProbes,
+    reviewTier,
     changedFiles: files,
     gitStatusShort: statusShort,
     diffStat,
@@ -401,6 +468,42 @@ function handleVerify(cwd, flags) {
   writeFileSync(join(cwd, receiptRel), `${JSON.stringify(receipt, null, 2)}\n`);
 
   console.log(JSON.stringify(receipt, null, 2));
+}
+
+function handleReviewTier(cwd, flags) {
+  const slug = String(flags.slug || '').trim();
+  if (!slug) throw new Error('wave-ctl review-tier requires --slug <slug>');
+
+  const localDir = join(cwd, '.joycraft', 'local');
+  const statePath = join(localDir, `wave-${slug}.json`);
+  const state = safeRead(statePath) ? JSON.parse(safeRead(statePath)) : null;
+
+  let failCount = Number(state?.failCount ?? 0);
+  if (flags.failed) {
+    failCount += 1;
+    if (state) {
+      state.failCount = failCount;
+      writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`);
+    }
+  }
+
+  const reviewConfig = readConfig(cwd).review;
+  const baseSha = String(flags.base || state?.baseSha || git(cwd, ['rev-parse', 'HEAD']));
+  const { files } = listChangedFiles(cwd, baseSha);
+  const tierInfo = selectReviewTier({
+    reviewConfig,
+    changedFiles: files,
+    failCount,
+    forceDeep: Boolean(flags.deep),
+  });
+
+  console.log(JSON.stringify({
+    ok: true,
+    slug,
+    ...tierInfo,
+    failCount,
+    changedFilesCount: files.length,
+  }, null, 2));
 }
 
 function handleFinalize(cwd, flags) {
@@ -470,10 +573,11 @@ function handleFinalize(cwd, flags) {
 export function runWaveCtl(argv = process.argv.slice(2), cwd = process.cwd()) {
   const { cmd, flags } = parseArgs(argv);
   if (cmd === 'init') handleInit(cwd, flags);
+  else if (cmd === 'review-tier') handleReviewTier(cwd, flags);
   else if (cmd === 'verify') handleVerify(cwd, flags);
   else if (cmd === 'finalize') handleFinalize(cwd, flags);
   else {
-    console.error('Usage: node .joycraft/runtime/wave-ctl.mjs <init|verify|finalize> --slug <slug> ...');
+    console.error('Usage: node .joycraft/runtime/wave-ctl.mjs <init|review-tier|verify|finalize> --slug <slug> ...');
     process.exitCode = 1;
   }
 }

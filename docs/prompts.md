@@ -94,6 +94,7 @@ Change these Joycraft settings, and show me the change before you write it:
 - Keep Joycraft's briefs and specs in working/features, and finished features in working/archive.
 - Whenever a feature is archived, run our wiki sync script.
 - The page docs/context/auction-rules.md describes src/auction. Flag it when that code changes.
+- On Antigravity, escalate reviews on src/payments/** to deep review (or always use deep reviews).
 Do not commit, publish, or ask me for API keys.
 ```
 

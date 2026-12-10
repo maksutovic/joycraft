@@ -7,6 +7,14 @@ claim that a release has shipped.
 
 ---
 
+## Unreleased — Tunable & risk-escalated Antigravity reviewer (`joycraft.yaml` `review:`, `joycraft-reviewer-deep`)
+
+### Added
+- **Per-repo reviewer configuration (`joycraft.yaml` `review:`).** Projects can set `review.model` (`auto` | `flash` | `inherit` | `pro`, default `auto`), `review.escalateTo` (`inherit` | `pro`, default `inherit`), and `review.highRiskPaths` globs validated by `.joycraft/runtime/config.mjs`.
+- **Deep cold reviewer & deterministic risk escalation (`joycraft-reviewer-deep`, `wave-ctl.mjs review-tier`).** Installs `.agents/agents/joycraft-reviewer-deep.md` (with omitted frontmatter `model:` so runtime `Model` controls the tier) alongside fast `model: flash` `joycraft-reviewer.md`. `wave-ctl.mjs` (`init`, `review-tier`, `verify`) keeps standard diffs on `flash` and escalates deterministically on high-risk paths (`auth`, `security`, `crypto`, `migrations`, `billing`, `payments`, `rls`, `permissions`, `.sql`, or `highRiskPaths`), `securityFlags`, `--deep`, or repeated failures (`--failed` >= 2).
+
+---
+
 ## Unreleased — Antigravity native wave execution and read-only flash reviewer
 
 ### Added & Changed
