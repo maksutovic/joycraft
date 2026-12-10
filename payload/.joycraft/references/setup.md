@@ -293,11 +293,7 @@ Which home holds which kind of fact, and when to create one, is in
 [knowledge guidance](knowledge.md). A current feature lives in
 `docs/features/<slug>/brief.md` and its queue in `docs/features/<slug>/specs/`.
 
-A project can move these folders, add an after-archive hook and map code to
-context pages in an optional root `joycraft.yaml`. It is project-owned: create it
-from `.joycraft/templates/joycraft.yaml` only when the user wants one of those
-settings, and never overwrite it. `node .joycraft/runtime/config.mjs` prints the
-settings in effect.
+Optional project-owned `joycraft.yaml` sets folders, hooks, impact maps, tests, checks, and Antigravity `review:` tiers. Create from `.joycraft/templates/joycraft.yaml` only when asked; never overwrite. `node .joycraft/runtime/config.mjs` prints active settings.
 
 Only the context homes are current project knowledge. `docs/features/` is working
 material (a brief or spec there can be out of date until the feature is
@@ -327,6 +323,7 @@ Step 5 of [Set up the context map](#set-up-the-context-map) is the finish
 check; also check that command claims match their cited source. Setup does not
 change credentials, install dependencies, or replace the user's workflow.
 When `.joycraft/installation.json` lists the `claude` host, offer the [gates](gates.md) once, in one line; turn them on only on the user's yes.
+When `.joycraft/installation.json` lists `antigravity`, note in one line that reviews default to `flash` with auto deep escalation on high-risk diffs ([settings](settings.md)).
 When `node .joycraft/runtime/archive.mjs ignore --check` prints `missing`, ask once whether search should skip the archive; rerun it with `--apply` on a yes, `--decline` on a no.
 When `node .joycraft/runtime/entry-check.mjs` reports `gate-rule` and `node .joycraft/runtime/cleanup.mjs gate-rule --check` prints `unset`, show the findings once with the before-and-after rewrite ([cleanup](cleanup.md)) as one question. Rewrite on a yes, and record the answer with `cleanup.mjs gate-rule --record rewritten` or `--record kept`.
 When the project already uses a doc or code checker (vale, or knip through a wrapper that prints `path:line: message`), offer once to add it to `checks:` ([settings](settings.md)).

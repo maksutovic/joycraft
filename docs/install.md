@@ -30,6 +30,19 @@ Joycraft 1.0 installs no hooks and changes no host settings. Later, you can ask 
 one Claude Code hook, the gate hook: see
 [The gates](../README.md#the-gates-no-spec-is-done-without-an-accepted-review).
 
+### Antigravity review tiers
+
+On Antigravity, standard diffs run through the fast read-only `joycraft-reviewer`
+(`flash` tier) backed by deterministic checks in `wave-ctl.mjs verify`. High-risk
+paths (`auth`, `security`, `crypto`, `migrations`, `billing`, `payments`, `rls`,
+`permissions`, `*.sql`), security flags, repeated review failures, or explicit
+deep-review requests automatically escalate to `joycraft-reviewer-deep`
+(`inherit` by default, or `pro`). Customize `review.model` (`auto`, `flash`,
+`inherit`, or `pro`), `review.escalateTo` (`inherit` or `pro`), and extra
+`review.highRiskPaths` globs in `joycraft.yaml` by asking your agent (for
+example: *"Use deep reviews on this repo"* or *"Escalate `src/payments/**` to
+deep review"*).
+
 ## 3. First use
 
 Ask your agent to set up the project, or just ask for what you want; the
