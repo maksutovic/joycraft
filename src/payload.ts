@@ -125,6 +125,7 @@ export function filesForHosts(hosts: readonly Host[], root = payloadRoot(), pin 
   const claude = hosts.includes('claude');
   const antigravity = hosts.includes('antigravity');
   const shared = hosts.some((host) => host !== 'claude');
+  const emittedAntigravityAgents = new Set<string>();
   const out: PlannedFile[] = [];
   for (const source of Object.keys(pin.files).sort()) {
     const bytes = readFileSync(join(root, source));
@@ -140,12 +141,22 @@ export function filesForHosts(hosts: readonly Host[], root = payloadRoot(), pin 
       if (claude) out.push({ path: source, source, bytes });
       if (antigravity) {
         const path = source.replace(/^\.claude\/agents\//, '.agents/agents/');
+        emittedAntigravityAgents.add(path);
         const templatePath = join(root, '.joycraft', 'templates', 'antigravity', basename(source));
         const text = source.endsWith('.md')
           ? (existsSync(templatePath) ? readFileSync(templatePath) : Buffer.from(renderAntigravityAgent(bytes.toString('utf8'))))
           : bytes;
         out.push({ path, source, bytes: text });
       }
+    }
+  }
+  if (antigravity) {
+    for (const source of Object.keys(pin.files).sort()) {
+      if (!source.startsWith('.joycraft/templates/antigravity/') || !source.endsWith('.md')) continue;
+      const agentPath = `.agents/agents/${basename(source)}`;
+      if (emittedAntigravityAgents.has(agentPath)) continue;
+      emittedAntigravityAgents.add(agentPath);
+      out.push({ path: agentPath, source, bytes: readFileSync(join(root, source)) });
     }
   }
   return out.sort((a, b) => a.path.localeCompare(b.path));

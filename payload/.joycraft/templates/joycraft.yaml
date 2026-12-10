@@ -38,3 +38,12 @@ cleanup:
 #   gate: pnpm test && pnpm typecheck
 #   full: pnpm test:all
 #   gateRuns: spec
+
+# review: cold-reviewer model tier for Antigravity waves. model is auto
+# (fast flash by default, escalating on high-risk diffs), flash, inherit,
+# or pro. escalateTo is inherit or pro. highRiskPaths adds extra globs.
+# review:
+#   model: auto
+#   escalateTo: inherit
+#   highRiskPaths:
+#     - src/auth/**

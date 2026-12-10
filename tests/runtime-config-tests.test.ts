@@ -69,3 +69,52 @@ describe('joycraft.yaml tests section', () => {
     expect(JSON.parse(defaults.stdout).paths).toEqual({ features: 'docs/features', archive: 'docs/archive', context: 'docs/context' });
   });
 });
+
+describe('joycraft.yaml review section', () => {
+  it('returns default review config when omitted and parses custom valid review settings', () => {
+    const defRes = run(fixture());
+    expect(defRes.status).toBe(0);
+    expect(JSON.parse(defRes.stdout).review).toEqual({ model: 'auto', escalateTo: 'inherit', highRiskPaths: [] });
+
+    const customYaml = [
+      'review:',
+      '  model: pro',
+      '  escalateTo: pro',
+      '  highRiskPaths:',
+      '    - "src/payments/**"',
+    ].join('\n');
+    const customRes = run(fixture(customYaml));
+    expect(customRes.status, customRes.stderr).toBe(0);
+    expect(JSON.parse(customRes.stdout).review).toEqual({
+      model: 'pro',
+      escalateTo: 'pro',
+      highRiskPaths: ['src/payments/**'],
+    });
+  });
+
+  it('rejects invalid review.model, review.escalateTo, bad highRiskPaths globs, and unknown review keys', () => {
+    const cases: [string, string][] = [
+      ['review:\n  model: bogus\n', 'review.model'],
+      ['review:\n  escalateTo: flash\n', 'review.escalateTo'],
+      ['review:\n  highRiskPaths:\n    - "src/[bad]/**"\n', 'review.highRiskPaths item 1'],
+      ['review:\n  foo: bar\n', 'review.foo'],
+    ];
+    for (const [yaml, needle] of cases) {
+      const res = run(fixture(yaml));
+      expect(res.status, yaml).toBe(1);
+      expect(res.stderr).toContain(needle);
+    }
+  });
+
+  it('template comments out the review section cleanly and parses to defaults', async () => {
+    const { parseYaml, readConfig, defaults } = await import(runtime);
+    const body = readFileSync(template, 'utf8');
+    expect(parseYaml(body).review).toBeUndefined();
+    const root = fixture(body);
+    const { source, ...config } = readConfig(root);
+    expect(source).toBe('joycraft.yaml');
+    expect(config).toEqual(JSON.parse(JSON.stringify(defaults)));
+    expect(body).toContain('# review:');
+    for (const key of ['model', 'escalateTo', 'highRiskPaths']) expect(body).toMatch(new RegExp(`^#\\s+${key}:`, 'm'));
+  });
+});

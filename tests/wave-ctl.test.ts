@@ -43,6 +43,7 @@ describe('wave-ctl.mjs', () => {
     expect(initRes.status, initRes.stderr).toBe(0);
     const initJson = JSON.parse(initRes.stdout);
     expect(initJson.ok).toBe(true);
+    expect(initJson.reviewConfig).toEqual({ model: 'auto', escalateTo: 'inherit', highRiskPaths: [] });
     expect(initJson.repoFiles).toContain('package.json');
     expect(initJson.contextSlice[0].path).toBe('docs/context/project.md');
     expect(existsSync(join(dir, 'docs/features/webhook-wave/brief.md'))).toBe(true);
@@ -56,12 +57,18 @@ describe('wave-ctl.mjs', () => {
     const verifyJson = JSON.parse(verifyRes.stdout);
     expect(verifyJson.ok).toBe(true);
     expect(verifyJson.receiptSha256).toMatch(/^[a-f0-9]{64}$/);
+    expect(verifyJson.reviewTier).toEqual({
+      tier: 'deep',
+      agent: 'joycraft-reviewer-deep',
+      model: 'inherit',
+      reasons: ['security-flags:2'],
+    });
     expect(verifyJson.securityFlags.map((f: { kind: string }) => f.kind)).toEqual([
       'ssrf-redirect-hazard',
       'tautological-hmac-test',
     ]);
 
-    // Delta mode skips mutation probes and produces a clean receipt after fixes
+    // Delta mode skips mutation probes and produces a clean fast-tier receipt after fixes
     writeFileSync(join(dir, 'src/client.mjs'), 'export async function postHook(url) { return fetch(url, { method: "POST", redirect: "error" }); }\n');
     writeFileSync(join(dir, 'tests/hmac.test.mjs'), "import { createHmac } from 'node:crypto';\nimport { test } from 'node:test';\nimport assert from 'node:assert/strict';\ntest('hmac', () => assert.ok(createHmac('sha256', 'k').update('b').digest('hex')));\n");
 
@@ -70,6 +77,12 @@ describe('wave-ctl.mjs', () => {
     const deltaJson = JSON.parse(deltaRes.stdout);
     expect(deltaJson.delta).toBe(true);
     expect(deltaJson.securityFlags).toEqual([]);
+    expect(deltaJson.reviewTier).toEqual({
+      tier: 'fast',
+      agent: 'joycraft-reviewer',
+      model: 'flash',
+      reasons: ['standard-diff'],
+    });
     expect(deltaJson.mutationProbes.skipped).toBe('delta');
 
     const finRes = runCtl(['finalize', '--slug', 'webhook-wave', '--verdict', 'PASS', '--summary', 'Added client', '--message', 'feat: add webhook client']);
@@ -83,5 +96,56 @@ describe('wave-ctl.mjs', () => {
     const commitMsg = execFileSync('git', ['log', '-1', '--pretty=%B'], { cwd: dir, encoding: 'utf8' });
     expect(commitMsg).toContain('Joycraft-Wave: webhook-wave');
     expect(commitMsg).toContain(`Joycraft-Receipt: ${deltaJson.receiptSha256}`);
+  });
+
+  it('review-tier escalates deterministically on high-risk paths, custom globs, --deep, repeated failures, and fixed review.model', () => {
+    const dir = makeProject();
+    const runCtl = (args: string[]) => spawnSync(process.execPath, ['.joycraft/runtime/wave-ctl.mjs', ...args], { cwd: dir, encoding: 'utf8' });
+
+    expect(runCtl(['init', '--slug', 'tier-check', '--mode', 'direct']).status).toBe(0);
+    writeFileSync(join(dir, 'src/ok.mjs'), 'export const add = (a, b) => a + b + 1;\n');
+
+    const std = JSON.parse(runCtl(['review-tier', '--slug', 'tier-check']).stdout);
+    expect(std.tier).toBe('fast');
+    expect(std.agent).toBe('joycraft-reviewer');
+    expect(std.model).toBe('flash');
+
+    const deepFlag = JSON.parse(runCtl(['review-tier', '--slug', 'tier-check', '--deep']).stdout);
+    expect(deepFlag.tier).toBe('deep');
+    expect(deepFlag.agent).toBe('joycraft-reviewer-deep');
+    expect(deepFlag.model).toBe('inherit');
+    expect(deepFlag.reasons).toEqual(['explicit-deep-request']);
+
+    // 1st fail stays fast; 2nd consecutive fail escalates
+    const fail1 = JSON.parse(runCtl(['review-tier', '--slug', 'tier-check', '--failed']).stdout);
+    expect(fail1.tier).toBe('fast');
+    expect(fail1.failCount).toBe(1);
+    const fail2 = JSON.parse(runCtl(['review-tier', '--slug', 'tier-check', '--failed']).stdout);
+    expect(fail2.tier).toBe('deep');
+    expect(fail2.model).toBe('inherit');
+    expect(fail2.reasons).toContain('repeated-review-fail:2');
+
+    // Fresh slug touching auth path auto-escalates
+    expect(runCtl(['init', '--slug', 'auth-wave', '--mode', 'wave']).status).toBe(0);
+    mkdirSync(join(dir, 'src/auth'), { recursive: true });
+    writeFileSync(join(dir, 'src/auth/session.mjs'), 'export const ok = true;\n');
+    const authRes = JSON.parse(runCtl(['review-tier', '--slug', 'auth-wave']).stdout);
+    expect(authRes.tier).toBe('deep');
+    expect(authRes.agent).toBe('joycraft-reviewer-deep');
+    expect(authRes.reasons).toContain('high-risk-path:src/auth/session.mjs');
+
+    // Custom highRiskPaths and fixed review.model in joycraft.yaml
+    writeFileSync(join(dir, 'joycraft.yaml'), 'review:\n  model: auto\n  escalateTo: pro\n  highRiskPaths:\n    - "src/ok.mjs"\n');
+    const customGlob = JSON.parse(runCtl(['review-tier', '--slug', 'tier-check']).stdout);
+    expect(customGlob.tier).toBe('deep');
+    expect(customGlob.model).toBe('pro');
+    expect(customGlob.reasons).toContain('high-risk-path:src/ok.mjs');
+
+    writeFileSync(join(dir, 'joycraft.yaml'), 'review:\n  model: pro\n');
+    const fixedPro = JSON.parse(runCtl(['review-tier', '--slug', 'tier-check']).stdout);
+    expect(fixedPro.tier).toBe('deep');
+    expect(fixedPro.agent).toBe('joycraft-reviewer-deep');
+    expect(fixedPro.model).toBe('pro');
+    expect(fixedPro.reasons).toEqual(['config-fixed-model']);
   });
 });

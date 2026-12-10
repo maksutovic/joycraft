@@ -276,14 +276,26 @@ export async function exportBundle({ sourceRoot, targetRoot, check = false, hook
   if (hooks && !(await statOrNull(fileURLToPath(hookInstallerUrl)))) throw new Error('Native hooks are not part of this bundle; export with --without-hooks');
   const hookInstaller = hooks ? await import(hookInstallerUrl) : null;
   if (hooks && !files.includes(hookInstaller.hookRuntimePath)) throw new Error('The source bundle has no hook runtime');
+  const plannedEntries = files.map(relative => ({ relative, path: destinationPath(relative) }));
+  if (harness === 'antigravity') {
+    const emittedAgents = new Set(plannedEntries.map(entry => entry.path));
+    for (const relative of files) {
+      if (!relative.startsWith('.joycraft/templates/antigravity/') || !relative.endsWith('.md')) continue;
+      const agentPath = `.agents/agents/${basename(relative)}`;
+      if (!emittedAgents.has(agentPath)) {
+        emittedAgents.add(agentPath);
+        plannedEntries.push({ relative, path: agentPath });
+      }
+    }
+    plannedEntries.sort((a, b) => a.path.localeCompare(b.path));
+  }
   const installed = await readInstallationManifest(target);
-  const legacy = upgrade ? await legacyPlan(target, installed, new Set(files.map(destinationPath))) : { archive: [], conflicts: [] };
+  const legacy = upgrade ? await legacyPlan(target, installed, new Set(plannedEntries.map(entry => entry.path))) : { archive: [], conflicts: [] };
   const legacyHooks = upgrade ? await planLegacyHooks({ targetRoot: target }) : null;
   if (legacyHooks?.conflicts.length) throw new Error(`Legacy native hooks need reconciliation before upgrade: ${legacyHooks.conflicts.map(item => item.path).join(', ')}`);
   const pending = [];
   const replacements = [];
-  for (const relative of files) {
-    const path = destinationPath(relative);
+  for (const { relative, path } of plannedEntries) {
     const stat = await checkDestination(target, path);
     const wanted = await bundleBytes(relative);
     if (!stat) pending.push({ relative, path, wanted });
@@ -308,7 +320,7 @@ export async function exportBundle({ sourceRoot, targetRoot, check = false, hook
   }
   let sourceRevision = 'unavailable';
   try { sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: source, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch {}
-  const manifestFiles = await Promise.all(files.map(async relative => ({ path: destinationPath(relative), sha256: sha256(await bundleBytes(relative)) })));
+  const manifestFiles = await Promise.all(plannedEntries.map(async ({ relative, path }) => ({ path, sha256: sha256(await bundleBytes(relative)) })));
   const adapterFiles = [];
   for (const adapter of adapters) adapterFiles.push({ path: adapter.path, sha256: sha256(await readFile(join(source, adapter.source))) });
   const manifest = { schemaVersion: 1, sourceRevision, harness, files: [...manifestFiles, ...adapterFiles], legacyConflicts: legacy.conflicts };
