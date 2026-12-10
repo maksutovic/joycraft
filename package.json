@@ -23,6 +23,8 @@
     "prepublishOnly": "pnpm build"
   },
   "keywords": [
+    "antigravity",
+    "google-antigravity",
     "claude-code",
     "ai",
     "development",
