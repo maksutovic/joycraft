@@ -29,6 +29,15 @@ claim that a release has shipped.
 
 ---
 
+## Unreleased — Harden runtime YAML, redaction, artifact emphasis, and brief parsing
+
+- `config.mjs`: handle backslash escapes (`\"`) and doubled single quotes (`''`) inside YAML flow lists (`splitFlow`) and comment stripping (`stripComment`), and define map keys with `Object.defineProperty` so `__proto__` keys do not mutate object prototypes.
+- `redact.mjs`: redact `Authorization` headers inside JSON/quoted strings (in addition to raw headers) idempotently.
+- `artifacts/document.mjs`: prevent overlapping inline emphasis tags (`*__*__`) from emitting crossing `<strong>`/`<em>`/`<del>` HTML tags.
+- `close.mjs`: skip fenced code blocks in `doneWhenLines` and `lookResult`, and stop `doneWhenLines` before `Look:` lines and blank-separated trailing prose.
+
+---
+
 ## Unreleased — Antigravity custom subagents
 
 `joycraft init --harness antigravity` previously installed `.agents/skills/` and `.joycraft/`, while exporting the `joycraft-implementer`, `joycraft-reviewer`, and `joycraft-look` custom subagents only for Claude Code under `.claude/agents/`. Antigravity discovers custom subagents under `.agents/agents/`, so Antigravity sessions did not receive Joycraft's built-in implementer, reviewer, or look subagent definitions. `joycraft init`, `joycraft update`, and `payload/scripts/export.mjs` for `antigravity` now also install translated custom subagents into `.agents/agents/joycraft-{implementer,reviewer,look}.md` with Antigravity YAML frontmatter (`subagent: true`, `mainAgent: false`, `read_file` tool mapping, `flash` model mapping for `joycraft-look`, and `.agents/skills/` paths). Existing installs for other hosts do not change.

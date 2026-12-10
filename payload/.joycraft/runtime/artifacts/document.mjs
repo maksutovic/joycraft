@@ -39,12 +39,22 @@ function renderer(images) {
     const kept = [];
     const keep = html => `\u0000${kept.push(html) - 1}\u0000`;
     // Escape and mark emphasis in plain text; kept spans (code, links) stay as placeholders.
+    const balanced = fragment => {
+      const stack = [];
+      for (const match of fragment.matchAll(/<(\/?)(strong|em|del)>/g)) {
+        if (match[1] === '/') {
+          if (stack.pop() !== match[2]) return false;
+        } else stack.push(match[2]);
+      }
+      return stack.length === 0;
+    };
+    const wrap = (tag, full, inner) => (balanced(inner) ? `<${tag}>${inner}</${tag}>` : full);
     const plain = text => escape(text)
-      .replace(/\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*/g, '<strong>$1</strong>')
-      .replace(/(?<![\w_])__(?=\S)([\s\S]+?)(?<=\S)__(?!\w)/g, '<strong>$1</strong>')
-      .replace(/\*(?=\S)([^*]+?)(?<=\S)\*/g, '<em>$1</em>')
-      .replace(/(?<![\w_])_(?=\S)([^_]+?)(?<=\S)_(?!\w)/g, '<em>$1</em>')
-      .replace(/~~(?=\S)([\s\S]+?)(?<=\S)~~/g, '<del>$1</del>')
+      .replace(/\*\*(?=\S)([\s\S]+?)(?<=\S)\*\*/g, (full, inner) => wrap('strong', full, inner))
+      .replace(/(?<![\w_])__(?=\S)([\s\S]+?)(?<=\S)__(?!\w)/g, (full, inner) => wrap('strong', full, inner))
+      .replace(/\*(?=\S)([^*]+?)(?<=\S)\*/g, (full, inner) => wrap('em', full, inner))
+      .replace(/(?<![\w_])_(?=\S)([^_]+?)(?<=\S)_(?!\w)/g, (full, inner) => wrap('em', full, inner))
+      .replace(/~~(?=\S)([\s\S]+?)(?<=\S)~~/g, (full, inner) => wrap('del', full, inner))
       .replace(/(?: {2,}|\\)\n/g, '<br>\n');
     const anchor = (url, label) => {
       if (/^(?:https?:\/\/|mailto:)/i.test(url)) return `<a href="${escape(url)}" target="_blank" rel="noopener noreferrer">${label}</a>`;
