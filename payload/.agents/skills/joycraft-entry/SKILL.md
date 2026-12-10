@@ -7,6 +7,8 @@ compatibility: Setup helpers need Node.js 22+ and the .joycraft runtime; briefs 
 A small job by the `Work` line in `AGENTS.md` does not use this skill and reads
 nothing here. Start your reply with `Path: feature`.
 
+On Antigravity (`.joycraft/runtime/wave-ctl.mjs`), prefer `joycraft-wave` for single-session work.
+
 Run `node .joycraft/runtime/update-check.mjs check` first, once per session. If it
 prints nothing, say nothing. If it prints one line, end your next reply with it.
 If it prints JSON, follow [updates](../../../.joycraft/references/update.md).

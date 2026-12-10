@@ -22,7 +22,7 @@ the host you are running inside as the default.
 | Host | What Joycraft adds | Your step |
 |---|---|---|
 | Claude Code | `.claude/skills/joycraft-*`, `.claude/agents/joycraft-implementer.md` and `joycraft-reviewer.md` | Trust the folder when Claude Code asks |
-| Antigravity | `.agents/skills/joycraft-*`, `.agents/agents/joycraft-*.md` | Trust the folder when Antigravity asks |
+| Antigravity | `.agents/skills/joycraft-*`, `.agents/agents/joycraft-*.md`, and `.joycraft/runtime/wave-ctl.mjs` | Trust the folder when Antigravity asks |
 | Codex, Pi, Oh My Pi, GitHub Copilot CLI, OpenCode | `.agents/skills/joycraft-*` | Trust the folder when the host asks |
 | All | The runtime in `.joycraft/` and `.joycraft/installation.json` | Commit them with your project |
 

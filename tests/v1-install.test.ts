@@ -139,7 +139,7 @@ describe('spec 12: install and update from the payload', () => {
     expect(detectHost({})).toBe(null);
   });
 
-  it('antigravity host alias and install layout use .agents/skills and .agents/agents without .claude/', () => {
+  it('antigravity host alias and install layout use .agents/skills, .agents/agents, and wave-ctl.mjs without .claude/', () => {
     expect(parseHosts('antigravity')).toEqual(['antigravity']);
     expect(parseHosts('agy')).toEqual(['antigravity']);
     expect(() => parseHosts('unknown-host')).toThrow(/antigravity/);
@@ -147,6 +147,8 @@ describe('spec 12: install and update from the payload', () => {
     const result = run(dir, 'init', '.', '--harness', 'antigravity', '--yes');
     expect(result.status).toBe(0);
     expect(existsSync(join(dir, '.agents/skills/joycraft-entry/SKILL.md'))).toBe(true);
+    expect(existsSync(join(dir, '.agents/skills/joycraft-wave/SKILL.md'))).toBe(true);
+    expect(existsSync(join(dir, '.joycraft/runtime/wave-ctl.mjs'))).toBe(true);
     expect(existsSync(join(dir, '.agents/agents/joycraft-implementer.md'))).toBe(true);
     expect(existsSync(join(dir, '.agents/agents/joycraft-reviewer.md'))).toBe(true);
     expect(existsSync(join(dir, '.agents/agents/joycraft-look.md'))).toBe(true);
@@ -154,16 +156,19 @@ describe('spec 12: install and update from the payload', () => {
     expect(existsSync(join(dir, '.claude'))).toBe(false);
     expect(readManifest(dir)?.hosts).toEqual(['antigravity']);
 
-    const expectedDefaultTools = 'tools:\n  - read_file\n  - edit_file\n  - write_file\n  - run_command\n  - send_message';
+    const expectedImplTools = 'tools:\n  - read_file\n  - edit_file\n  - write_file\n  - run_command\n  - send_message';
+    const expectedReviewerTools = 'tools:\n  - read_file\n  - run_command\n  - send_message';
 
     const reviewer = readFileSync(join(dir, '.agents/agents/joycraft-reviewer.md'), 'utf8');
     expect(reviewer).toMatch(/^name: joycraft-reviewer$/m);
-    expect(reviewer).toMatch(/^model: inherit$/m);
+    expect(reviewer).toMatch(/^model: flash$/m);
     expect(reviewer).toMatch(/^subagent: true$/m);
     expect(reviewer).toMatch(/^mainAgent: false$/m);
     expect(reviewer).not.toMatch(/^effort:/m);
-    expect(reviewer).toContain(expectedDefaultTools);
-    expect(reviewer).toContain('.agents/skills/joycraft-verify/SKILL.md');
+    expect(reviewer).toContain(expectedReviewerTools);
+    expect(reviewer).not.toContain('write_file');
+    expect(reviewer).not.toContain('edit_file');
+    expect(reviewer).toContain('wave-ctl.mjs verify');
     expect(reviewer).not.toContain('.claude/skills/');
 
     const implementer = readFileSync(join(dir, '.agents/agents/joycraft-implementer.md'), 'utf8');
@@ -171,7 +176,7 @@ describe('spec 12: install and update from the payload', () => {
     expect(implementer).toMatch(/^model: inherit$/m);
     expect(implementer).toMatch(/^subagent: true$/m);
     expect(implementer).toMatch(/^mainAgent: false$/m);
-    expect(implementer).toContain(expectedDefaultTools);
+    expect(implementer).toContain(expectedImplTools);
 
     const look = readFileSync(join(dir, '.agents/agents/joycraft-look.md'), 'utf8');
     expect(look).toMatch(/^name: joycraft-look$/m);

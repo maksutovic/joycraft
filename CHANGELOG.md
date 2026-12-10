@@ -7,6 +7,14 @@ claim that a release has shipped.
 
 ---
 
+## Unreleased — Antigravity native wave execution and read-only flash reviewer
+
+### Added & Changed
+- **Antigravity wave runtime and skill (`wave-ctl.mjs`, `joycraft-wave`).** Single-session Antigravity features can now run `node .joycraft/runtime/wave-ctl.mjs` (`init`, `verify` with deterministic typecheck/build/test/security/anti-tautology/mutation checks + `--delta`, and `finalize` with `Joycraft-Wave` and `Joycraft-Receipt` git trailers) alongside `joycraft-wave` parallel worker orchestration.
+- **Antigravity-native subagent templates (`payload/.joycraft/templates/antigravity/`).** `joycraft init`, `joycraft update`, and `payload/scripts/export.mjs` for `antigravity` now emit Antigravity-native `.agents/agents/joycraft-implementer.md` (`model: inherit`) and strictly read-only `.agents/agents/joycraft-reviewer.md` (`model: flash`, `read_file`/`run_command`/`send_message` with no write/edit tools). Other host installs (Claude Code, Codex, Pi, Oh My Pi, Copilot, OpenCode) do not change.
+
+---
+
 ## Unreleased — Antigravity custom subagent write and shell tools
 
 Antigravity custom subagents under `.agents/agents/*.md` default to read-only permissions when the `tools` frontmatter field is omitted, so `joycraft-implementer` and `joycraft-reviewer` installed by `1.14.0` lacked file-write and shell-execution tools and forced the coordinator to redefine them at runtime. `joycraft init`, `joycraft update`, and `payload/scripts/export.mjs` for `antigravity` now emit explicit `tools` (`read_file`, `edit_file`, `write_file`, `run_command`, `send_message`) on agents without a restricted tool list, while keeping `joycraft-look` restricted to `read_file`. Existing installs for other hosts do not change.
