@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { cp, lstat, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
-import { dirname, join, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { applyLegacyHooks, planLegacyHooks } from './legacy-hooks.mjs';
 import { relativePath } from '../.joycraft/runtime/identity.mjs';
@@ -264,6 +264,8 @@ export async function exportBundle({ sourceRoot, targetRoot, check = false, hook
     const bytes = await readFile(join(source, path));
     if (harness === 'claude' && path.endsWith('.md')) return Buffer.from(bytes.toString('utf8').replaceAll('.agents/skills/', '.claude/skills/'));
     if (harness === 'antigravity' && path.startsWith('.claude/agents/') && path.endsWith('.md')) {
+      const templatePath = join(source, '.joycraft/templates/antigravity', basename(path));
+      if (await statOrNull(templatePath)) return readFile(templatePath);
       return Buffer.from(renderAntigravityAgent(bytes.toString('utf8')));
     }
     return bytes;

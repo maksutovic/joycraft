@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** The vendored Joycraft bundle that ships in this package (payload/PIN pins its source). */
@@ -140,7 +140,10 @@ export function filesForHosts(hosts: readonly Host[], root = payloadRoot(), pin 
       if (claude) out.push({ path: source, source, bytes });
       if (antigravity) {
         const path = source.replace(/^\.claude\/agents\//, '.agents/agents/');
-        const text = source.endsWith('.md') ? Buffer.from(renderAntigravityAgent(bytes.toString('utf8'))) : bytes;
+        const templatePath = join(root, '.joycraft', 'templates', 'antigravity', basename(source));
+        const text = source.endsWith('.md')
+          ? (existsSync(templatePath) ? readFileSync(templatePath) : Buffer.from(renderAntigravityAgent(bytes.toString('utf8'))))
+          : bytes;
         out.push({ path, source, bytes: text });
       }
     }
