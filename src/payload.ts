@@ -59,6 +59,14 @@ const CLAUDE_TO_ANTIGRAVITY_MODELS: Record<string, string> = {
   pro: 'pro',
 };
 
+const DEFAULT_ANTIGRAVITY_AGENT_TOOLS = [
+  'read_file',
+  'edit_file',
+  'write_file',
+  'run_command',
+  'send_message',
+];
+
 /**
  * Translate a Claude Code agent Markdown definition (`payload/.claude/agents/*.md`)
  * into Antigravity's `.agents/agents/<name>.md` format.
@@ -68,6 +76,7 @@ export function renderAntigravityAgent(content: string): string {
   if (!match) throw new Error('Agent markdown is missing YAML frontmatter');
   const [, rawFrontmatter, body] = match;
   const outLines: string[] = [];
+  let hasTools = false;
   let hasSubagent = false;
   let hasMainAgent = false;
   for (const line of rawFrontmatter.split(/\r?\n/)) {
@@ -78,6 +87,7 @@ export function renderAntigravityAgent(content: string): string {
     const value = rawValue.trim();
     if (key === 'effort') continue;
     if (key === 'tools') {
+      hasTools = true;
       const tools = value.split(/[\s,]+/).filter(Boolean).map((tool) => {
         const mapped = CLAUDE_TO_ANTIGRAVITY_TOOLS[tool];
         if (!mapped) throw new Error(`Unsupported tool for Antigravity agent: ${tool}`);
@@ -96,6 +106,10 @@ export function renderAntigravityAgent(content: string): string {
     if (key === 'subagent') hasSubagent = true;
     if (key === 'mainAgent') hasMainAgent = true;
     outLines.push(`${key}: ${value}`);
+  }
+  if (!hasTools) {
+    outLines.push('tools:');
+    for (const tool of DEFAULT_ANTIGRAVITY_AGENT_TOOLS) outLines.push(`  - ${tool}`);
   }
   if (!hasSubagent) outLines.push('subagent: true');
   if (!hasMainAgent) outLines.push('mainAgent: false');
