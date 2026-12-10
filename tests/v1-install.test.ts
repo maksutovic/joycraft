@@ -7,7 +7,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { applyInstall, doctor, planInstall, readManifest } from '../src/install-v1.js';
 import { detectLegacy, migrateLegacy, planLegacy, recoverLegacy } from '../src/legacy-07.js';
 import { applyRollback, formatRollback, GATE_HOOK_COMMAND, planRollback } from '../src/rollback.js';
-import { detectHost, parseHosts } from '../src/payload.js';
+import { detectHost, filesForHosts, parseHosts, renderAntigravityAgent, type Host } from '../src/payload.js';
 
 const repo = join(__dirname, '..');
 // Its own build folder, so packaging tests that read dist/ never see a partial build.
@@ -139,7 +139,7 @@ describe('spec 12: install and update from the payload', () => {
     expect(detectHost({})).toBe(null);
   });
 
-  it('antigravity host alias and install layout use .agents/skills without .claude/', () => {
+  it('antigravity host alias and install layout use .agents/skills and .agents/agents without .claude/', () => {
     expect(parseHosts('antigravity')).toEqual(['antigravity']);
     expect(parseHosts('agy')).toEqual(['antigravity']);
     expect(() => parseHosts('unknown-host')).toThrow(/antigravity/);
@@ -147,9 +147,63 @@ describe('spec 12: install and update from the payload', () => {
     const result = run(dir, 'init', '.', '--harness', 'antigravity', '--yes');
     expect(result.status).toBe(0);
     expect(existsSync(join(dir, '.agents/skills/joycraft-entry/SKILL.md'))).toBe(true);
+    expect(existsSync(join(dir, '.agents/agents/joycraft-implementer.md'))).toBe(true);
+    expect(existsSync(join(dir, '.agents/agents/joycraft-reviewer.md'))).toBe(true);
+    expect(existsSync(join(dir, '.agents/agents/joycraft-look.md'))).toBe(true);
     expect(existsSync(join(dir, '.joycraft/installation.json'))).toBe(true);
     expect(existsSync(join(dir, '.claude'))).toBe(false);
     expect(readManifest(dir)?.hosts).toEqual(['antigravity']);
+
+    const reviewer = readFileSync(join(dir, '.agents/agents/joycraft-reviewer.md'), 'utf8');
+    expect(reviewer).toMatch(/^name: joycraft-reviewer$/m);
+    expect(reviewer).toMatch(/^model: inherit$/m);
+    expect(reviewer).toMatch(/^subagent: true$/m);
+    expect(reviewer).toMatch(/^mainAgent: false$/m);
+    expect(reviewer).not.toMatch(/^effort:/m);
+    expect(reviewer).not.toMatch(/^tools:/m);
+    expect(reviewer).toContain('.agents/skills/joycraft-verify/SKILL.md');
+    expect(reviewer).not.toContain('.claude/skills/');
+
+    const implementer = readFileSync(join(dir, '.agents/agents/joycraft-implementer.md'), 'utf8');
+    expect(implementer).toMatch(/^name: joycraft-implementer$/m);
+    expect(implementer).toMatch(/^model: inherit$/m);
+    expect(implementer).toMatch(/^subagent: true$/m);
+    expect(implementer).toMatch(/^mainAgent: false$/m);
+    expect(implementer).not.toMatch(/^tools:/m);
+
+    const look = readFileSync(join(dir, '.agents/agents/joycraft-look.md'), 'utf8');
+    expect(look).toMatch(/^name: joycraft-look$/m);
+    expect(look).toContain('tools:\n  - read_file');
+    expect(look).toMatch(/^model: flash$/m);
+    expect(look).toMatch(/^subagent: true$/m);
+    expect(look).toMatch(/^mainAgent: false$/m);
+    expect(look).not.toContain('tools: Read');
+    expect(look).not.toContain('model: haiku');
+  });
+
+  it('non-antigravity hosts omit .agents/agents, while claude,antigravity receives both layouts', () => {
+    for (const host of ['codex', 'pi', 'omp', 'copilot', 'opencode', 'claude'] as Host[]) {
+      const paths = filesForHosts([host]).map((file) => file.path);
+      expect(paths.some((path) => path.startsWith('.agents/agents/')), host).toBe(false);
+    }
+
+    const mixed = stack('node');
+    const result = run(mixed, 'init', '.', '--harness', 'claude,antigravity', '--yes');
+    expect(result.status).toBe(0);
+    expect(existsSync(join(mixed, '.claude/agents/joycraft-look.md'))).toBe(true);
+    expect(existsSync(join(mixed, '.agents/agents/joycraft-look.md'))).toBe(true);
+    const claudeLook = readFileSync(join(mixed, '.claude/agents/joycraft-look.md'), 'utf8');
+    const agyLook = readFileSync(join(mixed, '.agents/agents/joycraft-look.md'), 'utf8');
+    expect(claudeLook).toContain('tools: Read');
+    expect(claudeLook).toContain('model: haiku');
+    expect(agyLook).toContain('tools:\n  - read_file');
+    expect(agyLook).toContain('model: flash');
+  });
+
+  it('renderAntigravityAgent rejects missing frontmatter and unmapped tools or models', () => {
+    expect(() => renderAntigravityAgent('# No frontmatter\n')).toThrow(/frontmatter/i);
+    expect(() => renderAntigravityAgent('---\nname: bad\ntools: UnknownTool\n---\nBody\n')).toThrow(/Unsupported tool/);
+    expect(() => renderAntigravityAgent('---\nname: bad\nmodel: unknown-model\n---\nBody\n')).toThrow(/Unsupported model/);
   });
 });
 

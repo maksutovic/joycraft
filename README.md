@@ -523,7 +523,7 @@ Do not commit, publish, or ask me for API keys.
 | Oh My Pi | `.agents/skills/` | Yes |
 | GitHub Copilot CLI | `.agents/skills/` | Installs; full run not tested yet |
 | OpenCode | `.agents/skills/` | Installs; full run not tested yet |
-| Antigravity | `.agents/skills/` | Yes |
+| Antigravity | `.agents/skills/`, `.agents/agents/` | Yes |
 
 "Tested" means: we installed Joycraft in a test project, one agent built a spec, and
 a second, separate agent checked it and passed it.

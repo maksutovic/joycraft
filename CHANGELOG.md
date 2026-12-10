@@ -7,6 +7,12 @@ claim that a release has shipped.
 
 ---
 
+## Unreleased — Antigravity custom subagents
+
+`joycraft init --harness antigravity` previously installed `.agents/skills/` and `.joycraft/`, while exporting the `joycraft-implementer`, `joycraft-reviewer`, and `joycraft-look` custom subagents only for Claude Code under `.claude/agents/`. Antigravity discovers custom subagents under `.agents/agents/`, so Antigravity sessions did not receive Joycraft's built-in implementer, reviewer, or look subagent definitions. `joycraft init`, `joycraft update`, and `payload/scripts/export.mjs` for `antigravity` now also install translated custom subagents into `.agents/agents/joycraft-{implementer,reviewer,look}.md` with Antigravity YAML frontmatter (`subagent: true`, `mainAgent: false`, `read_file` tool mapping, `flash` model mapping for `joycraft-look`, and `.agents/skills/` paths). Existing installs for other hosts do not change.
+
+---
+
 ## Unreleased — Antigravity host support
 
 Running `joycraft init` inside Antigravity previously rejected `--harness antigravity` and fell back to `claude` when no `--harness` flag was passed, installing skills into `.claude/skills/` where Antigravity does not discover them. Joycraft now registers `antigravity` (with alias `agy`) as a first-class host, auto-detects it from `ANTIGRAVITY_*` environment variables, and installs skills into `.agents/skills/` alongside `.joycraft/`. No existing host installs change.
