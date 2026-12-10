@@ -1,6 +1,6 @@
 {
   "name": "joycraft",
-  "version": "1.13.1",
+  "version": "1.14.0",
   "description": "Install and update Joycraft, a skill bundle and runtime for agent-led software work, in any project",
   "type": "module",
   "bin": {
@@ -11,17 +11,20 @@
     "payload"
   ],
   "joycraft": {
-    "release": "1.13.1",
-    "summary": "No change to installed files: in the Joycraft repository itself, npx joycraft now runs the repository build.",
+    "release": "1.14.0",
+    "summary": "Update now names each feature whose queue is not finished and asks whether to update now or after the queue, so the remaining specs do not silently follow new rules.",
     "autoSafeEligible": false
   },
   "scripts": {
     "build": "tsup && node scripts/release-preparation.mjs emit-descriptor",
     "test": "vitest",
     "typecheck": "tsc --noEmit",
+    "jc": "node dist/cli.js",
     "prepublishOnly": "pnpm build"
   },
   "keywords": [
+    "antigravity",
+    "google-antigravity",
     "claude-code",
     "ai",
     "development",
@@ -48,7 +51,6 @@
   "devDependencies": {
     "@types/node": "^22.13.0",
     "fast-check": "^4.11.0",
-    "joycraft": "link:",
     "tsup": "^8.4.0",
     "typescript": "^5.7.0",
     "vitest": "^3.0.0"

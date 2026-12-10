@@ -1,0 +1,97 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/claude-501/-Users-compiler-Developer-Joycraft/85f58532-404b-4690-a29f-e45bebd900b5/scratchpad/r3[39m
+
+ [31m❯[39m tests/update-open-queue.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 523[2mms[22m[39m
+[31m   [31m×[31m update names unfinished feature queues[2m > [22m[AC:open-queue-detect] counts specs not done per feature, skips done and broken queues, and reads paths.features[39m[32m 30[2mms[22m[39m
+[31m     → expected [] to deeply equal [ { feature: 'search', notDone: 2 } ][39m
+[31m   [31m×[31m update names unfinished feature queues[2m > [22m[AC:plan-line-json] update --plan prints one line per open feature and --json lists openQueues[39m[32m 122[2mms[22m[39m
+[31m     → expected 'Joycraft 1.13.1 (payload-8e3db3cc4580…' to contain '1 specs in search are not done. If yo…'[39m
+[31m   [31m×[31m update names unfinished feature queues[2m > [22m[AC:interactive-and-yes] --yes prints the line and updates; no terminal and no --yes changes nothing; init never prints it[39m[32m 121[2mms[22m[39m
+[31m     → expected 'Joycraft 1.13.1 (payload-8e3db3cc4580…' to contain '1 specs in search are not done.'[39m
+   [32m✓[39m update names unfinished feature queues[2m > [22m[AC:update-reference] update.md asks once about open queues, and automatic updates wait for the queue[32m 1[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/update-open-queue.test.ts[2m > [22mupdate names unfinished feature queues[2m > [22m[AC:open-queue-detect] counts specs not done per feature, skips done and broken queues, and reads paths.features
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { feature: 'search', notDone: 2 } ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [[39m
+[32m-   {[39m
+[32m-     "feature": "search",[39m
+[32m-     "notDone": 2,[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ [][39m
+
+[36m [2m❯[22m tests/update-open-queue.test.ts:[2m40:35[22m[39m
+    [90m 38| [39m    write(dir, 'docs/features/finished/specs/.joycraft-spec-queue.json…
+    [90m 39| [39m    write(dir, 'docs/features/broken/specs/.joycraft-spec-queue.json',…
+    [90m 40| [39m    expect(await openQueues(dir)).toEqual([{ feature: 'search', notDon…
+    [90m   | [39m                                  [31m^[39m
+    [90m 41| [39m
+    [90m 42| [39m    [35mconst[39m moved [33m=[39m [34mproject[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/update-open-queue.test.ts[2m > [22mupdate names unfinished feature queues[2m > [22m[AC:plan-line-json] update --plan prints one line per open feature and --json lists openQueues
+[31m[1mAssertionError[22m: expected 'Joycraft 1.13.1 (payload-8e3db3cc4580…' to contain '1 specs in search are not done. If yo…'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1 specs in search are not done. If you update now, they follow Joycraft 1.13.1 rules. You can update after the queue.[39m
+[31m+ Joycraft 1.13.1 (payload-8e3db3cc4580) for claude, from payload-8e3db3cc4580[39m
+[31m+   add 0 · replace 0 · replace edited 1 (backed up) · remove 0 · unchanged 86[39m
+[31m+   edited, backed up then replaced: .joycraft/references/update.md[39m
+[31m+   After this install, the project's entry files will still need wiring up:[39m
+[31m+     - AGENTS.md has no Joycraft block, so sessions do not start with Joycraft.[39m
+[31m+     - AGENTS.md has no `## Context Map` heading, so agents cannot find project knowledge.[39m
+[31m+     - Claude Code is installed, but there is no CLAUDE.md, so Claude Code does not read AGENTS.md.[39m
+[31m+   Joycraft does not edit AGENTS.md or CLAUDE.md itself. Give your agent this sentence:[39m
+[31m+     "Set up Joycraft's context map"[39m
+[31m+[39m
+
+[36m [2m❯[22m tests/update-open-queue.test.ts:[2m60:25[22m[39m
+    [90m 58| [39m    [35mconst[39m text [33m=[39m [34mrun[39m(dir[33m,[39m [32m'update'[39m[33m,[39m [32m'.'[39m[33m,[39m [32m'--plan'[39m)[33m;[39m
+    [90m 59| [39m    [34mexpect[39m(text[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m 60| [39m    [34mexpect[39m(text[33m.[39mstdout)[33m.[39m[34mtoContain[39m(line)[33m;[39m
+    [90m   | [39m                        [31m^[39m
+    [90m 61| [39m    const json = JSON.parse(run(dir, 'update', '.', '--plan', '--json'…
+    [90m 62| [39m    expect(json.openQueues).toEqual([{ feature: 'search', notDone: 1 }…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/update-open-queue.test.ts[2m > [22mupdate names unfinished feature queues[2m > [22m[AC:interactive-and-yes] --yes prints the line and updates; no terminal and no --yes changes nothing; init never prints it
+[31m[1mAssertionError[22m: expected 'Joycraft 1.13.1 (payload-8e3db3cc4580…' to contain '1 specs in search are not done.'[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1 specs in search are not done.[39m
+[31m+ Joycraft 1.13.1 (payload-8e3db3cc4580) for claude, from payload-8e3db3cc4580[39m
+[31m+   add 0 · replace 0 · replace edited 1 (backed up) · remove 0 · unchanged 86[39m
+[31m+   edited, backed up then replaced: .joycraft/references/update.md[39m
+[31m+[39m
+[31m+ Nothing changed. Re-run with --yes to apply.[39m
+[31m+[39m
+
+[36m [2m❯[22m tests/update-open-queue.test.ts:[2m77:28[22m[39m
+    [90m 75| [39m    [35mconst[39m refused [33m=[39m [34mrun[39m(dir[33m,[39m [32m'update'[39m[33m,[39m [32m'.'[39m)[33m;[39m
+    [90m 76| [39m    [34mexpect[39m(refused[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m 77| [39m    expect(refused.stdout).toContain('1 specs in search are not done.'…
+    [90m   | [39m                           [31m^[39m
+    [90m 78| [39m    expect(readFileSync(join(dir, '.joycraft/references/update.md'), '…
+    [90m 79| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m1 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 16:25:42
+[2m   Duration [22m 776ms[2m (transform 49ms, setup 0ms, collect 26ms, tests 523ms, environment 0ms, prepare 95ms)[22m
+
+joycraft-evidence: {"wallMs":1049,"load":[10.27392578125,10.27392578125],"cores":14,"loaded":false,"argv":["bash","-c","cd /private/tmp/claude-501/-Users-compiler-Developer-Joycraft/85f58532-404b-4690-a29f-e45bebd900b5/scratchpad/r3 && node_modules/.bin/vitest run tests/update-open-queue.test.ts"],"exitCode":1,"timedOut":false,"revision":"e851c3243298819e4e07b115702dad9362f897d5","dirty":true}

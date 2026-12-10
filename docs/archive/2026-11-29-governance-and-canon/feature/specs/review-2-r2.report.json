@@ -1,0 +1,315 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "0a3a1d8b5b2453f6ee21b1785c4b4d08e52b4055",
+    "queuePath": "docs/features/2026-11-29-governance-and-canon/specs/.joycraft-spec-queue.json",
+    "specId": 2,
+    "specPath": "docs/features/2026-11-29-governance-and-canon/specs/02-fixture-project.md",
+    "criteria": [
+      {
+        "id": "fixture-projects",
+        "requirement": {
+          "path": "docs/features/2026-11-29-governance-and-canon/specs/02-fixture-project.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "published-step-stub",
+        "requirement": {
+          "path": "docs/features/2026-11-29-governance-and-canon/specs/02-fixture-project.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "checklist",
+        "requirement": {
+          "path": "docs/features/2026-11-29-governance-and-canon/specs/02-fixture-project.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "release-guide",
+        "requirement": {
+          "path": "docs/features/2026-11-29-governance-and-canon/specs/02-fixture-project.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "AGENTS.md",
+        "kind": "code",
+        "sha256": "05f7d05c44c32d90d62d2749db880614357022ae5b4ae73eb68fe309c501e6c6",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-governance-and-canon/brief.md",
+        "kind": "requirement",
+        "sha256": "d2be23a1b5591dcfacff97b629920f884d6ffcf45ecbcc7577fa8be018833abe",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-governance-and-canon/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "087a974cf871d55e0d5fadf50ed6f212c5d2f1ee166713e1df826e24b44fbc3c",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-governance-and-canon/specs/02-fixture-project.md",
+        "kind": "requirement",
+        "sha256": "707b41cbaf50d2afadc4bd78feab1e23f9ab382e909da4afaa967ad2ed9d0612",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "docs/guides/releasing.md",
+        "kind": "code",
+        "sha256": "8d0ebdf02a4485c72fc011151d13fccc00381c388007f4657792082e8ab3f98d",
+        "normalization": "none"
+      },
+      {
+        "path": "scripts/trial/fixture.mjs",
+        "kind": "code",
+        "sha256": "fad51f8026bae77252265cce2a71170a1b022b8f991576a90c11e95d58e5f3d9",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/trial-fixture.test.ts",
+        "kind": "check",
+        "sha256": "fc3aedea17b1c406459fb38054ff72f122d1b9c8fb6996ec783872d6a227497f",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2
+        ]
+      },
+      "governing": []
+    },
+    "identity": "a3123793bf22a34c706b6ea046b3df5e3f8378e86b40efa807127f9fcc2da35a"
+  },
+  "implementerSessionId": "85f58532-404b-4690-a29f-e45bebd900b5",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "85f58532-404b-4690-a29f-e45bebd900b5"
+  },
+  "reviewer": {
+    "sessionId": "85f58532-404b-4690-a29f-e45bebd900b5",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude",
+      "sessionId": "85f58532-404b-4690-a29f-e45bebd900b5",
+      "agentId": "af6f3ce4211d37adf"
+    }
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "flow-fixture-projects",
+      "subjectIdentity": "a3123793bf22a34c706b6ea046b3df5e3f8378e86b40efa807127f9fcc2da35a",
+      "criteria": [
+        "fixture-projects"
+      ],
+      "representativeInput": "setupFixture with pack and branch CLI stubbed; published stub = branch init with installation.json set to 0.0.1 and a stale references/update.md; second run for the same version",
+      "expected": "fresh/ and upgrade/ Git projects with the sample app; branch version in both; upgrade/ HEAD holds the release (0.0.1) and the update changes it; second run stops naming the folder",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused run 6/6 green, exit 0, at 0a3a1d8b. Round-1 blocker closed: in a scratch copy with `await cli(['update', '.', '--yes'], upgrade)` (scripts/trial/fixture.mjs:97) removed, the fixture-projects test is red (expected '0.0.1' to be '1.13.1', 1 failed, exit 1). The round-1 real run (receipt kept) made both projects with the real pack and npx paths; the fix diff changes only the failure message and the --base guard, not that path.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-focused-20261130T003647364Z-57940-1.log",
+              "sha256": "3114b535da9f0b17a5d2b85f182a62d79e232f2706cc6ec8b0f8493c3549d3f7"
+            },
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-r2-mutation-no-update.log",
+              "sha256": "eb31c3d86190bef160611e5f3f8eea1fb188252910d0268c91d09dc4b7c55887"
+            },
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-real-run.log",
+              "sha256": "57584a38a83f08ecfa94fd7c8e47dd8bbf01d17e8bae5a952cd2c7b3beadd7d4"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-fixture.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "flow-published-step-stub",
+      "subjectIdentity": "a3123793bf22a34c706b6ea046b3df5e3f8378e86b40efa807127f9fcc2da35a",
+      "criteria": [
+        "published-step-stub"
+      ],
+      "representativeInput": "publishedInstall stub that throws \"registry unreachable\"",
+      "expected": "One line naming `npx joycraft@latest init . --yes --harness claude`; CLI exits 1; fresh/ still installed",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Test green: rejects with the exact one-line message, which now also says to delete the folder before the next run; fresh/ has the branch version. The CLI entry prints error.message and exits 1 (fixture.mjs:118-121).",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-focused-20261130T003647364Z-57940-1.log",
+              "sha256": "3114b535da9f0b17a5d2b85f182a62d79e232f2706cc6ec8b0f8493c3549d3f7"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-fixture.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "flow-checklist",
+      "subjectIdentity": "a3123793bf22a34c706b6ea046b3df5e3f8378e86b40efa807127f9fcc2da35a",
+      "criteria": [
+        "checklist"
+      ],
+      "representativeInput": "stubbed run",
+      "expected": "Path line, then at most 8 checklist lines covering fresh/ small job, upgrade/ feature, release notes, delete",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Test green: \"Fixture ready: <path>\" then 6 lines; regex order check covers fresh/ small job, upgrade/ feature, release notes, delete. Unchanged since round 1.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-focused-20261130T003647364Z-57940-1.log",
+              "sha256": "3114b535da9f0b17a5d2b85f182a62d79e232f2706cc6ec8b0f8493c3549d3f7"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-fixture.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "flow-release-guide",
+      "subjectIdentity": "a3123793bf22a34c706b6ea046b3df5e3f8378e86b40efa807127f9fcc2da35a",
+      "criteria": [
+        "release-guide"
+      ],
+      "representativeInput": "docs/guides/releasing.md and AGENTS.md at 0a3a1d8b",
+      "expected": "Section \"Before a release PR: run the fixture\" with the command and checklist summary; AGENTS.md Commands row",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Test green. Each releasing.md line checked against fixture.mjs again (builds and packs, temp folder, fresh/ init, upgrade/ published then update, checklist summary, second-run stop, network need): all true. AGENTS.md row present. Neither file changed in the fix.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-focused-20261130T003647364Z-57940-1.log",
+              "sha256": "3114b535da9f0b17a5d2b85f182a62d79e232f2706cc6ec8b0f8493c3549d3f7"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/trial-fixture.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": []
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "r1-blocker-closed",
+      "class": "note",
+      "origin": "new",
+      "criterion": "fixture-projects",
+      "at": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-r2-mutation-no-update.log",
+      "summary": "Round-1 finding upgrade-update-untested is closed: the stub release now differs (0.0.1, stale update.md) and removing the update step turns the test red (exit 1)."
+    },
+    {
+      "id": "r1-followups-closed",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-r2-probe-base.log",
+      "summary": "Round-1 follow-ups base-flag-no-value and failed-run-leaves-folder are closed: `--base` alone and `--base --other` print one usage line, exit 1; the failure line names the folder to delete."
+    },
+    {
+      "id": "fix-diff-ok",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/trial-fixture.test.ts:30",
+      "summary": "Fix diff read for new defects: none found. New [review-2] test checks the --base usage line; stub changes match the class-1 Test changes line."
+    },
+    {
+      "id": "outside-1",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-governance-and-canon/follow-ups.json",
+      "summary": "Changed path no spec of this queue declares: docs/features/2026-11-29-governance-and-canon/follow-ups.json."
+    },
+    {
+      "id": "outside-2",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/*.log",
+      "summary": "Changed path no spec of this queue declares: reviews/receipts/*.log (spec-1, spec-2, spec-3 reviewer receipts)."
+    },
+    {
+      "id": "outside-3",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-governance-and-canon/specs/.joycraft-spec-queue.json",
+      "summary": "Changed path no spec of this queue declares: docs/features/2026-11-29-governance-and-canon/specs/.joycraft-spec-queue.json."
+    },
+    {
+      "id": "outside-4",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-governance-and-canon/specs/review-1*.report.json,",
+      "summary": "Changed path no spec of this queue declares: specs/review-1*.report.json, review-2.report.json, review-3*.report.json."
+    }
+  ],
+  "createdAt": "2026-11-30T00:37:59.627Z"
+}

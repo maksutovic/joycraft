@@ -23,6 +23,24 @@ a maintenance summary when there is no `Unreleased` entry). That keeps
 `tests/public-docs.test.ts` green on both the PR and the publish run without
 forcing feature PRs to pick a version number ahead of merge.
 
+## Before a release PR: run the fixture
+
+This repository runs the newest published release, never the branch build
+(decision log 2026-11-29). The branch's rules get their first real use in a
+throwaway fixture instead:
+
+```bash
+node scripts/trial/fixture.mjs
+```
+
+It builds and packs the branch and makes `joycraft-fixture-<version>/` in the
+temp folder with two Git projects on a tiny sample app: `fresh/` (the branch
+installed with `init`) and `upgrade/` (the published release, then updated to the
+branch). It prints a checklist: one small job in `fresh/`, one short feature in
+`upgrade/`, check each new rule from the release notes, note problems in the
+brief, then delete the folder. A second run for the same version stops and names
+the folder. It needs the network for `npx joycraft@latest`.
+
 ## Before a release that changes entry-file text
 
 - Read the Claude Code memory docs and the Codex `AGENTS.md` docs again. When they

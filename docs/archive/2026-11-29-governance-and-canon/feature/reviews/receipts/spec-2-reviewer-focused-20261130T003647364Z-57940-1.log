@@ -1,0 +1,19 @@
+
+> joycraft@1.13.1 test /Users/compiler/Developer/Joycraft/projects/joycraft
+> vitest tests/trial-fixture.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/projects/joycraft[39m
+
+ [32m✓[39m tests/trial-fixture.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2447[2mms[22m[39m
+   [33m[2m✓[22m[39m fixture project for the branch build[2m > [22m[AC:fixture-projects] makes fresh/ and upgrade/ Git projects with the branch version installed [33m 639[2mms[22m[39m
+   [33m[2m✓[22m[39m fixture project for the branch build[2m > [22m[AC:published-step-stub] a failed published install stops with one line naming the command; fresh/ stays usable [33m 348[2mms[22m[39m
+   [33m[2m✓[22m[39m fixture project for the branch build[2m > [22m[AC:checklist] prints the fixture path and a checklist of at most 8 lines [33m 596[2mms[22m[39m
+   [33m[2m✓[22m[39m fixture project for the branch build[2m > [22m[AC:fixture-projects] a second run with the same version stops and names the existing folder [33m 643[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+[2m   Start at [22m 16:36:56
+[2m   Duration [22m 2.67s[2m (transform 21ms, setup 0ms, collect 22ms, tests 2.45s, environment 0ms, prepare 41ms)[22m
+
+joycraft-evidence: {"wallMs":3339,"load":[8.25439453125,14.64013671875],"cores":14,"loaded":false,"argv":["pnpm","test","tests/trial-fixture.test.ts"],"exitCode":0,"timedOut":false,"revision":"0a3a1d8b5b2453f6ee21b1785c4b4d08e52b4055","dirty":false}

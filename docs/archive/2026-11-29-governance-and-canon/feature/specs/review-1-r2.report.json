@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "915e58de4837e0a51858afb4a42dddd414721abc",
+    "queuePath": "docs/features/2026-11-29-governance-and-canon/specs/.joycraft-spec-queue.json",
+    "specId": 1,
+    "specPath": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+    "criteria": [
+      {
+        "id": "no-self-link",
+        "requirement": {
+          "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "rules-published-release",
+        "requirement": {
+          "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "payload-not-instructions",
+        "requirement": {
+          "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "decision-superseded",
+        "requirement": {
+          "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "bare-npx-trap",
+        "requirement": {
+          "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "AGENTS.md",
+        "kind": "code",
+        "sha256": "ff25b32721f204c59b92427cbf0755dcf4f2afa7b1c487c279b89aecbdfc5c84",
+        "normalization": "none"
+      },
+      {
+        "path": "CONTRIBUTING.md",
+        "kind": "code",
+        "sha256": "1446ee5fdf3b9a32dd54352983593ea350bc74a039d135eef5e2bee28923701f",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/context/architecture.md",
+        "kind": "code",
+        "sha256": "4bc071ccfe7597a2f3c8dadb0805cacbc2968c183129055a170328e3425f1eb0",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/context/dangerous-assumptions.md",
+        "kind": "code",
+        "sha256": "14472ea3074796a061d8df32c557758df396c3c02b8078f1075a02ce287c1071",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/context/decision-log.md",
+        "kind": "code",
+        "sha256": "1b9c69039b816e4a2b99db5dfc173a64a460bcd4a34c323fe89e3bd053d0075f",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-governance-and-canon/brief.md",
+        "kind": "requirement",
+        "sha256": "d2be23a1b5591dcfacff97b629920f884d6ffcf45ecbcc7577fa8be018833abe",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-governance-and-canon/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "e7770129bbb2ee9d80d3238d66edafc31dd8aca06aa28931fce321c4e1ecd340",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+        "kind": "requirement",
+        "sha256": "d57fd3664653d2306cf0771b798a2b5a393c0511f0db06b1a32d258e3f6a76ce",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "package.json",
+        "kind": "code",
+        "sha256": "ef98ab584247bc3219ac032e7f28e243e946c1850405436a8efeda625dafe537",
+        "normalization": "none"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "kind": "code",
+        "sha256": "a17b9c884c3fee0796a90f56c59d2a9fe858ee60cac0c1863a12b48f6fdb6fcf",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/repo-governance.test.ts",
+        "kind": "check",
+        "sha256": "8ba7abb9b3f99d08a29ff562345c0a1faa7c07617e7dbfd1435218d6be88ef44",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1
+        ]
+      },
+      "governing": []
+    },
+    "identity": "f2b628618c3329105feeadf16bdcce311b19dc51a5a290eb274796460c242724"
+  },
+  "implementerSessionId": "85f58532-404b-4690-a29f-e45bebd900b5",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "85f58532-404b-4690-a29f-e45bebd900b5"
+  },
+  "reviewer": {
+    "sessionId": "85f58532-404b-4690-a29f-e45bebd900b5",
+    "actor": {
+      "host": "claude",
+      "sessionId": "85f58532-404b-4690-a29f-e45bebd900b5",
+      "agentId": "a2b8a4d9d8f528d50"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "no-self-link",
+      "subjectIdentity": "f2b628618c3329105feeadf16bdcce311b19dc51a5a290eb274796460c242724",
+      "criteria": [
+        "no-self-link"
+      ],
+      "representativeInput": "package.json and pnpm-lock.yaml",
+      "expected": "no joycraft devDependency, no link: lock entry, scripts.jc = node dist/cli.js",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-focused-20261130T002753475Z-37399-1.log",
+              "sha256": "92e2c0b93c26a0aa634ee61a94afee713067de553592b79f2be877674b09aacc"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/repo-governance.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "actual": "[AC:no-self-link] green (5 passed). Diff removes \"joycraft\": \"link:\" and adds \"jc\": \"node dist/cli.js\"; grep finds no joycraft entry in pnpm-lock.yaml. `pnpm -s jc --version` prints 1.13.1 from dist/cli.js."
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "rules-published-release",
+      "subjectIdentity": "f2b628618c3329105feeadf16bdcce311b19dc51a5a290eb274796460c242724",
+      "criteria": [
+        "rules-published-release"
+      ],
+      "representativeInput": "AGENTS.md ## Rules and ## Commands",
+      "expected": "Rules name npx joycraft@latest update, pnpm jc and the fixture script, no dist/cli.js update; Commands use pnpm jc init",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-focused-20261130T002753475Z-37399-1.log",
+              "sha256": "92e2c0b93c26a0aa634ee61a94afee713067de553592b79f2be877674b09aacc"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/repo-governance.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "actual": "[AC:rules-published-release] green. Rules line: newest npm release, `npx joycraft@latest update . --yes` after each release, never install the branch build, `pnpm jc` in a temp folder, `node scripts/trial/fixture.mjs` before a release PR. Commands use `pnpm jc init /tmp/test-project --yes`."
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-r2-npx-probe-1.log",
+              "sha256": "ee2c2b013fb082771b519e5b4bfed5faa3068e64fbb908bcb9b26f949d531be7"
+            }
+          ],
+          "command": {
+            "argv": [
+              "sh",
+              "<scratchpad>/npxprobe.sh"
+            ],
+            "exitCode": 0
+          },
+          "actual": "Probe on the real surface: in a scratch package named joycraft (no link), `npx joycraft@latest --version` prints 1.13.1 from the registry, so the Rules update command installs the published release even where bare npx resolves locally."
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "payload-not-instructions",
+      "subjectIdentity": "f2b628618c3329105feeadf16bdcce311b19dc51a5a290eb274796460c242724",
+      "criteria": [
+        "payload-not-instructions"
+      ],
+      "representativeInput": "AGENTS.md ## Rules",
+      "expected": "sentence that payload/ is the product, not instructions; installed copies are the instructions",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-focused-20261130T002753475Z-37399-1.log",
+              "sha256": "92e2c0b93c26a0aa634ee61a94afee713067de553592b79f2be877674b09aacc"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/repo-governance.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "actual": "[AC:payload-not-instructions] green. Rules: \"`payload/` is the product that you edit, not instructions for you. Your instructions are the installed copies under `.joycraft/`, `.claude/` and `.agents/`.\" Round-1 mutation receipt showed this test red on the old AGENTS.md."
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "decision-superseded",
+      "subjectIdentity": "f2b628618c3329105feeadf16bdcce311b19dc51a5a290eb274796460c242724",
+      "criteria": [
+        "decision-superseded"
+      ],
+      "representativeInput": "docs/context/decision-log.md",
+      "expected": "new top 2026-11-29 row (what/why/rejected/revisit); 2026-11-27 row kept with Superseded 2026-11-29",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-focused-20261130T002753475Z-37399-1.log",
+              "sha256": "92e2c0b93c26a0aa634ee61a94afee713067de553592b79f2be877674b09aacc"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/repo-governance.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "actual": "[AC:decision-superseded] green. First table row is 2026-11-29 with what (published release, pnpm jc, fixture, link removed), why (one rule version per run; mixed rules in a queue; field user), rejected (branch build before each queue; keep link), revisit (rule bug reaches users that a fixture run would have caught). 2026-11-27 row kept, revisit = Superseded 2026-11-29."
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "bare-npx-trap",
+      "subjectIdentity": "f2b628618c3329105feeadf16bdcce311b19dc51a5a290eb274796460c242724",
+      "criteria": [
+        "bare-npx-trap"
+      ],
+      "representativeInput": "AGENTS.md ## Rules and docs/context/dangerous-assumptions.md",
+      "expected": "both warn that bare npx joycraft runs the branch build here",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-focused-20261130T002753475Z-37399-1.log",
+              "sha256": "92e2c0b93c26a0aa634ee61a94afee713067de553592b79f2be877674b09aacc"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/repo-governance.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "actual": "[AC:bare-npx-trap] green. Rules: \"Always write `@latest`: a bare `npx joycraft` here runs the branch build, because npm resolves the project's own package name to the project.\" dangerous-assumptions has the row \"A bare `npx joycraft` in this repo runs the npm release\" with the correction."
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-r2-npx-probe-1.log",
+              "sha256": "ee2c2b013fb082771b519e5b4bfed5faa3068e64fbb908bcb9b26f949d531be7"
+            }
+          ],
+          "command": {
+            "argv": [
+              "sh",
+              "<scratchpad>/npxprobe.sh"
+            ],
+            "exitCode": 0
+          },
+          "actual": "Docs against code: scratch package named joycraft with no dependency link, bin prints LOCAL-BIN; `npx joycraft --version` there prints LOCAL-BIN. The doc claim \"with or without a dependency link\" holds."
+        }
+      ],
+      "limits": []
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "npx-trap-fixed",
+      "class": "note",
+      "origin": "new",
+      "criterion": "bare-npx-trap",
+      "summary": "Round-1 blocking npx-runs-branch is closed: bullet 6 and the brief now state that bare npx runs the branch build; Rules and dangerous-assumptions carry the trap; probe confirms the claim and that @latest reaches the registry. Fix diff (915e58de) adds no new defect in spec-1 files."
+    },
+    {
+      "id": "spec-corrected-mid-review",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "bare-npx-trap",
+      "summary": "Assumption: the fix round rewrote acceptance bullet 6 and the brief Done-when (old claim was impossible in a package's own repo). The npx-link decision answer (remove link, add pnpm jc) is unchanged; only its example was wrong. Reading closest to brief intent: accepted; the coordinator may want the decision example corrected too."
+    },
+    {
+      "id": "outside-files",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-governance-and-canon/specs/.joycraft-spec-queue.json",
+      "summary": "Outside paths with no declaring spec: the queue JSON, review-1/review-3 reports and the round-1 reviewer receipts under reviews/receipts/ (review bookkeeping)."
+    },
+    {
+      "id": "test-can-fail",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-r2-mutation-1.log",
+      "summary": "Can-the-test-fail (red run, exit 1, expected): scratch copy with the link restored in package.json and the bare-npx Rules sentence and dangerous-assumptions row removed: [AC:no-self-link] and [AC:bare-npx-trap] go red, 2 failed / 3 passed."
+    },
+    {
+      "id": "test-change-ok",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/repo-governance.test.ts:38",
+      "summary": "Fix round adds the [AC:bare-npx-trap] test (class 1, matches the corrected bullet); mutation shows it can fail."
+    }
+  ],
+  "createdAt": "2026-11-30T00:30:02.187Z"
+}

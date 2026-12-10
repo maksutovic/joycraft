@@ -1,0 +1,15 @@
+
+> joycraft@1.13.1 test /Users/compiler/Developer/Joycraft/projects/joycraft
+> vitest tests/repo-governance.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/projects/joycraft[39m
+
+ [32m✓[39m tests/repo-governance.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 16:24:39
+[2m   Duration [22m 196ms[2m (transform 20ms, setup 0ms, collect 13ms, tests 2ms, environment 0ms, prepare 52ms)[22m
+
+joycraft-evidence: {"wallMs":844,"load":[16.771484375,16.771484375],"cores":14,"loaded":true,"argv":["pnpm","test","tests/repo-governance.test.ts"],"exitCode":0,"timedOut":false,"revision":"e851c3243298819e4e07b115702dad9362f897d5","dirty":false}

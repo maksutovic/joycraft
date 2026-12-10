@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "915e58de4837e0a51858afb4a42dddd414721abc",
+    "queuePath": "docs/features/2026-11-29-governance-and-canon/specs/.joycraft-spec-queue.json",
+    "specId": 3,
+    "specPath": "docs/features/2026-11-29-governance-and-canon/specs/03-update-open-queue.md",
+    "criteria": [
+      {
+        "id": "open-queue-detect",
+        "requirement": {
+          "path": "docs/features/2026-11-29-governance-and-canon/specs/03-update-open-queue.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "plan-line-json",
+        "requirement": {
+          "path": "docs/features/2026-11-29-governance-and-canon/specs/03-update-open-queue.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "interactive-and-yes",
+        "requirement": {
+          "path": "docs/features/2026-11-29-governance-and-canon/specs/03-update-open-queue.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "update-reference",
+        "requirement": {
+          "path": "docs/features/2026-11-29-governance-and-canon/specs/03-update-open-queue.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "CHANGELOG.md",
+        "kind": "code",
+        "sha256": "c1b2a931ecc3767678e33aa37c5cfb1d632e19b2e2d55cc91dd29ac1cf62561b",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-governance-and-canon/brief.md",
+        "kind": "requirement",
+        "sha256": "d2be23a1b5591dcfacff97b629920f884d6ffcf45ecbcc7577fa8be018833abe",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/2026-11-29-governance-and-canon/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "358acfc8b0f64518e5ed0cf9ec8954fec08a363fddd645bd87c6b6b7e6fe9e7f",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/2026-11-29-governance-and-canon/specs/03-update-open-queue.md",
+        "kind": "requirement",
+        "sha256": "0606b5c6e96cffb7675f1a6a43eee767125f6d98eb7f3bb0cc9a06d2018a1056",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.joycraft/references/update.md",
+        "kind": "code",
+        "sha256": "c109765515282b1e8651a597d0403c07792e225cb1a063ebb05fb44136a1f704",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/status.mjs",
+        "kind": "code",
+        "sha256": "42d26f8968bfcff7e737426143f81e88ce1aa624967e1817bf4ee185f2b409db",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/PIN",
+        "kind": "code",
+        "sha256": "9a5aa14c3d5651e313f354483569799865418435694e96c3006186af89fffcd8",
+        "normalization": "none"
+      },
+      {
+        "path": "src/cli.ts",
+        "kind": "code",
+        "sha256": "03eb828c1afad455ad830993041fca5294f451f6dcb8fddaad349af700b7c657",
+        "normalization": "none"
+      },
+      {
+        "path": "src/open-queues.ts",
+        "kind": "code",
+        "sha256": "d60c3e3abe3e4cc73b6ee23aea2c4a43764511b4ddbca48a8a2cf6c2ad08a518",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/install-v1.test.ts",
+        "kind": "check",
+        "sha256": "045f57a3b6b9477cc9663ec29a0d57e52b168b4000cc3c7fb4a2aa2cb651fa3b",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/update-open-queue.test.ts",
+        "kind": "check",
+        "sha256": "ad850be9e5bfbb24f371fe0f067801b867477c788336c1013341a645175c588f",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          3
+        ]
+      },
+      "governing": []
+    },
+    "identity": "1244d4debd613d2b16a09ece36468352c898fb44b346dd3f669d06e1480ca765"
+  },
+  "implementerSessionId": "85f58532-404b-4690-a29f-e45bebd900b5",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "85f58532-404b-4690-a29f-e45bebd900b5"
+  },
+  "reviewer": {
+    "sessionId": "85f58532-404b-4690-a29f-e45bebd900b5",
+    "independent": true,
+    "scopeReviewed": true,
+    "actor": {
+      "host": "claude",
+      "sessionId": "85f58532-404b-4690-a29f-e45bebd900b5",
+      "agentId": "a8a20c3786f8e8000"
+    }
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "flow-open-queue-detect",
+      "subjectIdentity": "1244d4debd613d2b16a09ece36468352c898fb44b346dd3f669d06e1480ca765",
+      "criteria": [
+        "open-queue-detect"
+      ],
+      "representativeInput": "Three queues (open, all done, broken JSON); joycraft.yaml paths.features: work/features with a decoy queue in docs/features",
+      "expected": "Only the open queue is counted; paths.features is honored; broken JSON skipped",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Focused run 20/20 green (exit 0), at 915e58de. open-queue-detect asserts [{search, notDone 2}] with done and broken queues skipped, and work/features found instead of docs/features. src/open-queues.ts is unchanged since round 1, where a mutation of the status filter turned this test red (round-1 receipt). Round-1 probe (paths.features: ../outside) still applies to the same bytes.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-focused-20261130T002758895Z-37593-1.log",
+              "sha256": "a8d4232e5c442cda70ef290a357dd57d9daa722ca98c4678e4c70bd97babc4ee"
+            },
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-revert-red.log",
+              "sha256": "a7b4c884be4affa2d7469292b8ba2a4e094cce850a9f2bb3a19919ea0000cf59"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/update-open-queue.test.ts",
+              "tests/install-v1.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "flow-plan-line-json",
+      "subjectIdentity": "1244d4debd613d2b16a09ece36468352c898fb44b346dd3f669d06e1480ca765",
+      "criteria": [
+        "plan-line-json"
+      ],
+      "representativeInput": "update --plan and --plan --json on an installed stale project with one open queue, and on one without",
+      "expected": "One line per open feature in text; openQueues in JSON; no line and openQueues [] without an open queue",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "plan-line-json test green: exact line text, openQueues [{search,1}]; clean project has no line and openQueues []. The fix round did not touch the --plan branch of src/cli.ts.",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-focused-20261130T002758895Z-37593-1.log",
+              "sha256": "a8d4232e5c442cda70ef290a357dd57d9daa722ca98c4678e4c70bd97babc4ee"
+            },
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-revert-red.log",
+              "sha256": "a7b4c884be4affa2d7469292b8ba2a4e094cce850a9f2bb3a19919ea0000cf59"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/update-open-queue.test.ts",
+              "tests/install-v1.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "flow-interactive-and-yes",
+      "subjectIdentity": "1244d4debd613d2b16a09ece36468352c898fb44b346dd3f669d06e1480ca765",
+      "criteria": [
+        "interactive-and-yes"
+      ],
+      "representativeInput": "update . (no TTY, no --yes), update . --yes, update . --yes --json on a stale project with an open queue; init with a queue present",
+      "expected": "No TTY without --yes prints the line with the plan and changes nothing; --yes prints the line and updates; --yes --json stays one parseable JSON object carrying openQueues; init never prints the line",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "interactive-and-yes test green: no-TTY run exits 1 and leaves the edited file; --yes prints the line and rewrites it; --yes --json parses, status applied, openQueues [{search,1}]; init output lacks the line; question text present in src/cli.ts. Round-1 blocking f1 is fixed at src/cli.ts:182 (!opts.json). Revert check: removing !opts.json in a scratch copy turns this test red with a JSON SyntaxError at tests/update-open-queue.test.ts:91 (exit 1).",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-focused-20261130T002758895Z-37593-1.log",
+              "sha256": "a8d4232e5c442cda70ef290a357dd57d9daa722ca98c4678e4c70bd97babc4ee"
+            },
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-r2-revert-red.log",
+              "sha256": "43198297c4bb3b957eca7529ce6ea087f9aaaedea1cc3c380a03801027497600"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/update-open-queue.test.ts",
+              "tests/install-v1.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "The TTY question cannot be faked in a test; it is checked by its text only, which the spec allows."
+      ]
+    },
+    {
+      "id": "flow-update-reference",
+      "subjectIdentity": "1244d4debd613d2b16a09ece36468352c898fb44b346dd3f669d06e1480ca765",
+      "criteria": [
+        "update-reference"
+      ],
+      "representativeInput": "payload/.joycraft/references/update.md Update step 1 and CHANGELOG top section",
+      "expected": "Step 1 asks once when openQueues is not empty; with apply, waits until the queue ends; CHANGELOG top entry names openQueues",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "update-reference test green. update.md, payload/PIN and CHANGELOG.md bytes are unchanged since round 1, where the STE step-1 text and the 1.14.0 entry were read against the code (line format matches openQueueLines).",
+          "receipts": [
+            {
+              "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-focused-20261130T002758895Z-37593-1.log",
+              "sha256": "a8d4232e5c442cda70ef290a357dd57d9daa722ca98c4678e4c70bd97babc4ee"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/update-open-queue.test.ts",
+              "tests/install-v1.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": []
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "f1",
+      "class": "note",
+      "origin": "new",
+      "criterion": "interactive-and-yes",
+      "at": "src/cli.ts:182",
+      "summary": "Fix round: round-1 blocking finding (update --yes --json not valid JSON) is closed; the applied JSON now carries openQueues. Fix diff read; no new defect found. Revert check red (receipt spec-3-reviewer-r2-revert-red.log)."
+    },
+    {
+      "id": "f2",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/update-open-queue.test.ts:83",
+      "summary": "Test changes: the fix round adds a --yes --json assertion to the class-1 test file; it matches its class and fails under revert."
+    },
+    {
+      "id": "f3",
+      "class": "note",
+      "origin": "new",
+      "summary": "Gate not run by the reviewer; the coordinator runs it."
+    },
+    {
+      "id": "o1",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-focused-20261130T002418804Z-33109-1.log",
+      "summary": "Changed file outside every spec of this queue: docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-focused-20261130T002418804Z-33109-1.log (review bookkeeping)."
+    },
+    {
+      "id": "o2",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-mutation-1.log",
+      "summary": "Changed file outside every spec of this queue: docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-mutation-1.log (review bookkeeping)."
+    },
+    {
+      "id": "o3",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-npx-probe-1.log",
+      "summary": "Changed file outside every spec of this queue: docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-npx-probe-1.log (review bookkeeping)."
+    },
+    {
+      "id": "o4",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-focused-20261130T002424422Z-33283-1.log",
+      "summary": "Changed file outside every spec of this queue: docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-focused-20261130T002424422Z-33283-1.log (review bookkeeping)."
+    },
+    {
+      "id": "o5",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-revert-red.log",
+      "summary": "Changed file outside every spec of this queue: docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-revert-red.log (review bookkeeping)."
+    },
+    {
+      "id": "o6",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-yes-json-repro.log",
+      "summary": "Changed file outside every spec of this queue: docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-yes-json-repro.log (review bookkeeping)."
+    },
+    {
+      "id": "o7",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-governance-and-canon/specs/.joycraft-spec-queue.json",
+      "summary": "Changed file outside every spec of this queue: docs/features/2026-11-29-governance-and-canon/specs/.joycraft-spec-queue.json (review bookkeeping)."
+    },
+    {
+      "id": "o8",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-governance-and-canon/specs/review-1.report.json",
+      "summary": "Changed file outside every spec of this queue: docs/features/2026-11-29-governance-and-canon/specs/review-1.report.json (review bookkeeping)."
+    },
+    {
+      "id": "o9",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/2026-11-29-governance-and-canon/specs/review-3.report.json",
+      "summary": "Changed file outside every spec of this queue: docs/features/2026-11-29-governance-and-canon/specs/review-3.report.json (review bookkeeping)."
+    }
+  ],
+  "createdAt": "2026-11-30T00:29:35.264Z"
+}

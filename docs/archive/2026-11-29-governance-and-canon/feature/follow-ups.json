@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "spec": 1,
+      "finding": "spec-corrected-mid-review",
+      "outcome": "dismissed",
+      "reason": "The brief's Done-when line and spec 1 carry the correction; the decision's option text stays as the record of what Max was shown and answered."
+    }
+  ]
+}

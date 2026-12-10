@@ -1,0 +1,149 @@
+{
+  "schemaVersion": 1,
+  "kind": "joycraft-archive-recovery",
+  "feature": "2026-11-29-governance-and-canon",
+  "source": "docs/features/2026-11-29-governance-and-canon",
+  "destination": "docs/archive/2026-11-29-governance-and-canon",
+  "stage": "docs/archive/.2026-11-29-governance-and-canon.staging-62485-1795999123108",
+  "phase": "session-end",
+  "featureFiles": [
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/brief.md",
+      "sha256": "d2be23a1b5591dcfacff97b629920f884d6ffcf45ecbcc7577fa8be018833abe"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/follow-ups.json",
+      "sha256": "075ead9926a40c4477c94004584ed25f05824c3a820cb53dc7ce92d2cd5c0e22"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-focused-20261130T002418804Z-33109-1.log",
+      "sha256": "76858aecb1f3a152320cf3805136f554ebdce318f775e9aebc8f26951d7d820e"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-focused-20261130T002753475Z-37399-1.log",
+      "sha256": "92e2c0b93c26a0aa634ee61a94afee713067de553592b79f2be877674b09aacc"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-focused-20261130T003334539Z-49356-1.log",
+      "sha256": "47805878a4c43204e83c7f3ac93f37c82832532ba80ed66f5265e7f54eed586d"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-mutation-1.log",
+      "sha256": "362c8ec2b25e10785ad44444fb69a2401d9a35e3f0bb361f42b79188a98e4970"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-npx-probe-1.log",
+      "sha256": "c8bab7898a33f6ac9c92efae9da738170cd8246eb3ecdfc0b85dd83145b98ea2"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-r2-mutation-1.log",
+      "sha256": "fc07ee29b6ad9c57da440dc07db6508fd195d1262a64d18c99537edc6f509647"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-r2-npx-probe-1.log",
+      "sha256": "ee2c2b013fb082771b519e5b4bfed5faa3068e64fbb908bcb9b26f949d531be7"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-1-reviewer-r3-mutation-1.log",
+      "sha256": "3db4cbae1d5d3e194856b6b8ec6b9b12e55870a993513cf80696befc88624ac5"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-focused-20261130T003328640Z-49068-1.log",
+      "sha256": "1f0667326352b494611f4bc0738b0250d1391d84ca894bae1ec8ae7653d3dac9"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-focused-20261130T003647364Z-57940-1.log",
+      "sha256": "3114b535da9f0b17a5d2b85f182a62d79e232f2706cc6ec8b0f8493c3549d3f7"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-mutation-no-update.log",
+      "sha256": "19c11f0b9f70cd08572cc5e3acc62a05706d46f10152249533fb1f81d2d8e955"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-mutation-swallow-failure.log",
+      "sha256": "cd28f82ef8b7ee9c8708a1edcd5cf0aad9c916a919b0622321c6aed3f6aca16a"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-probe-base-no-value.log",
+      "sha256": "98a2ebc8a568186d77b11cae0bcade63c32978f9e6c6d50b3011eb2fc73ac5e8"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-r2-mutation-no-update.log",
+      "sha256": "eb31c3d86190bef160611e5f3f8eea1fb188252910d0268c91d09dc4b7c55887"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-r2-probe-base.log",
+      "sha256": "2d712b1d5403f576c785dfc87dd0915975096cea3ce457801931b73ebff2dbf2"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-2-reviewer-real-run.log",
+      "sha256": "57584a38a83f08ecfa94fd7c8e47dd8bbf01d17e8bae5a952cd2c7b3beadd7d4"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-focused-20261130T002424422Z-33283-1.log",
+      "sha256": "a6e8861105f7078c87dcc5cff2ecf853a1bd77fd4a5d6998814cf5a25ff63ae4"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-focused-20261130T002758895Z-37593-1.log",
+      "sha256": "a8d4232e5c442cda70ef290a357dd57d9daa722ca98c4678e4c70bd97babc4ee"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-r2-revert-red.log",
+      "sha256": "43198297c4bb3b957eca7529ce6ea087f9aaaedea1cc3c380a03801027497600"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-revert-red.log",
+      "sha256": "a7b4c884be4affa2d7469292b8ba2a4e094cce850a9f2bb3a19919ea0000cf59"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/reviews/receipts/spec-3-reviewer-yes-json-repro.log",
+      "sha256": "1c0f30cf5fe75be9c56a9b85e9fa6d6d967e1329e287f0e17227b9ca7dca9dee"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/specs/.joycraft-spec-queue.json",
+      "sha256": "7416064ed194040edf7d97fbb5fc880f8bd5b3f897dce9ae419ef18685173d02"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/specs/01-stable-governance.md",
+      "sha256": "7b086eb2daf52b80ea04cb064a7ad583b7d096944e143c84062d87081d63b700"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/specs/02-fixture-project.md",
+      "sha256": "f1c854b9b4c77b8da4b4fb21f7811e7c1a29b46795edaaeeb195a67b4181dcb5"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/specs/03-update-open-queue.md",
+      "sha256": "7e70dacc1b98f590180bfb1cac6f7e3978011a0eed5b4743df77b03744f9b1c5"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/specs/review-1-r2.report.json",
+      "sha256": "93001cb694f85b69b99b3e75d55996cc9494286906e817193831241db3be57f0"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/specs/review-1-r3.report.json",
+      "sha256": "83a5eb5a2e0a16d647cfec48698f1957560f9ceb06f17ad41a1e647b14edfb3f"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/specs/review-1.report.json",
+      "sha256": "09fbb649991c2f5aa8686fdaa42d1626446b1d21b58f152bfaf79e664a685447"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/specs/review-2-r2.report.json",
+      "sha256": "cedc0fca37eba05b26bd8eee9a04c04d5edce10fcc07264860c29df5bd2b2bea"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/specs/review-2.report.json",
+      "sha256": "7f4a8d941c0eaf4ba8c0c89e7dc1c73333fabf3d114c1cbb01d0e30d854e782c"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/specs/review-3-r2.report.json",
+      "sha256": "54a81574954961d0b5237e1a113f410f2a5d24aa76a22ddf19c39ec0ca33df13"
+    },
+    {
+      "path": "docs/features/2026-11-29-governance-and-canon/specs/review-3.report.json",
+      "sha256": "03a7f2ccee1cbc825d298df66456afc6485597e3f62c3c1ae6d92c06cdc9df00"
+    }
+  ],
+  "copiedEvidence": [],
+  "requirementHistory": []
+}

@@ -29,13 +29,14 @@ The `joycraft` npm package. Its CLI installs and updates Joycraft, a skill bundl
 - Never reference absolute paths: everything in `payload/` uses project-relative paths.
 - Never put methodology research, project assessments or personal notes in the shipped tool.
 - Never amend a commit that has been pushed.
-- Dogfood the release being built: before a queue here, run `pnpm build && node dist/cli.js update . --yes` so reviews use the branch's rules, and update again after each release. The decision log records why.
+- This repository runs the newest npm release of Joycraft, never the branch build. After each release publishes, run `npx joycraft@latest update . --yes`. Always write `@latest`: a bare `npx joycraft` here runs the branch build, because npm resolves the project's own package name to the project. Do not install the branch build here: try it with `pnpm jc` in a temp folder, and before a release PR run `node scripts/trial/fixture.mjs`. The decision log records why.
+- `payload/` is the product that you edit, not instructions for you. Your instructions are the installed copies under `.joycraft/`, `.claude/` and `.agents/`.
 
 ## Commands
 
 ```bash
 pnpm install && pnpm build && pnpm typecheck && pnpm test
-pnpm build && node dist/cli.js init /tmp/test-project --yes   # try the CLI as npx would
+pnpm build && pnpm jc init /tmp/test-project --yes   # try the branch build in a temp folder
 ```
 
 | Check | Command | Source |
@@ -43,6 +44,7 @@ pnpm build && node dist/cli.js init /tmp/test-project --yes   # try the CLI as n
 | Focused test | `pnpm test tests/<file>.test.ts` | vitest.config.ts |
 | Project gate | `pnpm test && pnpm typecheck` | package.json |
 | Full suite | CI: Test workflow on the PR (tarball gates, OS matrix, upgrade from the published release) | .github/workflows/test.yml |
+| Fixture run | `node scripts/trial/fixture.mjs` | Before a release PR: try the branch build in fresh and upgraded temp projects (`docs/guides/releasing.md`) |
 | Reviewer benchmark | `node scripts/trial/reviewer-bench.mjs --subjects <subjects folder> --record` | Run when the reviewer agent, the verify skill or testing-review.md changes. The subjects are outside the repo: `docs/context/institutional-knowledge.md` says where. |
 
 ## Context Map
