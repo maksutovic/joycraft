@@ -210,6 +210,16 @@ async function runCompatibilityCheck({ executable, root, fixturesRoot, os, node,
       throw new Error(`Harness selection ${selection} produced an unexpected ${dir} skill tree`);
     }
   }
+  const expectedAgents = ['joycraft-implementer.md', 'joycraft-reviewer.md', 'joycraft-look.md'];
+  if (expectedHarnesses.includes('antigravity')) {
+    for (const agent of expectedAgents) {
+      if (!existsSync(join(projectRoot, '.agents', 'agents', agent))) {
+        throw new Error(`Harness selection ${selection} is missing .agents/agents/${agent}`);
+      }
+    }
+  } else if (existsSync(join(projectRoot, '.agents', 'agents'))) {
+    throw new Error(`Harness selection ${selection} unexpectedly created .agents/agents`);
+  }
   const afterInitTree = readTree(projectRoot);
   const updateOutcome = await runCli(executable, ['update', projectRoot, ...common], root);
   assertCliOutcome(updateOutcome, 'update', expectedHarnesses, version);
