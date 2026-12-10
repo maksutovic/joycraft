@@ -9,12 +9,19 @@ promotion token or GitHub environment approval is required by the workflow.
 
 ## Every release sets its own notes
 
-A release commit must set `package.json` `version`, `joycraft.release` and
-`joycraft.summary` together, plus `releaseVersion` in `src/joycraft-release.json`.
-The summary is the one line the session-start update check shows users, and
-`tests/public-docs.test.ts` requires `joycraft.release` to equal the version. An
-automatic patch bump with stale notes fails that test in the publish run; 1.0.1's
-first publish failed this way on 2026-11-02.
+For a deliberate minor or major release, set `package.json` `version`,
+`joycraft.release` and `joycraft.summary` together, plus `releaseVersion` in
+`src/joycraft-release.json` and a matching `## <version> — ` section in
+`CHANGELOG.md`.
+
+For a normal feature or fix PR that leaves `package.json` at the previous
+version and puts its notes under `## Unreleased — <Title>` in `CHANGELOG.md`,
+`scripts/automatic-release.mjs` (via `prepareReleaseFiles`) advances the patch
+version in the runner, promotes `## Unreleased — ` to `## <version> — `, and
+sets `joycraft.release` and a one-line `joycraft.summary` from that section (or
+a maintenance summary when there is no `Unreleased` entry). That keeps
+`tests/public-docs.test.ts` green on both the PR and the publish run without
+forcing feature PRs to pick a version number ahead of merge.
 
 ## Before a release PR: run the fixture
 

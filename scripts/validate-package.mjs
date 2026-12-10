@@ -30,9 +30,10 @@ export const HARNESS_SELECTIONS = Object.freeze([
   'omp',
   'copilot',
   'opencode',
+  'antigravity',
   'all',
 ]);
-const ALL_HOSTS = ['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode'];
+const ALL_HOSTS = ['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode', 'antigravity'];
 
 const STACK_FIXTURES = Object.freeze({
   node: ['node-npm/package.json'],
@@ -209,6 +210,16 @@ async function runCompatibilityCheck({ executable, root, fixturesRoot, os, node,
       throw new Error(`Harness selection ${selection} produced an unexpected ${dir} skill tree`);
     }
   }
+  const expectedAgents = ['joycraft-implementer.md', 'joycraft-reviewer.md', 'joycraft-look.md'];
+  if (expectedHarnesses.includes('antigravity')) {
+    for (const agent of expectedAgents) {
+      if (!existsSync(join(projectRoot, '.agents', 'agents', agent))) {
+        throw new Error(`Harness selection ${selection} is missing .agents/agents/${agent}`);
+      }
+    }
+  } else if (existsSync(join(projectRoot, '.agents', 'agents'))) {
+    throw new Error(`Harness selection ${selection} unexpectedly created .agents/agents`);
+  }
   const afterInitTree = readTree(projectRoot);
   const updateOutcome = await runCli(executable, ['update', projectRoot, ...common], root);
   assertCliOutcome(updateOutcome, 'update', expectedHarnesses, version);
@@ -288,7 +299,7 @@ export async function runPackageAcceptance({
     }
     const report = {
       schemaVersion: 1,
-      complete: checks.length === 28 && checks.every(check => check.status === 'passed'),
+      complete: checks.length === STACKS.length * HARNESS_SELECTIONS.length && checks.every(check => check.status === 'passed'),
       releaseSha: retained.releaseSha,
       version: retained.version,
       integrity: retained.integrity,

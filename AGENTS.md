@@ -1,6 +1,6 @@
 # Joycraft
 
-The `joycraft` npm package. Its CLI installs and updates Joycraft, a skill bundle and small runtime for agent-led software work, for Claude Code, Codex, Pi, Oh My Pi, GitHub Copilot CLI and OpenCode. What it installs lives in `payload/`, which is the source: edit it there and run `node scripts/pin-payload.mjs`. joycraft-prototype is retired; never route a change through it.
+The `joycraft` npm package. Its CLI installs and updates Joycraft, a skill bundle and small runtime for agent-led software work, for Claude Code, Codex, Pi, Oh My Pi, GitHub Copilot CLI, OpenCode and Antigravity. What it installs lives in `payload/`, which is the source: edit it there and run `node scripts/pin-payload.mjs`. joycraft-prototype is retired; never route a change through it.
 
 <!-- joycraft:managed -->
 - First action in each session: run `node .joycraft/runtime/update-check.mjs check`. If it prints one line, end your next reply with it. If it prints JSON, follow `.joycraft/references/update.md`.

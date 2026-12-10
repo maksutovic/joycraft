@@ -15,13 +15,14 @@ instead. See [Migrating from 0.7](migrating-from-0.7.md).
 
 The agent asks which coding agents you use, then runs
 `npx joycraft@latest init . --harness claude,codex --yes` with your answer.
-`--harness` takes any of `claude`, `codex`, `pi`, `omp`, `copilot`, `opencode`, comma
+`--harness` takes any of `claude`, `codex`, `pi`, `omp`, `copilot`, `opencode`, `antigravity`, comma
 separated. Without it, Joycraft reuses the hosts it recorded last time, or asks, with
 the host you are running inside as the default.
 
 | Host | What Joycraft adds | Your step |
 |---|---|---|
 | Claude Code | `.claude/skills/joycraft-*`, `.claude/agents/joycraft-implementer.md` and `joycraft-reviewer.md` | Trust the folder when Claude Code asks |
+| Antigravity | `.agents/skills/joycraft-*`, `.agents/agents/joycraft-*.md` | Trust the folder when Antigravity asks |
 | Codex, Pi, Oh My Pi, GitHub Copilot CLI, OpenCode | `.agents/skills/joycraft-*` | Trust the folder when the host asks |
 | All | The runtime in `.joycraft/` and `.joycraft/installation.json` | Commit them with your project |
 

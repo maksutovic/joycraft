@@ -161,9 +161,64 @@ export async function migrateBundleDir(targetRoot, { check = false, stamp = new 
   return { moved, hookFiles, backup };
 }
 
+const CLAUDE_TO_ANTIGRAVITY_TOOLS = {
+  Read: 'read_file',
+  Edit: 'edit_file',
+  Write: 'write_file',
+  Bash: 'run_command',
+};
+
+const CLAUDE_TO_ANTIGRAVITY_MODELS = {
+  inherit: 'inherit',
+  haiku: 'flash',
+  sonnet: 'inherit',
+  opus: 'pro',
+  flash: 'flash',
+  pro: 'pro',
+};
+
+function renderAntigravityAgent(content) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(content);
+  if (!match) throw new Error('Agent markdown is missing YAML frontmatter');
+  const [, rawFrontmatter, body] = match;
+  const outLines = [];
+  let hasSubagent = false;
+  let hasMainAgent = false;
+  for (const line of rawFrontmatter.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const field = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(line);
+    if (!field) throw new Error(`Unsupported frontmatter line in agent: ${line}`);
+    const [, key, rawValue] = field;
+    const value = rawValue.trim();
+    if (key === 'effort') continue;
+    if (key === 'tools') {
+      const tools = value.split(/[\s,]+/).filter(Boolean).map(tool => {
+        const mapped = CLAUDE_TO_ANTIGRAVITY_TOOLS[tool];
+        if (!mapped) throw new Error(`Unsupported tool for Antigravity agent: ${tool}`);
+        return mapped;
+      });
+      outLines.push('tools:');
+      for (const tool of tools) outLines.push(`  - ${tool}`);
+      continue;
+    }
+    if (key === 'model') {
+      const mapped = CLAUDE_TO_ANTIGRAVITY_MODELS[value];
+      if (!mapped) throw new Error(`Unsupported model for Antigravity agent: ${value}`);
+      outLines.push(`model: ${mapped}`);
+      continue;
+    }
+    if (key === 'subagent') hasSubagent = true;
+    if (key === 'mainAgent') hasMainAgent = true;
+    outLines.push(`${key}: ${value}`);
+  }
+  if (!hasSubagent) outLines.push('subagent: true');
+  if (!hasMainAgent) outLines.push('mainAgent: false');
+  return `---\n${outLines.join('\n')}\n---\n${body.replaceAll('.claude/skills/', '.agents/skills/')}`;
+}
+
 /** Copy the explicit public bundle only. Never replace a different user file. */
 export async function exportBundle({ sourceRoot, targetRoot, check = false, hooks = false, harness = 'codex', upgrade = false }) {
-  if (!['codex', 'claude', 'pi', 'omp', 'github-copilot', 'opencode'].includes(harness)) throw new Error('Unknown harness');
+  if (!['codex', 'claude', 'pi', 'omp', 'github-copilot', 'opencode', 'antigravity'].includes(harness)) throw new Error('Unknown harness');
   const source = resolve(sourceRoot);
   const target = resolve(targetRoot);
   if (source === target) throw new Error('Source and target must differ');
@@ -179,17 +234,25 @@ export async function exportBundle({ sourceRoot, targetRoot, check = false, hook
       }
     }
   }
-  // Claude Code gets the generic implementer and reviewer agent types.
-  if (harness === 'claude' && (await statOrNull(join(source, '.claude/agents')))?.isDirectory()) {
+  // Claude Code gets the generic implementer and reviewer agent types; Antigravity gets translated copies in .agents/agents/.
+  if ((harness === 'claude' || harness === 'antigravity') && (await statOrNull(join(source, '.claude/agents')))?.isDirectory()) {
     for (const name of (await readdir(join(source, '.claude/agents'))).sort()) {
       if (/^joycraft-[a-z0-9-]+\.md$/.test(name)) files.push(...await filesUnder(source, join('.claude/agents', name)));
     }
   }
   files.sort();
-  const destinationPath = path => harness === 'claude' ? path.replace(/^\.agents\/skills\//, '.claude/skills/') : path;
+  const destinationPath = path => {
+    if (harness === 'claude') return path.replace(/^\.agents\/skills\//, '.claude/skills/');
+    if (harness === 'antigravity') return path.replace(/^\.claude\/agents\//, '.agents/agents/');
+    return path;
+  };
   const bundleBytes = async path => {
     const bytes = await readFile(join(source, path));
-    return harness === 'claude' && path.endsWith('.md') ? Buffer.from(bytes.toString('utf8').replaceAll('.agents/skills/', '.claude/skills/')) : bytes;
+    if (harness === 'claude' && path.endsWith('.md')) return Buffer.from(bytes.toString('utf8').replaceAll('.agents/skills/', '.claude/skills/'));
+    if (harness === 'antigravity' && path.startsWith('.claude/agents/') && path.endsWith('.md')) {
+      return Buffer.from(renderAntigravityAgent(bytes.toString('utf8')));
+    }
+    return bytes;
   };
   // Native hooks are optional and not part of every bundle. Their installer
   // loads only when hooks are requested and it is present beside this script.
@@ -236,7 +299,7 @@ export async function exportBundle({ sourceRoot, targetRoot, check = false, hook
   manifest.files.sort((a, b) => a.path.localeCompare(b.path));
   const manifestBytes = Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`);
   const manifestStat = await statOrNull(join(target, installationManifestPath));
-  const hooksPlan = hooks && !['pi', 'omp', 'opencode'].includes(harness) ? await hookInstaller.planCodexHooks({ targetRoot: target, harness }) : null;
+  const hooksPlan = hooks && !['pi', 'omp', 'opencode', 'antigravity'].includes(harness) ? await hookInstaller.planCodexHooks({ targetRoot: target, harness }) : null;
   const backupRoot = join(target, '.joycraft-backups', `upgrade-${new Date().toISOString().replace(/[:.]/g, '-')}-${randomUUID()}`);
   legacy.archive = legacy.archive.filter(path => !manifest.files.some(file => file.path.startsWith(`${path}/`)));
   if (!check) {
@@ -289,10 +352,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     const target = targetIndex >= 0 ? args[targetIndex + 1] : undefined;
     const remaining = args.filter((_, index) => index !== targetIndex && index !== targetIndex + 1);
     if (!target || target.startsWith('--') || remaining.some(arg => !['--check', '--without-hooks', '--upgrade'].includes(arg)) || new Set(remaining).size !== remaining.length) {
-      throw new Error('Usage: node scripts/export.mjs --target <project> [--check] [--upgrade] [--without-hooks] [--harness codex|claude|pi|omp|github-copilot|opencode]');
+      throw new Error('Usage: node scripts/export.mjs --target <project> [--check] [--upgrade] [--without-hooks] [--harness codex|claude|pi|omp|github-copilot|opencode|antigravity]');
     }
     const sourceRoot = fileURLToPath(new URL('..', import.meta.url));
-    const hooks = !remaining.includes('--without-hooks') && harness !== 'opencode';
+    const hooks = !remaining.includes('--without-hooks') && !['opencode', 'antigravity'].includes(harness);
     const result = await exportBundle({ sourceRoot, targetRoot: target, check: remaining.includes('--check'), upgrade: remaining.includes('--upgrade'), hooks, harness });
     let revision = 'unavailable';
     try { revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: sourceRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch {}

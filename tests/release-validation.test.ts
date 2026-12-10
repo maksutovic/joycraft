@@ -42,24 +42,21 @@ async function verifiedReadiness({ packageName, version, integrity, descriptor }
 }
 
 describe('required compatibility validation', () => {
-  it('defines the approved seven runtime lanes and 28 checks per lane', () => {
-    expect(REQUIRED_RUNTIME_LANES).toHaveLength(7);
+  it('defines the approved four runtime lanes and 32 checks per lane', () => {
+    expect(REQUIRED_RUNTIME_LANES).toHaveLength(4);
     expect(REQUIRED_RUNTIME_LANES).toEqual(expect.arrayContaining([
-      { os: 'ubuntu', runner: 'ubuntu-latest', node: '22.23.1' },
       { os: 'ubuntu', runner: 'ubuntu-latest', node: '24.20.0' },
       { os: 'ubuntu', runner: 'ubuntu-latest', node: '22.0.0' },
-      { os: 'macos', runner: 'macos-latest', node: '22.23.1' },
       { os: 'macos', runner: 'macos-latest', node: '24.20.0' },
-      { os: 'windows', runner: 'windows-latest', node: '22.23.1' },
       { os: 'windows', runner: 'windows-latest', node: '24.20.0' },
     ]));
     expect(COMPATIBILITY_STACKS).toEqual(['node', 'python', 'rust', 'go']);
-    expect(HARNESS_SELECTIONS).toEqual(['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode', 'all']);
+    expect(HARNESS_SELECTIONS).toEqual(['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode', 'antigravity', 'all']);
     const matrix = createCompatibilityMatrix(identity);
-    expect(matrix).toHaveLength(196);
-    expect(new Set(matrix.map(cell => cell.id)).size).toBe(196);
+    expect(matrix).toHaveLength(128);
+    expect(new Set(matrix.map(cell => cell.id)).size).toBe(128);
     expect(matrix[0]).toEqual(expect.objectContaining({
-      id: 'ubuntu:node-22.23.1:node:claude',
+      id: 'ubuntu:node-24.20.0:node:claude',
       ...identity,
     }));
   });
@@ -74,7 +71,7 @@ describe('required compatibility validation', () => {
     }));
     const result = aggregateValidationReports({ identity, reports, requiredChecks });
     expect(result).toEqual(expect.objectContaining({ schemaVersion: 1, complete: true, ...identity }));
-    expect(result.checks).toHaveLength(196);
+    expect(result.checks).toHaveLength(128);
 
     expect(() => aggregateValidationReports({ identity, reports: reports.slice(1), requiredChecks })).toThrow(/missing/i);
     expect(() => aggregateValidationReports({ identity, reports: reports.map((report, index) => index === 0 ? { ...report, checks: [{ id: report.checks[0].id, status: 'failed' }] } : report), requiredChecks })).toThrow(/failed/i);

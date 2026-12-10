@@ -12,7 +12,7 @@ export interface Pin {
   files: Record<string, string>;
 }
 
-export const HOSTS = ['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode'] as const;
+export const HOSTS = ['claude', 'codex', 'pi', 'omp', 'copilot', 'opencode', 'antigravity'] as const;
 export type Host = (typeof HOSTS)[number];
 
 export const HOST_LABELS: Record<Host, string> = {
@@ -22,6 +22,7 @@ export const HOST_LABELS: Record<Host, string> = {
   omp: 'Oh My Pi',
   copilot: 'GitHub Copilot CLI',
   opencode: 'OpenCode',
+  antigravity: 'Antigravity',
 };
 
 export const sha256 = (bytes: Buffer | string): string => createHash('sha256').update(bytes).digest('hex');
@@ -42,12 +43,73 @@ export function readPin(root = payloadRoot()): Pin {
 
 export interface PlannedFile { path: string; source: string; bytes: Buffer }
 
+const CLAUDE_TO_ANTIGRAVITY_TOOLS: Record<string, string> = {
+  Read: 'read_file',
+  Edit: 'edit_file',
+  Write: 'write_file',
+  Bash: 'run_command',
+};
+
+const CLAUDE_TO_ANTIGRAVITY_MODELS: Record<string, string> = {
+  inherit: 'inherit',
+  haiku: 'flash',
+  sonnet: 'inherit',
+  opus: 'pro',
+  flash: 'flash',
+  pro: 'pro',
+};
+
+/**
+ * Translate a Claude Code agent Markdown definition (`payload/.claude/agents/*.md`)
+ * into Antigravity's `.agents/agents/<name>.md` format.
+ */
+export function renderAntigravityAgent(content: string): string {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/.exec(content);
+  if (!match) throw new Error('Agent markdown is missing YAML frontmatter');
+  const [, rawFrontmatter, body] = match;
+  const outLines: string[] = [];
+  let hasSubagent = false;
+  let hasMainAgent = false;
+  for (const line of rawFrontmatter.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const field = /^([A-Za-z0-9_-]+):\s*(.*)$/.exec(line);
+    if (!field) throw new Error(`Unsupported frontmatter line in agent: ${line}`);
+    const [, key, rawValue] = field;
+    const value = rawValue.trim();
+    if (key === 'effort') continue;
+    if (key === 'tools') {
+      const tools = value.split(/[\s,]+/).filter(Boolean).map((tool) => {
+        const mapped = CLAUDE_TO_ANTIGRAVITY_TOOLS[tool];
+        if (!mapped) throw new Error(`Unsupported tool for Antigravity agent: ${tool}`);
+        return mapped;
+      });
+      outLines.push('tools:');
+      for (const tool of tools) outLines.push(`  - ${tool}`);
+      continue;
+    }
+    if (key === 'model') {
+      const mapped = CLAUDE_TO_ANTIGRAVITY_MODELS[value];
+      if (!mapped) throw new Error(`Unsupported model for Antigravity agent: ${value}`);
+      outLines.push(`model: ${mapped}`);
+      continue;
+    }
+    if (key === 'subagent') hasSubagent = true;
+    if (key === 'mainAgent') hasMainAgent = true;
+    outLines.push(`${key}: ${value}`);
+  }
+  if (!hasSubagent) outLines.push('subagent: true');
+  if (!hasMainAgent) outLines.push('mainAgent: false');
+  return `---\n${outLines.join('\n')}\n---\n${body.replaceAll('.claude/skills/', '.agents/skills/')}`;
+}
+
 /**
  * Where each payload file goes for the chosen hosts. Every host but Claude Code
- * reads `.agents/skills/`; Claude Code reads `.claude/skills/` and its agents.
+ * reads `.agents/skills/`; Claude Code reads `.claude/skills/` and its agents;
+ * Antigravity also receives translated custom subagents in `.agents/agents/`.
  */
 export function filesForHosts(hosts: readonly Host[], root = payloadRoot(), pin = readPin(root)): PlannedFile[] {
   const claude = hosts.includes('claude');
+  const antigravity = hosts.includes('antigravity');
   const shared = hosts.some((host) => host !== 'claude');
   const out: PlannedFile[] = [];
   for (const source of Object.keys(pin.files).sort()) {
@@ -62,6 +124,11 @@ export function filesForHosts(hosts: readonly Host[], root = payloadRoot(), pin 
       }
     } else if (source.startsWith('.claude/agents/')) {
       if (claude) out.push({ path: source, source, bytes });
+      if (antigravity) {
+        const path = source.replace(/^\.claude\/agents\//, '.agents/agents/');
+        const text = source.endsWith('.md') ? Buffer.from(renderAntigravityAgent(bytes.toString('utf8'))) : bytes;
+        out.push({ path, source, bytes: text });
+      }
     }
   }
   return out.sort((a, b) => a.path.localeCompare(b.path));
@@ -75,12 +142,13 @@ export function detectHost(env: NodeJS.ProcessEnv = process.env): Host | null {
   if (Object.keys(env).some((name) => name.startsWith('COPILOT_'))) return 'copilot';
   if (env.OMP_CODING_AGENT || Object.keys(env).some((name) => name.startsWith('OMP_'))) return 'omp';
   if (env.PI_CODING_AGENT) return 'pi';
+  if (env.ANTIGRAVITY_AGENT || Object.keys(env).some((name) => name.startsWith('ANTIGRAVITY_'))) return 'antigravity';
   return null;
 }
 
 export function parseHosts(value: string): Host[] {
   const tokens = value.split(/[\s,]+/).map((token) => token.trim().toLowerCase()).filter(Boolean)
-    .map((token) => (token === 'github-copilot' ? 'copilot' : token));
+    .map((token) => (token === 'github-copilot' ? 'copilot' : token === 'agy' ? 'antigravity' : token));
   const unknown = tokens.filter((token) => !(HOSTS as readonly string[]).includes(token));
   if (unknown.length) throw new Error(`Unknown host: ${unknown.join(', ')}. Use ${HOSTS.join(', ')}`);
   return HOSTS.filter((host) => tokens.includes(host));
