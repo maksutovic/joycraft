@@ -109,7 +109,9 @@ describe('update names unfinished feature queues', () => {
     expect(reference).toMatch(/`openQueues`[\s\S]{0,200}ask once/);
     expect(reference).toMatch(/`apply`[^.]*wait until the queue ends/);
     const changelog = readFileSync(join(repo, 'CHANGELOG.md'), 'utf8');
-    const top = changelog.slice(changelog.indexOf('\n## '), changelog.indexOf('\n## ', changelog.indexOf('\n## ') + 4));
-    expect(top).toContain('openQueues');
+    const start = changelog.indexOf('\n## 1.14.0 — ');
+    expect(start).toBeGreaterThan(-1);
+    const entry = changelog.slice(start, changelog.indexOf('\n## ', start + 4));
+    expect(entry).toContain('openQueues');
   });
 });

@@ -7,6 +7,12 @@ claim that a release has shipped.
 
 ---
 
+## Unreleased — Antigravity custom subagent write and shell tools
+
+Antigravity custom subagents under `.agents/agents/*.md` default to read-only permissions when the `tools` frontmatter field is omitted, so `joycraft-implementer` and `joycraft-reviewer` installed by `1.14.0` lacked file-write and shell-execution tools and forced the coordinator to redefine them at runtime. `joycraft init`, `joycraft update`, and `payload/scripts/export.mjs` for `antigravity` now emit explicit `tools` (`read_file`, `edit_file`, `write_file`, `run_command`, `send_message`) on agents without a restricted tool list, while keeping `joycraft-look` restricted to `read_file`. Existing installs for other hosts do not change.
+
+---
+
 ## 1.14.0 — Update names unfinished queues
 
 ### Added
