@@ -149,6 +149,15 @@ dependents. Report it as `done, waived by the user: "<instruction>"`.
 
 ## Evidence and reporting
 
+For `minExecutions` (a positive integer), dedicate one flow to that runtime
+criterion. Record successful `executions` per runtime observation. Verify the
+count, environment and exclusions against the receipt. Skips and fallback
+never count. A separate fallback flow can share the log.
+
+A passing command needs a matching successful unpatched run when using
+Joycraft receipts. Include auxiliary fault logs as needed. Capture commands
+directly since pipelines can hide failures.
+
 Evidence records observations rather than promises: a command's actual argv, exit code and unfiltered output receipt; structural claims only from source review; an inspected render with route, state, viewport, interactions and outcomes for a visual claim. A check that should have run and did not is `UNVERIFIED` (with `cause: 'tool-break'` when the tool broke), a failure is `FAIL`, and a claim beyond the recorded tool's `canShow`, or in a package the user skipped, is an agreed limit.
 
 Report the command result, reviewer identity, receipt paths, actual observations, and limitations. A green suite or an implementation commit alone is not accepted completion.

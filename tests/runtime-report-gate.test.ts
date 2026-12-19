@@ -17,7 +17,7 @@ const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
 /** A git project with one in-review spec and a PASS report whose one observation ran `argv`. */
-function fixture({ gate, argv }: { gate?: string; argv: string[] }) {
+function fixture({ gate, argv, minExecutions }: { gate?: string; argv: string[]; minExecutions?: number }) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-report-gate-')));
   dirs.push(root);
   git(root, 'init', '-q', '-b', 'main');
@@ -29,7 +29,7 @@ function fixture({ gate, argv }: { gate?: string; argv: string[] }) {
   put(join(root, 'tests/a.test.ts'), 'test\n');
   put(join(root, queuePath), JSON.stringify({ schemaVersion: 1, feature: 'f', specs: [{ id: 1, file: '01-a.md', depends_on: [], status: 'in-review', mode: 'checkpoint',
     verification: { inputs: [{ path: `${folder}/brief.md`, kind: 'requirement' }, { path: spec, kind: 'requirement' }, { path: 'tests/a.test.ts', kind: 'check' }],
-      criteria: [{ id: 'spec-1-1', requirement: { path: spec, anchor: 'acceptance' }, requiredKinds: ['runtime'] }] } }] }, null, 2));
+      criteria: [{ id: 'spec-1-1', minExecutions, requirement: { path: spec, anchor: 'acceptance' }, requiredKinds: ['runtime'] }, ...(minExecutions === undefined ? [] : [{ id: 'fallback', requirement: { path: spec, anchor: 'acceptance' }, requiredKinds: ['runtime'] }])] } }] }, null, 2));
   git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
   execFileSync(process.execPath, [join(runtime, 'completion.mjs'), 'snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json'], { cwd: root, stdio: 'ignore' });
   const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
@@ -166,5 +166,68 @@ describe('report gate parts of a chained gate (1.9.2 spec 1)', () => {
     const again = finalize(root);
     expect(again.status, again.stderr).toBe(0);
     expect(JSON.parse(again.stdout)).toMatchObject({ status: 'done', unchanged: true });
+  });
+});
+
+describe('evidence for the claimed path', () => {
+  it('[AC:actual-exercise] a fallback cannot supply the live count, even with one shared green test run', () => {
+    for (const invalid of [0, -1, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(() => fixture({ argv: ['node', 'live'], minExecutions: invalid })).toThrow();
+    }
+    const root = fixture({ argv: ['node', 'live'], minExecutions: 2 });
+    const report = JSON.parse(readFileSync(join(root, reportPath), 'utf8'));
+    const live = report.flows[0];
+    const fallback = { ...structuredClone(live), id: 'offline', criteria: ['fallback'] };
+    fallback.observations[0].executions = 6;
+    const check = (count: unknown, pooled = false) => {
+      live.observations[0].executions = count;
+      live.criteria = pooled ? ['spec-1-1', 'fallback'] : ['spec-1-1'];
+      put(join(root, reportPath), JSON.stringify({ ...report, flows: pooled ? [live] : [live, fallback] }));
+      return checkReport(root);
+    };
+    for (const count of [undefined, 0, 1, -1, 2.5, '2', null]) {
+      const result = check(count);
+      expect(result.status, String(count)).not.toBe(0);
+      expect(result.stderr).toContain('spec-1-1');
+    }
+    expect(check(7, true).status).not.toBe(0);
+    expect(check(2).status).toBe(0);
+    expect(finalize(root).status).toBe(0);
+  });
+
+  it('[AC:command-match] correlates argv and result with captured output, allowing supporting fault evidence', () => {
+    const argv = [process.execPath, '-e', 'process.exit(1)', ''];
+    const root = fixture({ argv });
+    const report = JSON.parse(readFileSync(join(root, reportPath), 'utf8'));
+    const obs = report.flows[0].observations[0];
+    const invoke = (name: string, command: string[]) => {
+      const path = `.joycraft/local/${name}.log`;
+      const result = spawnSync(process.execPath, [join(runtime, 'evidence.mjs'), 'run', '--receipt', path, '--', ...command], { cwd: root, encoding: 'utf8' });
+      expect(result.status, result.stderr).toBe(name === 'failure' ? 1 : 0);
+      return readFileSync(join(root, path), 'utf8');
+    };
+    const failed = invoke('failure', argv);
+    const green = invoke('pass', [...argv.slice(0, 2), 'process.exit(0)', '']);
+    const save = (...receipts: string[]) => {
+      obs.receipts = receipts.map((body, i) => {
+        const path = `.joycraft/local/bound-${i}.log`;
+        put(join(root, path), body);
+        return { path, sha256: hash(body) };
+      });
+      put(join(root, reportPath), JSON.stringify(report));
+    };
+    const original = readFileSync(join(root, queuePath), 'utf8');
+    for (const evidence of [failed, green, 'joycraft-evidence: {oops}\n', failed.replace('"exitCode":1', '"exitCode":0').replace('"timedOut":false', '"timedOut":true'), failed.replace('"exitCode":1', '"exitCode":0,"patch":{}')]) {
+      save(evidence, 'extra notes\n');
+      const result = checkReport(root);
+      expect(result.status, evidence).not.toBe(0);
+      expect(result.stderr).toContain('receipt');
+      expect(finalize(root).status).not.toBe(0);
+      expect(readFileSync(join(root, queuePath), 'utf8')).toBe(original);
+    }
+    obs.command.argv = [...argv.slice(0, 2), 'process.exit(0)', ''];
+    save(failed, green);
+    expect(checkReport(root).status).toBe(0);
+    expect(finalize(root).status).toBe(0);
   });
 });

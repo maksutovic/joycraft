@@ -62,3 +62,14 @@ describe('spec tier text', () => {
     expect(tests).toEqual({ focused: 'pnpm test {files}', gate: 'pnpm verify', full: 'pnpm test:all', gateRuns: 'wave' });
   });
 });
+
+it('[AC:independent-outcomes] the template and decomposition ask for distinct outcomes and proof of actual use', () => {
+  for (const source of [template, decompose]) {
+    expect(source).toContain('independently');
+    expect(source).toContain('ordinary positive');
+    expect(source).toContain('connected');
+    expect(source).toContain('intermediate');
+    expect(source).toContain('minExecutions');
+    expect(source).toContain('fallback');
+  }
+});

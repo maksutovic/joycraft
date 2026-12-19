@@ -140,6 +140,11 @@ export function validateCriteria(criteria) {
   for (const criterion of criteria) {
     requireValue(isObject(criterion) && nonempty(criterion.id) && !ids.has(criterion.id), 'Criterion IDs must be nonempty and unique');
     ids.add(criterion.id);
+    if (criterion.minExecutions !== undefined) {
+      requireValue(Number.isSafeInteger(criterion.minExecutions) && criterion.minExecutions > 0
+        && Array.isArray(criterion.requiredKinds) && criterion.requiredKinds.includes('runtime'),
+      `Criterion ${criterion.id} needs a positive integer minExecutions and runtime evidence`);
+    }
     requireValue(isObject(criterion.requirement) && nonempty(criterion.requirement.anchor), `Criterion ${criterion.id} needs a requirement anchor`);
     relativePath(criterion.requirement.path);
     requireValue(Array.isArray(criterion.requiredKinds) && criterion.requiredKinds.length > 0 && criterion.requiredKinds.every(kind => evidenceKinds.includes(kind)) && new Set(criterion.requiredKinds).size === criterion.requiredKinds.length, `Invalid required evidence kinds: ${criterion.id}`);

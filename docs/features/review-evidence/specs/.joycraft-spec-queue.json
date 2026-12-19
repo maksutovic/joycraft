@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 1,
+  "feature": "review-evidence",
+  "specs": [
+    {
+      "id": 1,
+      "file": "01-claims.md",
+      "depends_on": [],
+      "status": "in-review",
+      "mode": "checkpoint",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/review-evidence/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/review-evidence/specs/01-claims.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/completion.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/identity.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/evidence.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/delivery.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/contracts/types.d.ts",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.agents/skills/joycraft-decompose/SKILL.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/templates/spec.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/completion.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/text-spec-tier.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-report-gate.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-wave-gate.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "independent-outcomes",
+            "requirement": {
+              "path": "docs/features/review-evidence/specs/01-claims.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "structural"
+            ]
+          },
+          {
+            "id": "actual-exercise",
+            "requirement": {
+              "path": "docs/features/review-evidence/specs/01-claims.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "command-match",
+            "requirement": {
+              "path": "docs/features/review-evidence/specs/01-claims.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "gate-original",
+            "requirement": {
+              "path": "docs/features/review-evidence/specs/01-claims.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-19T22:05:51.504Z"
+      }
+    },
+    {
+      "id": 2,
+      "file": "02-close.md",
+      "depends_on": [
+        1
+      ],
+      "status": "todo",
+      "mode": "checkpoint",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/review-evidence/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/review-evidence/specs/02-close.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/wave-ctl.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/config.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/close.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.agents/skills/joycraft-wave/SKILL.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/templates/antigravity/joycraft-reviewer.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/templates/antigravity/joycraft-reviewer-deep.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-close.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/wave-ctl.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "promoted",
+            "requirement": {
+              "path": "docs/features/review-evidence/specs/02-close.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "wave-current",
+            "requirement": {
+              "path": "docs/features/review-evidence/specs/02-close.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "wave-preflight",
+            "requirement": {
+              "path": "docs/features/review-evidence/specs/02-close.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "wave-tier",
+            "requirement": {
+              "path": "docs/features/review-evidence/specs/02-close.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "wave-checks",
+            "requirement": {
+              "path": "docs/features/review-evidence/specs/02-close.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

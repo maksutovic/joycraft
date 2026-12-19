@@ -3,17 +3,21 @@ name: joycraft-decompose
 description: Convert understood, authorized goals in a feature brief into small implementation specs and a verification-scoped queue while preserving unresolved decisions.
 ---
 
-Read the brief, relevant existing context and current decision states. Preserve
-all requested goals, including repairs mixed with new behavior. Resolve factual
-questions from code before asking the user. Missing or malformed decision states
-block affected commitment; do not turn silence or a rendered example into consent.
+Read the brief, context and decisions. Keep repairs and new behavior. Check
+facts in code first. Silence and examples never grant consent.
 
-Follow `.joycraft/references/workflow.md#commitment-and-queue`. Commit
-only understood authorized scope. An open material decision blocks dependent
-production specs, while disjoint work can enter the queue and proceed. Assigned
-decisions need an answer or explicit permission to proceed around the uncertainty.
-Backlogged/discarded work stays out of current scope. Do not introduce another
-decision status or ask for approval again when the session already supplies it.
+Follow `.joycraft/references/workflow.md#commitment-and-queue`. Queue only
+authorized work. Missing, malformed or open decisions block dependent specs.
+Continue independent work. Assigned decisions need an answer or explicit
+permission to proceed around uncertainty. Exclude backlogged/discarded work.
+Never add statuses or request existing approval.
+
+Split outcomes that fail independently. Choose a case where a plausible shortcut
+gives the wrong answer. For language, reserve an ordinary positive phrased by
+the reviewer. For journeys, require a connected check through the critical
+intermediate state and any promised persistence or recovery. When a fallback
+can hide zero use of a required capability, separate the two criteria.
+Give the live criterion `minExecutions: 1` or the agreed higher minimum.
 
 Use `.joycraft/templates/spec.md` and `queue.json` as small starting
 points. Keep each spec independently testable and put requirement text in stable
@@ -32,24 +36,17 @@ of four words: `requirement` (brief, spec), `code`, `check` (test,
 configuration) or `fixture`. Write each spec's
 `## Test changes` section ([test changes](../../../.joycraft/references/testing-review.md#test-changes));
 when a brief's "no weakened tests" contradicts the feature, ask once.
-Declare a deletion only as an explicit
-non-requirement input with `state: 'absent'`; a rename needs the old absent input
-and the new present one. Change scope is opt-in:
-add `verification.changeScope` only when a spec needs a scope check, with an
-explicit full base SHA recorded before implementation. Give any unrelated changed
-path a narrow path-and-reason exclusion; do not turn a broad branch or directory
-into an exclusion.
-If parallel specs allocate a shared namespace, such as numbered migrations,
-reserve their concrete paths through the project's owning allocator before
-dispatch. Include those paths and coupled inputs in ownership planning; a
-shared resource or invariant is not independent merely because outputs differ.
+Mark deletions as explicit non-requirement inputs with `state: 'absent'`. Include
+both old absent and new present paths for renames. For optional
+`verification.changeScope`, record the full base SHA before implementation.
+Exclude unrelated changes only by exact path and reason.
+Reserve shared names (e.g. numbered migrations) through the project's allocator
+before dispatch. Include reservations, coupled inputs and shared invariants in
+ownership planning.
 
-When independent specs may mutate a project concurrently, make their ownership
-and integration seams explicit so the coordinator can schedule them in separate
-worker trees. Set `execution: { "parallel": true }` on each spec in that
-independent wave; omit it for legacy serial behavior. Read [worker
-isolation](../../../.joycraft/references/worktrees.md) for the
-conditional execution detail.
+For concurrent edits, define ownership and integration boundaries across worker
+trees. Set `execution: { "parallel": true }` on independent specs only. Omit for
+serial work. See [worker isolation](../../../.joycraft/references/worktrees.md).
 
 For a change that crosses an unclear state, data, or responsibility seam, name
 the owning source and actual counterpart sources in the spec and reviewer

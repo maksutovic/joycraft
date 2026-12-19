@@ -2,6 +2,7 @@ import { closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readF
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { receiptFooter } from './evidence.mjs';
 import { readConfig } from './config.mjs';
 import { changedSinceBase, nextCommand } from './coordinator.mjs';
 import { gitState, noGitCommit } from './kickoff.mjs';
@@ -64,12 +65,24 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
     requireValue(isObject(flow) && flow.subjectIdentity === subject.identity && Array.isArray(flow.observations), 'Flow evidence must match the reviewed subject');
     for (const observation of flow.observations) {
       requireValue(isObject(observation) && Array.isArray(observation.receipts), 'Observation needs receipt references');
+      const footers = [];
       for (const receipt of observation.receipts) {
         requireValue(isObject(receipt) && isSha256(receipt.sha256), 'Invalid receipt digest');
         const receiptPath = relativePath(receipt.path);
         requireValue(receiptPath !== state.queuePath && receiptPath !== state.specPath && receiptPath !== reportPath, 'Receipt must be separate from report and completion metadata');
         if (subject.binding !== undefined) requireValue(!subject.inputs.some(input => input.path === receiptPath), `Receipt must be an independent captured output, not a mutable verification input: ${receiptPath}`);
-        requireValue(sha256(readLocal(root, receiptPath)) === receipt.sha256, `Receipt is missing or changed: ${receiptPath}`);
+        const bytes = readLocal(root, receiptPath);
+        requireValue(sha256(bytes) === receipt.sha256, `Receipt is missing or changed: ${receiptPath}`);
+        if (observation.result === 'PASS' && Array.isArray(observation.command?.argv)) {
+          const footer = receiptFooter(bytes);
+          if (footer !== null) footers.push(footer);
+        }
+      }
+      // Extra red fault receipts are useful, but at least one captured run must back the claim.
+      if (footers.length && nonempty(observation.command.argv[0])) {
+        const match = footers.some(run => run && run.exitCode === 0 && run.timedOut === false
+          && run.patch === undefined && JSON.stringify(run.argv) === JSON.stringify(observation.command.argv));
+        if (!match) throw refused(new Error(`Flow ${flow.id} needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.`));
       }
     }
   }

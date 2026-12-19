@@ -42,6 +42,8 @@ export interface Criterion {
   id: string;
   requirement: { path: string; anchor: string };
   requiredKinds: EvidenceKind[];
+  /** Optional positive minimum for the live path in one runtime observation. */
+  minExecutions?: number;
 }
 export interface VerificationInput {
   path: string;
@@ -106,6 +108,8 @@ export interface Observation {
   method: 'test' | 'command' | 'browser' | 'manual' | 'source';
   result: Result;
   actual: string;
+  /** Successful exercises of the named capability, excluding fallbacks and skips. */
+  executions?: number;
   receipts: Receipt[];
   /** Set only on an UNVERIFIED observation whose recorded tool did not work during the run. */
   cause?: 'tool-break';
