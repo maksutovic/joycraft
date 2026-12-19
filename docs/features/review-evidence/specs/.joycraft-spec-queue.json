@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-claims.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "checkpoint",
       "execution": {
         "parallel": false
@@ -111,6 +111,10 @@
       },
       "submitted": {
         "at": "2026-12-19T22:05:51.504Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/review-evidence/specs/review-1-r2.report.json",
+        "sha256": "532f36df7c2505d5bfb5d8d73e3b03fe1b8b98eab76d5e78cf20b3f018cab698"
       }
     },
     {
