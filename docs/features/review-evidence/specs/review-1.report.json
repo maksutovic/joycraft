@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "e0b3b33ea8e4f4e376c4467d4a43f96d7a920c82",
+    "queuePath": "docs/features/review-evidence/specs/.joycraft-spec-queue.json",
+    "specId": 1,
+    "specPath": "docs/features/review-evidence/specs/01-claims.md",
+    "criteria": [
+      {
+        "id": "independent-outcomes",
+        "requirement": {
+          "path": "docs/features/review-evidence/specs/01-claims.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "structural"
+        ]
+      },
+      {
+        "id": "actual-exercise",
+        "requirement": {
+          "path": "docs/features/review-evidence/specs/01-claims.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "command-match",
+        "requirement": {
+          "path": "docs/features/review-evidence/specs/01-claims.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "gate-original",
+        "requirement": {
+          "path": "docs/features/review-evidence/specs/01-claims.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/review-evidence/brief.md",
+        "kind": "requirement",
+        "sha256": "936140c5d46b5c57375a6830fcf2b7ac4a40b392dff24d1398833121a599a069",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/review-evidence/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "032527a785816fd1d524548be0785abdb5ab0b3b386df18b69b68afceca78ede",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/review-evidence/specs/01-claims.md",
+        "kind": "requirement",
+        "sha256": "fa7e310cf77b5a44c197ac38f33de1252729c1ab032deb1f53c0c51045108336",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-decompose/SKILL.md",
+        "kind": "code",
+        "sha256": "6e10be0b81c4d8db97f65d97e774937a6eaa2c8127879d5e6aff114979754105",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/contracts/types.d.ts",
+        "kind": "code",
+        "sha256": "f2768e15817cee355f6f5ea72a3bab0574e21073334a3a1aaf6222d927203444",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/completion.md",
+        "kind": "code",
+        "sha256": "dfcb322f09c51f5dd7aca89c28932a4417eda51842793f47490523a20f46aa6e",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/completion.mjs",
+        "kind": "code",
+        "sha256": "0ce2c51d7408810f11f68eec71644d520dc54c5a200d67d0cc77275d9b68e982",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/delivery.mjs",
+        "kind": "code",
+        "sha256": "942515dd6a5d47b191aa518b1ba2c3fcdbb247645e13e4a40f5666896c53a872",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/evidence.mjs",
+        "kind": "code",
+        "sha256": "4cf3d4d531fdf05bc8231c5d4f9013027e821b3d6abbfc2a68e1c24a5e881410",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/identity.mjs",
+        "kind": "code",
+        "sha256": "dfdb1970b797ac4b94d84564367733802fa2bd7ee5017b85f35504d0a0f5d6bb",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/templates/spec.md",
+        "kind": "code",
+        "sha256": "d1fce5dc301fe1ba737af054679ca3e1784a2e1646766855f65ab6c8e0e48d21",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-report-gate.test.ts",
+        "kind": "check",
+        "sha256": "4045cd5b25bcbd9c9f0633e12cbde35715f2949f0e93aaacf6abdac7207e3b0a",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-wave-gate.test.ts",
+        "kind": "check",
+        "sha256": "e0d6c7f9cee2212e6f6751aa4b8071b88f875d2cbd198c818540554d95ecd976",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-spec-tier.test.ts",
+        "kind": "check",
+        "sha256": "40e20145342ff6635fb81f376c18ef8189ce46dae9d7b665f0c03dbeef23819e",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1
+        ]
+      },
+      "governing": []
+    },
+    "identity": "6c6087adf0cfbe9a1f8e549a37b0f9ca08dc9ef50044922c2904b1acb2c01b05"
+  },
+  "implementerSessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+  "implementerActor": {
+    "host": "codex",
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397"
+  },
+  "reviewer": {
+    "sessionId": "01a29057-5b51-74e3-9c61-fab8124c6bf8",
+    "actor": {
+      "host": "codex",
+      "sessionId": "01a29057-5b51-74e3-9c61-fab8124c6bf8",
+      "agentId": "/root/verify1"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "FAIL",
+  "createdAt": "2026-12-19T22:08:56.896Z",
+  "unresolved": [
+    "A damaged sole Joycraft footer can still be treated as a legacy log and approve a failed command."
+  ],
+  "flows": [
+    {
+      "id": "independent-outcomes",
+      "criteria": [
+        "independent-outcomes"
+      ],
+      "subjectIdentity": "6c6087adf0cfbe9a1f8e549a37b0f9ca08dc9ef50044922c2904b1acb2c01b05",
+      "representativeInput": "Language with many valid phrasings, a journey with intermediate steps and a fallback that can mask zero live use.",
+      "expected": "Split independently failing outcomes, reserve a fresh ordinary positive, trace the journey and separate hidden live use.",
+      "limits": [
+        "This establishes the shipped instructions. It does not establish that every future reviewer follows them."
+      ],
+      "observations": [
+        {
+          "kind": "structural",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Read both guidance files against the spec. Both require an independently phrased ordinary positive, a connected check through the intermediate state, and a separate minimum for a live path a fallback could mask. The contract and completion reference name the same fields as the runtime.",
+          "receipts": [
+            {
+              "path": "docs/features/review-evidence/reviews/receipts/spec-1-reviewer-focused-20261219T220627490Z-72786-1.log",
+              "sha256": "8533bdae88420c580482d7666051187ee335bab84d06259db147d5a498a8db86"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-spec-tier.test.ts",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-wave-gate.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "actual-exercise",
+      "criteria": [
+        "actual-exercise"
+      ],
+      "subjectIdentity": "6c6087adf0cfbe9a1f8e549a37b0f9ca08dc9ef50044922c2904b1acb2c01b05",
+      "representativeInput": "A live minimum of two, six reported fallback executions, one shared receipt and separate or pooled flows.",
+      "expected": "Reject missing, invalid, insufficient and pooled counts. Accept two live successes in a dedicated flow.",
+      "limits": [
+        "The count comes from the reviewer. No device was measured."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Invalid minima failed snapshot. Preflight rejected missing, zero, one, negative, noninteger, string and null counts and a pooled count of seven. A separate count of two passed preflight and finalization. The unmarked fixtures still worked.",
+          "receipts": [
+            {
+              "path": "docs/features/review-evidence/reviews/receipts/spec-1-reviewer-focused-20261219T220627490Z-72786-1.log",
+              "sha256": "8533bdae88420c580482d7666051187ee335bab84d06259db147d5a498a8db86"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-spec-tier.test.ts",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-wave-gate.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "command-match",
+      "criteria": [
+        "command-match"
+      ],
+      "subjectIdentity": "6c6087adf0cfbe9a1f8e549a37b0f9ca08dc9ef50044922c2904b1acb2c01b05",
+      "representativeInput": "A command reported as passing with a failing receipt, a different argv, malformed data, a timeout, a patch, or a second successful receipt.",
+      "expected": "Require a matching successful, unpatched, untimed-out run whenever the receipt carries a Joycraft footer.",
+      "limits": [
+        "The fault receipt is from a separate modified copy. The failure probe used intact product code and recomputed each submitted receipt digest."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "The focused checks rejected normal failures, mismatched argv, invalid JSON after the canonical tag, a timeout and a fault patch. An additional matching success allowed acceptance. Removing the line that collects footers in a second scratch copy made the test fail at tests/runtime-report-gate.test.ts:223 with exit 1.",
+          "receipts": [
+            {
+              "path": "docs/features/review-evidence/reviews/receipts/spec-1-reviewer-focused-20261219T220627490Z-72786-1.log",
+              "sha256": "8533bdae88420c580482d7666051187ee335bab84d06259db147d5a498a8db86"
+            },
+            {
+              "path": "docs/features/review-evidence/reviews/receipts/spec-1-fault-72786.log",
+              "sha256": "0985819d20b920f4e568cf2c9948b1ba54721e7a82c7c27125eb2e4e2e236a31"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-spec-tier.test.ts",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-wave-gate.test.ts"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "FAIL",
+          "actual": "With node -e \"process.exit(1)\" as the only run, a whitespace-only line after the footer, no space after its colon, or truncation at the colon caused check-report and finalize-review to exit 0 and set the fixture to done. Unchanged failed output and CRLF both refused with exit 2. A raw legacy log still passed.",
+          "receipts": [
+            {
+              "path": "docs/features/review-evidence/reviews/receipts/spec-1-probe-72786.log",
+              "sha256": "f95bd79b111ba2b0fe50896b017a49de2f5b29a0ad8f613c4be0441b7ef990b6"
+            }
+          ],
+          "command": {
+            "argv": [
+              "node",
+              "probe.mjs"
+            ],
+            "exitCode": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "gate-original",
+      "criteria": [
+        "gate-original"
+      ],
+      "subjectIdentity": "6c6087adf0cfbe9a1f8e549a37b0f9ca08dc9ef50044922c2904b1acb2c01b05",
+      "representativeInput": "An otherwise current zero exit carrying a patch or timeout and a current green control.",
+      "expected": "Refuse either suspect receipt and permit the clean gate.",
+      "limits": [
+        "Tests used isolated local Git remotes. I ran the three focused files on a hash-checked copy, with 34 tests passing. The coordinator owns the project gate."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "The delivery CLI returned gate-receipt-patched and gate-receipt-red with no remote ref. The current green control updated the fixture branch to HEAD.",
+          "receipts": [
+            {
+              "path": "docs/features/review-evidence/reviews/receipts/spec-1-reviewer-focused-20261219T220627490Z-72786-1.log",
+              "sha256": "8533bdae88420c580482d7666051187ee335bab84d06259db147d5a498a8db86"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-spec-tier.test.ts",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-wave-gate.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "footer-damage",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "command-match",
+      "at": "docs/features/review-evidence/reviews/receipts/spec-1-probe-72786.log",
+      "summary": "With node -e \"process.exit(1)\" as the only run, a whitespace-only line after the footer, no space after its colon, or truncation at the colon caused check-report and finalize-review to exit 0 and set the fixture to done. Unchanged failed output and CRLF both refused with exit 2. A raw legacy log still passed. In payload/.joycraft/runtime/evidence.mjs, receiptFooter skips CR and LF only, and parseFooter treats a colon without a following space as untagged. Recognize the marker independently of surrounding whitespace and reject malformed tagged data."
+    },
+    {
+      "id": "queue-metadata",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/review-evidence/specs/.joycraft-spec-queue.json:1",
+      "summary": "The queue is outside the explicit file list. The snapshot includes its scoped projection."
+    },
+    {
+      "id": "generated-pin",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN:1",
+      "summary": "The regenerated pin covers the changed payload files and sits outside the explicit file list."
+    },
+    {
+      "id": "test-diffs",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/review-evidence/specs/01-claims.md:16",
+      "summary": "The spec declarations postdate the base. All three test diffs add checks the four current acceptance bullets require. No prior assertion was dropped. The feature paths reported by test-changes are fixtures and comments."
+    },
+    {
+      "id": "earlier-tag",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "tests/text-spec-tier.test.ts:44",
+      "summary": "The pre-existing sl3-07-reproduced tag has no current criterion. All four current criteria have tagged tests."
+    }
+  ]
+}

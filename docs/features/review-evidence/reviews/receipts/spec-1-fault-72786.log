@@ -1,0 +1,43 @@
+
+> joycraft@1.14.0 test /Users/compiler/Developer/Joycraft/projects/joycraft/.joycraft/local/review1-fault-72786
+> vitest "tests/runtime-report-gate.test.ts"
+
+
+ RUN  v3.2.4 /Users/compiler/Developer/Joycraft/projects/joycraft/.joycraft/local/review1-fault-72786
+
+ ❯ tests/runtime-report-gate.test.ts (9 tests | 1 failed) 14885ms
+   ✓ check-report refuses a report that ran the gate > [AC:spec-6-1] a report whose observation ran the recorded gate is refused, also in a shell form  786ms
+   ✓ check-report refuses a report that ran the gate > [AC:spec-6-2] a report that ran only focused commands passes, and a project with no gate is not checked  650ms
+   ✓ report gate wrappers and a broken joycraft.yaml (spec 27) > [AC:spec-27-3] each shell or env wrapper of the gate is refused; more arguments pass; a broken joycraft.yaml refuses  2767ms
+   ✓ report gate runner aliases and a done spec re-check (1.9.1 spec 2) > [AC:spec-2-1] npx, pnpm exec and the run of pnpm run name the same gate; a focused npx run passes  1719ms
+   ✓ report gate runner aliases and a done spec re-check (1.9.1 spec 2) > [AC:spec-2-2] a done spec re-checked with its accepted report is unchanged after tests.gate is recorded; an in-review one is refused  980ms
+   ✓ report gate parts of a chained gate (1.9.2 spec 1) > [AC:spec-1-1] [AC:spec-10-1] one part of a chained gate is refused like the whole gate; focused runs and a one-part gate are unchanged  4492ms
+   ✓ report gate parts of a chained gate (1.9.2 spec 1) > [AC:spec-1-2] a done spec re-checked with a report that ran a gate part stays done; gateRuns still turns the check off  601ms
+   ✓ evidence for the claimed path > [AC:actual-exercise] a fallback cannot supply the live count, even with one shared green test run  2053ms
+   × evidence for the claimed path > [AC:command-match] correlates argv and result with captured output, allowing supporting fault evidence 836ms
+     → joycraft-evidence: {"wallMs":66,"load":[36.8583984375,36.8583984375],"cores":14,"loaded":true,"argv":["/opt/homebrew/Cellar/node/26.3.1/bin/node","-e","process.exit(1)",""],"exitCode":1,"timedOut":false,"revision":"50893d649ab72b8c251269a08b8ffb76d177fe22","dirty":true}
+: expected +0 not to be +0 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/runtime-report-gate.test.ts > evidence for the claimed path > [AC:command-match] correlates argv and result with captured output, allowing supporting fault evidence
+AssertionError: joycraft-evidence: {"wallMs":66,"load":[36.8583984375,36.8583984375],"cores":14,"loaded":true,"argv":["/opt/homebrew/Cellar/node/26.3.1/bin/node","-e","process.exit(1)",""],"exitCode":1,"timedOut":false,"revision":"50893d649ab72b8c251269a08b8ffb76d177fe22","dirty":true}
+: expected +0 not to be +0 // Object.is equality
+ ❯ tests/runtime-report-gate.test.ts:223:43
+    221|       save(evidence, 'extra notes\n');
+    222|       const result = checkReport(root);
+    223|       expect(result.status, evidence).not.toBe(0);
+       |                                           ^
+    224|       expect(result.stderr).toContain('receipt');
+    225|       expect(finalize(root).status).not.toBe(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  14:07:53
+   Duration  15.10s (transform 30ms, setup 0ms, collect 23ms, tests 14.88s, environment 0ms, prepare 51ms)
+
+ ELIFECYCLE  Test failed. See above for more details.
+joycraft-evidence: {"wallMs":15811,"load":[37.98046875,36.8583984375],"cores":14,"loaded":true,"argv":["pnpm","test","tests/runtime-report-gate.test.ts","-t","command-match"],"exitCode":1,"timedOut":false,"revision":"e0b3b33ea8e4f4e376c4467d4a43f96d7a920c82","dirty":false}

@@ -231,7 +231,8 @@ async function receiptFile(root, receipt) {
   return { relative, file };
 }
 
-const footerTag = 'joycraft-evidence: ';
+const footerMarker = 'joycraft-evidence:';
+const footerTag = footerMarker + ' ';
 const tailLines = 40;
 
 /** The 1-minute load average, or null where the platform has none (Windows reports 0). */
@@ -296,18 +297,17 @@ export function readFooter(file) {
 
 // Null means a legacy log without a footer. A malformed tagged line is distinct.
 function parseFooter(line) {
-  if (!line.startsWith(footerTag)) return null;
-  try { const value = JSON.parse(line.slice(footerTag.length)); return record(value) && value; } catch { return false; }
+  if (!line.startsWith(footerMarker)) return null;
+  try { const value = JSON.parse(line.slice(footerMarker.length)); return record(value) && value; } catch { return false; }
 }
 
 /** Read the same bytes whose digest was checked, including long argv. */
 export function receiptFooter(bytes) {
-  let end = bytes.length;
-  while (end && (bytes[end - 1] === 10 || bytes[end - 1] === 13)) end--;
-  if (!end) return null;
-  const start = bytes.lastIndexOf(10, end - 1) + 1;
-  if (bytes[start] !== footerTag.charCodeAt(0)) return null;
-  return parseFooter(bytes.toString('utf8', start, end));
+  // An interrupted or appended footer is not a legacy receipt.
+  if (!bytes.includes(footerMarker)) return null;
+  const text = bytes.toString('utf8').trimEnd();
+  const tail = text.slice(text.lastIndexOf('\n') + 1).trimStart();
+  return parseFooter(tail) ?? (/^[ \t]*joycraft-evidence:/m.test(text) ? false : null);
 }
 
 const sha256File = file => (existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex') : null);

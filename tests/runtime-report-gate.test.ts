@@ -217,7 +217,12 @@ describe('evidence for the claimed path', () => {
       put(join(root, reportPath), JSON.stringify(report));
     };
     const original = readFileSync(join(root, queuePath), 'utf8');
-    for (const evidence of [failed, green, 'joycraft-evidence: {oops}\n', failed.replace('"exitCode":1', '"exitCode":0').replace('"timedOut":false', '"timedOut":true'), failed.replace('"exitCode":1', '"exitCode":0,"patch":{}')]) {
+    for (const evidence of [
+      failed, green, 'joycraft-evidence: {oops}\n', 'joycraft-evidence:', failed + ' \t\n',
+      failed.replace('joycraft-evidence: ', 'joycraft-evidence:'), failed + 'extra output\n',
+      failed.replace('"exitCode":1', '"exitCode":0').replace('"timedOut":false', '"timedOut":true'),
+      failed.replace('"exitCode":1', '"exitCode":0,"patch":{}'),
+    ]) {
       save(evidence, 'extra notes\n');
       const result = checkReport(root);
       expect(result.status, evidence).not.toBe(0);
