@@ -1,0 +1,457 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "c9dcebc1a235632181f1061b042ad093c4de52db",
+    "queuePath": "docs/features/review-evidence/specs/.joycraft-spec-queue.json",
+    "specId": 1,
+    "specPath": "docs/features/review-evidence/specs/01-claims.md",
+    "criteria": [
+      {
+        "id": "independent-outcomes",
+        "requirement": {
+          "path": "docs/features/review-evidence/specs/01-claims.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "structural"
+        ]
+      },
+      {
+        "id": "actual-exercise",
+        "requirement": {
+          "path": "docs/features/review-evidence/specs/01-claims.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "command-match",
+        "requirement": {
+          "path": "docs/features/review-evidence/specs/01-claims.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "gate-original",
+        "requirement": {
+          "path": "docs/features/review-evidence/specs/01-claims.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/review-evidence/brief.md",
+        "kind": "requirement",
+        "sha256": "936140c5d46b5c57375a6830fcf2b7ac4a40b392dff24d1398833121a599a069",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/review-evidence/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "032527a785816fd1d524548be0785abdb5ab0b3b386df18b69b68afceca78ede",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/review-evidence/specs/01-claims.md",
+        "kind": "requirement",
+        "sha256": "fa7e310cf77b5a44c197ac38f33de1252729c1ab032deb1f53c0c51045108336",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-decompose/SKILL.md",
+        "kind": "code",
+        "sha256": "6e10be0b81c4d8db97f65d97e774937a6eaa2c8127879d5e6aff114979754105",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/contracts/types.d.ts",
+        "kind": "code",
+        "sha256": "f2768e15817cee355f6f5ea72a3bab0574e21073334a3a1aaf6222d927203444",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/completion.md",
+        "kind": "code",
+        "sha256": "dfcb322f09c51f5dd7aca89c28932a4417eda51842793f47490523a20f46aa6e",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/completion.mjs",
+        "kind": "code",
+        "sha256": "0ce2c51d7408810f11f68eec71644d520dc54c5a200d67d0cc77275d9b68e982",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/delivery.mjs",
+        "kind": "code",
+        "sha256": "942515dd6a5d47b191aa518b1ba2c3fcdbb247645e13e4a40f5666896c53a872",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/evidence.mjs",
+        "kind": "code",
+        "sha256": "88c5d66732af73040aa9ad252e4f746e1b56558ef30696b1d7261e82bf6ffed5",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/identity.mjs",
+        "kind": "code",
+        "sha256": "dfdb1970b797ac4b94d84564367733802fa2bd7ee5017b85f35504d0a0f5d6bb",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/templates/spec.md",
+        "kind": "code",
+        "sha256": "d1fce5dc301fe1ba737af054679ca3e1784a2e1646766855f65ab6c8e0e48d21",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-report-gate.test.ts",
+        "kind": "check",
+        "sha256": "9964c258567a63a3d08cb42dd61355bd4fea5487fac6959897617ea70aff450c",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-wave-gate.test.ts",
+        "kind": "check",
+        "sha256": "e0d6c7f9cee2212e6f6751aa4b8071b88f875d2cbd198c818540554d95ecd976",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-spec-tier.test.ts",
+        "kind": "check",
+        "sha256": "40e20145342ff6635fb81f376c18ef8189ce46dae9d7b665f0c03dbeef23819e",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1
+        ]
+      },
+      "governing": []
+    },
+    "identity": "cfbb8c57bfd9c528fba7b96d10620a8e77e8d6ec5a6248b4e8b13f30aeee7b14"
+  },
+  "implementerSessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+  "implementerActor": {
+    "host": "codex",
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397"
+  },
+  "reviewer": {
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+    "actor": {
+      "host": "codex",
+      "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+      "agentId": "01a2905c-68d6-7a72-931e-eb8165390ec2"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "independent-outcomes-review",
+      "subjectIdentity": "cfbb8c57bfd9c528fba7b96d10620a8e77e8d6ec5a6248b4e8b13f30aeee7b14",
+      "criteria": [
+        "independent-outcomes"
+      ],
+      "representativeInput": "An open-ended language task, a journey with intermediate state and a capability that can silently fall back.",
+      "expected": "Separate failure modes and require evidence at the point each could be missed.",
+      "observations": [
+        {
+          "kind": "structural",
+          "method": "source",
+          "result": "PASS",
+          "actual": "Both the shipped template and decomposition skill ask for separate outcomes, an ordinary positive phrased independently by the reviewer, and a connected check through the critical state. They split live and fallback criteria when a fallback can conceal zero use. The template asks for executions in a dedicated flow and the skill sets a minimum of one or an agreed higher value.",
+          "command": {
+            "argv": [
+              "cat",
+              "payload/.joycraft/templates/spec.md",
+              "payload/.agents/skills/joycraft-decompose/SKILL.md"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c9dcebc1a235632181f1061b042ad093c4de52db",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/review-evidence/reviews/receipts/spec-1-r2-guidance-44144.log",
+              "sha256": "2d017ff77fd427e5ba710314d44461ec5a1565fcb3a9cbd8b4424e81a6d46dce"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "This verifies the contents of the shipped guidance. How a future reviewer applies it remains a matter of judgment."
+      ]
+    },
+    {
+      "id": "actual-exercise-review",
+      "subjectIdentity": "cfbb8c57bfd9c528fba7b96d10620a8e77e8d6ec5a6248b4e8b13f30aeee7b14",
+      "criteria": [
+        "actual-exercise"
+      ],
+      "representativeInput": "A live criterion needs two successes and a fallback reports six. In a second fixture the live minimum is three.",
+      "expected": "Only a dedicated runtime observation meeting the minimum counts.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Invalid minima failed at snapshot. Missing, zero, negative, noninteger, textual and insufficient counts failed review. Pooling the criteria also failed. Separate flows with a live count of two completed the fixture. Existing unmarked fixtures still passed.",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-spec-tier.test.ts",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-wave-gate.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c9dcebc1a235632181f1061b042ad093c4de52db",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/review-evidence/reviews/receipts/spec-1-reviewer-focused-20261219T221242363Z-44144-1.log",
+              "sha256": "134d922cbecf8e6aff108399f2a77872aed10d8a9c8f8430ee9c1d6072fe44ad"
+            }
+          ]
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The CLI rejected one shared flow as well as two observations reporting one and two successes against a minimum of three. The latter failed finalization with exit 1. The queue stayed unchanged. Separate flows sharing one log with a count of three on the live path completed the fixture.",
+          "command": {
+            "argv": [
+              "node",
+              ".joycraft/local/verify1b-44144/probe.mjs"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c9dcebc1a235632181f1061b042ad093c4de52db",
+            "dirty": false
+          },
+          "receipts": [
+            {
+              "path": "docs/features/review-evidence/reviews/receipts/spec-1-r2-probe-44144.log",
+              "sha256": "0157710e4832ddd9111bada538a4b8212d8ccb20d7fb57f6f549d11d4c1640f3"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "The validator relies on reviewer-reported counts. The fixture does not authenticate device or network activity."
+      ]
+    },
+    {
+      "id": "command-match-review",
+      "subjectIdentity": "cfbb8c57bfd9c528fba7b96d10620a8e77e8d6ec5a6248b4e8b13f30aeee7b14",
+      "criteria": [
+        "command-match"
+      ],
+      "representativeInput": "Positive command claims backed by failed, mismatched, patched, timed-out, truncated or appended receipts and a legacy transcript.",
+      "expected": "Refuse conflicting sole evidence and allow a matching unpatched success alongside auxiliary failures.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Review and finalization each refused damaged markers, red or mismatched commands, patches and timeouts while preserving the queue. A green receipt with the exact argv and a separate failed run passed both commands. Reverting the parser in scratch made this test fail.",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-spec-tier.test.ts",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-wave-gate.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c9dcebc1a235632181f1061b042ad093c4de52db",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/review-evidence/reviews/receipts/spec-1-reviewer-focused-20261219T221242363Z-44144-1.log",
+              "sha256": "134d922cbecf8e6aff108399f2a77872aed10d8a9c8f8430ee9c1d6072fe44ad"
+            },
+            {
+              "path": "docs/features/review-evidence/reviews/receipts/spec-1-r2-fault-44144.log",
+              "sha256": "f8c32d9690621475c12a31107ba940ae96ba7fe77ca141cf6c3ad702c8afa9eb"
+            }
+          ]
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "For the same argument vector including an empty argument and Unicode, the producer recorded exits 17 and 0. The red log alone stopped both commands with exit 2. Review also refused a timeout field encoded as text and a missing empty argument. A legacy transcript passed review. Both captured runs together allowed completion using the green result.",
+          "command": {
+            "argv": [
+              "node",
+              ".joycraft/local/verify1b-44144/probe.mjs"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c9dcebc1a235632181f1061b042ad093c4de52db",
+            "dirty": false
+          },
+          "receipts": [
+            {
+              "path": "docs/features/review-evidence/reviews/receipts/spec-1-r2-probe-44144.log",
+              "sha256": "0157710e4832ddd9111bada538a4b8212d8ccb20d7fb57f6f549d11d4c1640f3"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "This compares the reported argv and run facts with the supplied receipt. A plain legacy log has no run facts to compare."
+      ]
+    },
+    {
+      "id": "gate-original-review",
+      "subjectIdentity": "cfbb8c57bfd9c528fba7b96d10620a8e77e8d6ec5a6248b4e8b13f30aeee7b14",
+      "criteria": [
+        "gate-original"
+      ],
+      "representativeInput": "Local bare Git destination and otherwise current gate receipts with patch or timeout facts.",
+      "expected": "Reject both zero-exit exceptions before delivery and allow the original green gate.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "The delivery CLI returned exit 1 with gate-receipt-patched and gate-receipt-red respectively. Each refusal left the local destination ref absent. A current green gate and a real shell-captured green run both delivered the expected commit.",
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/text-spec-tier.test.ts",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-wave-gate.test.ts"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c9dcebc1a235632181f1061b042ad093c4de52db",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/review-evidence/reviews/receipts/spec-1-reviewer-focused-20261219T221242363Z-44144-1.log",
+              "sha256": "134d922cbecf8e6aff108399f2a77872aed10d8a9c8f8430ee9c1d6072fe44ad"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "The tests use local temporary repositories. They make no claims about external services."
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "outside-1",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/review-evidence/reviews/receipts/spec-1-fault-72786.log",
+      "summary": "Earlier review evidence remains available for diagnosis. This round uses new receipts."
+    },
+    {
+      "id": "outside-2",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/review-evidence/reviews/receipts/spec-1-probe-72786.log",
+      "summary": "Earlier review evidence remains available for diagnosis. This round uses new receipts."
+    },
+    {
+      "id": "outside-3",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/review-evidence/reviews/receipts/spec-1-reviewer-focused-20261219T220627490Z-72786-1.log",
+      "summary": "Earlier review evidence remains available for diagnosis. This round uses new receipts."
+    },
+    {
+      "id": "outside-4",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/review-evidence/specs/.joycraft-spec-queue.json",
+      "summary": "The subject binds this queue automatically through the selected spec and its dependency set."
+    },
+    {
+      "id": "outside-5",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/review-evidence/specs/review-1.report.json",
+      "summary": "The prior review records the original footer defect. The fix has fresh evidence below."
+    },
+    {
+      "id": "outside-6",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Each changed payload entry matches the captured source digest."
+    },
+    {
+      "id": "scope",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/review-evidence/specs/01-claims.md:10",
+      "summary": "Compared changes with 416f88b935c555c8bed8779338a33ef124cd770c and reviewed the fix from e0b3b33e. All four criteria have test tags. The queue covers the changed guidance, contracts, receipt writer and readers, criterion binding, acceptance checks and delivery checks."
+    },
+    {
+      "id": "test-changes",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/review-evidence/specs/01-claims.md:16",
+      "summary": "The base predates the spec, so startup lists three class 1 declarations added afterward. The additive changes in text-spec-tier, runtime-report-gate and runtime-wave-gate directly cover acceptance bullets 1, 2–3 and 4 respectively. They preserve prior assertions. Feature paths in the tests refer to temporary fixtures or comments."
+    },
+    {
+      "id": "isolated-run",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/review-evidence/reviews/receipts/spec-1-reviewer-focused-20261219T221242363Z-44144-1.log",
+      "summary": "The dispatched focused command passed all 34 tests on its first run in an isolated copy under .joycraft/local. Before and after the run I checked the bound source digests, runner configuration and installed evidence helper against the actual root. The tree contained review receipts. The coordinator owns the project gate."
+    },
+    {
+      "id": "test-sensitivity",
+      "class": "note",
+      "origin": "new",
+      "criterion": "command-match",
+      "at": "docs/features/review-evidence/reviews/receipts/spec-1-r2-fault-44144.log",
+      "summary": "In a separate scratch copy I restored only evidence.mjs from e0b3b33e. pnpm --dir .joycraft/local/verify1b-44144/fault test tests/runtime-report-gate.test.ts -t command-match exited 1. The test at tests/runtime-report-gate.test.ts:228 caught check-report returning zero for a footer truncated at the colon. The other eight tests in that file passed. The current parser passed all nine."
+    },
+    {
+      "id": "fix-result",
+      "class": "note",
+      "origin": "new",
+      "criterion": "command-match",
+      "at": "docs/features/review-evidence/reviews/receipts/spec-1-r2-probe-44144.log",
+      "summary": "The earlier footer-damage finding is resolved. The fix distinguishes a damaged line starting with the marker from a plain transcript. In an independent probe, a failed footer indented with a tab after CRLF and followed by extra output stopped both review commands with exit 2."
+    }
+  ],
+  "createdAt": "2026-12-19T22:19:10.409Z"
+}

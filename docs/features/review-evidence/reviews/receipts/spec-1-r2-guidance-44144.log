@@ -1,0 +1,135 @@
+---
+id: 1
+status: todo
+---
+# Outcome
+
+State one testable authorized outcome. Link the parent brief and any decisions
+that constrain it; a material open decision cannot be assumed resolved.
+
+## acceptance
+
+Describe observable behavior, representative state and failure behavior. End
+each bullet with `Check:` naming a concrete input or state and the expected
+result. Each `Check:` names the spec's own test file or filter, never the project gate or full suite. A user-flow `Check:` names the real boundary it crosses (a process, file, network or browser) or lists the mocked boundary under "Not covered". Reference the source requirement instead
+of copying open decisions here; quote settled rulings with their ID.
+
+Give outcomes that can fail independently separate criterion IDs. For language,
+keep an ordinary positive for the reviewer to phrase independently. For a
+journey, specify a connected check through the relevant intermediate state,
+persistence or recovery. If a fallback could pass with no live use, separate it
+and set `minExecutions` on the required runtime criterion. Assert a positive
+count on the real path and report `executions` in its own flow.
+
+For a rule over open-ended input (names, documents, classifications), add an
+**Open-input rule** line: the closed check set (path), which error costs more,
+and the pass threshold.
+
+## Test changes
+
+One bullet per test file the spec changes: path, class and the requiring line.
+Classes: 1 spec-mandated (the acceptance line states the new value); 2 same
+claim, changed test (a fault proof per file); 3 deleted, skipped or out of the
+gate (a ledger row and an owner yes per batch).
+
+```
+- `tests/a.test.ts` class 1: acceptance bullet 2 states the new value.
+```
+
+none
+
+## Not covered
+
+Accepted limits and cases this spec deliberately leaves out.
+
+## Implementation and verification scope
+
+List the relevant implementation, test/configuration and fixture paths and needed
+evidence. For a change crossing a state, data, or responsibility boundary, name
+the owning and coupled sources plus an observable scenario that distinguishes the
+intended behavior from a stale or mismatched path. Omit that detail for a simple
+local edit. Keep the queue's exact verification inputs current as work reveals
+them.
+
+## Deferred until deploy
+
+List checks that only a deployed environment can show, such as a preview or
+production URL, live webhooks, DNS, real email or payment delivery, or production
+data. They are not verification criteria and do not block review; the owner
+checks them after deploy. Omit this section when there are none.
+---
+name: joycraft-decompose
+description: Convert understood, authorized goals in a feature brief into small implementation specs and a verification-scoped queue while preserving unresolved decisions.
+---
+
+Read the brief, context and decisions. Keep repairs and new behavior. Check
+facts in code first. Silence and examples never grant consent.
+
+Follow `.joycraft/references/workflow.md#commitment-and-queue`. Queue only
+authorized work. Missing, malformed or open decisions block dependent specs.
+Continue independent work. Assigned decisions need an answer or explicit
+permission to proceed around uncertainty. Exclude backlogged/discarded work.
+Never add statuses or request existing approval.
+
+Split outcomes that fail independently. Choose a case where a plausible shortcut
+gives the wrong answer. For language, reserve an ordinary positive phrased by
+the reviewer. For journeys, require a connected check through the critical
+intermediate state and any promised persistence or recovery. When a fallback
+can hide zero use of a required capability, separate the two criteria.
+Give the live criterion `minExecutions: 1` or the agreed higher minimum.
+
+Use `.joycraft/templates/spec.md` and `queue.json` as small starting
+points. Keep each spec independently testable and put requirement text in stable
+brief/spec anchors. Each queued criterion points to its source and declares the
+needed runtime, visual or structural evidence. Write each criterion so the
+package's recorded review tools (the `Review loop` section of `AGENTS.md`) can
+check it within their `canShow`. A main claim those tools cannot show at all
+goes back to the brief as a tooling-change question, asked once in the
+interview and recorded; it does not enter the queue. A check that only a deployed
+environment can show is not a criterion; list it under the spec's "Deferred until
+deploy" section instead. Include the brief, spec and exact
+relevant code, test/configuration and fixture paths as verification inputs,
+updated as implementation reveals more. Each `Check:` names the spec's own test
+file or filter, never the project gate or full suite. Each input `kind` is one
+of four words: `requirement` (brief, spec), `code`, `check` (test,
+configuration) or `fixture`. Write each spec's
+`## Test changes` section ([test changes](../../../.joycraft/references/testing-review.md#test-changes));
+when a brief's "no weakened tests" contradicts the feature, ask once.
+Mark deletions as explicit non-requirement inputs with `state: 'absent'`. Include
+both old absent and new present paths for renames. For optional
+`verification.changeScope`, record the full base SHA before implementation.
+Exclude unrelated changes only by exact path and reason.
+Reserve shared names (e.g. numbered migrations) through the project's allocator
+before dispatch. Include reservations, coupled inputs and shared invariants in
+ownership planning.
+
+For concurrent edits, define ownership and integration boundaries across worker
+trees. Set `execution: { "parallel": true }` on independent specs only. Omit for
+serial work. See [worker isolation](../../../.joycraft/references/worktrees.md).
+
+For a change that crosses an unclear state, data, or responsibility seam, name
+the owning source and actual counterpart sources in the spec and reviewer
+inputs. Add one discriminating observable scenario that would expose a mismatch
+between the intended behavior and the coupled path. Use
+`.joycraft/references/architecture.md` for the conditional discovery
+check; omit this detail for a simple local edit. It does not replace the brief as
+the authority for product behavior.
+
+Before handing the queue on, run
+`node .joycraft/runtime/queue-check.mjs --queue <queue>` and act on each gap it
+names. Then check what it cannot; a failing spec goes back to the brief as an
+open decision: open-input rules name their check set, costlier error and
+threshold; no criterion depends on an unbuilt spec; runtime and visual criteria
+carry their environment recipe or are deferred; settled rulings are quoted with
+their ID. Check coverage against the original request and
+resolved answers, not just the spec list. Retain visible pending choices and dependencies. Pass the ready queue
+to `joycraft-implement`, which continues authorized work without per-spec approval.
+For native execution, hand off raw sources and the selected queue/spec to the
+host. The host launches a child, and that child bootstraps then starts its own
+implementer dispatch with its actual native identity before task edits. Do not
+have the coordinator pre-bind a child using the coordinator's identity.
+Worker finish is `in-review`; only independent current evidence through the
+completion helper can make it `done`. Decomposition cannot certify completion.
+Dependent waves wait for `done`, including any explicit owner-acceptance limits;
+an implementation merge is not the dependency boundary.
+joycraft-evidence: {"wallMs":19,"load":[875.78662109375,875.78662109375],"cores":14,"loaded":true,"argv":["cat","payload/.joycraft/templates/spec.md","payload/.agents/skills/joycraft-decompose/SKILL.md"],"exitCode":0,"timedOut":false,"revision":"c9dcebc1a235632181f1061b042ad093c4de52db","dirty":true}

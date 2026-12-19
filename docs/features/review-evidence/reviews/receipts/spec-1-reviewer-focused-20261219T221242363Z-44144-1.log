@@ -1,0 +1,43 @@
+
+> joycraft@1.14.0 test /Users/compiler/Developer/Joycraft/projects/joycraft/.joycraft/local/verify1b-44144/focused
+> vitest "tests/text-spec-tier.test.ts" "tests/runtime-report-gate.test.ts" "tests/runtime-wave-gate.test.ts"
+
+
+ RUN  v3.2.4 /Users/compiler/Developer/Joycraft/projects/joycraft/.joycraft/local/verify1b-44144/focused
+
+ ✓ tests/text-spec-tier.test.ts (5 tests) 236ms
+ ✓ tests/runtime-report-gate.test.ts (9 tests) 20991ms
+   ✓ check-report refuses a report that ran the gate > [AC:spec-6-1] a report whose observation ran the recorded gate is refused, also in a shell form  903ms
+   ✓ check-report refuses a report that ran the gate > [AC:spec-6-2] a report that ran only focused commands passes, and a project with no gate is not checked  742ms
+   ✓ report gate wrappers and a broken joycraft.yaml (spec 27) > [AC:spec-27-3] each shell or env wrapper of the gate is refused; more arguments pass; a broken joycraft.yaml refuses  3785ms
+   ✓ report gate runner aliases and a done spec re-check (1.9.1 spec 2) > [AC:spec-2-1] npx, pnpm exec and the run of pnpm run name the same gate; a focused npx run passes  2127ms
+   ✓ report gate runner aliases and a done spec re-check (1.9.1 spec 2) > [AC:spec-2-2] a done spec re-checked with its accepted report is unchanged after tests.gate is recorded; an in-review one is refused  1532ms
+   ✓ report gate parts of a chained gate (1.9.2 spec 1) > [AC:spec-1-1] [AC:spec-10-1] one part of a chained gate is refused like the whole gate; focused runs and a one-part gate are unchanged  4875ms
+   ✓ report gate parts of a chained gate (1.9.2 spec 1) > [AC:spec-1-2] a done spec re-checked with a report that ran a gate part stays done; gateRuns still turns the check off  624ms
+   ✓ evidence for the claimed path > [AC:actual-exercise] a fallback cannot supply the live count, even with one shared green test run  2196ms
+   ✓ evidence for the claimed path > [AC:command-match] correlates argv and result with captured output, allowing supporting fault evidence  4205ms
+ ✓ tests/runtime-wave-gate.test.ts (20 tests) 57703ms
+   ✓ delivery needs a green gate receipt > [AC:gate-original] [AC:spec-7-1] refuses a missing, non-gate, red or stale receipt with its own code and pushes nothing  4948ms
+   ✓ delivery needs a green gate receipt > [AC:spec-7-2] a green gate receipt on HEAD pushes without a second verifier  1324ms
+   ✓ delivery needs a green gate receipt > [AC:spec-7-2] a project with no tests.gate keeps the -- <verifier> push  1243ms
+   ✓ gate receipt review-7 fixes > [review-7-1] refuses a green receipt of a non-shell program given -c "<gate>"  1435ms
+   ✓ gate receipt review-7 fixes > [review-7-1] still accepts a real shell receipt of sh -c "<gate>"  1842ms
+   ✓ gate receipt review-7 fixes > [review-7-3] reads the footer with evidence.mjs readFooter: only the last line, only an object  1150ms
+   ✓ gate receipt review-7 fixes > [review-7-4] refuses a gate receipt outside the project root  1093ms
+   ✓ gate receipt review-7 fixes > [review-7-r2-1] a gate with shell syntax needs the shell form: split words are refused, a red sh -c run is refused  1634ms
+   ✓ gate receipt review-7 fixes > [review-7-r2-1] the same gate pushes through sh -c when every command is green  1418ms
+   ✓ gate receipt review-7 fixes > [review-7-r2-2] a shell form whose program is a relative path is refused; a bare name or absolute path is accepted  4075ms
+   ✓ spec 27 delivery polish > [AC:spec-27-13] a plain gate in shell form splits on spaces and tabs only; a shell path inside the project or (POSIX) in Windows form is refused  3704ms
+   ✓ spec 27 delivery polish > [AC:spec-27-14] a receipt on an ancestor of HEAD pushes when only docs-root paths changed since; any other path or a non-ancestor stays stale  1998ms
+   ✓ spec 27 delivery polish > [review-27-7] only Markdown and JSON under the docs root, or a non-symlink record file in a feature or archive folder, keeps an old receipt  8640ms
+   ✓ spec 27 delivery polish > [AC:spec-31-3] a feature or archive folder keeps an old receipt only for record extensions; a source file there needs the gate  11841ms
+   ✓ spec 27 delivery polish > [AC:spec-5-1] a manifest or lockfile under the docs root, feature folders too, needs the gate again; other JSON keeps the old receipt  5335ms
+   ✓ spec 27 delivery polish > [AC:spec-3-1] jsconfig, deno.json, deno.jsonc and pnpm-workspace.yaml under the docs root need the gate again; other JSON keeps the old receipt  5277ms
+   ✓ spec 27 delivery polish > [AC:spec-27-14] a docs root of . gives no exemption  352ms
+
+ Test Files  3 passed (3)
+      Tests  34 passed (34)
+   Start at  14:17:25
+   Duration  57.99s (transform 95ms, setup 0ms, collect 154ms, tests 78.93s, environment 0ms, prepare 195ms)
+
+joycraft-evidence: {"wallMs":58792,"load":[433.25927734375,279.33935546875],"cores":14,"loaded":true,"argv":["pnpm","test","tests/text-spec-tier.test.ts","tests/runtime-report-gate.test.ts","tests/runtime-wave-gate.test.ts"],"exitCode":0,"timedOut":false,"revision":"c9dcebc1a235632181f1061b042ad093c4de52db","dirty":true}

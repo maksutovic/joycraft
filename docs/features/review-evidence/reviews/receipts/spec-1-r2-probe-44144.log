@@ -1,0 +1,202 @@
+["completion","snapshot","--queue","docs/features/local-probe/specs/.joycraft-spec-queue.json","--spec","1","--out",".joycraft/local/subject.json"]
+{
+  "schemaVersion": 1,
+  "implementationRevision": "c9dcebc1a235632181f1061b042ad093c4de52db",
+  "queuePath": "docs/features/local-probe/specs/.joycraft-spec-queue.json",
+  "specId": 1,
+  "specPath": "docs/features/local-probe/specs/01-probe.md",
+  "criteria": [
+    {
+      "id": "queried",
+      "requiredKinds": [
+        "runtime"
+      ],
+      "minExecutions": 3,
+      "requirement": {
+        "path": "docs/features/local-probe/specs/01-probe.md",
+        "anchor": "acceptance"
+      }
+    },
+    {
+      "id": "cached",
+      "requiredKinds": [
+        "runtime"
+      ],
+      "requirement": {
+        "path": "docs/features/local-probe/specs/01-probe.md",
+        "anchor": "acceptance"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "path": "docs/features/local-probe/brief.md",
+      "kind": "requirement",
+      "sha256": "53ac5e2f4e870d0d0945f2bdb3bdab14106b8251acf0154a503de2acc82e49d5",
+      "normalization": "none"
+    },
+    {
+      "path": "docs/features/local-probe/specs/.joycraft-spec-queue.json",
+      "kind": "requirement",
+      "sha256": "fd0bde4585c7a261c9bdb12ebd20e7396be556e6a21ef9568e001a3f0cf10a5b",
+      "normalization": "queue-scope"
+    },
+    {
+      "path": "docs/features/local-probe/specs/01-probe.md",
+      "kind": "requirement",
+      "sha256": "5044cce1d12dcd3cd3eb08ce1b4baf4864df62f8ecfee5e13ad1256ba732fc70",
+      "normalization": "spec-status"
+    },
+    {
+      "path": "exercise.mjs",
+      "kind": "check",
+      "sha256": "fc564966a5f705cf369fbf293814d0248f7e8ab72d6c166316028fe90de08913",
+      "normalization": "none"
+    }
+  ],
+  "binding": {
+    "version": 1,
+    "queue": {
+      "specIds": [
+        1
+      ]
+    },
+    "governing": []
+  },
+  "identity": "50885efef80e57b2775c8741aa4bd9e52e4231c088a7f0dea3606f2bacd6062f"
+}
+exit 0
+["evidence","run","--receipt","docs/features/local-probe/red.log","--","node","exercise.mjs","live path","","π"]
+{
+  "command": {
+    "argv": [
+      "node",
+      "exercise.mjs",
+      "live path",
+      "",
+      "π"
+    ],
+    "exitCode": 17
+  },
+  "receipts": [
+    {
+      "path": "docs/features/local-probe/red.log",
+      "sha256": "5722bb0d9b315b1f14736f3c99933f45d17e106a394c8237693c7d302c1e728d"
+    }
+  ],
+  "timedOut": false,
+  "timeoutMs": 300000,
+  "revision": {
+    "commit": "c9dcebc1a235632181f1061b042ad093c4de52db",
+    "dirty": true
+  },
+  "facts": {
+    "wallMs": 171,
+    "load": [
+      268.92236328125,
+      268.92236328125
+    ],
+    "cores": 14,
+    "loaded": true
+  },
+  "tail": "queried=3 cached=8"
+}
+exit 1
+["evidence","run","--receipt","docs/features/local-probe/green.log","--","node","exercise.mjs","live path","","π"]
+{
+  "command": {
+    "argv": [
+      "node",
+      "exercise.mjs",
+      "live path",
+      "",
+      "π"
+    ],
+    "exitCode": 0
+  },
+  "receipts": [
+    {
+      "path": "docs/features/local-probe/green.log",
+      "sha256": "e2fc8adee889a554feba5225b8aef025244af23aeedc2032ea812cd88701c790"
+    }
+  ],
+  "timedOut": false,
+  "timeoutMs": 300000,
+  "revision": {
+    "commit": "c9dcebc1a235632181f1061b042ad093c4de52db",
+    "dirty": true
+  },
+  "facts": {
+    "wallMs": 161,
+    "load": [
+      268.92236328125,
+      268.92236328125
+    ],
+    "cores": 14,
+    "loaded": true
+  }
+}
+exit 0
+CASE nonzero-same-argv
+["dispatch-preflight","check-report","--worker-root","<scratch root>","--queue","docs/features/local-probe/specs/.joycraft-spec-queue.json","--spec","1","--report","docs/features/local-probe/specs/review-1.report.json"]
+Dispatch stopped: Flow first needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.
+exit 2
+["completion","finalize-review","--queue","docs/features/local-probe/specs/.joycraft-spec-queue.json","--spec","1","--report","docs/features/local-probe/specs/review-1.report.json"]
+Completion stopped: Flow first needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.
+exit 2
+CASE leading-tab-crlf-followed-by-output
+["dispatch-preflight","check-report","--worker-root","<scratch root>","--queue","docs/features/local-probe/specs/.joycraft-spec-queue.json","--spec","1","--report","docs/features/local-probe/specs/review-1.report.json"]
+Dispatch stopped: Flow first needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.
+exit 2
+["completion","finalize-review","--queue","docs/features/local-probe/specs/.joycraft-spec-queue.json","--spec","1","--report","docs/features/local-probe/specs/review-1.report.json"]
+Completion stopped: Flow first needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.
+exit 2
+CASE flag-is-text
+["dispatch-preflight","check-report","--worker-root","<scratch root>","--queue","docs/features/local-probe/specs/.joycraft-spec-queue.json","--spec","1","--report","docs/features/local-probe/specs/review-1.report.json"]
+Dispatch stopped: Flow first needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.
+exit 2
+CASE lost-empty-arg
+["dispatch-preflight","check-report","--worker-root","<scratch root>","--queue","docs/features/local-probe/specs/.joycraft-spec-queue.json","--spec","1","--report","docs/features/local-probe/specs/review-1.report.json"]
+Dispatch stopped: Flow first needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.
+exit 2
+CASE mixed-counts
+["dispatch-preflight","check-report","--worker-root","<scratch root>","--queue","docs/features/local-probe/specs/.joycraft-spec-queue.json","--spec","1","--report","docs/features/local-probe/specs/review-1.report.json"]
+Dispatch stopped: Evidence rejected: flows[0].observations[0] needs a separate flow for queried and executions >= 3 on that path, excluding skips and fallback; criterion queried lacks PASS runtime evidence; criterion cached lacks PASS runtime evidence
+exit 1
+CASE count-sum
+["dispatch-preflight","check-report","--worker-root","<scratch root>","--queue","docs/features/local-probe/specs/.joycraft-spec-queue.json","--spec","1","--report","docs/features/local-probe/specs/review-1.report.json"]
+Dispatch stopped: Evidence rejected: flows[0].observations[0] needs a separate flow for queried and executions >= 3 on that path, excluding skips and fallback; flows[0].observations[1] needs a separate flow for queried and executions >= 3 on that path, excluding skips and fallback; criterion queried lacks PASS runtime evidence
+exit 1
+["completion","finalize-review","--queue","docs/features/local-probe/specs/.joycraft-spec-queue.json","--spec","1","--report","docs/features/local-probe/specs/review-1.report.json"]
+Completion stopped: Evidence rejected: flows[0].observations[0] needs a separate flow for queried and executions >= 3 on that path, excluding skips and fallback; flows[0].observations[1] needs a separate flow for queried and executions >= 3 on that path, excluding skips and fallback; criterion queried lacks PASS runtime evidence
+exit 1
+CASE raw-transcript
+["dispatch-preflight","check-report","--worker-root","<scratch root>","--queue","docs/features/local-probe/specs/.joycraft-spec-queue.json","--spec","1","--report","docs/features/local-probe/specs/review-1.report.json"]
+{
+  "ok": true,
+  "acceptedReport": {
+    "path": "docs/features/local-probe/specs/review-1.report.json",
+    "sha256": "64d641b08a744978d35d2dfad198cd196a806403620f4a5176bd09ac9ae12d6f"
+  }
+}
+exit 0
+CASE same-argv-red-and-green
+["dispatch-preflight","check-report","--worker-root","<scratch root>","--queue","docs/features/local-probe/specs/.joycraft-spec-queue.json","--spec","1","--report","docs/features/local-probe/specs/review-1.report.json"]
+{
+  "ok": true,
+  "acceptedReport": {
+    "path": "docs/features/local-probe/specs/review-1.report.json",
+    "sha256": "3a4c98d3458c0b99e1e93fe0a93044a1a33b2bff71fd89e51d85523166cab0b8"
+  }
+}
+exit 0
+["completion","finalize-review","--queue","docs/features/local-probe/specs/.joycraft-spec-queue.json","--spec","1","--report","docs/features/local-probe/specs/review-1.report.json"]
+{
+  "ready": true,
+  "status": "done",
+  "unchanged": false,
+  "next": "node .joycraft/runtime/status.mjs --queue docs/features/local-probe/specs/.joycraft-spec-queue.json"
+}
+exit 0
+All 8 probe cases matched. Only the final valid fixture changed the scratch queue.
+joycraft-evidence: {"wallMs":7137,"load":[268.92236328125,374.87158203125],"cores":14,"loaded":true,"argv":["node",".joycraft/local/verify1b-44144/probe.mjs"],"exitCode":0,"timedOut":false,"revision":"c9dcebc1a235632181f1061b042ad093c4de52db","dirty":false}
