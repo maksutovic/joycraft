@@ -409,10 +409,15 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
   }
   // gate-rule: a rule line that names the recorded gate or full command makes
   // every agent run it after every change. The Commands table row is where it belongs.
+  // Only a line that says when to run it is a rule (after each change, always, before a merge or
+  // commit); a bare mention is not. The owner's recorded `kept` answer is final.
   const gates = [...new Set([config.tests.gate, config.tests.full].filter(Boolean))];
-  if (gates.length) for (const file of entries) {
+  const when = /\b(?:after (?:every|each|any) (?:change|edit|step|commit)|every (?:change|edit|time)|each time|whenever|always|before (?:merg|commit|push|finish|you finish|handing|opening|done|any|each|every)\w*)/i;
+  let kept = false;
+  try { kept = gates.length > 0 && gateRulePreference({ root }) === 'kept'; } catch { /* unreadable preferences: report as before */ }
+  if (gates.length && !kept) for (const file of entries) {
     blankFences(parsed.get(file).text).split('\n').forEach((line, index) => {
-      if (line.trim().startsWith('|')) return;
+      if (line.trim().startsWith('|') || !when.test(line)) return;
       const command = gates.find(gate => namesCommand(line, gate));
       if (command) findings.push({ check: 'gate-rule', path: file, line: index + 1, command, detail: `Names the project gate \`${command}\` in a rule, so every agent runs it after each change.`, fix: 'Keep the command in the Commands table and say when it runs: once per spec at review or once per wave, not after every change.' });
     });
