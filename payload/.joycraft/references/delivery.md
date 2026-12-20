@@ -1,15 +1,5 @@
 # Optional delivery guard
 
-## First push
-
-A request for the workflow is not permission to push to a shared remote or open
-a PR. Before a project's first push or PR, ask the user once, unless `AGENTS.md`
-`## Rules` already answers it, and record the answer there in their words
-(`Push and open PRs: yes` or `no`). With a no, commit, skip the push and say the
-work is local.
-
-## The guard
-
 `runtime/delivery.mjs` is an optional, local last-mile helper for a repository
 whose author has already chosen a remote and branch. It only pushes an existing
 commit and never fetches, merges, commits, forces, or infers a destination.

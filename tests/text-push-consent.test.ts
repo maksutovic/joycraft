@@ -10,8 +10,6 @@ describe('first push consent', () => {
   it('[AC:2.0-push-consent] implement asks once before the first push or PR unless the project rules answer it, and records the answer', () => {
     const text = flat('.agents/skills/joycraft-implement/SKILL.md');
     expect(text).toContain('Unless `AGENTS.md` says otherwise, push (first push: ask once) after each green gate');
-    const delivery = flat('.joycraft/references/delivery.md');
-    expect(delivery).toContain("Before a project's first push or PR, ask the user once, unless `AGENTS.md` `## Rules` already answers it, and record the answer there in their words (`Push and open PRs: yes` or `no`).");
   });
 
   it('[AC:2.0-push-consent] session end pushes and opens the PR only with that yes, and keeps the work local on a no', () => {
