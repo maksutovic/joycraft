@@ -78,10 +78,34 @@ function scanProse(text) {
   let fenceUncertain = false;
   let uncertainFrom = Infinity;
   let uncertainWhy = null;
+  // An HTML block (CommonMark): `end` tells where it stops, `from` where it started.
+  let htmlBlock = null;
+  const doubt = (index, why) => { if (index < uncertainFrom) { uncertainFrom = index; uncertainWhy = why; } };
   // A file signature is not indentation. Keep physical line numbers for the updater.
   const raw = text.replace(/^\uFEFF/, '').split(/\r?\n/);
   const lines = raw.map((line, index) => {
+    if (htmlBlock) {
+      // Readers can disagree on a fence or a marker inside raw HTML: doubt it.
+      if (htmlBlock.end === 'blank' && !line.trim()) { htmlBlock = null; return line; }
+      if (markerText.test(line) || fenceRun.test(line)) doubt(htmlBlock.from, htmlBlock.why);
+      if (htmlBlock.end !== 'blank' && htmlBlock.end.test(line)) htmlBlock = null;
+      return '';
+    }
     const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (!fence && !oneLineHtml.test(line) && !/^ {0,3}<!--.*-->\s*$/.test(line)) {
+      // HTML at the left margin follows CommonMark: a comment or a pre, script, style
+      // or textarea element runs to its closing text, other HTML to the next blank line.
+      const start = /^ {0,3}<(!--|(pre|script|style|textarea)\b|[a-z][\w-]*|\/[a-z])/i.exec(line);
+      if (start) {
+        const end = start[1] === '!--' ? /-->/ : start[2] ? new RegExp(`</${start[2]}>`, 'i') : 'blank';
+        const why = start[1] === '!--' ? 'an HTML comment that never closes' : 'a block of raw HTML that never closes';
+        if (end === 'blank' || !end.test(line.slice(start[0].length))) {
+          htmlBlock = { end, from: index, why: end === 'blank' ? 'a block of raw HTML with a code fence or marker in it' : `${why}, or holds a code fence or marker` };
+          if (start[1] === '!--' && markerText.test(line)) doubt(index, 'a Joycraft marker inside an HTML comment');
+        }
+        return start[1] === '!--' ? '' : line;
+      }
+    }
     if (!fence) {
       const opens = marker && (marker[0] !== '`' || !line.trimStart().slice(marker.length).includes('`'));
       // For edits, trust only column-one fences with unambiguous info strings.
@@ -89,7 +113,10 @@ function scanProse(text) {
       // examples. Once uncertain, never use another delimiter to resynchronize,
       // except that an indented fence (spaces only before it) closed at exactly its
       // own indentation reads the same either way.
-      const uncertainFence = fenceRun.test(line) && (!opens || !line.startsWith(marker));
+      // Three backticks inside a sentence are never a fence; at a line, list or
+      // quote start they may be.
+      const inlineOnly = fenceRun.test(line) && !/^[\s>+*\d.)-]*(`{3}|~{3})/.test(line);
+      const uncertainFence = fenceRun.test(line) && !inlineOnly && (!opens || !line.startsWith(marker));
       const html = /^[\s>+*\d.)-]*</.test(line) && !(line.trim().startsWith('<!--') && line.trim().endsWith('-->')) && !oneLineHtml.test(line);
       if ((uncertainFence || html) && index < uncertainFrom) {
         uncertainFrom = index;
@@ -171,6 +198,10 @@ export function managedState(text) {
   const candidates = raw.flatMap((line, index) => markerText.test(line.replace(/`+[^`]*`+/g, '')) ? [index] : []);
   const ambiguous = (line, reason) => ({ state: 'changed', line, ambiguous: true, reason });
   if (candidates.length && /\r(?!\n)/.test(text)) return ambiguous(candidates[0] + 1, 'the file uses bare carriage-return line endings');
+  // One pair holding exactly the current block needs no write, so no doubt can make it unsafe.
+  if (candidates.length === 2 && raw.slice(candidates[0], candidates[1] + 1).map(line => line.trimEnd()).join('\n') === managedBlock) {
+    return { state: 'block', line: candidates[0] + 1, range: { open: candidates[0], close: candidates[1], lines } };
+  }
   if (candidates.length && candidates.at(-1) >= uncertainFrom) {
     return ambiguous(candidates[0] + 1, `line ${uncertainFrom + 1} has ${uncertainWhy}, so a marker below it may be an example`);
   }
@@ -237,7 +268,7 @@ export function checkWiring(root, { hosts } = {}) {
       findings.push({ check: 'entry-file-linked', path: 'AGENTS.md', detail: "AGENTS.md is a symbolic link, so update leaves Joycraft's block in it unchanged.", fix: show });
     } else if (block.state === 'changed') {
       findings.push({ check: block.ambiguous ? 'managed-block-ambiguous' : 'managed-block', path: 'AGENTS.md',
-        detail: block.ambiguous ? `Update left Joycraft's block in AGENTS.md unchanged: ${block.reason}.` : "Joycraft's block in AGENTS.md differs from this version.",
+        detail: block.ambiguous ? `Update does not change Joycraft's block in AGENTS.md: ${block.reason}.` : "Joycraft's block in AGENTS.md differs from this version.",
         fix: block.ambiguous ? `Do not edit the markers unattended. ${show}` : 'Review the update plan for this block.' });
     } else if (block.state === 'none') {
       findings.push({ check: 'no-joycraft-lines', path: 'AGENTS.md', detail: "AGENTS.md has no Joycraft block, so sessions do not start with Joycraft.", fix: 'Put the output of `node .joycraft/runtime/entry-check.mjs block` in AGENTS.md with a targeted edit.' });

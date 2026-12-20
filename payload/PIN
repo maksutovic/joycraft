@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "source": "joycraft",
-  "tag": "payload-7baf88073fb3",
-  "commit": "7baf88073fb3e088b2b3d4190b8a4648bb724195e0bd6e8c5f2963c51fb93278",
+  "tag": "payload-b93858dbf064",
+  "commit": "b93858dbf064eb34aee582d56239e3e17e3ee66363aa3eb8d52d6d2f6236630f",
   "files": {
     ".agents/skills/joycraft-cleanup/SKILL.md": "0bebae16c315afa0d9e4e0d4eed885a8178457945830e2e77989d0bd02c70a2b",
     ".agents/skills/joycraft-context/SKILL.md": "8eb9374846b8f0d99280217b3fc73cfddac97d72f3ff6f3aca4a86af58dd8b85",
@@ -54,7 +54,7 @@
     ".joycraft/runtime/artifacts/preferences.mjs": "b9c6bcbd796c31096085d96dcfb9ac63c62f5d7c13670aa7fec6f1f7189bbe8c",
     ".joycraft/runtime/artifacts/render.mjs": "79d5a5628542ec87740096ef697fc1efa8649c5546ae72b449f43bc5c810035d",
     ".joycraft/runtime/artifacts/server.mjs": "b7e5efab7ef8afc060b56278e6bc7f21bff325ddd4f64a6dde8e1051647851ff",
-    ".joycraft/runtime/cleanup.mjs": "18a4b3f39a1f9649eb7e1381c9fd2fadc8fbc006dfd648b6312e348aceb137c9",
+    ".joycraft/runtime/cleanup.mjs": "2fd91a15cec1fc256786e2a220a4e0985e03fc0560219e98a3c3a76da84bc088",
     ".joycraft/runtime/close.mjs": "e70e18c8fa91ed5cc463337bf4246237da58f134635f9720a27b8f5ab9c4f1fd",
     ".joycraft/runtime/completion.mjs": "ea92554a87e3bc8a47a6d0b616c95a20ee7ed8fdddb5aa367b2055d7833c3ed4",
     ".joycraft/runtime/config.mjs": "af7a4f32dd279fbb566ad2bde0eb1da49899a019357014bc6d86080912fef7f6",
@@ -83,7 +83,7 @@
     ".joycraft/runtime/trace.mjs": "278e71998f24a4abb0b8a33d2c55c12dfec1c6945b35ba60116e3d9b8381361c",
     ".joycraft/runtime/update-check.mjs": "644b5fbcd93a459bb9e8b3c0f1f4bfc8c1d7e254e9ad30105cee374dd40c0dda",
     ".joycraft/runtime/wave-ctl.mjs": "75d37d15d99d9fad4394dd360f6380611b8a848c955d10bd22df6db8fcc54403",
-    ".joycraft/runtime/wiring.mjs": "3a3569560d925c20f8e5a9783f7eebb96efe748396818429de819f7453bca80c",
+    ".joycraft/runtime/wiring.mjs": "0c0f80a16615a24d080e61ff7ede42294d134cad0c44b8638a732e2c3aba8ba3",
     ".joycraft/runtime/worktrees.mjs": "70366937eeadddfb8b631026bdf4fe7c76a293ac6f39f46a302add30538a8e91",
     ".joycraft/templates/README.md": "56a166d0729e8b6c3bcb098afb8145006259357087fd8b1f1f343d9a2b4d36e0",
     ".joycraft/templates/antigravity/joycraft-implementer.md": "b27dac5c06d790ae670617909171cec123d420948f7ecc1c9f1d37339f61423e",

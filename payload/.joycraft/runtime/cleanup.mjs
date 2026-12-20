@@ -433,7 +433,7 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
   if (parsed.has('AGENTS.md')) {
     const block = managedState(parsed.get('AGENTS.md').text);
     const command = '`node .joycraft/runtime/entry-check.mjs block`';
-    if (block.state === 'changed' && block.ambiguous) findings.push({ check: 'managed-block-ambiguous', path: 'AGENTS.md', line: block.line, detail: `Update left Joycraft's block unchanged: ${block.reason}.`, fix: `Do not edit or replace the markers unattended. Show the owner the block and the output of ${command}, and replace it only on their yes.` });
+    if (block.state === 'changed' && block.ambiguous) findings.push({ check: 'managed-block-ambiguous', path: 'AGENTS.md', line: block.line, detail: `Update does not change Joycraft's block: ${block.reason}.`, fix: `Do not edit or replace the markers unattended. Show the owner the block and the output of ${command}, and replace it only on their yes.` });
     if (block.state === 'changed' && !block.ambiguous) findings.push({ check: 'managed-block', path: 'AGENTS.md', line: block.line, detail: "Joycraft's block differs from the one this version generates.", fix: `Replace the block with the output of ${command}.` });
     if (block.state === 'loose') findings.push({ check: 'managed-block', path: 'AGENTS.md', line: block.line, detail: "Joycraft's lines are loose text, not the managed block.", fix: `Replace those lines with the output of ${command}.` });
   }

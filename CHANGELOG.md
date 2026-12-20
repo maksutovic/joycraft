@@ -39,6 +39,8 @@ warnings visible and withholds archive readiness.
 - Update rewrites the marked block in `AGENTS.md` after a backup. It leaves a
   block it cannot place safely, says why, and the agent asks before replacing it.
 - To go back: `npx joycraft@1.14.3 update . --yes`. 1.x receives no more releases.
+  In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
+  `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.
 
 Lean proofs are experimental. The model file must contain plain definitions and
 theorems only; imports, notation, macros, instances, options and `#` commands are

@@ -322,6 +322,10 @@ describe('Joycraft 2.0 entry handoff', () => {
     ['damaged end', '<!-- joycraft:managed -->\n- Old\n<!-- /joycraft-managed -->\nOwner rule\n<!-- /joycraft:managed -->'],
     ['boundaries split by a fence', '<!-- joycraft:managed -->\n- Old\n~~~md\n<!-- /joycraft:managed -->\n<!-- joycraft:managed -->\n~~~\nOwner rule\n<!-- /joycraft:managed -->'],
     ['raw HTML', '<pre>\n' + BLOCK_194 + '\n</pre>'],
+    ['a block in an HTML comment', '<!--\n' + BLOCK_194 + '\n-->'],
+    ['a block in an HTML block', '<div>\n' + BLOCK_194 + '\n</div>'],
+    ['a fence in an HTML block', '<details>\n```md\n' + BLOCK_194 + '\n```\n</details>'],
+    ['an unclosed HTML comment', '<!--\nDraft\n\n' + BLOCK_194],
     ['escaped backticks in two info strings', ['```md \\`draft\\`', BLOCK_194, '```', '', '```md \\`draft\\`', 'Second example', '```'].join('\n')],
   ])('[AC:upgrade] %s leaves uncertain ownership for manual inspection', (_, fragment) => {
     const source = ABOVE + fragment + BELOW;
@@ -373,6 +377,11 @@ describe('Joycraft 2.0 entry handoff', () => {
     ['a one-line HTML element', '<p align="center"><img src="logo.png" alt="Logo"></p>\n\n'],
     ['an autolink line', '<https://example.com/docs>\n\n'],
     ['a marker quoted in inline code', 'Joycraft owns the text between `<!-- joycraft:managed -->` and its close.\n\n'],
+    ['a multi-line HTML comment', '<!--\nNotes for maintainers.\nKeep this short.\n-->\n\n'],
+    ['a multi-line HTML block', '<div align="center">\n  <img src="logo.png">\n</div>\n\n'],
+    ['a wrapped placeholder line', '<your-name> and <your-email>\ngo in the commit trailer.\n\n'],
+    ['three backticks inside a sentence', 'Wrap commands in ``` fences, never ~~~ ones.\n\n'],
+    ['a closed pre element', '<pre>\nraw text\n</pre>\n\n'],
   ])('[AC:upgrade] upgrades the block below %s', (_, owner) => {
     const source = ABOVE + owner + BLOCK_194 + BELOW;
     const dir = project({ 'AGENTS.md': source });
