@@ -68,7 +68,7 @@ export function detectGuard(dir: string): LegacyGuard | null {
 
 export function guardQuestion(guard: LegacyGuard): string {
   return [
-    'Joycraft 0.7 installed a shell guard here (.claude/hooks/joycraft/). Joycraft 1.x does not maintain it.',
+    'Joycraft 0.7 installed a shell guard here (.claude/hooks/joycraft/). This version of Joycraft does not maintain it.',
     'It matches command text. It stops some accidents but is not a security boundary, and it blocks vendor',
     'installers that pipe a script to a shell (curl ... | bash).',
     ...(guard.changed ? ['It has your changes; the backup keeps them.'] : []),

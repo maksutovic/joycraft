@@ -130,7 +130,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     }
     const guardAnswer = await answerGuard(plan.guard, opts);
     if (guardAnswer === 'stop') return;
-    if (!(await approved(opts, formatLegacyPlan(plan, false), 'Migrate to Joycraft 1.0?'))) return;
+    if (!(await approved(opts, formatLegacyPlan(plan, false), 'Migrate the 0.7 install to this version of Joycraft?'))) return;
     const result = migrateLegacy(plan, { keep, guardAnswer });
     const wiring = await checkWiring(root);
     out(opts.json, { ...result, wiring }, [
@@ -213,7 +213,7 @@ const installCommand = (name: 'init' | 'update', description: string) => program
   .option('--yes', 'Apply without asking')
   .option('--plan', 'Show what would change and exit; writes nothing')
   .option('--json', 'Print machine-readable output')
-  .option('--migrate', 'Migrate a Joycraft 0.7 install to 1.0')
+  .option('--migrate', 'Migrate a Joycraft 0.7 install to this version')
   .option('--keep-custom', 'Migration: keep customized 0.7 files in place')
   .option('--archive-custom', 'Migration: archive customized 0.7 files with the rest')
   .option('--recover', 'Undo an interrupted update or migration')
@@ -228,11 +228,11 @@ installCommand('update', 'Update Joycraft, or migrate a 0.7 install with --migra
 
 program
   .command('rollback')
-  .description('Undo a 0.7 → 1.0 migration from its backup')
+  .description('Restore the backup made during a 0.7 migration')
   .argument('[backup]', 'Backup folder name or timestamp (default: the latest migration)')
   .option('--dir <dir>', 'Project directory', '.')
   .option('--yes', 'Apply the rollback')
-  .option('--force', 'Also remove 1.0 files edited after the migration')
+  .option('--force', 'Also remove Joycraft files edited after the migration')
   .action((backup: string | undefined, opts: { dir: string; yes?: boolean; force?: boolean }) => {
     try {
       const plan = planRollback(opts.dir, backup, { force: opts.force });

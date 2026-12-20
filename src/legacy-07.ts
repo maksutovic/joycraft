@@ -152,7 +152,7 @@ export function formatLegacyPlan(plan: LegacyPlan, nextStep = true): string {
     `Kept as they are: ${plan.kept.length} (AGENTS.md, CLAUDE.md, docs/context/, docs/features/, your settings)`,
     ...(plan.guard ? [`Old 0.7 shell guard (.claude/hooks/joycraft/): you choose remove (backed up) or keep${plan.guard.changed ? '; it has your changes' : ''}`] : []),
     ...(plan.settings ? [`.claude/settings.json: remove ${plan.settings.versionHookRemoved} 0.7 version-check hook(s); resolve ${plan.settings.safeguardResolved} safeguard path(s) from the project root`] : []),
-    `Install 1.0: ${formatPlan(plan.install).split('\n').slice(1).filter((line) => !line.includes('shell guard')).join(' ').trim()}`,
+    `Install Joycraft: ${formatPlan(plan.install).split('\n').slice(1).filter((line) => !line.includes('shell guard')).join(' ').trim()}`,
   ];
   if (nextStep) {
     lines.push('', 'Choose one:',

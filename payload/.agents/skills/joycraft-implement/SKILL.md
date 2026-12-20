@@ -6,7 +6,7 @@ compatibility: Guarded review and completion require Node.js 22+, the installed 
 
 # Joycraft Implement
 
-Carry out already-authorized specs in `docs/features/<slug>/specs/.joycraft-spec-queue.json`. A small job (the `Work` line in `AGENTS.md`) has no queue and does not use this skill.
+Carry out already-authorized specs in `docs/features/<slug>/specs/.joycraft-spec-queue.json`. Native edits and recorded small jobs have no queue and skip this skill.
 
 Before changing code, read `AGENTS.md`, each page whose context-map row matches the spec, the parent brief, the spec, and its declared verification inputs. Record assumptions when context is missing. Stop for a scope-changing contradiction or an unresolved consequential decision.
 
@@ -48,7 +48,7 @@ for parallel work, integration, cleanup or resource limits. Without
 isolation, replan the wave: set the entry's `execution.parallel` to `false`
 before dispatch, with the reason, and run it serially; else leave it unstarted.
 
-Implement the spec; run checks and any rendered inspection as you go, in the tiers of [running tests](../../../.joycraft/references/testing.md#running-tests). Tests come from the spec, tagged `[AC:<criterion-id>]`. Add a test only when it can fail for a reason no existing test can; one test may carry several `[AC:]` tags and cover several checks; extend the existing test file first. A new acceptance test fails before the code exists. Do not commit tests of one-off run state. Before `submit` on a spec that changes what a user sees, run the Look bullet in `AGENTS.md`. When the implementation is finished, set it `in-review` with `node .joycraft/runtime/completion.mjs submit --queue <queue> --spec <id>`. A passing suite, commit or empty ready set accepts nothing.
+Implement the spec; run checks and any rendered inspection as you go, in the tiers of [running tests](../../../.joycraft/references/testing.md#running-tests). Tests come from the spec, tagged `[AC:<criterion-id>]`. Add a test only when it can fail for a reason no existing test can; one test may carry several `[AC:]` tags and cover several checks; extend the existing test file first. A new acceptance test fails before the code exists. Do not commit tests of one-off run state. Before `submit` on a spec that changes what a user sees, run the Look bullet in `.joycraft/templates/recorded-job.md`. When the implementation is finished, set it `in-review` with `node .joycraft/runtime/completion.mjs submit --queue <queue> --spec <id>`. A passing suite, commit or empty ready set accepts nothing.
 
 Honor the queue's commit mode. In `batch`, commit and review the independent ready
 wave at its boundary before advancing its dependents, not after the whole dependency chain. In `checkpoint`, commit each finished spec,

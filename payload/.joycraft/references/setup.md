@@ -182,9 +182,8 @@ run `git init` first, as [step 2](#set-up-the-context-map) says for a bare proje
    existing guidance line kept. When Git is on, commit what is there as
    `chore: set up Joycraft`.
 6. Show `kickoff.mjs summary --root .` and apply the user's corrections.
-7. Then start the first outcome by the `Work` line in `AGENTS.md`: say its
-   path, and write its brief with the "Done when" lines. Choosing the stack and
-   scaffolding the app are normal work on that path.
+7. Follow `AGENTS.md` for the first outcome. Use native work for reversible
+   edits. Start a feature for multi-session work or consequential choices.
 
 ## Review loop tools
 

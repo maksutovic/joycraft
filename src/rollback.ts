@@ -88,7 +88,7 @@ export function planRollback(dir: string, stamp?: string, { force = false } = {}
 export function formatRollback(plan: RollbackPlan): string {
   return [
     `Roll back to before ${plan.backup}:`,
-    `  restore ${plan.restore.length} 0.7 file(s) · remove ${plan.remove.length} 1.0 file(s)`,
+    `  restore ${plan.restore.length} 0.7 file(s) · remove ${plan.remove.length} installed Joycraft file(s)`,
     ...(plan.gateHook ? [`  remove Joycraft's gate Stop hook from ${SETTINGS}; rollback removes runtime files it needs`] : []),
     ...plan.edited.map((path) => `  kept, edited after the migration (use --force to remove): ${path}`),
     ...plan.blocked.map((path) => `  not restored, a file is already there: ${path}`),

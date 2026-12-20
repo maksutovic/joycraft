@@ -315,11 +315,11 @@ export async function refreshManagedBlock(dir: string, { backup, dryRun = false 
   const { managedState, proseLines, managedBlock, managedOpen, managedClose } = wiring;
   if (!managedState || !proseLines || !managedBlock || !managedOpen || !managedClose) return none;
   const text = bytes.toString('utf8');
-  if (managedState(text).state !== 'changed') return none;
+  if (!Buffer.from(text).equals(bytes) || managedState(text).state !== 'changed') return none;
   // Fenced lines read as blank, so a marker in a code fence is not a marker.
   const prose = proseLines(text).map((line) => line.trimEnd());
   const open = prose.indexOf(managedOpen); const close = prose.indexOf(managedClose);
-  if (open === -1 || close <= open) return none;
+  if (open === -1 || close <= open || prose.lastIndexOf(managedOpen) !== open || prose.lastIndexOf(managedClose) !== close) return none;
   const raw = text.split('\n');
   const start = raw.slice(0, open).reduce((sum, line) => sum + line.length + 1, 0);
   const closeStart = raw.slice(0, close).reduce((sum, line) => sum + line.length + 1, 0);
@@ -359,7 +359,7 @@ export function formatWiring(wiring: WiringResult | null, indent = '', { planned
       ? `${indent}After this install, the project's entry files will still need wiring up:`
       : `${indent}Joycraft is installed, but this project's entry files are not wired up yet:`,
     ...wiring.findings.map((finding) => `${indent}  - ${finding.detail}`),
-    `${indent}Joycraft does not edit AGENTS.md or CLAUDE.md itself. Give your agent this sentence:`,
+    `${indent}Only update refreshes a single marked block in AGENTS.md. Your agent handles other wiring. Give your agent this sentence:`,
     `${indent}  "${WIRING_SENTENCE}"`,
   ];
 }

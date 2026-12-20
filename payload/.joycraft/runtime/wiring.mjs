@@ -15,22 +15,14 @@ const read = (root, file) => { try { return readFileSync(path.join(root, file), 
 // every project. This is the one definition. The runtime prints it
 // (entry-check.mjs block) and checks it; the agent places it. A release that
 // changes Joycraft's lines changes this text and nothing else in the file.
-// An entry can hold indented sub-items on its own lines (the `Work` line).
 export const managedOpen = '<!-- joycraft:managed -->';
 export const managedClose = '<!-- /joycraft:managed -->';
 const managedLines = [
-  'First action in each session: run `node .joycraft/runtime/update-check.mjs check`. If it prints one line, end your next reply with it. If it prints JSON, follow `.joycraft/references/update.md`.',
-  'Ask a person to choose between options only through Joycraft\'s decision artifact (`node .joycraft/runtime/artifacts/cli.mjs`, see `.joycraft/references/artifacts.md#asking-questions`), in the project\'s question style. Plain chat with no decision is only for one quick yes/no or an open question with no options. Every page that shows a person a document, a question or a decision comes from that engine: never write your own HTML page for one. Show every other document a person must read (a plan, spec set, report or review) as an engine page (`--doc`), never only as Markdown in chat, where the person works (see `.joycraft/references/artifacts.md#showing-a-page`), and say where it is.',
-  'A Context Map row that matches your next step binds: read that page first, and again after a compaction or in a new agent. A record (a log or history) is an audit trail: search it to learn why or when; do not read it at the start.',
-  'When a fact here disagrees with the code, trust the code and report it. A rule holds even when the code breaks it.',
-  'Search the mapped pages first. A doc that no map row reaches is working material, not current truth.',
-  [
-    'Work: first, before any question, page or edit, say `Path: small job` or `Path: feature`.',
-    '  - Small job: it fits one session (several goals can), every open choice has a safe default (`Assumed:` line, never ask), and has no auth, payment, deploy or data-migration change. With no Git commit, first commit what is there as `chore: set up Joycraft`. Write brief.md in a slug folder under `paths.features` in `joycraft.yaml` (default docs/features): the user\'s request word for word, then a "Done when" list with one group per goal. Each line: a state or input, its expected result and its check (`test: <file>` or `seen: <render>`). Write one line per thing the user asked for, in their words, and one for a missing input. The first line gives the screen\'s or output\'s one answer, also in each repeated item there, when its inputs disagree. Every other statement there is a reason. Answers name the hours, days or items covered, with no gap. Skip these rules and the look when no output a person reads changes (a refactor, a flag with no output change): write `Look: not needed: <why>`. Test an outside source through its caller, network stubbed, for a good and a failed reply. Build no page for this brief. Build and check each line.',
-    '  - Look, before you close: give a fresh agent (Claude Code: agent type `joycraft-look`) only the user\'s words and renders (under `.joycraft/local/looks/`) of the default state and one where the first line\'s inputs disagree. A switch that fakes data says so on screen. Give it no brief or code. Ask: "Quote any two statements on this screen that disagree about the main answer, or reply OK. At most 8 lines." Two such quotes block the close: fix, then look again once. With no separate agent, read the renders yourself and say it was not independent.',
-    '  - Close: mark each line `test: <file>`, `seen: <render>` or `not checked: <why>`, and add a `Look:` line with the result. Update what the change makes stale, here and in the mapped page, with how to run and look at the result. Add a trap (it cost you a retry) to the map\'s troubleshooting page, else make one (traps.md in `paths.context`, default docs/context) with a map row. Put a standing instruction from the user under `## Rules` in their words. Stage your work, then run `node .joycraft/runtime/close.mjs <slug> -m "<message>"`, which runs the `test:` files, archives the brief and commits. Final message, at most 120 words: how to run the result, each guess that changes the answer, then the line the command printed.',
-    '  - Feature: all other work, or when the user asks for the full loop: use the `joycraft-entry` skill. A small job becomes a feature when a choice has no safe default, meets one of those changes, or fails the same check twice: keep the brief and add specs.',
-  ].join('\n'),
+  "Search the mapped pages first. A doc that no map row reaches is working material, not current truth.",
+  "Read matching Context Map pages again after a handoff or compaction. Use current decisions for names and rules. Search history only when needed. When a fact conflicts with code, trust the code and report it. A rule holds even when the code breaks it.",
+  "Default to the native workflow for questions and local, reversible edits. Run a focused check for changes. Skip Joycraft startup, briefs, agents, commits and closing unless requested or required by project rules. Keep read-only work read-only.",
+  "When wording, identity or timing matters, check an ordinary variation or intermediate state that could expose a wrong result. Report anything unverified. Correct stale mapped facts you change, citing their source.",
+  "Use `joycraft-entry` for setup, a requested recorded job, full workflow, queues, multi-session delivery, consequential ambiguity, repeated failed checks, or changes to auth, payments, deployment or data migration. Resume existing queued work through Joycraft. Never infer authorization from routing."
 ];
 export const managedBlock = [managedOpen, ...managedLines.map(line => `- ${line}`), managedClose].join('\n');
 
@@ -136,7 +128,8 @@ export function managedState(text) {
   const lines = proseLines(text ?? '').map(line => line.trimEnd());
   const open = lines.indexOf(managedOpen), close = lines.indexOf(managedClose);
   if (open !== -1 || close !== -1) {
-    const exact = open !== -1 && close > open && lines.slice(open, close + 1).join('\n') === managedBlock;
+    const unique = lines.lastIndexOf(managedOpen) === open && lines.lastIndexOf(managedClose) === close;
+    const exact = unique && open !== -1 && close > open && lines.slice(open, close + 1).join('\n') === managedBlock;
     // An older loose line outside the markers says the same thing twice.
     const beside = lines.findIndex((line, index) => (index < open || index > close) && olderLines.some(words => line.includes(words)));
     return { state: exact ? 'block' : 'changed', line: (open === -1 ? close : open) + 1, ...(beside === -1 ? {} : { loose: beside + 1 }) };
@@ -182,7 +175,10 @@ export function checkWiring(root, { hosts } = {}) {
   if (agents === null) {
     findings.push({ check: 'no-agents-md', path: 'AGENTS.md', detail: 'The project has no AGENTS.md, so agents get no Joycraft lines and no context map.', fix: "Ask the agent to set up Joycraft's context map (see .joycraft/references/setup.md)." });
   } else {
-    if (managedState(agents).state === 'none') {
+    const block = managedState(agents);
+    if (block.state === 'changed') {
+      findings.push({ check: 'managed-block', path: 'AGENTS.md', detail: "Joycraft's block in AGENTS.md differs or its markers are ambiguous.", fix: 'Inspect the markers and retain project rules. Only update a single, intact pair.' });
+    } else if (block.state === 'none') {
       findings.push({ check: 'no-joycraft-lines', path: 'AGENTS.md', detail: "AGENTS.md has no Joycraft block, so sessions do not start with Joycraft.", fix: 'Put the output of `node .joycraft/runtime/entry-check.mjs block` in AGENTS.md with a targeted edit.' });
     }
     const map = contextMap(agents);

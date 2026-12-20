@@ -1,13 +1,12 @@
 ---
 name: joycraft-entry
-description: Set up Joycraft or start a feature. After Joycraft is installed, when asked to "set up Joycraft", "check the context map", change Joycraft settings or remove Joycraft, read the project, interview the user and build the context map in AGENTS.md. Then turn a repair, feature, or mixed request into a context-backed brief and the next useful action.
+description: Set up Joycraft or start a feature. Use for recorded jobs, queues, multi-session work, consequential risk or ambiguity, repeated failures, map checks, settings and removal. Skip ordinary questions and reversible edits.
 compatibility: Setup helpers need Node.js 22+ and the .joycraft runtime; briefs and context navigation need no project stack.
 ---
 
-A small job by the `Work` line in `AGENTS.md` does not use this skill and reads
-nothing here. Start your reply with `Path: feature`.
-
-On Antigravity (`.joycraft/runtime/wave-ctl.mjs`), prefer `joycraft-wave` for single-session work.
+Native edits and questions skip this skill. Resume existing queues with `joycraft-implement`.
+For an explicit or existing small job without a queue, follow [recorded jobs](../../../.joycraft/templates/recorded-job.md).
+Escalate risk, ambiguity or repeated failures to a feature. Start features with `Path: feature`.
 
 Run `node .joycraft/runtime/update-check.mjs check` first, once per session. If it
 prints nothing, say nothing. If it prints one line, end your next reply with it.

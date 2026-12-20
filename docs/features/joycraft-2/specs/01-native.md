@@ -1,6 +1,6 @@
 ---
 id: 1
-status: todo
+status: in-review
 ---
 # Start with project context and native work
 
@@ -9,7 +9,7 @@ See the [brief](../brief.md).
 ## acceptance
 
 - `native` The installed block has at most 185 words and five bullets. It maps current knowledge first, directs local reversible edits to native work with focused checks and no automatic startup, brief, extra agents, commits or close, and protects read-only requests. Risk, ambiguity, repeated failures, queues and explicit work lead to entry. A stale block remains detectable. Check this checkout against its installed version. Check: `tests/text-small-job.test.ts`, `tests/payload-entry-check.test.ts`, `tests/runtime-trust-sentence.test.ts`.
-- `choice` Move the recorded small-job requirements, look and close reminders to an explicit template. Entry routes opted-in jobs there, keeps full decisions and pages in the feature workflow, and does not automatically prefer a wave. Kickoff follows the new routes. Native work needs no restatement. Update checks belong at feature or setup entry. Check: `tests/text-small-job.test.ts`, `tests/text-ask-rule.test.ts`, `tests/text-restate.test.ts`, `tests/payload-entry-check.test.ts`.
+- `choice` Move the recorded small-job requirements, look and close reminders to an explicit template. Entry routes opted-in jobs there, keeps full decisions and pages in the feature workflow, and does not automatically prefer a wave. Kickoff follows the new routes. Workers still run the Look check from its new home. Native work needs no restatement. Update checks belong at feature or setup entry. Check: `tests/text-small-job.test.ts`, `tests/text-ask-rule.test.ts`, `tests/text-restate.test.ts`, `tests/payload-entry-check.test.ts`.
 - `upgrade` Install and update preserve owner text, record a backup for a single stale block, and leave duplicate, reversed, missing or fenced markers out of automatic edits. Flag an ambiguous block. Keep update plans read-only and explain migration accurately. Check: `tests/install-v1.test.ts`, `tests/runtime-trust-sentence.test.ts`.
 - `major` Release metadata agrees on 2.0.0, manual major update, manifest schema 1 and a current changelog. Keep legacy migration and rollback separate from 1.x upgrades. Check: `tests/public-docs.test.ts`, `tests/install-v1.test.ts`.
 
@@ -22,6 +22,9 @@ See the [brief](../brief.md).
 - `tests/runtime-trust-sentence.test.ts` class 1: acceptance 1, 3.
 - `tests/install-v1.test.ts` class 1: acceptance 3, 4.
 - `tests/public-docs.test.ts` class 1: acceptance 4.
+- `tests/text-worker-start.test.ts` class 1: acceptance 2.
+- `tests/text-worker-commands.test.ts` class 1: acceptance 2.
+- `tests/text-owner-gate-lines.test.ts` class 1: acceptance 3.
 
 ## Implementation and verification scope
 

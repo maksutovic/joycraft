@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -78,12 +78,12 @@ describe('trust sentence in the managed block', () => {
     expect(fiveLine[0]).toMatchObject({ path: 'AGENTS.md', line: 3, detail: expect.stringContaining('differs') });
     // sl2-03: the sl1-01 Work line, with its old Close part, is stale too.
     const sl1Close = '  - Close in one commit (no Git: say so). Move the brief folder to `docs/archive/<slug>/`.';
-    const sl1Block = run('block').stdout.trimEnd().split('\n').map(line => (line.startsWith('  - Close:') ? sl1Close : line)).join('\n');
+    const sl1Block = preSl3Block.split('\n').map(line => (line.startsWith('  - Close:') ? sl1Close : line)).join('\n');
     const sl1 = managedFindings(run('--root', fixture(sl1Block)).stdout);
     expect(sl1).toHaveLength(1);
     expect(sl1[0]).toMatchObject({ path: 'AGENTS.md', detail: expect.stringContaining('differs') });
     // sl2-04: the first line from before the one-line update notice is stale too.
-    const jsonOnly = run('block').stdout.trimEnd().replace(' If it prints one line, end your next reply with it.', '');
+    const jsonOnly = preSl3Block.replace(' If it prints one line, end your next reply with it.', '');
     const sl2 = managedFindings(run('--root', fixture(jsonOnly)).stdout);
     expect(sl2).toHaveLength(1);
     expect(sl2[0]).toMatchObject({ path: 'AGENTS.md', line: 3, detail: expect.stringContaining('differs') });
@@ -97,7 +97,9 @@ describe('trust sentence in the managed block', () => {
     expect(preSl3[0]).toMatchObject({ path: 'AGENTS.md', detail: expect.stringContaining('differs') });
   });
 
-  it("[AC:spec-5-3] this repository's AGENTS.md carries the current block", () => {
-    expect(managedFindings(run('--root', repo).stdout)).toEqual([]);
+  it("[AC:spec-5-3] this repository's AGENTS.md carries its installed release block", () => {
+    const installed = execFileSync(process.execPath, [join(repo, '.joycraft/runtime/entry-check.mjs'), 'block'], { encoding: 'utf8' });
+    expect(readFileSync(join(repo, 'AGENTS.md'), 'utf8')).toContain(installed.trimEnd());
+    expect(managedFindings(run('--root', fixture(run('block').stdout.trimEnd())).stdout)).toEqual([]);
   });
 });

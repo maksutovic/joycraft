@@ -59,10 +59,12 @@ describe('entry restates a long context dump before the brief', () => {
     expect(restate()).toMatch(/when in doubt, restate/i);
   });
 
-  it('[AC:spec-8-5] the managed AGENTS.md block keeps the small-job path unchanged', () => {
+  it('[AC:spec-8-5] only recorded work needs a verbatim request', () => {
     const block = spawnSync(process.execPath, [join(payload, '.joycraft/runtime/entry-check.mjs'), 'block'], { encoding: 'utf8' }).stdout;
-    expect(block).toContain("the user's request word for word, then a \"Done when\" list with one group per goal.");
-    expect(block).toContain('every open choice has a safe default (`Assumed:` line, never ask)');
+    const record = raw('.joycraft/templates/recorded-job.md');
+    expect(block).not.toMatch(/word for word|Done when/);
+    expect(record).toContain("the user's request word for word, then a \"Done when\" list with one group per goal.");
+    expect(record).toContain('every open choice has a safe default (`Assumed:` line, never ask)');
     expect(block).not.toMatch(/own words|restate/i);
     expect(raw('.joycraft/runtime/wiring.mjs')).not.toMatch(/own words|restate/i);
   });

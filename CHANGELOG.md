@@ -7,6 +7,15 @@ claim that a release has shipped.
 
 ---
 
+## 2.0.0 — Project context with native everyday work
+
+- Local reversible edits use the host and focused checks. Questions keep their
+  normal flow. Neither needs a Joycraft startup command, brief or automatic commit.
+- Ask for a recorded small job to keep the earlier brief and close workflow.
+  Multi-session, sensitive and queued work still uses independent verification.
+- Review the plan before upgrading from 1.x. Update backs up a changed managed
+  block and leaves ambiguous markers for manual review. Only 0.7 needs migration.
+
 ## Unreleased — Tunable & risk-escalated Antigravity reviewer (`joycraft.yaml` `review:`, `joycraft-reviewer-deep`)
 
 ### Added

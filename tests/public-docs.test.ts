@@ -162,3 +162,15 @@ describe('intra-repo links resolve', () => {
     expect(broken).toEqual([]);
   });
 });
+
+it('[AC:major] keeps the native workflow release opt-in across major updates', () => {
+  const pkg = JSON.parse(read('package.json'));
+  const descriptor = JSON.parse(read('src/joycraft-release.json'));
+  expect(Number(pkg.version.split('.')[0])).toBeGreaterThanOrEqual(2);
+  expect(pkg.joycraft.release).toBe(pkg.version);
+  expect(descriptor.releaseVersion).toBe(pkg.version);
+  expect(descriptor.manifestSchemas).toContain(1);
+  if (pkg.version === '2.0.0') expect([pkg.joycraft.autoSafeEligible, descriptor.autoSafeEligible]).toEqual([false, false]);
+  expect(read('CHANGELOG.md')).toContain('## 2.0.0 — ');
+  expect(read('payload/.joycraft/references/update.md')).toContain('Only 0.7');
+});

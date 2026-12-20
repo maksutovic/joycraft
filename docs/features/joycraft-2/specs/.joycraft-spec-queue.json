@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-native.md",
       "depends_on": [],
-      "status": "todo",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -144,6 +144,18 @@
           {
             "path": "tests/runtime-close.test.ts",
             "kind": "check"
+          },
+          {
+            "path": "scripts/trial/look-eval.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.claude/agents/joycraft-implementer.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/text-worker-start.test.ts",
+            "kind": "check"
           }
         ],
         "criteria": [
@@ -188,6 +200,9 @@
             ]
           }
         ]
+      },
+      "submitted": {
+        "at": "2026-12-20T04:49:22.023Z"
       }
     },
     {

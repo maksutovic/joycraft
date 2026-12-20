@@ -4,9 +4,9 @@
   <img src="docs/joycraft-banner.png" alt="Joycraft, the craft of AI development" width="700" />
 </p>
 
-Joycraft helps your coding agent do larger work without losing track. You say what
-you want. The agent writes it down, splits it into small steps, and builds each step
-with tests. Then a second agent checks each step before it counts as done.
+Joycraft keeps project knowledge available to your coding agent across sessions.
+For everyday work, the agent uses that context and its normal tools. For larger
+changes, Joycraft tracks a queue and asks a second agent to check each step.
 
 ## Install: paste this into your coding agent
 
@@ -38,8 +38,19 @@ plan and waits for your yes. To stay on 0.7, paste the
 
 ## How to use it
 
-After the install, talk to your agent as usual. Joycraft takes over when the work is
-bigger than one quick change:
+Once your agent sets up the context map, talk to it as usual.
+
+- **Ask a question or request a local, reversible edit.** The agent reads the relevant
+  pages and uses its usual tools. It runs a focused check for changes. Unless your
+  rules say otherwise, there is no Joycraft startup command, brief, commit or close.
+- **Ask for a recorded small job** to keep a brief, checks and a close record for an
+  eligible one-session change. This also covers an existing small-job brief.
+  Closing commits the work, so the agent needs permission.
+- **Ask for the full workflow** to get a reviewed queue. Joycraft also directs
+  multi-session delivery, consequential uncertainty, repeated failures and sensitive
+  changes such as payments to this workflow. Existing queues stay on it.
+
+For a feature the steps are as follows.
 
 1. **You say what you want.** The agent asks a few questions. Then it writes a short
    brief that ends with "Done when": the result you will accept. You approve it.
@@ -495,8 +506,13 @@ after an archive runs only if you asked for one.
 
 ## Updates
 
-At the start of a session, your agent checks npm for a newer Joycraft, at most once a
-day. The check sends no project data. For a new patch or minor release, the agent
+**Moving from 1.x to 2.0.** Review the update plan and any unfinished queues.
+An approved update backs up a changed, marked Joycraft block in `AGENTS.md`
+before replacing it. Your rules and map remain. Resolve ambiguous markers by
+hand. No legacy migration flag is needed for 1.x.
+
+At setup or feature entry, your agent checks npm for a newer Joycraft at most
+once a day. The check sends no project data. For a new patch or minor release, the agent
 ends its reply with one line that says so, and does not repeat it for 7 days. For a
 migration, it lists each release since yours and asks: update now, not now, or
 turn off. Automatic updates apply only

@@ -43,14 +43,13 @@ Use the version that the line or `latest` names:
    done, and they would follow the new rules. Name each feature and ask once: update
    now, or after the queue. With `apply`, do not ask: wait until the queue ends, then
    update.
-2. Run `npx joycraft@<latest> update . --yes`. If `kind` is `migration`, this prints a
-   migration plan and stops: show the plan and follow its steps with the user. Never
-   apply a migration without the user's yes.
+2. Explain major changes and get consent first. Run `npx joycraft@<latest> update . --yes`.
+   Only 0.7 needs a separate migration plan and approval.
 3. Run `npx joycraft@<latest> doctor .`, then `node .joycraft/runtime/entry-check.mjs`.
-   The update rewrote the text between Joycraft's markers in `AGENTS.md` and
-   printed its backup. When `entry-check.mjs` still reports `managed-block`, the
-   lines are loose: replace them with the output of `entry-check.mjs block`. This is the one entry-file edit that an unattended run
-   makes, besides a path with one unique Git rename.
+   Update backs up and rewrites one intact marked block in `AGENTS.md`.
+   If `managed-block` remains, inspect it. Report ambiguous markers without
+   editing them. Replace only identifiable loose Joycraft lines with
+   `entry-check.mjs block` output.
    After a rewrite, run the project gate and read the new block against the
    Context Map. When it names a page that the project lacks (`block-page`), map
    it to the project's page for that kind, or make the page with a map row,

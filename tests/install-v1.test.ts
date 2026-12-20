@@ -280,3 +280,35 @@ describe('sl3-02: update refreshes the managed block', () => {
     expect(guard(dir)).toEqual(['docs/context/traps.md']);
   });
 });
+
+describe('Joycraft 2.0 entry handoff', () => {
+  it('[AC:native] installs five short context-first instructions with no automatic small-job commands', () => {
+    const dir = project();
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    const text = execFileSync(process.execPath, [join(dir, '.joycraft/runtime/entry-check.mjs'), 'block'], { encoding: 'utf8' });
+    expect(text.trim().split(/\s+/).length).toBeLessThanOrEqual(185);
+    expect(text.match(/^- /gm)).toHaveLength(5);
+    expect(text).toContain('Default to the native workflow');
+    expect(text).toContain('Keep read-only work read-only');
+    expect(text).toContain('Never infer authorization from routing');
+    expect(text).not.toMatch(/update-check\.mjs|close\.mjs|Path: small job|brief\.md/);
+    expect(bytes(dir, '.joycraft/templates/recorded-job.md')).toContain('close.mjs');
+  });
+
+  it.each(['open', 'close', 'pair'])('[AC:upgrade] preserves the whole entry file on a duplicate %s marker', duplicate => {
+    const [start, end] = ['<!-- joycraft:managed -->', '<!-- /joycraft:managed -->'];
+    const nested = duplicate === 'open' ? start + '\nUser rule\n' + BLOCK_194
+      : BLOCK_194 + '\nUser rule\n' + (duplicate === 'close' ? end : BLOCK_194);
+    const source = ABOVE + nested + BELOW;
+    const dir = project({ 'AGENTS.md': source });
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    for (const mode of ['--plan', '--yes']) {
+      const result = run(dir, 'update', '.', mode, '--json');
+      expect(result.status, result.stderr).toBe(0);
+      const data = JSON.parse(result.stdout);
+      expect(bytes(dir, 'AGENTS.md')).toBe(source);
+      expect(data.managedBlock).toMatchObject({ updated: false, backup: null });
+      expect(data.wiring.findings.map((f: { check: string }) => f.check)).toContain('managed-block');
+    }
+  });
+});
