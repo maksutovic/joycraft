@@ -42,6 +42,7 @@ export function modelRefusal(text) {
 
 function checkLean(bytes, { theorem, statement, subjects }) {
   requireValue(!/[\u0000-\u001f\u007f]/.test(statement), 'The statement must be one line of text.');
+  requireValue(!/--|\/-/.test(statement), 'The statement must not hold a comment: a reader could take it for part of the claim.');
   const refusal = modelRefusal(bytes.toString('utf8'));
   requireValue(refusal === null, refusal);
   const cwd = mkdtempSync(path.join(tmpdir(), 'joycraft-proof-'));
@@ -91,12 +92,15 @@ run_cmd do
   | none => if mine.size > 1 then throwError "the statement uses {mine.size} model definitions {mine.toList}; name them in subjects"
   for ax in (← collectAxioms \`${theorem}) do
     unless [\`\`propext, \`\`Classical.choice, \`\`Quot.sound].contains ax do throwError "unexpected axiom {ax}"
+  let shown := toString (← liftTermElabM (Meta.ppExpr goal))
+  logInfo m!"ELAB {shown.replace "\n" " "}"
   logInfo m!"PASS {mine.toList}"
 `);
-    const relied = /^PASS \[(.*)\]$/.exec(checked);
+    const relied = /^ELAB (.*)\nPASS \[(.*)\]$/.exec(checked);
     requireValue(relied, `Lean audit was inconclusive: ${checked}`);
     console.log(`PASS ${theorem}: ${statement}`);
-    console.log(`The statement relies on these model definitions: ${relied[1] || 'none'}. Check that each is the code under test.`);
+    console.log(`Lean read the statement as: ${relied[1]}`);
+    console.log(`The statement relies on these model definitions: ${relied[2] || 'none'}. Check that each is the code under test, and read the whole proposition above.`);
   } finally { rmSync(cwd, { recursive: true, force: true }); }
 }
 

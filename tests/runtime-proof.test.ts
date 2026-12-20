@@ -210,11 +210,11 @@ it.skipIf(!lean)('[AC:prove] a second model definition or an injected command fa
   let out = prove();
   expect(out.status).toBe(1);
   expect(out.stdout + out.stderr).toMatch(/2 model definitions .*name them in subjects/);
-  for (const injected of ['True) --', 'True) def sneaky : Nat := 1 example : True := trivial --']) {
+  for (const [injected, why] of [['True) --', /single-line proposition/], ['True) def sneaky : Nat := 1 example : True := trivial', /not one Lean proposition/], ['True /- pageCount n limit = min n limit -/', /single-line proposition/]] as const) {
     ({ put, prove } = setup(injected));
     put('Page.lean', `theorem countFits : True := trivial\n`);
     out = prove();
     expect(out.status, injected).toBe(1);
-    expect(out.stdout + out.stderr, injected).toMatch(/not one Lean proposition/);
+    expect(out.stdout + out.stderr, injected).toMatch(why);
   }
 }, 120000);
