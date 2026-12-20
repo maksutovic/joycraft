@@ -1,10 +1,15 @@
 import { createHash } from 'node:crypto';
 import { execFileSync, execSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { globToRegExp, readConfig } from './config.mjs';
+
+// The wave path is Antigravity's optional fast loop. Every write it makes is
+// bounded: init refuses a slug that already has a feature folder, archive or
+// queue; finalize commits only the files the receipt the reviewer passed
+// lists, with the same bytes, and moves only the folder this wave created.
 
 const DEFAULT_HIGH_RISK_PATTERNS = [
   /(^|\/)auth(\/|\.|[-_])/i,
@@ -19,7 +24,7 @@ const DEFAULT_HIGH_RISK_PATTERNS = [
 ];
 
 /** Select deterministic cold-reviewer tier, agent name, and runtime model alias. */
-export function selectReviewTier({ reviewConfig, changedFiles = [], securityFlags = [], failCount = 0, forceDeep = false } = {}) {
+export function selectReviewTier({ reviewConfig, changedFiles = [], securityFlags = [], failCount = 0, forceDeep = false, docFolders = ['docs'] } = {}) {
   const cfg = {
     model: reviewConfig?.model ?? 'auto',
     escalateTo: reviewConfig?.escalateTo ?? 'inherit',
@@ -37,7 +42,7 @@ export function selectReviewTier({ reviewConfig, changedFiles = [], securityFlag
   const reasons = [];
   let pathMatches = 0;
   for (const rel of changedFiles) {
-    if (!rel || rel.startsWith('.joycraft/') || rel.startsWith('docs/')) continue;
+    if (!rel || rel.startsWith('.joycraft/') || docFolders.some((folder) => rel.startsWith(`${folder}/`))) continue;
     const isHighRisk = DEFAULT_HIGH_RISK_PATTERNS.some((pattern) => pattern.test(rel))
       || customMatchers.some((pattern) => pattern.test(rel));
     if (isHighRisk) {
@@ -91,13 +96,62 @@ function runShell(command, cwd, timeoutMs = 120_000) {
   }
 }
 
+// Commits carry the project's own Git identity; pathspecs are literal file names.
 function git(cwd, args) {
-  return execFileSync('git', ['-c', 'user.name=Joycraft', '-c', 'user.email=joycraft@local', ...args], {
+  return execFileSync('git', ['--literal-pathspecs', ...args], {
     cwd,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
     maxBuffer: 20 * 1024 * 1024,
   }).trim();
+}
+
+const tryGit = (cwd, args) => { try { return git(cwd, args); } catch { return null; } };
+const hasIdentity = (cwd) => ['GIT_AUTHOR_IDENT', 'GIT_COMMITTER_IDENT'].every((name) => tryGit(cwd, ['-c', 'user.useConfigOnly=true', 'var', name]) !== null);
+const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+
+/** The slug names one folder under paths.features and paths.archive, never a path. */
+function readSlug(flags, cmd) {
+  const slug = String(flags.slug === true ? '' : (flags.slug ?? '')).trim();
+  if (!slug) throw new Error(`wave-ctl ${cmd} requires --slug <slug>`);
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(slug)) throw new Error(`wave-ctl ${cmd} refused: --slug must be a lowercase name of letters, digits and hyphens, got "${slug}"`);
+  return slug;
+}
+
+function wavePaths(cwd, slug) {
+  const paths = readConfig(cwd).paths;
+  return { paths, feature: `${paths.features}/${slug}`, archive: `${paths.archive}/${slug}`, state: `.joycraft/local/wave-${slug}.json` };
+}
+
+/** A path relative to the project root, in either separator, that the mutation copy leaves out. */
+export function skipInCopy(rel) {
+  const parts = rel.split(/[\\/]/).filter(Boolean);
+  return parts.some((part) => part === 'node_modules' || part === '.git')
+    || parts[0] === 'dist'
+    || (parts[0] === '.joycraft' && parts[1] === 'local');
+}
+
+/**
+ * Every path that differs from `baseSha` in the working tree (tracked or not,
+ * deletions included), with the sha256 of its bytes or null when deleted.
+ * `.joycraft/local/` and paths whose bytes still match the snapshot taken at
+ * init (the owner's own work in progress) are not the wave's.
+ */
+function waveTree(cwd, baseSha, preexisting = {}) {
+  const names = new Set();
+  const list = (args) => git(cwd, args).split('\0').filter(Boolean);
+  for (const name of list(['diff', '--name-only', '--no-renames', '-z', baseSha])) names.add(name);
+  for (const name of list(['ls-files', '--others', '--exclude-standard', '-z'])) names.add(name);
+  const tree = Object.create(null);
+  for (const name of [...names].sort()) {
+    if (name.startsWith('.joycraft/local/')) continue;
+    const full = join(cwd, name);
+    const stat = lstatSync(full, { throwIfNoEntry: false });
+    const hash = !stat ? null : stat.isFile() ? sha256(readFileSync(full)) : sha256(`${stat.isSymbolicLink() ? 'link' : 'other'}:${stat.isSymbolicLink() ? readlinkSync(full) : name}`);
+    if (Object.hasOwn(preexisting, name) && preexisting[name] === hash) continue;
+    tree[name] = hash;
+  }
+  return tree;
 }
 
 function safeRead(filePath) {
@@ -112,7 +166,7 @@ function readPackageScripts(cwd) {
 
 function listRepoFiles(cwd) {
   try {
-    return git(cwd, ['ls-files'])
+    return execFileSync('git', ['ls-files'], { cwd, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 }).trim()
       .split(/\r?\n/)
       .filter((f) => f && !f.startsWith('.joycraft/') && !f.startsWith('.agents/') && !f.startsWith('node_modules/') && !f.startsWith('dist/'))
       .slice(0, 120);
@@ -121,25 +175,28 @@ function listRepoFiles(cwd) {
   }
 }
 
-function collectContextSlice(cwd) {
+/**
+ * The pages the Context Map in AGENTS.md maps, wherever joycraft.yaml keeps
+ * them. A table under a Records heading is an audit trail to search on
+ * demand, and a page no map row reaches is working material: neither is read.
+ */
+function collectContextSlice(cwd, paths) {
   const slice = [];
   const agents = safeRead(join(cwd, 'AGENTS.md'));
+  if (!agents) return slice;
   const seen = new Set();
-  if (agents) {
-    for (const m of agents.matchAll(/`(docs\/context\/[^`]+\.md)`/g)) {
-      const rel = m[1];
-      if (seen.has(rel)) continue;
-      seen.add(rel);
-      const text = safeRead(join(cwd, rel));
-      if (text) slice.push({ path: rel, content: text.slice(0, 4000) });
+  let records = false;
+  for (const line of agents.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('|')) {
+      if (trimmed) records = /records/i.test(trimmed);
+      continue;
     }
-  }
-  const ctxDir = join(cwd, 'docs', 'context');
-  if (existsSync(ctxDir)) {
-    for (const entry of readdirSync(ctxDir)) {
-      if (!entry.endsWith('.md')) continue;
-      const rel = `docs/context/${entry}`;
-      if (seen.has(rel)) continue;
+    if (records) continue;
+    for (const m of trimmed.matchAll(/`([^`\s]+\.md)`/g)) {
+      const rel = m[1];
+      if (seen.has(rel) || !rel.includes('/') || rel.startsWith('.joycraft/') || rel.split('/').includes('..')) continue;
+      if ([paths.features, paths.archive].some((folder) => rel.startsWith(`${folder}/`))) continue;
       seen.add(rel);
       const text = safeRead(join(cwd, rel));
       if (text) slice.push({ path: rel, content: text.slice(0, 4000) });
@@ -158,8 +215,13 @@ function ensureLocalGitignore(cwd) {
 }
 
 function handleInit(cwd, flags) {
-  const slug = String(flags.slug || '').trim();
-  if (!slug) throw new Error('wave-ctl init requires --slug <slug>');
+  const slug = readSlug(flags, 'init');
+  const where = wavePaths(cwd, slug);
+  for (const folder of [where.feature, where.archive]) {
+    if (existsSync(join(cwd, folder))) {
+      throw new Error(`wave-ctl init refused: ${folder}/ already exists. A wave writes only a new feature folder; choose another slug, or continue that work through the Joycraft queue.`);
+    }
+  }
   const mode = String(flags.mode || 'direct');
   const title = String(flags.title || slug);
   const modules = typeof flags.modules === 'string'
@@ -168,35 +230,36 @@ function handleInit(cwd, flags) {
 
   ensureLocalGitignore(cwd);
   const baseSha = git(cwd, ['rev-parse', 'HEAD']);
+  // The owner's uncommitted work at the start is not the wave's, unless the wave changes it.
+  const preexisting = waveTree(cwd, baseSha);
   const reviewConfig = readConfig(cwd).review;
-  const contextSlice = collectContextSlice(cwd);
+  const contextSlice = collectContextSlice(cwd, where.paths);
   const scripts = readPackageScripts(cwd);
   const repoFiles = listRepoFiles(cwd);
 
-  const featureDir = join(cwd, 'docs', 'features', slug);
+  const featureDir = join(cwd, where.feature);
   mkdirSync(featureDir, { recursive: true });
-  const briefPath = join(featureDir, 'brief.md');
-  if (!existsSync(briefPath)) {
-    writeFileSync(briefPath, [
-      `# ${title}`,
-      '',
-      `- Slug: \`${slug}\``,
-      `- Mode: \`${mode}\``,
-      ...(modules.length ? [`- Modules: ${modules.map((m) => `\`${m}\``).join(', ')}`] : []),
-      `- Base SHA: \`${baseSha}\``,
-      '',
-    ].join('\n'));
-  }
+  writeFileSync(join(featureDir, 'brief.md'), [
+    `# ${title}`,
+    '',
+    `- Slug: \`${slug}\``,
+    `- Mode: \`${mode}\``,
+    ...(modules.length ? [`- Modules: ${modules.map((m) => `\`${m}\``).join(', ')}`] : []),
+    `- Base SHA: \`${baseSha}\``,
+    '',
+  ].join('\n'), { flag: 'wx' });
 
   const localDir = join(cwd, '.joycraft', 'local');
   mkdirSync(localDir, { recursive: true });
-  const statePath = join(localDir, `wave-${slug}.json`);
+  const statePath = join(cwd, where.state);
   const state = {
     slug,
     mode,
     title,
     modules,
     baseSha,
+    feature: where.feature,
+    preexisting,
     verifyCount: 0,
     failCount: 0,
     createdAt: new Date().toISOString(),
@@ -212,29 +275,9 @@ function handleInit(cwd, flags) {
     reviewConfig,
     scripts,
     repoFiles,
-    briefPath: `docs/features/${slug}/brief.md`,
+    briefPath: `${where.feature}/brief.md`,
     contextSlice,
   }, null, 2));
-}
-
-function listChangedFiles(cwd, baseSha) {
-  const statusRaw = execFileSync('git', ['status', '--porcelain', '-uall'], { cwd, encoding: 'utf8' });
-  const changed = new Set();
-  try {
-    const diffNames = git(cwd, ['diff', '--name-only', baseSha]).split(/\r?\n/).filter(Boolean);
-    for (const f of diffNames) changed.add(f);
-  } catch {}
-  for (const line of statusRaw.split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    const p = line.slice(3).trim().replace(/^"|"$/g, '');
-    const arrow = p.indexOf(' -> ');
-    const file = arrow >= 0 ? p.slice(arrow + 4) : p;
-    if (file && !file.startsWith('.joycraft/local/')) changed.add(file);
-  }
-  return {
-    statusShort: statusRaw.trim(),
-    files: [...changed].sort(),
-  };
 }
 
 function scanSecurityAndTautology(cwd, files) {
@@ -332,17 +375,7 @@ function runFastMutationProbes(cwd, files, testCmd) {
       attempted += 1;
       const tmp = mkdtempSync(join(tmpdir(), 'joycraft-mut-'));
       try {
-        cpSync(cwd, tmp, {
-          recursive: true,
-          filter: (src) =>
-            src !== join(cwd, 'node_modules')
-            && !src.includes('/node_modules/')
-            && !src.endsWith('/.git')
-            && !src.includes('/.git/')
-            && !src.endsWith('/dist')
-            && !src.includes('/dist/')
-            && !src.includes('/.joycraft/local'),
-        });
+        cpSync(cwd, tmp, { recursive: true, filter: (src) => !skipInCopy(relative(cwd, src)) });
         const srcNm = join(cwd, 'node_modules');
         if (existsSync(srcNm) && !existsSync(join(tmp, 'node_modules'))) {
           symlinkSync(realpathSync(srcNm), join(tmp, 'node_modules'), 'dir');
@@ -365,9 +398,14 @@ function runFastMutationProbes(cwd, files, testCmd) {
   return { attempted, caught, survived, details };
 }
 
+function readState(cwd, where) {
+  const raw = safeRead(join(cwd, where.state));
+  return raw ? JSON.parse(raw) : null;
+}
+
 function handleVerify(cwd, flags) {
-  const slug = String(flags.slug || '').trim();
-  if (!slug) throw new Error('wave-ctl verify requires --slug <slug>');
+  const slug = readSlug(flags, 'verify');
+  const where = wavePaths(cwd, slug);
   const delta = Boolean(flags.delta);
 
   ensureLocalGitignore(cwd);
@@ -375,8 +413,8 @@ function handleVerify(cwd, flags) {
   const receiptsDir = join(localDir, 'receipts');
   mkdirSync(receiptsDir, { recursive: true });
 
-  const statePath = join(localDir, `wave-${slug}.json`);
-  const state = safeRead(statePath) ? JSON.parse(safeRead(statePath)) : null;
+  const statePath = join(cwd, where.state);
+  const state = readState(cwd, where);
   const baseSha = String(flags.base || state?.baseSha || git(cwd, ['rev-parse', 'HEAD']));
 
   const scripts = readPackageScripts(cwd);
@@ -386,23 +424,24 @@ function handleVerify(cwd, flags) {
   const buildRes = scripts.build ? runShell('npm run build', cwd) : { ok: true, output: 'no build script' };
   const testRes = runShell(testCmd, cwd);
 
-  const { statusShort, files } = listChangedFiles(cwd, baseSha);
+  // The reviewed tree: the wave's paths and their bytes after the checks ran.
+  const tree = waveTree(cwd, baseSha, state?.preexisting);
+  const files = Object.keys(tree);
+  const tracked = new Set(files.length ? git(cwd, ['ls-files', '-z', '--', ...files]).split('\0').filter(Boolean) : []);
+  const statusShort = execFileSync('git', ['status', '--porcelain', '-uall'], { cwd, encoding: 'utf8' }).trim();
   let diffStat = '';
   let diffBody = '';
-  try {
-    diffStat = git(cwd, ['diff', '--stat', baseSha]);
-    diffBody = git(cwd, ['diff', baseSha]);
-  } catch {}
+  const inBase = files.filter((rel) => tracked.has(rel) || tree[rel] === null);
+  if (inBase.length) {
+    try {
+      diffStat = git(cwd, ['diff', '--stat', '--no-renames', baseSha, '--', ...inBase]);
+      diffBody = git(cwd, ['diff', '--no-renames', baseSha, '--', ...inBase]);
+    } catch {}
+  }
 
   const untrackedPreviews = [];
   for (const rel of files) {
-    const isCodeOrTest = /\.(ts|tsx|js|jsx|mjs|json)$/.test(rel) && !rel.startsWith('dist/') && !rel.startsWith('.joycraft/');
-    if (!isCodeOrTest) continue;
-    const isTracked = (() => {
-      try { execFileSync('git', ['ls-files', '--error-unmatch', rel], { cwd, stdio: 'ignore' }); return true; }
-      catch { return false; }
-    })();
-    if (!isTracked) {
+    if (!tracked.has(rel) && tree[rel] !== null) {
       const content = safeRead(join(cwd, rel));
       if (content !== null) {
         untrackedPreviews.push(`=== NEW FILE: ${rel} ===\n${content}`);
@@ -414,7 +453,7 @@ function handleVerify(cwd, flags) {
   const diffRel = `.joycraft/local/wave-${slug}-diff.patch`;
   writeFileSync(join(cwd, diffRel), combinedPatch);
 
-  const securityFlags = scanSecurityAndTautology(cwd, files);
+  const securityFlags = scanSecurityAndTautology(cwd, files.filter((rel) => tree[rel] !== null));
   const mutationProbes = (!delta && typecheckRes.ok && testRes.ok)
     ? runFastMutationProbes(cwd, files, testCmd)
     : { attempted: 0, caught: 0, survived: 0, skipped: delta ? 'delta' : 'checks-failed', details: [] };
@@ -431,6 +470,7 @@ function handleVerify(cwd, flags) {
     securityFlags,
     failCount,
     forceDeep: Boolean(flags.deep),
+    docFolders: Object.values(where.paths),
   });
 
   const ok = Boolean(typecheckRes.ok && buildRes.ok && testRes.ok);
@@ -455,6 +495,7 @@ function handleVerify(cwd, flags) {
     mutationProbes,
     reviewTier,
     changedFiles: files,
+    tree,
     gitStatusShort: statusShort,
     diffStat,
     diffPath: diffRel,
@@ -462,7 +503,7 @@ function handleVerify(cwd, flags) {
     diffPreview: patchLines.slice(0, 120).join('\n'),
   };
 
-  const receiptSha256 = createHash('sha256').update(JSON.stringify(dossierCore)).digest('hex');
+  const receiptSha256 = sha256(JSON.stringify(dossierCore));
   const receiptRel = `.joycraft/local/receipts/${slug}-verify.json`;
   const receipt = { ...dossierCore, receiptPath: receiptRel, receiptSha256 };
   writeFileSync(join(cwd, receiptRel), `${JSON.stringify(receipt, null, 2)}\n`);
@@ -471,12 +512,10 @@ function handleVerify(cwd, flags) {
 }
 
 function handleReviewTier(cwd, flags) {
-  const slug = String(flags.slug || '').trim();
-  if (!slug) throw new Error('wave-ctl review-tier requires --slug <slug>');
-
-  const localDir = join(cwd, '.joycraft', 'local');
-  const statePath = join(localDir, `wave-${slug}.json`);
-  const state = safeRead(statePath) ? JSON.parse(safeRead(statePath)) : null;
+  const slug = readSlug(flags, 'review-tier');
+  const where = wavePaths(cwd, slug);
+  const statePath = join(cwd, where.state);
+  const state = readState(cwd, where);
 
   let failCount = Number(state?.failCount ?? 0);
   if (flags.failed) {
@@ -489,12 +528,13 @@ function handleReviewTier(cwd, flags) {
 
   const reviewConfig = readConfig(cwd).review;
   const baseSha = String(flags.base || state?.baseSha || git(cwd, ['rev-parse', 'HEAD']));
-  const { files } = listChangedFiles(cwd, baseSha);
+  const files = Object.keys(waveTree(cwd, baseSha, state?.preexisting));
   const tierInfo = selectReviewTier({
     reviewConfig,
     changedFiles: files,
     failCount,
     forceDeep: Boolean(flags.deep),
+    docFolders: Object.values(where.paths),
   });
 
   console.log(JSON.stringify({
@@ -507,66 +547,79 @@ function handleReviewTier(cwd, flags) {
 }
 
 function handleFinalize(cwd, flags) {
-  const slug = String(flags.slug || '').trim();
+  const slug = readSlug(flags, 'finalize');
   const verdict = String(flags.verdict || '').trim().toUpperCase();
-  const summary = String(flags.summary || '').trim();
-  const message = String(flags.message || `feat(${slug}): finalize verified wave`).trim();
-  if (!slug) throw new Error('wave-ctl finalize requires --slug <slug>');
+  const summary = String(flags.summary === true ? '' : (flags.summary ?? '')).trim();
+  const message = String(flags.message === true ? '' : (flags.message || `feat(${slug}): finalize verified wave`)).trim();
+  const receiptId = String(flags.receipt === true ? '' : (flags.receipt ?? '')).trim().toLowerCase();
   if (verdict !== 'PASS') throw new Error(`wave-ctl finalize refused: expected --verdict PASS, got "${verdict}"`);
+  if (!receiptId) throw new Error('wave-ctl finalize refused: pass --receipt <receiptSha256>, the RECEIPT line of the review that passed.');
 
+  const where = wavePaths(cwd, slug);
+  const state = readState(cwd, where);
+  if (!state || state.feature !== where.feature) throw new Error(`wave-ctl finalize refused: no open wave for ${slug}. Run init first.`);
   const receiptPath = join(cwd, '.joycraft', 'local', 'receipts', `${slug}-verify.json`);
   const receiptRaw = safeRead(receiptPath);
   if (!receiptRaw) throw new Error(`Missing verification receipt: ${receiptPath}. Run verify first.`);
-  const receipt = JSON.parse(receiptRaw);
-  if (!receipt.ok) throw new Error('Cannot finalize: latest verification receipt has ok=false');
+  const { receiptPath: _path, receiptSha256, ...core } = JSON.parse(receiptRaw);
+  if (receiptSha256 !== sha256(JSON.stringify(core))) throw new Error('wave-ctl finalize refused: the verification receipt does not match its own digest. Run verify again.');
+  if (receiptId !== receiptSha256) throw new Error(`wave-ctl finalize refused: --receipt ${receiptId.slice(0, 12)} is not the latest verification receipt (${receiptSha256.slice(0, 12)}). Review the latest receipt.`);
+  if (!core.ok) throw new Error('Cannot finalize: latest verification receipt has ok=false');
+  if (!core.tree || core.baseSha !== state.baseSha) throw new Error('wave-ctl finalize refused: the receipt does not belong to this wave. Run verify again.');
 
-  ensureLocalGitignore(cwd);
+  if (existsSync(join(cwd, where.archive))) throw new Error(`wave-ctl finalize refused: ${where.archive}/ already exists. Nothing was moved or committed.`);
 
-  const featureBrief = join(cwd, 'docs', 'features', slug, 'brief.md');
-  const archiveDir = join(cwd, 'docs', 'archive', slug);
-  if (existsSync(featureBrief)) {
-    mkdirSync(archiveDir, { recursive: true });
-    renameSync(featureBrief, join(archiveDir, 'brief.md'));
-    try { rmSync(join(cwd, 'docs', 'features', slug), { recursive: true, force: true }); } catch {}
+  // The tree now must be the tree that was reviewed: same paths, same bytes.
+  const now = waveTree(cwd, state.baseSha, state.preexisting);
+  const drift = [...new Set([...Object.keys(now), ...Object.keys(core.tree)])].filter((rel) => now[rel] !== core.tree[rel]).sort();
+  if (drift.length) {
+    throw new Error(`wave-ctl finalize refused: nothing was moved or committed. These files changed after verify: ${drift.join(', ')}. Run verify again and get a new review.`);
   }
+  if (!hasIdentity(cwd)) throw new Error('wave-ctl finalize refused: Git has no user name and email. Set them with `git config user.name` and `git config user.email`.');
 
-  if (summary) {
-    const ctxPath = join(cwd, 'docs', 'context', 'project.md');
-    mkdirSync(dirname(ctxPath), { recursive: true });
-    const existing = safeRead(ctxPath) ?? '# Project Context\n';
-    if (!existing.includes(slug)) {
-      const updated = [
-        existing.trimEnd(),
-        '',
-        `## Recent Change: \`${slug}\``,
-        `- ${summary}`,
-        `- Verified receipt: \`${receipt.receiptSha256.slice(0, 12)}\``,
-        '',
-      ].join('\n');
-      writeFileSync(ctxPath, updated);
+  // Move the whole folder this wave created, as close.mjs does; never delete inside it.
+  const files = Object.keys(core.tree);
+  const prefix = `${where.feature}/`;
+  const moved = existsSync(join(cwd, where.feature));
+  if (moved) {
+    mkdirSync(dirname(join(cwd, where.archive)), { recursive: true });
+    renameSync(join(cwd, where.feature), join(cwd, where.archive));
+  }
+  const scope = new Set(files.map((rel) => (moved && rel.startsWith(prefix) ? `${where.archive}/${rel.slice(prefix.length)}` : rel)));
+  if (moved) {
+    for (const rel of git(cwd, ['ls-files', '-z', '--', where.feature]).split('\0').filter(Boolean)) scope.add(rel);
+  }
+  const pathspec = [...scope].sort();
+  let commitSha = git(cwd, ['rev-parse', 'HEAD']);
+  if (pathspec.length) {
+    git(cwd, ['add', '-A', '--', ...pathspec]);
+    const known = git(cwd, ['ls-files', '-z', '--cached', '--', ...pathspec]).split('\0').filter(Boolean);
+    const inHead = git(cwd, ['ls-tree', '-r', '-z', '--name-only', 'HEAD', '--', ...pathspec]).split('\0').filter(Boolean);
+    const commitPaths = [...new Set([...known, ...inHead])].sort();
+    if (commitPaths.length) {
+      try {
+        git(cwd, [
+          'commit',
+          '-q',
+          '-m', message,
+          ...(summary ? ['-m', summary] : []),
+          '-m', `Joycraft-Wave: ${slug}\nJoycraft-Receipt: ${receiptSha256}`,
+          '--only', '--', ...commitPaths,
+        ]);
+      } catch (error) {
+        throw new Error(`git commit failed. The wave's files are staged${moved ? ` and its folder is in ${where.archive}/` : ''}. Fix the cause, then commit them.\n${String(error.stderr ?? error.message).trim()}`);
+      }
+      commitSha = git(cwd, ['rev-parse', 'HEAD']);
     }
   }
-
-  git(cwd, ['add', '-A']);
-  const statusAfterAdd = git(cwd, ['status', '--porcelain']);
-  let commitSha = git(cwd, ['rev-parse', 'HEAD']);
-  if (statusAfterAdd) {
-    git(cwd, [
-      'commit',
-      '-q',
-      '-m', message,
-      '-m', `Joycraft-Wave: ${slug}`,
-      '-m', `Joycraft-Receipt: ${receipt.receiptSha256}`,
-    ]);
-    commitSha = git(cwd, ['rev-parse', 'HEAD']);
-  }
+  rmSync(join(cwd, where.state), { force: true });
 
   console.log(JSON.stringify({
     ok: true,
     slug,
     commitSha,
-    receiptSha256: receipt.receiptSha256,
-    archivedBrief: `docs/archive/${slug}/brief.md`,
+    receiptSha256,
+    archivedBrief: `${where.archive}/brief.md`,
   }, null, 2));
 }
 
@@ -577,7 +630,7 @@ export function runWaveCtl(argv = process.argv.slice(2), cwd = process.cwd()) {
   else if (cmd === 'verify') handleVerify(cwd, flags);
   else if (cmd === 'finalize') handleFinalize(cwd, flags);
   else {
-    console.error('Usage: node .joycraft/runtime/wave-ctl.mjs <init|review-tier|verify|finalize> --slug <slug> ...');
+    console.error('Usage: node .joycraft/runtime/wave-ctl.mjs <init|review-tier|verify|finalize> --slug <slug> ... (finalize also needs --verdict PASS --receipt <receiptSha256>)');
     process.exitCode = 1;
   }
 }
