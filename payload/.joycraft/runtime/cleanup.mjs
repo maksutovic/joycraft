@@ -6,7 +6,7 @@ import { parseYaml, readConfig } from './config.mjs';
 import { isObject, parseJson, requireValue } from './identity.mjs';
 import { namesCommand } from './queue-check.mjs';
 import { projectStatus } from './status.mjs';
-import { managedClose, managedOpen, managedState } from './wiring.mjs';
+import { managedState } from './wiring.mjs';
 import { listWorktrees } from './worktrees.mjs';
 
 // A sweep for stale project knowledge. Every check is deterministic: files,
@@ -39,7 +39,8 @@ function markdownFiles(root, folder, skip = []) {
 function ownText(text) {
   const lines = text.split('\n');
   const cut = (start, end) => { if (start !== -1 && end > start) lines.splice(start, end - start + 1); };
-  cut(lines.findIndex(line => line.trim() === managedOpen), lines.findIndex(line => line.trim() === managedClose));
+  const { range } = managedState(text);
+  if (range) cut(range.open, range.close);
   const heading = lines.findIndex(line => line.trim() === '## Review loop');
   cut(heading, lines.findIndex((line, index) => index > heading && /^<!-- joycraft:review-loop v\d+ /.test(line.trim())));
   return lines.join('\n');
@@ -339,9 +340,8 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
   for (const file of authorities) {
     const { text, spans } = parsed.get(file);
     if (historyPage(file, text)) continue;
-    const lines = file === 'AGENTS.md' ? text.split(/\r?\n/).map(line => line.trimEnd()) : [];
-    const open = lines.indexOf(managedOpen), close = lines.indexOf(managedClose);
-    const managed = line => open !== -1 && close > open && line > open + 1 && line < close + 1;
+    const range = file === 'AGENTS.md' && managedState(text).range;
+    const managed = line => range && line > range.open + 1 && line < range.close + 1;
     const seen = new Set();
     for (const { span, line } of spans) {
       if (managed(line)) continue;
@@ -432,7 +432,7 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
   if (parsed.has('AGENTS.md')) {
     const block = managedState(parsed.get('AGENTS.md').text);
     const command = '`node .joycraft/runtime/entry-check.mjs block`';
-    if (block.state === 'changed') findings.push({ check: 'managed-block', path: 'AGENTS.md', line: block.line, detail: "Joycraft's block differs from the one this version generates.", fix: `Replace the block with the output of ${command}.` });
+    if (block.state === 'changed') findings.push({ check: 'managed-block', path: 'AGENTS.md', line: block.line, detail: "Joycraft's block differs from the one this version generates.", fix: block.ambiguous ? 'Inspect the markers manually. Preserve all owner text.' : `Replace the block with the output of ${command}.` });
     if (block.state === 'block' && block.loose) findings.push({ check: 'managed-block', path: 'AGENTS.md', line: block.loose, detail: "An older Joycraft line is beside the managed block.", fix: 'Remove the older line; the block replaces it.' });
     if (block.state === 'loose') findings.push({ check: 'managed-block', path: 'AGENTS.md', line: block.line, detail: "Joycraft's lines are loose text, not the managed block.", fix: `Replace those lines with the output of ${command}.` });
   }

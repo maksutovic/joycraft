@@ -311,4 +311,34 @@ describe('Joycraft 2.0 entry handoff', () => {
       expect(data.wiring.findings.map((f: { check: string }) => f.check)).toContain('managed-block');
     }
   });
+
+  it.each([
+    ['indented end', '<!-- joycraft:managed -->\n- Old\n  <!-- /joycraft:managed -->\nOwner rule\n<!-- /joycraft:managed -->'],
+    ['indented start', '<!-- joycraft:managed -->\nOwner rule\n\t' + BLOCK_194],
+    ['trailing note', BLOCK_194 + ' Keep this\nOwner rule\n<!-- /joycraft:managed -->'],
+  ])('[AC:upgrade] %s leaves uncertain ownership for manual inspection', (_, fragment) => {
+    const source = ABOVE + fragment + BELOW;
+    const dir = project({ 'AGENTS.md': source });
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    for (const mode of ['--plan', '--yes']) {
+      const result = run(dir, 'update', '.', mode, '--json');
+      expect(result.status, result.stderr).toBe(0);
+      const data = JSON.parse(result.stdout);
+      expect(data.managedBlock.updated).toBe(false);
+      expect(bytes(dir, 'AGENTS.md')).toBe(source);
+      expect(data.wiring.findings).toContainEqual(expect.objectContaining({ check: 'managed-block', fix: expect.stringMatching(/manually/) }));
+    }
+    const entry = spawnSync(process.execPath, [join(dir, '.joycraft/runtime/entry-check.mjs')], { encoding: 'utf8', cwd: dir });
+    expect(JSON.parse(entry.stdout).findings).toContainEqual(expect.objectContaining({ check: 'managed-block', fix: expect.stringMatching(/manually/) }));
+  });
+
+  it.each(['    ~~~', '~~~```', '\t~~~', '~~', '```'])('[AC:upgrade] keeps a fenced example after %j while upgrading the real block', trap => {
+    const example = ['~~~md', trap, BLOCK_194, '~~~'].join('\n');
+    const dir = project({ 'AGENTS.md': ABOVE + example + '\nOwner rule\n' + BLOCK_194 + BELOW });
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    const result = run(dir, 'update', '.', '--yes', '--json');
+    expect(result.status, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout).managedBlock.updated).toBe(true);
+    expect(bytes(dir, 'AGENTS.md')).toBe(ABOVE + example + '\nOwner rule\n' + currentBlock() + BELOW);
+  });
 });

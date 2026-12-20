@@ -156,6 +156,18 @@
           {
             "path": "tests/text-worker-start.test.ts",
             "kind": "check"
+          },
+          {
+            "path": "payload/.joycraft/runtime/cleanup.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-cleanup-checks.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-property-invariants.test.ts",
+            "kind": "check"
           }
         ],
         "criteria": [

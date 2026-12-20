@@ -165,7 +165,10 @@ describe('entry-size counts only the project\'s own text', () => {
     expect(plain.words).toBe(1100);
     const managed = await block();
     const unclosed = managed.replace('<!-- /joycraft:managed -->', '');
-    const whole = `# A\n\n${unclosed}\n\n${ownWords(500)}\n`;
+    // Keep the fixture exactly one word over budget as the shipped block changes.
+    const padding = 1001 - 2 - unclosed.trim().split(/\s+/).length;
+    const whole = `# A\n\n${unclosed}\n\n${ownWords(padding)}\n`;
+    expect(whole.trim().split(/\s+/)).toHaveLength(1001);
     const [finding] = await entrySize(whole);
     expect(finding.words).toBe(whole.split(/\s+/).filter(Boolean).length);
   });

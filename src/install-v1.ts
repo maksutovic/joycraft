@@ -307,19 +307,18 @@ export async function refreshManagedBlock(dir: string, { backup, dryRun = false 
   const path = join(payloadRoot(), WIRING_MODULE);
   if (!bytes || !existsSync(path)) return none;
   let wiring: {
-    managedState?: (text: string) => { state: string }; proseLines?: (text: string) => string[];
-    managedBlock?: string; managedOpen?: string; managedClose?: string;
+    managedState?: (text: string) => { state: string; range?: { open: number; close: number } };
+    managedBlock?: string;
     missingBlockPages?: (root: string, text?: string) => { page: string }[];
   };
   try { wiring = await import(pathToFileURL(path).href); } catch { return none; }
-  const { managedState, proseLines, managedBlock, managedOpen, managedClose } = wiring;
-  if (!managedState || !proseLines || !managedBlock || !managedOpen || !managedClose) return none;
+  const { managedState, managedBlock } = wiring;
+  if (!managedState || !managedBlock) return none;
   const text = bytes.toString('utf8');
-  if (!Buffer.from(text).equals(bytes) || managedState(text).state !== 'changed') return none;
-  // Fenced lines read as blank, so a marker in a code fence is not a marker.
-  const prose = proseLines(text).map((line) => line.trimEnd());
-  const open = prose.indexOf(managedOpen); const close = prose.indexOf(managedClose);
-  if (open === -1 || close <= open || prose.lastIndexOf(managedOpen) !== open || prose.lastIndexOf(managedClose) !== close) return none;
+  if (!Buffer.from(text).equals(bytes)) return none;
+  const blockState = managedState(text);
+  if (blockState.state !== 'changed' || !blockState.range) return none;
+  const { open, close } = blockState.range;
   const raw = text.split('\n');
   const start = raw.slice(0, open).reduce((sum, line) => sum + line.length + 1, 0);
   const closeStart = raw.slice(0, close).reduce((sum, line) => sum + line.length + 1, 0);

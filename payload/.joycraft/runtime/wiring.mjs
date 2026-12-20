@@ -38,9 +38,9 @@ const pageSpans = text => [...text.matchAll(/`([^`\s]+)`/g)].map(match => match[
  * 1-based line in `text`. A guard against a block that names a fixed page.
  */
 export function missingBlockPages(root, text = managedBlock) {
-  const lines = proseLines(text).map(line => line.trimEnd());
-  const open = lines.indexOf(managedOpen), close = lines.indexOf(managedClose);
-  if (open === -1 || close <= open) return [];
+  const { range } = managedState(text);
+  if (!range) return [];
+  const { lines, open, close } = range;
   const missing = [];
   for (let index = open + 1; index < close; index += 1) {
     for (const page of pageSpans(lines[index])) {
@@ -49,7 +49,7 @@ export function missingBlockPages(root, text = managedBlock) {
   }
   return missing;
 }
-// The command that every version of Joycraft's first-action line names.
+// Before 2.0 this command identified loose startup instructions.
 const firstAction = 'update-check.mjs check';
 // Words of the older loose lines that the block replaced.
 const olderLines = [firstAction, 'never only as Markdown in chat'];
@@ -69,11 +69,11 @@ function claudeInstalled(root, hosts) {
 export function proseLines(text) {
   let fence = null;
   return text.split(/\r?\n/).map(line => {
-    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
     if (!fence) {
       if (!marker || (marker[0] === '`' && line.trimStart().slice(marker.length).includes('`'))) return line;
       fence = marker;
-    } else if (marker && marker[0] === fence[0] && marker.length >= fence.length && /^\s*[`~]+\s*$/.test(line)) fence = null;
+    } else if (marker && marker[0] === fence[0] && marker.length >= fence.length && /^[ \t]*$/.test(line.trimStart().slice(marker.length))) fence = null;
     return '';
   });
 }
@@ -126,13 +126,18 @@ function rowTargets(row, definitions = new Map()) {
  */
 export function managedState(text) {
   const lines = proseLines(text ?? '').map(line => line.trimEnd());
-  const open = lines.indexOf(managedOpen), close = lines.indexOf(managedClose);
-  if (open !== -1 || close !== -1) {
-    const unique = lines.lastIndexOf(managedOpen) === open && lines.lastIndexOf(managedClose) === close;
-    const exact = unique && open !== -1 && close > open && lines.slice(open, close + 1).join('\n') === managedBlock;
+  // A malformed or indented marker could be the real boundary. Never guess
+  // which owner text lies between two apparent matches.
+  const markers = lines.flatMap((line, index) => /<!--\s*\/?\s*joycraft\s*:\s*managed\b/i.test(line) ? [index] : []);
+  if (markers.length) {
+    const [open, close] = markers;
+    if (markers.length !== 2 || lines[open] !== managedOpen || lines[close] !== managedClose) {
+      return { state: 'changed', line: open + 1, ambiguous: true };
+    }
+    const exact = lines.slice(open, close + 1).join('\n') === managedBlock;
     // An older loose line outside the markers says the same thing twice.
     const beside = lines.findIndex((line, index) => (index < open || index > close) && olderLines.some(words => line.includes(words)));
-    return { state: exact ? 'block' : 'changed', line: (open === -1 ? close : open) + 1, ...(beside === -1 ? {} : { loose: beside + 1 }) };
+    return { state: exact ? 'block' : 'changed', line: open + 1, range: { open, close, lines }, ...(beside === -1 ? {} : { loose: beside + 1 }) };
   }
   const loose = lines.findIndex(line => line.includes(firstAction));
   return loose === -1 ? { state: 'none', line: null } : { state: 'loose', line: loose + 1 };
@@ -177,7 +182,8 @@ export function checkWiring(root, { hosts } = {}) {
   } else {
     const block = managedState(agents);
     if (block.state === 'changed') {
-      findings.push({ check: 'managed-block', path: 'AGENTS.md', detail: "Joycraft's block in AGENTS.md differs or its markers are ambiguous.", fix: 'Inspect the markers and retain project rules. Only update a single, intact pair.' });
+      findings.push({ check: 'managed-block', path: 'AGENTS.md', detail: block.ambiguous ? 'Ambiguous Joycraft markers in AGENTS.md. The file was left unchanged.' : "Joycraft's block in AGENTS.md differs from this version.",
+        fix: block.ambiguous ? 'Inspect the markers manually. Preserve all owner text.' : 'Review the update plan for this block.' });
     } else if (block.state === 'none') {
       findings.push({ check: 'no-joycraft-lines', path: 'AGENTS.md', detail: "AGENTS.md has no Joycraft block, so sessions do not start with Joycraft.", fix: 'Put the output of `node .joycraft/runtime/entry-check.mjs block` in AGENTS.md with a targeted edit.' });
     }
