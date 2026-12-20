@@ -43,6 +43,18 @@ const push = (root: string, first: string, extra: string[]) => node(root, 'deliv
 const remoteRef = (remote: string) => spawnSync('git', ['rev-parse', '--verify', '-q', 'refs/heads/feature'], { cwd: remote, encoding: 'utf8' }).stdout.trim();
 
 describe('delivery needs a green gate receipt', () => {
+  it('[AC:command-match] requires an explicit boolean timeout result and leaves the remote untouched', () => {
+    const { root, remote, first, head } = deliveryFixture();
+    for (const timedOut of [undefined, null, 0, 1, 'true', 'false']) {
+      footer(root, 'ambiguous.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: head, dirty: false, timedOut });
+      const result = push(root, first, ['--gate-receipt', 'receipts/ambiguous.log']);
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain('gate-receipt-red');
+      expect(remoteRef(remote)).toBe('');
+    }
+  });
+
+
   it('[AC:gate-original] [AC:spec-7-1] refuses a missing, non-gate, red or stale receipt with its own code and pushes nothing', () => {
     const { root, remote, first, head } = deliveryFixture();
     footer(root, 'other.log', { argv: ['node', 'other.mjs'], exitCode: 0, revision: head, dirty: false });

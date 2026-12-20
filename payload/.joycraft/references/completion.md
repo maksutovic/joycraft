@@ -1,10 +1,8 @@
 # Guarded completion
 
-Use this reference to submit, snapshot, finalize, accept or recover a spec.
-
 ## Stable local interface
 
-Run these commands from the consumer project root. Paths are project-relative.
+Run at project root with relative paths.
 
 ```sh
 node .joycraft/runtime/completion.mjs submit --queue <queue-path> --spec <id>
@@ -18,9 +16,9 @@ node .joycraft/runtime/completion.mjs accept-waiver --queue <queue-path> --spec 
 node .joycraft/runtime/completion.mjs recover --queue <queue-path>
 ```
 
-`submit` moves a `todo` spec to `in-review` in the queue and frontmatter with one journaled write, recording `submitted: { at }`. It warns about each criterion with no `[AC:<id>]` test, leaves an `in-review` spec unchanged, and exits 2 on a conflict, a `done` spec or an unfinished dependency. It warns about each other `done` spec whose accepted input changed. `reopen` moves such a spec back to `in-review`, keeps the old report in `reopened`, and restarts its review round count.
+`submit` journals `todo` → `in-review` in queue and frontmatter with `submitted: { at }`. Repeating is harmless. Conflict, `done` or unfinished dependency exits 2. It warns on missing `[AC:<id>]` tests and changed accepted inputs of other `done` specs. `reopen` moves such a spec back to `in-review`, keeps the old report in `reopened`, and restarts its review round count.
 
-`scope` checks a queue's declared change scope without writing a subject. `snapshot` does the same check first, then exclusively creates a new `--out` subject file without changing a status. It binds the implementation revision, queue/spec identity, criteria, and SHA-256 values for exact relevant inputs. The shared record shapes are defined in [.joycraft/contracts/types.d.ts](../contracts/types.d.ts). New subjects carry `binding.version: 1`: their queue projection contains the reviewed spec and its transitive dependencies, with completion metadata (`status`, `submitted`, `acceptedReport`, `ownerAcceptance`, `waiver`) removed from those records. An unrelated queue record can change without staling that subject; a selected spec's other metadata and dependency edges remain bound. A spec binding preserves raw bytes except for its top-level `status:` value.
+`scope` checks declared change scope. `snapshot` also creates a subject at a new `--out` path, preserving status. It binds the implementation revision, queue/spec identity, criteria, and SHA-256 values for exact relevant inputs. The shared record shapes are defined in [.joycraft/contracts/types.d.ts](../contracts/types.d.ts). New subjects carry `binding.version: 1`: their queue projection contains the reviewed spec and its transitive dependencies, with completion metadata (`status`, `submitted`, `acceptedReport`, `ownerAcceptance`, `waiver`) removed from those records. An unrelated queue record can change without staling that subject; a selected spec's other metadata and dependency edges remain bound. A spec binding preserves raw bytes except for its top-level `status:` value.
 
 An optional `verification.changeScope` records an explicit full Git commit SHA in `baseRevision`; a branch name, `origin/main`, or inferred base is rejected. Changed verification inputs are captured from NUL-delimited Git status records, including staged, unstaged, rename, and deletion topology. Any changed path outside the verification inputs must be named exactly in `exclusions` with its reason. Store temporary packets and subjects in the project's ignored local-artifact home when it has one; otherwise add each exact untracked snapshot packet output to `exclusions`. `complete` filters only its exact report, receipt, owner-decision, and pending-journal paths while rechecking scope. A deliberate deletion needs a non-requirement verification input with `state: "absent"`; requirement inputs cannot be absent. A rename needs the new present input and the old non-requirement input declared absent.
 
@@ -154,8 +152,9 @@ criterion. Record successful `executions` per runtime observation. Verify the
 count, environment and exclusions against the receipt. Skips and fallback
 never count. A separate fallback flow can share the log.
 
-A passing command needs a matching successful unpatched run when using
-Joycraft receipts. Include auxiliary fault logs as needed. Capture commands
+Every PASS citing a captured Joycraft command needs its argv and a matching
+successful unpatched receipt, including a manual observation. Use separate
+notes for manual checks without commands. Include auxiliary fault logs as needed. Capture commands
 directly since pipelines can hide failures.
 
 Evidence records observations rather than promises: a command's actual argv, exit code and unfiltered output receipt; structural claims only from source review; an inspected render with route, state, viewport, interactions and outcomes for a visual claim. A check that should have run and did not is `UNVERIFIED` (with `cause: 'tool-break'` when the tool broke), a failure is `FAIL`, and a claim beyond the recorded tool's `canShow`, or in a package the user skipped, is an agreed limit.

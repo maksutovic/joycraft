@@ -327,6 +327,14 @@
           {
             "path": "payload/.agents/skills/joycraft-cleanup/SKILL.md",
             "kind": "code"
+          },
+          {
+            "path": "tests/runtime-queue-check-gate.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/text-session-end-pr.test.ts",
+            "kind": "check"
           }
         ],
         "criteria": [

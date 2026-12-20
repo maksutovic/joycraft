@@ -179,14 +179,14 @@ async function docsOnlySince(root, revision, head) {
  * clean tree at this HEAD, or at an ancestor of HEAD when every path changed since is a docs record (see docsOnlySince). */
 async function checkGateReceipt(root, gate, receipt, head) {
   assertion(typeof receipt === 'string' && receipt, 'gate-receipt-required');
-  const { readFooter } = await import('./evidence.mjs');
+  const { receiptFooter } = await import('./evidence.mjs');
   let file; try { file = realpathSync(resolve(root, receipt)); } catch { throw new Error('gate-receipt-required'); }
   const inside = relative(realpathSync(root), file);
   assertion(inside !== '' && inside !== '..' && !inside.startsWith(`..${sep}`) && !isAbsolute(inside), 'gate-receipt-outside-project');
   let bytes; try { bytes = await readFile(file); } catch { throw new Error('gate-receipt-required'); }
-  const footer = readFooter(file);
+  const footer = receiptFooter(bytes);
   assertion(footer && runsGate(footer.argv, gate, root), 'gate-receipt-not-gate');
-  assertion(footer.exitCode === 0 && footer.timedOut !== true, 'gate-receipt-red');
+  assertion(footer.exitCode === 0 && footer.timedOut === false, 'gate-receipt-red');
   assertion(footer.patch === undefined, 'gate-receipt-patched');
   assertion(footer.dirty === false && (footer.revision === head || await docsOnlySince(root, footer.revision, head)), 'gate-receipt-stale');
   return { path: receipt, sha256: digest(bytes), revision: footer.revision };

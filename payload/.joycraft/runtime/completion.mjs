@@ -73,15 +73,16 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
         if (subject.binding !== undefined) requireValue(!subject.inputs.some(input => input.path === receiptPath), `Receipt must be an independent captured output, not a mutable verification input: ${receiptPath}`);
         const bytes = readLocal(root, receiptPath);
         requireValue(sha256(bytes) === receipt.sha256, `Receipt is missing or changed: ${receiptPath}`);
-        if (observation.result === 'PASS' && Array.isArray(observation.command?.argv)) {
+        if (observation.result === 'PASS') {
           const footer = receiptFooter(bytes);
           if (footer !== null) footers.push(footer);
         }
       }
       // Extra red fault receipts are useful, but at least one captured run must back the claim.
-      if (footers.length && nonempty(observation.command.argv[0])) {
-        const match = footers.some(run => run && run.exitCode === 0 && run.timedOut === false
-          && run.patch === undefined && JSON.stringify(run.argv) === JSON.stringify(observation.command.argv));
+      if (footers.length) {
+        const argv = observation.command?.argv;
+        const match = Array.isArray(argv) && nonempty(argv[0]) && footers.some(run => run && run.exitCode === 0 && run.timedOut === false
+          && run.patch === undefined && JSON.stringify(run.argv) === JSON.stringify(argv));
         if (!match) throw refused(new Error(`Flow ${flow.id} needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.`));
       }
     }

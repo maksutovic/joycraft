@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { archiveFeature } from './archive.mjs';
@@ -171,14 +171,24 @@ function runTests(root, lines) {
   }
 }
 
+// A queue can be staged, deleted or created by a focused check. A missing
+// working copy must not turn queued work back into a recorded small job.
+function hasQueue(root, file, git, born) {
+  if (lstatSync(path.join(root, file), { throwIfNoEntry: false })) return true;
+  if (!git) return false;
+  const literal = `:(literal)${file}`;
+  return Boolean(run(root, ['ls-files', '--cached', '--', literal])
+    || (born && run(root, ['ls-tree', '--name-only', 'HEAD', '--', literal])));
+}
+
 /** Every reason to stop, found before any change. `hard` problems stop even with --accept. */
-function problems(root, { slug, accept }, paths, git) {
+function problems(root, { slug, accept }, paths, git, born) {
   const briefPath = `${paths.features}/${slug}/brief.md`;
   const target = `${paths.archive}/${slug}`;
   const hard = [];
-  if (existsSync(path.join(root, paths.features, slug, queueName))) {
-    hard.push(`${slug} has a spec queue. Close it with --feature ${slug}.`);
-  }
+  const queued = () => hasQueue(root, `${paths.features}/${slug}/${queueName}`, git, born);
+  const promote = `${slug} has a spec queue. Close it with --feature ${slug}.`;
+  if (queued()) hard.push(promote);
   const soft = [];
   let lines = [];
   let look = null;
@@ -207,6 +217,7 @@ function problems(root, { slug, accept }, paths, git) {
     : missingTest ? { tests: 'not-run', files: 0, segment: 'Tests not run: a named test file does not exist.' }
     : runTests(root, lines);
   if (tests?.problem) soft.push(tests.problem);
+  if (!hard.length && tests?.files && queued()) hard.push(promote);
   return { hard, soft: accept ? [] : soft, accepted: accept ? soft : [], lines, look, tests, briefPath, target };
 }
 
@@ -216,7 +227,7 @@ export function close(argv) {
   const root = path.resolve(options.root);
   const paths = workPaths(root);
   const { git, commit: born } = gitState(root);
-  const found = problems(root, options, paths, git);
+  const found = problems(root, options, paths, git, born);
   const stops = [...found.hard, ...found.soft];
   if (stops.length) {
     if (existsSync(path.join(root, found.briefPath))) logRow(root, { event: 'refused', slug: options.slug, at: new Date().toISOString(), problems: stops });

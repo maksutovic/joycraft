@@ -230,6 +230,19 @@ describe('evidence for the claimed path', () => {
       expect(finalize(root).status).not.toBe(0);
       expect(readFileSync(join(root, queuePath), 'utf8')).toBe(original);
     }
+    const command = obs.command;
+    obs.method = 'manual';
+    delete obs.command;
+    for (const body of [failed, green, 'joycraft-evidence: broken\n']) {
+      save(body);
+      expect(checkReport(root).status).not.toBe(0);
+      expect(finalize(root).status).not.toBe(0);
+      expect(readFileSync(join(root, queuePath), 'utf8')).toBe(original);
+    }
+    save('Manual inspection. No captured command.\n');
+    expect(checkReport(root).status).toBe(0);
+    obs.method = 'test';
+    obs.command = command;
     obs.command.argv = [...argv.slice(0, 2), 'process.exit(0)', ''];
     save(failed, green);
     expect(checkReport(root).status).toBe(0);

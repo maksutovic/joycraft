@@ -26,19 +26,21 @@ When every spec of the queue is done, run `node .joycraft/runtime/close.mjs --fe
 and act on what it prints. Use the steps below only when it refuses or the queue
 is not finished.
 
-Read each touched queue and report the real state of every affected spec: `todo`, `in-review`, or `done`. `done` must have either an accepted PASS report receipt or a completion-helper owner-acceptance record bound to a current failed or unverified report; a commit, PASS command, or implementer assertion is not acceptance. Keep blocked or failed dependency branches explicit while identifying independent ready work that can continue next.
+Report each affected spec's queue state (`todo`, `in-review`, `done`).
+Completion needs an accepted PASS receipt or an owner-acceptance record
+bound to current findings. Commits, command results and implementer claims
+alone never suffice. Name blocked dependencies and independent ready work.
 
-If the session stops or restarts a concurrent run, report its coordinator
-ownership, refs, worker trees, leases, locks and processes. Release only what
-that run owns; keep ambiguous merges, locks, processes and trees for diagnosis.
-Do not force local state to a remote tip. Start a replacement only from the run
-journal and a new dispatch plan.
+On concurrent stops or restarts, report coordinator ownership, refs, worker
+trees, leases, locks and processes. Release only owned resources. Preserve
+ambiguous state for diagnosis. Never force a remote tip. Restart only from
+the journal with a new dispatch plan.
 
 For each completed spec, report the implementation revision, independent reviewer session ID, report and receipt paths, actual commands and outcomes, visual inspection status where required, and known limitations. For owner-accepted work, also report the owner-acceptance record and its inherited limits as `done, owner-accepted with <limits>`; preserve the original `FAIL` or `UNVERIFIED` report rather than calling it PASS or verified. List each spec completed under a feature waiver as `done, waived by the user: "<instruction>"`, with any report's real verdict; never call it reviewed or verified.
 
 If a completion operation failed or was interrupted, do not declare success or hand-edit statuses. Keep the helper's error and journal, then follow the recovery in [completion guidance](../../../.joycraft/references/completion.md).
 
-Leave the paths and next actions another session needs to resume the queue without redoing settled decisions.
+Leave resumption paths and actions. Preserve settled decisions.
 
 ## Records
 

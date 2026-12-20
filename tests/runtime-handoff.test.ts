@@ -114,11 +114,18 @@ it('[AC:closure] never takes the recorded-job shortcut for a promoted feature, e
   put(`${folder}/brief.md`, '# Parts\n\n## Done when\n\n- Check part one. test: check1.js\n\nLook: not needed: library code\n');
   const before = readFileSync(join(root, queue), 'utf8');
   const head = git('rev-parse', 'HEAD');
-  for (const args of [[], ['--accept']]) {
+  const refuse = (args: string[]) => {
     const result = spawnSync(process.execPath, [join(runtime, 'close.mjs'), 'parts', '-m', 'feat: skipped', ...args], { cwd: root, encoding: 'utf8' });
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain('--feature parts');
-    expect(readFileSync(join(root, queue), 'utf8')).toBe(before);
     expect(git('rev-parse', 'HEAD')).toBe(head);
-  }
+  };
+  refuse([]);
+  refuse(['--accept']);
+  expect(readFileSync(join(root, queue), 'utf8')).toBe(before);
+  rmSync(join(root, queue));
+  refuse(['--accept']);
+  git('add', '--', queue);
+  refuse(['--accept']);
+  expect(git('diff', '--cached', '--name-only')).toBe(queue);
 });

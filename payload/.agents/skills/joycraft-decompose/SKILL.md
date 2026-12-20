@@ -32,8 +32,10 @@ deploy" section instead. Include the brief, spec and exact
 relevant code, test/configuration and fixture paths as verification inputs,
 updated as implementation reveals more. Each `Check:` names the spec's own test
 file or filter, never the project gate or full suite. Each input `kind` is one
-of four words: `requirement` (brief, spec), `code`, `check` (runnable test files)
-or `fixture` (including test configuration). Write each spec's
+of four words: `requirement` (brief, spec), `code`, `check` (test,
+configuration) or `fixture`. The focused runner receives all present `check`
+paths. Use `check` (runnable test files) for arguments it accepts and
+`fixture` for passive configuration. Write each spec's
 `## Test changes` section ([test changes](../../../.joycraft/references/testing-review.md#test-changes));
 when a brief's "no weakened tests" contradicts the feature, ask once.
 Mark deletions as explicit non-requirement inputs with `state: 'absent'`. Include

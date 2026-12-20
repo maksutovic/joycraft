@@ -13,6 +13,7 @@ Reserve source checks for structural requirements.
 
 Check what must stay unchanged during preview and what must persist after confirmation.
 For compound keys, vary one field at a time. Include separator characters.
+Check for mutation with fresh inputs so test order cannot hide it.
 
 For a new regression assertion, establish that it detects the intended fault
 when practical, then verify the fix. Existing passing characterization tests
