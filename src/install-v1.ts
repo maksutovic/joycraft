@@ -44,8 +44,18 @@ export interface Plan {
 }
 
 function inside(root: string, path: string): string {
-  const full = resolve(root, path);
-  if (full !== root && !full.startsWith(root + sep)) throw new Error(`Path escapes the project: ${path}`);
+  const base = resolve(root);
+  const full = resolve(base, path);
+  if (full === base || !full.startsWith(base + sep)) throw new Error(`Path escapes the project: ${path}`);
+  // A lexical prefix cannot tell whether a payload directory points back
+  // into owner files. Check again on apply, including parents of new files.
+  let current = base;
+  for (const part of full.slice(base.length + 1).split(sep)) {
+    current = join(current, part);
+    const entry = lstatSync(current, { throwIfNoEntry: false });
+    if (!entry) break;
+    if (entry.isSymbolicLink()) throw new Error(`Refusing symbolic link in install path: ${path}`);
+  }
   return full;
 }
 
@@ -159,7 +169,7 @@ function writeFile(root: string, path: string, bytes: Buffer | string): void {
   const full = inside(root, path);
   mkdirSync(dirname(full), { recursive: true });
   const temp = `${full}.joycraft-${process.pid}.tmp`;
-  writeFileSync(temp, bytes);
+  writeFileSync(temp, bytes, { flag: 'wx' });
   renameSync(temp, full);
 }
 

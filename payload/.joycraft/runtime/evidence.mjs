@@ -254,6 +254,7 @@ function captureRecord(text) {
 
 // Count only an explicit measurement in the captured output, never a command in its footer.
 export function measuredCount(bytes, id) {
+  if (!receiptFooter(bytes)) return null;
   let count;
   for (const line of bytes.toString('utf8').split(/\r?\n/)) {
     const marker = /^\s*(?:#\s*)?joycraft-count:\s*(.*)$/.exec(line);
@@ -345,9 +346,10 @@ export function receiptFooter(bytes) {
   const start = text.lastIndexOf('\n') + 1;
   // A joined log cannot establish which command produced a count. Keep
   // supporting controls as separate receipts so their raw output survives.
-  if (/^[ \t]*joycraft-evidence:/m.test(text.slice(0, start))) return false;
-  const tail = text.slice(start).trimStart();
-  return parseFooter(tail) ?? (/^[ \t]*joycraft-evidence:/m.test(text) ? false : null);
+  // A reporter can indent, color or prefix a nested run (e.g. TAP "# ").
+  // Reserve the evidence marker for the final line of a single capture.
+  if (text.slice(0, start).includes(footerMarker)) return false;
+  return parseFooter(text.slice(start).trimStart()) ?? false;
 }
 
 const sha256File = file => (existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex') : null);

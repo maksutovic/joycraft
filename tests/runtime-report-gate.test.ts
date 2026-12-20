@@ -214,6 +214,14 @@ describe('evidence for the claimed path', () => {
       expect(check(2).status, corrupted).not.toBe(0);
       expect(finalize(root).status).not.toBe(0);
     }
+    const red = footer.replace('"exitCode":0', '"exitCode":5');
+    for (const prefix of ['# ', '    # ', '# # ', '\t']) {
+      capture('TAP version 13\n# ' + valid + prefix + red + 'ok 1 - fallback\n');
+      expect(check(2).status, prefix).not.toBe(0);
+      expect(finalize(root).status).not.toBe(0);
+    }
+    capture('TAP version 13\n# ' + valid + 'ok 1 - measured\n');
+    expect(check(2).status).toBe(0);
     capture(valid);
     expect(check(3).status).not.toBe(0);
     expect(check(2).status).toBe(0);

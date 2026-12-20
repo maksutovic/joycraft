@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -419,4 +419,36 @@ it('[AC:upgrade] stale inventory cannot grant ownership of instructions, setting
   for (const [file, original] of Object.entries(owner)) expect(bytes(dir, file)).toBe(original);
   expect(existsSync(join(dir, retired))).toBe(false);
   expect(JSON.parse(readFileSync(path, 'utf8')).files).toHaveLength(manifest.files.length - Object.keys(owner).length - 3);
+});
+
+it('[AC:upgrade] refuses stale inventory below a linked directory before changing either owner file', () => {
+  const dir = project({ 'AGENTS.md': UNWIRED_AGENTS, 'CLAUDE.md': UNWIRED_CLAUDE });
+  applyInstall(planInstall(dir, ['codex']));
+  const alias = '.joycraft/runtime/retired';
+  symlinkSync(dir, join(dir, alias), 'junction');
+  const path = join(dir, '.joycraft/installation.json');
+  const manifest = JSON.parse(readFileSync(path, 'utf8'));
+  for (const file of ['AGENTS.md', 'CLAUDE.md']) {
+    manifest.files.push({ path: alias + '/' + file, sha256: '0'.repeat(64) });
+  }
+  writeFileSync(path, JSON.stringify(manifest));
+  for (const action of ['--plan', '--yes']) {
+    const result = run(dir, 'update', action);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('symbolic link');
+    expect(bytes(dir, 'AGENTS.md')).toBe(UNWIRED_AGENTS);
+    expect(bytes(dir, 'CLAUDE.md')).toBe(UNWIRED_CLAUDE);
+    expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual(manifest);
+  }
+});
+
+it('[AC:upgrade] rejects a linked directory even when installing an absent leaf or applying an earlier plan', () => {
+  const dir = project({});
+  const planned = planInstall(dir, ['claude']);
+  mkdirSync(join(dir, '.claude'));
+  symlinkSync(dir, join(dir, '.claude/skills'), 'junction');
+  expect(() => planInstall(dir, ['claude'])).toThrow(/symbolic link/);
+  expect(() => applyInstall(planned)).toThrow(/symbolic link/);
+  expect(existsSync(join(dir, 'joycraft-entry'))).toBe(false);
+  expect(existsSync(join(dir, '.joycraft/installation.json'))).toBe(false);
 });
