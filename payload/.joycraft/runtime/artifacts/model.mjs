@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { lstat, mkdir, open, readFile, realpath, rename, unlink } from 'node:fs/promises';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { questionsFromBrief, saveAnswers } from './decisions.mjs';
@@ -203,7 +204,16 @@ export async function writeArtifact({ root = process.cwd(), path, html }) {
   const target = await checkedPath(root, path, { output: true });
   await mkdir(dirname(target), { recursive: true });
   await checkedPath(root, path, { output: true });
-  const file = await open(target, 'wx', 0o600);
+  let file;
+  try { file = await open(target, 'wx', 0o600); } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    // A build never overwrites a page: name the first free sibling path instead of the bare EEXIST.
+    const dot = path.lastIndexOf('.') > path.lastIndexOf('/') ? path.lastIndexOf('.') : path.length;
+    const candidate = n => `${path.slice(0, dot)}-${n}${path.slice(dot)}`;
+    let n = 2;
+    while (existsSync(resolve(root, candidate(n)))) n += 1;
+    throw new Error(`${path} already exists; build never overwrites a page. Use a new --out path, such as ${candidate(n)}.`);
+  }
   try { await file.writeFile(html); } finally { await file.close(); }
   return resolve(target);
 }
