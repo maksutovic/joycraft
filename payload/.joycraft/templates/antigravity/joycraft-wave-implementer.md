@@ -1,5 +1,5 @@
 ---
-name: joycraft-implementer
+name: joycraft-wave-implementer
 description: Fast, contract-strict implementation worker for a Joycraft parallel wave slice.
 tools:
   - read_file

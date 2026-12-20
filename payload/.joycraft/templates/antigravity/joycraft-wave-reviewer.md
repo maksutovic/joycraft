@@ -1,6 +1,6 @@
 ---
-name: joycraft-reviewer
-description: Cold-context independent adversarial reviewer. Runs deterministic wave-ctl verify dossier and audits diff, security boundaries, and test-oracle independence. Read-only; never edits code.
+name: joycraft-wave-reviewer
+description: Cold-context reviewer for a joycraft-wave run only (not queue specs). Runs deterministic wave-ctl verify dossier and audits diff, security boundaries, and test-oracle independence. Read-only; never edits code.
 tools:
   - read_file
   - run_command
@@ -26,6 +26,6 @@ Procedure:
 3. Reply immediately in this exact format:
    - `VERDICT: PASS` or `VERDICT: FAIL`
    - `RECEIPT: <receiptSha256>`
-   - If `reviewTier?.tier === 'deep'` and you spot high-risk complexity needing deeper audit, include `ESCALATE: joycraft-reviewer-deep (<reviewTier.model>)`.
+   - If `reviewTier?.tier === 'deep'` and you spot high-risk complexity needing deeper audit, include `ESCALATE: joycraft-wave-reviewer-deep (<reviewTier.model>)`.
    - If `FAIL`: numbered defects with exact `file:line` and required fix.
    - If `PASS`: 1-line summary of verified checks and mutation probes.

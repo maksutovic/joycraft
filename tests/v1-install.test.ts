@@ -149,10 +149,10 @@ describe('spec 12: install and update from the payload', () => {
     expect(existsSync(join(dir, '.agents/skills/joycraft-entry/SKILL.md'))).toBe(true);
     expect(existsSync(join(dir, '.agents/skills/joycraft-wave/SKILL.md'))).toBe(true);
     expect(existsSync(join(dir, '.joycraft/runtime/wave-ctl.mjs'))).toBe(true);
-    expect(existsSync(join(dir, '.agents/agents/joycraft-implementer.md'))).toBe(true);
-    expect(existsSync(join(dir, '.agents/agents/joycraft-reviewer.md'))).toBe(true);
-    expect(existsSync(join(dir, '.agents/agents/joycraft-reviewer-deep.md'))).toBe(true);
-    expect(existsSync(join(dir, '.agents/agents/joycraft-look.md'))).toBe(true);
+    for (const name of ['joycraft-implementer', 'joycraft-reviewer', 'joycraft-look', 'joycraft-wave-implementer', 'joycraft-wave-reviewer', 'joycraft-wave-reviewer-deep']) {
+      expect(existsSync(join(dir, `.agents/agents/${name}.md`)), name).toBe(true);
+    }
+    expect(existsSync(join(dir, '.agents/agents/joycraft-reviewer-deep.md'))).toBe(false);
     expect(existsSync(join(dir, '.joycraft/installation.json'))).toBe(true);
     expect(existsSync(join(dir, '.claude'))).toBe(false);
     expect(readManifest(dir)?.hosts).toEqual(['antigravity']);
@@ -160,34 +160,51 @@ describe('spec 12: install and update from the payload', () => {
     const expectedImplTools = 'tools:\n  - read_file\n  - edit_file\n  - write_file\n  - run_command\n  - send_message';
     const expectedReviewerTools = 'tools:\n  - read_file\n  - run_command\n  - send_message';
 
+    // The default agents follow the queue rules, like Claude Code's.
     const reviewer = readFileSync(join(dir, '.agents/agents/joycraft-reviewer.md'), 'utf8');
     expect(reviewer).toMatch(/^name: joycraft-reviewer$/m);
-    expect(reviewer).toMatch(/^model: flash$/m);
     expect(reviewer).toMatch(/^subagent: true$/m);
     expect(reviewer).toMatch(/^mainAgent: false$/m);
     expect(reviewer).not.toMatch(/^effort:/m);
-    expect(reviewer).toContain(expectedReviewerTools);
-    expect(reviewer).not.toContain('write_file');
-    expect(reviewer).not.toContain('edit_file');
-    expect(reviewer).toContain('wave-ctl.mjs verify');
+    expect(reviewer).toContain('dispatch-start.mjs');
+    expect(reviewer).toContain('.agents/skills/joycraft-verify/SKILL.md');
+    expect(reviewer).not.toContain('wave-ctl');
+    expect(reviewer).not.toMatch(/never re-run/i);
     expect(reviewer).not.toContain('.claude/skills/');
-
-    const deepReviewer = readFileSync(join(dir, '.agents/agents/joycraft-reviewer-deep.md'), 'utf8');
-    expect(deepReviewer).toMatch(/^name: joycraft-reviewer-deep$/m);
-    expect(deepReviewer).not.toMatch(/^model:/m);
-    expect(deepReviewer).toMatch(/^subagent: true$/m);
-    expect(deepReviewer).toMatch(/^mainAgent: false$/m);
-    expect(deepReviewer).toContain(expectedReviewerTools);
-    expect(deepReviewer).not.toContain('write_file');
-    expect(deepReviewer).not.toContain('edit_file');
-    expect(deepReviewer).toContain('wave-ctl.mjs verify');
-
     const implementer = readFileSync(join(dir, '.agents/agents/joycraft-implementer.md'), 'utf8');
     expect(implementer).toMatch(/^name: joycraft-implementer$/m);
     expect(implementer).toMatch(/^model: inherit$/m);
-    expect(implementer).toMatch(/^subagent: true$/m);
-    expect(implementer).toMatch(/^mainAgent: false$/m);
     expect(implementer).toContain(expectedImplTools);
+    expect(implementer).toContain('dispatch-start.mjs');
+    expect(implementer).toContain('completion.mjs submit');
+    expect(implementer).not.toContain('wave-ctl');
+
+    // The wave agents have their own names, and only the wave skill names them.
+    const waveReviewer = readFileSync(join(dir, '.agents/agents/joycraft-wave-reviewer.md'), 'utf8');
+    expect(waveReviewer).toMatch(/^name: joycraft-wave-reviewer$/m);
+    expect(waveReviewer).toMatch(/^model: flash$/m);
+    expect(waveReviewer).toContain(expectedReviewerTools);
+    expect(waveReviewer).not.toContain('write_file');
+    expect(waveReviewer).not.toContain('edit_file');
+    expect(waveReviewer).toContain('wave-ctl.mjs verify');
+    const deepReviewer = readFileSync(join(dir, '.agents/agents/joycraft-wave-reviewer-deep.md'), 'utf8');
+    expect(deepReviewer).toMatch(/^name: joycraft-wave-reviewer-deep$/m);
+    expect(deepReviewer).not.toMatch(/^model:/m);
+    expect(deepReviewer).toContain(expectedReviewerTools);
+    expect(deepReviewer).not.toContain('write_file');
+    expect(deepReviewer).toContain('wave-ctl.mjs verify');
+    const waveImplementer = readFileSync(join(dir, '.agents/agents/joycraft-wave-implementer.md'), 'utf8');
+    expect(waveImplementer).toMatch(/^name: joycraft-wave-implementer$/m);
+    expect(waveImplementer).toMatch(/^model: inherit$/m);
+    expect(waveImplementer).toContain(expectedImplTools);
+    const waveSkill = readFileSync(join(dir, '.agents/skills/joycraft-wave/SKILL.md'), 'utf8');
+    for (const name of ['joycraft-wave-implementer', 'joycraft-wave-reviewer', 'joycraft-wave-reviewer-deep']) expect(waveSkill).toContain(`\`${name}\``);
+    expect(waveSkill).not.toMatch(/`joycraft-(?:implementer|reviewer)`/);
+    expect(waveSkill).toContain('--receipt');
+    for (const skill of readdirSync(join(dir, '.agents/skills')).filter((name) => name !== 'joycraft-wave')) {
+      const text = readFileSync(join(dir, '.agents/skills', skill, 'SKILL.md'), 'utf8');
+      expect(text, skill).not.toMatch(/joycraft-wave-(?:implementer|reviewer)/);
+    }
 
     const look = readFileSync(join(dir, '.agents/agents/joycraft-look.md'), 'utf8');
     expect(look).toMatch(/^name: joycraft-look$/m);
@@ -199,11 +216,17 @@ describe('spec 12: install and update from the payload', () => {
     expect(look).not.toContain('model: haiku');
   });
 
-  it('non-antigravity hosts omit .agents/agents, while claude,antigravity receives both layouts', () => {
+  it('non-antigravity hosts omit .agents/agents and the wave files, while claude,antigravity receives both layouts', () => {
+    const wave = (path: string) => /^\.(?:agents|claude)\/skills\/joycraft-wave\/|^\.joycraft\/runtime\/wave-ctl\.mjs$|^\.joycraft\/templates\/antigravity\//.test(path);
     for (const host of ['codex', 'pi', 'omp', 'copilot', 'opencode', 'claude'] as Host[]) {
       const paths = filesForHosts([host]).map((file) => file.path);
       expect(paths.some((path) => path.startsWith('.agents/agents/')), host).toBe(false);
+      expect(paths.filter(wave), host).toEqual([]);
     }
+    const both = filesForHosts(['claude', 'antigravity']).map((file) => file.path);
+    expect(both).toContain('.agents/skills/joycraft-wave/SKILL.md');
+    expect(both).toContain('.joycraft/runtime/wave-ctl.mjs');
+    expect(both.some((path) => path.startsWith('.claude/skills/joycraft-wave/'))).toBe(false);
 
     const mixed = stack('node');
     const result = run(mixed, 'init', '.', '--harness', 'claude,antigravity', '--yes');
@@ -216,6 +239,30 @@ describe('spec 12: install and update from the payload', () => {
     expect(claudeLook).toContain('model: haiku');
     expect(agyLook).toContain('tools:\n  - read_file');
     expect(agyLook).toContain('model: flash');
+  });
+
+  it('update removes the wave files from a non-Antigravity install and backs up an edited one', () => {
+    const dir = stack('node');
+    applyInstall(planInstall(dir, ['codex']));
+    const manifest = readManifest(dir)!;
+    // An older release installed the wave files for every host.
+    const ctl = '.joycraft/runtime/wave-ctl.mjs';
+    const skill = '.agents/skills/joycraft-wave/SKILL.md';
+    mkdirSync(join(dir, '.agents/skills/joycraft-wave'), { recursive: true });
+    writeFileSync(join(dir, ctl), 'old wave-ctl\n');
+    writeFileSync(join(dir, skill), 'my edits\n');
+    const old = { ...manifest, files: [...manifest.files,
+      { path: ctl, sha256: createHash('sha256').update('old wave-ctl\n').digest('hex') },
+      { path: skill, sha256: createHash('sha256').update('shipped\n').digest('hex') }] };
+    writeFileSync(join(dir, '.joycraft/installation.json'), JSON.stringify(old));
+    const plan = planInstall(dir, ['codex']);
+    expect(plan.actions).toEqual(expect.arrayContaining([{ kind: 'remove', path: ctl, edited: false }, { kind: 'remove', path: skill, edited: true }]));
+    const result = applyInstall(plan);
+    expect(existsSync(join(dir, ctl))).toBe(false);
+    expect(existsSync(join(dir, skill))).toBe(false);
+    expect(readFileSync(join(dir, result.backup!, 'files', skill), 'utf8')).toBe('my edits\n');
+    expect(readManifest(dir)!.files.some((file) => file.path === ctl || file.path === skill)).toBe(false);
+    expect(doctor(dir).ok).toBe(true);
   });
 
   it('renderAntigravityAgent rejects missing frontmatter and unmapped tools or models', () => {

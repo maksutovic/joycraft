@@ -25,7 +25,7 @@ asks for the same consent.
 | Host | What Joycraft adds | Your step |
 |---|---|---|
 | Claude Code | `.claude/skills/joycraft-*`, `.claude/agents/joycraft-implementer.md` and `joycraft-reviewer.md` | Trust the folder when Claude Code asks |
-| Antigravity | `.agents/skills/joycraft-*`, `.agents/agents/joycraft-*.md` (`joycraft-reviewer` fast `flash` + `joycraft-reviewer-deep`), and `.joycraft/runtime/wave-ctl.mjs` | Trust the folder when Antigravity asks (tune reviewer model/paths via `joycraft.yaml` `review:`) |
+| Antigravity | `.agents/skills/joycraft-*`, `.agents/agents/joycraft-*.md` (the queue's `joycraft-implementer` and `joycraft-reviewer`, plus `joycraft-wave-implementer`, `joycraft-wave-reviewer` and `joycraft-wave-reviewer-deep` for the optional `joycraft-wave` skill), and `.joycraft/runtime/wave-ctl.mjs` | Trust the folder when Antigravity asks (tune wave reviewer model/paths via `joycraft.yaml` `review:`) |
 | Codex, Pi, Oh My Pi, GitHub Copilot CLI, OpenCode | `.agents/skills/joycraft-*` | Trust the folder when the host asks |
 | All | The runtime in `.joycraft/` and `.joycraft/installation.json` | Commit them with your project |
 
@@ -35,11 +35,13 @@ one Claude Code hook, the gate hook: see
 
 ### Antigravity review tiers
 
-In the optional Antigravity wave workflow, standard diffs run through the fast read-only `joycraft-reviewer`
-(`flash` tier) backed by deterministic checks in `wave-ctl.mjs verify`. High-risk
+Antigravity uses the Joycraft queue by default, with the same implementer and
+reviewer as the other hosts. In the optional `joycraft-wave` workflow, standard
+diffs run through the fast read-only `joycraft-wave-reviewer` (`flash` tier)
+backed by deterministic checks in `wave-ctl.mjs verify`. High-risk
 paths (`auth`, `security`, `crypto`, `migrations`, `billing`, `payments`, `rls`,
 `permissions`, `*.sql`), security flags, repeated review failures, or explicit
-deep-review requests automatically escalate to `joycraft-reviewer-deep`
+deep-review requests automatically escalate to `joycraft-wave-reviewer-deep`
 (`inherit` by default, or `pro`). Customize `review.model` (`auto`, `flash`,
 `inherit`, or `pro`), `review.escalateTo` (`inherit` or `pro`), and extra
 `review.highRiskPaths` globs in `joycraft.yaml` by asking your agent (for
