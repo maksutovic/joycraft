@@ -29,3 +29,17 @@ Exercise the CLI in disposable projects and inspect the shipped guidance. Use th
 ## Independence
 
 The handoff checks run against explicit review records and test projects. They do not use the entry-file writer or depend on accepting its upgrade behavior. Run this work separately while the upgrade is held. Neither a green gate nor this review authorizes release.
+
+## Decision needed
+
+Release hold. [Round three](review-2-r3.report.json) reproduced a failure
+when an accepted brief becomes a directory or symbolic link. Status exits
+without the affected spec ID or the simultaneous change in a code file.
+The [earlier scoped pass](review-2-r2.report.json) covered a different revision.
+Its command diagnostic follow-up is fixed. Keep [round one](review-2.report.json)
+as the record of the original command and queue-closure failures.
+
+A future repair should report unavailable declarations without following links,
+preserve every other recheck and withhold archive readiness when decisions are
+unreadable. The three-review limit has been reached. Leave the spec in review
+and retain each report. No owner acceptance or waiver has been requested.
