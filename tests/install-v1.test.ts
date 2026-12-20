@@ -315,6 +315,7 @@ describe('Joycraft 2.0 entry handoff', () => {
   it.each([
     ['indented end', '<!-- joycraft:managed -->\n- Old\n  <!-- /joycraft:managed -->\nOwner rule\n<!-- /joycraft:managed -->'],
     ['indented start', '<!-- joycraft:managed -->\nOwner rule\n\t' + BLOCK_194],
+    ['mixed line endings', '# Owner example\r~~~md\n' + BLOCK_194 + '\n~~~'],
     ['trailing note', BLOCK_194 + ' Keep this\nOwner rule\n<!-- /joycraft:managed -->'],
   ])('[AC:upgrade] %s leaves uncertain ownership for manual inspection', (_, fragment) => {
     const source = ABOVE + fragment + BELOW;
@@ -340,5 +341,24 @@ describe('Joycraft 2.0 entry handoff', () => {
     expect(result.status, result.stderr).toBe(0);
     expect(JSON.parse(result.stdout).managedBlock.updated).toBe(true);
     expect(bytes(dir, 'AGENTS.md')).toBe(ABOVE + example + '\nOwner rule\n' + currentBlock() + BELOW);
+  });
+
+  it.each(['~~~', '```'])('[AC:upgrade] respects a BOM before a %s fence or a real block', fence => {
+    const bom = '\uFEFF';
+    const example = [fence + 'md', BLOCK_194, fence, 'Owner rule'].join('\n');
+    for (const [source, expected] of [
+      [bom + example, bom + example],
+      [bom + example + '\n' + BLOCK_194, bom + example + '\n' + currentBlock()],
+      [bom + BLOCK_194 + BELOW, bom + currentBlock() + BELOW],
+    ]) {
+      const dir = project({ 'AGENTS.md': source });
+      expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+      for (const mode of ['--plan', '--yes']) {
+        const result = run(dir, 'update', '.', mode, '--json');
+        expect(result.status, result.stderr).toBe(0);
+        expect(JSON.parse(result.stdout).managedBlock.updated).toBe(source !== expected);
+        expect(bytes(dir, 'AGENTS.md')).toBe(mode === '--plan' ? source : expected);
+      }
+    }
   });
 });

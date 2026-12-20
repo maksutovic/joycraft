@@ -68,7 +68,8 @@ function claudeInstalled(root, hosts) {
 // Lines outside fenced code, so an example in a fence is not read as the map.
 export function proseLines(text) {
   let fence = null;
-  return text.split(/\r?\n/).map(line => {
+  // A file signature is not indentation. Keep physical line numbers for the updater.
+  return text.replace(/^\uFEFF/, '').split(/\r?\n/).map(line => {
     const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
     if (!fence) {
       if (!marker || (marker[0] === '`' && line.trimStart().slice(marker.length).includes('`'))) return line;
@@ -129,6 +130,9 @@ export function managedState(text) {
   // A malformed or indented marker could be the real boundary. Never guess
   // which owner text lies between two apparent matches.
   const markers = lines.flatMap((line, index) => /<!--\s*\/?\s*joycraft\s*:\s*managed\b/i.test(line) ? [index] : []);
+  // A bare CR can hide a fence opener on the preceding physical line.
+  // Only LF and CRLF have an unambiguous line index in the writer.
+  if (markers.length && /\r(?!\n)/.test(text)) return { state: 'changed', line: markers[0] + 1, ambiguous: true };
   if (markers.length) {
     const [open, close] = markers;
     if (markers.length !== 2 || lines[open] !== managedOpen || lines[close] !== managedClose) {

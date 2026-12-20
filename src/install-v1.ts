@@ -320,7 +320,8 @@ export async function refreshManagedBlock(dir: string, { backup, dryRun = false 
   if (blockState.state !== 'changed' || !blockState.range) return none;
   const { open, close } = blockState.range;
   const raw = text.split('\n');
-  const start = raw.slice(0, open).reduce((sum, line) => sum + line.length + 1, 0);
+  // The BOM belongs to the file, even when the block starts on line one.
+  const start = open === 0 && text.startsWith('\uFEFF') ? 1 : raw.slice(0, open).reduce((sum, line) => sum + line.length + 1, 0);
   const closeStart = raw.slice(0, close).reduce((sum, line) => sum + line.length + 1, 0);
   const end = closeStart + raw[close].replace(/\r$/, '').length;
   const eol = raw[open].endsWith('\r') ? '\r\n' : '\n';
