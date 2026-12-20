@@ -1,8 +1,8 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { BACKUP_ROOT, MANIFEST_PATH, readManifest } from './install-v1.js';
-import { MIGRATION_RECORD } from './legacy-07.js';
+import { BACKUP_ROOT, MANIFEST_PATH, inside, payloadEntry, readManifest, restoreTarget } from './install-v1.js';
+import { MIGRATION_RECORD, checkMigrationPaths } from './legacy-07.js';
 import { sha256 } from './payload.js';
 
 interface Record07 { moves: { from: string; to: string }[]; settingsBackup: string | null; installBackup: string | null }
@@ -35,12 +35,6 @@ function gateHookIn(root: string): boolean {
     && group.hooks.some((hook: any) => hook?.type === 'command' && hook.command === GATE_HOOK_COMMAND));
 }
 
-function inside(root: string, path: string): string {
-  const full = resolve(root, path);
-  if (full !== root && !full.startsWith(root + sep)) throw new Error(`Path escapes the project: ${path}`);
-  return full;
-}
-
 function filesUnder(root: string, dir: string): string[] {
   const full = inside(root, dir);
   if (!existsSync(full)) return [];
@@ -48,6 +42,22 @@ function filesUnder(root: string, dir: string): string[] {
     const path = join(dir, name);
     return statSync(inside(root, path)).isDirectory() ? filesUnder(root, path) : [path];
   });
+}
+
+function migrationRecord(root: string, backup: string): Record07 {
+  const file = inside(root, join(backup, MIGRATION_RECORD));
+  const record = JSON.parse(readFileSync(file, 'utf8')) as Record07;
+  checkMigrationPaths(root, backup, record);
+  if (record.installBackup) {
+    if (record.installBackup !== join(backup, 'install')) throw new Error('Unexpected installation backup');
+    const files = join(record.installBackup, 'files');
+    for (const path of filesUnder(root, files)) {
+      const target = relative(files, path).split(sep).join('/');
+      if (!restoreTarget(target)) throw new Error(`Unexpected restoration path: ${target}`);
+      inside(root, target);
+    }
+  }
+  return record;
 }
 
 /** Migration backups, newest last. */
@@ -65,10 +75,10 @@ export function planRollback(dir: string, stamp?: string, { force = false } = {}
   const name = stamp ? all.find((item) => item === stamp || item === `migrate-${stamp}`) : all.at(-1);
   if (!name) throw new Error(stamp ? `No migration backup ${stamp} in ${BACKUP_ROOT}/` : `No migration backup in ${BACKUP_ROOT}/`);
   const backup = join(BACKUP_ROOT, name);
-  const record = JSON.parse(readFileSync(join(root, backup, MIGRATION_RECORD), 'utf8')) as Record07;
+  const record = migrationRecord(root, backup);
   const restore: string[] = []; const blocked: string[] = []; const remove: string[] = []; const edited: string[] = [];
   const manifest = readManifest(root);
-  for (const file of manifest?.files ?? []) {
+  for (const file of manifest?.files.filter(payloadEntry) ?? []) {
     const full = inside(root, file.path);
     if (!existsSync(full)) continue;
     if (sha256(readFileSync(full)) === file.sha256 || force) remove.push(file.path);
@@ -105,7 +115,7 @@ function prune(root: string, path: string): void {
 /** Restore the migration backup and remove the 1.0 install. The backup is never deleted. */
 export function applyRollback(plan: RollbackPlan): void {
   const { root } = plan;
-  const record = JSON.parse(readFileSync(join(root, plan.backup, MIGRATION_RECORD), 'utf8')) as Record07;
+  const record = migrationRecord(root, plan.backup);
   // Before the runtime goes, its own `hook --off` takes the gate Stop hook out of the user's settings,
   // so no hook is left to run a missing file. With a settings backup, the restore below replaces the file.
   if (plan.gateHook && existsSync(join(root, GATE))) {

@@ -96,6 +96,7 @@ const guardDone = (answer: GuardAnswer | undefined): string[] => answer === 'rem
 
 async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update'): Promise<void> {
   const root = resolve(dir);
+  if (opts.plan && opts.recover) throw new Error('--plan cannot be combined with --recover. Recovery changes files.');
   if (opts.recover) {
     const migrated = recoverLegacy(root);
     const result = migrated ? null : recoverInstall(root);

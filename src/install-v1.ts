@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { detectGuard, withoutGuard, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
+import { GUARD_FILES, detectGuard, withoutGuard, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { filesForHosts, HOSTS, payloadRoot, readPin, sha256, type Host } from './payload.js';
 
 export const MANIFEST_PATH = '.joycraft/installation.json';
@@ -43,7 +43,7 @@ export interface Plan {
   guardAnswer?: GuardAnswer;
 }
 
-function inside(root: string, path: string): string {
+export function inside(root: string, path: string): string {
   const base = resolve(root);
   const full = resolve(base, path);
   if (full === base || !full.startsWith(base + sep)) throw new Error(`Path escapes the project: ${path}`);
@@ -73,7 +73,7 @@ function readBytes(root: string, path: string): Buffer | null {
 
 // A stale inventory is evidence of an old install, not authority over an arbitrary
 // project file. Only consider paths the payload writer can own, even for removals.
-function payloadEntry(file: InstalledManifest['files'][number]): boolean {
+export function payloadEntry(file: InstalledManifest['files'][number]): boolean {
   const name = file?.path;
   if (typeof name !== 'string' || /[\\:\0]/.test(name)
     || name.split('/').some(part => !part || part === '.' || part === '..')) return false;
@@ -236,12 +236,42 @@ export function applyInstall(plan: Plan, { backupName = `update-${stamp()}` } = 
   return { backup: saved.length ? backup : null, written, removed, conflicts: plan.actions.filter((action) => action.kind === 'conflict').map((action) => action.path) };
 }
 
+// Restoring a backup also covers files the installer explicitly saved
+// before editing them, such as the ignore list and an opted-in legacy guard.
+export function restoreTarget(path: string): boolean {
+  return payloadEntry({ path, sha256: '' })
+    || [MANIFEST_PATH, '.gitignore', GUARD_SETTINGS, ...GUARD_FILES].includes(path);
+}
+
+function checkRecovery(root: string, value: unknown): asserts value is {
+  schemaVersion: 1; backup: string; saved: string[]; created: string[];
+} {
+  const journal = value as Partial<{ schemaVersion: number; backup: string; saved: string[]; created: string[] }>;
+  const invalid = () => new Error('Invalid update journal or backup. Review the interrupted update before recovery.');
+  if (journal?.schemaVersion !== 1 || typeof journal.backup !== 'string'
+    || !/^\.joycraft-backups\/(?:update-[\w.-]+|migrate-[\w.-]+\/install)$/.test(journal.backup.split(sep).join('/'))
+    || !Array.isArray(journal.saved) || !Array.isArray(journal.created)) throw invalid();
+  const paths = [...journal.saved, ...journal.created];
+  if (new Set(paths).size !== paths.length) throw invalid();
+  // Evaluate every destination, including the last removal, before writing anything.
+  for (const path of journal.saved) {
+    if (!restoreTarget(path) || !readBytes(root, join(journal.backup, 'files', path))) throw invalid();
+    readBytes(root, path);
+  }
+  for (const path of journal.created) {
+    if (!payloadEntry({ path, sha256: '' })) throw invalid();
+    readBytes(root, path);
+  }
+  readBytes(root, MANIFEST_PATH);
+}
+
 /** Undo an interrupted apply: restore every saved file and delete files it created. */
 export function recoverInstall(dir: string): { restored: number; deleted: number } {
   const root = resolve(dir);
   const bytes = readBytes(root, JOURNAL_PATH);
   if (!bytes) return { restored: 0, deleted: 0 };
-  const journal = JSON.parse(bytes.toString('utf8')) as { backup: string; saved: string[]; created: string[] };
+  const journal: unknown = JSON.parse(bytes.toString('utf8'));
+  checkRecovery(root, journal);
   for (const path of journal.saved) copyFileSync(inside(root, join(journal.backup, 'files', path)), inside(root, path));
   for (const path of journal.created) rmSync(inside(root, path), { force: true });
   if (!journal.saved.includes(MANIFEST_PATH)) rmSync(inside(root, MANIFEST_PATH), { force: true });

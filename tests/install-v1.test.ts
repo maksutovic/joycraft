@@ -452,3 +452,72 @@ it('[AC:upgrade] rejects a linked directory even when installing an absent leaf 
   expect(existsSync(join(dir, 'joycraft-entry'))).toBe(false);
   expect(existsSync(join(dir, '.joycraft/installation.json'))).toBe(false);
 });
+
+it('[AC:upgrade] neither order of plan and recover applies an interrupted update', () => {
+  const journal = '.joycraft/local/update-journal.json';
+  const file = '.joycraft/runtime/old.mjs';
+  const backup = '.joycraft-backups/update-test';
+  const data = JSON.stringify({ schemaVersion: 1, backup, saved: [file], created: [] });
+  const dir = project({ [journal]: data, [file]: 'new', [backup + '/files/' + file]: 'original' });
+  for (const command of ['update', 'init']) {
+    for (const args of [['--recover', '--plan'], ['--plan', '--recover']]) {
+      const result = run(dir, command, ...args, '--json');
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain('--plan');
+      expect(bytes(dir, journal)).toBe(data);
+      expect(bytes(dir, file)).toBe('new');
+    }
+  }
+  expect(run(dir, 'update', '--recover').status).toBe(0);
+  expect(bytes(dir, file)).toBe('original');
+  expect(existsSync(join(dir, journal))).toBe(false);
+});
+
+it('[AC:upgrade] preflights all recovery paths before restoring or removing any file', () => {
+  const journal = '.joycraft/local/update-journal.json';
+  const migrated = '.joycraft/local/migrate-journal.json';
+  const backup = '.joycraft-backups/update-test';
+  const old = '.joycraft-backups/migrate-test';
+  const file = '.joycraft/runtime/example.mjs';
+  const base = { schemaVersion: 1, backup, saved: [file], created: [] };
+  for (const change of [
+    { created: ['CLAUDE.md'] }, { saved: [file, 'AGENTS.md'] },
+    { saved: [file, '.joycraft/runtime/../../AGENTS.md'] },
+    { saved: [file, '.joycraft/runtime/missing.mjs'] }, { backup: '../other' },
+    { created: ['.claude/settings.json'] }, { saved: [file, file] },
+  ]) {
+    const data = JSON.stringify({ ...base, ...change });
+    const dir = project({ [journal]: data, [file]: 'new', [backup + '/files/' + file]: 'original',
+      'AGENTS.md': UNWIRED_AGENTS, 'CLAUDE.md': UNWIRED_CLAUDE, [backup + '/files/AGENTS.md']: 'stale' });
+    expect(run(dir, 'update', '--recover').status, data).not.toBe(0);
+    expect(bytes(dir, journal)).toBe(data);
+    expect(bytes(dir, file)).toBe('new');
+    expect(bytes(dir, 'AGENTS.md')).toBe(UNWIRED_AGENTS);
+    expect(bytes(dir, 'CLAUDE.md')).toBe(UNWIRED_CLAUDE);
+  }
+  const move = { from: 'CLAUDE.md', to: old + '/archive/CLAUDE.md' };
+  const data = JSON.stringify({ schemaVersion: 1, backup: old, moves: [move], settingsBackup: null });
+  const dir = project({ [journal]: JSON.stringify(base), [file]: 'new', [backup + '/files/' + file]: 'original',
+    [migrated]: data, [move.to]: 'old instructions' });
+  expect(run(dir, 'update', '--recover').status).not.toBe(0);
+  expect(existsSync(join(dir, 'CLAUDE.md'))).toBe(false);
+  expect(bytes(dir, file)).toBe('new');
+  expect(bytes(dir, migrated)).toBe(data);
+});
+
+it('[AC:upgrade] keeps an unexpected project entry in a migration backup out of rollback', () => {
+  const backup = '.joycraft-backups/migrate-test';
+  const metadata = { schemaVersion: 1, moves: [], installBackup: backup + '/install', settingsBackup: null };
+  const dir = project({
+    'AGENTS.md': UNWIRED_AGENTS,
+    [backup + '/migration.json']: JSON.stringify(metadata),
+    [backup + '/install/files/AGENTS.md']: 'stale',
+  });
+  applyInstall(planInstall(dir, ['codex']));
+  const before = bytes(dir, '.joycraft/installation.json');
+  const result = run(dir, 'rollback', '--yes');
+  expect(result.status).not.toBe(0);
+  expect(result.stderr).toContain('Unexpected restoration path');
+  expect(bytes(dir, 'AGENTS.md')).toBe(UNWIRED_AGENTS);
+  expect(bytes(dir, '.joycraft/installation.json')).toBe(before);
+});

@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import installInventory from './data/install-inventory.json';
-import { applyInstall, BACKUP_ROOT, formatPlan, planInstall, recoverInstall, type ApplyResult, type Plan } from './install-v1.js';
+import { applyInstall, BACKUP_ROOT, inside, formatPlan, planInstall, recoverInstall, type ApplyResult, type Plan } from './install-v1.js';
 import { type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { sha256, type Host } from './payload.js';
 
@@ -24,12 +24,6 @@ const LEGACY_ONLY_SKILLS = ['add-context', 'add-fact', 'bugfix', 'collaborative-
 
 // Every file each published 0.7.x release writes, by path (scripts/build-install-inventory.mjs).
 const knownHashes = (): { files: Record<string, string[]> } => installInventory;
-
-function inside(root: string, path: string): string {
-  const full = resolve(root, path);
-  if (full !== root && !full.startsWith(root + sep)) throw new Error(`Path escapes the project: ${path}`);
-  return full;
-}
 
 function walk(root: string, dir = ''): string[] {
   let names: string[];
@@ -212,12 +206,39 @@ export function migrateLegacy(plan: LegacyPlan, { keep = [] as string[], guardAn
   return { backup, archived: moves.map((item) => item.from), keptCustom, install: result };
 }
 
+/** Only restore files that the old installer could have archived, from this exact backup. */
+export function checkMigrationPaths(root: string, backup: string, record: {
+  moves: { from: string; to: string }[]; settingsBackup: string | null;
+}): void {
+  const invalid = () => new Error('Invalid migration paths. Review the migration backup before restoring files.');
+  if (typeof backup !== 'string' || !/^\.joycraft-backups\/migrate-[\w.-]+$/.test(backup.split(sep).join('/'))
+    || !Array.isArray(record.moves)) throw invalid();
+  const seen = new Set<string>();
+  for (const { from, to } of record.moves) {
+    if (typeof from !== 'string' || from.includes('\\') || from.split('/').some(part => !part || part === '..' || part === '.')
+      || !ownedRoots.some(pattern => pattern.test(from)) || seen.has(from)
+      || to !== join(backup, 'archive', from)) throw invalid();
+    seen.add(from);
+    inside(root, from);
+    const archived = lstatSync(inside(root, to), { throwIfNoEntry: false });
+    if (archived && !archived.isFile()) throw invalid();
+  }
+  if (record.settingsBackup !== null) {
+    if (record.settingsBackup !== join(backup, 'files', '.claude/settings.json')) throw invalid();
+    inside(root, record.settingsBackup);
+    inside(root, '.claude/settings.json');
+  }
+}
+
 /** Put an interrupted migration back to the tree it started from. */
 export function recoverLegacy(dir: string): boolean {
   const root = resolve(dir);
-  if (!existsSync(join(root, MIGRATE_JOURNAL))) return false;
+  const file = inside(root, MIGRATE_JOURNAL);
+  if (!existsSync(file)) return false;
+  const journal = JSON.parse(readFileSync(file, 'utf8'));
+  if (journal?.schemaVersion !== 1) throw new Error('Invalid migration journal');
+  checkMigrationPaths(root, journal.backup, journal);
   recoverInstall(root);
-  const journal = JSON.parse(readFileSync(join(root, MIGRATE_JOURNAL), 'utf8')) as { backup: string; moves: { from: string; to: string }[]; settingsBackup: string | null };
   for (const { from, to } of journal.moves) if (existsSync(inside(root, to)) && !existsSync(inside(root, from))) move(root, to, from);
   if (journal.settingsBackup && existsSync(inside(root, journal.settingsBackup))) copyFileSync(inside(root, journal.settingsBackup), join(root, '.claude/settings.json'));
   rmSync(join(root, MIGRATE_JOURNAL));
