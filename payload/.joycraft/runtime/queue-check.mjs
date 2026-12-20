@@ -446,6 +446,15 @@ export function checkQueue({ root = process.cwd(), queuePath }) {
   return { queuePath, skipped: false, gaps };
 }
 
+/**
+ * The open-decision holds of a queue, as queue-check reports them: one gap per spec and
+ * decision. Dispatch readiness and the coordinator's next step read the same list.
+ * A queue that does not validate holds nothing here; its own checks report it.
+ */
+export function decisionHolds({ root = process.cwd(), queuePath }) {
+  try { return checkQueue({ root, queuePath }).gaps.filter(item => item.kind === 'open-decision'); } catch { return []; }
+}
+
 export function main(argv = process.argv.slice(2)) {
   const usage = 'Usage: queue-check.mjs --queue <queue> [--root <project>]';
   const flags = {};

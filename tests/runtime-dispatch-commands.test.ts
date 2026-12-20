@@ -77,6 +77,18 @@ describe('task startup commands', () => {
     expect(run.status, run.stderr).toBe(0);
   });
 
+  // 2.0 S9: readiness agrees with queue-check: a spec an open decision holds is not ready, and next does not start it.
+  it('[AC:2.0-readiness] an open brief decision that holds the spec makes implementer startup not ready, with the hold in short output', () => {
+    const project = fixture({ focused: 'pnpm test {files}' });
+    put(join(project.root, folder, 'brief.md'), '---\ndecisions: [{"id":"surplus","status":"open"}]\n---\n# Brief\n\n## Goal\n\nText.\n');
+    git(project.root, 'commit', '-q', '-am', 'open decision');
+    const held = start(project, 'implementer');
+    expect(held.status).toBe(2);
+    expect(held.output.ready).toBe(false);
+    expect(held.output.holds).toEqual([expect.stringContaining('open decision surplus')]);
+    expect(held.output.next).not.toContain('--role implementer');
+  });
+
   it('[AC:spec-5-3] without tests.focused or without check inputs, focused is null with a note and startup succeeds', () => {
     const noConfig = start(fixture({}), 'implementer');
     expect(noConfig.status).toBe(0);

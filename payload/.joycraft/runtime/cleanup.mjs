@@ -297,8 +297,9 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
   const findings = [], skipped = [];
 
   const status = projectStatus({ root });
-  for (const item of status.readyToArchive) {
-    findings.push({ check: 'unarchived', path: item.folder, detail: `Every spec is done, but the feature is still in ${features}.${item.openDecisions.length ? ` Open decisions: ${item.openDecisions.join(', ')}.` : ''}`, fix: 'Archive it at session end (archive.mjs), after carrying durable facts into the context home.' });
+  for (const item of [...status.readyToArchive, ...(status.notReadyToArchive ?? [])]) {
+    const blocked = item.blockers?.length ? ` Before the archive: ${item.blockers.join('; ')}.` : '';
+    findings.push({ check: 'unarchived', path: item.folder, detail: `Every spec is done, but the feature is still in ${features}.${blocked}`, fix: 'Archive it at session end (archive.mjs), after carrying durable facts into the context home.' });
   }
   for (const item of status.drift) findings.push({ check: 'status-drift', path: item.file, detail: `Queue says ${item.queue}, frontmatter says ${item.frontmatter}.`, fix: item.fixable ? 'Run status.mjs --fix.' : item.reason });
 

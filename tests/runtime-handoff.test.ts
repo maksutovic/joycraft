@@ -94,6 +94,8 @@ it('[AC:handoff] reports exact changed and unavailable paths without reopening, 
   put(`${folder}/specs/review-1.report.json`, '{}');
   const missing = status();
   expect(missing.unreadReports).toHaveLength(1);
+  expect(missing.readyToArchive).toEqual([]);
+  expect(missing.notReadyToArchive[0].blockers).toEqual([`spec 1's accepted report ${folder}/specs/review-1.report.json is changed`]);
   expect(missing.recheck[0].unavailable).toEqual([`${folder}/specs/review-1.report.json`]);
 });
 
@@ -147,7 +149,9 @@ it('[AC:handoff] distinguishes invalid decisions from an open decision in a read
   expect(status().readyToArchive).toEqual([]);
   put(brief, `---\ndecisions: [{"id":"D1","status":"open"}]\n---\n${body}`);
   const valid = status();
-  expect(valid.readyToArchive).toEqual([{ feature: 'parts', folder, openDecisions: ['D1'] }]);
+  // 2.0 (Neon S5): an open decision blocks the archive, so the feature is not ready; it is listed with its blockers.
+  expect(valid.readyToArchive).toEqual([]);
+  expect(valid.notReadyToArchive).toEqual([{ feature: 'parts', folder, openDecisions: ['D1'], blockers: ['open decision D1'] }]);
   expect(valid.unreadDecisions ?? []).toEqual([]);
 });
 
