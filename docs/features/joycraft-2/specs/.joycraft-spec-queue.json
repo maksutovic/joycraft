@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-native.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -215,6 +215,10 @@
       },
       "submitted": {
         "at": "2026-12-20T04:49:22.023Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/joycraft-2/specs/review-1-r7.report.json",
+        "sha256": "4f241844eeb12e6fb07b07e122510458826e2541bb30ba78f7a2b510f7039fda"
       }
     },
     {
