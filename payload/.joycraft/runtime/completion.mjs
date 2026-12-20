@@ -2,11 +2,11 @@ import { closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readF
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { commandArgv, receiptFooter } from './evidence.mjs';
+import { commandArgv, measuredCount, receiptFooter } from './evidence.mjs';
 import { readConfig } from './config.mjs';
 import { changedSinceBase, nextCommand } from './coordinator.mjs';
 import { gitState, noGitCommit } from './kickoff.mjs';
-import { briefDecisionRecords, canonical, isObject, isSha256, localPath, nonempty, parseJson, readLocal, readQueue, relativePath, requireValue, sha256, snapshot, subjectIdentity, validateIndependentReview, validateNativeActor } from './identity.mjs';
+import { briefDecisionRecords, canonical, isObject, isSha256, localPath, nonempty, parseJson, proofPlan, readLocal, readQueue, relativePath, requireValue, sha256, snapshot, subjectIdentity, validateIndependentReview, validateNativeActor } from './identity.mjs';
 
 export { snapshot } from './identity.mjs';
 
@@ -63,6 +63,7 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
   requireValue(!subject.inputs.some(input => input.path === reportPath), 'Report cannot be a bound verification input');
   for (const flow of report.flows) {
     requireValue(isObject(flow) && flow.subjectIdentity === subject.identity && Array.isArray(flow.observations), 'Flow evidence must match the reviewed subject');
+    let proofPrefix;
     for (const observation of flow.observations) {
       requireValue(isObject(observation) && Array.isArray(observation.receipts), 'Observation needs receipt references');
       const footers = [];
@@ -75,16 +76,40 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
         requireValue(sha256(bytes) === receipt.sha256, `Receipt is missing or changed: ${receiptPath}`);
         if (observation.result === 'PASS') {
           const footer = receiptFooter(bytes);
-          if (footer !== null) footers.push(footer);
+          if (footer !== null) footers.push({ run: footer, bytes, receiptPath });
         }
       }
       // Extra red fault receipts are useful, but at least one captured run must back the claim.
+      if (observation.result !== 'PASS') continue;
+      const argv = observation.command?.argv;
+      const matches = footers.filter(({ run }) => run && run.exitCode === 0 && run.timedOut === false
+        && run.patch === undefined && canonical(run.argv) === canonical(argv));
       if (footers.length) {
-        const argv = observation.command?.argv;
         if (!commandArgv(argv)) throw refused(new Error(`Flow ${flow.id} needs the executed command argv.`));
-        const match = footers.some(run => run && run.exitCode === 0 && run.timedOut === false
-          && run.patch === undefined && JSON.stringify(run.argv) === JSON.stringify(argv));
-        if (!match) throw refused(new Error(`Flow ${flow.id} needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.`));
+        if (!matches.length) throw refused(new Error(`Flow ${flow.id} needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.`));
+      }
+      for (const criterion of subject.criteria) {
+        if (!Array.isArray(flow.criteria) || !flow.criteria.includes(criterion.id)) continue;
+        if (criterion.proof) {
+          const structural = observation.kind === 'structural';
+          const suffix = structural ? '-lean.log' : '-bridge.log';
+          const receipt = matches[0]?.receiptPath;
+          const directory = path.posix.join(path.posix.dirname(path.posix.dirname(state.queuePath)), 'reviews', 'receipts');
+          const prefix = receipt?.slice(0, -suffix.length);
+          const plan = proofPlan(subject, criterion, prefix);
+          if (flow.criteria.length !== 1 || flow.observations.length !== 2 || matches.length !== 1
+            || !receipt.endsWith(suffix) || path.posix.dirname(receipt) !== directory || (proofPrefix && prefix !== proofPrefix)
+            || matches[0].run.proofBinding !== plan.binding || canonical(argv) !== canonical(structural ? plan.lean : plan.bridge)) {
+            throw refused(new Error(`${criterion.id} needs both current proof.mjs captures from one review attempt under ${directory}.`));
+          }
+          proofPrefix = prefix;
+        }
+        if (observation.kind !== 'runtime' || (!criterion.proof && !criterion.minExecutions)) continue;
+        const minimum = criterion.minExecutions ?? 1;
+        if (flow.criteria.length !== 1 || !Number.isSafeInteger(observation.executions) || observation.executions < minimum
+          || matches.length !== 1 || measuredCount(matches[0].bytes, criterion.id) !== observation.executions) {
+          throw refused(new Error(`${criterion.id} needs executions >= ${minimum} matching one captured joycraft-count line for that path.`));
+        }
       }
     }
   }
@@ -197,7 +222,7 @@ function commandParts(text) {
 /** A spec review runs the spec's own tests; the recorded gate and full commands
  * run at the review boundary or wave end. A report that ran one, or one part of a
  * chained one, is refused (exit 2). */
-function refuseGateRuns(root, report) {
+export function refuseGateRuns(root, report) {
   let tests;
   // A joycraft.yaml that does not parse never passes: the gate it records is unknown.
   try { tests = readConfig(root).tests; } catch (error) { throw refused(new Error(`joycraft.yaml does not parse, so the recorded tests.gate is unknown; fix joycraft.yaml and check the report again (${error.message})`)); }

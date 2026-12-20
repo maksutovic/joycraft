@@ -402,7 +402,7 @@
       "id": 3,
       "file": "03-proof.md",
       "depends_on": [],
-      "status": "todo",
+      "status": "in-review",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -536,6 +536,9 @@
             ]
           }
         ]
+      },
+      "submitted": {
+        "at": "2026-12-20T05:55:15.329Z"
       }
     }
   ]

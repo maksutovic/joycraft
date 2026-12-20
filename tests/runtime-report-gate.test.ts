@@ -170,7 +170,7 @@ describe('report gate parts of a chained gate (1.9.2 spec 1)', () => {
 });
 
 describe('evidence for the claimed path', () => {
-  it('[AC:actual-exercise] a fallback cannot supply the live count, even with one shared green test run', () => {
+  it('[AC:measure] [AC:actual-exercise] a fallback cannot supply the live count, even with one shared green test run', () => {
     for (const invalid of [0, -1, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
       expect(() => fixture({ argv: ['node', 'live'], minExecutions: invalid })).toThrow();
     }
@@ -191,6 +191,21 @@ describe('evidence for the claimed path', () => {
       expect(result.stderr).toContain('spec-1-1');
     }
     expect(check(7, true).status).not.toBe(0);
+    const body = (id: string, count: number) => 'joycraft-count: ' + JSON.stringify({ id, executions: count }) + '\n';
+    const footer = 'joycraft-evidence: ' + JSON.stringify({ argv: ['node', 'live'], exitCode: 0, timedOut: false }) + '\n';
+    const capture = (out: string) => {
+      const path = '.joycraft/local/receipt.log';
+      put(join(root, path), out + footer);
+      for (const flow of [live, fallback]) flow.observations[0].receipts = [{ path, sha256: hash(out + footer) }];
+    };
+    expect(check(2).status).not.toBe(0);
+    const valid = body('spec-1-1', 2);
+    for (const bad of ['', body('fallback', 2), body('spec-1-1', 0), valid + valid, valid + 'joycraft-count: bad\n']) {
+      capture(bad);
+      expect(check(2).status).not.toBe(0);
+    }
+    capture(valid);
+    expect(check(3).status).not.toBe(0);
     expect(check(2).status).toBe(0);
     expect(finalize(root).status).toBe(0);
   });

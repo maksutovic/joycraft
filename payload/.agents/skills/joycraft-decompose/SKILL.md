@@ -18,6 +18,9 @@ the reviewer. For journeys, require a connected check through the critical
 intermediate state and any promised persistence or recovery. When a fallback
 can hide zero use of a required capability, separate the two criteria.
 Give the live criterion `minExecutions: 1` or the agreed higher minimum.
+For requested proofs or consequential universal rules, isolate the invariant.
+Follow `node .joycraft/runtime/proof.mjs --help` to declare `proof` when applicable.
+Surface unsupported requests.
 
 Use `.joycraft/templates/spec.md` and `queue.json` as small starting
 points. Keep each spec independently testable and put requirement text in stable

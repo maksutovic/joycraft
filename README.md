@@ -8,9 +8,8 @@ Joycraft keeps project knowledge available to your coding agent across sessions.
 For everyday work, the agent uses that context and its normal tools. For larger
 changes, Joycraft tracks a queue and asks a second agent to check each step.
 
-**2.0 candidate on hold.** Do not upgrade a working project from this branch.
-A list containing a fenced code example can confuse the entry-file updater.
-The published package is unchanged.
+**2.0 release candidate.** These instructions describe the candidate. Review
+the upgrade plan before changing a working project.
 
 ## Install: paste this into your coding agent
 
@@ -375,8 +374,28 @@ When a fallback can make the suite green without using the real capability,
 give the live path a separate criterion. Set `minExecutions` to a positive
 integer. Require the test to count successful uses, and have the reviewer
 record `executions` in that flow. Count skips and fallback separately. The
-runtime checks the reported count and matching command receipts. The test and
-reviewer still have to establish which path ran.
+test must emit one line such as `joycraft-count: {"id":"live","executions":2}`
+using its criterion ID and measured count. Joycraft checks the count against the
+captured command output. The reviewer checks which path the test exercised.
+
+#### When a proof helps
+
+Ask for a formal proof of a specific rule, such as “For all natural numbers
+of available rows and page sizes, return the smaller number.” The planner
+also considers high-impact invariants when writing a spec. Ordinary changes
+need no proof tooling.
+
+With Lean 4 on PATH, the builder and independent reviewer each run the proof
+command in their dispatch packet. The first check compares the named theorem
+in a self-contained model with the proposition fixed in the queue. The second
+runs a focused test against the application. Both need current receipts. A
+failed run gives feedback for a repair and fresh attempt. Missing tools leave
+the claim unverified. The runtime help for `proof.mjs` includes a queue example.
+
+Use trusted project code. The checker executes Lean and the specified test.
+The theorem covers the model under its assumptions. Reviewers must check the
+translation, including real data types, limits and the test's ability to catch
+a faulty implementation. Keep integration and user journey checks separate.
 
 At a handoff, status lists `recheck` for accepted specs whose declared files
 changed or became unavailable. Rerun the affected checks before relying on

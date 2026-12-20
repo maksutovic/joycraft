@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
@@ -95,6 +95,60 @@ it('[AC:handoff] reports exact changed and unavailable paths without reopening, 
   const missing = status();
   expect(missing.unreadReports).toHaveLength(1);
   expect(missing.recheck[0].unavailable).toEqual([`${folder}/specs/review-1.report.json`]);
+});
+
+it('[AC:handoff] a shared brief that cannot be read preserves both rechecks and leaves archive readiness unknown', () => {
+  const { root, put, status, git } = project();
+  const brief = `${folder}/brief.md`;
+  const file = join(root, brief);
+  const original = readFileSync(file, 'utf8');
+  const accepted = readFileSync(join(root, queue), 'utf8');
+  put('part1.js', 'changed');
+  put('copy.md', original);
+  rmSync(file);
+  for (const replace of [
+    () => mkdirSync(file),
+    () => symlinkSync(join(root, 'copy.md'), file),
+    () => symlinkSync(join(root, 'missing.md'), file),
+    () => symlinkSync(join(root, folder), file, 'dir'),
+    () => {}, // missing
+  ]) {
+    replace();
+    const before = git('status', '--porcelain');
+    const report = status();
+    expect(report.recheck).toEqual([
+      expect.objectContaining({ specId: 1, paths: ['part1.js'], unavailable: [brief] }),
+      expect.objectContaining({ specId: 2, paths: [], unavailable: [brief] }),
+    ]);
+    expect(report.readyToArchive).toEqual([]);
+    expect(report.unreadDecisions).toMatchObject([{ feature: 'parts', path: brief }]);
+    expect(readFileSync(join(root, queue), 'utf8')).toBe(accepted);
+    expect(git('status', '--porcelain')).toBe(before);
+    rmSync(file, { recursive: true, force: true });
+  }
+  put(brief, original);
+  const restored = status();
+  expect(restored.readyToArchive).toEqual([{ feature: 'parts', folder, openDecisions: [] }]);
+  expect(restored.recheck).toMatchObject([{ specId: 1, paths: ['part1.js'], unavailable: [] }]);
+});
+
+it('[AC:handoff] distinguishes invalid decisions from an open decision in a readable brief', () => {
+  const { root, put, status } = project();
+  const brief = `${folder}/brief.md`;
+  const body = readFileSync(join(root, brief), 'utf8');
+  for (const decisions of ['[invalid]', '[{"status":"open"}]']) {
+    put(brief, `---\ndecisions: ${decisions}\n---\n${body}`);
+    const invalid = status();
+    expect(invalid.readyToArchive).toEqual([]);
+    expect(invalid.unreadDecisions).toMatchObject([{ feature: 'parts', path: brief, reason: expect.stringMatching(/decision/i) }]);
+    expect(invalid.recheck).toMatchObject([{ specId: 1, paths: [brief] }, { specId: 2, paths: [brief] }]);
+  }
+  put(brief, '---\ndecisions: [\n');
+  expect(status().readyToArchive).toEqual([]);
+  put(brief, `---\ndecisions: [{"id":"D1","status":"open"}]\n---\n${body}`);
+  const valid = status();
+  expect(valid.readyToArchive).toEqual([{ feature: 'parts', folder, openDecisions: ['D1'] }]);
+  expect(valid.unreadDecisions ?? []).toEqual([]);
 });
 
 it('[AC:targeted] [AC:handoff] close identifies the affected spec and path without making byte drift a veto', () => {

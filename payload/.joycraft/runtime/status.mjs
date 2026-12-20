@@ -30,8 +30,12 @@ function openBriefs(root) {
   const home = path.join(root, featuresHome);
   if (!existsSync(home)) return [];
   return readdirSync(home, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && existsSync(path.join(home, entry.name, 'brief.md')) && !existsSync(path.join(home, entry.name, queueName)))
+    .filter(entry => entry.isDirectory() && !existsSync(path.join(home, entry.name, queueName)))
     .map(entry => ({ folder: `${featuresHome}/${entry.name}`, brief: `${featuresHome}/${entry.name}/brief.md` }))
+    .filter(({ brief }) => {
+      try { localPath(root, brief); return true; }
+      catch { return false; }
+    })
     .sort((left, right) => left.folder.localeCompare(right.folder));
 }
 
@@ -47,11 +51,13 @@ function legacyIntact(root, queuePath, spec) {
 
 export const accepted = spec => spec.status === 'done' && (isObject(spec.acceptedReport) || isObject(spec.ownerAcceptance) || isObject(spec.waiver));
 
-function openDecisions(root, folder) {
-  const brief = `${folder}/brief.md`;
-  if (!existsSync(localPath(root, brief, true))) return [];
-  try { return briefDecisionRecords(readLocal(root, brief), brief).filter(record => isObject(record) && record.status === 'open').map(record => record.id); }
-  catch { return []; }
+function openDecisions(root, brief) {
+  const text = readLocal(root, brief).toString('utf8');
+  // The shared parser returns [] without complete frontmatter. A truncated header cannot rule out open decisions.
+  if (/^\uFEFF?---\r?\n/.test(text) && !/\n---(?:\r?\n|$)/.test(text)) throw new Error('Unclosed brief frontmatter');
+  const records = briefDecisionRecords(text, brief);
+  if (records.some(record => !nonempty(record?.id) || !nonempty(record?.status))) throw new Error('Missing decision ID or status');
+  return records.filter(record => record.status === 'open').map(record => record.id);
 }
 
 const findingsOf = (report, cls) => (Array.isArray(report?.findings) ? report.findings : []).filter(finding => isObject(finding) && finding.class === cls);
@@ -123,10 +129,18 @@ function worktreeCounts(root) {
 /** The `.log` receipts in a feature folder and the receipts its reports cite, each counted once. */
 function receiptPaths(root, folder, queuePath, specs) {
   const paths = new Set();
-  const home = path.join(root, folder);
-  if (existsSync(home)) {
-    for (const name of readdirSync(home, { recursive: true })) if (String(name).endsWith('.log')) paths.add(path.posix.join(folder, String(name).split(path.sep).join('/')));
-  }
+  // A recursive name listing can follow directory symlinks before localPath checks the receipts.
+  const collect = relative => {
+    let entries;
+    try { entries = readdirSync(path.join(root, relative), { withFileTypes: true }); }
+    catch { return; } // An inaccessible subfolder cannot contribute load data.
+    for (const entry of entries) {
+      const child = path.posix.join(relative, entry.name);
+      if (entry.isDirectory()) collect(child);
+      else if (entry.isFile() && entry.name.endsWith('.log')) paths.add(child);
+    }
+  };
+  collect(folder);
   for (const spec of specs) {
     let reports = [];
     try { reports = visibleReports({ root, queuePath, specId: spec.id }); } catch { /* unreadable reports cite nothing */ }
@@ -160,6 +174,7 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
   const problems = [];
   const questions = [];
   const unreadReports = [];
+  const unreadDecisions = [];
   const recheck = [];
   const legacyDecisions = [];
   const named = only === null ? null : path.posix.normalize((path.isAbsolute(only) ? path.relative(root, only) : only).split(path.sep).join('/'));
@@ -201,9 +216,16 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
     let next = null;
     try { next = nextCommand({ root, queuePath }); } catch { /* an unreadable lease leaves next empty */ }
     features.push({ feature: queue.feature, queuePath, pendingJournal, specs, next, ...(load ? { load } : {}) });
-    if (queue.specs.every(spec => spec.status === 'done')) readyToArchive.push({ feature: queue.feature, folder, openDecisions: openDecisions(root, folder) });
+    if (queue.specs.every(spec => spec.status === 'done')) {
+      const brief = `${folder}/brief.md`;
+      try { readyToArchive.push({ feature: queue.feature, folder, openDecisions: openDecisions(root, brief) }); }
+      catch (error) {
+        unreadDecisions.push({ feature: queue.feature, path: brief, reason: `Cannot check open decisions: ${error.code ?? error.message}` });
+      }
+    }
   }
-  return { features, drift, fixed, readyToArchive, ...(recheck.length ? { recheck } : {}), worktrees: worktrees ? worktreeCounts(root) : null, problems, questions, unreadReports, legacyDecisions, openBriefs: openBriefs(root) };
+  return { features, drift, fixed, readyToArchive, ...(unreadDecisions.length ? { unreadDecisions } : {}), ...(recheck.length ? { recheck } : {}),
+    worktrees: worktrees ? worktreeCounts(root) : null, problems, questions, unreadReports, legacyDecisions, openBriefs: openBriefs(root) };
 }
 
 export async function main(argv = process.argv.slice(2)) {

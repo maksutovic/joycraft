@@ -16,6 +16,7 @@ See the [brief](../brief.md).
 
 ## Test changes
 
+- `tests/runtime-status-load.test.ts` class 1: acceptance 3.
 - `tests/runtime-report-gate.test.ts` class 1: acceptance 1, 2.
 - `tests/runtime-wave-gate.test.ts` class 1: acceptance 2.
 - `tests/runtime-handoff.test.ts` class 1: acceptance 3, 4, 5.

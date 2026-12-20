@@ -147,19 +147,22 @@ dependents. Report it as `done, waived by the user: "<instruction>"`.
 
 ## Evidence and reporting
 
-For `minExecutions` (a positive integer), dedicate one flow to that runtime
-criterion. Record successful `executions` per runtime observation. Verify the
-count, environment and exclusions against the receipt. Skips and fallback
-never count. A separate fallback flow can share the log.
+For `minExecutions`, isolate the runtime criterion. After asserting live use,
+emit one `joycraft-count: {"id":"live","executions":2}` line with the actual
+criterion ID and successful count. Match `executions` to that captured count.
+Exclude skips and fallback. Record environment and limits.
 
-Every PASS citing a captured Joycraft command needs its argv and a matching
-successful unpatched receipt, including a manual observation. Use separate
-notes for manual checks without commands. Include auxiliary fault logs as needed. Capture commands
-directly since pipelines can hide failures.
+Run `commands.proofs` independently. Check assumptions and the real application
+bridge. Report both observations together for that criterion alone. Repair and
+rerun with a fresh prefix. Never weaken a claim to pass.
 
-Evidence records observations rather than promises: a command's actual argv, exit code and unfiltered output receipt; structural claims only from source review; an inspected render with route, state, viewport, interactions and outcomes for a visual claim. A check that should have run and did not is `UNVERIFIED` (with `cause: 'tool-break'` when the tool broke), a failure is `FAIL`, and a claim beyond the recorded tool's `canShow`, or in a package the user skipped, is an agreed limit.
-
-Report the command result, reviewer identity, receipt paths, actual observations, and limitations. A green suite or an implementation commit alone is not accepted completion.
+Captured PASS requires argv and a matching successful unpatched receipt.
+Keep raw output. Separate manual notes. Avoid pipelines that hide failures.
+Inspect source for structural claims and renders for visual claims, recording
+route, state, viewport, interactions and outcomes. Report reviewer identity,
+results, receipts and limits. Missing checks are `UNVERIFIED` (`cause: 'tool-break'`
+for broken tools), failures `FAIL`. Record skipped packages and checks beyond
+`canShow` as agreed limits.
 
 ## Interrupted writes and recovery
 

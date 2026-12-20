@@ -25,6 +25,9 @@ For a precise invariant, consider a counterexample search, property test or
 bounded model first. Use a formal proof only when the stronger guarantee
 matters. State the assumptions, connect the model to production code and
 test that connection. Keep user journeys as separate evidence.
+Declare `proof` for that criterion per `node .joycraft/runtime/proof.mjs --help`.
+Pin the proposition before implementation. Name a counterexample the real
+application check should catch. Keep the model small and self-contained.
 
 For a rule over open-ended input (names, documents, classifications), add an
 **Open-input rule** line: the closed check set (path), which error costs more,

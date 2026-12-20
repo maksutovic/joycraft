@@ -20,6 +20,12 @@ Status and feature close flag earlier evidence when its inputs change. The
 original acceptance stays in the record. A recorded job that becomes a queued
 feature now requires feature closure.
 
+A selected proof criterion checks a named Lean 4 theorem against its recorded
+statement, then tests the actual implementation separately. Both checks must
+match the reviewed inputs. Counted live paths require a `joycraft-count` line
+from the captured run. An unreadable decision file now leaves other handoff
+warnings visible and withholds archive readiness.
+
 Review the plan before upgrading from 1.x. Update backs up a changed managed
 block and leaves ambiguous markers for manual review. Only 0.7 needs migration.
 

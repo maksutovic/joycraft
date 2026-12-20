@@ -6,7 +6,7 @@ compatibility: Setup helpers need Node.js 22+ and the .joycraft runtime; briefs 
 
 Native edits and questions skip this skill. Resume existing queues with `joycraft-implement`.
 For an explicit or existing small job without a queue, follow [recorded jobs](../../../.joycraft/templates/recorded-job.md).
-Escalate risk, ambiguity or repeated failures to a feature. Start features with `Path: feature`.
+Escalate formal proof requests, risk, ambiguity or repeated failures to a feature. Start features with `Path: feature`.
 
 Run `node .joycraft/runtime/update-check.mjs check` first, once per session. If it
 prints nothing, say nothing. If it prints one line, end your next reply with it.

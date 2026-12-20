@@ -1,0 +1,114 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { refuseGateRuns } from './completion.mjs';
+import { measuredCount, runEvidence } from './evidence.mjs';
+import { proofPlan, readLocal, requireValue, sha256, snapshot } from './identity.mjs';
+
+const usage = `node .joycraft/runtime/proof.mjs run --queue <queue> --spec <id> --criterion <id> --receipt <fresh-prefix>
+Use only trusted code. Requires Lean 4 on PATH and a self-contained module.
+Add these fields to one verification criterion, keeping its id and requirement:
+{"requiredKinds":["structural","runtime"],"proof":{"file":"Page.lean","theorem":"countFits","statement":"∀ n limit : Nat, pageCount n limit = min n limit","implementation":"page.mjs","bridge":["node","count.test.mjs"]}}
+Declare the Lean file as fixture, application as code, bridge script as check, and all dependencies as inputs.
+The bridge must exercise the real implementation against the rule, assert results and emit one line
+joycraft-count: {"id":"page","executions":2}
+Use the criterion id and measured successful calls. Never count skipped or fallback paths.
+Record assumptions and exclusions. Check a boundary and demonstrate a faulty edit fails.
+Run commands.proofs for each selected criterion. Fix a failed proof or implementation, keep the agreed
+statement fixed and rerun with a fresh prefix. Surface a false premise or unavailable tool.
+Reviewers rerun independently under the feature's reviews/receipts/ and use both observations
+from one attempt in a flow for that criterion alone. For strict change scope, declare exclusions
+for earlier attempts and other evidence files, or keep exploratory captures in ignored scratch.
+Lean proves the model. The application check covers only the inputs actually exercised.`;
+
+function checkLean(bytes, { theorem, statement }) {
+  const cwd = mkdtempSync(path.join(tmpdir(), 'joycraft-proof-'));
+  try {
+    // A fresh module prevents a stale build or unrelated project oleans from supplying the theorem.
+    const lean = (args, input) => {
+      const result = spawnSync('lean', args, {
+        cwd, input, encoding: 'utf8', env: { ...process.env, LEAN_PATH: cwd }, timeout: 60000,
+      });
+      if (result.error || result.signal) throw new Error(`UNVERIFIED Lean 4 unavailable or interrupted: ${result.error?.message ?? result.signal}`);
+      requireValue(result.status === 0, (result.stdout + result.stderr).trim() || 'Lean failed');
+      return result.stdout.trim();
+    };
+    const version = lean(['--version']);
+    requireValue(version.includes('version 4.'), 'UNVERIFIED requires Lean 4');
+    console.log(version);
+    writeFileSync(path.join(cwd, 'Candidate.lean'), bytes);
+    lean(['-DwarningAsError=true', '-o', 'Candidate.olean', 'Candidate.lean']);
+    // Audit the imported kernel declaration in a second process, independent of the proof tactic.
+    const checked = lean(['-DwarningAsError=true', '--stdin'], `import Lean.Util.CollectAxioms
+import Lean.Elab.Command
+import Candidate
+def jcGoal : Prop := ${statement}
+open Lean in
+run_cmd do
+  let env ← getEnv
+  unless env.getModuleIdxFor? \`${theorem} == env.getModuleIdx? \`Candidate do throwError "wrong module"
+  let some (.thmInfo thm) := env.find? \`${theorem} | throwError "expected theorem"
+  let some (.defnInfo goal) := env.find? \`jcGoal | throwError "no goal"
+  unless thm.type == goal.value do throwError "wrong goal"
+  for ax in (← collectAxioms \`${theorem}) do
+    unless [\`\`propext, \`\`Classical.choice, \`\`Quot.sound].contains ax do throwError "unexpected axiom {ax}"
+  logInfo "PASS"
+`);
+    requireValue(checked === 'PASS', `Lean audit was inconclusive: ${checked}`);
+    console.log(`PASS ${theorem}: ${statement}`);
+  } finally { rmSync(cwd, { recursive: true, force: true }); }
+}
+
+async function main([mode, ...args]) {
+  if (mode === '--help') return console.log(usage);
+  const flags = new Set(['--queue', '--spec', '--criterion', '--receipt']);
+  const options = {};
+  requireValue(mode === 'run' || mode === 'lean', usage);
+  for (let i = 0; i < args.length; i += 2) {
+    requireValue(flags.delete(args[i]) && args[i + 1]?.trim(), usage);
+    options[args[i]] = args[i + 1];
+  }
+  requireValue(!flags.size, usage);
+  const root = process.cwd();
+  const prefix = options['--receipt'];
+  const artifactPaths = [prefix + '-lean.log', prefix + '-bridge.log'];
+  const current = () => snapshot({ root, queuePath: options['--queue'], specId: Number(options['--spec']), artifactPaths });
+  const subject = current();
+  const criterion = subject.criteria.find(item => item.id === options['--criterion']);
+  requireValue(criterion?.proof, 'Select a declared proof criterion');
+  const { proof, id } = criterion;
+  const plan = proofPlan(subject, criterion, prefix);
+  if (mode === 'lean') {
+    const bytes = readLocal(root, proof.file);
+    requireValue(subject.inputs.some(input => input.path === proof.file && input.sha256 === sha256(bytes)), 'Model changed');
+    return checkLean(bytes, proof);
+  }
+  refuseGateRuns(root, { flows: [{ observations: [{ command: { argv: plan.bridge } }] }] });
+  const capture = async step => {
+    const receipt = `${prefix}-${step}.log`;
+    const { command, receipts, timedOut, tail } = await runEvidence({
+      root, argv: plan[step], receipt, timeoutMs: 210000, proofBinding: plan.binding,
+    });
+    requireValue(!timedOut && command.exitCode === 0, `${receipt}: ${timedOut ? 'UNVERIFIED timeout' : tail || 'check failed'}`);
+    requireValue(proofPlan(current(), criterion, prefix).binding === plan.binding, 'Inputs changed during the check');
+    return { command, receipts, result: 'PASS' };
+  };
+  const lean = await capture('lean');
+  const bridge = await capture('bridge');
+  const bytes = readLocal(root, bridge.receipts[0].path);
+  requireValue(sha256(bytes) === bridge.receipts[0].sha256, 'Bridge output changed');
+  const executions = measuredCount(bytes, id);
+  requireValue(executions >= (criterion.minExecutions ?? 1), `UNVERIFIED ${id}: expected one joycraft-count line measuring at least ${criterion.minExecutions ?? 1} successful calls in ${bridge.receipts[0].path}`);
+  console.log(JSON.stringify({ observations: [
+    { ...lean, kind: 'structural', method: 'command', actual: `Lean checked ${proof.theorem}: ${proof.statement}` },
+    { ...bridge, kind: 'runtime', method: 'test', executions, actual: `${proof.implementation} bridge reported ${executions} successful calls for ${id}` },
+  ] }));
+}
+
+main(process.argv.slice(2)).catch(error => {
+  const unavailable = error.code === 'ENOENT' || /UNVERIFIED|Could not start/.test(error.message);
+  const detail = error.message.replace(/^UNVERIFIED /, '');
+  console.error(`${unavailable ? 'UNVERIFIED' : 'FAIL'} ${detail}\nRepair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.`);
+  process.exitCode = 1;
+});

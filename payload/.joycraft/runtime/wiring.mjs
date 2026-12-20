@@ -22,7 +22,7 @@ const managedLines = [
   "Read matching Context Map pages again after a handoff or compaction. Use current decisions for names and rules. Search history only when needed. When a fact conflicts with code, trust the code and report it. A rule holds even when the code breaks it.",
   "Default to the native workflow for questions and local, reversible edits. Run a focused check for changes. Skip Joycraft startup, briefs, agents, commits and closing unless requested or required by project rules. Keep read-only work read-only.",
   "When wording, identity or timing matters, check an ordinary variation or intermediate state that could expose a wrong result. Report anything unverified. Correct stale mapped facts you change, citing their source.",
-  "Use `joycraft-entry` for setup, a requested recorded job, full workflow, queues, multi-session delivery, consequential ambiguity, repeated failed checks, or changes to auth, payments, deployment or data migration. Resume existing queued work through Joycraft. Never infer authorization from routing."
+  "Use `joycraft-entry` for setup, a requested recorded job, full workflow, formal proof requests, queues, multi-session delivery, consequential ambiguity, repeated failed checks, or changes to auth, payments, deployment or data migration. Resume existing queued work through Joycraft. Never infer authorization from routing."
 ];
 export const managedBlock = [managedOpen, ...managedLines.map(line => `- ${line}`), managedClose].join('\n');
 
@@ -65,18 +65,34 @@ function claudeInstalled(root, hosts) {
   } catch { return false; }
 }
 
-// Lines outside fenced code, so an example in a fence is not read as the map.
-export function proseLines(text) {
+const fenceRun = /`{3}|~{3}/;
+
+function scanProse(text) {
   let fence = null;
+  let uncertainFrom = Infinity;
   // A file signature is not indentation. Keep physical line numbers for the updater.
-  return text.replace(/^\uFEFF/, '').split(/\r?\n/).map(line => {
+  const raw = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+  const lines = raw.map((line, index) => {
     const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
     if (!fence) {
-      if (!marker || (marker[0] === '`' && line.trimStart().slice(marker.length).includes('`'))) return line;
+      const opens = marker && (marker[0] !== '`' || !line.trimStart().slice(marker.length).includes('`'));
+      // For edits, trust only column-one fences with unambiguous info strings.
+      // Lists, quotes, indents and raw HTML can change which later lines are
+      // examples. Once uncertain, never use another delimiter to resynchronize.
+      const uncertainFence = fenceRun.test(line) && (!opens || !line.startsWith(marker));
+      const html = /^[\s>+*\d.)-]*</.test(line) && !(line.startsWith('<!--') && line.endsWith('-->'));
+      if (uncertainFence || html) uncertainFrom = Math.min(index, uncertainFrom);
+      if (!opens) return line;
       fence = marker;
     } else if (marker && marker[0] === fence[0] && marker.length >= fence.length && /^[ \t]*$/.test(line.trimStart().slice(marker.length))) fence = null;
     return '';
   });
+  return { raw, lines, uncertainFrom };
+}
+
+// Lines outside fenced code, so an example in a fence is not read as the map.
+export function proseLines(text) {
+  return scanProse(text).lines;
 }
 
 /** The lines under the context map heading, up to the next heading of the same or a higher level; null when there is none. */
@@ -126,16 +142,20 @@ function rowTargets(row, definitions = new Map()) {
  * the opening marker or of the loose first-action line.
  */
 export function managedState(text) {
-  const lines = proseLines(text ?? '').map(line => line.trimEnd());
-  // A malformed or indented marker could be the real boundary. Never guess
-  // which owner text lies between two apparent matches.
-  const markers = lines.flatMap((line, index) => /<!--\s*\/?\s*joycraft\s*:\s*managed\b/i.test(line) ? [index] : []);
-  // A bare CR can hide a fence opener on the preceding physical line.
-  // Only LF and CRLF have an unambiguous line index in the writer.
-  if (markers.length && /\r(?!\n)/.test(text)) return { state: 'changed', line: markers[0] + 1, ambiguous: true };
+  const { raw, lines, uncertainFrom } = scanProse(text ?? '');
+  // Inspect physical markers first. A missed fence could hide even a duplicate
+  // from the prose scan, and the writer cannot index bare CR line endings.
+  const candidates = raw.flatMap((line, index) => /<!--\s*\/?\s*joycraft[\W_]*managed/i.test(line) ? [index] : []);
+  if (candidates.length && (candidates.at(-1) >= uncertainFrom || /\r(?!\n)/.test(text))) {
+    return { state: 'changed', line: candidates[0] + 1, ambiguous: true };
+  }
+  const markers = candidates.filter(index => lines[index]);
   if (markers.length) {
     const [open, close] = markers;
-    if (markers.length !== 2 || lines[open] !== managedOpen || lines[close] !== managedClose) {
+    // A replacement cannot cross a fence or another comment, even a damaged
+    // boundary. Check the original lines, including those hidden as examples.
+    if (markers.length !== 2 || lines[open] !== managedOpen || lines[close] !== managedClose ||
+        raw.slice(open + 1, close).some(line => fenceRun.test(line) || /<!--|-->/.test(line))) {
       return { state: 'changed', line: open + 1, ambiguous: true };
     }
     const exact = lines.slice(open, close + 1).join('\n') === managedBlock;
@@ -186,7 +206,7 @@ export function checkWiring(root, { hosts } = {}) {
   } else {
     const block = managedState(agents);
     if (block.state === 'changed') {
-      findings.push({ check: 'managed-block', path: 'AGENTS.md', detail: block.ambiguous ? 'Ambiguous Joycraft markers in AGENTS.md. The file was left unchanged.' : "Joycraft's block in AGENTS.md differs from this version.",
+      findings.push({ check: 'managed-block', path: 'AGENTS.md', detail: block.ambiguous ? 'Ambiguous Joycraft markers in AGENTS.md. The file was left unchanged. Inspect the markers manually.' : "Joycraft's block in AGENTS.md differs from this version.",
         fix: block.ambiguous ? 'Inspect the markers manually. Preserve all owner text.' : 'Review the update plan for this block.' });
     } else if (block.state === 'none') {
       findings.push({ check: 'no-joycraft-lines', path: 'AGENTS.md', detail: "AGENTS.md has no Joycraft block, so sessions do not start with Joycraft.", fix: 'Put the output of `node .joycraft/runtime/entry-check.mjs block` in AGENTS.md with a targeted edit.' });

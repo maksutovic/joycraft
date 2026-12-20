@@ -1,0 +1,149 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { delimiter, dirname, join } from 'node:path';
+import { afterEach, expect, it } from 'vitest';
+import { applyInstall, planInstall } from '../src/install-v1.js';
+
+const folders: string[] = [];
+afterEach(() => { for (const dir of folders.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 4 }); });
+const feature = 'docs/features/pages';
+const queue = feature + '/specs/.joycraft-spec-queue.json';
+const file = feature + '/specs/01-count.md';
+const report = feature + '/specs/review-1.report.json';
+const args = ['--queue', queue, '--spec', '1'];
+const statement = '∀ n limit : Nat, pageCount n limit = min n limit';
+const model = `def pageCount (n limit : Nat) := min limit n
+theorem countFits : ${statement} := by
+  intro n limit
+  exact Nat.min_comm _ _
+`;
+const real = 'export const count = (n, limit) => Math.min(n, limit);\n';
+const check = `import {count} from './page.mjs';
+import assert from 'node:assert/strict';
+assert.equal(count(3, 9), 3);
+assert.equal(count(7, 2), 2);
+console.log('joycraft-count: {"id":"page","executions":2}');
+`;
+const lean = spawnSync('lean', ['--version'], { encoding: 'utf8' }).stdout?.includes('version 4.');
+
+function setup() {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-proof-')));
+  folders.push(root);
+  const git = (...argv: string[]) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...argv], { cwd: root, stdio: 'ignore' });
+  git('init', '-q', '-b', 'main');
+  applyInstall(planInstall(root, ['codex']));
+  const put = (name: string, body: string) => {
+    mkdirSync(dirname(join(root, name)), { recursive: true });
+    writeFileSync(join(root, name), body);
+  };
+  const read = (name: string) => readFileSync(join(root, name), 'utf8');
+  put('.gitignore', '.joycraft/local/\n');
+  put(feature + '/brief.md', '# Pages\n');
+  put(file, '---\nid: 1\nstatus: in-review\n---\n# Count\n\n## acceptance\n\n- Correct result. Check: count.test.mjs\n');
+  put('Page.lean', model);
+  put('count.test.mjs', check);
+  put('page.mjs', real);
+  const proof = { file: 'Page.lean', theorem: 'countFits', statement, implementation: 'page.mjs', bridge: ['node', 'count.test.mjs'] };
+  const criteria = [{ id: 'page', proof, requiredKinds: ['structural', 'runtime'], requirement: { path: file, anchor: 'acceptance' } }];
+  const inputs = [[file, 'requirement'], [feature + '/brief.md', 'requirement'], ['Page.lean', 'fixture'], ['page.mjs', 'code'], ['count.test.mjs', 'check']].map(([path, kind]) => ({ path, kind }));
+  const save = () => put(queue, JSON.stringify({ schemaVersion: 1, feature: 'pages', specs: [{ id: 1, file: '01-count.md', mode: 'batch', status: 'in-review', depends_on: [], verification: { inputs, criteria } }] }));
+  save();
+  git('add', '.'); git('commit', '-qm', 'setup');
+  const run = (tool: string, argv: string[], env = process.env) =>
+    spawnSync(process.execPath, ['.joycraft/runtime/' + tool + '.mjs', ...argv], { cwd: root, encoding: 'utf8', timeout: 30000, env });
+  let n = 0;
+  const prove = (env = process.env, subdir = '/reviews/receipts/') => run('proof', ['run', ...args, '--criterion', 'page', '--receipt', feature + subdir + 'try-' + ++n], env);
+  const subject = () => run('completion', ['snapshot', ...args, '--out', '.joycraft/local/subject-' + ++n + '.json']);
+  const accept = () => run('completion', ['finalize-review', ...args, '--report', report]);
+  return { root, put, read, save, proof, run, prove, subject, accept };
+}
+
+it('[AC:select] gives both roles the proof command only on selected criteria', () => {
+  const { root, run, proof, save, subject } = setup();
+  for (const role of ['implementer', 'reviewer']) {
+    const out = run('dispatch-start', ['--worker-root', root, '--expected-manifest', join(root, '.joycraft/installation.json'),
+      ...args, '--role', role, '--implementer-session', 'builder', '--out', '.joycraft/local/packets/' + role + '.json',
+      '--capabilities', 'filesystem:read,filesystem:write-report,agent:separate-context', '--native-session', role === 'reviewer' ? 'peer' : 'builder']);
+    expect(out.status, out.stderr).toBe(0);
+    expect(JSON.parse(out.stdout).commands.proofs[0]).toContain('proof.mjs run --queue');
+  }
+  for (const invalid of [{ file: '../Page.lean' }, { file: 'other.lean' }, { theorem: 'bad\nname' }, { statement: 'True\n#eval 1' }, { implementation: 'count.test.mjs' }, { bridge: ['node', 'unknown'] }]) {
+    const original = { ...proof };
+    Object.assign(proof, invalid); save();
+    expect(subject().status, JSON.stringify(invalid)).not.toBe(0);
+    Object.assign(proof, original);
+  }
+});
+
+it('[AC:prove] unavailable Lean never passes or starts the bridge', () => {
+  const { prove, put, read } = setup();
+  put('count.test.mjs', "import { writeFileSync } from 'node:fs'; writeFileSync('bad', 'unexpected');");
+  const PATH = (process.env.PATH ?? '').split(delimiter)
+    .filter(dir => !['lean', 'lean.exe', 'lean.cmd'].some(bin => existsSync(join(dir, bin)))).join(delimiter);
+  const out = prove({ ...process.env, PATH });
+  expect(out.status).not.toBe(0);
+  expect(out.stdout + out.stderr).toContain('UNVERIFIED');
+  expect(() => read('bad')).toThrow();
+});
+
+it.skipIf(!lean)('[AC:prove] rejects substitute, unproved and admitted claims and retries a real proof', () => {
+  const { put, prove } = setup();
+  for (const replacement of ['theorem countFits : True := trivial',
+    `def countFits : ${statement} := by intro n limit; exact Nat.min_comm _ _`, `theorem countFits : ${statement} := by sorry`,
+    `axiom fake : ${statement}\ntheorem countFits : ${statement} := fake`,
+    `theorem countFits : ${statement} := by exact True.intro`, '']) {
+    put('Page.lean', model.split('\n')[0] + '\n' + replacement + '\n');
+    expect(prove().status, replacement).toBe(1);
+  }
+  put('Page.lean', model);
+  const out = prove();
+  expect(out.status, out.stderr + out.stdout).toBe(0);
+}, 90000);
+
+it.skipIf(!lean)('[AC:connect] requires the live bridge and binds both runs to the exact reviewed inputs', () => {
+  const { put, prove, read, subject, accept } = setup();
+  put('page.mjs', real.replace('min', 'max'));
+  expect(prove().status).toBe(1);
+  put('page.mjs', real);
+  put('count.test.mjs', '// skipped\n');
+  expect(prove().status).not.toBe(0);
+  put('count.test.mjs', check);
+  const good = prove();
+  expect(good.status, good.stdout + good.stderr).toBe(0);
+  const observations = JSON.parse(good.stdout).observations;
+  const builder = prove(process.env, '/receipts/');
+  expect(builder.status, builder.stderr).toBe(0);
+  const previous = JSON.parse(builder.stdout).observations;
+  const original = read(queue);
+  function submit(items: unknown[]) {
+    const snapshot = JSON.parse(subject().stdout);
+    put(report, JSON.stringify({ schemaVersion: 1, subject: snapshot, implementerSessionId: 'builder',
+      reviewer: { sessionId: 'peer', independent: true, scopeReviewed: true }, verdict: 'PASS', unresolved: [], createdAt: new Date().toISOString(),
+      flows: [{ id: 'page', subjectIdentity: snapshot.identity, criteria: ['page'], representativeInput: 'seven rows, limit two',
+        expected: 'two results', limits: ['Only natural numbers'], observations: items }] }));
+    return accept();
+  }
+  for (const path of ['Page.lean', 'page.mjs', 'count.test.mjs']) {
+    const bytes = read(path); put(path, bytes + '\n');
+    expect(submit(observations).status).not.toBe(0);
+    put(path, bytes);
+  }
+  for (const partial of [previous, [previous[0], observations[1]], observations.slice(0, 1), observations.slice(1), [...observations].map(o => ({ ...o, executions: 8 }))]) {
+    expect(submit(partial).status).not.toBe(0);
+    expect(read(queue)).toBe(original);
+  }
+  const done = submit(observations);
+  expect(done.status, done.stderr).toBe(0);
+}, 90000);
+
+it.skipIf(!lean)('[AC:connect] permits its own new receipts under strict change scope', () => {
+  const { root, prove, read, put } = setup();
+  const data = JSON.parse(read(queue));
+  data.specs[0].verification.changeScope = {
+    baseRevision: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
+  };
+  put(queue, JSON.stringify(data));
+  const done = prove();
+  expect(done.status, done.stderr).toBe(0);
+}, 45000);

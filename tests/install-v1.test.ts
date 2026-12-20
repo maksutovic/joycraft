@@ -317,6 +317,10 @@ describe('Joycraft 2.0 entry handoff', () => {
     ['indented start', '<!-- joycraft:managed -->\nOwner rule\n\t' + BLOCK_194],
     ['mixed line endings', '# Owner example\r~~~md\n' + BLOCK_194 + '\n~~~'],
     ['trailing note', BLOCK_194 + ' Keep this\nOwner rule\n<!-- /joycraft:managed -->'],
+    ['damaged end', '<!-- joycraft:managed -->\n- Old\n<!-- /joycraft-managed -->\nOwner rule\n<!-- /joycraft:managed -->'],
+    ['boundaries split by a fence', '<!-- joycraft:managed -->\n- Old\n~~~md\n<!-- /joycraft:managed -->\n<!-- joycraft:managed -->\n~~~\nOwner rule\n<!-- /joycraft:managed -->'],
+    ['raw HTML', '<pre>\n' + BLOCK_194 + '\n</pre>'],
+    ['escaped backticks in two info strings', ['```md \\`draft\\`', BLOCK_194, '```', '', '```md \\`draft\\`', 'Second example', '```'].join('\n')],
   ])('[AC:upgrade] %s leaves uncertain ownership for manual inspection', (_, fragment) => {
     const source = ABOVE + fragment + BELOW;
     const dir = project({ 'AGENTS.md': source });
@@ -327,10 +331,37 @@ describe('Joycraft 2.0 entry handoff', () => {
       const data = JSON.parse(result.stdout);
       expect(data.managedBlock.updated).toBe(false);
       expect(bytes(dir, 'AGENTS.md')).toBe(source);
+      expect(existsSync(join(dir, '.joycraft-backups'))).toBe(false);
       expect(data.wiring.findings).toContainEqual(expect.objectContaining({ check: 'managed-block', fix: expect.stringMatching(/manually/) }));
     }
     const entry = spawnSync(process.execPath, [join(dir, '.joycraft/runtime/entry-check.mjs')], { encoding: 'utf8', cwd: dir });
     expect(JSON.parse(entry.stdout).findings).toContainEqual(expect.objectContaining({ check: 'managed-block', fix: expect.stringMatching(/manually/) }));
+  });
+
+  it.each([
+    ['bullet', '- ```sh\n  make verify\n  ```', '```'],
+    ['ordered', '1. ```sh\n   make verify\n   ```', '```'],
+    ['list continuation', '- Run tests\n\n    ```sh\n    make verify\n  ```', '```'],
+    ['indented list continuation', '- Run tests\n\n  ```sh\n  make verify', '```'],
+    ['tildes', '- ~~~sh\n  make verify\n  ~~~', '~~~'],
+    ['quoted', '> ~~~sh\n> make verify\n> ~~~', '~~~'],
+    ['HTML comment', '<!--\n~~~sh\n-->', '~~~'],
+  ])('[AC:upgrade] a %s fence cannot expose a later example to an update', (_, prefix, fence) => {
+    const dir = project();
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    const example = [prefix, '', 'Example', '', fence, '<!-- joycraft:managed -->', 'Owner rule', '<!-- /joycraft:managed -->', fence, ''].join('\n');
+    for (const source of [example, '\uFEFF' + (example + '\n' + BLOCK_194).replaceAll('\n', '\r\n')]) {
+      writeFileSync(join(dir, 'AGENTS.md'), source);
+      for (const mode of ['--plan', '--yes']) {
+        const result = run(dir, 'update', '.', mode, '--json');
+        expect(result.status, result.stderr).toBe(0);
+        const data = JSON.parse(result.stdout);
+        expect(data.managedBlock).toEqual({ updated: false, backup: null, lines: null });
+        expect(data.wiring.findings).toContainEqual(expect.objectContaining({ check: 'managed-block', fix: expect.stringMatching(/manually/) }));
+        expect(bytes(dir, 'AGENTS.md')).toBe(source);
+        expect(existsSync(join(dir, '.joycraft-backups'))).toBe(false);
+      }
+    }
   });
 
   it.each(['    ~~~', '~~~```', '\t~~~', '~~', '```'])('[AC:upgrade] keeps a fenced example after %j while upgrading the real block', trap => {
