@@ -44,7 +44,9 @@ warnings visible and withholds archive readiness.
 
 Lean proofs are experimental. The model file must contain plain definitions and
 theorems only; imports, notation, macros, instances, options and `#` commands are
-refused because they could change what the recorded statement means. The theorem
+refused because they could change what the recorded statement means. The statement
+is parsed as one Lean proposition and may rely on one model definition unless the
+proof lists more in `subjects`; a non-ASCII model name in it is refused. The theorem
 covers the model, and the application test covers only the inputs it exercises.
 Only 0.7 needs migration.
 

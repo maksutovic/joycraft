@@ -40,7 +40,8 @@ export function modelRefusal(text) {
   return null;
 }
 
-function checkLean(bytes, { theorem, statement }) {
+function checkLean(bytes, { theorem, statement, subjects }) {
+  requireValue(!/[\u0000-\u001f\u007f]/.test(statement), 'The statement must be one line of text.');
   const refusal = modelRefusal(bytes.toString('utf8'));
   requireValue(refusal === null, refusal);
   const cwd = mkdtempSync(path.join(tmpdir(), 'joycraft-proof-'));
@@ -60,27 +61,42 @@ function checkLean(bytes, { theorem, statement }) {
     writeFileSync(path.join(cwd, 'Candidate.lean'), bytes);
     lean(['-DwarningAsError=true', '-Dlinter.unusedVariables=false', '-o', 'Candidate.olean', 'Candidate.lean']);
     // Audit the imported kernel declaration in a second process, independent of the proof tactic.
+    // The statement is parsed as one Lean term, never pasted in as source text. It may rely
+    // on one model definition (the code under test), or on the ones its `subjects` name.
+    const allowed = subjects ? `some [${subjects.map(name => '`' + name).join(', ')}]` : 'none';
     const checked = lean(['-DwarningAsError=true', '-Dlinter.unusedVariables=false', '--stdin'], `import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 import Candidate
-def jcGoal : Prop := (${statement})
-open Lean in
+open Lean Elab Command in
 run_cmd do
   let env ← getEnv
+  let stx ← match Parser.runParserCategory env \`term ${JSON.stringify(statement)} with
+    | .ok s => pure s
+    | .error e => throwError "the statement is not one Lean proposition: {e}"
+  let goal ← liftTermElabM do
+    let e ← Term.elabTerm stx (some (mkSort Level.zero))
+    Term.synthesizeSyntheticMVarsNoPostponing
+    instantiateMVars e
+  if goal.hasMVar then throwError "the statement leaves something to infer"
   unless env.getModuleIdxFor? \`${theorem} == env.getModuleIdx? \`Candidate do throwError "wrong module"
   let some (.thmInfo thm) := env.find? \`${theorem} | throwError "expected theorem"
-  let some (.defnInfo goal) := env.find? \`jcGoal | throwError "no goal"
-  unless thm.type == goal.value do throwError "wrong goal"
+  unless thm.type == goal do throwError "wrong goal"
+  let mine := goal.getUsedConstants.filter (fun c => env.getModuleIdxFor? c == env.getModuleIdx? \`Candidate)
   -- A model name that only looks like a core name (dotless i, Greek iota) would change what the statement means.
-  for c in goal.value.getUsedConstants do
-    if env.getModuleIdxFor? c == env.getModuleIdx? \`Candidate then
-      unless c.toString.toList.all (fun (ch : Char) => ch.toNat < 128) do throwError "the statement uses the model name {c}, which is not plain ASCII"
+  for c in mine do
+    unless c.toString.toList.all (fun (ch : Char) => ch.toNat < 128) do throwError "the statement uses the model name {c}, which is not plain ASCII"
+  let allowed : Option (List Name) := ${allowed}
+  match allowed with
+  | some names => for c in mine do unless names.contains c do throwError "the statement uses the model definition {c}, which subjects does not name"
+  | none => if mine.size > 1 then throwError "the statement uses {mine.size} model definitions {mine.toList}; name them in subjects"
   for ax in (← collectAxioms \`${theorem}) do
     unless [\`\`propext, \`\`Classical.choice, \`\`Quot.sound].contains ax do throwError "unexpected axiom {ax}"
-  logInfo "PASS"
+  logInfo m!"PASS {mine.toList}"
 `);
-    requireValue(checked === 'PASS', `Lean audit was inconclusive: ${checked}`);
+    const relied = /^PASS \[(.*)\]$/.exec(checked);
+    requireValue(relied, `Lean audit was inconclusive: ${checked}`);
     console.log(`PASS ${theorem}: ${statement}`);
+    console.log(`The statement relies on these model definitions: ${relied[1] || 'none'}. Check that each is the code under test.`);
   } finally { rmSync(cwd, { recursive: true, force: true }); }
 }
 

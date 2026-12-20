@@ -392,8 +392,11 @@ command listed in `commands.proofs` at worker startup. The first check compares 
 in a self-contained model with the proposition fixed in the queue. The model
 may hold only plain definitions and theorems: imports, notation, macros,
 instances, options and `#` commands are refused, because they could change
-what the statement means. This catches honest mistakes and the known ways a
-model file can grade itself; reviewers still read the model. The second
+what the statement means. The statement is read as one Lean proposition and may
+rely on one model definition, the code under test; list more in the proof's
+`subjects`. The run names the model definitions it relied on. This catches
+honest mistakes and the known ways a model file can grade itself; reviewers
+still read the model and check that each named definition is the code under test. The second
 runs a focused test against the application. Both need current receipts. A
 failed run gives feedback for a repair and fresh attempt. Missing tools leave
 the claim unverified. The runtime help for `proof.mjs` includes a queue example.

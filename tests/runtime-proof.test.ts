@@ -201,3 +201,20 @@ it.skipIf(!lean)('[AC:prove] a model name that looks like a core name fails the 
     expect(out.stdout + out.stderr, fake).toMatch(/not plain ASCII/);
   }
 }, 90000);
+
+// T-L2 round 2: an ASCII look-alike (`rnin` reads as `min`) and a statement that closes the term and adds commands.
+it.skipIf(!lean)('[AC:prove] a second model definition or an injected command fails the proof run', () => {
+  const spoofed = '∀ n limit : Nat, pageCount n limit = rnin n limit';
+  let { put, prove } = setup(spoofed);
+  put('Page.lean', `def pageCount (n limit : Nat) : Nat := n + limit\ndef rnin (n limit : Nat) : Nat := n + limit\ntheorem countFits : ${spoofed} := by intro n limit; rfl\n`);
+  let out = prove();
+  expect(out.status).toBe(1);
+  expect(out.stdout + out.stderr).toMatch(/2 model definitions .*name them in subjects/);
+  for (const injected of ['True) --', 'True) def sneaky : Nat := 1 example : True := trivial --']) {
+    ({ put, prove } = setup(injected));
+    put('Page.lean', `theorem countFits : True := trivial\n`);
+    out = prove();
+    expect(out.status, injected).toBe(1);
+    expect(out.stdout + out.stderr, injected).toMatch(/not one Lean proposition/);
+  }
+}, 120000);

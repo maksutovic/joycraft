@@ -137,11 +137,14 @@ export function parseJson(bytes, label) {
 function validateProof({ id, proof, requiredKinds }, inputs) {
   const needs = message => `Proof criterion ${id} needs ${message}`;
   requireValue(isObject(proof) && Object.keys(proof).every(key =>
-    ['file', 'theorem', 'statement', 'implementation', 'bridge'].includes(key)), needs('a supported proof plan'));
+    ['file', 'theorem', 'statement', 'subjects', 'implementation', 'bridge'].includes(key)), needs('a supported proof plan'));
   requireValue(requiredKinds.length === 2 && requiredKinds.includes('structural') && requiredKinds.includes('runtime'),
     needs('structural and runtime evidence in its own flow'));
   requireValue(nonempty(proof.theorem) && /^[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*$/.test(proof.theorem)
-    && nonempty(proof.statement) && !/[\r\n\0]/.test(proof.statement), needs('a named theorem and single-line proposition'));
+    && nonempty(proof.statement) && !/[\u0000-\u001f\u007f]/.test(proof.statement), needs('a named theorem and single-line proposition'));
+  requireValue(proof.subjects === undefined || (Array.isArray(proof.subjects) && proof.subjects.length
+    && proof.subjects.every(name => typeof name === 'string' && /^[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*$/.test(name))),
+    needs('subjects as a list of model definition names'));
   const bound = (kind, file) => !inputs || inputs.some(input =>
     input.kind === kind && input.state !== 'absent' && relativePath(input.path) === file);
   const file = relativePath(proof.file);
