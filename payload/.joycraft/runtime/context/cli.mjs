@@ -1,3 +1,4 @@
+import { isMainModule } from '../main.mjs';
 import { constants } from 'node:fs';
 import { lstat, open, readFile, realpath } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -65,7 +66,7 @@ export async function runCli(args, options = {}) {
   return out ? saveReport(report, out, options.root ?? process.cwd()) : report;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   try { console.log(JSON.stringify(await runCli(process.argv.slice(2)), null, 2)); }
   catch (error) {
     const safe = /^(invalid-query|invalid-paths|invalid-arguments|invalid-context-config|invalid-keychain-service|invalid-output-path|inventory-unavailable)(:|$)/.test(error.message);

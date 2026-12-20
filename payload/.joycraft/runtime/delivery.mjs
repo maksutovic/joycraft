@@ -1,3 +1,4 @@
+import { isMainModule } from './main.mjs';
 /**
  * A deliberately small, optional last-mile delivery guard.  It observes a
  * committed Git snapshot; it does not review code, authorize a remote, or
@@ -258,4 +259,4 @@ async function cli(argv) {
   if (command === 'push' && flags['--remote'] && flags['--branch']) return deliver({ root: flags['--root'], base: flags['--base'], remote: flags['--remote'], branch: flags['--branch'], verifier, gateReceipt: flags['--gate-receipt'] });
   usage();
 }
-if (import.meta.url === new URL(process.argv[1], 'file:').href) cli(process.argv.slice(2)).then(result => process.stdout.write(`${JSON.stringify(result)}\n`)).catch(error => { process.stderr.write(`${error.message}\n`); process.exitCode = 1; });
+if (isMainModule(import.meta.url)) cli(process.argv.slice(2)).then(result => process.stdout.write(`${JSON.stringify(result)}\n`)).catch(error => { process.stderr.write(`${error.message}\n`); process.exitCode = 1; });

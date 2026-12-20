@@ -1,3 +1,4 @@
+import { isMainModule } from './main.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -181,6 +182,6 @@ function requireDir(root) {
   if (!lstatSync(root).isDirectory()) throw new Error(`Not a directory: ${root}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   main().catch(error => { process.stderr.write(`Kickoff stopped: ${error.message}\n`); process.exitCode = 1; });
 }

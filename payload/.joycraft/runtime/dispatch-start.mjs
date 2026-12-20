@@ -1,3 +1,4 @@
+import { isMainModule } from './main.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -427,7 +428,7 @@ export async function main(argv = process.argv.slice(2)) {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   main().catch(error => {
     // A missing parallel workspace prints the exact startup to run instead.
     const rerun = error.missingWorkspace

@@ -12,6 +12,8 @@ Use only trusted code. Requires Lean 4 on PATH and a self-contained module of pl
 and theorems: no imports, notation, macros, instances, options or # commands.
 Add these fields to one verification criterion, keeping its id and requirement:
 {"requiredKinds":["structural","runtime"],"proof":{"file":"Page.lean","theorem":"countFits","statement":"∀ n limit : Nat, pageCount n limit = min n limit","implementation":"page.mjs","bridge":["node","count.test.mjs"]}}
+The statement is one Lean proposition with no comments. It may rely on one model definition;
+list more in "subjects":["encode","decode"].
 Declare the Lean file as fixture, application as code, bridge script as check, and all dependencies as inputs.
 The bridge must exercise the real implementation against the rule, assert results and emit one line
 joycraft-count: {"id":"page","executions":2}

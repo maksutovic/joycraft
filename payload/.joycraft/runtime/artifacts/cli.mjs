@@ -1,3 +1,4 @@
+import { isMainModule } from '../main.mjs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadArtifact, persistResponses, readProjectFile, replaceBrief, writeArtifact } from './model.mjs';
@@ -96,6 +97,6 @@ export async function main(argv, root = process.cwd()) {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   main(process.argv.slice(2)).catch(error => { console.error(`Artifact stopped: ${error.message}`); process.exitCode = 1; });
 }

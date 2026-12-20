@@ -49,6 +49,8 @@ export interface Criterion {
     file: string;
     theorem: string;
     statement: string;
+    /** Model definitions the statement may rely on; default: one. */
+    subjects?: string[];
     implementation: string;
     bridge: string[];
   };

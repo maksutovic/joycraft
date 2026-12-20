@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { isMainModule } from './main.mjs';
 // Daily check for a newer Joycraft. Prints nothing unless there is something to say,
 // and never fails a session. A release the user only needs to hear about prints one
 // plain line, then stays quiet about that version for seven days. An automatic update
@@ -213,6 +214,6 @@ export async function main(argv, root = process.cwd(), options = {}) {
   throw new Error('Use check, snooze <version>, policy notify|auto-safe|off, pin or unpin');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   main(process.argv.slice(2)).catch(error => { console.error(`Update check stopped: ${error.message}`); process.exitCode = 1; });
 }

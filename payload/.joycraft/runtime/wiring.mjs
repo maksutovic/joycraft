@@ -1,3 +1,4 @@
+import { isMainModule } from './main.mjs';
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -70,7 +71,9 @@ const markerText = /<!--\s*\/?\s*joycraft[\W_]*managed/i;
 
 // A whole HTML element on one line (`<p align="center"><img src="logo.png"></p>`),
 // a void tag or an autolink cannot hide the lines after it.
-const oneLineHtml = /^\s*(<([a-z][\w-]*)\b[^>]*>.*<\/\2>|<(img|br|hr|a|source|meta|link|input)\b[^>]*\/?>|<[a-z][a-z0-9+.-]*:[^\s<>]*>)(\s|<[^>]*>|[^<])*$/i;
+// The tail alternatives cannot overlap, so the match stays linear on long lines.
+const oneLineHtmlShape = /^\s*(<([a-z][\w-]*)\b[^>]*>.*<\/\2>|<(img|br|hr|source|meta|link|input)\b[^>]*\/?>|<[a-z][a-z0-9+.-]*:[^\s<>]*>)(?:<[^>]*>|[^<])*$/i;
+const oneLineHtml = { test: line => !/<(pre|script|style|textarea)\b/i.test(line) && oneLineHtmlShape.test(line) };
 
 function scanProse(text) {
   let fence = null;
@@ -199,7 +202,7 @@ export function managedState(text) {
   const ambiguous = (line, reason) => ({ state: 'changed', line, ambiguous: true, reason });
   if (candidates.length && /\r(?!\n)/.test(text)) return ambiguous(candidates[0] + 1, 'the file uses bare carriage-return line endings');
   // One pair holding exactly the current block needs no write, so no doubt can make it unsafe.
-  if (candidates.length === 2 && raw.slice(candidates[0], candidates[1] + 1).map(line => line.trimEnd()).join('\n') === managedBlock) {
+  if (candidates.length === 2 && lines[candidates[0]] && lines[candidates[1]] && raw.slice(candidates[0], candidates[1] + 1).map(line => line.trimEnd()).join('\n') === managedBlock) {
     return { state: 'block', line: candidates[0] + 1, range: { open: candidates[0], close: candidates[1], lines } };
   }
   if (candidates.length && candidates.at(-1) >= uncertainFrom) {
@@ -325,6 +328,6 @@ export async function main(argv = process.argv.slice(2)) {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   main().catch(error => { process.stderr.write(`Wiring check stopped: ${error.message}\n`); process.exitCode = 1; });
 }

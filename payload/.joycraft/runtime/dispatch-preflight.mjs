@@ -1,3 +1,4 @@
+import { isMainModule } from './main.mjs';
 import { accessSync, existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { constants } from 'node:fs';
@@ -403,11 +404,14 @@ function rolePaths(role, manifest) {
   requireValue(matches.length === 1, `Installation manifest must contain exactly one ${suffix}`);
   const testing = pick('joycraft-testing/SKILL.md');
   requireValue(testing.length === 1, 'Installation manifest must contain exactly one joycraft-testing skill');
+  // A worker on another host reads the other tree: verify every installed copy.
+  const copies = [suffix, 'joycraft-testing/SKILL.md'].flatMap(name => [...manifest.files.keys()].filter(file => file.endsWith(name)))
+    .filter(file => file !== matches[0] && file !== testing[0]);
   return {
     name: role,
     skillPath: matches[0],
-    referencePaths: [testing[0], '.joycraft/references/testing.md', '.joycraft/references/completion.md', '.joycraft/references/dispatch.md', '.joycraft/references/worktrees.md', '.joycraft/contracts/types.d.ts'],
-    runtimePaths: ['.joycraft/runtime/completion.mjs', '.joycraft/runtime/identity.mjs', '.joycraft/runtime/evidence.mjs', '.joycraft/runtime/dispatch-preflight.mjs', '.joycraft/runtime/dispatch-start.mjs', '.joycraft/runtime/scope.mjs', '.joycraft/runtime/proof.mjs'],
+    referencePaths: [testing[0], ...copies, '.joycraft/references/testing.md', '.joycraft/references/completion.md', '.joycraft/references/dispatch.md', '.joycraft/references/worktrees.md', '.joycraft/contracts/types.d.ts'],
+    runtimePaths: ['.joycraft/runtime/completion.mjs', '.joycraft/runtime/identity.mjs', '.joycraft/runtime/evidence.mjs', '.joycraft/runtime/dispatch-preflight.mjs', '.joycraft/runtime/dispatch-start.mjs', '.joycraft/runtime/scope.mjs', '.joycraft/runtime/proof.mjs', '.joycraft/runtime/main.mjs'],
     requiredCapabilities: role === 'reviewer' ? ['agent:separate-context'] : [],
   };
 }
@@ -563,6 +567,6 @@ export async function main(argv = process.argv.slice(2)) {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   main().catch(error => { process.stderr.write(`Dispatch stopped: ${error.message}\n`); process.exitCode = error.exitCode ?? 1; });
 }
