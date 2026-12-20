@@ -220,9 +220,7 @@
     {
       "id": 2,
       "file": "02-handoff.md",
-      "depends_on": [
-        1
-      ],
+      "depends_on": [],
       "status": "todo",
       "mode": "batch",
       "execution": {

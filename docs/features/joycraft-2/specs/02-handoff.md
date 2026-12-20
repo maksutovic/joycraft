@@ -25,3 +25,7 @@ See the [brief](../brief.md).
 ## Implementation and verification scope
 
 Exercise the CLI in disposable projects and inspect the shipped guidance. Use the coupled sources and focused checks declared in this queue. The generated payload pin must agree with the tree after each change. Maintain existing word limits. No deployment, UI or universal model compliance claim.
+
+## Independence
+
+The handoff checks run against explicit review records and test projects. They do not use the entry-file writer or depend on accepting its upgrade behavior. Run this work separately while the upgrade is held. Neither a green gate nor this review authorizes release.
