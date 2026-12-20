@@ -8,8 +8,9 @@ Joycraft keeps project knowledge available to your coding agent across sessions.
 For everyday work, the agent uses that context and its normal tools. For larger
 changes, Joycraft tracks a queue and asks a second agent to check each step.
 
-**2.0 release candidate.** These instructions describe the candidate. Review
-the upgrade plan before changing a working project.
+**Upgrading from 1.x?** Joycraft 2.0 changes how everyday work runs. Read
+[what changes for 1.x projects](CHANGELOG.md#what-changes-for-1x-projects)
+before you agree to the update; it shows its plan and waits for your yes.
 
 ## Install: paste this into your coding agent
 
@@ -378,16 +379,20 @@ test must emit one line such as `joycraft-count: {"id":"live","executions":2}`
 using its criterion ID and measured count. Joycraft checks the count against the
 captured command output. The reviewer checks which path the test exercised.
 
-#### When a proof helps
+#### When a proof helps (experimental)
 
 Ask for a formal proof of a specific rule, such as “For all natural numbers
 of available rows and page sizes, return the smaller number.” The planner
-also considers high-impact invariants when writing a spec. Ordinary changes
-need no proof tooling.
+declares a proof only when you ask for one and Lean is installed. Ordinary
+changes need no proof tooling.
 
 With Lean 4 on PATH, the builder and independent reviewer each run the proof
 command listed in `commands.proofs` at worker startup. The first check compares the named theorem
-in a self-contained model with the proposition fixed in the queue. The second
+in a self-contained model with the proposition fixed in the queue. The model
+may hold only plain definitions and theorems: imports, notation, macros,
+instances, options and `#` commands are refused, because they could change
+what the statement means. This catches honest mistakes and the known ways a
+model file can grade itself; reviewers still read the model. The second
 runs a focused test against the application. Both need current receipts. A
 failed run gives feedback for a repair and fresh attempt. Missing tools leave
 the claim unverified. The runtime help for `proof.mjs` includes a queue example.
@@ -600,7 +605,7 @@ in [Prompts](docs/prompts.md):
 | Get the follow-up questions | "Run Joycraft's session end and ask me each follow-up question." |
 | Turn the gates on | "Turn on Joycraft's gates." |
 | Turn the gates off | "Turn off Joycraft's gates." |
-| Undo the 1.0 upgrade | "Undo this project's upgrade to Joycraft 1.0." |
+| Undo the upgrade from 0.7 | "Undo this project's upgrade from Joycraft 0.7." |
 | Remove Joycraft | "Remove Joycraft from this project." |
 
 The CLI commands behind them are in the [install guide](docs/install.md#cli-reference).

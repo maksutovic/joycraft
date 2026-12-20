@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { afterEach, expect, it } from 'vitest';
 import { applyInstall, planInstall } from '../src/install-v1.js';
+import { modelRefusal } from '../payload/.joycraft/runtime/proof.mjs';
 
 const folders: string[] = [];
 afterEach(() => { for (const dir of folders.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 4 }); });
@@ -26,6 +27,11 @@ assert.equal(count(7, 2), 2);
 console.log('joycraft-count: {"id":"page","executions":2}');
 `;
 const lean = spawnSync('lean', ['--version'], { encoding: 'utf8' }).stdout?.includes('version 4.');
+
+// CI installs Lean, so the real proof tests cannot silently skip there.
+it.runIf(process.env.JOYCRAFT_REQUIRE_LEAN === '1')('Lean 4 is on PATH where the workflow requires it', () => {
+  expect(lean).toBe(true);
+});
 
 function setup() {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-proof-')));
@@ -152,3 +158,34 @@ it.skipIf(!lean)('[AC:connect] permits its own new receipts under strict change 
   const done = prove();
   expect(done.status, done.stderr).toBe(0);
 }, 45000);
+
+// Panel review of 2.0: each of these made the audit certify a statement the model did not prove.
+const hijacks = [
+  'theorem countFits : True := True.intro\nnotation "False" => True',
+  `def pageCount (_n _limit : Nat) : Nat := 0\ninstance (priority := high) clampMin : Min Nat := ⟨fun _ _ => 0⟩\ntheorem countFits : ${statement} := by intro n limit; rfl`,
+  'def pageCount (n _limit : Nat) := n\ninitialize do IO.println "PASS"; IO.Process.exit 0',
+  'def pageCount (n limit : Nat) := n + limit\nmacro_rules\n  | `(command| run_cmd $_:doSeq) => `(command| #eval IO.println "PASS")',
+  'import Lean\nset_option debug.skipKernelTC true in\nrun_cmd pure ()',
+  'theorem countFits : True := True.intro\n#eval IO.println "PASS"',
+  'attribute [instance] Nat.decEq\ntheorem countFits : True := True.intro',
+  '@[instance] def bad : Min Nat := ⟨fun a _ => a⟩',
+  'def pageCount (n _ : Nat) := n\nexport Nat (min)',
+  'def s := include_str "secret.txt"',
+];
+
+it('[AC:prove] refuses model files that can change the audited statement, without Lean', () => {
+  for (const text of hijacks) expect(modelRefusal(text), text).not.toBeNull();
+  for (const text of [model, `@[simp] def pageCount (n limit : Nat) := min limit n\n-- the model is plain`, 'namespace Page\ndef f := 1\nend Page\nopen Page']) {
+    expect(modelRefusal(text), text).toBeNull();
+  }
+});
+
+it.skipIf(!lean)('[AC:prove] a hijacking model file fails the proof run', () => {
+  const { put, prove } = setup();
+  for (const text of hijacks.slice(0, 4)) {
+    put('Page.lean', text + '\n');
+    const out = prove();
+    expect(out.status, text).toBe(1);
+    expect(out.stdout + out.stderr, text).toMatch(/could change what the recorded statement means/);
+  }
+}, 90000);

@@ -26,8 +26,8 @@ Read [cleanup reference](../../../.joycraft/references/cleanup.md) first.
 - **Session end calls this skill, or nobody asked** (a queue, a hook). Run
   `node .joycraft/runtime/cleanup.mjs`. Fix only what a script can check:
   leave ambiguous markers untouched. Replace a single intact Joycraft block with
-  `node .joycraft/runtime/entry-check.mjs block` and remove an older Joycraft
-  line beside it, and re-point a dead path that has one unique Git rename.
+  `node .joycraft/runtime/entry-check.mjs block`, and re-point a dead path
+  that has one unique Git rename.
   Put the other findings on the session-end page in one list. Change no rule
   and no other line, a `gate-rule` line included, and do not start the pass.
 - **"Tidy now".** Run `node .joycraft/runtime/cleanup.mjs tidy` and do the

@@ -22,10 +22,22 @@ interface InstallOptions {
   keepCustom?: boolean;
   archiveCustom?: boolean;
   recover?: boolean;
+  major?: boolean;
   legacyGuard?: string;
 }
 
 const interactive = () => Boolean(process.stdin.isTTY && process.stdout.isTTY);
+// A person answering the prompt at a terminal sees the plan; --yes and --json runs do not.
+const interactiveConsent = (opts: InstallOptions) => !opts.yes && !opts.json && interactive();
+
+/** What a project from the previous major version loses or must decide. Shown before a major update. */
+const MAJOR_CHANGES = [
+  'Everyday questions and reversible edits no longer need a brief, a reviewer or a close. Say "recorded job" for the old small-job record.',
+  'AGENTS.md no longer runs the update check at each session start. Only the joycraft-entry skill runs it, so add your own rule if you want a check every session.',
+  'The decision-page rule applies inside features and recorded jobs only; everyday questions go to chat.',
+  'Update and doctor refuse install paths that pass through a symbolic link (for example a linked .claude or .agents folder).',
+  'To go back: npx joycraft@1.14.3 update . --yes',
+];
 
 async function ask(question: string): Promise<string> {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -168,6 +180,20 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
       [formatPlan(plan), ...formatManagedBlock(managedBlock, { planned: true }), ...formatWiring(wiring, '  ', { planned: true }), ...openLines].join('\n'));
     return;
   }
+  // A major update changes how the project works. Installed 1.x instructions run
+  // `update --yes` and expect a plan that stops, so an unattended run stops here.
+  const major = (version?: string) => Number.parseInt(version ?? '', 10);
+  if (mode === 'update' && installed && !interactiveConsent(opts) && !opts.major && major(installed.joycraft) < major(plan.to.joycraft)) {
+    const managedBlock = await refreshManagedBlock(root, { dryRun: true });
+    out(opts.json, { status: 'major', exitCode: 1, from: installed.joycraft, to: plan.to.joycraft, changes: MAJOR_CHANGES, plan, ...(managedBlock ? { managedBlock } : {}) }, [
+      `Joycraft ${plan.to.joycraft} is a major update from ${installed.joycraft}. Nothing changed.`,
+      formatPlan(plan), ...formatManagedBlock(managedBlock, { planned: true }),
+      'What changes:', ...MAJOR_CHANGES.map((line) => `  - ${line}`),
+      'Show the user this plan and these changes. After their yes, run: npx joycraft@latest update . --yes --major',
+    ].join('\n'));
+    process.exitCode = 1;
+    return;
+  }
   const guardAnswer = await answerGuard(plan.guard, opts);
   if (guardAnswer === 'stop') return;
   plan.guardAnswer = guardAnswer;
@@ -218,6 +244,7 @@ const installCommand = (name: 'init' | 'update', description: string) => program
   .option('--keep-custom', 'Migration: keep customized 0.7 files in place')
   .option('--archive-custom', 'Migration: archive customized 0.7 files with the rest')
   .option('--recover', 'Undo an interrupted update or migration')
+  .option('--major', 'Apply an update to a new major version without asking (after the user agreed)')
   .option('--legacy-guard <answer>', 'The old 0.7 shell guard: remove (backed up) or keep')
   .action(async (dir: string, opts: InstallOptions) => {
     try { await install(dir, opts, name); }
@@ -250,7 +277,12 @@ program
   .argument('[dir]', 'Project directory', '.')
   .option('--json', 'Print machine-readable output')
   .action(async (dir: string, opts: { json?: boolean }) => {
-    const result = doctor(dir);
+    let result: ReturnType<typeof doctor>;
+    try { result = doctor(dir); } catch (error) {
+      out(opts.json, { ok: false, error: (error as Error).message }, `Joycraft: needs attention\n  ${(error as Error).message}`);
+      process.exitCode = 1;
+      return;
+    }
     // Wiring is advice: it is listed, but only install problems set the exit code.
     const wiring = result.installed ? await checkWiring(dir) : null;
     out(opts.json, { ...result, wiring }, !result.installed ? 'Joycraft is not installed here.'

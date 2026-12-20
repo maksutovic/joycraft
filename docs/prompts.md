@@ -28,7 +28,7 @@ Do not commit, publish, or ask me for API keys.
 ## Upgrade from 0.7
 
 ```text
-Upgrade this project from Joycraft 0.7 to 1.0. Go one step at a time.
+Upgrade this project from Joycraft 0.7 to the latest version. Go one step at a time.
 1. Run `git status`. If there are uncommitted changes, tell me and stop, so I can
    commit them first.
 2. Run `npx joycraft@latest update .`. On a 0.7 project this changes nothing. It shows
@@ -52,14 +52,14 @@ Do not commit, publish, or ask me for API keys.
 
 ```text
 Keep this project on Joycraft 0.7. Update it to the newest 0.7 release only
-(`npx joycraft@0.7.17 update`), show me what changed, and do not migrate to 1.0.
+(`npx joycraft@0.7.17 update`), show me what changed, and do not migrate past 0.7.
 Do not commit, publish, or ask me for API keys.
 ```
 
-## Undo the 1.0 upgrade
+## Undo the upgrade from 0.7
 
 ```text
-Undo this project's upgrade to Joycraft 1.0. Run `npx joycraft@latest rollback` and
+Undo this project's upgrade from Joycraft 0.7. Run `npx joycraft@latest rollback` and
 show me what it will put back. Wait until I say go, then run it again with `--yes`.
 Do not commit, publish, or ask me for API keys.
 ```

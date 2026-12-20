@@ -58,7 +58,7 @@ describe('owner gate lines', () => {
 
   it('[AC:sl3-02-update-text] update.md allows only intact markers or identified loose lines and defers ambiguous repairs', () => {
     expect(update).toContain('Update backs up and rewrites one intact marked block in `AGENTS.md`.');
-    expect(update).toContain('If `managed-block` remains, inspect it. Report ambiguous markers without editing them.');
+    expect(update).toContain('For `managed-block-ambiguous` or `entry-file-linked`, edit nothing unattended');
     expect(update).toContain('Replace only identifiable loose Joycraft lines with `entry-check.mjs block` output.');
     expect(update).not.toContain('replace the block in `AGENTS.md` with the output of `entry-check.mjs block` and remove each older Joycraft line that the block replaces');
   });

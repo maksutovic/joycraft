@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -8,7 +8,8 @@ import { measuredCount, runEvidence } from './evidence.mjs';
 import { proofPlan, readLocal, requireValue, sha256, snapshot } from './identity.mjs';
 
 const usage = `node .joycraft/runtime/proof.mjs run --queue <queue> --spec <id> --criterion <id> --receipt <fresh-prefix>
-Use only trusted code. Requires Lean 4 on PATH and a self-contained module.
+Use only trusted code. Requires Lean 4 on PATH and a self-contained module of plain definitions
+and theorems: no imports, notation, macros, instances, options or # commands.
 Add these fields to one verification criterion, keeping its id and requirement:
 {"requiredKinds":["structural","runtime"],"proof":{"file":"Page.lean","theorem":"countFits","statement":"∀ n limit : Nat, pageCount n limit = min n limit","implementation":"page.mjs","bridge":["node","count.test.mjs"]}}
 Declare the Lean file as fixture, application as code, bridge script as check, and all dependencies as inputs.
@@ -23,7 +24,25 @@ from one attempt in a flow for that criterion alone. For strict change scope, de
 for earlier attempts and other evidence files, or keep exploratory captures in ignored scratch.
 Lean proves the model. The application check covers only the inputs actually exercised.`;
 
+// The audit imports the model, so anything that runs code at import or changes how the
+// recorded statement reads would let the model grade itself. Refuse it, comments included.
+const metaCode = /\b(import|export|initialize|builtin_initialize|set_option|macro|macro_rules|syntax|notation|infix|infixl|infixr|prefix|postfix|elab|elab_rules|run_cmd|run_elab|run_meta|instance|attribute|unsafe|implemented_by|extern|include_str|declare_syntax_cat)\b|#[A-Za-z]|deriving\s+instance/;
+const plainAttribute = /^(simp|reducible|irreducible|inline|specialize|semireducible)$/;
+
+/** Why a model file cannot be audited, or null. Exported for tests that run without Lean. */
+export function modelRefusal(text) {
+  const found = metaCode.exec(text);
+  if (found) return `Model uses \`${found[0].trim()}\`, which could change what the recorded statement means. Keep the model to plain definitions and theorems.`;
+  for (const [, list] of text.matchAll(/@\[([^\]]*)\]/g)) {
+    const bad = list.split(',').map(item => item.trim()).find(item => !plainAttribute.test(item));
+    if (bad !== undefined) return `Model uses attribute \`${bad}\`. Only simp, reducible, irreducible, inline and specialize are allowed.`;
+  }
+  return null;
+}
+
 function checkLean(bytes, { theorem, statement }) {
+  const refusal = modelRefusal(bytes.toString('utf8'));
+  requireValue(refusal === null, refusal);
   const cwd = mkdtempSync(path.join(tmpdir(), 'joycraft-proof-'));
   try {
     // A fresh module prevents a stale build or unrelated project oleans from supplying the theorem.
@@ -39,12 +58,12 @@ function checkLean(bytes, { theorem, statement }) {
     requireValue(version.includes('version 4.'), 'UNVERIFIED requires Lean 4');
     console.log(version);
     writeFileSync(path.join(cwd, 'Candidate.lean'), bytes);
-    lean(['-DwarningAsError=true', '-o', 'Candidate.olean', 'Candidate.lean']);
+    lean(['-DwarningAsError=true', '-Dlinter.unusedVariables=false', '-o', 'Candidate.olean', 'Candidate.lean']);
     // Audit the imported kernel declaration in a second process, independent of the proof tactic.
-    const checked = lean(['-DwarningAsError=true', '--stdin'], `import Lean.Util.CollectAxioms
+    const checked = lean(['-DwarningAsError=true', '-Dlinter.unusedVariables=false', '--stdin'], `import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 import Candidate
-def jcGoal : Prop := ${statement}
+def jcGoal : Prop := (${statement})
 open Lean in
 run_cmd do
   let env ← getEnv
@@ -107,7 +126,7 @@ async function main([mode, ...args]) {
   ] }));
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) main(process.argv.slice(2)).catch(error => {
+if (process.argv[1] && pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url) main(process.argv.slice(2)).catch(error => {
   const unavailable = error.code === 'ENOENT' || /UNVERIFIED|Could not start/.test(error.message);
   const detail = error.message.replace(/^UNVERIFIED /, '');
   console.error(`${unavailable ? 'UNVERIFIED' : 'FAIL'} ${detail}\nRepair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.`);

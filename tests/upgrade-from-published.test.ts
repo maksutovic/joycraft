@@ -69,6 +69,31 @@ describe.skipIf(!tarball)('upgrade from the last published release to the candid
   }, 300000);
   afterAll(() => { if (work) rmSync(work, { recursive: true, force: true }); });
 
+  // An unattended update across a major version stops with its plan; --major is the user's yes.
+  function updateAcrossMajor(dir: string) {
+    if (Number.parseInt(previous, 10) < Number.parseInt(candidate, 10)) {
+      const before = treeHash(dir);
+      const stopped = run(candidateCli, dir, 'update', '.', '--yes');
+      expect(stopped.status, 'a major update waits for consent').toBe(1);
+      expect(stopped.stdout).toMatch(/major update/);
+      expect(treeHash(dir)).toBe(before);
+      ok(run(candidateCli, dir, 'update', '.', '--yes', '--major'), `update to ${candidate}`);
+    } else ok(run(candidateCli, dir, 'update', '.', '--yes'), `update to ${candidate}`);
+  }
+
+  it('a wired AGENTS.md with the published block below owner commands gets the candidate block', () => {
+    const dir = join(work, 'wired');
+    mkdirSync(dir, { recursive: true });
+    ok(run(previousCli, dir, 'init', '.', '--harness', 'claude,codex', '--yes'), `init with ${previous}`);
+    // The installed runtime prints the block of the version installed now.
+    const block = () => execFileSync(process.execPath, [join(dir, '.joycraft/runtime/entry-check.mjs'), 'block'], { cwd: dir, encoding: 'utf8' }).trimEnd();
+    const above = '# App\n\n1. Build:\n   ```bash\n   pnpm build\n   ```\n\n<p align="center"><img src="logo.png"></p>\n\n';
+    const below = '\n\n## Rules\n\n- Owner rule.\n';
+    writeFileSync(join(dir, 'AGENTS.md'), above + block() + below);
+    updateAcrossMajor(dir);
+    expect(readFileSync(join(dir, 'AGENTS.md'), 'utf8')).toBe(above + block() + below);
+  });
+
   it.each(Object.keys(STACKS) as (keyof typeof STACKS)[])('%s: init with the published release, update with the candidate; user files keep their bytes', (stack) => {
     const dir = join(work, `stack-${stack}`);
     mkdirSync(join(dir, '.claude'), { recursive: true });
@@ -81,7 +106,7 @@ describe.skipIf(!tarball)('upgrade from the last published release to the candid
     writeFileSync(join(dir, edited), `${readFileSync(join(dir, edited), 'utf8')}\nMy own rule.\n`);
     const mine = readFileSync(join(dir, edited), 'utf8');
 
-    ok(run(candidateCli, dir, 'update', '.', '--yes'), `update to ${candidate}`);
+    updateAcrossMajor(dir);
     ok(run(candidateCli, dir, 'doctor', '.'), 'doctor after update');
     for (const [path, bytes] of Object.entries(USER_FILES)) expect(readFileSync(join(dir, path), 'utf8'), path).toBe(bytes);
     expect(readFileSync(join(dir, file), 'utf8')).toBe(text);
@@ -105,7 +130,7 @@ describe.skipIf(!tarball)('upgrade from the last published release to the candid
     const agents = readFileSync(join(dir, 'AGENTS.md'), 'utf8');
     const claude = readFileSync(join(dir, 'CLAUDE.md'), 'utf8');
     ok(run(previousCli, dir, 'update', '.', '--migrate', '--archive-custom', '--legacy-guard', 'keep', '--yes'), `migrate with ${previous}`);
-    ok(run(candidateCli, dir, 'update', '.', '--yes'), `update to ${candidate}`);
+    updateAcrossMajor(dir);
     ok(run(candidateCli, dir, 'doctor', '.'), 'doctor after update');
     expect(readFileSync(join(dir, 'AGENTS.md'), 'utf8')).toBe(agents);
     expect(readFileSync(join(dir, 'CLAUDE.md'), 'utf8')).toBe(claude);

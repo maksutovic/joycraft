@@ -20,16 +20,35 @@ Status and feature close flag earlier evidence when its inputs change. The
 original acceptance stays in the record. A recorded job that becomes a queued
 feature now requires feature closure.
 
-A selected proof criterion checks a named Lean 4 theorem against its recorded
+An experimental proof criterion checks a named Lean 4 theorem against its recorded
 statement, then tests the actual implementation separately. Both checks must
 match the reviewed inputs. Counted live paths require a `joycraft-count` line
 from the captured run. An unreadable decision file now leaves other handoff
 warnings visible and withholds archive readiness.
 
-Review the plan before upgrading from 1.x. Update backs up a changed managed
-block and leaves ambiguous markers for manual review. Only 0.7 needs migration.
+### What changes for 1.x projects
 
-## Unreleased — Tunable & risk-escalated Antigravity reviewer (`joycraft.yaml` `review:`, `joycraft-reviewer-deep`)
+- Everyday questions and reversible edits no longer get a brief, an independent
+  look or a close. Say "recorded job" to keep the earlier small-job record.
+- `AGENTS.md` no longer runs the update check at each session start. The
+  `joycraft-entry` skill still runs it. Add your own rule to keep a daily check.
+- The decision-page rule applies inside features and recorded jobs. Everyday
+  questions go to chat. Antigravity no longer prefers `joycraft-wave` by default.
+- Update and doctor refuse install paths that pass through a symbolic link, such
+  as a linked `.claude` or `.agents` folder, and name the link.
+- `update --yes` across a major version prints the plan and these changes and
+  stops. Rerun with `--major` after the user agrees. `--recover` refuses `--plan`.
+- Update rewrites the marked block in `AGENTS.md` after a backup. It leaves a
+  block it cannot place safely, says why, and the agent asks before replacing it.
+- To go back: `npx joycraft@1.14.3 update . --yes`. 1.x receives no more releases.
+
+Lean proofs are experimental. The model file must contain plain definitions and
+theorems only; imports, notation, macros, instances, options and `#` commands are
+refused because they could change what the recorded statement means. The theorem
+covers the model, and the application test covers only the inputs it exercises.
+Only 0.7 needs migration.
+
+## 1.14.3 — Tunable & risk-escalated Antigravity reviewer (`joycraft.yaml` `review:`, `joycraft-reviewer-deep`)
 
 ### Added
 - **Per-repo reviewer configuration (`joycraft.yaml` `review:`).** Projects can set `review.model` (`auto` | `flash` | `inherit` | `pro`, default `auto`), `review.escalateTo` (`inherit` | `pro`, default `inherit`), and `review.highRiskPaths` globs validated by `.joycraft/runtime/config.mjs`.
@@ -37,7 +56,7 @@ block and leaves ambiguous markers for manual review. Only 0.7 needs migration.
 
 ---
 
-## Unreleased — Antigravity native wave execution and read-only flash reviewer
+## 1.14.2 — Antigravity native wave execution and read-only flash reviewer
 
 ### Added & Changed
 - **Antigravity wave runtime and skill (`wave-ctl.mjs`, `joycraft-wave`).** Single-session Antigravity features can now run `node .joycraft/runtime/wave-ctl.mjs` (`init`, `verify` with deterministic typecheck/build/test/security/anti-tautology/mutation checks + `--delta`, and `finalize` with `Joycraft-Wave` and `Joycraft-Receipt` git trailers) alongside `joycraft-wave` parallel worker orchestration.
@@ -45,7 +64,7 @@ block and leaves ambiguous markers for manual review. Only 0.7 needs migration.
 
 ---
 
-## Unreleased — Antigravity custom subagent write and shell tools
+## 1.14.1 — Antigravity custom subagent write and shell tools
 
 Antigravity custom subagents under `.agents/agents/*.md` default to read-only permissions when the `tools` frontmatter field is omitted, so `joycraft-implementer` and `joycraft-reviewer` installed by `1.14.0` lacked file-write and shell-execution tools and forced the coordinator to redefine them at runtime. `joycraft init`, `joycraft update`, and `payload/scripts/export.mjs` for `antigravity` now emit explicit `tools` (`read_file`, `edit_file`, `write_file`, `run_command`, `send_message`) on agents without a restricted tool list, while keeping `joycraft-look` restricted to `read_file`. Existing installs for other hosts do not change.
 
@@ -73,7 +92,7 @@ Antigravity custom subagents under `.agents/agents/*.md` default to read-only pe
 
 ---
 
-## Unreleased — Harden runtime YAML, redaction, artifact emphasis, and brief parsing
+## By 1.14.0 — Harden runtime YAML, redaction, artifact emphasis, and brief parsing
 
 - `config.mjs`: handle backslash escapes (`\"`) and doubled single quotes (`''`) inside YAML flow lists (`splitFlow`) and comment stripping (`stripComment`), and define map keys with `Object.defineProperty` so `__proto__` keys do not mutate object prototypes.
 - `redact.mjs`: redact `Authorization` headers inside JSON/quoted strings (in addition to raw headers) idempotently.
@@ -82,13 +101,13 @@ Antigravity custom subagents under `.agents/agents/*.md` default to read-only pe
 
 ---
 
-## Unreleased — Antigravity custom subagents
+## 1.13.4 — Antigravity custom subagents
 
 `joycraft init --harness antigravity` previously installed `.agents/skills/` and `.joycraft/`, while exporting the `joycraft-implementer`, `joycraft-reviewer`, and `joycraft-look` custom subagents only for Claude Code under `.claude/agents/`. Antigravity discovers custom subagents under `.agents/agents/`, so Antigravity sessions did not receive Joycraft's built-in implementer, reviewer, or look subagent definitions. `joycraft init`, `joycraft update`, and `payload/scripts/export.mjs` for `antigravity` now also install translated custom subagents into `.agents/agents/joycraft-{implementer,reviewer,look}.md` with Antigravity YAML frontmatter (`subagent: true`, `mainAgent: false`, `read_file` tool mapping, `flash` model mapping for `joycraft-look`, and `.agents/skills/` paths). Existing installs for other hosts do not change.
 
 ---
 
-## Unreleased — Antigravity host support
+## 1.13.2 — Antigravity host support
 
 Running `joycraft init` inside Antigravity previously rejected `--harness antigravity` and fell back to `claude` when no `--harness` flag was passed, installing skills into `.claude/skills/` where Antigravity does not discover them. Joycraft now registers `antigravity` (with alias `agy`) as a first-class host, auto-detects it from `ANTIGRAVITY_*` environment variables, and installs skills into `.agents/skills/` alongside `.joycraft/`. No existing host installs change.
 
@@ -1573,7 +1592,7 @@ replaces the 0.7 skill set.
 
 ---
 
-## Unreleased — Upgrades that just upgrade
+## Before 1.0.0 — Upgrades that just upgrade
 
 `npx joycraft@latest upgrade` used to end with `Joycraft update: conflict.` and
 exit code 2 whenever a file differed from what Joycraft expected, and it did
@@ -1599,7 +1618,7 @@ reports exit 0. It never loses an edit.
   update needs your review.`, instead of a bare status word. "Preserved
   customizations" is now "Kept your versions".
 
-## Unreleased — Interactive checkpoints
+## Before 1.0.0 — Interactive checkpoints
 
 Gate questions can now be answered on one web page instead of one chat prompt
 at a time. A gate skill renders
@@ -1626,7 +1645,7 @@ Claude reads the answers back with the artifact data tool before stamping.
   the checkpoint is the capture surface for two or more questions, and the
   AskUserQuestion tool remains the surface for one question and the re-prompt.
 
-## Unreleased — Fable-native SDLC harness
+## Before 1.0.0 — Fable-native SDLC harness
 
 Joycraft now steers Claude Fable 5.1 through one model-profile reference doc,
 `docs/templates/reference/model-profile-claude-fable-5-1.md`. It carries the
@@ -1660,7 +1679,7 @@ block name instead of copying their prose.
   installed model profile contradicts, as advisory RETIRE or PROBATION rows.
   `/joycraft-tune`'s roadmap tells users with a pre-Fable memory file to run it.
 
-## Unreleased — Recover publication verification
+## Before 1.0.0 — Recover publication verification
 
 A successful npm publication no longer fails verification after one stale `latest`
 lookup. The workflow polls registry metadata within a five-minute deadline and
@@ -1668,7 +1687,7 @@ reports the expected and observed state. It still stops on conflicting package
 identity or a newer release. Retrying a failed publish job reuses the retained
 tarball and a validated compatibility report from the successful producer attempt.
 
-## Unreleased — Restore automatic releases
+## Before 1.0.0 — Restore automatic releases
 
 - Fix release upgrade verification for 0.7.13, whose init command predates the non-interactive flag.
 
@@ -1677,7 +1696,7 @@ release PR and separate promotion-token requirement have been removed. CI still
 verifies the exact retained package with fresh install/update checks and the full
 required compatibility matrix before publishing it to `latest` through OIDC.
 
-## Unreleased — Reliable updates
+## Before 1.0.0 — Reliable updates
 
 Windows installs and updates now flush transaction files through writable handles. Compatibility failures retain the CLI diagnostic, and all platform lanes finish even when another lane fails.
 
@@ -1717,7 +1736,7 @@ See [Installing and updating](docs/guides/upgrading.md) and [Releasing](docs/gui
 
 ---
 
-## Unreleased — omp Support
+## Before 1.0.0 — omp Support
 
 Joycraft installed to four harnesses: Claude Code, Codex, Pi, and GitHub
 Copilot. A developer working in omp got nothing from `npx joycraft init`. omp

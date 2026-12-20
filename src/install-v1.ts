@@ -54,7 +54,7 @@ export function inside(root: string, path: string): string {
     current = join(current, part);
     const entry = lstatSync(current, { throwIfNoEntry: false });
     if (!entry) break;
-    if (entry.isSymbolicLink()) throw new Error(`Refusing symbolic link in install path: ${path}`);
+    if (entry.isSymbolicLink()) throw new Error(`Refusing symbolic link in install path: ${current.slice(base.length + 1)} (needed for ${path}). Replace the link with a real folder, or keep Joycraft 1.x with npx joycraft@1.14.3 update . --yes.`);
   }
   return full;
 }
@@ -378,7 +378,8 @@ export async function refreshManagedBlock(dir: string, { backup, dryRun = false 
   const end = closeStart + raw[close].replace(/\r$/, '').length;
   const eol = raw[open].endsWith('\r') ? '\r\n' : '\n';
   const block = managedBlock.split('\n');
-  const lines: [number, number] = [open + 1, open + block.length];
+  // The lines replaced now, not the new block's length: an older block can be longer.
+  const lines: [number, number] = [open + 1, close + 1];
   // Pages the new block names that the project lacks; Joycraft's own folder may not be there before a plan.
   let missing: string[] = [];
   try { missing = (wiring.missingBlockPages?.(root, managedBlock) ?? []).map((item) => item.page); } catch { /* no page check */ }

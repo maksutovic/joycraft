@@ -89,17 +89,18 @@ describe('spec 10: init, update and doctor report an unwired project', () => {
     expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
     const manifestPath = join(dir, '.joycraft', 'installation.json');
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+    // An older release of the same major: a major update stops for consent instead.
     const current = manifest.joycraft;
-    writeFileSync(manifestPath, `${JSON.stringify({ ...manifest, joycraft: '1.0.0' }, null, 2)}\n`);
+    writeFileSync(manifestPath, `${JSON.stringify({ ...manifest, joycraft: '2.0.0-rc.0' }, null, 2)}\n`);
     const result = run(dir, 'update', '.', '--yes');
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout).toMatch(/up to date/);
     expect(JSON.parse(readFileSync(manifestPath, 'utf8'))).toEqual(manifest);
     expect(JSON.parse(readFileSync(manifestPath, 'utf8')).joycraft).toBe(current);
     // --plan still writes nothing.
-    writeFileSync(manifestPath, `${JSON.stringify({ ...manifest, joycraft: '1.0.0' }, null, 2)}\n`);
+    writeFileSync(manifestPath, `${JSON.stringify({ ...manifest, joycraft: '2.0.0-rc.0' }, null, 2)}\n`);
     expect(run(dir, 'update', '.', '--plan').status).toBe(0);
-    expect(JSON.parse(readFileSync(manifestPath, 'utf8')).joycraft).toBe('1.0.0');
+    expect(JSON.parse(readFileSync(manifestPath, 'utf8')).joycraft).toBe('2.0.0-rc.0');
   });
 
   it('update reports an unwired project, also when nothing changes', () => {
@@ -308,7 +309,7 @@ describe('Joycraft 2.0 entry handoff', () => {
       const data = JSON.parse(result.stdout);
       expect(bytes(dir, 'AGENTS.md')).toBe(source);
       expect(data.managedBlock).toMatchObject({ updated: false, backup: null });
-      expect(data.wiring.findings.map((f: { check: string }) => f.check)).toContain('managed-block');
+      expect(data.wiring.findings.map((f: { check: string }) => f.check)).toContain('managed-block-ambiguous');
     }
   });
 
@@ -332,10 +333,10 @@ describe('Joycraft 2.0 entry handoff', () => {
       expect(data.managedBlock.updated).toBe(false);
       expect(bytes(dir, 'AGENTS.md')).toBe(source);
       expect(existsSync(join(dir, '.joycraft-backups'))).toBe(false);
-      expect(data.wiring.findings).toContainEqual(expect.objectContaining({ check: 'managed-block', fix: expect.stringMatching(/manually/) }));
+      expect(data.wiring.findings).toContainEqual(expect.objectContaining({ check: 'managed-block-ambiguous', fix: expect.stringMatching(/their yes/) }));
     }
     const entry = spawnSync(process.execPath, [join(dir, '.joycraft/runtime/entry-check.mjs')], { encoding: 'utf8', cwd: dir });
-    expect(JSON.parse(entry.stdout).findings).toContainEqual(expect.objectContaining({ check: 'managed-block', fix: expect.stringMatching(/manually/) }));
+    expect(JSON.parse(entry.stdout).findings).toContainEqual(expect.objectContaining({ check: 'managed-block-ambiguous', fix: expect.stringMatching(/their yes/) }));
   });
 
   it.each([
@@ -357,11 +358,45 @@ describe('Joycraft 2.0 entry handoff', () => {
         expect(result.status, result.stderr).toBe(0);
         const data = JSON.parse(result.stdout);
         expect(data.managedBlock).toEqual({ updated: false, backup: null, lines: null });
-        expect(data.wiring.findings).toContainEqual(expect.objectContaining({ check: 'managed-block', fix: expect.stringMatching(/manually/) }));
+        expect(data.wiring.findings).toContainEqual(expect.objectContaining({ check: 'managed-block-ambiguous', fix: expect.stringMatching(/their yes/) }));
         expect(bytes(dir, 'AGENTS.md')).toBe(source);
         expect(existsSync(join(dir, '.joycraft-backups'))).toBe(false);
       }
     }
+  });
+
+  // Panel review of 2.0: ordinary owner content above the block must not block the upgrade.
+  it.each([
+    ['a numbered step with an indented fence', '1. Build:\n   ```bash\n   pnpm build\n   ```\n\n'],
+    ['a bullet with an indented fence', '- Build:\n  ```bash\n  pnpm build\n  ```\n\n'],
+    ['a one-line HTML element', '<p align="center"><img src="logo.png" alt="Logo"></p>\n\n'],
+    ['an autolink line', '<https://example.com/docs>\n\n'],
+    ['a marker quoted in inline code', 'Joycraft owns the text between `<!-- joycraft:managed -->` and its close.\n\n'],
+  ])('[AC:upgrade] upgrades the block below %s', (_, owner) => {
+    const source = ABOVE + owner + BLOCK_194 + BELOW;
+    const dir = project({ 'AGENTS.md': source });
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    const result = run(dir, 'update', '.', '--yes', '--json');
+    expect(result.status, result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout).managedBlock.updated).toBe(true);
+    expect(bytes(dir, 'AGENTS.md')).toBe(ABOVE + owner + currentBlock() + BELOW);
+    const again = JSON.parse(run(dir, 'update', '.', '--yes', '--json').stdout);
+    expect(again.wiring.findings.map((f: { check: string }) => f.check)).not.toContain('managed-block-ambiguous');
+  });
+
+  it('[AC:upgrade] accepts a trailing space after a marker', () => {
+    const source = ABOVE + BLOCK_194.replace('<!-- joycraft:managed -->', '<!-- joycraft:managed --> ') + BELOW;
+    const dir = project({ 'AGENTS.md': source });
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    expect(JSON.parse(run(dir, 'update', '.', '--yes', '--json').stdout).managedBlock.updated).toBe(true);
+  });
+
+  it('[AC:upgrade] still refuses an indented fence that closes at another indentation', () => {
+    const source = ABOVE + '- Run:\n\n  ```sh\n  make\n```\n' + BLOCK_194 + '\n```\n' + BELOW;
+    const dir = project({ 'AGENTS.md': source });
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    expect(JSON.parse(run(dir, 'update', '.', '--yes', '--json').stdout).managedBlock.updated).toBe(false);
+    expect(bytes(dir, 'AGENTS.md')).toBe(source);
   });
 
   it.each(['    ~~~', '~~~```', '\t~~~', '~~', '```'])('[AC:upgrade] keeps a fenced example after %j while upgrading the real block', trap => {

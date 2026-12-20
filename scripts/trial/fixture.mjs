@@ -94,7 +94,8 @@ export async function setupFixture({
     throw new Error(`The published install failed: npx joycraft@latest ${PUBLISHED.join(' ')} (${error.message.trim().split('\n')[0]}). Delete ${folder} before the next run.`);
   }
   commit(upgrade, 'chore: install the published Joycraft');
-  await cli(['update', '.', '--yes'], upgrade);
+  // The fixture stands in for the user's yes to a major update.
+  await cli(['update', '.', '--yes', '--major'], upgrade);
 
   log(`Fixture ready: ${folder}`);
   for (const line of [
