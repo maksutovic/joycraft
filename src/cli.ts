@@ -3,9 +3,9 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve } from 'path';
 import { createInterface } from 'node:readline/promises';
-import { applyInstall, checkWiring, doctor, formatManagedBlock, formatPlan, formatWiring, refreshManagedBlock, WIRING_SENTENCE, planInstall, readManifest, recordedHosts, recordVersion, recoverInstall } from './install-v1.js';
+import { applyInstall, checkWiring, doctor, formatManagedBlock, formatPlan, formatWiring, MANIFEST_PATH, refreshManagedBlock, WIRING_SENTENCE, planInstall, readManifest, recordedHosts, recordVersion, recoverInstall } from './install-v1.js';
 import { detectLegacy, formatLegacyPlan, migrateLegacy, planLegacy, recoverLegacy } from './legacy-07.js';
-import { applyRollback, formatRollback, planRollback } from './rollback.js';
+import { applyRollback, BACK_TO_1X, formatRollback, planRollback } from './rollback.js';
 import { GUARD_FLAG_HINT, guardQuestion, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { detectHost, HOST_LABELS, HOSTS, parseHosts, type Host } from './payload.js';
 import { openQueueLines, openQueues } from './open-queues.js';
@@ -24,6 +24,7 @@ interface InstallOptions {
   recover?: boolean;
   major?: boolean;
   legacyGuard?: string;
+  removeHosts?: boolean;
 }
 
 const interactive = () => Boolean(process.stdin.isTTY && process.stdout.isTTY);
@@ -35,7 +36,7 @@ const MAJOR_CHANGES = [
   'Everyday questions and reversible edits no longer need a brief, a reviewer or a close. Say "recorded job" for the old small-job record.',
   'The decision-page rule applies inside features and recorded jobs only; everyday questions go to chat.',
   'Update and doctor refuse install paths that pass through a symbolic link (for example a linked .claude or .agents folder).',
-  'To go back: npx joycraft@1.14.3 update . --yes (in a project whose package.json sets devEngines.packageManager, use pnpm dlx joycraft@1.14.3 update . --yes).',
+  `To go back: ${BACK_TO_1X}.`,
 ];
 
 async function ask(question: string): Promise<string> {
@@ -163,32 +164,52 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   }
   const hosts = await chooseHosts(root, opts);
   const plan = planInstall(root, hosts);
+  // An existing install is updated, whichever verb runs: init gets every guard update has.
+  const upgrade = Boolean(installed);
   // An unfinished queue would follow the new rules for its remaining specs.
-  const open = mode === 'update' ? await openQueues(root) : [];
+  const open = upgrade ? await openQueues(root) : [];
   const openLines = openQueueLines(open, plan.to.joycraft);
+  // The update rewrites the block between Joycraft's markers; every plan and question says so first.
+  const plannedBlock = upgrade ? await refreshManagedBlock(root, { dryRun: true }) : null;
+  const blockLines = formatManagedBlock(plannedBlock, { planned: true });
+  const majorOf = (version?: string) => Number.parseInt(version ?? '', 10);
+  const major = installed && majorOf(installed.joycraft) < majorOf(plan.to.joycraft)
+    ? { from: installed.joycraft, to: plan.to.joycraft, changes: MAJOR_CHANGES } : null;
+  const majorLines = major ? [`Joycraft ${major.to} is a major update from ${major.from}.`, 'What changes:', ...MAJOR_CHANGES.map((line) => `  - ${line}`)] : [];
+  // The user's yes is for the version in this plan, so the command names it, not @latest.
+  const consent = `npx joycraft@${plan.to.joycraft} update . --yes --major${opts.harness ? ` --harness ${hosts.join(',')}` : ''}${opts.removeHosts ? ' --remove-hosts' : ''}`;
   if (opts.plan) {
     // Nothing records the hosts yet, so the check is told which ones were chosen.
     let wiring = await checkWiring(root, { hosts });
-    const managedBlock = mode === 'update' ? await refreshManagedBlock(root, { dryRun: true }) : null;
     // The update rewrites the block, so its finding is not left for the agent.
-    if (wiring && managedBlock?.lines) {
+    if (wiring && plannedBlock?.lines) {
       const findings = wiring.findings.filter((finding) => finding.check !== 'managed-block');
       wiring = { ...wiring, findings, wired: !findings.length };
     }
-    out(opts.json, { ...plan, wiring, ...(managedBlock ? { managedBlock } : {}), ...(mode === 'update' ? { openQueues: open } : {}) },
-      [formatPlan(plan), ...formatManagedBlock(managedBlock, { planned: true }), ...formatWiring(wiring, '  ', { planned: true }), ...openLines].join('\n'));
+    out(opts.json, { ...plan, wiring, ...(plannedBlock ? { managedBlock: plannedBlock } : {}), ...(upgrade ? { openQueues: open } : {}), ...(major ? { major } : {}) },
+      [formatPlan(plan), ...blockLines, ...formatWiring(wiring, '  ', { planned: true }), ...openLines,
+        ...(major ? [...majorLines, `It needs the user's yes: ${consent}`] : [])].join('\n'));
+    return;
+  }
+  // --harness that leaves out an installed host removes its files: --yes alone is not that consent.
+  if (plan.removedHosts.length && opts.yes && !opts.removeHosts) {
+    const names = plan.removedHosts.map((host) => `${HOST_LABELS[host]} (${host})`).join(', ');
+    out(opts.json, { status: 'remove-hosts', exitCode: 1, removedHosts: plan.removedHosts, plan }, [
+      `--harness ${hosts.join(',')} leaves out ${names}, installed here: its Joycraft files would be removed. Nothing changed.`,
+      formatPlan(plan),
+      `To keep it, run with --harness ${[...hosts, ...plan.removedHosts].join(',')}. To remove it, add --remove-hosts.`,
+    ].join('\n'));
+    process.exitCode = 1;
     return;
   }
   // A major update changes how the project works. Installed 1.x instructions run
   // `update --yes` and expect a plan that stops, so an unattended run stops here.
-  const major = (version?: string) => Number.parseInt(version ?? '', 10);
-  if (mode === 'update' && installed && !interactiveConsent(opts) && !opts.major && major(installed.joycraft) < major(plan.to.joycraft)) {
-    const managedBlock = await refreshManagedBlock(root, { dryRun: true });
-    out(opts.json, { status: 'major', exitCode: 1, from: installed.joycraft, to: plan.to.joycraft, changes: MAJOR_CHANGES, plan, ...(managedBlock ? { managedBlock } : {}) }, [
-      `Joycraft ${plan.to.joycraft} is a major update from ${installed.joycraft}. Nothing changed.`,
-      formatPlan(plan), ...formatManagedBlock(managedBlock, { planned: true }),
-      'What changes:', ...MAJOR_CHANGES.map((line) => `  - ${line}`),
-      'Show the user this plan and these changes. After their yes, run: npx joycraft@latest update . --yes --major',
+  if (major && !interactiveConsent(opts) && !opts.major) {
+    out(opts.json, { status: 'major', exitCode: 1, ...major, plan, ...(plannedBlock ? { managedBlock: plannedBlock } : {}), openQueues: open }, [
+      `Joycraft ${major.to} is a major update from ${major.from}. Nothing changed.`,
+      formatPlan(plan), ...blockLines, ...openLines,
+      ...majorLines.slice(1),
+      `Show the user this plan and these changes. After their yes, run: ${consent}`,
     ].join('\n'));
     process.exitCode = 1;
     return;
@@ -196,10 +217,16 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   const guardAnswer = await answerGuard(plan.guard, opts);
   if (guardAnswer === 'stop') return;
   plan.guardAnswer = guardAnswer;
+  // What a person at the terminal sees before the question; a major update names its changes.
+  const consentText = (extra: string[] = []) => [formatPlan(plan), ...extra, ...blockLines, ...openLines, ...majorLines].join('\n');
   if (!plan.actions.some((action) => action.kind !== 'conflict') && !plan.gitignore.length && !guardAnswer) {
-    // A stale block between Joycraft's markers is rewritten even when no file changes.
-    const managedBlock = mode === 'update' ? await refreshManagedBlock(root) : null;
-    if (mode === 'update') recordVersion(root, plan.to.joycraft);
+    // A stale block between Joycraft's markers, or an old version record, is rewritten even
+    // when no file changes. That is still a write, so it waits for the same yes as any other.
+    const version = upgrade && recordVersion(root, plan.to.joycraft, { dryRun: true });
+    if ((plannedBlock?.updated || version)
+      && !(await approved(opts, consentText(version ? [`  ${MANIFEST_PATH} records ${plan.to.joycraft}`] : []), 'Update Joycraft?'))) return;
+    const managedBlock = upgrade ? await refreshManagedBlock(root) : null;
+    if (upgrade) recordVersion(root, plan.to.joycraft);
     const wiring = await checkWiring(root);
     out(opts.json, { status: 'noop', exitCode: 0, version: plan.to.joycraft, hosts, plan, wiring, ...(managedBlock ? { managedBlock } : {}) },
       [`Joycraft ${plan.to.joycraft} is up to date for ${hosts.join(', ')}.`, ...formatManagedBlock(managedBlock), ...formatWiring(wiring)].join('\n'));
@@ -207,14 +234,15 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   }
   if (opts.yes && !opts.json && openLines.length) console.log(openLines.join('\n'));
   const question = !installed ? 'Install Joycraft?' : openLines.length ? 'Update now? (No waits until the queue ends)' : 'Update Joycraft?';
-  if (!(await approved(opts, [formatPlan(plan), ...openLines].join('\n'), question))) return;
+  if (!(await approved(opts, consentText(), question))) return;
   const result = applyInstall(plan);
-  // The CLI writes no entry file, except that `update` rewrites the text between
+  // The CLI writes no entry file, except that an update rewrites the text between
   // Joycraft's markers in AGENTS.md (backed up); the agent wires up the rest.
-  const managedBlock = mode === 'update' ? await refreshManagedBlock(root, { backup: result.backup }) : null;
+  const managedBlock = upgrade ? await refreshManagedBlock(root, { backup: result.backup }) : null;
   const wiring = await checkWiring(root);
-  out(opts.json, { status: 'applied', exitCode: 0, version: plan.to.joycraft, hosts, ...result, wiring, ...(managedBlock ? { managedBlock } : {}), ...(mode === 'update' ? { openQueues: open } : {}) }, [
+  out(opts.json, { status: 'applied', exitCode: 0, version: plan.to.joycraft, hosts, ...result, wiring, ...(managedBlock ? { managedBlock } : {}), ...(upgrade ? { openQueues: open } : {}), removedHosts: plan.removedHosts }, [
     `${installed ? 'Updated' : 'Installed'} Joycraft ${plan.to.joycraft} for ${hosts.join(', ')}: ${result.written.length} written, ${result.removed.length} removed.`,
+    ...plan.removedHosts.map((host) => `Removed Joycraft for ${HOST_LABELS[host]} (${host}).`),
     ...(result.backup ? [`Previous files are in ${result.backup}/.`] : []),
     ...formatManagedBlock(managedBlock),
     ...guardDone(guardAnswer),
@@ -244,6 +272,7 @@ const installCommand = (name: 'init' | 'update', description: string) => program
   .option('--archive-custom', 'Migration: archive customized 0.7 files with the rest')
   .option('--recover', 'Undo an interrupted update or migration')
   .option('--major', 'Apply an update to a new major version without asking (after the user agreed)')
+  .option('--remove-hosts', 'With --yes: let --harness remove installed hosts it leaves out (their Joycraft files go)')
   .option('--legacy-guard <answer>', 'The old 0.7 shell guard: remove (backed up) or keep')
   .action(async (dir: string, opts: InstallOptions) => {
     try { await install(dir, opts, name); }

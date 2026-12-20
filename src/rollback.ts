@@ -19,6 +19,8 @@ export interface RollbackPlan {
 }
 
 const SETTINGS = '.claude/settings.json';
+/** The way back from 2.x: the last 1.x release updates the install back to itself. */
+export const BACK_TO_1X = 'npx joycraft@1.14.3 update . --yes (in a project whose package.json sets devEngines.packageManager, use pnpm dlx joycraft@1.14.3 update . --yes)';
 const RUNTIME = '.joycraft/runtime/';
 const GATE = `${RUNTIME}gate.mjs`;
 /** The command gate.mjs writes for its Stop hook (its `hookCommand`; a test keeps the two equal). */
@@ -73,7 +75,13 @@ export function planRollback(dir: string, stamp?: string, { force = false } = {}
   const root = resolve(dir);
   const all = listMigrations(root);
   const name = stamp ? all.find((item) => item === stamp || item === `migrate-${stamp}`) : all.at(-1);
-  if (!name) throw new Error(stamp ? `No migration backup ${stamp} in ${BACKUP_ROOT}/` : `No migration backup in ${BACKUP_ROOT}/`);
+  if (!name) {
+    const missing = stamp ? `No migration backup ${stamp} in ${BACKUP_ROOT}/` : `No migration backup in ${BACKUP_ROOT}/`;
+    // An update backup is not a migration: rollback undoes only the move from 0.7.
+    const back = Number.parseInt(readManifest(root)?.joycraft ?? '', 10) >= 2
+      ? `. rollback undoes only the move from 0.7. To go back to Joycraft 1.x, run: ${BACK_TO_1X}.` : '';
+    throw new Error(`${missing}${back}`);
+  }
   const backup = join(BACKUP_ROOT, name);
   const record = migrationRecord(root, backup);
   const restore: string[] = []; const blocked: string[] = []; const remove: string[] = []; const edited: string[] = [];

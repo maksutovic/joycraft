@@ -222,7 +222,8 @@ describe('sl3-02: update refreshes the managed block', () => {
     expect(result.wiring.findings.map((finding: { check: string }) => finding.check)).not.toContain('managed-block');
   });
 
-  it('[AC:sl3-02-no-touch] no markers, one marker, a fenced block, a current block, init and --plan leave AGENTS.md as it is', () => {
+  // A first init leaves the block; init over an existing install updates it like update (install-consent.test.ts).
+  it('[AC:sl3-02-no-touch] no markers, one marker, a fenced block, a current block, a first init and --plan leave AGENTS.md as it is', () => {
     const [open] = BLOCK_194.split('\n');
     const cases = {
       'no markers': UNWIRED_AGENTS,
@@ -242,7 +243,7 @@ describe('sl3-02: update refreshes the managed block', () => {
     const stale = `${ABOVE}${BLOCK_194}${BELOW}`;
     const dir = project({ 'AGENTS.md': stale });
     expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
-    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    expect(bytes(dir, 'AGENTS.md')).toBe(stale);
     const plan = run(dir, 'update', '.', '--plan');
     expect(plan.stdout).toContain("Will update Joycraft's block in AGENTS.md");
     expect(JSON.parse(run(dir, 'update', '.', '--plan', '--json').stdout).managedBlock).toMatchObject({ updated: true, lines: [5, expect.any(Number)] });
