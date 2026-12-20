@@ -1,0 +1,852 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "93866bfd0573b8a96df4e3ddfb117920b276dc26",
+    "queuePath": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+    "specId": 2,
+    "specPath": "docs/features/joycraft-2/specs/02-handoff.md",
+    "criteria": [
+      {
+        "id": "actual-exercise",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/02-handoff.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "command-match",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/02-handoff.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "handoff",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/02-handoff.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "targeted",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/02-handoff.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "structural"
+        ]
+      },
+      {
+        "id": "closure",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/02-handoff.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/joycraft-2/brief.md",
+        "kind": "requirement",
+        "sha256": "f37ffd4c84bd4368e37b7ad9933f3e1aa59afa8266ffd9febee92de6acdd02af",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "34db98f30f3cdf25b6ea3f21bf7a15c9be5f0c9512510012813607ffc998c9b3",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/joycraft-2/specs/02-handoff.md",
+        "kind": "requirement",
+        "sha256": "571c304af0ebc5e64b291c04bc9583bdc74d70380296de302c15760fb70c078b",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-cleanup/SKILL.md",
+        "kind": "code",
+        "sha256": "bd58a4b8d95369f9914be955a48dc810e7e20394457f329525a5e3acb02b4eda",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-decompose/SKILL.md",
+        "kind": "code",
+        "sha256": "5127dfaa2a5bbf91d9b1d8a0fa220608f2e1b8bd25c3af325a1460308abae6ec",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-session-end/SKILL.md",
+        "kind": "code",
+        "sha256": "85616796c4147cecaa4f2fb2a63a262490b49e804222577b9e85016c6e48a621",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-testing/SKILL.md",
+        "kind": "code",
+        "sha256": "cb2c1005be42a6e2927dd9a0c0d48142f4389e729597c9f6dd0685efc1e2bee9",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/contracts/types.d.ts",
+        "kind": "code",
+        "sha256": "f2768e15817cee355f6f5ea72a3bab0574e21073334a3a1aaf6222d927203444",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/completion.md",
+        "kind": "code",
+        "sha256": "dfcb322f09c51f5dd7aca89c28932a4417eda51842793f47490523a20f46aa6e",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/close.mjs",
+        "kind": "code",
+        "sha256": "36a2c0c64d3bd5d139c968565841d8af6d072b34363649c3d937e25fa48846e7",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/completion.mjs",
+        "kind": "code",
+        "sha256": "0ce2c51d7408810f11f68eec71644d520dc54c5a200d67d0cc77275d9b68e982",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/delivery.mjs",
+        "kind": "code",
+        "sha256": "942515dd6a5d47b191aa518b1ba2c3fcdbb247645e13e4a40f5666896c53a872",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/dispatch-start.mjs",
+        "kind": "code",
+        "sha256": "f3989a2ac00ab56055f6865802b5f4f5eb95655830ffded08b1d0971269cc472",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/evidence.mjs",
+        "kind": "code",
+        "sha256": "88c5d66732af73040aa9ad252e4f746e1b56558ef30696b1d7261e82bf6ffed5",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/identity.mjs",
+        "kind": "code",
+        "sha256": "597ea317906a442705288f1106ca4d1ba1734891be341e8a162f438391a2b8c0",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/status.mjs",
+        "kind": "code",
+        "sha256": "d875c6fa70a5ecc49f984e3bfa418cb2042ed9e308799ffd077b07b398a3cd6e",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/templates/spec.md",
+        "kind": "code",
+        "sha256": "467ec5cc483c15e667ddcad10c547134a9387288c6239d2bcd7cc0b15888377d",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/payload-guard.test.ts",
+        "kind": "check",
+        "sha256": "ce946f413bae5831664c7074f4e710d7975e54763758a61ff8b0b39ab62de8bc",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-close-feature.test.ts",
+        "kind": "check",
+        "sha256": "5a0f89917aa67bf938357e51b143503c90673074c8db0aa465cbc8cafd82a338",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-close.test.ts",
+        "kind": "check",
+        "sha256": "ad4162b8c87529f7edbb68ffbe25b1b36abf0237a46155cd63c03ece97648a42",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-handoff.test.ts",
+        "kind": "check",
+        "sha256": "f94a4c00c38cd8cb4d3bf38b8b4d2bb18f3234ae4006dba0a0fc258f3ed55029",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-report-gate.test.ts",
+        "kind": "check",
+        "sha256": "9964c258567a63a3d08cb42dd61355bd4fea5487fac6959897617ea70aff450c",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-status-load.test.ts",
+        "kind": "check",
+        "sha256": "a63eabd71a8758a0c26898860af90496952dbf5af2a6742bc53ad3b9973803d8",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-wave-gate.test.ts",
+        "kind": "check",
+        "sha256": "e0d6c7f9cee2212e6f6751aa4b8071b88f875d2cbd198c818540554d95ecd976",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-spec-tier.test.ts",
+        "kind": "check",
+        "sha256": "14f51a4132037259d8c94a242e4f6ac856d26f6bc5095d08c96aab389ef9a2ad",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-worker-commands.test.ts",
+        "kind": "check",
+        "sha256": "cf2af1c13be4b062d7fe7fe91770c32c25fd303b841a54375dce271219aa02ac",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          2
+        ]
+      },
+      "governing": []
+    },
+    "identity": "764021e8e4331c0bab6e6fbd0d497909ae80e9a8da5b783351ce7b029685000f"
+  },
+  "implementerSessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+  "implementerActor": {
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+    "host": "codex"
+  },
+  "reviewer": {
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+    "actor": {
+      "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+      "host": "codex",
+      "agentId": "01a291d8-6f30-7551-98a6-4158e75eae7c"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "FAIL",
+  "flows": [
+    {
+      "id": "focused",
+      "subjectIdentity": "764021e8e4331c0bab6e6fbd0d497909ae80e9a8da5b783351ce7b029685000f",
+      "criteria": [
+        "actual-exercise",
+        "command-match",
+        "handoff",
+        "closure"
+      ],
+      "representativeInput": "Nine selected test files at 93866bfd. The fixtures vary execution counts, receipt footers, current files and closure mode.",
+      "expected": "Require separate successful exercises, reject bad captures, preserve history and route a promoted job to feature close.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "All 100 tests passed in 9 files. The live criterion rejected pooled, invalid and low counts. The command cases rejected failed, malformed, patched and timed-out inputs and accepted a negative control paired with the matching green run. Two accepted specs identified only changed, missing or restored inputs in their respective scopes. A present queue refused small-job close even with --accept. Ordinary recorded jobs closed. Four disabled checks in a scratch copy caused five assertion failures, exit 1, in the two changed runtime files.",
+          "command": {
+            "argv": [
+              "pnpm",
+              "--silent",
+              "run",
+              "test",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-wave-gate.test.ts",
+              "tests/runtime-handoff.test.ts",
+              "tests/text-spec-tier.test.ts",
+              "tests/runtime-close.test.ts",
+              "tests/runtime-close-feature.test.ts",
+              "tests/payload-guard.test.ts",
+              "tests/text-worker-commands.test.ts",
+              "tests/runtime-status-load.test.ts",
+              "--reporter=tap",
+              "--no-cache",
+              "--maxWorkers=3",
+              "--minWorkers=1"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "93866bfd0573b8a96df4e3ddfb117920b276dc26",
+            "dirty": false
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T050711836Z-1047-1.log",
+              "sha256": "817bd52e7ff76deddd21846fac821b09f0e42aeac8e717c35403fb933816c8c0"
+            },
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-assertions-20261220T050711836Z-1047-1.log",
+              "sha256": "cd663db43f559bbbd5c06568a2dbea6682200a2baff80e7044f4029c1185558d"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "This covers the cases in the focused files. The additional probes below found gaps. No project gate or release run by the reviewer."
+      ]
+    },
+    {
+      "id": "legacy",
+      "subjectIdentity": "764021e8e4331c0bab6e6fbd0d497909ae80e9a8da5b783351ce7b029685000f",
+      "criteria": [
+        "actual-exercise",
+        "handoff"
+      ],
+      "representativeInput": "An isolated queue with minimum 2, a working check and a negative control. A report using the previous queue binding then sees a changed file, symlink and restoration.",
+      "expected": "Honor the minimum per runtime observation, preserve prior acceptance and isolate input changes.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The validator refused a missing count, 1 and an unsafe integer. It accepted 2 and 3. A separate test configuration stayed out of the command. Legacy finalization accepted a successful run with an auxiliary failed receipt. Status named the changed module, flagged its symlink as unavailable, ignored unrelated notes and cleared the alert on restoration. Queue bytes stayed identical.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import {execFileSync,spawnSync} from 'node:child_process'\nimport {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync,existsSync,symlinkSync} from 'node:fs'\nimport {resolve,join,dirname} from 'node:path'\nconst tmp=mkdtempSync('.joycraft/local/handoff-'), cwd=resolve(tmp,'work')\nmkdirSync(cwd)\nconst run=(tool,...args)=>spawnSync(process.execPath,[resolve('payload/.joycraft/runtime',tool+'.mjs'),...args],{cwd,encoding:'utf8'})\nconst git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:'pipe'}).trim()\nconst write=(file,txt)=>{mkdirSync(dirname(join(cwd,file)),{recursive:true});writeFileSync(join(cwd,file),typeof txt==='string'?txt:JSON.stringify(txt))}\nconst read=file=>readFileSync(join(cwd,file),'utf8')\nconst head=()=>git('rev-parse','HEAD')\ntry{\ngit('init','-qb','main')\ngit('config','user.name','Example')\ngit('config','user.email','fixture@example.org')\nwrite('.gitignore','receipts/\\n.joycraft/local/\\n')\ngit('add','.')\ngit('commit','-qm','one')\nconst base=head()\nconst f='docs/features/parts',queue=f+'/specs/.joycraft-spec-queue.json',spec=f+'/specs/01-items.md',report=f+'/specs/review-1.report.json'\nwrite(f+'/brief.md','# Items\\n\\n## Done when\\n\\n- Count items. test: check.mjs\\n\\nLook: not needed: library check\\n')\nwrite(spec,'---\\nid: 1\\nstatus: in-review\\n---\\n# Items\\n\\n## acceptance\\n\\n- Count two items.\\n')\nwrite('count.mjs','export function count(xs) { return xs.length }\\n')\nwrite('check.mjs','import {count} from \"./count.mjs\"; import assert from \"node:assert\"; assert.equal(count([5,4]),2); assert.equal(count([5]),1); console.log(\"count executed twice\");\\n')\nconst inputs=[{path:spec,kind:'requirement'},{path:f+'/brief.md',kind:'requirement'},{path:'count.mjs',kind:'code'},{path:'check.mjs',kind:'check'}]\nconst criteria=[{id:'counts',requiredKinds:['runtime'],requirement:{path:spec,anchor:'acceptance'},minExecutions:2}]\nwrite(queue,{schemaVersion:1,feature:'parts',specs:[{id:1,status:'in-review',file:'01-items.md',depends_on:[],mode:'batch',verification:{criteria,inputs}}]})\ngit('add','.')\ngit('commit','-qm','two')\nconst opts=['--queue',queue,'--spec','1']\nconst subject=JSON.parse(run('completion','snapshot',...opts,'--out','.joycraft/local/snap.json').stdout)\nconst check=()=>run('dispatch-preflight','check-report','--worker-root',cwd,...opts,'--report',report)\nconst finalize=()=>run('completion','finalize-review',...opts,'--report',report)\nconst capture=(name,...argv)=>JSON.parse(run('evidence','run','--receipt','receipts/'+name+'.log','--',...argv).stdout)\nconst green=capture('valid','node','check.mjs')\nconst failed=capture('failed','node','-e','process.exit(8)')\nconst save=obs=>write(report,{schemaVersion:1,subject,implementerSessionId:'impl',reviewer:{sessionId:'rev',independent:true,scopeReviewed:true},createdAt:new Date().toISOString(),verdict:'PASS',unresolved:[],flows:[{id:'count',subjectIdentity:subject.identity,criteria:['counts'],representativeInput:'[5,4] and [5]',expected:'two counts',limits:['local'],observations:[{kind:'runtime',method:'test',executions:2,actual:'ran twice',result:'PASS',receipts:green.receipts,...obs}]}]})\nconst assert=(await import('node:assert/strict')).default\nconst status=()=>JSON.parse(run('status','--queue',queue).stdout)\nconst {snapshot}=await import('./payload/.joycraft/runtime/identity.mjs')\nconst pre=snapshot({root:cwd,queuePath:queue,specId:1,bindingVersion:0})\nconst focused=(await import('./payload/.joycraft/runtime/dispatch-start.mjs')).focusedCommand\nwrite('test.config.js','module.exports={}\\n')\nconst command=focused({root:cwd,spec:{verification:{inputs:[...inputs,{path:'test.config.js',kind:'fixture'}]}},config:{tests:{focused:'node {files}'}}})\nassert.deepEqual(command.focused.argv,['node','check.mjs'])\nconsole.log('focused',command.focused.argv)\nfor(const executions of [undefined,1,2,3,9007199254740992]){\nsave({command:green.command,executions})\nconst code=check().status\nconsole.log('min 2, count',executions,'check-report exit',code)\nassert.equal(code===0,executions===2||executions===3)\n}\nsave({command:green.command,receipts:[...failed.receipts,...green.receipts]})\nconst legacy=JSON.parse(read(report))\nlegacy.subject=pre\nlegacy.flows[0].subjectIdentity=pre.identity\nwrite(report,legacy)\nconst fin=finalize()\nconsole.log('legacy binding, successful plus negative control, finalize exit',fin.status)\nassert.equal(fin.status,0)\nconst before=read(queue),original=read('count.mjs')\nassert.equal(status().recheck,undefined)\nwrite('notes.txt','unrelated')\nassert.equal(status().recheck,undefined)\nwrite('count.mjs','export const count=()=>2;')\nconst changed=status().recheck\nassert.deepEqual(changed[0].paths,['count.mjs'])\nconsole.log('changed',changed)\nrmSync(join(cwd,'count.mjs'))\nsymlinkSync('check.mjs',join(cwd,'count.mjs'))\nconst unavailable=status().recheck\nconsole.log('unavailable',unavailable)\nassert.deepEqual(unavailable[0].unavailable,['count.mjs'])\nrmSync(join(cwd,'count.mjs'))\nwrite('count.mjs',original)\nassert.equal(status().recheck,undefined)\nassert.equal(read(queue),before)\nconsole.log('restored, no recheck, queue bytes unchanged')\n}finally{rmSync(tmp,{recursive:true,force:true})}"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "93866bfd0573b8a96df4e3ddfb117920b276dc26",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-legacy-20261220T050711836Z-1047-1.log",
+              "sha256": "69d22ee2de1131c12bbf07d00ca65f81a19007ae671b0ca0dd9d6237cc59b472"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "The counter is reviewer-supplied. A declared value does not establish which live integration ran. The older binding was generated by the current compatibility path."
+      ]
+    },
+    {
+      "id": "instructions",
+      "subjectIdentity": "764021e8e4331c0bab6e6fbd0d497909ae80e9a8da5b783351ce7b029685000f",
+      "criteria": [
+        "targeted",
+        "closure"
+      ],
+      "representativeInput": "Shipped template and decompose, testing, session-end and cleanup skills, read against the runtime.",
+      "expected": "Specify connected cases, ordinary variants, successful live counts, limited proof obligations, focused rechecks and protection for ambiguous markers.",
+      "observations": [
+        {
+          "kind": "structural",
+          "method": "source",
+          "result": "PASS",
+          "actual": "The guidance splits independent outcomes, reserves an ordinary example, requires intermediate states and separates successful live counts. It connects a formal model to the code and calls for rechecking affected work before feature close. The cleanup skill leaves ambiguous markers untouched. The runnable-test wording reflects dispatch selection. An older out-of-scope wording assertion expects the previous classification. See kind-wording.",
+          "command": {
+            "argv": [
+              "rg",
+              "-n",
+              "independently|ordinary positive|connected|intermediate|formal proof|model to production|positive integer|minExecutions|executions|fallback|runnable test files|confirmation|one field|recheck|close.mjs --feature|ambiguous markers|matching successful",
+              "payload/.agents/skills/joycraft-decompose/SKILL.md",
+              "payload/.agents/skills/joycraft-cleanup/SKILL.md",
+              "payload/.agents/skills/joycraft-testing/SKILL.md",
+              "payload/.agents/skills/joycraft-session-end/SKILL.md",
+              "payload/.joycraft/templates/spec.md",
+              "payload/.joycraft/references/completion.md",
+              "payload/.joycraft/contracts/types.d.ts",
+              "payload/.joycraft/runtime/status.mjs",
+              "payload/.joycraft/runtime/dispatch-start.mjs",
+              "payload/.joycraft/runtime/identity.mjs",
+              "payload/.joycraft/runtime/evidence.mjs",
+              "payload/.joycraft/runtime/close.mjs"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "93866bfd0573b8a96df4e3ddfb117920b276dc26",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-reading-20261220T050711836Z-1047-1.log",
+              "sha256": "bb37f0f2b3dd5cae063f1a7a8ee45ff70d208aec9ee81ab6c332fb3a1b231cd4"
+            },
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wording-20261220T050711836Z-1047-1.log",
+              "sha256": "8b8ac72d6301f09479682c318eca6f078b06c71f4c0da128ce706b72859e6de7"
+            }
+          ]
+        },
+        {
+          "kind": "structural",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The generated payload pin matched the working tree.",
+          "command": {
+            "argv": [
+              "node",
+              "scripts/pin-payload.mjs",
+              "--check"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "93866bfd0573b8a96df4e3ddfb117920b276dc26",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-pin-20261220T050711836Z-1047-1.log",
+              "sha256": "49625bf79a09d2e049f281aa2d15e40ca3f12e29e1b321bc90c521fd7e0a29ab"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "This checks instructions and the payload pin. No assertion about model compliance, UI, upgrade safety or deployment."
+      ]
+    },
+    {
+      "id": "captured-runtime",
+      "subjectIdentity": "764021e8e4331c0bab6e6fbd0d497909ae80e9a8da5b783351ce7b029685000f",
+      "criteria": [
+        "command-match"
+      ],
+      "representativeInput": "The sole receipt is a genuine exit-8 capture. The runtime PASS uses method manual, with no command.",
+      "expected": "The receipt alone cannot support a captured PASS.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "FAIL",
+          "actual": "A valid command passed and the failed capture as test evidence was rejected with exit 2. The manual observation with the same failed receipt and no command passed check-report and finalize-review with exit 0. Its queue moved to done. The probe returned 1.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import {execFileSync,spawnSync} from 'node:child_process'\nimport {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync,existsSync,symlinkSync} from 'node:fs'\nimport {resolve,join,dirname} from 'node:path'\nconst tmp=mkdtempSync('.joycraft/local/handoff-'), cwd=resolve(tmp,'work')\nmkdirSync(cwd)\nconst run=(tool,...args)=>spawnSync(process.execPath,[resolve('payload/.joycraft/runtime',tool+'.mjs'),...args],{cwd,encoding:'utf8'})\nconst git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:'pipe'}).trim()\nconst write=(file,txt)=>{mkdirSync(dirname(join(cwd,file)),{recursive:true});writeFileSync(join(cwd,file),typeof txt==='string'?txt:JSON.stringify(txt))}\nconst read=file=>readFileSync(join(cwd,file),'utf8')\nconst head=()=>git('rev-parse','HEAD')\ntry{\ngit('init','-qb','main')\ngit('config','user.name','Example')\ngit('config','user.email','fixture@example.org')\nwrite('.gitignore','receipts/\\n.joycraft/local/\\n')\ngit('add','.')\ngit('commit','-qm','one')\nconst base=head()\nconst f='docs/features/parts',queue=f+'/specs/.joycraft-spec-queue.json',spec=f+'/specs/01-items.md',report=f+'/specs/review-1.report.json'\nwrite(f+'/brief.md','# Items\\n\\n## Done when\\n\\n- Count items. test: check.mjs\\n\\nLook: not needed: library check\\n')\nwrite(spec,'---\\nid: 1\\nstatus: in-review\\n---\\n# Items\\n\\n## acceptance\\n\\n- Count two items.\\n')\nwrite('count.mjs','export function count(xs) { return xs.length }\\n')\nwrite('check.mjs','import {count} from \"./count.mjs\"; import assert from \"node:assert\"; assert.equal(count([5,4]),2); assert.equal(count([5]),1); console.log(\"count executed twice\");\\n')\nconst inputs=[{path:spec,kind:'requirement'},{path:f+'/brief.md',kind:'requirement'},{path:'count.mjs',kind:'code'},{path:'check.mjs',kind:'check'}]\nconst criteria=[{id:'counts',requiredKinds:['runtime'],requirement:{path:spec,anchor:'acceptance'},minExecutions:2}]\nwrite(queue,{schemaVersion:1,feature:'parts',specs:[{id:1,status:'in-review',file:'01-items.md',depends_on:[],mode:'batch',verification:{criteria,inputs}}]})\ngit('add','.')\ngit('commit','-qm','two')\nconst opts=['--queue',queue,'--spec','1']\nconst subject=JSON.parse(run('completion','snapshot',...opts,'--out','.joycraft/local/snap.json').stdout)\nconst check=()=>run('dispatch-preflight','check-report','--worker-root',cwd,...opts,'--report',report)\nconst finalize=()=>run('completion','finalize-review',...opts,'--report',report)\nconst capture=(name,...argv)=>JSON.parse(run('evidence','run','--receipt','receipts/'+name+'.log','--',...argv).stdout)\nconst green=capture('valid','node','check.mjs')\nconst failed=capture('failed','node','-e','process.exit(8)')\nconst save=obs=>write(report,{schemaVersion:1,subject,implementerSessionId:'impl',reviewer:{sessionId:'rev',independent:true,scopeReviewed:true},createdAt:new Date().toISOString(),verdict:'PASS',unresolved:[],flows:[{id:'count',subjectIdentity:subject.identity,criteria:['counts'],representativeInput:'[5,4] and [5]',expected:'two counts',limits:['local'],observations:[{kind:'runtime',method:'test',executions:2,actual:'ran twice',result:'PASS',receipts:green.receipts,...obs}]}]})\nconsole.log('genuine failed run exit',failed.command.exitCode,'positive control exit',green.command.exitCode)\nsave({command:green.command})\nconsole.log('valid PASS exit',check().status)\nsave({command:green.command,receipts:failed.receipts})\nconsole.log('failed only as test PASS exit',check().status)\nsave({method:'manual',receipts:failed.receipts})\nconsole.log('failed only as manual PASS, no command. check-report exit',check().status)\nconst result=finalize()\nconsole.log('finalize-review exit',result.status,'queue',JSON.parse(read(queue)).specs[0].status)\nif(result.status===0)process.exitCode=1\n}finally{rmSync(tmp,{recursive:true,force:true})}"
+            ],
+            "exitCode": 1
+          },
+          "revision": {
+            "commit": "93866bfd0573b8a96df4e3ddfb117920b276dc26",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-manual-root-20261220T050711836Z-1047-1.log",
+              "sha256": "a72a8b67261bfd20fdd66fb2fd1a3bbdcb898d6d6c586210baf48edeeec57e56"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "The finalization changed only a disposable fixture. Genuine manual evidence without a captured command was outside this probe."
+      ]
+    },
+    {
+      "id": "malformed-delivery",
+      "subjectIdentity": "764021e8e4331c0bab6e6fbd0d497909ae80e9a8da5b783351ce7b029685000f",
+      "criteria": [
+        "command-match"
+      ],
+      "representativeInput": "Change only timedOut in a successful local receipt, testing boolean true, string true, integer 1, null and an omitted value.",
+      "expected": "Only a valid captured success should advance the local test branch.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "FAIL",
+          "actual": "The positive control pushed. Boolean true returned gate-receipt-red. The string, number, null and absent values each returned exit 0 and advanced a fresh local branch to HEAD. The probe returned 1.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import {execFileSync,spawnSync} from 'node:child_process'\nimport {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync,existsSync,symlinkSync} from 'node:fs'\nimport {resolve,join,dirname} from 'node:path'\nconst tmp=mkdtempSync('.joycraft/local/handoff-'), cwd=resolve(tmp,'work')\nmkdirSync(cwd)\nconst run=(tool,...args)=>spawnSync(process.execPath,[resolve('payload/.joycraft/runtime',tool+'.mjs'),...args],{cwd,encoding:'utf8'})\nconst git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:'pipe'}).trim()\nconst write=(file,txt)=>{mkdirSync(dirname(join(cwd,file)),{recursive:true});writeFileSync(join(cwd,file),typeof txt==='string'?txt:JSON.stringify(txt))}\nconst read=file=>readFileSync(join(cwd,file),'utf8')\nconst head=()=>git('rev-parse','HEAD')\ntry{\ngit('init','-qb','main')\ngit('config','user.name','Example')\ngit('config','user.email','fixture@example.org')\nwrite('.gitignore','receipts/\\n.joycraft/local/\\n')\ngit('add','.')\ngit('commit','-qm','one')\nconst base=head()\ngit('init','-q','--bare','../fixture.git')\ngit('remote','add','origin','../fixture.git')\nwrite('joycraft.yaml','tests:\\n  gate: node gate.mjs\\n')\nwrite('gate.mjs','console.log(\"ok\")\\n')\ngit('add','.')\ngit('commit','-qm','two')\nconst receipt='receipts/check.log'\nconst evidence=run('evidence','run','--receipt',receipt,'--','node','gate.mjs')\nconsole.log('baseline capture exit',evidence.status)\nconst original=read(receipt)\nfor (const [name,timeout] of [['genuine',false],['timeout',true],['text','true'],['integer',1],['absent',undefined],['null',null]]){\nconst body=original.replace(/joycraft-evidence: (.*)\\n$/,(_,j)=>'joycraft-evidence: '+JSON.stringify({...JSON.parse(j),timedOut:timeout})+'\\n')\nwrite(receipt,body)\nconst result=run('delivery','push','--root','.', '--base',base,'--remote','origin','--branch','test-'+name,'--gate-receipt',receipt)\nconst pushed=git('ls-remote','origin','refs/heads/test-'+name).startsWith(head())\nconsole.log(name,'timedOut='+JSON.stringify(timeout),'delivery exit',result.status,'remote at HEAD',pushed,result.stderr.trim())\nif(pushed!==(name==='genuine'))process.exitCode=1\n}\n}finally{rmSync(tmp,{recursive:true,force:true})}"
+            ],
+            "exitCode": 1
+          },
+          "revision": {
+            "commit": "93866bfd0573b8a96df4e3ddfb117920b276dc26",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-20261220T050711836Z-1047-1.log",
+              "sha256": "84668b591920966e0fccf70f2975dbef70cba15dcf8e854d57e1e93cad2f3f0c"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "All remote refs belonged to a temporary local bare repository."
+      ]
+    },
+    {
+      "id": "queue-deletion",
+      "subjectIdentity": "764021e8e4331c0bab6e6fbd0d497909ae80e9a8da5b783351ce7b029685000f",
+      "criteria": [
+        "closure"
+      ],
+      "representativeInput": "Remove the tracked queue from disk without staging its deletion. Retain the in-review spec, original brief and index.",
+      "expected": "Small-job close must refuse the promoted feature even with --accept.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "FAIL",
+          "actual": "The intact queue refused with exit 2. After the unstaged deletion, close parts -m 'feat: parts' --accept exited 0. It archived the in-review spec and committed the queue deletion. The probe returned 1.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import {execFileSync,spawnSync} from 'node:child_process'\nimport {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync,existsSync,symlinkSync} from 'node:fs'\nimport {resolve,join,dirname} from 'node:path'\nconst tmp=mkdtempSync('.joycraft/local/handoff-'), cwd=resolve(tmp,'work')\nmkdirSync(cwd)\nconst run=(tool,...args)=>spawnSync(process.execPath,[resolve('payload/.joycraft/runtime',tool+'.mjs'),...args],{cwd,encoding:'utf8'})\nconst git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8',stdio:'pipe'}).trim()\nconst write=(file,txt)=>{mkdirSync(dirname(join(cwd,file)),{recursive:true});writeFileSync(join(cwd,file),typeof txt==='string'?txt:JSON.stringify(txt))}\nconst read=file=>readFileSync(join(cwd,file),'utf8')\nconst head=()=>git('rev-parse','HEAD')\ntry{\ngit('init','-qb','main')\ngit('config','user.name','Example')\ngit('config','user.email','fixture@example.org')\nwrite('.gitignore','receipts/\\n.joycraft/local/\\n')\ngit('add','.')\ngit('commit','-qm','one')\nconst base=head()\nconst f='docs/features/parts',queue=f+'/specs/.joycraft-spec-queue.json',spec=f+'/specs/01-items.md',report=f+'/specs/review-1.report.json'\nwrite(f+'/brief.md','# Items\\n\\n## Done when\\n\\n- Count items. test: check.mjs\\n\\nLook: not needed: library check\\n')\nwrite(spec,'---\\nid: 1\\nstatus: in-review\\n---\\n# Items\\n\\n## acceptance\\n\\n- Count two items.\\n')\nwrite('count.mjs','export function count(xs) { return xs.length }\\n')\nwrite('check.mjs','import {count} from \"./count.mjs\"; import assert from \"node:assert\"; assert.equal(count([5,4]),2); assert.equal(count([5]),1); console.log(\"count executed twice\");\\n')\nconst inputs=[{path:spec,kind:'requirement'},{path:f+'/brief.md',kind:'requirement'},{path:'count.mjs',kind:'code'},{path:'check.mjs',kind:'check'}]\nconst criteria=[{id:'counts',requiredKinds:['runtime'],requirement:{path:spec,anchor:'acceptance'},minExecutions:2}]\nwrite(queue,{schemaVersion:1,feature:'parts',specs:[{id:1,status:'in-review',file:'01-items.md',depends_on:[],mode:'batch',verification:{criteria,inputs}}]})\ngit('add','.')\ngit('commit','-qm','two')\nconst invoke=()=>run('close','parts','-m','feat: parts','--accept')\nconst pre=head()\nconst first=invoke()\nconsole.log('queue present exit',first.status,'original HEAD',head()===pre)\nconsole.log('tracked queue',git('ls-files','--',queue))\nrmSync(join(cwd,queue))\nconsole.log('unstaged deletion',git('status','--porcelain'))\nconst after=invoke()\nconsole.log('queue unavailable exit',after.status,'original HEAD',head()===pre)\nconsole.log(after.stdout.trim(),after.stderr.trim())\nconsole.log('in-review spec archived as small job',existsSync(join(cwd,'docs/archive/parts/specs/01-items.md')))\nif(after.status===0)process.exitCode=1\n}finally{rmSync(tmp,{recursive:true,force:true})}"
+            ],
+            "exitCode": 1
+          },
+          "revision": {
+            "commit": "93866bfd0573b8a96df4e3ddfb117920b276dc26",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-closure-20261220T050711836Z-1047-1.log",
+              "sha256": "139c22f2de13c4b3409c4eba4e5d7ed1269fd10dc35bf1a79364a7c8e945fc1c"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "This used an isolated repository with one tracked in-review spec."
+      ]
+    }
+  ],
+  "unresolved": [
+    "manual-capture",
+    "malformed-timeout",
+    "missing-tracked-queue"
+  ],
+  "findings": [
+    {
+      "id": "manual-capture",
+      "class": "blocking",
+      "origin": "pre-existing",
+      "criterion": "command-match",
+      "at": "payload/.joycraft/runtime/completion.mjs:76",
+      "summary": "The receipt check runs only for command.argv arrays. A manual runtime PASS backed solely by an exit-8 receipt completed the spec. Validate captured results even when the observation omits its command. See docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-manual-root-20261220T050711836Z-1047-1.log."
+    },
+    {
+      "id": "malformed-timeout",
+      "class": "blocking",
+      "origin": "pre-existing",
+      "criterion": "command-match",
+      "at": "payload/.joycraft/runtime/delivery.mjs:189",
+      "summary": "Delivery checks timedOut !== true. A captured result with timedOut set to the string \"true\", 1, null or absent still pushed. Require an explicit boolean false for this format. See docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-20261220T050711836Z-1047-1.log."
+    },
+    {
+      "id": "missing-tracked-queue",
+      "class": "blocking",
+      "origin": "pre-existing",
+      "criterion": "closure",
+      "at": "payload/.joycraft/runtime/close.mjs:179",
+      "summary": "An unstaged queue deletion bypassed the new file existence guard. The small-job command archived an in-review spec and committed the missing queue. Refuse when a promoted queue is still tracked. See docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-closure-20261220T050711836Z-1047-1.log."
+    },
+    {
+      "id": "kind-wording",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "targeted",
+      "at": "tests/runtime-queue-check-gate.test.ts:230",
+      "summary": "The older check outside the supplied files still expects test configuration under check. Its exact pattern did not match current guidance in an independent structural comparison, exit 1. Include this test in the repair scope and reconcile the declarations with dispatch-start.mjs. See docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wording-20261220T050711836Z-1047-1.log.",
+      "assumption": "Every present check enters the focused command, so the current guidance to use fixture for separate test configuration reflects command selection."
+    },
+    {
+      "id": "classes",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/joycraft-2/specs/02-handoff.md:18",
+      "summary": "Compared the four changed test files to 60454104. Class 1 covers the added counts and receipt controls in runtime-report-gate, delivery controls in runtime-wave-gate, drift and promotion checks in runtime-handoff, and guidance checks in text-spec-tier. No assertions, tests or gate entries were removed. runtime-close was unchanged. The feature paths in the tests are disposable fixtures or comments."
+    },
+    {
+      "id": "fault-proof",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-assertions-20261220T050711836Z-1047-1.log",
+      "summary": "Disabled the minimum map, matching receipt guard, recheck collection and queue-existence guard only in a scratch copy. The two selected files reported five assertion failures and exit 1. The same checks passed on the original subject."
+    },
+    {
+      "id": "tags",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/runtime-wave-gate.test.ts:46",
+      "summary": "All five criteria have trace tags. The new gate-original and independent-outcomes labels are extra labels, outside this queue’s criterion IDs."
+    },
+    {
+      "id": "outside-1",
+      "class": "note",
+      "origin": "unknown",
+      "at": "CHANGELOG.md:1",
+      "summary": "Release documentation outside the declared inputs. Any claims about successful capture or promoted closure are limited by the reproduced defects."
+    },
+    {
+      "id": "outside-2",
+      "class": "note",
+      "origin": "unknown",
+      "at": "README.md:1",
+      "summary": "Release documentation outside the declared inputs. Any claims about successful capture or promoted closure are limited by the reproduced defects."
+    },
+    {
+      "id": "outside-3",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-20261220T045012373Z-77767-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-4",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-20261220T045528250Z-4086-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-5",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-20261220T045942000Z-18774-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-6",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T045012373Z-77767-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-7",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T045528250Z-4086-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-8",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T045942000Z-18774-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-9",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-tap-20261220T045012373Z-77767-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-10",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-list-fences-20261220T045942000Z-18774-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-11",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-markers-20261220T045012373Z-77767-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-12",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-markers-20261220T045528250Z-4086-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-13",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-markers-20261220T045942000Z-18774-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-14",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T045012373Z-77767-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-15",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T045528250Z-4086-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-16",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T045942000Z-18774-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-17",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-reading-20261220T045012373Z-77767-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-18",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-reading-20261220T045528250Z-4086-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-19",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-reading-20261220T045942000Z-18774-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-20",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-unicode-20261220T045528250Z-4086-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-21",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-upgrade-20261220T045012373Z-77767-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-22",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-upgrade-20261220T045528250Z-4086-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-23",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-upgrade-20261220T045942000Z-18774-1.log",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-24",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json:1",
+      "summary": "Queue metadata is bound by the review subject."
+    },
+    {
+      "id": "outside-25",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/specs/review-1-r2.report.json:1",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-26",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/specs/review-1-r3.report.json:1",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-27",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/features/joycraft-2/specs/review-1.report.json:1",
+      "summary": "Earlier independent review record outside the declared inputs."
+    },
+    {
+      "id": "outside-28",
+      "class": "note",
+      "origin": "unknown",
+      "at": "docs/install.md:1",
+      "summary": "Install guidance outside the handoff review. The release remains held."
+    },
+    {
+      "id": "outside-29",
+      "class": "note",
+      "origin": "unknown",
+      "at": "payload/PIN:1",
+      "summary": "Generated payload manifest outside the declared inputs. Its check passed."
+    }
+  ],
+  "createdAt": "2026-12-20T05:11:30.475Z",
+  "diagnostics": [
+    {
+      "command": {
+        "argv": [
+          "node",
+          "--input-type=module",
+          "-e",
+          "import {cpSync,copyFileSync,mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync,symlinkSync} from 'node:fs'\nimport {resolve,join} from 'node:path'\nimport {spawnSync} from 'node:child_process'\nconst cwd=mkdtempSync('.joycraft/local/fault-handoff-')\ntry{\nconst rt='payload/.joycraft/runtime'\ncpSync(rt,join(cwd,rt),{recursive:true})\nmkdirSync(join(cwd,'tests'))\nconst files=['tests/runtime-report-gate.test.ts','tests/runtime-handoff.test.ts']\nfor(const file of [...files,'vitest.config.ts','package.json'])copyFileSync(file,join(cwd,file))\nsymlinkSync(resolve('node_modules'),join(cwd,'node_modules'))\nfor(const [name,from,to] of [['evidence','minimums.set(criterion.id, criterion.minExecutions);',''],['completion','if (footers.length &&','if (false && footers.length &&'],['status','if (paths.length || unavailable.length) {','if (false) {'],['close','if (existsSync(path.join(root, paths.features, slug, queueName))) {','if (false) {']]){\nconst file=join(cwd,rt,name+'.mjs')\nconst content=readFileSync(file,'utf8')\nif(!content.includes(from))throw Error(name)\nwriteFileSync(file,content.replace(from,to))\nconsole.log('scratch fault',name,'disabled',from)\n}\nwriteFileSync(join(cwd,'brief.mjs'),\"export default class Reporter { onTestCaseResult(t){const r=t.result(); console.log(r.state,t.name,JSON.stringify(r.errors?.map(e=>[e.name,e.actual,e.expected]))) } }\")\nconst args=['--silent','run','test',...files,'--reporter=./brief.mjs','--no-cache','--maxWorkers=3','--minWorkers=1','-t','actual-exercise|command-match|handoff|closure']\nconst out=spawnSync('pnpm',args,{cwd,stdio:'inherit'})\nconsole.log('fault test runner exit',out.status)\nprocess.exitCode=out.status??2\n}finally{rmSync(cwd,{recursive:true,force:true})}"
+        ],
+        "exitCode": 1
+      },
+      "receipts": [
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-assertions-20261220T050711836Z-1047-1.log",
+          "sha256": "cd663db43f559bbbd5c06568a2dbea6682200a2baff80e7044f4029c1185558d"
+        }
+      ],
+      "revision": {
+        "commit": "93866bfd0573b8a96df4e3ddfb117920b276dc26",
+        "dirty": true
+      }
+    },
+    {
+      "command": {
+        "argv": [
+          "node",
+          "--input-type=module",
+          "-e",
+          "import { readFileSync } from 'node:fs'\nconst assertion=readFileSync('tests/runtime-queue-check-gate.test.ts','utf8').split('\\n').find(s=>s.includes('expect(skill).toMatch(/kind'))\nconst regexp=new RegExp(assertion.split('toMatch(/')[1].split('/);')[0])\nconst skill=readFileSync('payload/.agents/skills/joycraft-decompose/SKILL.md','utf8')\nconsole.log('expected',regexp.toString())\nconsole.log('supplied',skill.match(/kind. is one[^]*?Write each spec/)[0])\nconsole.log('wording matches',regexp.test(skill))\nif (!regexp.test(skill))process.exitCode=1"
+        ],
+        "exitCode": 1
+      },
+      "receipts": [
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wording-20261220T050711836Z-1047-1.log",
+          "sha256": "8b8ac72d6301f09479682c318eca6f078b06c71f4c0da128ce706b72859e6de7"
+        }
+      ],
+      "revision": {
+        "commit": "93866bfd0573b8a96df4e3ddfb117920b276dc26",
+        "dirty": true
+      }
+    }
+  ]
+}
