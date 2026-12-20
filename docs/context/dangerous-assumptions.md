@@ -1,6 +1,6 @@
 ---
-last_updated: 2026-11-29
-last_updated_by: Maximilian Maksutovic
+last_updated: 2026-12-19
+last_updated_by: Codex
 ---
 
 # Dangerous Assumptions
@@ -11,6 +11,8 @@ last_updated_by: Maximilian Maksutovic
 
 | Agent Might Assume | But Actually | Impact If Wrong |
 |-------------------|-------------|----------------|
+| Two matching marker lines prove that an update owns the text between them | A fence within a Markdown list can make a later example look like a real block. Check the plan and the resulting bytes for both examples and owner text. | An update can remove project rules while returning success. |
+| A green fallback test proves an optional runtime path ran | A separate observation and a positive count on the live path are necessary when use matters. The reviewer must inspect the counter. | A feature can appear verified on a machine that cannot run it. |
 | A red gate receipt with every test passing means a real failure | On a loaded Mac the suite can end with `Errors 1 error` (`[vitest-worker]: Timeout calling "onTaskUpdate"`) while every test passes; main does it too. Rerun the gate once with a new receipt name | A clean branch is held, or someone hunts a defect that is not there |
 | Rerunning `evidence.mjs run --receipt <path>` overwrites the old receipt | It refuses an existing receipt path (exit 2) and leaves the old one, so a later read shows the old result. Use a new path for each run | A stale red or green receipt is trusted |
 | `delivery.mjs push` refusing `tracked-or-index-not-clean` means uncommitted work | A test can touch a tracked file's timestamp; `git diff-index` then reports it until `git update-index -q --refresh` runs | A clean tree cannot be pushed |

@@ -1,6 +1,6 @@
 ---
-last_updated: 2026-11-20
-last_updated_by: Maximilian Maksutovic
+last_updated: 2026-12-19
+last_updated_by: Codex
 ---
 
 # Architecture
@@ -11,18 +11,31 @@ last_updated_by: Maximilian Maksutovic
 
 The package ships `dist/cli.js` (`bin`, built from `src/cli.ts`) and `payload/`. It has no library export (`main`). `src/` holds only the CLI: `cli`, `install-v1`, `payload`, `legacy-07`, `legacy-guard` and `rollback`, plus the release descriptor `joycraft-release.json`. The 0.7 updater, its skill and template trees and their generators were removed; they are in the 0.7 git tags.
 
-## Install flow (1.x)
+## Install flow
 
 ```
 npx joycraft@latest init|update            (src/cli.ts)
   → a 0.7 install? print the migration plan and exit 1 (src/legacy-07.ts)
-      --migrate: archive known 0.7 files, keep knowledge, install 1.x, recoverable
+      --migrate: archive known 0.7 files, keep knowledge, install the selected release, recoverable
       rollback: restore the migration backup byte for byte (src/rollback.ts)
   → else choose or reuse hosts; plan per file against .joycraft/installation.json
   → back up edited Joycraft files, never replace foreign ones, write the manifest last (src/install-v1.ts)
 
 payload/  ← the source of the installed skills, runtime and references; edit here, then node scripts/pin-payload.mjs
 ```
+
+## Everyday work and feature evidence
+
+The candidate's managed instructions come from `payload/.joycraft/runtime/wiring.mjs`.
+Project knowledge applies even to native edits. Look in `payload/.joycraft/templates/recorded-job.md` for the opt-in job and its visual check.
+The repo's own instructions follow the installed release until publication.
+
+For scoped verification, `identity.mjs` normalizes declared inputs.
+`evidence.mjs` checks coverage and reported execution counts. `completion.mjs`
+compares captured command results and controls acceptance. `status.mjs`
+reports current differences from accepted inputs. `close.mjs` summarizes
+them separately from historical acceptance. An unchanged digest says nothing
+about an undeclared dependency or the truth of a reported observation.
 
 ## Key files
 
@@ -41,7 +54,7 @@ payload/  ← the source of the installed skills, runtime and references; edit h
 
 | Folder | What lives here |
 |--------|-----------------|
-| `payload/` | The 1.x skills, runtime, references and templates (source; see above) |
+| `payload/` | The skills, runtime, references and templates (source; see above) |
 | `src/` | The CLI (TypeScript) |
 | `scripts/` | Release, payload pin, 0.7 inventory builder, docs-sync gate, `ste-lint.py` |
 | `tests/` | Test suite; `tests/fixtures/` holds real stack manifests and real 0.7 installs (`tests/fixtures/v07/`) |
@@ -58,6 +71,6 @@ payload/  ← the source of the installed skills, runtime and references; edit h
 ## Gotchas
 
 1. **Payload files use project-relative paths.** They are copied into user projects, where `/Users/...` or Joycraft repo paths do not exist.
-2. **User files stay the user's.** The CLI never writes `AGENTS.md` or `CLAUDE.md`; it reports the wiring sentence for the agent instead.
+2. **Check owner files before updates.** Setup belongs to the agent. An explicit update can rewrite Joycraft's marked range in `AGENTS.md` with a backup. It never rewrites `CLAUDE.md`. Nested Markdown examples can fool both the preview and the updater. Compare the planned range with the original file.
 3. **Payload skills link their references.** They read `.joycraft/references/` in the user's project rather than inlining context.
 4. **Fixtures mirror real projects.** Files in `tests/fixtures/` are real-world manifests, not minimal stubs.
