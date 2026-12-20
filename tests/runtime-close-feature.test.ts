@@ -177,4 +177,37 @@ describe('close.mjs --feature', () => {
       expect(readFileSync(join(archived(command), file)).equals(readFileSync(join(archived(manual), file))), file).toBe(true);
     }
   }, 20000);
+
+  // 2.0 B3: an archive commit never holds only deletions.
+  for (const [name, pattern, shown] of [['the archive folder', 'docs/archive/', 'docs/archive/x/feature/brief.md'], ['a log pattern', '*.log', 'docs/archive/x/feature/specs/run.log']]) {
+    it(`[AC:2.0-ignored-archive] ${name} in .gitignore refuses before the move; after the fix a clone holds every archived byte`, () => {
+      const root = fixture();
+      put(join(root, `${folder}/specs/run.log`), 'receipt\n');
+      git(root, 'add', '-f', `${folder}/specs/run.log`);
+      put(join(root, '.gitignore'), `${pattern}\n`);
+      git(root, 'add', '.gitignore');
+      git(root, 'commit', '-q', '-m', 'ignore');
+      const head = git(root, 'rev-parse', 'HEAD');
+      const refused = runClose(root, '--context', context);
+      expect(refused.status, refused.stderr).toBe(2);
+      expect(refused.stderr).toContain('Git ignores');
+      expect(refused.stderr).toContain(shown);
+      expect(git(root, 'rev-parse', 'HEAD')).toBe(head);
+      expect(existsSync(join(root, folder, 'brief.md'))).toBe(true);
+      expect(existsSync(join(root, 'docs/archive/x'))).toBe(false);
+      expect(existsSync(lease(root))).toBe(true);
+
+      put(join(root, '.gitignore'), '');
+      git(root, 'commit', '-q', '-am', 'keep the archive');
+      const result = runClose(root, '--context', context);
+      expect(result.status, result.stderr).toBe(0);
+      const clone = realpathSync(mkdtempSync(join(tmpdir(), 'jc-close-clone-')));
+      dirs.push(clone);
+      git(clone, 'clone', '-q', root, '.');
+      const archived = files(join(root, 'docs/archive/x'));
+      expect(files(join(clone, 'docs/archive/x'))).toEqual(archived);
+      for (const file of archived) expect(readFileSync(join(clone, 'docs/archive/x', file)).equals(readFileSync(join(root, 'docs/archive/x', file))), file).toBe(true);
+    }, 20000);
+  }
 });
+
