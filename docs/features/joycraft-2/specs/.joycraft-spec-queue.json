@@ -221,7 +221,7 @@
       "id": 2,
       "file": "02-handoff.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -396,13 +396,17 @@
       },
       "submitted": {
         "at": "2026-12-20T05:06:14.129Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/joycraft-2/specs/review-2-r6.report.json",
+        "sha256": "3327591b02b9756a8e76de80fb8ead79d53a8f3b92f8c40c3243b3c03440b861"
       }
     },
     {
       "id": 3,
       "file": "03-proof.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "batch",
       "execution": {
         "parallel": false
@@ -539,6 +543,10 @@
       },
       "submitted": {
         "at": "2026-12-20T05:55:15.329Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/joycraft-2/specs/review-3-r3.report.json",
+        "sha256": "9b45d184a9061dd7d588d71c666deb671a3e1662dc5baf0ec5a4bec4006449a1"
       }
     }
   ]
