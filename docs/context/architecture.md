@@ -30,12 +30,24 @@ The candidate's managed instructions come from `payload/.joycraft/runtime/wiring
 Project knowledge applies even to native edits. Look in `payload/.joycraft/templates/recorded-job.md` for the opt-in job and its visual check.
 The repo's own instructions follow the installed release until publication.
 
+The updater filters stale inventory by payload location and checks directory
+components for links before reading or installing files. Entry file ownership
+is separate from payload inventory. Only an unambiguous managed range can
+be refreshed in place.
+
 For scoped verification, `identity.mjs` normalizes declared inputs.
 `evidence.mjs` checks coverage and reported execution counts. `completion.mjs`
 compares captured command results and controls acceptance. `status.mjs`
 reports current differences from accepted inputs. `close.mjs` summarizes
 them separately from historical acceptance. An unchanged digest says nothing
 about an undeclared dependency or the truth of a reported observation.
+
+Selected proof criteria add `commands.proofs` to worker startup. The planner
+records a proposition, Lean fixture, named theorem, implementation and check.
+`proof.mjs` checks the theorem and then captures a measured application test.
+`completion.mjs` binds the pair to one attempt and the declared inputs.
+The proof concerns the model. Assess the implementation link separately.
+Lean 4 is optional for the package and required to pass a selected proof.
 
 ## Key files
 

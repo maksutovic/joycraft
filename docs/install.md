@@ -99,5 +99,7 @@ Your agent runs these. They are here for reference and for CI:
 | `node .joycraft/runtime/update-check.mjs policy off` | Turn off update checks |
 | `node .joycraft/runtime/config.mjs` | Show the settings in effect |
 
-Add `--plan --json` to see the changes without making them. Without `--yes`, and
-outside a terminal, a command shows its plan and stops. It never waits for input.
+Use `--plan --json` with `init` or `update` to preview the install. Run
+`--recover` separately. It restores an interrupted operation and refuses
+`--plan`. If a file path passes through a symbolic link or a recovery record
+names an unexpected file, inspect the affected paths before retrying.
