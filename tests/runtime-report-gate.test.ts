@@ -170,10 +170,7 @@ describe('report gate parts of a chained gate (1.9.2 spec 1)', () => {
 });
 
 describe('evidence for the claimed path', () => {
-  it('[AC:measure] [AC:actual-exercise] a fallback cannot supply the live count, even with one shared green test run', () => {
-    for (const invalid of [0, -1, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
-      expect(() => fixture({ argv: ['node', 'live'], minExecutions: invalid })).toThrow();
-    }
+  function liveFixture() {
     const root = fixture({ argv: ['node', 'live'], minExecutions: 2 });
     const report = JSON.parse(readFileSync(join(root, reportPath), 'utf8'));
     const live = report.flows[0];
@@ -185,12 +182,6 @@ describe('evidence for the claimed path', () => {
       put(join(root, reportPath), JSON.stringify({ ...report, flows: pooled ? [live] : [live, fallback] }));
       return checkReport(root);
     };
-    for (const count of [undefined, 0, 1, -1, 2.5, '2', null]) {
-      const result = check(count);
-      expect(result.status, String(count)).not.toBe(0);
-      expect(result.stderr).toContain('spec-1-1');
-    }
-    expect(check(7, true).status).not.toBe(0);
     const body = (id: string, count: number) => 'joycraft-count: ' + JSON.stringify({ id, executions: count }) + '\n';
     const footer = 'joycraft-evidence: ' + JSON.stringify({ argv: ['node', 'live'], exitCode: 0, timedOut: false }) + '\n';
     const capture = (out: string) => {
@@ -198,12 +189,33 @@ describe('evidence for the claimed path', () => {
       put(join(root, path), out + footer);
       for (const flow of [live, fallback]) flow.observations[0].receipts = [{ path, sha256: hash(out + footer) }];
     };
+    return { root, check, capture, body, footer, valid: body('spec-1-1', 2) };
+  }
+
+  it('[AC:measure] [AC:actual-exercise] a fallback cannot supply the live count, even with one shared green test run', () => {
+    for (const invalid of [0, -1, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
+      expect(() => fixture({ argv: ['node', 'live'], minExecutions: invalid })).toThrow();
+    }
+    const { root, check, capture, body, valid } = liveFixture();
+    for (const count of [undefined, 0, 1, -1, 2.5, '2', null]) {
+      const result = check(count);
+      expect(result.status, String(count)).not.toBe(0);
+      expect(result.stderr).toContain('spec-1-1');
+    }
+    expect(check(7, true).status).not.toBe(0);
     expect(check(2).status).not.toBe(0);
-    const valid = body('spec-1-1', 2);
     for (const bad of ['', body('fallback', 2), body('spec-1-1', 0), valid + valid, valid + 'joycraft-count: bad\n']) {
       capture(bad);
       expect(check(2).status).not.toBe(0);
     }
+    capture(valid);
+    expect(check(3).status).not.toBe(0);
+    expect(check(2).status).toBe(0);
+    expect(finalize(root).status).toBe(0);
+  });
+
+  it('[AC:measure] [AC:actual-exercise] rejects repeated fields and counts taken from failed runs', () => {
+    const { root, check, capture, valid, footer } = liveFixture();
     for (const corrupted of [
       valid + footer.replace('"exitCode":0', '"exitCode":8') + 'fallback only\n',
       valid.replace('"executions":2', '"executions":0,"executions":2'),
@@ -214,6 +226,10 @@ describe('evidence for the claimed path', () => {
       expect(check(2).status, corrupted).not.toBe(0);
       expect(finalize(root).status).not.toBe(0);
     }
+  });
+
+  it('[AC:measure] [AC:actual-exercise] distinguishes live TAP output from a nested failed capture', () => {
+    const { root, check, capture, valid, footer } = liveFixture();
     const red = footer.replace('"exitCode":0', '"exitCode":5');
     for (const prefix of ['# ', '    # ', '# # ', '\t']) {
       capture('TAP version 13\n# ' + valid + prefix + red + 'ok 1 - fallback\n');
@@ -222,10 +238,7 @@ describe('evidence for the claimed path', () => {
     }
     capture('TAP version 13\n# ' + valid + 'ok 1 - measured\n');
     expect(check(2).status).toBe(0);
-    capture(valid);
-    expect(check(3).status).not.toBe(0);
-    expect(check(2).status).toBe(0);
-    expect(finalize(root).status).toBe(0);
+
   });
 
   it('[AC:command-match] correlates argv and result with captured output, allowing supporting fault evidence', () => {
