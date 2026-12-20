@@ -31,7 +31,7 @@ See the [brief](../brief.md).
 
 Exercise the CLI in disposable projects and inspect the shipped guidance. Use the coupled sources and focused checks declared in this queue. The generated payload pin must agree with the tree after each change. Maintain existing word limits. No deployment, UI or universal model compliance claim.
 
-## Decision needed
+## Review history before the authorized additional rounds
 
 Release hold. [Round three](review-1-r3.report.json) found that a Markdown
 list containing a fenced command can shift recognition of a later fenced
@@ -40,3 +40,5 @@ example. All eight examples lost owner text. Earlier failures in
 have regression checks. Do not accept or ship the unsafe updater. Decide how
 to handle uncertain Markdown ownership before a new upgrade design proceeds.
 Prefer a manual warning on ambiguous input. Retain all three reviews.
+
+The owner authorized additional rounds on this work. Repair and review the changed inputs independently. Keep the original findings.

@@ -23,3 +23,15 @@ Done when reviewers can distinguish live execution from fallback, contradictory 
 ## Assumptions
 
 No benchmark sends client code or requires an account outside the user's configured tools. Use synthetic tasks. A release candidate is reviewed through a PR. Publishing follows the project's existing merge policy.
+
+### Selective proof loop and continued repair
+
+The owner authorized further repairs beyond the usual review limit. Keep the
+history and independent acceptance. The exception applies to this queue.
+Keep the standard product limit and preserve the existing backed-up update
+of unambiguous project instructions. Defer ambiguous ranges for manual action.
+
+Done when the planner can select an explicit invariant inside a hard task,
+an implementer can get Lean feedback and repair a failed proof, and the
+reviewer has to run the proof and a test through the actual application.
+Require measured evidence for live counts. Leave ordinary tasks alone.

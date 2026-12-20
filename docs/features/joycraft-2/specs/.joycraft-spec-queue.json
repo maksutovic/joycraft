@@ -397,6 +397,146 @@
       "submitted": {
         "at": "2026-12-20T05:06:14.129Z"
       }
+    },
+    {
+      "id": 3,
+      "file": "03-proof.md",
+      "depends_on": [],
+      "status": "todo",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/joycraft-2/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/joycraft-2/specs/03-proof.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/proof.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/completion.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/identity.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/dispatch-start.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/evidence.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/contracts/types.d.ts",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/completion.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/templates/spec.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.agents/skills/joycraft-decompose/SKILL.md",
+            "kind": "code"
+          },
+          {
+            "path": "README.md",
+            "kind": "code"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-proof.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-report-gate.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-evidence-receipt.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-dispatch-commands.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/payload-guard.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/text-worker-commands.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/text-spec-tier.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/public-docs.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "select",
+            "requirement": {
+              "path": "docs/features/joycraft-2/specs/03-proof.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "prove",
+            "requirement": {
+              "path": "docs/features/joycraft-2/specs/03-proof.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "connect",
+            "requirement": {
+              "path": "docs/features/joycraft-2/specs/03-proof.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "measure",
+            "requirement": {
+              "path": "docs/features/joycraft-2/specs/03-proof.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

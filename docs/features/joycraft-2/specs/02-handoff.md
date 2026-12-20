@@ -30,7 +30,7 @@ Exercise the CLI in disposable projects and inspect the shipped guidance. Use th
 
 The handoff checks run against explicit review records and test projects. They do not use the entry-file writer or depend on accepting its upgrade behavior. Run this work separately while the upgrade is held. Neither a green gate nor this review authorizes release.
 
-## Decision needed
+## Review history before the authorized additional rounds
 
 Release hold. [Round three](review-2-r3.report.json) reproduced a failure
 when an accepted brief becomes a directory or symbolic link. Status exits
@@ -43,3 +43,5 @@ A future repair should report unavailable declarations without following links,
 preserve every other recheck and withhold archive readiness when decisions are
 unreadable. The three-review limit has been reached. Leave the spec in review
 and retain each report. No owner acceptance or waiver has been requested.
+
+The owner authorized additional rounds on this work. Repair and review the changed inputs independently. Keep the original findings.
