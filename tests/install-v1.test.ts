@@ -199,7 +199,7 @@ describe('sl3-02: update refreshes the managed block', () => {
     const lines = result.stdout.split('\n').filter((line) => UPDATED_LINE.test(line));
     expect(lines).toHaveLength(1);
     const [, a, b, backup] = UPDATED_LINE.exec(lines[0])!;
-    expect([Number(a), Number(b)]).toEqual([5, 4 + currentBlock().split('\n').length]);
+    expect([Number(a), Number(b)]).toEqual([5, 4 + BLOCK_194.split('\n').length]);
     expect(result.stdout).toContain(`Previous files are in ${backup}/.`);
     expect(bytes(dir, join(backup, 'files', 'AGENTS.md'))).toBe(before);
     expect(JSON.parse(run(dir, 'update', '.', '--yes', '--json').stdout).managedBlock).toEqual({ updated: false, backup: null, lines: null });
@@ -253,9 +253,9 @@ describe('sl3-02: update refreshes the managed block', () => {
   it('[AC:fix-1-10-1-plan] update --plan says what update --yes then does to the block, and a current block plans no change', () => {
     const dir = installed(`${ABOVE}${BLOCK_194}${BELOW}`);
     const plan = JSON.parse(run(dir, 'update', '.', '--plan', '--json').stdout).managedBlock;
-    expect(plan).toEqual({ updated: true, backup: '.joycraft-backups/update-<time>', lines: [5, 4 + currentBlock().split('\n').length] });
+    expect(plan).toEqual({ updated: true, backup: '.joycraft-backups/update-<time>', lines: [5, 4 + BLOCK_194.split('\n').length] });
     const human = run(dir, 'update', '.', '--plan').stdout;
-    expect(human).toContain(`Will update Joycraft's block in AGENTS.md (lines 5–${4 + currentBlock().split('\n').length}). The previous file goes to .joycraft-backups/update-<time>/.`);
+    expect(human).toContain(`Will update Joycraft's block in AGENTS.md (lines 5–${4 + BLOCK_194.split('\n').length}). The previous file goes to .joycraft-backups/update-<time>/.`);
     expect(bytes(dir, 'AGENTS.md')).toBe(`${ABOVE}${BLOCK_194}${BELOW}`);
     const applied = JSON.parse(run(dir, 'update', '.', '--yes', '--json').stdout).managedBlock;
     expect(applied).toMatchObject({ updated: true, lines: plan.lines, backup: expect.stringMatching(/^\.joycraft-backups\/update-/) });
@@ -283,16 +283,17 @@ describe('sl3-02: update refreshes the managed block', () => {
 });
 
 describe('Joycraft 2.0 entry handoff', () => {
-  it('[AC:native] installs five short context-first instructions with no automatic small-job commands', () => {
+  it('[AC:native] installs six short context-first instructions: the session update check, and no automatic small-job commands', () => {
     const dir = project();
     expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
     const text = execFileSync(process.execPath, [join(dir, '.joycraft/runtime/entry-check.mjs'), 'block'], { encoding: 'utf8' });
-    expect(text.trim().split(/\s+/).length).toBeLessThanOrEqual(185);
-    expect(text.match(/^- /gm)).toHaveLength(5);
+    expect(text.trim().split(/\s+/).length).toBeLessThanOrEqual(210);
+    expect(text.match(/^- /gm)).toHaveLength(6);
+    expect(text).toContain('First action in each session: run `node .joycraft/runtime/update-check.mjs check`');
     expect(text).toContain('Default to the native workflow');
     expect(text).toContain('Keep read-only work read-only');
     expect(text).toContain('Never infer authorization from routing');
-    expect(text).not.toMatch(/update-check\.mjs|close\.mjs|Path: small job|brief\.md/);
+    expect(text).not.toMatch(/close\.mjs|Path: small job|brief\.md/);
     expect(bytes(dir, '.joycraft/templates/recorded-job.md')).toContain('close.mjs');
   });
 

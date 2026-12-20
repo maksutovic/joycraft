@@ -46,7 +46,8 @@ Once your agent sets up the context map, talk to it as usual.
 
 - **Ask a question or request a local, reversible edit.** The agent reads the relevant
   pages and uses its usual tools. It runs a focused check for changes. Unless your
-  rules say otherwise, there is no Joycraft startup command, brief, commit or close.
+  rules say otherwise, there is no Joycraft brief, commit or close. The daily update
+  check still runs at session start.
 - **Ask for a recorded small job** to keep a brief, checks and a close record for an
   eligible one-session change. This also covers an existing small-job brief.
   Closing commits the work, so the agent needs permission.

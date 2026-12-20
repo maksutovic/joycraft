@@ -18,9 +18,10 @@ const read = (root, file) => { try { return readFileSync(path.join(root, file), 
 export const managedOpen = '<!-- joycraft:managed -->';
 export const managedClose = '<!-- /joycraft:managed -->';
 const managedLines = [
+  "First action in each session: run `node .joycraft/runtime/update-check.mjs check`. If it prints one line, end your next reply with it. If it prints JSON, follow `.joycraft/references/update.md`.",
   "Search the mapped pages first. A doc that no map row reaches is working material, not current truth.",
   "Read matching Context Map pages again after a handoff or compaction. Use current decisions for names and rules. Search history only when needed. When a fact conflicts with code, trust the code and report it. A rule holds even when the code breaks it.",
-  "Default to the native workflow for questions and local, reversible edits. Run a focused check for changes. Skip Joycraft startup, briefs, agents, commits and closing unless requested or required by project rules. Keep read-only work read-only.",
+  "Default to the native workflow for questions and local, reversible edits. Run a focused check for changes. Skip Joycraft briefs, agents, commits and closing unless requested or required by project rules. Keep read-only work read-only.",
   "When wording, identity or timing matters, check an ordinary variation or intermediate state that could expose a wrong result. Report anything unverified. Correct stale mapped facts you change, citing their source.",
   "Use `joycraft-entry` for setup, a requested recorded job, full workflow, formal proof requests, queues, multi-session delivery, consequential ambiguity, repeated failed checks, or changes to auth, payments, deployment or data migration. Resume existing queued work through Joycraft. Never infer authorization from routing."
 ];

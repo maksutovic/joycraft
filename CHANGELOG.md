@@ -30,8 +30,6 @@ warnings visible and withholds archive readiness.
 
 - Everyday questions and reversible edits no longer get a brief, an independent
   look or a close. Say "recorded job" to keep the earlier small-job record.
-- `AGENTS.md` no longer runs the update check at each session start. The
-  `joycraft-entry` skill still runs it. Add your own rule to keep a daily check.
 - The decision-page rule applies inside features and recorded jobs. Everyday
   questions go to chat. Antigravity no longer prefers `joycraft-wave` by default.
 - Update and doctor refuse install paths that pass through a symbolic link, such

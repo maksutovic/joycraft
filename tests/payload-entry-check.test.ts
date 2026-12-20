@@ -75,12 +75,14 @@ describe('shipped entry check', () => {
     expect([result.status, result.stderr]).toEqual([0, '']);
     const lines = result.stdout.trimEnd().split('\n');
     expect([lines[0], lines.at(-1)]).toEqual(['<!-- joycraft:managed -->', '<!-- /joycraft:managed -->']);
-    expect(lines).toHaveLength(7);
+    expect(lines).toHaveLength(8);
+    expect(lines[1]).toMatch(/^- First action in each session: run `node \.joycraft\/runtime\/update-check\.mjs check`\./);
+    lines.splice(1, 1);
     expect(lines.slice(1, 6).every(line => line.startsWith('- '))).toBe(true);
     expect(lines[1]).toMatch(/^- Search the mapped pages first\. A doc that no map row reaches is working material, not current truth\.$/);
     expect(lines[2]).toContain('Read matching Context Map pages again after a handoff or compaction');
     expect(lines[2]).toMatch(/trust the code and report it\. A rule holds even when the code breaks it\.$/);
-    expect(lines[3]).toContain('Skip Joycraft startup, briefs, agents, commits and closing unless requested or required by project rules.');
+    expect(lines[3]).toContain('Skip Joycraft briefs, agents, commits and closing unless requested or required by project rules.');
     expect(lines[4]).toContain('check an ordinary variation or intermediate state');
     expect(lines[5]).toContain('consequential ambiguity, repeated failed checks, or changes to auth, payments, deployment or data migration');
     expect(lines[5]).toContain('Resume existing queued work through Joycraft');

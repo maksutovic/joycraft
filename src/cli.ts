@@ -33,7 +33,6 @@ const interactiveConsent = (opts: InstallOptions) => !opts.yes && !opts.json && 
 /** What a project from the previous major version loses or must decide. Shown before a major update. */
 const MAJOR_CHANGES = [
   'Everyday questions and reversible edits no longer need a brief, a reviewer or a close. Say "recorded job" for the old small-job record.',
-  'AGENTS.md no longer runs the update check at each session start. Only the joycraft-entry skill runs it, so add your own rule if you want a check every session.',
   'The decision-page rule applies inside features and recorded jobs only; everyday questions go to chat.',
   'Update and doctor refuse install paths that pass through a symbolic link (for example a linked .claude or .agents folder).',
   'To go back: npx joycraft@1.14.3 update . --yes',
