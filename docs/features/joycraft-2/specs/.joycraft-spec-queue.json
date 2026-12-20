@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 1,
+  "feature": "joycraft-2",
+  "specs": [
+    {
+      "id": 1,
+      "file": "01-native.md",
+      "depends_on": [],
+      "status": "todo",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/joycraft-2/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/joycraft-2/specs/01-native.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/wiring.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/entry-check.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.agents/skills/joycraft-entry/SKILL.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.agents/skills/joycraft-implement/SKILL.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/setup.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/update.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/templates/recorded-job.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/templates/project-context.md",
+            "kind": "code"
+          },
+          {
+            "path": "src/install-v1.ts",
+            "kind": "code"
+          },
+          {
+            "path": "src/cli.ts",
+            "kind": "code"
+          },
+          {
+            "path": "src/legacy-guard.ts",
+            "kind": "code"
+          },
+          {
+            "path": "src/legacy-07.ts",
+            "kind": "code"
+          },
+          {
+            "path": "src/rollback.ts",
+            "kind": "code"
+          },
+          {
+            "path": "package.json",
+            "kind": "code"
+          },
+          {
+            "path": "src/joycraft-release.json",
+            "kind": "code"
+          },
+          {
+            "path": "tests/text-small-job.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/text-ask-rule.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/text-restate.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/payload-entry-check.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-trust-sentence.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/install-v1.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/public-docs.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/payload-guard.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/text-worker-commands.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/legacy-guard.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/update-open-queue.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/v1-install.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/text-owner-gate-lines.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-update-check.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/text-dead-pointers.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-close.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "native",
+            "requirement": {
+              "path": "docs/features/joycraft-2/specs/01-native.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "choice",
+            "requirement": {
+              "path": "docs/features/joycraft-2/specs/01-native.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "structural"
+            ]
+          },
+          {
+            "id": "upgrade",
+            "requirement": {
+              "path": "docs/features/joycraft-2/specs/01-native.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "major",
+            "requirement": {
+              "path": "docs/features/joycraft-2/specs/01-native.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "file": "02-handoff.md",
+      "depends_on": [
+        1
+      ],
+      "status": "todo",
+      "mode": "batch",
+      "execution": {
+        "parallel": false
+      },
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/joycraft-2/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/joycraft-2/specs/02-handoff.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/identity.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/evidence.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/completion.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/delivery.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/status.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/close.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/dispatch-start.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/contracts/types.d.ts",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/completion.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/templates/spec.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.agents/skills/joycraft-decompose/SKILL.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.agents/skills/joycraft-session-end/SKILL.md",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.agents/skills/joycraft-testing/SKILL.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-report-gate.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-wave-gate.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-handoff.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/text-spec-tier.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-close.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-close-feature.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/payload-guard.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/text-worker-commands.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/runtime-status-load.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "actual-exercise",
+            "requirement": {
+              "path": "docs/features/joycraft-2/specs/02-handoff.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "command-match",
+            "requirement": {
+              "path": "docs/features/joycraft-2/specs/02-handoff.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "handoff",
+            "requirement": {
+              "path": "docs/features/joycraft-2/specs/02-handoff.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "targeted",
+            "requirement": {
+              "path": "docs/features/joycraft-2/specs/02-handoff.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "structural"
+            ]
+          },
+          {
+            "id": "closure",
+            "requirement": {
+              "path": "docs/features/joycraft-2/specs/02-handoff.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
