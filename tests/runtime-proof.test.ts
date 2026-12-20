@@ -33,7 +33,7 @@ it.runIf(process.env.JOYCRAFT_REQUIRE_LEAN === '1')('Lean 4 is on PATH where the
   expect(lean).toBe(true);
 });
 
-function setup() {
+function setup(proofStatement = statement) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-proof-')));
   folders.push(root);
   const git = (...argv: string[]) => execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...argv], { cwd: root, stdio: 'ignore' });
@@ -50,7 +50,7 @@ function setup() {
   put('Page.lean', model);
   put('count.test.mjs', check);
   put('page.mjs', real);
-  const proof = { file: 'Page.lean', theorem: 'countFits', statement, implementation: 'page.mjs', bridge: ['node', 'count.test.mjs'] };
+  const proof = { file: 'Page.lean', theorem: 'countFits', statement: proofStatement, implementation: 'page.mjs', bridge: ['node', 'count.test.mjs'] };
   const criteria = [{ id: 'page', proof, requiredKinds: ['structural', 'runtime'], requirement: { path: file, anchor: 'acceptance' } }];
   const inputs = [[file, 'requirement'], [feature + '/brief.md', 'requirement'], ['Page.lean', 'fixture'], ['page.mjs', 'code'], ['count.test.mjs', 'check']].map(([path, kind]) => ({ path, kind }));
   const save = () => put(queue, JSON.stringify({ schemaVersion: 1, feature: 'pages', specs: [{ id: 1, file: '01-count.md', mode: 'batch', status: 'in-review', depends_on: [], verification: { inputs, criteria } }] }));
@@ -187,5 +187,17 @@ it.skipIf(!lean)('[AC:prove] a hijacking model file fails the proof run', () => 
     const out = prove();
     expect(out.status, text).toBe(1);
     expect(out.stdout + out.stderr, text).toMatch(/could change what the recorded statement means/);
+  }
+}, 90000);
+
+// T-L2 red team: a model name that only looks like `min` (dotless i) made a false statement PASS.
+it.skipIf(!lean)('[AC:prove] a model name that looks like a core name fails the proof run', () => {
+  for (const fake of ['m\u0131n', 'm\u03b9n']) {
+    const spoofed = `∀ n limit : Nat, pageCount n limit = ${fake} n limit`;
+    const { put, prove } = setup(spoofed);
+    put('Page.lean', `def pageCount (n limit : Nat) : Nat := n + limit\ndef ${fake} (n limit : Nat) : Nat := n + limit\ntheorem countFits : ${spoofed} := by intro n limit; rfl\n`);
+    const out = prove();
+    expect(out.status, fake).toBe(1);
+    expect(out.stdout + out.stderr, fake).toMatch(/not plain ASCII/);
   }
 }, 90000);

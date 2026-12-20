@@ -71,6 +71,10 @@ run_cmd do
   let some (.thmInfo thm) := env.find? \`${theorem} | throwError "expected theorem"
   let some (.defnInfo goal) := env.find? \`jcGoal | throwError "no goal"
   unless thm.type == goal.value do throwError "wrong goal"
+  -- A model name that only looks like a core name (dotless i, Greek iota) would change what the statement means.
+  for c in goal.value.getUsedConstants do
+    if env.getModuleIdxFor? c == env.getModuleIdx? \`Candidate then
+      unless c.toString.toList.all (fun (ch : Char) => ch.toNat < 128) do throwError "the statement uses the model name {c}, which is not plain ASCII"
   for ax in (← collectAxioms \`${theorem}) do
     unless [\`\`propext, \`\`Classical.choice, \`\`Quot.sound].contains ax do throwError "unexpected axiom {ax}"
   logInfo "PASS"
