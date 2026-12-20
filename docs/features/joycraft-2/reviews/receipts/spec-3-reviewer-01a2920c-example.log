@@ -1,0 +1,105 @@
+import {execFileSync,spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,existsSync,rmSync} from 'node:fs';
+import {join,dirname} from 'node:path';
+import assert from 'node:assert/strict';
+const root=mkdtempSync(join(import.meta.dirname,'fixture-'));
+const put=(file,data)=>{mkdirSync(dirname(join(root,file)),{recursive:true});writeFileSync(join(root,file),data)};
+const read=file=>readFileSync(join(root,file),'utf8');
+const git=(...args)=>execFileSync('git',['-c','user.name=Test','-c','user.email=fixture@example.org',...args],{cwd:root,stdio:'pipe'});
+git('init','-q','-b','main');
+execFileSync('node',['dist/cli.js','init',root,'--yes','--harness','codex'],{stdio:'pipe'});
+for(const name of ['identity','evidence','completion','proof','dispatch-start']){
+ const file='.joycraft/runtime/'+name+'.mjs';
+ assert.equal(read(file),readFileSync('payload/'+file,'utf8'));
+}
+const folder='docs/features/grow', q=folder+'/specs/.joycraft-spec-queue.json', file=folder+'/specs/01-grow.md', report=folder+'/specs/review-1.report.json';
+const args=['--queue',q,'--spec','1'];
+const stmt='∀ n : Nat, n < grow n', base='def grow (n : Nat) := n + 1\n', thm='theorem increases : '+stmt+' := ';
+const model=base+thm+'by\n  intro n\n  exact Nat.lt_succ_self n\n';
+const app='export const grow = (n) => n + 1;\n';
+const bridge='import {grow} from "./grow.mjs";let executions=0;for(const n of [0,1,17]){if(grow(n)<=n){console.error("fails growth at",n);process.exit(5)}executions++}\n';
+const check=bridge+'console.log("joycraft-count: "+JSON.stringify({id:"growth",executions}));\n';
+const inputs=[[folder+'/brief.md','requirement'],[file,'requirement'],['Grow.lean','fixture'],['grow.mjs','code'],['grow.test.mjs','check']].map(([path,kind])=>({path,kind}));
+const proof={file:'Grow.lean',theorem:'increases',statement:stmt,implementation:'grow.mjs',bridge:['node','grow.test.mjs']};
+const select=(selected=true,count=true)=>{
+ const criterion={id:'growth',requirement:{path:file,anchor:'acceptance'},requiredKinds:selected?['runtime','structural']:['runtime'],...(selected?{proof}:{}),...(count?{minExecutions:3}:{})};
+ put(q,JSON.stringify({schemaVersion:1,feature:'grow',specs:[{id:1,file:'01-grow.md',depends_on:[],status:'in-review',mode:'batch',verification:{inputs,criteria:[criterion]}}]}));
+};
+put('.gitignore','.joycraft/local/\n');
+put(folder+'/brief.md','# Increase\n');
+put(file,'---\nid: 1\nstatus: in-review\n---\n# Growth\n\n## acceptance\n\n- Growth is strict. Check: grow.test.mjs\n');
+put('Grow.lean',model);put('grow.mjs',app);put('grow.test.mjs',check);
+select();git('add','.');git('commit','-qm','synthetic example');
+let seq=0;
+const run=(tool,...argv)=>spawnSync('node',['.joycraft/runtime/'+tool+'.mjs',...argv],{cwd:root,timeout:160000,encoding:'utf8'});
+const log=(label,result)=>{console.log(label,'exit',result.status);process.stdout.write(result.stdout);process.stderr.write(result.stderr);return result.status};
+const probe=(label,expectOk=true,argv=[])=>{
+ const prefix=folder+'/reviews/receipts/check'+(++seq);
+ const out=argv.length?spawnSync(argv[0],argv.slice(1),{cwd:root,encoding:'utf8',timeout:160000}):run('proof','run',...args,'--criterion','growth','--receipt',prefix);
+ log(label,out);
+ const actual=argv.length?argv.at(-1):prefix;
+ if(existsSync(join(root,actual+'-lean.log')))console.log('Lean feedback',read(actual+'-lean.log').split('\njoycraft-evidence: ')[0]);
+ if(existsSync(join(root,actual+'-bridge.log')))console.log('Bridge feedback',read(actual+'-bridge.log').split('\njoycraft-evidence: ')[0]);
+ assert.equal(out.status,expectOk?0:1);
+ return expectOk?JSON.parse(out.stdout).observations:[];
+};
+const send=(label,expected,...groups)=>{
+ const subject=JSON.parse(run('completion','snapshot',...args,'--out','.joycraft/local/check-'+(++seq)+'.json').stdout);
+ const flows=groups.map((observations,i)=>({id:'check-'+i,criteria:['growth'],observations,subjectIdentity:subject.identity,representativeInput:'0, 1 and 17',expected:'All values increase',limits:['small natural numbers']}));
+ put(report,JSON.stringify({schemaVersion:1,subject,implementerSessionId:'builder',reviewer:{sessionId:'reviewer',independent:true,scopeReviewed:true},verdict:'PASS',unresolved:[],createdAt:new Date().toISOString(),flows}));
+ const status=log(label,run('dispatch-preflight','check-report','--worker-root',root,...args,'--report',report));
+ assert.equal(status===0,expected);
+};
+const action=process.argv[2];
+if(action==='startup'){
+ for(const selected of [false,true]){
+  select(selected,selected);
+  for(const role of ['implementer','reviewer']){
+   const start=run('dispatch-start',...args,'--worker-root',root,'--expected-manifest',join(root,'.joycraft/installation.json'),'--out','.joycraft/local/packets/start-'+(++seq)+'.json','--role',role,'--implementer-session','builder','--native-session',role==='implementer'?'builder':'reviewer','--capabilities','filesystem:read,filesystem:write-report,agent:separate-context');
+   assert.equal(start.status,0,start.stderr);
+   const proofs=JSON.parse(start.stdout).commands.proofs;
+   console.log({role,selected,exit:start.status,proofs});
+   assert.equal(Boolean(proofs),selected);
+   if(selected){
+    const observations=probe('run startup command',true,proofs[0].split(' '));
+    send(role+' captures in reviewer report',role==='reviewer',observations);
+   }
+  }
+ }
+}else if(action==='repair'){
+ for(const [what,change] of [['missing',''],['unrelated','theorem increases : True := trivial'],['admitted',thm+'by sorry'],['custom axiom','axiom granted : '+stmt+'\n'+thm+'granted'],['mistake',thm+'by exact True.intro']]){
+  put('Grow.lean',base+change+'\n');probe(what,false);
+ }
+ put('Grow.lean',model);put('grow.mjs',app.replace('n + 1','n'));probe('implementation fault',false);
+ put('grow.mjs',app);put('grow.test.mjs','// nothing ran\n');probe('no measurement',false);
+ put('grow.test.mjs',check);const pair=probe('repaired',true);send('matched attempt',true,pair);
+}else if(action==='pairs'){
+ const [a,b]=probe('attempt 1'),[c,d]=probe('attempt 2');
+ send('split attempts across two flows',false,[a,a],[d,d]);
+ send('crossed attempt',false,[a,d]);send('proof missing',false,[b]);send('bridge missing',false,[a]);
+ send('only the two successful runs in reverse order',true,[b,a]);
+ send('overreported',false,[a,{...b,executions:9}]);
+ send('wrong command',false,[a,{...b,command:{argv:['node','other.test.mjs'],exitCode:0}}]);
+ for(const name of ['Grow.lean','grow.mjs','grow.test.mjs']){
+  const before=read(name);put(name,before+'\n');send('stale '+name,false,[a,b]);put(name,before);
+ }
+ send('restored',true,[c,d]);
+}else if(action==='counts'){
+ for(const text of ['{"id":"growth","executions":0,"executions":3}','{"id":"offline","id":"growth","executions":3}','{"id":"offline","\\u0069d":"growth","executions":3}','{"id":"growth","executions":0}\njoycraft-count: {"id":"growth","executions":3}']){
+  put('grow.test.mjs',bridge+'console.log('+JSON.stringify('joycraft-count: '+text)+');\n');probe('ambiguous count',false);
+ }
+ put('grow.test.mjs',check);const [a,b]=probe('clean output');
+ const path=b.receipts[0].path,original=read(path);
+ for(const [label,body] of [
+  ['repeated count',original.replace('"executions":3','"executions":0,"executions":3')],
+  ['escaped duplicate id',original.replace('"id":"growth"','"id":"fallback","\\u0069d":"growth"')],
+  ['joined receipts',original.replace('"exitCode":0','"exitCode":2')+original],
+  ['duplicate exit status',original.replace('"exitCode":0','"exitCode":4,"exitCode":0')]
+ ]){
+  put(path,body);const sha256=createHash('sha256').update(body).digest('hex');send(label,false,[a,{...b,receipts:[{path,sha256}]}]);
+ }
+ put(path,original);send('clean capture',true,[a,b]);
+}else throw Error('choose a mode');
+rmSync(root,{recursive:true,force:true});
+joycraft-evidence: {"wallMs":43,"load":[101.93115234375,101.93115234375],"cores":14,"loaded":true,"argv":["cat",".joycraft/local/verify-proof-01a2920c/check.mjs"],"exitCode":0,"timedOut":false,"revision":"40fbe6ba72c226807a4afd2c911f15387f88b9ab","dirty":true}

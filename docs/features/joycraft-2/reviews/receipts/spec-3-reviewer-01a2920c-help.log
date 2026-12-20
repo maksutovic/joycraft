@@ -1,0 +1,16 @@
+node .joycraft/runtime/proof.mjs run --queue <queue> --spec <id> --criterion <id> --receipt <fresh-prefix>
+Use only trusted code. Requires Lean 4 on PATH and a self-contained module.
+Add these fields to one verification criterion, keeping its id and requirement:
+{"requiredKinds":["structural","runtime"],"proof":{"file":"Page.lean","theorem":"countFits","statement":"∀ n limit : Nat, pageCount n limit = min n limit","implementation":"page.mjs","bridge":["node","count.test.mjs"]}}
+Declare the Lean file as fixture, application as code, bridge script as check, and all dependencies as inputs.
+The bridge must exercise the real implementation against the rule, assert results and emit one line
+joycraft-count: {"id":"page","executions":2}
+Use the criterion id and measured successful calls. Never count skipped or fallback paths.
+Record assumptions and exclusions. Check a boundary and demonstrate a faulty edit fails.
+Run commands.proofs for each selected criterion. Fix a failed proof or implementation, keep the agreed
+statement fixed and rerun with a fresh prefix. Surface a false premise or unavailable tool.
+Reviewers rerun independently under the feature's reviews/receipts/ and use both observations
+from one attempt in a flow for that criterion alone. For strict change scope, declare exclusions
+for earlier attempts and other evidence files, or keep exploratory captures in ignored scratch.
+Lean proves the model. The application check covers only the inputs actually exercised.
+joycraft-evidence: {"wallMs":146,"load":[103.1376953125,103.1376953125],"cores":14,"loaded":true,"argv":["node","payload/.joycraft/runtime/proof.mjs","--help"],"exitCode":0,"timedOut":false,"revision":"40fbe6ba72c226807a4afd2c911f15387f88b9ab","dirty":true}
