@@ -1,0 +1,639 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+    "queuePath": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+    "specId": 3,
+    "specPath": "docs/features/joycraft-2/specs/03-proof.md",
+    "criteria": [
+      {
+        "id": "select",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/03-proof.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "prove",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/03-proof.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "connect",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/03-proof.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "measure",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/03-proof.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "CHANGELOG.md",
+        "kind": "code",
+        "sha256": "7ae46921eca206c93f1fc1ef21ace23a900077014696c2b08d197b19ecf5a599",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/joycraft-2/brief.md",
+        "kind": "requirement",
+        "sha256": "84dfd4e5ccb35dbcd6787ff1b97f60ff680811aae3be9080c51745894b675351",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "d94238fbb3be0cea8e22328237014b3b4577a75f90172a9714fc6f6d987e606f",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/joycraft-2/specs/03-proof.md",
+        "kind": "requirement",
+        "sha256": "609c0f3b3e928d300d50ff4d53c085425df7c66a3898cbfeb088a43919872d27",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-decompose/SKILL.md",
+        "kind": "code",
+        "sha256": "c7c332601af982ce7e5f493abb36d5881245bfa0589b92cf73d587f975fc3fbb",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/contracts/types.d.ts",
+        "kind": "code",
+        "sha256": "95341904086c2c988cfcf85630c7fca0165cd46f14755f3fb07bf013f8d105e1",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/completion.md",
+        "kind": "code",
+        "sha256": "eb35f147a19c4fa99d86ce61ed2a81532ea0153b98f33a01d5fd9dfe831d26e9",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/completion.mjs",
+        "kind": "code",
+        "sha256": "6e43633aea6c00425fef9da7ee422bf61646e4cc457f1681990bb85b531d72b8",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/dispatch-start.mjs",
+        "kind": "code",
+        "sha256": "da9873cc2816dcc95602864c17597eb95775c801bf544525978a58216cac444b",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/evidence.mjs",
+        "kind": "code",
+        "sha256": "a471d4064257e9814d194a898e44e7beb3d0a1a905a942b71812debd8d8744ca",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/identity.mjs",
+        "kind": "code",
+        "sha256": "b3987200dbda1e88b57b84f3b9d4d8a2faf9d80599620aed17db727f0d574835",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/proof.mjs",
+        "kind": "code",
+        "sha256": "d304809972cbd194b2808f5cbb5e45e672c87c232dcc76a424274cdcf8086dc8",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/templates/spec.md",
+        "kind": "code",
+        "sha256": "de4b47c7b8d5e3070a1d4baec1bccfef08590883e49248bb19219ea7ca172b4f",
+        "normalization": "none"
+      },
+      {
+        "path": "README.md",
+        "kind": "code",
+        "sha256": "5d24f2f873529d93bc236597611a1a849e6380e8a9ba9c2df16652197da4483a",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/payload-guard.test.ts",
+        "kind": "check",
+        "sha256": "ce946f413bae5831664c7074f4e710d7975e54763758a61ff8b0b39ab62de8bc",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/public-docs.test.ts",
+        "kind": "check",
+        "sha256": "a203e737e2aebe2bf56c39f46d8674f2faf44a00101511f3f979b4a1fc6b894a",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-dispatch-commands.test.ts",
+        "kind": "check",
+        "sha256": "ad9651d766b9ebc9a35043303938e795ec82113def05e5948f2bd07e192e2da3",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-evidence-receipt.test.ts",
+        "kind": "check",
+        "sha256": "77c46c0ecbf90181eef7c6d10e3c241419a028b3a0e05781ed5ff0b448d510fd",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-proof.test.ts",
+        "kind": "check",
+        "sha256": "15d9665d37af655edf755f465b6be6df8aa7d6228fecf23755c0ccddc09076ad",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-report-gate.test.ts",
+        "kind": "check",
+        "sha256": "99caee527e1312602d474e24bdf25ad34a22ce13824c6a0c4f2120372afa667d",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-spec-tier.test.ts",
+        "kind": "check",
+        "sha256": "14f51a4132037259d8c94a242e4f6ac856d26f6bc5095d08c96aab389ef9a2ad",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-worker-commands.test.ts",
+        "kind": "check",
+        "sha256": "cf2af1c13be4b062d7fe7fe91770c32c25fd303b841a54375dce271219aa02ac",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          3
+        ]
+      },
+      "governing": []
+    },
+    "identity": "183ccd4f54318a3cffc8bdae59e724f0d4adc6e781f68a7b8c6c4c8de43b8f37"
+  },
+  "implementerSessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+  "implementerActor": {
+    "host": "codex",
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397"
+  },
+  "reviewer": {
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+    "actor": {
+      "host": "codex",
+      "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+      "agentId": "01a29205-3aaf-7b03-8016-ca0e6acd1ebe"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "FAIL",
+  "flows": [
+    {
+      "id": "select",
+      "subjectIdentity": "183ccd4f54318a3cffc8bdae59e724f0d4adc6e781f68a7b8c6c4c8de43b8f37",
+      "criteria": [
+        "select"
+      ],
+      "representativeInput": "A Codex project with an ordinary criterion, then the same project with a selected invariant.",
+      "expected": "Both roles receive a runnable proof command only on selection. Document where to find it and what it proves.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "actual": "All eight focused test files passed, including both roles and refusals for invalid proof plans.",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T055617372Z-32708-1.log",
+              "sha256": "5e40a984c5573a353c8122c9928f193b6a229c8572299590da3fb369d54ae4aa"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "--silent",
+              "run",
+              "test",
+              "tests/runtime-proof.test.ts",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-evidence-receipt.test.ts",
+              "tests/runtime-dispatch-commands.test.ts",
+              "tests/payload-guard.test.ts",
+              "tests/text-worker-commands.test.ts",
+              "tests/text-spec-tier.test.ts",
+              "tests/public-docs.test.ts",
+              "--reporter=tap",
+              "--no-cache",
+              "--maxWorkers=1",
+              "--minWorkers=1"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "actual": "Both roles received commands.proofs in dispatch-start output only when the invariant was selected. The saved packet lacked the command for both roles, contrary to README.md line 389.",
+          "result": "FAIL",
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-dispatch.log",
+              "sha256": "2b64826b31d5d4f127e1ba3294544596540121b312b58489822de8fffa1e3a6b"
+            }
+          ],
+          "command": {
+            "argv": [
+              "node",
+              ".joycraft/local/inspect-proof-01a29205/probe.mjs",
+              "dispatch"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        },
+        {
+          "kind": "structural",
+          "method": "command",
+          "actual": "The synthetic project and probe source are preserved here for the dispatch, pair and counts cases.",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-fixture.log",
+              "sha256": "08f857c88312bb36255ec4c077a323d6e38cc12886cf34f6b54eadbecd1bdbb9"
+            }
+          ],
+          "command": {
+            "argv": [
+              "node",
+              "-e",
+              "process.stdout.write(require('node:fs').readFileSync('.joycraft/local/inspect-proof-01a29205/probe.mjs'))"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        }
+      ],
+      "limits": [
+        "Planning guidance was inspected directly. This exercise did not sample model decisions across hosts."
+      ]
+    },
+    {
+      "id": "prove",
+      "subjectIdentity": "183ccd4f54318a3cffc8bdae59e724f0d4adc6e781f68a7b8c6c4c8de43b8f37",
+      "criteria": [
+        "prove"
+      ],
+      "representativeInput": "A named Lean 4 theorem equating twice n and n + n, a replacement proof of True and a repaired proof.",
+      "expected": "Reject substitutes, admissions, custom axioms and missing tools. Retry a corrected proof with a fresh prefix.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "actual": "The missing checker stopped before the bridge. Lean rejected a missing declaration, def, True, sorry, custom axiom and invalid proof. The repaired theorem ran successfully. No Lean cases were skipped.",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T055617372Z-32708-1.log",
+              "sha256": "5e40a984c5573a353c8122c9928f193b6a229c8572299590da3fb369d54ae4aa"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "--silent",
+              "run",
+              "test",
+              "tests/runtime-proof.test.ts",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-evidence-receipt.test.ts",
+              "tests/runtime-dispatch-commands.test.ts",
+              "tests/payload-guard.test.ts",
+              "tests/text-worker-commands.test.ts",
+              "tests/text-spec-tier.test.ts",
+              "tests/public-docs.test.ts",
+              "--reporter=tap",
+              "--no-cache",
+              "--maxWorkers=1",
+              "--minWorkers=1"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "actual": "Lean 4.37.1 returned wrong goal and exit 1 for the substitute. It accepted the corrected theorem under a fresh prefix.",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-repair-again.log",
+              "sha256": "81f5da35ffef3dc6b65e22a6e0dbafe3ead93e29347af352101ba93b3485871c"
+            }
+          ],
+          "command": {
+            "argv": [
+              "node",
+              ".joycraft/local/inspect-proof-01a29205/repair.mjs",
+              "repair"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "actual": "In a scratch copy the pinned proposition comparison was forced true. The unchanged proof test exited 1 because the substitute theorem passed. The index binds the private raw fault log and its exit status.",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-fault-index.log",
+              "sha256": "d30d2635a863002de547bb7373a0905da37e74cd7e97278e471b0d894d5c229d"
+            }
+          ],
+          "command": {
+            "argv": [
+              "node",
+              "-e",
+              "const fs=require('node:fs'), assert=require('node:assert/strict'), hash=s=>require('node:crypto').createHash('sha256').update(s).digest('hex'), read=path=>fs.readFileSync(path,'utf8');const dir='.joycraft/local/inspect-proof-01a29205/';const file='payload/.joycraft/runtime/proof.mjs',line='unless thm.type == goal.value';assert.equal(read(dir+'fault/'+file),read(file).replace(line,line+' || true'));assert.equal(read(dir+'fault/tests/runtime-proof.test.ts'),read('tests/runtime-proof.test.ts'));const path=dir+'fault-pinned.log',log=read(path),footer=JSON.parse(log.trimEnd().split('\\n').at(-1).slice('joycraft-evidence: '.length)),msg='theorem countFits : True := trivial: expected +0 to be 1';assert.equal(footer.exitCode,1);assert.equal(footer.timedOut,false);assert.ok(log.includes(msg));console.log(JSON.stringify({path,sha256:hash(log),footer,fault:line+' || true',failure:msg}));"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        }
+      ],
+      "limits": [
+        "Trusted self-contained Lean modules only. The raw mutation log includes a machine path and stays local."
+      ]
+    },
+    {
+      "id": "connect",
+      "subjectIdentity": "183ccd4f54318a3cffc8bdae59e724f0d4adc6e781f68a7b8c6c4c8de43b8f37",
+      "criteria": [
+        "connect"
+      ],
+      "representativeInput": "One coherent attempt and two attempts on identical inputs. Mix their captures in a single flow and across two flows.",
+      "expected": "Require a complete current pair in each proof flow. Reject stale input, missing checks and mixed attempts.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "actual": "Tagged tests rejected a broken implementation, empty bridge, builder receipts, stale model, application and check inputs, partial pairs and inflated counts.",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T055617372Z-32708-1.log",
+              "sha256": "5e40a984c5573a353c8122c9928f193b6a229c8572299590da3fb369d54ae4aa"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "--silent",
+              "run",
+              "test",
+              "tests/runtime-proof.test.ts",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-evidence-receipt.test.ts",
+              "tests/runtime-dispatch-commands.test.ts",
+              "tests/payload-guard.test.ts",
+              "tests/text-worker-commands.test.ts",
+              "tests/text-spec-tier.test.ts",
+              "tests/public-docs.test.ts",
+              "--reporter=tap",
+              "--no-cache",
+              "--maxWorkers=1",
+              "--minWorkers=1"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "actual": "The proof remained valid while the faulty application returned 9 for input 9. The bridge stopped with exit 1. After repair it measured two calls and check-report accepted both receipts. Editing either implementation or model caused exit 2.",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-repair-again.log",
+              "sha256": "81f5da35ffef3dc6b65e22a6e0dbafe3ead93e29347af352101ba93b3485871c"
+            }
+          ],
+          "command": {
+            "argv": [
+              "node",
+              ".joycraft/local/inspect-proof-01a29205/repair.mjs",
+              "repair"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "actual": "check-report refused one mixed pair with exit 2 but accepted the same receipts split into duplicate observations across two flows with exit 0. The probe exited 1.",
+          "result": "FAIL",
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-pair.log",
+              "sha256": "f73cfe7291c8634d15b776f243945405a8b285fcc5bbd8b37be7b51f1ea03231"
+            }
+          ],
+          "command": {
+            "argv": [
+              "node",
+              ".joycraft/local/inspect-proof-01a29205/probe.mjs",
+              "pair"
+            ],
+            "exitCode": 1
+          },
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        }
+      ],
+      "limits": [
+        "Two application inputs in a synthetic consumer. The proof covers only natural numbers in its model."
+      ]
+    },
+    {
+      "id": "measure",
+      "subjectIdentity": "183ccd4f54318a3cffc8bdae59e724f0d4adc6e781f68a7b8c6c4c8de43b8f37",
+      "criteria": [
+        "measure"
+      ],
+      "representativeInput": "A counted live criterion, a fallback, duplicate lines and conflicting fields within one count line.",
+      "expected": "Reject missing, mismatched, zero, conflicting or malformed measurements and retain uncounted behavior.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "actual": "The gate rejected missing, zero, mismatched, malformed and repeated count lines and accepted a matching count with an uncounted fallback.",
+          "result": "PASS",
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T055617372Z-32708-1.log",
+              "sha256": "5e40a984c5573a353c8122c9928f193b6a229c8572299590da3fb369d54ae4aa"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "--silent",
+              "run",
+              "test",
+              "tests/runtime-proof.test.ts",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-evidence-receipt.test.ts",
+              "tests/runtime-dispatch-commands.test.ts",
+              "tests/payload-guard.test.ts",
+              "tests/text-worker-commands.test.ts",
+              "tests/text-spec-tier.test.ts",
+              "tests/public-docs.test.ts",
+              "--reporter=tap",
+              "--no-cache",
+              "--maxWorkers=1",
+              "--minWorkers=1"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "actual": "Each conflicting line passed proof.mjs and check-report with exit 0. The parser used the last count or path ID and silently dropped the earlier value. The probe exited 1.",
+          "result": "FAIL",
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-counts.log",
+              "sha256": "d0ff82e1398aa9931003d4af62c9e694dc0851ec49f9b5190400f9603937b823"
+            }
+          ],
+          "command": {
+            "argv": [
+              "node",
+              ".joycraft/local/inspect-proof-01a29205/probe.mjs",
+              "counts"
+            ],
+            "exitCode": 1
+          },
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        }
+      ],
+      "limits": [
+        "A measured number cannot independently attest which application path ran."
+      ]
+    }
+  ],
+  "unresolved": [
+    "One joycraft-count line can contain executions twice, first 0 then 2, or id twice, first fallback then twice. The counts probe shows that proof.mjs run and check-report accept both with exit 0. Reject duplicate measurement fields before applying JSON last-value semantics.",
+    "The pair probe submitted the first Lean receipt twice in one flow and the second attempt’s bridge receipt twice in another. check-report exited 0 without a paired attempt. Require one structural and one runtime observation together for each proof flow.",
+    "The dispatch probe exited 0 and found the runnable command only in the startup response under commands.proofs. The saved dispatch packet for each role omits it. Direct readers to the startup response."
+  ],
+  "findings": [
+    {
+      "id": "ambiguous-count",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "measure",
+      "at": "payload/.joycraft/runtime/evidence.mjs:241",
+      "summary": "One joycraft-count line can contain executions twice, first 0 then 2, or id twice, first fallback then twice. The counts probe shows that proof.mjs run and check-report accept both with exit 0. Reject duplicate measurement fields before applying JSON last-value semantics."
+    },
+    {
+      "id": "split-proof",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "connect",
+      "at": "payload/.joycraft/runtime/completion.mjs:100",
+      "summary": "The pair probe submitted the first Lean receipt twice in one flow and the second attempt’s bridge receipt twice in another. check-report exited 0 without a paired attempt. Require one structural and one runtime observation together for each proof flow."
+    },
+    {
+      "id": "dispatch-location",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "select",
+      "at": "README.md:389",
+      "summary": "The dispatch probe exited 0 and found the runnable command only in the startup response under commands.proofs. The saved dispatch packet for each role omits it. Direct readers to the startup response."
+    },
+    {
+      "id": "scope-queue",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+      "summary": "Startup listed the queue outside the explicit file list. The bound queue projection includes this criterion set and input declarations."
+    },
+    {
+      "id": "scope-pin",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN",
+      "summary": "Startup listed the generated payload manifest outside the explicit input list. Focused installation checks used the candidate payload."
+    },
+    {
+      "id": "test-changes",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/runtime-proof.test.ts:90",
+      "summary": "Both test changes add coverage required by this spec. No existing assertions or cases were removed. Only new Lean-dependent checks are conditional. The feature paths refer to synthetic temporary projects."
+    }
+  ],
+  "createdAt": "2026-12-20T06:00:31.774Z"
+}
