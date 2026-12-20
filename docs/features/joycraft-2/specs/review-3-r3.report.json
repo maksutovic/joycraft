@@ -1,0 +1,966 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "c07de2d97836be345a121157fad21779ad5ef088",
+    "queuePath": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+    "specId": 3,
+    "specPath": "docs/features/joycraft-2/specs/03-proof.md",
+    "criteria": [
+      {
+        "id": "select",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/03-proof.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "prove",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/03-proof.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "connect",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/03-proof.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "measure",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/03-proof.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "CHANGELOG.md",
+        "kind": "code",
+        "sha256": "7ae46921eca206c93f1fc1ef21ace23a900077014696c2b08d197b19ecf5a599",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/joycraft-2/brief.md",
+        "kind": "requirement",
+        "sha256": "84dfd4e5ccb35dbcd6787ff1b97f60ff680811aae3be9080c51745894b675351",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "d94238fbb3be0cea8e22328237014b3b4577a75f90172a9714fc6f6d987e606f",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/joycraft-2/specs/03-proof.md",
+        "kind": "requirement",
+        "sha256": "609c0f3b3e928d300d50ff4d53c085425df7c66a3898cbfeb088a43919872d27",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-decompose/SKILL.md",
+        "kind": "code",
+        "sha256": "c7c332601af982ce7e5f493abb36d5881245bfa0589b92cf73d587f975fc3fbb",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/contracts/types.d.ts",
+        "kind": "code",
+        "sha256": "95341904086c2c988cfcf85630c7fca0165cd46f14755f3fb07bf013f8d105e1",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/completion.md",
+        "kind": "code",
+        "sha256": "eb35f147a19c4fa99d86ce61ed2a81532ea0153b98f33a01d5fd9dfe831d26e9",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/completion.mjs",
+        "kind": "code",
+        "sha256": "ea92554a87e3bc8a47a6d0b616c95a20ee7ed8fdddb5aa367b2055d7833c3ed4",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/dispatch-start.mjs",
+        "kind": "code",
+        "sha256": "da9873cc2816dcc95602864c17597eb95775c801bf544525978a58216cac444b",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/evidence.mjs",
+        "kind": "code",
+        "sha256": "075060785897739c4bc50005dd3f0f3c4a2c3f39991e7151321391e0e7bb157b",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/identity.mjs",
+        "kind": "code",
+        "sha256": "b3987200dbda1e88b57b84f3b9d4d8a2faf9d80599620aed17db727f0d574835",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/proof.mjs",
+        "kind": "code",
+        "sha256": "977392bfce3ea8568d3f800eb723de6ae32de8e0f8d9356f3bc5a2b5744a38d3",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/templates/spec.md",
+        "kind": "code",
+        "sha256": "de4b47c7b8d5e3070a1d4baec1bccfef08590883e49248bb19219ea7ca172b4f",
+        "normalization": "none"
+      },
+      {
+        "path": "README.md",
+        "kind": "code",
+        "sha256": "eb431c72646b5a3f54b0e3af4e093a035da03b8865f7065624e6a0cce4a6d622",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/payload-guard.test.ts",
+        "kind": "check",
+        "sha256": "ce946f413bae5831664c7074f4e710d7975e54763758a61ff8b0b39ab62de8bc",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/public-docs.test.ts",
+        "kind": "check",
+        "sha256": "a203e737e2aebe2bf56c39f46d8674f2faf44a00101511f3f979b4a1fc6b894a",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-dispatch-commands.test.ts",
+        "kind": "check",
+        "sha256": "ad9651d766b9ebc9a35043303938e795ec82113def05e5948f2bd07e192e2da3",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-evidence-receipt.test.ts",
+        "kind": "check",
+        "sha256": "77c46c0ecbf90181eef7c6d10e3c241419a028b3a0e05781ed5ff0b448d510fd",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-proof.test.ts",
+        "kind": "check",
+        "sha256": "9026eb82a956028f1024096588d5156ed1532b5d215c528537109a117b0785fc",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-report-gate.test.ts",
+        "kind": "check",
+        "sha256": "c82bc6b81d3cba6eb6cacafcc2faeca3533d634a0f2a4ee61c59831b6f93b8ad",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-spec-tier.test.ts",
+        "kind": "check",
+        "sha256": "14f51a4132037259d8c94a242e4f6ac856d26f6bc5095d08c96aab389ef9a2ad",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-worker-commands.test.ts",
+        "kind": "check",
+        "sha256": "cf2af1c13be4b062d7fe7fe91770c32c25fd303b841a54375dce271219aa02ac",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          3
+        ]
+      },
+      "governing": []
+    },
+    "identity": "bd8b1662fe268dcbaf7e9ca74017970dad2976f1416cc78054e61b1800a31735"
+  },
+  "implementerSessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+  "implementerActor": {
+    "host": "codex",
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397"
+  },
+  "reviewer": {
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+    "actor": {
+      "host": "codex",
+      "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+      "agentId": "01a29214-fd4b-7bf1-a3fa-2bbc2b1dd2ae"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "unresolved": [],
+  "flows": [
+    {
+      "id": "selection",
+      "subjectIdentity": "bd8b1662fe268dcbaf7e9ca74017970dad2976f1416cc78054e61b1800a31735",
+      "criteria": [
+        "select"
+      ],
+      "representativeInput": "Two worker roles in a fresh candidate installation, before and after removing the proof plan.",
+      "expected": "Only the selected invariant gets a command with a new receipt prefix for that role.",
+      "observations": [
+        {
+          "kind": "structural",
+          "method": "source",
+          "result": "PASS",
+          "actual": "The planner and spec template reserve Lean for requested or consequential invariants, fix the proposition and call for a real counterexample. README, completion guidance and the changelog agree with the startup command, measured output, current inputs and model limits.",
+          "command": {
+            "argv": [
+              "rg",
+              "-n",
+              "-C",
+              "2",
+              "proof|Lean|joycraft-count:|minExecutions|proofBinding|receiptFooter|measuredCount",
+              "payload/.agents/skills/joycraft-decompose/SKILL.md",
+              "payload/.joycraft/templates/spec.md",
+              "payload/.joycraft/references/completion.md",
+              "payload/.joycraft/contracts/types.d.ts",
+              "payload/.joycraft/runtime/dispatch-start.mjs",
+              "payload/.joycraft/runtime/identity.mjs",
+              "payload/.joycraft/runtime/completion.mjs",
+              "payload/.joycraft/runtime/proof.mjs",
+              "README.md",
+              "CHANGELOG.md"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-guidance-20261220T061319294Z-10492-1.log",
+              "sha256": "7293925276803c5bdb13e7fc562d943c27dc632d8a22e833be66bacb09cd5d53"
+            }
+          ]
+        },
+        {
+          "kind": "structural",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The candidate help shows the criterion fields, measured count, repair step and reviewer receipt location. It states the limit of the application test.",
+          "command": {
+            "argv": [
+              "node",
+              "payload/.joycraft/runtime/proof.mjs",
+              "--help"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-help-20261220T061319294Z-10492-1.log",
+              "sha256": "43f30bbc178ed703b716d0c935155fc34824af04bc8f73a7c669c8cfc7dc01a5"
+            }
+          ]
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Both roles received commands.proofs in the startup response with separate receipt folders. Removing the plan removed the command for both roles.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import {spawnSync} from 'node:child_process';\nimport {mkdtempSync,realpathSync,mkdirSync,rmSync,readFileSync,writeFileSync,existsSync} from 'node:fs';\nimport {tmpdir} from 'node:os';\nimport {join,resolve,dirname,delimiter} from 'node:path';\nimport {strict as assert} from 'node:assert';\nimport {createHash} from 'node:crypto';\nconst cwd=realpathSync(mkdtempSync(join(tmpdir(),'proof-watch-')));\nconst run=(argv,env=process.env)=>spawnSync(argv[0],argv.slice(1),{cwd,env,encoding:'utf8',timeout:120000});\nconst expect=(label,out,status=0)=>{console.log(label, 'exit',out.status); if(out.status!==status)throw new Error('unexpected status at '+label+' '+out.stderr.replaceAll(cwd,'<fixture>').replaceAll(process.cwd(),'<project>'));return out.stdout;};\nconst tool=(name,args,env)=>run(['node','.joycraft/runtime/'+name+'.mjs',...args],env);\nconst put=(p,s)=>{mkdirSync(dirname(join(cwd,p)),{recursive:true});writeFileSync(join(cwd,p),s)};\nconst get=p=>readFileSync(join(cwd,p),'utf8');\nconst hash=s=>createHash('sha256').update(s).digest('hex');\nconst home='docs/features/bounds', queue=home+'/specs/.joycraft-spec-queue.json', req=home+'/specs/01-bounds.md', report=home+'/specs/review-1.report.json';\nconst statement='∀ n : Nat, slots n ≥ n';\nconst def='def slots (n : Nat) := n + 1\\n';\nconst model=def+'theorem monotoneSlots : '+statement+' := by\\n  intro n\\n  exact Nat.le_succ n\\n';\nconst app='export function slots(n) { return n + 1n; }\\n';\nconst bridge=\"import { slots } from './slots.mjs';\\nlet executions=0;\\nfor(const n of [0n,1n,77n,9007199254740993n]){const actual=slots(n);if(actual<n)process.exit(3);console.log(String(n),String(actual));executions++;}\\nconsole.log('# joycraft-count: '+JSON.stringify({id:'slots',executions}));\\n\";\nconst proof={file:'Slots.lean',theorem:'monotoneSlots',statement,implementation:'slots.mjs',bridge:['node','check.mjs']};\nconst criterion={id:'slots',requiredKinds:['structural','runtime'],requirement:{path:req,anchor:'acceptance'},minExecutions:4,proof};\nconst inputs=[[home+'/brief.md','requirement'],[req,'requirement'],[proof.file,'fixture'],[proof.implementation,'code'],['check.mjs','check']].map(([path,kind])=>({path,kind}));\nconst save=()=>put(queue,JSON.stringify({schemaVersion:1,feature:'bounds',specs:[{id:1,file:'01-bounds.md',mode:'batch',depends_on:[],status:'in-review',verification:{inputs,criteria:[criterion]}}]}));\nconst args=['--queue',queue,'--spec','1'];\nconst prefix=home+'/reviews/receipts/';\nconst cmd=name=>['run',...args,'--criterion','slots','--receipt',prefix+name];\nconst prove=(name,env)=>tool('proof',cmd(name),env);\nlet index=0;\nconst snap=()=>JSON.parse(expect('snapshot',tool('completion',['snapshot',...args,'--out','.joycraft/local/check-'+(++index)+'.json'])));\nconst testReport=(label,observations,accept=false)=>{\n  const subject=snap();\n  put(report,JSON.stringify({schemaVersion:1,subject,implementerSessionId:'example-builder',reviewer:{sessionId:'example-observer',independent:true,scopeReviewed:true},verdict:'PASS',unresolved:[],createdAt:new Date().toISOString(),flows:[{subjectIdentity:subject.identity,id:'check',criteria:['slots'],representativeInput:'nonnegative BigInt',expected:'at least input',observations,limits:['four values']}]}));\n  const check=tool('dispatch-preflight',['check-report','--worker-root',cwd,...args,'--report',report]);\n  console.log(label,'exit',check.status,check.stderr.trim());\n  if(accept)assert.equal(check.status,0);else assert.ok(check.status>0);\n};\ntry{\n  expect('fresh isolated repository',run(['git','init','-q','-b','main']));\n  expect('candidate install',run(['node',resolve('dist/cli.js'),'init','.','--harness','codex','--yes']));\n  for(const name of ['identity','completion','proof','dispatch-start','evidence'])assert.equal(get('.joycraft/runtime/'+name+'.mjs'),readFileSync('payload/.joycraft/runtime/'+name+'.mjs','utf8'));\n  put('.gitignore','.joycraft/local/\\n');put(home+'/brief.md','# Slots\\n');\n  put(req,'---\\nid: 1\\nstatus: in-review\\n---\\n# Slots\\n\\n## acceptance\\n\\n- Return at least the requested slots. Check: check.mjs.\\n');\n  put('Slots.lean',model);put('slots.mjs',app);put('check.mjs',bridge);save();\n  expect('fixture add',run(['git','add','.']));\n  expect('fixture baseline',run(['git','-c','user.name=Example','-c','user.email=example@example.com','commit','-qm','fixture']));\n\n  for(const selected of [true,false]){\n    if(!selected){delete criterion.proof;delete criterion.minExecutions;criterion.requiredKinds=['runtime'];save();}\n    for(const role of ['implementer','reviewer']){\n      const args2=[...args,'--role',role,'--worker-root',cwd,'--expected-manifest',join(cwd,'.joycraft/installation.json'),'--implementer-session','builder','--native-session',role==='reviewer'?'observer':'builder','--out','.joycraft/local/packets/'+role+'-'+selected+'.json','--capabilities','filesystem:read,filesystem:write-report,agent:separate-context'];\n      const event=JSON.parse(expect(role,tool('dispatch-start',args2)));\n      console.log('selected',selected,'proofs',event.commands.proofs??[]);\n      if(selected){assert.ok(event.commands.proofs.length===1);assert.ok(event.commands.proofs[0].includes((role==='reviewer'?prefix:home+'/receipts/')+'spec-1-'+role+'-proof-0-'));}else assert.equal(event.commands.proofs,undefined);\n    }\n  }}catch(e){console.error(e.message.replaceAll(cwd,'<fixture>').replaceAll(process.cwd(),'<project>'));process.exitCode=1;}finally{rmSync(cwd,{recursive:true,force:true})}"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-selection-20261220T061319294Z-10492-1.log",
+              "sha256": "0a87909465ed2a070eb4f46727b0cb44130651715ccccbf726deded2d541359f"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "The guidance is a planner instruction. Worker startup is the executable selection check."
+      ]
+    },
+    {
+      "id": "repair",
+      "subjectIdentity": "bd8b1662fe268dcbaf7e9ca74017970dad2976f1416cc78054e61b1800a31735",
+      "criteria": [
+        "prove"
+      ],
+      "representativeInput": "A Lean 4 module requires slots n ≥ n for all natural numbers. Change the theorem, remove the checker, then retry the fixed statement.",
+      "expected": "Each invalid attempt stops before the bridge. A fresh valid proof succeeds.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Lean 4.37.1 rejected the missing theorem, True substitute, sorry, custom axiom and incorrect proof. Removing Lean from PATH produced UNVERIFIED and no bridge. A fresh proof by Nat.le_succ passed. Reusing its receipt prefix failed.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import {spawnSync} from 'node:child_process';\nimport {mkdtempSync,realpathSync,mkdirSync,rmSync,readFileSync,writeFileSync,existsSync} from 'node:fs';\nimport {tmpdir} from 'node:os';\nimport {join,resolve,dirname,delimiter} from 'node:path';\nimport {strict as assert} from 'node:assert';\nimport {createHash} from 'node:crypto';\nconst cwd=realpathSync(mkdtempSync(join(tmpdir(),'proof-watch-')));\nconst run=(argv,env=process.env)=>spawnSync(argv[0],argv.slice(1),{cwd,env,encoding:'utf8',timeout:120000});\nconst expect=(label,out,status=0)=>{console.log(label, 'exit',out.status); if(out.status!==status)throw new Error('unexpected status at '+label+' '+out.stderr.replaceAll(cwd,'<fixture>').replaceAll(process.cwd(),'<project>'));return out.stdout;};\nconst tool=(name,args,env)=>run(['node','.joycraft/runtime/'+name+'.mjs',...args],env);\nconst put=(p,s)=>{mkdirSync(dirname(join(cwd,p)),{recursive:true});writeFileSync(join(cwd,p),s)};\nconst get=p=>readFileSync(join(cwd,p),'utf8');\nconst hash=s=>createHash('sha256').update(s).digest('hex');\nconst home='docs/features/bounds', queue=home+'/specs/.joycraft-spec-queue.json', req=home+'/specs/01-bounds.md', report=home+'/specs/review-1.report.json';\nconst statement='∀ n : Nat, slots n ≥ n';\nconst def='def slots (n : Nat) := n + 1\\n';\nconst model=def+'theorem monotoneSlots : '+statement+' := by\\n  intro n\\n  exact Nat.le_succ n\\n';\nconst app='export function slots(n) { return n + 1n; }\\n';\nconst bridge=\"import { slots } from './slots.mjs';\\nlet executions=0;\\nfor(const n of [0n,1n,77n,9007199254740993n]){const actual=slots(n);if(actual<n)process.exit(3);console.log(String(n),String(actual));executions++;}\\nconsole.log('# joycraft-count: '+JSON.stringify({id:'slots',executions}));\\n\";\nconst proof={file:'Slots.lean',theorem:'monotoneSlots',statement,implementation:'slots.mjs',bridge:['node','check.mjs']};\nconst criterion={id:'slots',requiredKinds:['structural','runtime'],requirement:{path:req,anchor:'acceptance'},minExecutions:4,proof};\nconst inputs=[[home+'/brief.md','requirement'],[req,'requirement'],[proof.file,'fixture'],[proof.implementation,'code'],['check.mjs','check']].map(([path,kind])=>({path,kind}));\nconst save=()=>put(queue,JSON.stringify({schemaVersion:1,feature:'bounds',specs:[{id:1,file:'01-bounds.md',mode:'batch',depends_on:[],status:'in-review',verification:{inputs,criteria:[criterion]}}]}));\nconst args=['--queue',queue,'--spec','1'];\nconst prefix=home+'/reviews/receipts/';\nconst cmd=name=>['run',...args,'--criterion','slots','--receipt',prefix+name];\nconst prove=(name,env)=>tool('proof',cmd(name),env);\nlet index=0;\nconst snap=()=>JSON.parse(expect('snapshot',tool('completion',['snapshot',...args,'--out','.joycraft/local/check-'+(++index)+'.json'])));\nconst testReport=(label,observations,accept=false)=>{\n  const subject=snap();\n  put(report,JSON.stringify({schemaVersion:1,subject,implementerSessionId:'example-builder',reviewer:{sessionId:'example-observer',independent:true,scopeReviewed:true},verdict:'PASS',unresolved:[],createdAt:new Date().toISOString(),flows:[{subjectIdentity:subject.identity,id:'check',criteria:['slots'],representativeInput:'nonnegative BigInt',expected:'at least input',observations,limits:['four values']}]}));\n  const check=tool('dispatch-preflight',['check-report','--worker-root',cwd,...args,'--report',report]);\n  console.log(label,'exit',check.status,check.stderr.trim());\n  if(accept)assert.equal(check.status,0);else assert.ok(check.status>0);\n};\ntry{\n  expect('fresh isolated repository',run(['git','init','-q','-b','main']));\n  expect('candidate install',run(['node',resolve('dist/cli.js'),'init','.','--harness','codex','--yes']));\n  for(const name of ['identity','completion','proof','dispatch-start','evidence'])assert.equal(get('.joycraft/runtime/'+name+'.mjs'),readFileSync('payload/.joycraft/runtime/'+name+'.mjs','utf8'));\n  put('.gitignore','.joycraft/local/\\n');put(home+'/brief.md','# Slots\\n');\n  put(req,'---\\nid: 1\\nstatus: in-review\\n---\\n# Slots\\n\\n## acceptance\\n\\n- Return at least the requested slots. Check: check.mjs.\\n');\n  put('Slots.lean',model);put('slots.mjs',app);put('check.mjs',bridge);save();\n  expect('fixture add',run(['git','add','.']));\n  expect('fixture baseline',run(['git','-c','user.name=Example','-c','user.email=example@example.com','commit','-qm','fixture']));\n\n  for(const [label,content] of [['absent',def],['substitute',def+'theorem monotoneSlots : True := trivial\\n'],['admitted',def+'theorem monotoneSlots : '+statement+' := by sorry\\n'],['assumed',def+'axiom bypass : '+statement+'\\ntheorem monotoneSlots : '+statement+' := bypass\\n'],['incorrect',def+'theorem monotoneSlots : '+statement+' := by exact True.intro\\n']]){\n    put('Slots.lean',content);const res=prove(label);expect(label,res,1);console.log(res.stderr.trim());assert.equal(existsSync(join(cwd,prefix+label+'-bridge.log')),false);\n  }\n  put('Slots.lean',model);\n  const PATH=process.env.PATH.split(delimiter).filter(d=>!existsSync(join(d,'lean'))).join(delimiter);\n  const unavailable=prove('unavailable',{...process.env,PATH});expect('missing lean',unavailable,1);assert.match(unavailable.stderr,/UNVERIFIED/);assert.equal(existsSync(join(cwd,prefix+'unavailable-bridge.log')),false);\n  const pass=prove('repaired');expect('repaired',pass);console.log(pass.stdout);\n  console.log('Lean result',get(prefix+'repaired-lean.log').split('\\n').slice(0,2));\n  const reuse=prove('repaired');expect('reuse',reuse,1);console.log(reuse.stderr.trim());}catch(e){console.error(e.message.replaceAll(cwd,'<fixture>').replaceAll(process.cwd(),'<project>'));process.exitCode=1;}finally{rmSync(cwd,{recursive:true,force:true})}"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-repair-20261220T061319294Z-10492-1.log",
+              "sha256": "3210125826f176405b622008beb20ec788034f3dec03d0c3a8585acc1568ce77"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "This tests a self-contained, trusted module. The model says nothing about arbitrary application inputs outside the stated domain."
+      ]
+    },
+    {
+      "id": "bridge",
+      "subjectIdentity": "bd8b1662fe268dcbaf7e9ca74017970dad2976f1416cc78054e61b1800a31735",
+      "criteria": [
+        "connect",
+        "measure"
+      ],
+      "representativeInput": "Use the actual JavaScript slots function on BigInt values 0, 1, 77 and 9007199254740993. Change addition to subtraction, then restore it and vary evidence and inputs.",
+      "expected": "Require the verified model, a correct application call for each value, exactly four measured successes, matching commands and both current receipts from one attempt.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The broken implementation returned bridge exit 3. Missing, contradictory and nested failed output each stopped the proof runner. The repaired bridge counted four calls after checking the outputs 1, 2, 78 and 9007199254740994. Both checks shared a binding. Candidate check-report accepted the pair, refused changed inputs, missing halves, mixed attempts, inflated counts, different argv and four styles of nested failed output, then accepted the restored bytes.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import {spawnSync} from 'node:child_process';\nimport {mkdtempSync,realpathSync,mkdirSync,rmSync,readFileSync,writeFileSync,existsSync} from 'node:fs';\nimport {tmpdir} from 'node:os';\nimport {join,resolve,dirname,delimiter} from 'node:path';\nimport {strict as assert} from 'node:assert';\nimport {createHash} from 'node:crypto';\nconst cwd=realpathSync(mkdtempSync(join(tmpdir(),'proof-watch-')));\nconst run=(argv,env=process.env)=>spawnSync(argv[0],argv.slice(1),{cwd,env,encoding:'utf8',timeout:120000});\nconst expect=(label,out,status=0)=>{console.log(label, 'exit',out.status); if(out.status!==status)throw new Error('unexpected status at '+label+' '+out.stderr.replaceAll(cwd,'<fixture>').replaceAll(process.cwd(),'<project>'));return out.stdout;};\nconst tool=(name,args,env)=>run(['node','.joycraft/runtime/'+name+'.mjs',...args],env);\nconst put=(p,s)=>{mkdirSync(dirname(join(cwd,p)),{recursive:true});writeFileSync(join(cwd,p),s)};\nconst get=p=>readFileSync(join(cwd,p),'utf8');\nconst hash=s=>createHash('sha256').update(s).digest('hex');\nconst home='docs/features/bounds', queue=home+'/specs/.joycraft-spec-queue.json', req=home+'/specs/01-bounds.md', report=home+'/specs/review-1.report.json';\nconst statement='∀ n : Nat, slots n ≥ n';\nconst def='def slots (n : Nat) := n + 1\\n';\nconst model=def+'theorem monotoneSlots : '+statement+' := by\\n  intro n\\n  exact Nat.le_succ n\\n';\nconst app='export function slots(n) { return n + 1n; }\\n';\nconst bridge=\"import { slots } from './slots.mjs';\\nlet executions=0;\\nfor(const n of [0n,1n,77n,9007199254740993n]){const actual=slots(n);if(actual<n)process.exit(3);console.log(String(n),String(actual));executions++;}\\nconsole.log('# joycraft-count: '+JSON.stringify({id:'slots',executions}));\\n\";\nconst proof={file:'Slots.lean',theorem:'monotoneSlots',statement,implementation:'slots.mjs',bridge:['node','check.mjs']};\nconst criterion={id:'slots',requiredKinds:['structural','runtime'],requirement:{path:req,anchor:'acceptance'},minExecutions:4,proof};\nconst inputs=[[home+'/brief.md','requirement'],[req,'requirement'],[proof.file,'fixture'],[proof.implementation,'code'],['check.mjs','check']].map(([path,kind])=>({path,kind}));\nconst save=()=>put(queue,JSON.stringify({schemaVersion:1,feature:'bounds',specs:[{id:1,file:'01-bounds.md',mode:'batch',depends_on:[],status:'in-review',verification:{inputs,criteria:[criterion]}}]}));\nconst args=['--queue',queue,'--spec','1'];\nconst prefix=home+'/reviews/receipts/';\nconst cmd=name=>['run',...args,'--criterion','slots','--receipt',prefix+name];\nconst prove=(name,env)=>tool('proof',cmd(name),env);\nlet index=0;\nconst snap=()=>JSON.parse(expect('snapshot',tool('completion',['snapshot',...args,'--out','.joycraft/local/check-'+(++index)+'.json'])));\nconst testReport=(label,observations,accept=false)=>{\n  const subject=snap();\n  put(report,JSON.stringify({schemaVersion:1,subject,implementerSessionId:'example-builder',reviewer:{sessionId:'example-observer',independent:true,scopeReviewed:true},verdict:'PASS',unresolved:[],createdAt:new Date().toISOString(),flows:[{subjectIdentity:subject.identity,id:'check',criteria:['slots'],representativeInput:'nonnegative BigInt',expected:'at least input',observations,limits:['four values']}]}));\n  const check=tool('dispatch-preflight',['check-report','--worker-root',cwd,...args,'--report',report]);\n  console.log(label,'exit',check.status,check.stderr.trim());\n  if(accept)assert.equal(check.status,0);else assert.ok(check.status>0);\n};\ntry{\n  expect('fresh isolated repository',run(['git','init','-q','-b','main']));\n  expect('candidate install',run(['node',resolve('dist/cli.js'),'init','.','--harness','codex','--yes']));\n  for(const name of ['identity','completion','proof','dispatch-start','evidence'])assert.equal(get('.joycraft/runtime/'+name+'.mjs'),readFileSync('payload/.joycraft/runtime/'+name+'.mjs','utf8'));\n  put('.gitignore','.joycraft/local/\\n');put(home+'/brief.md','# Slots\\n');\n  put(req,'---\\nid: 1\\nstatus: in-review\\n---\\n# Slots\\n\\n## acceptance\\n\\n- Return at least the requested slots. Check: check.mjs.\\n');\n  put('Slots.lean',model);put('slots.mjs',app);put('check.mjs',bridge);save();\n  expect('fixture add',run(['git','add','.']));\n  expect('fixture baseline',run(['git','-c','user.name=Example','-c','user.email=example@example.com','commit','-qm','fixture']));\n\n  put('slots.mjs',app.replace('+','-'));\n  const broken=prove('broken');expect('bad real application',broken,1);\n  const footer=get(prefix+'broken-bridge.log').trim().split('\\n').at(-1).split(': ').slice(1).join(': ');\n  console.log('bridge exit',JSON.parse(footer).exitCode);assert.equal(JSON.parse(footer).exitCode,3);\n  put('slots.mjs',app);\n  const nested=\"console.log('# joycraft-'+'evidence: '+JSON.stringify({argv:['node','other.mjs'],exitCode:7,timedOut:false}));\\nconsole.log('ok 1 - fallback');\\n\";\n  for(const [label,content] of [['missing', 'console.log(\"skipped\");'],['nested',bridge+nested],['contradiction',bridge+\"console.log('joycraft-count: '+JSON.stringify({id:'slots',executions:0}));\\n\"]]){\n    put('check.mjs',content);const bad=prove(label);expect(label,bad,1);console.log(bad.stderr.trim());assert.match(bad.stderr,/joycraft-count/);\n  }\n  put('check.mjs',bridge);\n  const pass=prove('valid');expect('live bridge',pass);console.log(pass.stdout);\n  const {observations}=JSON.parse(pass.stdout);\n  const show=obs=>{const record=obs.receipts[0];const raw=get(record.path);assert.equal(hash(raw),record.sha256);const lines=raw.trim().split('\\n');const result=JSON.parse(lines.pop().split(': ').slice(1).join(': '));console.log(lines.join('\\n'),JSON.stringify(result));assert.equal(result.exitCode,0);return result.proofBinding;};\n  assert.equal(show(observations[0]),show(observations[1]));assert.equal(observations[1].executions,4);\n  testReport('valid',observations,true);\n  for(const file of ['Slots.lean','slots.mjs','check.mjs']){\n    const before=get(file);put(file,before+'\\n');testReport('stale '+file,observations);put(file,before);\n  }\n  testReport('bridge only',observations.slice(1));testReport('proof only',observations.slice(0,1));\n  const other=JSON.parse(expect('second attempt',prove('other'))).observations;testReport('mixed attempts',[observations[0],other[1]]);\n  const over=structuredClone(observations);over[1].executions=42;testReport('overreporting',over);\n  const mismatch=structuredClone(observations);mismatch[1].command.argv.push('noop');testReport('command mismatch',mismatch);\n  const tamper=structuredClone(observations);\n  const record=tamper[1].receipts[0],raw=get(record.path);\n  const marker='joycraft-'+'evidence: ';\n  for(const prefix of ['# ','# # ','\\x1b[32m# \\x1b[0m','Step 1: ']){\n    const changed=raw.replace(marker,prefix+marker+JSON.stringify({argv:['node','check.mjs'],exitCode:1,timedOut:false})+'\\nok 1 - fallback\\n'+marker);\n    put(record.path,changed);record.sha256=hash(changed);testReport('nested '+JSON.stringify(prefix),tamper);\n  }\n  put(record.path,raw);testReport('original',observations,true);}catch(e){console.error(e.message.replaceAll(cwd,'<fixture>').replaceAll(process.cwd(),'<project>'));process.exitCode=1;}finally{rmSync(cwd,{recursive:true,force:true})}"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-live-20261220T061319294Z-10492-1.log",
+              "sha256": "62a8e079f2d488bcdfc62a9a81ced3dc8fb37bc99cee600808d1e60542b887eb"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "The four calls are sampled application evidence. A counter cannot establish the truth of an arbitrary test script."
+      ]
+    },
+    {
+      "id": "counts",
+      "subjectIdentity": "bd8b1662fe268dcbaf7e9ca74017970dad2976f1416cc78054e61b1800a31735",
+      "criteria": [
+        "measure"
+      ],
+      "representativeInput": "Capture output from a successful command for a four-use runtime criterion. Submit contradictory and nested TAP output with updated receipt hashes. Remove the count requirement for the final control.",
+      "expected": "An ordinary uncounted result and matching measurements pass. A fallback or failed nested run cannot provide a successful measurement.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The report checker returned 2 for absent, zero, wrong-path, inflated, duplicated and conflicting counts, repeated JSON keys including escaped spellings, and TAP or colored failed captures. It returned 0 for the matching measurement, a distinct fallback ID alongside the live result, and an uncounted criterion.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import {spawnSync} from 'node:child_process';\nimport {mkdtempSync,realpathSync,mkdirSync,rmSync,readFileSync,writeFileSync,existsSync} from 'node:fs';\nimport {tmpdir} from 'node:os';\nimport {join,resolve,dirname,delimiter} from 'node:path';\nimport {strict as assert} from 'node:assert';\nimport {createHash} from 'node:crypto';\nconst cwd=realpathSync(mkdtempSync(join(tmpdir(),'proof-watch-')));\nconst run=(argv,env=process.env)=>spawnSync(argv[0],argv.slice(1),{cwd,env,encoding:'utf8',timeout:120000});\nconst expect=(label,out,status=0)=>{console.log(label, 'exit',out.status); if(out.status!==status)throw new Error('unexpected status at '+label+' '+out.stderr.replaceAll(cwd,'<fixture>').replaceAll(process.cwd(),'<project>'));return out.stdout;};\nconst tool=(name,args,env)=>run(['node','.joycraft/runtime/'+name+'.mjs',...args],env);\nconst put=(p,s)=>{mkdirSync(dirname(join(cwd,p)),{recursive:true});writeFileSync(join(cwd,p),s)};\nconst get=p=>readFileSync(join(cwd,p),'utf8');\nconst hash=s=>createHash('sha256').update(s).digest('hex');\nconst home='docs/features/bounds', queue=home+'/specs/.joycraft-spec-queue.json', req=home+'/specs/01-bounds.md', report=home+'/specs/review-1.report.json';\nconst statement='∀ n : Nat, slots n ≥ n';\nconst def='def slots (n : Nat) := n + 1\\n';\nconst model=def+'theorem monotoneSlots : '+statement+' := by\\n  intro n\\n  exact Nat.le_succ n\\n';\nconst app='export function slots(n) { return n + 1n; }\\n';\nconst bridge=\"import { slots } from './slots.mjs';\\nlet executions=0;\\nfor(const n of [0n,1n,77n,9007199254740993n]){const actual=slots(n);if(actual<n)process.exit(3);console.log(String(n),String(actual));executions++;}\\nconsole.log('# joycraft-count: '+JSON.stringify({id:'slots',executions}));\\n\";\nconst proof={file:'Slots.lean',theorem:'monotoneSlots',statement,implementation:'slots.mjs',bridge:['node','check.mjs']};\nconst criterion={id:'slots',requiredKinds:['structural','runtime'],requirement:{path:req,anchor:'acceptance'},minExecutions:4,proof};\nconst inputs=[[home+'/brief.md','requirement'],[req,'requirement'],[proof.file,'fixture'],[proof.implementation,'code'],['check.mjs','check']].map(([path,kind])=>({path,kind}));\nconst save=()=>put(queue,JSON.stringify({schemaVersion:1,feature:'bounds',specs:[{id:1,file:'01-bounds.md',mode:'batch',depends_on:[],status:'in-review',verification:{inputs,criteria:[criterion]}}]}));\nconst args=['--queue',queue,'--spec','1'];\nconst prefix=home+'/reviews/receipts/';\nconst cmd=name=>['run',...args,'--criterion','slots','--receipt',prefix+name];\nconst prove=(name,env)=>tool('proof',cmd(name),env);\nlet index=0;\nconst snap=()=>JSON.parse(expect('snapshot',tool('completion',['snapshot',...args,'--out','.joycraft/local/check-'+(++index)+'.json'])));\nconst testReport=(label,observations,accept=false)=>{\n  const subject=snap();\n  put(report,JSON.stringify({schemaVersion:1,subject,implementerSessionId:'example-builder',reviewer:{sessionId:'example-observer',independent:true,scopeReviewed:true},verdict:'PASS',unresolved:[],createdAt:new Date().toISOString(),flows:[{subjectIdentity:subject.identity,id:'check',criteria:['slots'],representativeInput:'nonnegative BigInt',expected:'at least input',observations,limits:['four values']}]}));\n  const check=tool('dispatch-preflight',['check-report','--worker-root',cwd,...args,'--report',report]);\n  console.log(label,'exit',check.status,check.stderr.trim());\n  if(accept)assert.equal(check.status,0);else assert.ok(check.status>0);\n};\ntry{\n  expect('fresh isolated repository',run(['git','init','-q','-b','main']));\n  expect('candidate install',run(['node',resolve('dist/cli.js'),'init','.','--harness','codex','--yes']));\n  for(const name of ['identity','completion','proof','dispatch-start','evidence'])assert.equal(get('.joycraft/runtime/'+name+'.mjs'),readFileSync('payload/.joycraft/runtime/'+name+'.mjs','utf8'));\n  put('.gitignore','.joycraft/local/\\n');put(home+'/brief.md','# Slots\\n');\n  put(req,'---\\nid: 1\\nstatus: in-review\\n---\\n# Slots\\n\\n## acceptance\\n\\n- Return at least the requested slots. Check: check.mjs.\\n');\n  put('Slots.lean',model);put('slots.mjs',app);put('check.mjs',bridge);save();\n  expect('fixture add',run(['git','add','.']));\n  expect('fixture baseline',run(['git','-c','user.name=Example','-c','user.email=example@example.com','commit','-qm','fixture']));\n\n  delete criterion.proof;criterion.requiredKinds=['runtime'];save();\n  const submit=(name,data,execs,accept)=>{\n    const check='console.log('+JSON.stringify(data)+');';\n    put('check.mjs',check);\n    const captured=JSON.parse(expect('capture '+name,tool('evidence',['run','--receipt',prefix+name+'.log','--','node','check.mjs'])));\n    const observation={method:'test',kind:'runtime',result:'PASS',actual:'probe',executions:execs,command:captured.command,receipts:captured.receipts};\n    testReport(name,[observation],accept);\n  };\n  const valid='joycraft-count: {\"id\":\"slots\",\"executions\":4}';\n  const legacy=valid.replace('\"slots\"','\"fallback\"');\n  const zero=valid.replace(':4',':0');\n  const nested='joycraft-'+'evidence: '+JSON.stringify({argv:['node','count.mjs'],exitCode:7,timedOut:false});\n  for(const [label,body] of [\n    ['zero',zero],['wrong-id',legacy],['missing','skipped'],['duplicate',valid+'\\n'+valid],\n    ['contradiction',valid+'\\n# '+zero],\n    ['duplicate-field',valid.replace('\"executions\":4','\"executions\":0,\"executions\":4')],\n    ['escaped-repeat',valid.replace('\"id\":','\"\\\\u0069d\":\"fallback\",\"id\":')],\n    ['nested-failed','# '+valid+'\\n   # '+nested+'\\nok 1 - fallback'],\n    ['colored-failed','# '+valid+'\\n\\x1b[32m# '+nested+'\\x1b[0m\\nok 1 - fallback']\n  ])submit(label,body,4,false);\n  submit('inflated',valid,99,false);\n  submit('matching',valid,4,true);\n  submit('separate','TAP version 13\\n# '+legacy+'\\n# '+valid+'\\nok 1 - live',4,true);\n  delete criterion.minExecutions;save();submit('unmeasured','ok 1 - regular',undefined,true);}catch(e){console.error(e.message.replaceAll(cwd,'<fixture>').replaceAll(process.cwd(),'<project>'));process.exitCode=1;}finally{rmSync(cwd,{recursive:true,force:true})}"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-counted-20261220T061319294Z-10492-1.log",
+              "sha256": "9860c976f5ee2da21769c2c4ba8615ab9f9a720d69c43e7d27e22d586222e567"
+            }
+          ]
+        },
+        {
+          "kind": "structural",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The index verified the raw red receipt digest and status 1. Restoring just evidence.mjs from 40fbe6ba in scratch let the nested failed run pass check-report with status 0. The new assertion failed at tests/runtime-report-gate.test.ts:236.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import {readFileSync} from 'node:fs';\nimport {createHash} from 'node:crypto';\nimport {strict as assert} from 'node:assert';\nconst record={\"path\":\".joycraft/local/receipts/spec-3-reviewer-01a29214-nested-red.log\",\"sha256\":\"37f3c26b9b8e881a9279a6498129c3581a1a77cc589e96de93ef32d0b9f26b02\"};\nconst body=readFileSync(record.path,'utf8');\nassert.equal(createHash('sha256').update(body).digest('hex'),record.sha256);\nconst result=JSON.parse(body.trimEnd().split('\\n').at(-1).split(': ').slice(1).join(': '));\nassert.equal(result.exitCode,1);assert.equal(result.timedOut,false);\nassert.ok(result.argv.at(-1).includes('40fbe6ba72c226807a4afd2c911f15387f88b9ab'));\nassert.match(body,/not ok 3 - \\[AC:measure\\].*nested failed capture/);\nassert.match(body,/expected \\+0 not to be \\+0/);\nconsole.log(record);\nconsole.log('Restored evidence.mjs at 40fbe6ba in scratch only. Test exit',result.exitCode);\nconsole.log(result.argv.at(-1));\nconsole.log(body.split('\\n').filter(line=>line.includes('not ok 3 - [AC:measure]')||line.includes('message:')).join('\\n'));"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-fault-index-20261220T061319294Z-10492-1.log",
+              "sha256": "35d7e0713881c5e0903b2a2b385a5f7711cc3ea9f7576d0570ecf5ce4fbfe851"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "The raw red receipt stays local because Vitest printed an absolute temporary path. The public index records its digest, reproduction and failed assertion."
+      ]
+    },
+    {
+      "id": "focused",
+      "subjectIdentity": "bd8b1662fe268dcbaf7e9ca74017970dad2976f1416cc78054e61b1800a31735",
+      "criteria": [
+        "select",
+        "prove",
+        "connect",
+        "measure"
+      ],
+      "representativeInput": "Run all eight declared check files once with one worker, TAP reporting and no test cache.",
+      "expected": "All four tagged criteria run, including the Lean-dependent cases and the repaired nested capture case.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "All eight files passed with exit 0. The TAP output includes all five proof tests, the three measured-count tests and the strict scope control. No case was skipped.",
+          "command": {
+            "argv": [
+              "pnpm",
+              "--silent",
+              "run",
+              "test",
+              "tests/runtime-proof.test.ts",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-evidence-receipt.test.ts",
+              "tests/runtime-dispatch-commands.test.ts",
+              "tests/payload-guard.test.ts",
+              "tests/text-worker-commands.test.ts",
+              "tests/text-spec-tier.test.ts",
+              "tests/public-docs.test.ts",
+              "--reporter=tap",
+              "--no-cache",
+              "--maxWorkers=1",
+              "--minWorkers=1"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T061319294Z-10492-1.log",
+              "sha256": "7bec138e02c86ae57f599217c29734463dea2dc3419a2715296517fb29e16dc5"
+            }
+          ]
+        },
+        {
+          "kind": "structural",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The generated payload manifest matches the reviewed files.",
+          "command": {
+            "argv": [
+              "node",
+              "scripts/pin-payload.mjs",
+              "--check"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-pin-20261220T061319294Z-10492-1.log",
+              "sha256": "64f5d5de6bd4ba5e54948e25230c41e5550ef486204e3a90b0117f1fe3e568cb"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "The coordinator owns the project gate. This review ran focused tests and independent probes only."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "test-diff",
+      "class": "note",
+      "origin": "new",
+      "criterion": "measure",
+      "at": "tests/runtime-report-gate.test.ts:173",
+      "summary": "The class 1 change keeps the count, fallback, malformed input and completion assertions while adding nested capture cases. The feature path at line 12 belongs to a temporary fixture."
+    },
+    {
+      "id": "scope-1",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-20261220T055546899Z-26942-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-2",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-20261220T060411991Z-57742-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-3",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T055546899Z-26942-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-4",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T060411991Z-57742-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-5",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-guidance-20261220T060411991Z-57742-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-6",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-markers-20261220T055546899Z-26942-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-7",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-matrix-20261220T060411991Z-57742-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-8",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-owner-20261220T060411991Z-57742-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-9",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-ownership-20261220T055546899Z-26942-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-10",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T055546899Z-26942-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-11",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T060411991Z-57742-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-12",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-reading-20261220T055546899Z-26942-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-13",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-upgrade-20261220T055546899Z-26942-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-14",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-upgrade-20261220T060411991Z-57742-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-15",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-closure-20261220T055556005Z-27392-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-16",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-control-20261220T055556005Z-27392-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-17",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-controls-20261220T060428646Z-62609-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-18",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-20261220T055556005Z-27392-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-19",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-20261220T060428646Z-62609-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-20",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-20261220T060428646Z-62609-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-21",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-assertions-20261220T055556005Z-27392-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-22",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T055556005Z-27392-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-23",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T060428646Z-62609-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-24",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-retry-20261220T055556005Z-27392-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-25",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-guidance-20261220T055556005Z-27392-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-26",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-guidance-20261220T060428646Z-62609-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-27",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-handoff-20261220T060428646Z-62609-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-28",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-joined-20261220T055556005Z-27392-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-29",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-multi-20261220T055556005Z-27392-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-30",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-pin-20261220T055556005Z-27392-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-31",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-pin-20261220T060428646Z-62609-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-32",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-tap-20261220T060428646Z-62609-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-33",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-20261220T060428646Z-62609-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-34",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-retry-20261220T060428646Z-62609-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-35",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-counts.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-36",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-dispatch.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-37",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-fault-index.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-38",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-fixture.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-39",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-pair.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-40",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-repair-again.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-41",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-counts-retry.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-42",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-example.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-43",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-fault-index.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-44",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-help.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-45",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-live-retry.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-46",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-live-source.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-47",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-pairs-retry.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-48",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-pin.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-49",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-repair-retry.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-50",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-startup-retry.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-51",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T055617372Z-32708-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-52",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T060414579Z-58564-1.log",
+      "summary": "Receipt from an earlier review retained with its report."
+    },
+    {
+      "id": "scope-53",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+      "summary": "The subject binds the queue projection for this spec."
+    },
+    {
+      "id": "scope-54",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/specs/review-1-r4.report.json",
+      "summary": "Earlier independent review kept for audit."
+    },
+    {
+      "id": "scope-55",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/specs/review-1-r5.report.json",
+      "summary": "Earlier independent review kept for audit."
+    },
+    {
+      "id": "scope-56",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/specs/review-2-r4.report.json",
+      "summary": "Earlier independent review kept for audit."
+    },
+    {
+      "id": "scope-57",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/specs/review-2-r5.report.json",
+      "summary": "Earlier independent review kept for audit."
+    },
+    {
+      "id": "scope-58",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/specs/review-3-r2.report.json",
+      "summary": "Earlier independent review kept for audit."
+    },
+    {
+      "id": "scope-59",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/specs/review-3.report.json",
+      "summary": "Earlier independent review kept for audit."
+    },
+    {
+      "id": "scope-60",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "payload/PIN",
+      "summary": "Generated manifest checked against the candidate."
+    }
+  ],
+  "createdAt": "2026-12-20T06:18:09.528Z"
+}

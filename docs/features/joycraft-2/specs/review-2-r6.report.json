@@ -1,0 +1,1088 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "c07de2d97836be345a121157fad21779ad5ef088",
+    "queuePath": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+    "specId": 2,
+    "specPath": "docs/features/joycraft-2/specs/02-handoff.md",
+    "criteria": [
+      {
+        "id": "actual-exercise",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/02-handoff.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "command-match",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/02-handoff.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "handoff",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/02-handoff.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "targeted",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/02-handoff.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "structural"
+        ]
+      },
+      {
+        "id": "closure",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/02-handoff.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/joycraft-2/brief.md",
+        "kind": "requirement",
+        "sha256": "84dfd4e5ccb35dbcd6787ff1b97f60ff680811aae3be9080c51745894b675351",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "b9cd1e52ed915edfef04fa258c210c5698d2982af1e6b33f9d15ec411e1f1a0e",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/joycraft-2/specs/02-handoff.md",
+        "kind": "requirement",
+        "sha256": "1240a4ca0eaf278046dd237eadae5b154b0481507c450e00438e3444c35178a9",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-cleanup/SKILL.md",
+        "kind": "code",
+        "sha256": "bd58a4b8d95369f9914be955a48dc810e7e20394457f329525a5e3acb02b4eda",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-decompose/SKILL.md",
+        "kind": "code",
+        "sha256": "c7c332601af982ce7e5f493abb36d5881245bfa0589b92cf73d587f975fc3fbb",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-session-end/SKILL.md",
+        "kind": "code",
+        "sha256": "660742953f43728fb669f2f5a0f32c1f488cabb6b44d42c56c4262a495daa564",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-testing/SKILL.md",
+        "kind": "code",
+        "sha256": "886b2b8b3cee9336d6aa1faf9a32b676a804da8174da27c07488183eb71aa92d",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/contracts/types.d.ts",
+        "kind": "code",
+        "sha256": "95341904086c2c988cfcf85630c7fca0165cd46f14755f3fb07bf013f8d105e1",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/completion.md",
+        "kind": "code",
+        "sha256": "eb35f147a19c4fa99d86ce61ed2a81532ea0153b98f33a01d5fd9dfe831d26e9",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/close.mjs",
+        "kind": "code",
+        "sha256": "e70e18c8fa91ed5cc463337bf4246237da58f134635f9720a27b8f5ab9c4f1fd",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/completion.mjs",
+        "kind": "code",
+        "sha256": "ea92554a87e3bc8a47a6d0b616c95a20ee7ed8fdddb5aa367b2055d7833c3ed4",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/delivery.mjs",
+        "kind": "code",
+        "sha256": "8af36843f446d1d3c03389492d44a353f866c156d7ce2ca95009a77381fac09e",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/dispatch-start.mjs",
+        "kind": "code",
+        "sha256": "da9873cc2816dcc95602864c17597eb95775c801bf544525978a58216cac444b",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/evidence.mjs",
+        "kind": "code",
+        "sha256": "075060785897739c4bc50005dd3f0f3c4a2c3f39991e7151321391e0e7bb157b",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/identity.mjs",
+        "kind": "code",
+        "sha256": "b3987200dbda1e88b57b84f3b9d4d8a2faf9d80599620aed17db727f0d574835",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/status.mjs",
+        "kind": "code",
+        "sha256": "7a06d0ec67d2067f9d7f5fbd53910ae29b3f00166e8307b7870369ffce7fd9d4",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/templates/spec.md",
+        "kind": "code",
+        "sha256": "de4b47c7b8d5e3070a1d4baec1bccfef08590883e49248bb19219ea7ca172b4f",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/payload-guard.test.ts",
+        "kind": "check",
+        "sha256": "ce946f413bae5831664c7074f4e710d7975e54763758a61ff8b0b39ab62de8bc",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-close-feature.test.ts",
+        "kind": "check",
+        "sha256": "5a0f89917aa67bf938357e51b143503c90673074c8db0aa465cbc8cafd82a338",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-close.test.ts",
+        "kind": "check",
+        "sha256": "ad4162b8c87529f7edbb68ffbe25b1b36abf0237a46155cd63c03ece97648a42",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-evidence-receipt.test.ts",
+        "kind": "check",
+        "sha256": "77c46c0ecbf90181eef7c6d10e3c241419a028b3a0e05781ed5ff0b448d510fd",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-handoff.test.ts",
+        "kind": "check",
+        "sha256": "71524ec4a4001f08907a3a74693a8e4f3296cd94f50013340948792c452d6bb4",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-queue-check-gate.test.ts",
+        "kind": "check",
+        "sha256": "5db1367b5bee34235fffa6eeedf0afac6ce6e67ead7c9dca257c512f6d6e4884",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-report-gate.test.ts",
+        "kind": "check",
+        "sha256": "c82bc6b81d3cba6eb6cacafcc2faeca3533d634a0f2a4ee61c59831b6f93b8ad",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-status-load.test.ts",
+        "kind": "check",
+        "sha256": "12e9447077829c64db0435eb5687aeac7e031f748665e67c459abab7e4e46c7b",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-wave-gate.test.ts",
+        "kind": "check",
+        "sha256": "8e730e6c1a26c53d0d08fdc76415b5605c0152c55010b4fc0517ba232cd451aa",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-session-end-pr.test.ts",
+        "kind": "check",
+        "sha256": "baac74754bcb6e4ebc8566be2c6d1599bd5e1e30ce5fc37a0754fdb5466cb251",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-spec-tier.test.ts",
+        "kind": "check",
+        "sha256": "14f51a4132037259d8c94a242e4f6ac856d26f6bc5095d08c96aab389ef9a2ad",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-worker-commands.test.ts",
+        "kind": "check",
+        "sha256": "cf2af1c13be4b062d7fe7fe91770c32c25fd303b841a54375dce271219aa02ac",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          2
+        ]
+      },
+      "governing": []
+    },
+    "identity": "6c3c0f949c9c59a75a2d574eb16144478ee82faf10b9addaa77cb94eb4fa52d2"
+  },
+  "implementerSessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+  "implementerActor": {
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+    "host": "codex"
+  },
+  "reviewer": {
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+    "actor": {
+      "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+      "host": "codex",
+      "agentId": "01a29214-d6c8-7433-adde-dbba4a43f30e"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "nested-tap-and-controls",
+      "subjectIdentity": "6c3c0f949c9c59a75a2d574eb16144478ee82faf10b9addaa77cb94eb4fa52d2",
+      "criteria": [
+        "actual-exercise",
+        "command-match",
+        "handoff",
+        "closure"
+      ],
+      "representativeInput": "A Node TAP test takes a fallback after a command exits 5. The test prints the failed receipt with a two-use count as TAP comments. A second test uses the real sample twice. After acceptance, the source changes and the brief becomes a link.",
+      "expected": "Reject the nested failed run and altered captures. Accept the matching measured run with the failed control separate. Keep status read-only, identify both changed and unavailable inputs, and prevent a recorded-job close.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "In a fresh Git fixture, both guards returned 2 for the nested failure, patch-only receipt, timeout and insufficient measurement. Both returned 0 with the live count and a separate red control. Status kept spec 1 done, identified sample.mjs and the linked brief separately, withheld archive readiness and left the queue and working state unchanged. Unrelated and restored files caused no alert. The small-job exception exited 2 and named the feature route.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import assert from 'node:assert/strict';\nimport {spawnSync} from 'node:child_process';\nimport {createHash} from 'node:crypto';\nimport {mkdtempSync,readFileSync,writeFileSync,mkdirSync,symlinkSync,rmSync} from 'node:fs';\nimport {join,dirname,resolve} from 'node:path';\nconst root=mkdtempSync(\".joycraft/local/tap-r6-\"),base=\"docs/features/sensor\",brief=base+\"/brief.md\",spec=base+\"/specs/01-sample.md\",queue=base+\"/specs/.joycraft-spec-queue.json\",report=base+\"/specs/review-1.report.json\";\nconst file=p=>join(root,p), read=p=>readFileSync(file(p),\"utf8\"), write=(p,s)=>{mkdirSync(dirname(file(p)),{recursive:true});writeFileSync(file(p),s)};\nconst run=(cmd,args,env={})=>spawnSync(cmd,args,{cwd:root,encoding:\"utf8\",env:{...process.env,...env}});\nconst git=(...args)=>{const x=run(\"git\",[\"-c\",\"user.name=Fixture\",\"-c\",\"user.email=t@example.com\",...args]);assert.equal(x.status,0);return x.stdout};\nconst use=(tool,args,env)=>run(\"node\",[resolve(\"payload/.joycraft/runtime/\"+tool+\".mjs\"),...args],env);\nconst options=[\"--queue\",queue,\"--spec\",\"1\"],bound=[...options,\"--report\",report];\nconst argv=[\"node\",\"--test\",\"--test-reporter=tap\",\"sensor.test.mjs\"];\nfunction setup(){\n git(\"init\",\"-q\",\"-b\",\"probe\");\n write(\".gitignore\",\".joycraft/local/\\n\");\n write(brief,\"# Sensor\\n\\nRun the real sample twice.\\n\");\n write(spec,\"---\\nid: 1\\nstatus: in-review\\n---\\n# Sensor\\n\\n## acceptance\\n\\n- Require two live samples.\\n\");\n write(\"sample.mjs\",'export const sample = () => 21;\\n');\n write(\"reject.mjs\",'console.log(\"joycraft-count: \"+JSON.stringify({id:\"sample\",executions:2}));process.exitCode=5;\\n');\n write(\"sensor.test.mjs\",[\n 'import {test} from \"node:test\"; import assert from \"node:assert/strict\";',\n 'import {readFileSync} from \"node:fs\"; import {sample} from \"./sample.mjs\";',\n 'test(\"sensor\",()=>{',\n 'if(process.env.SENSOR_MODE===\"fallback\"){',\n 'const err=readFileSync(\".joycraft/local/red.log\",\"utf8\").trimEnd(); console.log(err);',\n 'const result=JSON.parse(err.split(\"joycraft-evidence: \").at(-1));assert.equal(result.exitCode,5);console.log(\"fallback selected\");return;}',\n 'let executions=0;for(let i=0;i<2;++i){assert.equal(sample(),21);executions++}',\n 'console.log(\"joycraft-count: \"+JSON.stringify({id:\"sample\",executions}));',\n '});'].join(\"\\n\"));\n const inputs=[{path:spec,kind:\"requirement\"},{path:brief,kind:\"requirement\"},{path:\"sample.mjs\",kind:\"code\"},{path:\"sensor.test.mjs\",kind:\"check\"},{path:\"reject.mjs\",kind:\"check\"}];\n const criteria=[{id:\"sample\",minExecutions:2,requiredKinds:[\"runtime\"],requirement:{path:spec,anchor:\"acceptance\"}}];\n write(queue,JSON.stringify({schemaVersion:1,feature:\"sensor\",specs:[{id:1,file:\"01-sample.md\",status:\"in-review\",mode:\"batch\",depends_on:[],verification:{inputs,criteria}}]}));\n git(\"add\",\"-A\");git(\"commit\",\"-qm\",\"fixture\");\n const s=use(\"completion\",[\"snapshot\",...options,\"--out\",\".joycraft/local/sub.json\"]);\n assert.equal(s.status,0);\n const subject=JSON.parse(s.stdout);\n return (...receipts)=>{\n  const observation={kind:\"runtime\",method:\"test\",result:\"PASS\",command:{argv,exitCode:0},actual:\"two samples\",executions:2,receipts};\n  const flow={id:\"sample\",subjectIdentity:subject.identity,criteria:[\"sample\"],representativeInput:\"sensor\",expected:\"two samples\",observations:[observation],limits:[\"fixture\"]};\n  write(report,JSON.stringify({schemaVersion:1,subject,implementerSessionId:\"producer\",reviewer:{sessionId:\"auditor\",independent:true,scopeReviewed:true},verdict:\"PASS\",unresolved:[],createdAt:new Date().toISOString(),flows:[flow]}));\n };\n}\nfunction capture(name,cmd=argv){\n const path=\".joycraft/local/\"+name+\".log\";\n const r=use(\"evidence\",[\"run\",\"--receipt\",path,\"--\",...cmd],{SENSOR_MODE:name});\n const details=JSON.parse(r.stdout);\n console.log(name,\"capture result\",r.status,\"process\",details.command.exitCode,\"timeout\",details.timedOut);\n assert.equal(details.command.exitCode,name===\"red\"?5:0);\n return details.receipts[0];\n}\nfunction inspect(label,expected){\n const first=use(\"dispatch-preflight\",[\"check-report\",\"--worker-root\",resolve(root),...bound]);\n const last=use(\"completion\",[\"finalize-review\",...bound]);\n const state=JSON.parse(read(queue)).specs[0].status;\n console.log(label,\"check-report\",first.status,\"fixture completion\",last.status,\"state\",state);\n assert.equal(first.status===0,expected);assert.equal(last.status===0,expected);assert.equal(state,expected?\"done\":\"in-review\");\n}\nfunction alter(receipt,name,change){\n const path=\".joycraft/local/\"+name+\".log\",text=change(read(receipt.path));assert.notEqual(text,read(receipt.path));write(path,text);return {path,sha256:createHash(\"sha256\").update(text).digest(\"hex\")};\n}\nfunction checkState(){\n const old=read(queue),original=read(brief),output=read(\"sample.mjs\");\n function status(label){\n  const before=git(\"status\",\"--porcelain\");const result=use(\"status\",[\"--queue\",queue]);\n  assert.equal(result.status,0);const state=JSON.parse(result.stdout);assert.equal(read(queue),old);assert.equal(git(\"status\",\"--porcelain\"),before);\n  console.log(label,\"accepted\",state.features[0].specs[0].queue,\"rechecks\",JSON.stringify(state.recheck??[]),\"ready\",state.readyToArchive.length);return state;\n }\n write(\"scratch.md\",\"independent note\");assert.equal(status(\"unrelated\").recheck,undefined);\n write(\"sample.mjs\",\"export const sample = () => 0;\\n\");\n write(\"backup.md\",original);rmSync(file(brief));symlinkSync(resolve(file(\"backup.md\")),file(brief));\n const s=status(\"changed source and linked brief\");\n assert.deepEqual(s.recheck[0].paths,[\"sample.mjs\"]);assert.deepEqual(s.recheck[0].unavailable,[brief]);assert.equal(s.readyToArchive.length,0);\n rmSync(file(brief));write(brief,original);write(\"sample.mjs\",output);assert.equal(status(\"restored\").recheck,undefined);\n const deny=use(\"close\",[\"sensor\",\"--accept\",\"-m\",\"feat: bypass\"]);\n console.log(\"small job exception\",deny.status,\"feature route\",deny.stderr.includes(\"--feature sensor\"));\n assert.notEqual(deny.status,0);assert.match(deny.stderr,/--feature sensor/);assert.equal(read(queue),old);\n}\ntry{\n const save=setup(),failed=capture(\"red\",[\"node\",\"reject.mjs\"]),fallback=capture(\"fallback\"),live=capture(\"live\");\n const mixed=read(fallback.path);\n assert.match(mixed,/^# joycraft-count: /m);assert.match(mixed,/^# joycraft-evidence: .*\"exitCode\":5/m);assert.match(mixed,/^# fallback selected/m);\n console.log(\"TAP replay included both the failed live count and the commented failure footer.\");\n save(fallback);inspect(\"nested failure\",false);\n save(alter(live,\"patched\",x=>x.replace('\"exitCode\":0','\"exitCode\":0,\"patch\":{}')));inspect(\"patched only\",false);\n save(alter(live,\"timeout\",x=>x.replace('\"timedOut\":false','\"timedOut\":true')));inspect(\"timeout\",false);\n save(alter(live,\"count\",x=>x.replace('\"executions\":2','\"executions\":1')));inspect(\"insufficient measurement\",false);\n save(live,failed);inspect(\"measured live and separate red control\",true);\n checkState();\n}catch(e){console.log(\"probe\",e.code,e.message);process.exitCode=1}finally{rmSync(root,{recursive:true,force:true})}"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-tap-20261220T061311487Z-4940-1.log",
+              "sha256": "54dc4f9e929391074bb1d830713c88aac8dc42bb1eeac300aa369115e8908003"
+            }
+          ]
+        },
+        {
+          "kind": "structural",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Restoring only evidence.mjs from 40fbe6ba in a scratch copy produced Vitest exit 1 at tests/runtime-report-gate.test.ts line 236. The previous parser accepted the commented failure with status 0. I checked the raw assertion, command status and revision and recorded the raw output digest.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import {readFileSync} from \"node:fs\";import {createHash} from \"node:crypto\";import assert from \"node:assert/strict\";\nconst privateReceipt=\".joycraft/local/spec-2-reviewer-fault-20261220T061311487Z-4940-1.log\";\nconst raw=readFileSync(privateReceipt,\"utf8\"),run=JSON.parse(raw.trimEnd().split(\"\\n\").at(-1).slice(\"joycraft-evidence: \".length));\nassert.equal(run.exitCode,1);assert.equal(run.timedOut,false);\nassert.match(raw,/not ok 3 - .*distinguishes live TAP output/);\nassert.match(raw,/runtime-report-gate.test.ts:236:43/);\nassert.match(raw,/expected \\+0 not to be \\+0/);\nconsole.log({privateReceipt,sha256:createHash(\"sha256\").update(raw).digest(\"hex\"),base:\"40fbe6ba\",revision:run.revision,exit:run.exitCode,timedOut:run.timedOut,assertion:\"tests/runtime-report-gate.test.ts:236\",observed:\"Using the old evidence parser allowed a TAP comment with a red nested footer to satisfy a live count. Expected refusal, got 0.\"});"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-index-20261220T061311487Z-4940-1.log",
+              "sha256": "0ee6ea31ae3da8294db8ef230c214caa5b5e9636c4200da6e9bd78470bceb769"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "Disposable local project using the payload CLI. The indexed fault log stays in the ignored local folder because Vitest prints the machine path. The current code passed the same regression test in the focused run.",
+        "A captured count is a measurement from the test. The reviewer still has to inspect how the test obtains it."
+      ]
+    },
+    {
+      "id": "focused-handoff",
+      "subjectIdentity": "6c3c0f949c9c59a75a2d574eb16144478ee82faf10b9addaa77cb94eb4fa52d2",
+      "criteria": [
+        "actual-exercise",
+        "command-match",
+        "handoff",
+        "closure"
+      ],
+      "representativeInput": "Live and fallback criteria share a runner. Two reviewed specs share a brief but use distinct checks. A promoted job attempts recorded closure with a present, deleted or staged queue.",
+      "expected": "Require positive path-specific counts and matching successful commands, preserve unaffected acceptance and support ordinary recorded jobs.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "All 116 tests across eleven files passed. The report gate rejected pooled, missing, malformed, duplicate, insufficient and nested failed measurements, including TAP comments. Ordinary measured output and legacy reports passed. Handoff tests preserved both rechecks when a shared brief became unreadable, and feature close named only the edited check for spec 2. Promoted work could not take the recorded route even after queue deletion. Ordinary recorded closure and its explicit exception still worked.",
+          "command": {
+            "argv": [
+              "pnpm",
+              "--silent",
+              "run",
+              "test",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-handoff.test.ts",
+              "tests/text-spec-tier.test.ts",
+              "tests/runtime-close.test.ts",
+              "tests/runtime-close-feature.test.ts",
+              "tests/payload-guard.test.ts",
+              "tests/text-worker-commands.test.ts",
+              "tests/runtime-status-load.test.ts",
+              "tests/runtime-queue-check-gate.test.ts",
+              "tests/text-session-end-pr.test.ts",
+              "tests/runtime-evidence-receipt.test.ts",
+              "--reporter=tap",
+              "--no-cache",
+              "--maxWorkers=1",
+              "--minWorkers=1"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T061311487Z-4940-1.log",
+              "sha256": "e701633e3eb50096bc4ce15ddb02d905e7f7548f593c354529f80c6ed1ada2f6"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "Focused tests only. The coordinator owns the project gate. The twelve declared files ran with one worker and the cache disabled. The delivery file ran separately in four groups."
+      ]
+    },
+    {
+      "id": "gate-receipts",
+      "subjectIdentity": "6c3c0f949c9c59a75a2d574eb16144478ee82faf10b9addaa77cb94eb4fa52d2",
+      "criteria": [
+        "command-match"
+      ],
+      "representativeInput": "A gate receipt for a local Git remote contains a commented failure, malformed timeout or patch. Other inputs include legitimate shell commands and earlier revisions.",
+      "expected": "Refuse contradictory or patched gate output without advancing the remote. Allow successful gate runs under the recorded delivery rules.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Delivery exited 1 for a nested TAP failure, a patch marker, and a string timeout flag. The local remote remained empty for each rejection. The unchanged captured success exited 0 and set the expected ref.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import {spawnSync} from 'node:child_process';import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';import {join,resolve} from 'node:path';import assert from 'node:assert/strict';\nconst temp=mkdtempSync(\".joycraft/local/r6-delivery-\"),cwd=join(temp,\"source\"),bare=join(temp,\"dummy.git\");\nconst run=(name,...args)=>spawnSync(name,args,{cwd,encoding:\"utf8\"});\nconst git=(...args)=>{const r=run(\"git\",\"-c\",\"user.name=Fixture\",\"-c\",\"user.email=t@example.com\",...args);assert.equal(r.status,0);return r.stdout.trim()};\nconst node=(tool,...args)=>run(\"node\",resolve(\"payload/.joycraft/runtime/\"+tool+\".mjs\"),...args);\nconst write=(p,s)=>writeFileSync(join(cwd,p),s);\nconst ref=()=>run(\"git\",\"--git-dir\",resolve(bare),\"rev-parse\",\"--verify\",\"-q\",\"refs/heads/probe\").stdout.trim();\ntry{\n mkdirSync(cwd);git(\"init\",\"--bare\",\"-q\",resolve(bare));git(\"init\",\"-q\",\"-b\",\"main\");git(\"remote\",\"add\",\"origin\",resolve(bare));\n write(\".gitignore\",\"receipts/\\n\");write(\"joycraft.yaml\",\"tests:\\n  gate: node gate.mjs\\n\");write(\"gate.mjs\",\"console.log('gate healthy')\\n\");git(\"add\",\".\");git(\"commit\",\"-qm\",\"original\");const base=git(\"rev-parse\",\"HEAD\");\n write(\"output\",\"ok\");git(\"add\",\".\");git(\"commit\",\"-qm\",\"update\");const tip=git(\"rev-parse\",\"HEAD\");\n const capture=node(\"evidence\",\"run\",\"--receipt\",\"receipts/pass.log\",\"--\",\"node\",\"gate.mjs\");assert.equal(capture.status,0);const green=readFileSync(join(cwd,\"receipts/pass.log\"),\"utf8\");\n const act=(label,receipt,ok=false)=>{\n  write(\"receipts/check.log\",receipt);\n  const result=node(\"delivery\",\"push\",\"--root\",resolve(cwd),\"--branch\",\"probe\",\"--remote\",\"origin\",\"--base\",base,\"--gate-receipt\",\"receipts/check.log\");\n  console.log(label,\"status\",result.status,\"diagnostic\",ok?\"none\":result.stderr.trim(),\"ref\",ref()===\"\"?\"absent\":ref()===tip?\"reviewed revision\":\"other\");\n  assert.equal(result.status,ok?0:1);assert.equal(ref(),ok?tip:\"\");\n };\n act(\"nested TAP failure\",\"# \"+green.trim().split(\"\\n\").at(-1).replace('\"exitCode\":0','\"exitCode\":3')+\"\\n\"+green);\n act(\"patched\",green.replace('\"exitCode\":0','\"exitCode\":0,\"patch\":{\"path\":\"fixture.diff\"}'));\n act(\"wrong timeout type\",green.replace('\"timedOut\":false','\"timedOut\":\"false\"'));\n act(\"actual run\",green,true);\n}catch(e){console.log(e.code,e.message);process.exitCode=1}finally{rmSync(temp,{recursive:true,force:true})}"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-20261220T061311487Z-4940-1.log",
+              "sha256": "2dec43f7ca3144d6fff84c3d8d326f560f6646f3efc008479bc0485e40f71e05"
+            }
+          ]
+        },
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Four delivery tests passed. Invalid timeout values, patched, red, joined, conflicting, stale and dirty receipts left the remote untouched. The valid receipt and no-gate compatibility route worked.",
+          "command": {
+            "argv": [
+              "pnpm",
+              "--silent",
+              "run",
+              "test",
+              "tests/runtime-wave-gate.test.ts",
+              "--reporter=tap",
+              "--no-cache",
+              "--maxWorkers=1",
+              "--minWorkers=1",
+              "-t",
+              "delivery needs a green gate receipt"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-1-20261220T061311487Z-4940-1.log",
+              "sha256": "8a895646f9e732b4527d80c693076753745113917c1b9e2a4305fa33a1994738"
+            }
+          ]
+        },
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Seven tests passed for real shell forms, chained commands, argument handling, final-line parsing and receipt location.",
+          "command": {
+            "argv": [
+              "pnpm",
+              "--silent",
+              "run",
+              "test",
+              "tests/runtime-wave-gate.test.ts",
+              "--reporter=tap",
+              "--no-cache",
+              "--maxWorkers=1",
+              "--minWorkers=1",
+              "-t",
+              "gate receipt review-7 fixes"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-2-20261220T061311487Z-4940-1.log",
+              "sha256": "fb15e2315aa7ded6286fb2658d85b578bf52c22bcd05e38a755744511cfd76ea"
+            }
+          ]
+        },
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Eight tests passed for revision rules, documentation changes, manifest changes and shell path handling.",
+          "command": {
+            "argv": [
+              "pnpm",
+              "--silent",
+              "run",
+              "test",
+              "tests/runtime-wave-gate.test.ts",
+              "--reporter=tap",
+              "--no-cache",
+              "--maxWorkers=1",
+              "--minWorkers=1",
+              "-t",
+              "spec 27 delivery polish"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-3-20261220T061311487Z-4940-1.log",
+              "sha256": "44152f6698822d76226ce16e53b503f9d3a9505d7a486ad0658d9f61db0b8df7"
+            }
+          ]
+        },
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "Both gate planning and failure ownership tests passed.",
+          "command": {
+            "argv": [
+              "pnpm",
+              "--silent",
+              "run",
+              "test",
+              "tests/runtime-wave-gate.test.ts",
+              "--reporter=tap",
+              "--no-cache",
+              "--maxWorkers=1",
+              "--minWorkers=1",
+              "-t",
+              "coordinator gate-plan and gate-owner"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-4-20261220T061311487Z-4940-1.log",
+              "sha256": "4ec3e6ba449a84e7b13041dd45f8cf2bfdb44bc1cdf4ce8ab5ce4eb2c4c57c9c"
+            }
+          ]
+        },
+        {
+          "kind": "structural",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The TAP receipts have zero exit codes and no timeouts. Groups of 4, 7, 8 and 2 executed all 21 source test names exactly once.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import {readFileSync} from \"node:fs\";import assert from \"node:assert/strict\";\nconst receipts=[\"docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T061311487Z-4940-1.log\",\"docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-1-20261220T061311487Z-4940-1.log\",\"docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-2-20261220T061311487Z-4940-1.log\",\"docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-3-20261220T061311487Z-4940-1.log\",\"docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-4-20261220T061311487Z-4940-1.log\"];\nconst covered=new Set();\nfor(const [i,path] of receipts.entries()){\n const lines=readFileSync(path,\"utf8\").trimEnd().split(\"\\n\");\n const footer=JSON.parse(lines.at(-1).slice(\"joycraft-evidence: \".length));\n assert.equal(footer.revision,\"c07de2d97836be345a121157fad21779ad5ef088\");\n assert.equal(footer.exitCode,0);assert.equal(footer.timedOut,false);\n assert.equal(lines.some(x=>/^\\s*not ok /.test(x)),false);\n const pass=lines.filter(line=>/^\\s+ok \\d+ - .*# time=[\\d.]+ms$/.test(line));\n console.log(i?footer.argv.at(-1):\"remaining eleven focused files\",pass.length,\"passed\");\n if(i===0){assert.equal(lines.some(line=>line.includes(\"# SKIP\")),false);continue}\n for(const line of pass){const name=line.trim().replace(/^ok \\d+ - /,\"\").replace(/ # time=[\\d.]+ms$/,\"\");assert.ok(!covered.has(name));covered.add(name)}\n}\nconst defs=[...readFileSync(\"tests/runtime-wave-gate.test.ts\",\"utf8\").matchAll(/^\\s+it\\('(.+)', \\(\\) => \\{/gm)].map(m=>m[1]);\nassert.equal(defs.length,21);assert.deepEqual([...covered].sort(),defs.sort());\nconsole.log(covered.size,\"distinct wave tests executed once, all source cases matched\");"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-coverage-20261220T061311487Z-4940-1.log",
+              "sha256": "86588d4139e39f7ffde51760697309aceeb7f69e0e19243d00574312c55a6f60"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "The remotes were temporary local bare repositories. No external push or project gate ran."
+      ]
+    },
+    {
+      "id": "guidance",
+      "subjectIdentity": "6c3c0f949c9c59a75a2d574eb16144478ee82faf10b9addaa77cb94eb4fa52d2",
+      "criteria": [
+        "targeted",
+        "closure"
+      ],
+      "representativeInput": "Inspect instructions for independent outcomes, connected steps, live measurement, stronger checks, ambiguous markers and the returning coordinator.",
+      "expected": "Each instruction must name what to check or leave untouched. Preserve the distinction between current evidence and historical acceptance.",
+      "observations": [
+        {
+          "kind": "structural",
+          "method": "source",
+          "result": "PASS",
+          "actual": "The template and decomposition guidance separate independent criteria, reserve an ordinary independently phrased positive case, and connect intermediate states to persistence or recovery. A dedicated live flow excludes fallback. The template reserves formal proof for a precise invariant that needs the stronger guarantee and asks for an application test. Session end directs a focused rerun or disclosure of the unchecked claim while retaining acceptance. Cleanup leaves ambiguous markers untouched.",
+          "command": {
+            "argv": [
+              "cat",
+              "payload/.agents/skills/joycraft-decompose/SKILL.md",
+              "payload/.joycraft/templates/spec.md",
+              "payload/.agents/skills/joycraft-testing/SKILL.md",
+              "payload/.agents/skills/joycraft-cleanup/SKILL.md",
+              "payload/.agents/skills/joycraft-session-end/SKILL.md",
+              "payload/.joycraft/references/completion.md"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-guidance-20261220T061311487Z-4940-1.log",
+              "sha256": "8d7c5cda331a40fc791b81d27662e137d0bc49a3212b3bf7bec105d9abb1ae2a"
+            }
+          ]
+        },
+        {
+          "kind": "structural",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The generated payload pin matched the tree.",
+          "command": {
+            "argv": [
+              "node",
+              "scripts/pin-payload.mjs",
+              "--check"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "c07de2d97836be345a121157fad21779ad5ef088",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-pin-20261220T061311487Z-4940-1.log",
+              "sha256": "5a89e797d38f6b152701133883d710a6b65b75c2964397c70d84efa32099313c"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "The instructions and their observable CLI counterparts were checked. This does not predict how every agent will follow them."
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "test-change",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/runtime-report-gate.test.ts:173",
+      "summary": "The class 1 diff preserves the earlier invalid-count matrix and successful completion assertions in a shared fixture. It adds failing nested TAP examples and a valid measured TAP case. No test or assertion was dropped. The feature path at line 12 is created in a disposable fixture. All five criteria are traced."
+    },
+    {
+      "id": "scope-review",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/evidence.mjs:342",
+      "summary": "Compared c07de2d9 with 40fbe6ba and the fifth review. The repair reserves the footer marker for the last line and checks the capture before reading counts. No shipped guidance changed in this repair. A local startup limit extension was used for this authorized round. The installed runtime checks the report."
+    },
+    {
+      "id": "scope-1",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-20261220T055546899Z-26942-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-2",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-20261220T060411991Z-57742-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-3",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T055546899Z-26942-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-4",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T060411991Z-57742-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-5",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-guidance-20261220T060411991Z-57742-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-6",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-markers-20261220T055546899Z-26942-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-7",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-matrix-20261220T060411991Z-57742-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-8",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-owner-20261220T060411991Z-57742-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-9",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-ownership-20261220T055546899Z-26942-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-10",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T055546899Z-26942-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-11",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T060411991Z-57742-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-12",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-reading-20261220T055546899Z-26942-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-13",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-upgrade-20261220T055546899Z-26942-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-14",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-upgrade-20261220T060411991Z-57742-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-15",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-closure-20261220T055556005Z-27392-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-16",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-control-20261220T055556005Z-27392-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-17",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-controls-20261220T060428646Z-62609-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-18",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-20261220T055556005Z-27392-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-19",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-20261220T060428646Z-62609-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-20",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-20261220T060428646Z-62609-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-21",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-assertions-20261220T055556005Z-27392-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-22",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T055556005Z-27392-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-23",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T060428646Z-62609-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-24",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-retry-20261220T055556005Z-27392-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-25",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-guidance-20261220T055556005Z-27392-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-26",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-guidance-20261220T060428646Z-62609-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-27",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-handoff-20261220T060428646Z-62609-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-28",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-joined-20261220T055556005Z-27392-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-29",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-multi-20261220T055556005Z-27392-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-30",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-pin-20261220T055556005Z-27392-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-31",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-pin-20261220T060428646Z-62609-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-32",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-tap-20261220T060428646Z-62609-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-33",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-20261220T060428646Z-62609-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-34",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-retry-20261220T060428646Z-62609-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-35",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-counts.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-36",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-dispatch.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-37",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-fault-index.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-38",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-fixture.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-39",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-pair.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-40",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-repair-again.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-41",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-counts-retry.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-42",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-example.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-43",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-fault-index.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-44",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-help.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-45",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-live-retry.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-46",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-live-source.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-47",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-pairs-retry.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-48",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-pin.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-49",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-repair-retry.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-50",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-startup-retry.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-51",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T055617372Z-32708-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-52",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T060414579Z-58564-1.log",
+      "summary": "Historical receipt retained separately from the current evidence."
+    },
+    {
+      "id": "scope-53",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+      "summary": "The subject binds the governing queue projection. Other spec records do not enter the verdict."
+    },
+    {
+      "id": "scope-54",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/specs/review-1-r4.report.json",
+      "summary": "Historical review report retained for audit."
+    },
+    {
+      "id": "scope-55",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/specs/review-1-r5.report.json",
+      "summary": "Historical review report retained for audit."
+    },
+    {
+      "id": "scope-56",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/specs/review-2-r4.report.json",
+      "summary": "Historical review report retained for audit."
+    },
+    {
+      "id": "scope-57",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/specs/review-2-r5.report.json",
+      "summary": "Historical review report retained for audit."
+    },
+    {
+      "id": "scope-58",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/specs/review-3-r2.report.json",
+      "summary": "Historical review report retained for audit."
+    },
+    {
+      "id": "scope-59",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "docs/features/joycraft-2/specs/review-3.report.json",
+      "summary": "Historical review report retained for audit."
+    },
+    {
+      "id": "scope-60",
+      "class": "note",
+      "origin": "pre-existing",
+      "at": "payload/PIN",
+      "summary": "Generated package inventory checked against this revision."
+    }
+  ],
+  "createdAt": "2026-12-20T06:17:21.623Z"
+}

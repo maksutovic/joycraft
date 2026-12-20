@@ -1,0 +1,39 @@
+TAP version 13
+1..1
+ok 1 - tests/runtime-wave-gate.test.ts # time=395.66ms {
+    1..4
+    ok 1 - delivery needs a green gate receipt # SKIP {
+        1..4
+        ok 1 - [AC:command-match] requires an explicit boolean timeout result and leaves the remote untouched # SKIP
+        ok 2 - [AC:command-match] [AC:gate-original] [AC:spec-7-1] refuses a missing, non-gate, red or stale receipt with its own code and pushes nothing # SKIP
+        ok 3 - [AC:spec-7-2] a green gate receipt on HEAD pushes without a second verifier # SKIP
+        ok 4 - [AC:spec-7-2] a project with no tests.gate keeps the -- <verifier> push # SKIP
+    }
+    ok 2 - gate receipt review-7 fixes # SKIP {
+        1..7
+        ok 1 - [review-7-1] refuses a green receipt of a non-shell program given -c "<gate>" # SKIP
+        ok 2 - [review-7-1] still accepts a real shell receipt of sh -c "<gate>" # SKIP
+        ok 3 - [review-7-3] reads the footer with evidence.mjs readFooter: only the last line, only an object # SKIP
+        ok 4 - [review-7-4] refuses a gate receipt outside the project root # SKIP
+        ok 5 - [review-7-r2-1] a gate with shell syntax needs the shell form: split words are refused, a red sh -c run is refused # SKIP
+        ok 6 - [review-7-r2-1] the same gate pushes through sh -c when every command is green # SKIP
+        ok 7 - [review-7-r2-2] a shell form whose program is a relative path is refused; a bare name or absolute path is accepted # SKIP
+    }
+    ok 3 - spec 27 delivery polish # SKIP {
+        1..8
+        ok 1 - [AC:spec-27-13] a plain gate in shell form splits on spaces and tabs only; a shell path inside the project or (POSIX) in Windows form is refused # SKIP
+        ok 2 - [AC:spec-27-14] a receipt on an ancestor of HEAD pushes when only docs-root paths changed since; any other path or a non-ancestor stays stale # SKIP
+        ok 3 - [review-27-7] only Markdown and JSON under the docs root, or a non-symlink record file in a feature or archive folder, keeps an old receipt # SKIP
+        ok 4 - [AC:spec-31-3] a feature or archive folder keeps an old receipt only for record extensions; a source file there needs the gate # SKIP
+        ok 5 - [AC:spec-5-1] a manifest or lockfile under the docs root, feature folders too, needs the gate again; other JSON keeps the old receipt # SKIP
+        ok 6 - [AC:spec-5-2] the doc comment above docsOnlySince names package.json and lockfiles # SKIP
+        ok 7 - [AC:spec-3-1] jsconfig, deno.json, deno.jsonc and pnpm-workspace.yaml under the docs root need the gate again; other JSON keeps the old receipt # SKIP
+        ok 8 - [AC:spec-27-14] a docs root of . gives no exemption # SKIP
+    }
+    ok 4 - coordinator gate-plan and gate-owner # time=395.37ms {
+        1..2
+        ok 1 - [AC:spec-7-3] a two-wave queue has 2 gate points per wave and 3 per spec # time=302.93ms
+        ok 2 - [AC:spec-7-4] a failing file maps to the spec whose inputs hold it, else bisect # time=92.14ms
+    }
+}
+joycraft-evidence: {"wallMs":1324,"load":[452.62939453125,452.62939453125],"cores":14,"loaded":true,"argv":["pnpm","--silent","run","test","tests/runtime-wave-gate.test.ts","--reporter=tap","--no-cache","--maxWorkers=1","--minWorkers=1","-t","coordinator gate-plan and gate-owner"],"exitCode":0,"timedOut":false,"revision":"c07de2d97836be345a121157fad21779ad5ef088","dirty":true}
