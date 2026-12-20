@@ -12,7 +12,7 @@ const text = value => typeof value === 'string' && value.trim().length > 0;
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const texts = value => Array.isArray(value) && value.every(text);
 // An argv as `run` emits it: a nonempty string array whose first word is not blank. Later words may be empty.
-const commandArgv = value => Array.isArray(value) && value.length > 0
+export const commandArgv = value => Array.isArray(value) && value.length > 0
   && value.every(word => typeof word === 'string') && text(value[0]);
 const hash = value => typeof value === 'string' && /^[a-f0-9]{64}$/i.test(value);
 const relativePath = value => text(value) && !/[\\\0]/.test(value)

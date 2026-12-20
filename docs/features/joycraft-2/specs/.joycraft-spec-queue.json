@@ -335,6 +335,10 @@
           {
             "path": "tests/text-session-end-pr.test.ts",
             "kind": "check"
+          },
+          {
+            "path": "tests/runtime-evidence-receipt.test.ts",
+            "kind": "check"
           }
         ],
         "criteria": [

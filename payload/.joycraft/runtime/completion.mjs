@@ -2,7 +2,7 @@ import { closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readF
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { receiptFooter } from './evidence.mjs';
+import { commandArgv, receiptFooter } from './evidence.mjs';
 import { readConfig } from './config.mjs';
 import { changedSinceBase, nextCommand } from './coordinator.mjs';
 import { gitState, noGitCommit } from './kickoff.mjs';
@@ -81,7 +81,8 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
       // Extra red fault receipts are useful, but at least one captured run must back the claim.
       if (footers.length) {
         const argv = observation.command?.argv;
-        const match = Array.isArray(argv) && nonempty(argv[0]) && footers.some(run => run && run.exitCode === 0 && run.timedOut === false
+        if (!commandArgv(argv)) throw refused(new Error(`Flow ${flow.id} needs the executed command argv.`));
+        const match = footers.some(run => run && run.exitCode === 0 && run.timedOut === false
           && run.patch === undefined && JSON.stringify(run.argv) === JSON.stringify(argv));
         if (!match) throw refused(new Error(`Flow ${flow.id} needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.`));
       }
