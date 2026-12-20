@@ -98,6 +98,7 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
           const prefix = receipt?.slice(0, -suffix.length);
           const plan = proofPlan(subject, criterion, prefix);
           if (flow.criteria.length !== 1 || flow.observations.length !== 2 || matches.length !== 1
+            || !flow.observations.some(item => item?.kind === (structural ? 'runtime' : 'structural') && item.result === 'PASS')
             || !receipt.endsWith(suffix) || path.posix.dirname(receipt) !== directory || (proofPrefix && prefix !== proofPrefix)
             || matches[0].run.proofBinding !== plan.binding || canonical(argv) !== canonical(structural ? plan.lean : plan.bridge)) {
             throw refused(new Error(`${criterion.id} needs both current proof.mjs captures from one review attempt under ${directory}.`));

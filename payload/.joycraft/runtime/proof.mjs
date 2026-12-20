@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { refuseGateRuns } from './completion.mjs';
 import { measuredCount, runEvidence } from './evidence.mjs';
 import { proofPlan, readLocal, requireValue, sha256, snapshot } from './identity.mjs';
@@ -106,7 +107,7 @@ async function main([mode, ...args]) {
   ] }));
 }
 
-main(process.argv.slice(2)).catch(error => {
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) main(process.argv.slice(2)).catch(error => {
   const unavailable = error.code === 'ENOENT' || /UNVERIFIED|Could not start/.test(error.message);
   const detail = error.message.replace(/^UNVERIFIED /, '');
   console.error(`${unavailable ? 'UNVERIFIED' : 'FAIL'} ${detail}\nRepair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.`);

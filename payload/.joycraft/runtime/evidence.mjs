@@ -231,14 +231,34 @@ async function receiptFile(root, receipt) {
   return { relative, file };
 }
 
+// JSON.parse keeps only the last occurrence of a key. Once syntax is known
+// to be valid, scan its string tokens to reject conflicting or repeated keys
+// (including escaped spellings), keeping nested objects independent.
+function captureRecord(text) {
+  try {
+    const value = JSON.parse(text);
+    if (!record(value)) return false;
+    const scopes = [];
+    for (const token of text.matchAll(/("(?:[^"\\]|\\.)*")\s*(:)?|[{}]/g)) {
+      if (token[0] === '{') scopes.push(new Set());
+      else if (token[0] === '}') scopes.pop();
+      else if (token[2]) {
+        const key = JSON.parse(token[1]);
+        if (scopes.at(-1).has(key)) return false;
+        scopes.at(-1).add(key);
+      }
+    }
+    return value;
+  } catch { return false; }
+}
+
 // Count only an explicit measurement in the captured output, never a command in its footer.
 export function measuredCount(bytes, id) {
   let count;
   for (const line of bytes.toString('utf8').split(/\r?\n/)) {
     const marker = /^\s*(?:#\s*)?joycraft-count:\s*(.*)$/.exec(line);
     if (!marker) continue;
-    let measurement;
-    try { measurement = JSON.parse(marker[1]); } catch { return null; }
+    const measurement = captureRecord(marker[1]);
     if (!record(measurement) || typeof measurement.id !== 'string' || !Number.isSafeInteger(measurement.executions)) return null;
     if (measurement.id !== id) continue;
     if (count !== undefined || measurement.executions < 1) return null;
@@ -314,7 +334,7 @@ export function readFooter(file) {
 // Null means a legacy log without a footer. A malformed tagged line is distinct.
 function parseFooter(line) {
   if (!line.startsWith(footerMarker)) return null;
-  try { const value = JSON.parse(line.slice(footerMarker.length)); return record(value) && value; } catch { return false; }
+  return captureRecord(line.slice(footerMarker.length));
 }
 
 /** Read the same bytes whose digest was checked, including long argv. */
@@ -322,7 +342,11 @@ export function receiptFooter(bytes) {
   // An interrupted or appended footer is not a legacy receipt.
   if (!bytes.includes(footerMarker)) return null;
   const text = bytes.toString('utf8').trimEnd();
-  const tail = text.slice(text.lastIndexOf('\n') + 1).trimStart();
+  const start = text.lastIndexOf('\n') + 1;
+  // A joined log cannot establish which command produced a count. Keep
+  // supporting controls as separate receipts so their raw output survives.
+  if (/^[ \t]*joycraft-evidence:/m.test(text.slice(0, start))) return false;
+  const tail = text.slice(start).trimStart();
   return parseFooter(tail) ?? (/^[ \t]*joycraft-evidence:/m.test(text) ? false : null);
 }
 

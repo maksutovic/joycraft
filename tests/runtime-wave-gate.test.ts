@@ -55,7 +55,7 @@ describe('delivery needs a green gate receipt', () => {
   });
 
 
-  it('[AC:gate-original] [AC:spec-7-1] refuses a missing, non-gate, red or stale receipt with its own code and pushes nothing', () => {
+  it('[AC:command-match] [AC:gate-original] [AC:spec-7-1] refuses a missing, non-gate, red or stale receipt with its own code and pushes nothing', () => {
     const { root, remote, first, head } = deliveryFixture();
     footer(root, 'other.log', { argv: ['node', 'other.mjs'], exitCode: 0, revision: head, dirty: false });
     footer(root, 'patched.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: head, dirty: false, patch: { path: 'fault.diff' } });
@@ -63,11 +63,17 @@ describe('delivery needs a green gate receipt', () => {
     footer(root, 'red.log', { argv: ['node', 'gate.mjs'], exitCode: 1, revision: head, dirty: false });
     footer(root, 'stale.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: first, dirty: false });
     footer(root, 'dirty.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: head, dirty: true });
+    footer(root, 'green.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: head, dirty: false });
+    const green = readFileSync(join(root, 'receipts/green.log'), 'utf8');
+    put(join(root, 'receipts/joined.log'), readFileSync(join(root, 'receipts/red.log'), 'utf8') + green);
+    put(join(root, 'receipts/conflict.log'), green.replace('"exitCode":0', '"exitCode":1,"exitCode":0'));
     put(join(root, 'receipts/plain.log'), 'no footer\n');
     const cases: Array<[string[], string]> = [
       [[], 'gate-receipt-required'],
       [['--', process.execPath, '-e', '0'], 'gate-receipt-required'],
       [['--gate-receipt', 'receipts/other.log'], 'gate-receipt-not-gate'],
+      [['--gate-receipt', 'receipts/joined.log'], 'gate-receipt-not-gate'],
+      [['--gate-receipt', 'receipts/conflict.log'], 'gate-receipt-not-gate'],
       [['--gate-receipt', 'receipts/plain.log'], 'gate-receipt-not-gate'],
       [['--gate-receipt', 'receipts/red.log'], 'gate-receipt-red'],
       [['--gate-receipt', 'receipts/patched.log'], 'gate-receipt-patched'],

@@ -386,7 +386,7 @@ also considers high-impact invariants when writing a spec. Ordinary changes
 need no proof tooling.
 
 With Lean 4 on PATH, the builder and independent reviewer each run the proof
-command in their dispatch packet. The first check compares the named theorem
+command listed in `commands.proofs` at worker startup. The first check compares the named theorem
 in a self-contained model with the proposition fixed in the queue. The second
 runs a focused test against the application. Both need current receipts. A
 failed run gives feedback for a repair and fresh attempt. Missing tools leave

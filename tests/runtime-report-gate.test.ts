@@ -204,6 +204,16 @@ describe('evidence for the claimed path', () => {
       capture(bad);
       expect(check(2).status).not.toBe(0);
     }
+    for (const corrupted of [
+      valid + footer.replace('"exitCode":0', '"exitCode":8') + 'fallback only\n',
+      valid.replace('"executions":2', '"executions":0,"executions":2'),
+      valid.replace('"id":', '"id":"fallback","id":'),
+      valid.replace('"id":', '"\\u0069d":"fallback","id":'),
+    ]) {
+      capture(corrupted);
+      expect(check(2).status, corrupted).not.toBe(0);
+      expect(finalize(root).status).not.toBe(0);
+    }
     capture(valid);
     expect(check(3).status).not.toBe(0);
     expect(check(2).status).toBe(0);

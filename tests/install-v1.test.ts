@@ -393,3 +393,30 @@ describe('Joycraft 2.0 entry handoff', () => {
     }
   });
 });
+
+it('[AC:upgrade] stale inventory cannot grant ownership of instructions, settings or project files', () => {
+  const owner = {
+    'AGENTS.md': UNWIRED_AGENTS, 'CLAUDE.md': UNWIRED_CLAUDE,
+    'joycraft.yaml': 'version: 1\n', '.claude/settings.json': '{}\n', '.claude/settings.local.json': '{}\n',
+    '.claude/hooks/joycraft/deny-patterns.txt': 'my rule\n', '.agents/skills/custom/SKILL.md': 'mine\n',
+    'docs/context/plan.md': 'our decisions\n', '.joycraft/local/notes.md': 'my work\n', 'src/main.js': 'run();\n',
+  };
+  const retired = '.joycraft/runtime/retired.mjs';
+  const dir = project({ ...owner, [retired]: 'old\n' });
+  applyInstall(planInstall(dir, ['codex']));
+  const path = join(dir, '.joycraft/installation.json');
+  const manifest = JSON.parse(readFileSync(path, 'utf8'));
+  for (const file of [...Object.keys(owner), './AGENTS.md', '.joycraft/runtime/../../CLAUDE.md', retired]) {
+    manifest.files.push({ path: file, sha256: '0'.repeat(64) });
+  }
+  writeFileSync(path, JSON.stringify(manifest));
+  const preview = run(dir, 'update', '--plan', '--json');
+  expect(preview.status, preview.stderr).toBe(0);
+  expect(JSON.parse(preview.stdout).actions.map((item: { path: string }) => item.path)).toEqual([retired]);
+  expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual(manifest);
+  const result = run(dir, 'update', '--yes', '--legacy-guard', 'keep', '--json');
+  expect(result.status, result.stderr).toBe(0);
+  for (const [file, original] of Object.entries(owner)) expect(bytes(dir, file)).toBe(original);
+  expect(existsSync(join(dir, retired))).toBe(false);
+  expect(JSON.parse(readFileSync(path, 'utf8')).files).toHaveLength(manifest.files.length - Object.keys(owner).length - 3);
+});

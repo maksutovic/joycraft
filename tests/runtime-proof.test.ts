@@ -116,12 +116,14 @@ it.skipIf(!lean)('[AC:connect] requires the live bridge and binds both runs to t
   expect(builder.status, builder.stderr).toBe(0);
   const previous = JSON.parse(builder.stdout).observations;
   const original = read(queue);
-  function submit(items: unknown[]) {
+  function submit(items: unknown[], second?: unknown[]) {
     const snapshot = JSON.parse(subject().stdout);
     put(report, JSON.stringify({ schemaVersion: 1, subject: snapshot, implementerSessionId: 'builder',
       reviewer: { sessionId: 'peer', independent: true, scopeReviewed: true }, verdict: 'PASS', unresolved: [], createdAt: new Date().toISOString(),
       flows: [{ id: 'page', subjectIdentity: snapshot.identity, criteria: ['page'], representativeInput: 'seven rows, limit two',
-        expected: 'two results', limits: ['Only natural numbers'], observations: items }] }));
+        expected: 'two results', limits: ['Only natural numbers'], observations: items },
+        ...(second ? [{ id: 'other', subjectIdentity: snapshot.identity, criteria: ['page'], representativeInput: 'three rows',
+          expected: 'three results', limits: ['Only natural numbers'], observations: second }] : [])] }));
     return accept();
   }
   for (const path of ['Page.lean', 'page.mjs', 'count.test.mjs']) {
@@ -133,6 +135,9 @@ it.skipIf(!lean)('[AC:connect] requires the live bridge and binds both runs to t
     expect(submit(partial).status).not.toBe(0);
     expect(read(queue)).toBe(original);
   }
+  const other = JSON.parse(prove().stdout).observations;
+  expect(submit([observations[0], observations[0]], [other[1], other[1]]).status).not.toBe(0);
+  expect(submit([observations[0], other[1]]).status).not.toBe(0);
   const done = submit(observations);
   expect(done.status, done.stderr).toBe(0);
 }, 90000);

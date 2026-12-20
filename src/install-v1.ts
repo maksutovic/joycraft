@@ -61,6 +61,16 @@ function readBytes(root: string, path: string): Buffer | null {
   }
 }
 
+// A stale inventory is evidence of an old install, not authority over an arbitrary
+// project file. Only consider paths the payload writer can own, even for removals.
+function payloadEntry(file: InstalledManifest['files'][number]): boolean {
+  const name = file?.path;
+  if (typeof name !== 'string' || /[\\:\0]/.test(name)
+    || name.split('/').some(part => !part || part === '.' || part === '..')) return false;
+  return /^\.joycraft\/(?:runtime|references|assets|contracts|templates)\/.+$/.test(name)
+    || /^\.(?:agents|claude)\/(?:skills\/joycraft-[\w-]+\/.+|agents\/joycraft-[\w-]+\.md)$/.test(name);
+}
+
 export function readManifest(root: string): InstalledManifest | null {
   const bytes = readBytes(root, MANIFEST_PATH);
   if (!bytes) return null;
@@ -79,7 +89,9 @@ export function recordVersion(root: string, version: string): boolean {
   const bytes = readBytes(root, MANIFEST_PATH);
   if (!bytes) return false;
   const manifest = JSON.parse(bytes.toString('utf8'));
-  if (manifest.joycraft === version) return false;
+  const files = manifest.files.filter(payloadEntry);
+  if (manifest.joycraft === version && files.length === manifest.files.length) return false;
+  manifest.files = files;
   writeFile(root, MANIFEST_PATH, `${JSON.stringify({ ...manifest, joycraft: version }, null, 2)}\n`);
   return true;
 }
@@ -99,7 +111,7 @@ export function planInstall(dir: string, hosts: readonly Host[]): Plan {
   if (!hosts.length) throw new Error('Choose at least one host');
   const pin = readPin();
   const installed = readManifest(root);
-  const previous = new Map((installed?.files ?? []).map((file) => [file.path, file.sha256]));
+  const previous = new Map((installed?.files ?? []).filter(payloadEntry).map((file) => [file.path, file.sha256]));
   const wanted = filesForHosts(hosts);
   const actions: Action[] = [];
   let unchanged = 0;
