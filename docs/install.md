@@ -17,7 +17,10 @@ The agent asks which coding agents you use, then runs
 `npx joycraft@latest init . --harness claude,codex --yes` with your answer.
 `--harness` takes any of `claude`, `codex`, `pi`, `omp`, `copilot`, `opencode`, `antigravity`, comma
 separated. Without it, Joycraft reuses the hosts it recorded last time, or asks, with
-the host you are running inside as the default.
+the host you are running inside as the default. `--harness` names every host to
+keep: an installed host that it leaves out is removed. With `--yes`, that removal also
+needs `--remove-hosts`. In a project that has Joycraft, `init` works as `update` and
+asks for the same consent.
 
 | Host | What Joycraft adds | Your step |
 |---|---|---|

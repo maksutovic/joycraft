@@ -2,7 +2,7 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, renameSyn
 import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { GUARD_FILES, detectGuard, withoutGuard, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
-import { filesForHosts, HOSTS, payloadRoot, readPin, sha256, type Host } from './payload.js';
+import { filesForHosts, HOST_LABELS, HOSTS, payloadRoot, readPin, sha256, type Host } from './payload.js';
 
 export const MANIFEST_PATH = '.joycraft/installation.json';
 export const JOURNAL_PATH = '.joycraft/local/update-journal.json';
@@ -41,6 +41,8 @@ export interface Plan {
   guard: LegacyGuard | null;
   /** The owner's answer for this run; without one the guard is left as it is. */
   guardAnswer?: GuardAnswer;
+  /** Recorded hosts the chosen hosts leave out: their Joycraft files go. */
+  removedHosts: Host[];
 }
 
 export function inside(root: string, path: string): string {
@@ -93,14 +95,15 @@ export function readManifest(root: string): InstalledManifest | null {
  * Record the running version in the manifest when an update changed no file.
  * The session-start update check reads this field; without it, a release that
  * changed no installed file leaves the old version there and the check keeps
- * offering an update that is already installed.
+ * offering an update that is already installed. `dryRun` only says whether it would write.
  */
-export function recordVersion(root: string, version: string): boolean {
+export function recordVersion(root: string, version: string, { dryRun = false } = {}): boolean {
   const bytes = readBytes(root, MANIFEST_PATH);
   if (!bytes) return false;
   const manifest = JSON.parse(bytes.toString('utf8'));
   const files = manifest.files.filter(payloadEntry);
   if (manifest.joycraft === version && files.length === manifest.files.length) return false;
+  if (dryRun) return true;
   manifest.files = files;
   writeFile(root, MANIFEST_PATH, `${JSON.stringify({ ...manifest, joycraft: version }, null, 2)}\n`);
   return true;
@@ -148,6 +151,7 @@ export function planInstall(dir: string, hosts: readonly Host[]): Plan {
     actions, unchanged,
     gitignore: IGNORE_LINES.filter((line) => !present.has(line) && !present.has(`/${line}`)),
     guard: installed?.legacyGuard === 'kept' ? null : detectGuard(root),
+    removedHosts: (installed?.hosts ?? []).filter((host) => (HOSTS as readonly string[]).includes(host) && !hosts.includes(host)),
   };
 }
 
@@ -162,6 +166,7 @@ export function formatPlan(plan: Plan): string {
   }
   if (plan.gitignore.length) lines.push(`  .gitignore gains: ${plan.gitignore.join(' ')}`);
   if (plan.guard) lines.push(`  old 0.7 shell guard (.claude/hooks/joycraft/): you choose remove or keep`);
+  for (const host of plan.removedHosts) lines.push(`  removes ${HOST_LABELS[host]} (${host}): --harness leaves it out, so its Joycraft files go`);
   return lines.join('\n');
 }
 
@@ -272,7 +277,11 @@ export function recoverInstall(dir: string): { restored: number; deleted: number
   if (!bytes) return { restored: 0, deleted: 0 };
   const journal: unknown = JSON.parse(bytes.toString('utf8'));
   checkRecovery(root, journal);
-  for (const path of journal.saved) copyFileSync(inside(root, join(journal.backup, 'files', path)), inside(root, path));
+  for (const path of journal.saved) {
+    // The interrupted update may have removed the folder too (the 0.7 guard's .claude/hooks/joycraft/).
+    mkdirSync(dirname(inside(root, path)), { recursive: true });
+    copyFileSync(inside(root, join(journal.backup, 'files', path)), inside(root, path));
+  }
   for (const path of journal.created) rmSync(inside(root, path), { force: true });
   if (!journal.saved.includes(MANIFEST_PATH)) rmSync(inside(root, MANIFEST_PATH), { force: true });
   rmSync(join(root, JOURNAL_PATH));
