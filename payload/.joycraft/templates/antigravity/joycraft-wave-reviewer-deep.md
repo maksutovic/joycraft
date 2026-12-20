@@ -1,6 +1,6 @@
 ---
-name: joycraft-reviewer-deep
-description: Deep-tier cold-context adversarial reviewer for high-risk diffs (auth, crypto, billing, migrations, repeated failures, or explicit deep review). Read-only; never edits code.
+name: joycraft-wave-reviewer-deep
+description: Deep-tier cold-context reviewer for a joycraft-wave run only (not queue specs), for high-risk diffs (auth, crypto, billing, migrations, repeated failures, or explicit deep review). Read-only; never edits code.
 tools:
   - read_file
   - run_command

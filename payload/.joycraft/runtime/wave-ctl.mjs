@@ -31,12 +31,12 @@ export function selectReviewTier({ reviewConfig, changedFiles = [], securityFlag
     highRiskPaths: Array.isArray(reviewConfig?.highRiskPaths) ? reviewConfig.highRiskPaths : [],
   };
   if (forceDeep) {
-    return { tier: 'deep', agent: 'joycraft-reviewer-deep', model: cfg.escalateTo, reasons: ['explicit-deep-request'] };
+    return { tier: 'deep', agent: 'joycraft-wave-reviewer-deep', model: cfg.escalateTo, reasons: ['explicit-deep-request'] };
   }
   if (cfg.model !== 'auto') {
     return cfg.model === 'flash'
-      ? { tier: 'fast', agent: 'joycraft-reviewer', model: 'flash', reasons: ['config-fixed-model'] }
-      : { tier: 'deep', agent: 'joycraft-reviewer-deep', model: cfg.model, reasons: ['config-fixed-model'] };
+      ? { tier: 'fast', agent: 'joycraft-wave-reviewer', model: 'flash', reasons: ['config-fixed-model'] }
+      : { tier: 'deep', agent: 'joycraft-wave-reviewer-deep', model: cfg.model, reasons: ['config-fixed-model'] };
   }
   const customMatchers = cfg.highRiskPaths.map(globToRegExp);
   const reasons = [];
@@ -53,9 +53,9 @@ export function selectReviewTier({ reviewConfig, changedFiles = [], securityFlag
   if (securityFlags.length > 0) reasons.push(`security-flags:${securityFlags.length}`);
   if (Number(failCount) >= 2) reasons.push(`repeated-review-fail:${Number(failCount)}`);
   if (reasons.length > 0) {
-    return { tier: 'deep', agent: 'joycraft-reviewer-deep', model: cfg.escalateTo, reasons };
+    return { tier: 'deep', agent: 'joycraft-wave-reviewer-deep', model: cfg.escalateTo, reasons };
   }
-  return { tier: 'fast', agent: 'joycraft-reviewer', model: 'flash', reasons: ['standard-diff'] };
+  return { tier: 'fast', agent: 'joycraft-wave-reviewer', model: 'flash', reasons: ['standard-diff'] };
 }
 
 function parseArgs(argv) {

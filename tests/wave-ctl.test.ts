@@ -65,7 +65,7 @@ describe('wave-ctl.mjs', () => {
     expect(verifyJson.receiptSha256).toMatch(/^[a-f0-9]{64}$/);
     expect(verifyJson.reviewTier).toEqual({
       tier: 'deep',
-      agent: 'joycraft-reviewer-deep',
+      agent: 'joycraft-wave-reviewer-deep',
       model: 'inherit',
       reasons: ['security-flags:2'],
     });
@@ -85,7 +85,7 @@ describe('wave-ctl.mjs', () => {
     expect(deltaJson.securityFlags).toEqual([]);
     expect(deltaJson.reviewTier).toEqual({
       tier: 'fast',
-      agent: 'joycraft-reviewer',
+      agent: 'joycraft-wave-reviewer',
       model: 'flash',
       reasons: ['standard-diff'],
     });
@@ -119,12 +119,12 @@ describe('wave-ctl.mjs', () => {
 
     const std = JSON.parse(runCtl(['review-tier', '--slug', 'tier-check']).stdout);
     expect(std.tier).toBe('fast');
-    expect(std.agent).toBe('joycraft-reviewer');
+    expect(std.agent).toBe('joycraft-wave-reviewer');
     expect(std.model).toBe('flash');
 
     const deepFlag = JSON.parse(runCtl(['review-tier', '--slug', 'tier-check', '--deep']).stdout);
     expect(deepFlag.tier).toBe('deep');
-    expect(deepFlag.agent).toBe('joycraft-reviewer-deep');
+    expect(deepFlag.agent).toBe('joycraft-wave-reviewer-deep');
     expect(deepFlag.model).toBe('inherit');
     expect(deepFlag.reasons).toEqual(['explicit-deep-request']);
 
@@ -143,7 +143,7 @@ describe('wave-ctl.mjs', () => {
     writeFileSync(join(dir, 'src/auth/session.mjs'), 'export const ok = true;\n');
     const authRes = JSON.parse(runCtl(['review-tier', '--slug', 'auth-wave']).stdout);
     expect(authRes.tier).toBe('deep');
-    expect(authRes.agent).toBe('joycraft-reviewer-deep');
+    expect(authRes.agent).toBe('joycraft-wave-reviewer-deep');
     expect(authRes.reasons).toContain('high-risk-path:src/auth/session.mjs');
 
     // Custom highRiskPaths and fixed review.model in joycraft.yaml
@@ -156,7 +156,7 @@ describe('wave-ctl.mjs', () => {
     writeFileSync(join(dir, 'joycraft.yaml'), 'review:\n  model: pro\n');
     const fixedPro = JSON.parse(runCtl(['review-tier', '--slug', 'tier-check']).stdout);
     expect(fixedPro.tier).toBe('deep');
-    expect(fixedPro.agent).toBe('joycraft-reviewer-deep');
+    expect(fixedPro.agent).toBe('joycraft-wave-reviewer-deep');
     expect(fixedPro.model).toBe('pro');
     expect(fixedPro.reasons).toEqual(['config-fixed-model']);
   });

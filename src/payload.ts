@@ -116,10 +116,14 @@ export function renderAntigravityAgent(content: string): string {
   return `---\n${outLines.join('\n')}\n---\n${body.replaceAll('.claude/skills/', '.agents/skills/')}`;
 }
 
+/** Antigravity's optional wave loop: its skill, controller and wave agents. No other host installs them. */
+const ANTIGRAVITY_ONLY = /^(?:\.agents\/skills\/joycraft-wave\/|\.joycraft\/runtime\/wave-ctl\.mjs$|\.joycraft\/templates\/antigravity\/)/;
+
 /**
  * Where each payload file goes for the chosen hosts. Every host but Claude Code
  * reads `.agents/skills/`; Claude Code reads `.claude/skills/` and its agents;
- * Antigravity also receives translated custom subagents in `.agents/agents/`.
+ * Antigravity also receives translated custom subagents in `.agents/agents/`
+ * and the wave files.
  */
 export function filesForHosts(hosts: readonly Host[], root = payloadRoot(), pin = readPin(root)): PlannedFile[] {
   const claude = hosts.includes('claude');
@@ -128,11 +132,12 @@ export function filesForHosts(hosts: readonly Host[], root = payloadRoot(), pin 
   const emittedAntigravityAgents = new Set<string>();
   const out: PlannedFile[] = [];
   for (const source of Object.keys(pin.files).sort()) {
+    if (!antigravity && ANTIGRAVITY_ONLY.test(source)) continue;
     const bytes = readFileSync(join(root, source));
     if (source.startsWith('.joycraft/')) out.push({ path: source, source, bytes });
     else if (source.startsWith('.agents/skills/')) {
       if (shared) out.push({ path: source, source, bytes });
-      if (claude) {
+      if (claude && !ANTIGRAVITY_ONLY.test(source)) {
         const path = source.replace(/^\.agents\/skills\//, '.claude/skills/');
         const text = source.endsWith('.md') ? Buffer.from(bytes.toString('utf8').replaceAll('.agents/skills/', '.claude/skills/')) : bytes;
         out.push({ path, source, bytes: text });
