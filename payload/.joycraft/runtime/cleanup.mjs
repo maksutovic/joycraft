@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { parseYaml, readConfig } from './config.mjs';
 import { isObject, parseJson, requireValue } from './identity.mjs';
 import { namesCommand } from './queue-check.mjs';
+import { reviewLoopRange } from './review-tools.mjs';
 import { projectStatus } from './status.mjs';
 import { managedState } from './wiring.mjs';
 import { listWorktrees } from './worktrees.mjs';
@@ -41,8 +42,9 @@ function ownText(text) {
   const cut = (start, end) => { if (start !== -1 && end > start) lines.splice(start, end - start + 1); };
   const { range } = managedState(text);
   if (range) cut(range.open, range.close);
-  const heading = lines.findIndex(line => line.trim() === '## Review loop');
-  cut(heading, lines.findIndex((line, index) => index > heading && /^<!-- joycraft:review-loop v\d+ /.test(line.trim())));
+  // The same range review-tools.mjs writes: an owner's own section, or one in a code fence, stays.
+  const loop = reviewLoopRange(lines.join('\n'));
+  if (loop.state === 'owned') cut(loop.start, loop.end);
   return lines.join('\n');
 }
 
