@@ -176,6 +176,9 @@ function problems(root, { slug, accept }, paths, git) {
   const briefPath = `${paths.features}/${slug}/brief.md`;
   const target = `${paths.archive}/${slug}`;
   const hard = [];
+  if (existsSync(path.join(root, paths.features, slug, queueName))) {
+    hard.push(`${slug} has a spec queue. Close it with --feature ${slug}.`);
+  }
   const soft = [];
   let lines = [];
   let look = null;
@@ -330,7 +333,7 @@ function featureProblems(root, options, paths, git) {
       if (!repaired) found.push(`The archive preview stopped: ${error.message}`);
     }
   }
-  return { problems: found, attestation, folder, queuePath, queue, specs, namedTests: (preview?.namedFiles ?? []).filter(file => file.test) };
+  return { problems: found, attestation, folder, queuePath, queue, specs, recheck: status.recheck ?? [], namedTests: (preview?.namedFiles ?? []).filter(file => file.test) };
 }
 
 /** Commit everything changed in the tree, when anything is. Returns the short hash or null. */
@@ -349,7 +352,11 @@ export function closeFeature(argv) {
   if (found.problems.length) throw new Refusal(`Close stopped: nothing was changed.\n${found.problems.map(problem => `- ${problem}`).join('\n')}\nFix these, or use the session-end steps.`);
   const { folder, queuePath, queue, specs, attestation, namedTests } = found;
   const commits = [];
-  const notes = [];
+  const notes = found.recheck.map(item => {
+    const changed = item.paths.length ? `changed ${item.paths.join(', ')}` : '';
+    const missing = item.unavailable.length ? `unavailable ${item.unavailable.join(', ')}` : '';
+    return `Recheck accepted spec ${item.specId} (${[changed, missing].filter(Boolean).join(', ')}). ${item.next}`;
+  });
   const step = (name, action) => {
     try { return action(); } catch (error) {
       throw new Error(`the ${name} step failed after ${commits.length ? `commits ${commits.join(', ')}` : 'no commit'}: ${String(error.stderr ?? error.message).trim()}`);

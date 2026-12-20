@@ -9,12 +9,19 @@ claim that a release has shipped.
 
 ## 2.0.0 — Project context with native everyday work
 
-- Local reversible edits use the host and focused checks. Questions keep their
-  normal flow. Neither needs a Joycraft startup command, brief or automatic commit.
-- Ask for a recorded small job to keep the earlier brief and close workflow.
-  Multi-session, sensitive and queued work still uses independent verification.
-- Review the plan before upgrading from 1.x. Update backs up a changed managed
-  block and leaves ambiguous markers for manual review. Only 0.7 needs migration.
+Earlier versions asked for a brief and close even on a small repair. Ordinary
+questions and reversible edits now use the host, the project map and focused
+checks. Ask for a recorded small job to keep the earlier brief and close workflow.
+Multi-session, sensitive and queued changes keep independent review.
+
+Separate live use from fallback in a spec and set a minimum execution count
+when it matters. Captured passes need a matching, successful unpatched command.
+Status and feature close flag earlier evidence when its inputs change. The
+original acceptance stays in the record. A recorded job that becomes a queued
+feature now requires feature closure.
+
+Review the plan before upgrading from 1.x. Update backs up a changed managed
+block and leaves ambiguous markers for manual review. Only 0.7 needs migration.
 
 ## Unreleased — Tunable & risk-escalated Antigravity reviewer (`joycraft.yaml` `review:`, `joycraft-reviewer-deep`)
 

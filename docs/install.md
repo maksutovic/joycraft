@@ -26,13 +26,13 @@ the host you are running inside as the default.
 | Codex, Pi, Oh My Pi, GitHub Copilot CLI, OpenCode | `.agents/skills/joycraft-*` | Trust the folder when the host asks |
 | All | The runtime in `.joycraft/` and `.joycraft/installation.json` | Commit them with your project |
 
-Joycraft 1.0 installs no hooks and changes no host settings. Later, you can ask for
+Joycraft installs no hooks and changes no host settings. Later, you can ask for
 one Claude Code hook, the gate hook: see
 [The gates](../README.md#the-gates-no-spec-is-done-without-an-accepted-review).
 
 ### Antigravity review tiers
 
-On Antigravity, standard diffs run through the fast read-only `joycraft-reviewer`
+In the optional Antigravity wave workflow, standard diffs run through the fast read-only `joycraft-reviewer`
 (`flash` tier) backed by deterministic checks in `wave-ctl.mjs verify`. High-risk
 paths (`auth`, `security`, `crypto`, `migrations`, `billing`, `payments`, `rls`,
 `permissions`, `*.sql`), security flags, repeated review failures, or explicit
@@ -45,14 +45,13 @@ deep review"*).
 
 ## 3. First use
 
-Ask your agent to set up the project, or just ask for what you want; the
-`joycraft-entry` skill does the setup on first use. It writes a concise `AGENTS.md`
+Ask your agent to set up the project with `joycraft-entry`. It writes a concise `AGENTS.md`
 (and a `CLAUDE.md` pointer) from what your repository shows.
 
 On a **new or empty project**, it offers a **kickoff** first: you talk freely about what
 you want to build, it asks a few short rounds of questions, and it writes
-`docs/context/project.md`, a decision log and your first brief. It does not pick a
-stack or create app files during the kickoff.
+`docs/context/project.md` and a decision log. During kickoff it leaves the
+stack and files alone. The first outcome follows the rules in `AGENTS.md`.
 
 ## 4. The review loop's tools
 
@@ -71,10 +70,13 @@ Ask your agent; each has a prompt in [Prompts](prompts.md):
 
 - **Update.** "Check for a Joycraft update." A Joycraft file you did not edit is
   replaced. An edited one is copied to `.joycraft-backups/update-<time>/` first. A file
-  Joycraft did not install is never replaced. If an update is interrupted, the agent
+  outside the install stays yours. The one exception is Joycraft's marked block
+  in `AGENTS.md`. An update backs up that file before rewriting a single intact
+  block. Resolve ambiguous markers by hand. Review the plan before moving from
+  1.x to 2.0, which uses the normal update command. If an update is interrupted, the agent
   puts the files back.
-- **Update checks.** Your agent checks for a new version at the start of a session, at
-  most once a day. It reads the version from npm, sends no project data, and asks
+- **Update checks.** Your agent checks for a new version during setup or feature entry,
+  at most once a day. It reads the version from npm, sends no project data, and asks
   before it updates. Say "Turn off Joycraft update checks" to stop it.
 - **Check the install.** "Check my Joycraft install."
 - **Remove Joycraft.** "Remove Joycraft from this project." The agent removes the

@@ -1,6 +1,6 @@
 ---
 id: 2
-status: todo
+status: in-review
 ---
 # Carry evidence across handoffs
 
@@ -12,14 +12,14 @@ See the [brief](../brief.md).
 - `command-match` Require a successful matching unpatched command for a captured pass. Reject contradictory, malformed, timed-out and patch-only results, including delivery with a fault. Preserve supporting negative controls. Check: `tests/runtime-report-gate.test.ts`, `tests/runtime-wave-gate.test.ts`.
 - `handoff` Status identifies changed declared inputs on accepted work by spec and path, including unavailable inputs. Stay read-only and compatible with prior records. No alert for an unrelated edit or a restored file. Show current evidence separately from historical acceptance before a feature closes. Check: `tests/runtime-handoff.test.ts`.
 - `targeted` Split independent outcomes. Use ordinary variants and connected transitions, count successful live use separately and choose a formal check only when it strengthens an explicit invariant. Give a returning coordinator a targeted next step. Check: `tests/text-spec-tier.test.ts`, `tests/runtime-handoff.test.ts`.
-- `closure` A promoted feature cannot close as a recorded small job even under the small-job exception. Preserve normal recorded closure. Check: `tests/runtime-close.test.ts`.
+- `closure` A promoted feature cannot close as a recorded small job even under the small-job exception. Preserve normal recorded closure. Tell the agent to leave reported marker ambiguity untouched during cleanup. Check: `tests/runtime-close.test.ts`, `tests/runtime-handoff.test.ts`.
 
 ## Test changes
 
 - `tests/runtime-report-gate.test.ts` class 1: acceptance 1, 2.
 - `tests/runtime-wave-gate.test.ts` class 1: acceptance 2.
-- `tests/runtime-handoff.test.ts` class 1: acceptance 3, 4.
-- `tests/text-spec-tier.test.ts` class 1: acceptance 4.
+- `tests/runtime-handoff.test.ts` class 1: acceptance 3, 4, 5.
+- `tests/text-spec-tier.test.ts` class 1: acceptance 4, 5.
 - `tests/runtime-close.test.ts` class 1: acceptance 5.
 
 ## Implementation and verification scope

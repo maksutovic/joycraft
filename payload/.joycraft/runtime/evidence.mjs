@@ -27,6 +27,7 @@ export function validateEvidence(report, criteria) {
   const errors = [];
   const requirements = new Map();
   const covered = new Map();
+  const minimums = new Map();
   const fail = message => errors.push(message);
 
   if (!Array.isArray(criteria) || criteria.length === 0) {
@@ -46,6 +47,12 @@ export function validateEvidence(report, criteria) {
         || new Set(criterion.requiredKinds).size !== criterion.requiredKinds.length) {
         fail(`${label} needs distinct supported requiredKinds`);
         return;
+      }
+      if (criterion.minExecutions !== undefined) {
+        if (!Number.isSafeInteger(criterion.minExecutions) || criterion.minExecutions < 1 || !criterion.requiredKinds.includes('runtime')) {
+          fail(`${label} needs a positive integer minExecutions and runtime evidence`);
+        }
+        minimums.set(criterion.id, criterion.minExecutions);
       }
       requirements.set(criterion.id, criterion.requiredKinds);
       covered.set(criterion.id, new Set());
@@ -136,6 +143,15 @@ export function validateEvidence(report, criteria) {
         if (visual?.inspected !== true) fail(`${at}: a saved but uninspected render is UNVERIFIED`);
         if (!texts(visual?.interactions)) fail(`${at} needs an array of observed interaction outcomes`);
       }
+      // A shared test run is fine. Its fallback count cannot certify the live path.
+      if (observation.kind === 'runtime') {
+        for (const id of references) {
+          if (!minimums.has(id)) continue;
+          if (references.length !== 1 || !Number.isSafeInteger(observation.executions) || observation.executions < minimums.get(id)) {
+            fail(`${at} needs a separate flow for ${id} and executions >= ${minimums.get(id)} on that path, excluding skips and fallback`);
+          }
+        }
+      }
       if (errors.length === before) {
         for (const id of references) covered.get(id)?.add(observation.kind);
       }
@@ -215,7 +231,8 @@ async function receiptFile(root, receipt) {
   return { relative, file };
 }
 
-const footerTag = 'joycraft-evidence: ';
+const footerMarker = 'joycraft-evidence:';
+const footerTag = footerMarker + ' ';
 const tailLines = 40;
 
 /** The 1-minute load average, or null where the platform has none (Windows reports 0). */
@@ -275,9 +292,22 @@ function lastLine(file, step = 65536) {
 
 /** The parsed `joycraft-evidence:` footer on a receipt's last line, or null when it has none. */
 export function readFooter(file) {
-  const last = lastLine(file);
-  if (!last.startsWith(footerTag)) return null;
-  try { const value = JSON.parse(last.slice(footerTag.length)); return record(value) ? value : null; } catch { return null; }
+  return parseFooter(lastLine(file)) || null;
+}
+
+// Null means a legacy log without a footer. A malformed tagged line is distinct.
+function parseFooter(line) {
+  if (!line.startsWith(footerMarker)) return null;
+  try { const value = JSON.parse(line.slice(footerMarker.length)); return record(value) && value; } catch { return false; }
+}
+
+/** Read the same bytes whose digest was checked, including long argv. */
+export function receiptFooter(bytes) {
+  // An interrupted or appended footer is not a legacy receipt.
+  if (!bytes.includes(footerMarker)) return null;
+  const text = bytes.toString('utf8').trimEnd();
+  const tail = text.slice(text.lastIndexOf('\n') + 1).trimStart();
+  return parseFooter(tail) ?? (/^[ \t]*joycraft-evidence:/m.test(text) ? false : null);
 }
 
 const sha256File = file => (existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex') : null);

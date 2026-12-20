@@ -18,6 +18,10 @@ should keep holding, propose one promise row with its command and the measured v
 ([knowledge](../../../.joycraft/references/knowledge.md)); write it only on a
 yes. With no such line, ask no question.
 
+Before closing a finished queue, run `node .joycraft/runtime/status.mjs`.
+For `recheck`, rerun affected checks or report what remains unverified.
+Keep historical acceptance.
+
 When every spec of the queue is done, run `node .joycraft/runtime/close.mjs --feature <slug> --session <id> --context <pages>`
 and act on what it prints. Use the steps below only when it refuses or the queue
 is not finished.

@@ -6,12 +6,13 @@ compatibility: The optional shared evidence validator requires Node.js 22+ and t
 
 # Useful testing evidence
 
-Read the active requirements and relevant existing tests. Choose the smallest
-boundary that can establish each claim: real function inputs for arithmetic,
-composed transitions for stateful behavior, rendered interaction for UI behavior.
-Use representative values and assert observable results. A pure-function change
-need not acquire an end-to-end suite; a source scan cannot establish runtime
-behavior. Keep useful source-contract checks for structural requirements.
+Read requirements and related tests. Choose the smallest check that establishes
+each claim. Exercise arithmetic with representative inputs, state with connected
+transitions and UI through rendered interaction. Assert observable results.
+Reserve source checks for structural requirements.
+
+Check what must stay unchanged during preview and what must persist after confirmation.
+For compound keys, vary one field at a time. Include separator characters.
 
 For a new regression assertion, establish that it detects the intended fault
 when practical, then verify the fix. Existing passing characterization tests

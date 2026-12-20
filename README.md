@@ -8,6 +8,10 @@ Joycraft keeps project knowledge available to your coding agent across sessions.
 For everyday work, the agent uses that context and its normal tools. For larger
 changes, Joycraft tracks a queue and asks a second agent to check each step.
 
+**2.0 candidate on hold.** Do not upgrade a working project from this branch.
+A list containing a fenced code example can confuse the entry-file updater.
+The published package is unchanged.
+
 ## Install: paste this into your coding agent
 
 Open your coding agent in your project (Claude Code, Codex, Pi, Oh My Pi, GitHub
@@ -240,7 +244,7 @@ its claim.
 Between cleanups, three things keep the file right:
 
 - **Session end only reports.** It lists what it found and makes two mechanical
-  fixes. When a release changed Joycraft's block, it replaces the block. When Git
+  fixes. It refreshes one intact Joycraft block and flags ambiguous markers. When Git
   shows one file that a dead path was renamed to, it corrects the path.
 - **Joycraft's block.** Joycraft's own lines in `AGENTS.md` are between two markers,
   `<!-- joycraft:managed -->`. `joycraft update` rewrites only that block, saves the
@@ -364,6 +368,21 @@ Do not commit, publish, or ask me for API keys.
   A test is shown to fail for broken behavior only when a saved fault (a small
   patch that breaks the code) is run against it: every test-only spec does this,
   and the reviewer reruns one.
+
+### What the evidence covers
+
+When a fallback can make the suite green without using the real capability,
+give the live path a separate criterion. Set `minExecutions` to a positive
+integer. Require the test to count successful uses, and have the reviewer
+record `executions` in that flow. Count skips and fallback separately. The
+runtime checks the reported count and matching command receipts. The test and
+reviewer still have to establish which path ran.
+
+At a handoff, status lists `recheck` for accepted specs whose declared files
+changed or became unavailable. Rerun the affected checks before relying on
+the earlier result. A comment edit can trigger this reminder. An undeclared
+dependency can change without one. A warning alone leaves historical acceptance
+intact and does not prevent archiving.
 
 ### The gates: no spec is done without an accepted review
 

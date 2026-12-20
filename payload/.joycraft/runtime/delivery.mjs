@@ -186,7 +186,8 @@ async function checkGateReceipt(root, gate, receipt, head) {
   let bytes; try { bytes = await readFile(file); } catch { throw new Error('gate-receipt-required'); }
   const footer = readFooter(file);
   assertion(footer && runsGate(footer.argv, gate, root), 'gate-receipt-not-gate');
-  assertion(footer.exitCode === 0, 'gate-receipt-red');
+  assertion(footer.exitCode === 0 && footer.timedOut !== true, 'gate-receipt-red');
+  assertion(footer.patch === undefined, 'gate-receipt-patched');
   assertion(footer.dirty === false && (footer.revision === head || await docsOnlySince(root, footer.revision, head)), 'gate-receipt-stale');
   return { path: receipt, sha256: digest(bytes), revision: footer.revision };
 }

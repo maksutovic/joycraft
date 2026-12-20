@@ -14,6 +14,18 @@ each bullet with `Check:` naming a concrete input or state and the expected
 result. Each `Check:` names the spec's own test file or filter, never the project gate or full suite. A user-flow `Check:` names the real boundary it crosses (a process, file, network or browser) or lists the mocked boundary under "Not covered". Reference the source requirement instead
 of copying open decisions here; quote settled rulings with their ID.
 
+Give outcomes that can fail independently separate criterion IDs. For language,
+keep an ordinary positive for the reviewer to phrase independently. For a
+journey, specify a connected check through the relevant intermediate state,
+persistence or recovery. If a fallback could pass with no live use, separate it
+and set `minExecutions` on the required runtime criterion. Assert a positive
+count on the real path and report `executions` in its own flow.
+
+For a precise invariant, consider a counterexample search, property test or
+bounded model first. Use a formal proof only when the stronger guarantee
+matters. State the assumptions, connect the model to production code and
+test that connection. Keep user journeys as separate evidence.
+
 For a rule over open-ended input (names, documents, classifications), add an
 **Open-input rule** line: the closed check set (path), which error costs more,
 and the pass threshold.

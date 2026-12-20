@@ -7,7 +7,7 @@ import { nextCommand } from './coordinator.mjs';
 import { readFooter } from './evidence.mjs';
 import { handledBy, readLedger } from './follow-ups.mjs';
 import { reviewRoundKey } from './dispatch-start.mjs';
-import { briefDecisionRecords, isObject, localPath, nonempty, parseJson, readLocal, sha256, snapshot, specStatus, validateQueue } from './identity.mjs';
+import { briefDecisionRecords, inputDigest, isObject, isSha256, localPath, nonempty, parseJson, readLocal, sha256, snapshot, specStatus, subjectIdentity, validateQueue } from './identity.mjs';
 import { decide, listWorktrees } from './worktrees.mjs';
 
 // The queue is the status authority; spec frontmatter mirrors it. This report
@@ -61,18 +61,37 @@ function question(feature, spec, finding, report) {
   return { feature, specId: spec.id, class: finding.class, id: finding.id, summary: finding.summary, ...Object.fromEntries(optional.map(key => [key, finding[key]])), report };
 }
 
-/** The follow-ups of a done spec's accepted report, from the queue's acceptedReport receipt,
- * less those follow-ups.json records as handled. */
-function followUps(root, feature, spec, unread, handled) {
+// This is a file comparison, not a new verdict. Preserve accepted follow-ups
+// even when an old report has no supported input binding.
+function acceptedEvidence({ root, queue, queuePath, spec, unread, handled, recheck }) {
+  const { feature } = queue;
   const receipt = spec.acceptedReport;
+  const paths = [], unavailable = [];
+  let report;
   try {
     const bytes = readLocal(root, receipt.path);
     if (sha256(bytes) !== receipt.sha256) throw new Error('changed');
-    return findingsOf(parseJson(bytes, receipt.path), 'follow-up').filter(finding => !handled(spec.id, finding.id)).map(finding => question(feature, spec, finding, receipt.path));
+    report = parseJson(bytes, receipt.path);
   } catch {
     unread.push({ feature, specId: spec.id, path: receipt.path, reason: 'The accepted report is missing or changed here, so its follow-ups cannot be listed.' });
-    return [];
   }
+  const subject = report?.subject;
+  if (subject?.specId !== spec.id || subject.queuePath !== queuePath || subject.identity !== subjectIdentity(subject)
+    || !Array.isArray(subject.inputs) || !subject.inputs.length || !subject.inputs.every(input => nonempty(input?.path) && isSha256(input.sha256))) {
+    unavailable.push(receipt.path);
+  } else {
+    for (const input of subject.inputs) {
+      try {
+        if (input.normalization === 'absent' && existsSync(localPath(root, input.path, true))) paths.push(input.path);
+        else if (inputDigest({ root, queue, specId: spec.id, input }) !== input.sha256) paths.push(input.path);
+      } catch { unavailable.push(input.path); }
+    }
+  }
+  if (paths.length || unavailable.length) {
+    recheck.push({ feature, specId: spec.id, paths, unavailable,
+      next: 'Inspect the affected claims. Restore missing evidence or rerun their focused checks before relying on the result.' });
+  }
+  return findingsOf(report, 'follow-up').filter(finding => !handled(spec.id, finding.id)).map(finding => question(feature, spec, finding, receipt.path));
 }
 
 /** The decision-needed findings of an in-review spec's current report: the latest
@@ -141,6 +160,7 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
   const problems = [];
   const questions = [];
   const unreadReports = [];
+  const recheck = [];
   const legacyDecisions = [];
   const named = only === null ? null : path.posix.normalize((path.isAbsolute(only) ? path.relative(root, only) : only).split(path.sep).join('/'));
   for (const queuePath of named === null ? queuePaths(root) : [named]) {
@@ -170,7 +190,7 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
           row.frontmatter = spec.status;
         } else drift.push({ feature: queue.feature, specId: spec.id, file: specPath, queue: spec.status, frontmatter, fixable, reason });
       }
-      if (spec.status === 'done' && isObject(spec.acceptedReport)) questions.push(...followUps(root, queue.feature, spec, unreadReports, handled));
+      if (spec.status === 'done' && isObject(spec.acceptedReport)) questions.push(...acceptedEvidence({ root, queue, queuePath, spec, unread: unreadReports, handled, recheck }));
       if (spec.status === 'done' && spec.ownerAcceptance?.legacy === true && !legacyIntact(root, queuePath, spec)) {
         legacyDecisions.push({ feature: queue.feature, specId: spec.id, file: specPath, path: spec.ownerAcceptance.path, reason: 'The legacy decision file is missing or changed.' });
       }
@@ -183,7 +203,7 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
     features.push({ feature: queue.feature, queuePath, pendingJournal, specs, next, ...(load ? { load } : {}) });
     if (queue.specs.every(spec => spec.status === 'done')) readyToArchive.push({ feature: queue.feature, folder, openDecisions: openDecisions(root, folder) });
   }
-  return { features, drift, fixed, readyToArchive, worktrees: worktrees ? worktreeCounts(root) : null, problems, questions, unreadReports, legacyDecisions, openBriefs: openBriefs(root) };
+  return { features, drift, fixed, readyToArchive, ...(recheck.length ? { recheck } : {}), worktrees: worktrees ? worktreeCounts(root) : null, problems, questions, unreadReports, legacyDecisions, openBriefs: openBriefs(root) };
 }
 
 export async function main(argv = process.argv.slice(2)) {

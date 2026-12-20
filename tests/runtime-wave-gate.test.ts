@@ -43,9 +43,11 @@ const push = (root: string, first: string, extra: string[]) => node(root, 'deliv
 const remoteRef = (remote: string) => spawnSync('git', ['rev-parse', '--verify', '-q', 'refs/heads/feature'], { cwd: remote, encoding: 'utf8' }).stdout.trim();
 
 describe('delivery needs a green gate receipt', () => {
-  it('[AC:spec-7-1] refuses a missing, non-gate, red or stale receipt with its own code and pushes nothing', () => {
+  it('[AC:gate-original] [AC:spec-7-1] refuses a missing, non-gate, red or stale receipt with its own code and pushes nothing', () => {
     const { root, remote, first, head } = deliveryFixture();
     footer(root, 'other.log', { argv: ['node', 'other.mjs'], exitCode: 0, revision: head, dirty: false });
+    footer(root, 'patched.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: head, dirty: false, patch: { path: 'fault.diff' } });
+    footer(root, 'timeout.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: head, dirty: false, timedOut: true });
     footer(root, 'red.log', { argv: ['node', 'gate.mjs'], exitCode: 1, revision: head, dirty: false });
     footer(root, 'stale.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: first, dirty: false });
     footer(root, 'dirty.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: head, dirty: true });
@@ -56,6 +58,8 @@ describe('delivery needs a green gate receipt', () => {
       [['--gate-receipt', 'receipts/other.log'], 'gate-receipt-not-gate'],
       [['--gate-receipt', 'receipts/plain.log'], 'gate-receipt-not-gate'],
       [['--gate-receipt', 'receipts/red.log'], 'gate-receipt-red'],
+      [['--gate-receipt', 'receipts/patched.log'], 'gate-receipt-patched'],
+      [['--gate-receipt', 'receipts/timeout.log'], 'gate-receipt-red'],
       [['--gate-receipt', 'receipts/stale.log'], 'gate-receipt-stale'],
       [['--gate-receipt', 'receipts/dirty.log'], 'gate-receipt-stale'],
     ];

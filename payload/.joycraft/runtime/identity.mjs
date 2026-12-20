@@ -140,6 +140,11 @@ export function validateCriteria(criteria) {
   for (const criterion of criteria) {
     requireValue(isObject(criterion) && nonempty(criterion.id) && !ids.has(criterion.id), 'Criterion IDs must be nonempty and unique');
     ids.add(criterion.id);
+    if (criterion.minExecutions !== undefined) {
+      requireValue(Number.isSafeInteger(criterion.minExecutions) && criterion.minExecutions > 0
+        && Array.isArray(criterion.requiredKinds) && criterion.requiredKinds.includes('runtime'),
+      `Criterion ${criterion.id} needs a positive integer minExecutions and runtime evidence`);
+    }
     requireValue(isObject(criterion.requirement) && nonempty(criterion.requirement.anchor), `Criterion ${criterion.id} needs a requirement anchor`);
     relativePath(criterion.requirement.path);
     requireValue(Array.isArray(criterion.requiredKinds) && criterion.requiredKinds.length > 0 && criterion.requiredKinds.every(kind => evidenceKinds.includes(kind)) && new Set(criterion.requiredKinds).size === criterion.requiredKinds.length, `Invalid required evidence kinds: ${criterion.id}`);
@@ -484,6 +489,23 @@ function criterionCoveredByScope(scope, anchor) {
   return scope.anchors === undefined || scope.anchors.includes(anchor);
 }
 
+// Hash just the declared input. Handoff checks use the accepted normalization
+// without replaying Git history or reading unrelated files in a change scope.
+export function inputDigest({ root, queue, specId, input, queueBinding }) {
+  const { path, normalization = 'none' } = input;
+  if (normalization === 'absent') {
+    requireAbsent(root, path);
+    return sha256(Buffer.from(`joycraft:absent:${path}\n`));
+  }
+  if (normalization === 'queue-scope') return sha256((queueBinding ?? boundQueueForSubject(queue, specId)).value);
+  if (normalization === 'queue-status') return sha256(normalizedQueueForSubject(queue));
+  const bytes = readLocal(root, path);
+  if (normalization === 'spec-status') return sha256(specStatus(bytes).replace('__review_status__'));
+  if (normalization === 'requirement-scope') return sha256(scopedRequirementForSubject(bytes, input.scope, path));
+  requireValue(normalization === 'none', 'Unknown input normalization');
+  return sha256(bytes);
+}
+
 export function snapshot({ root = process.cwd(), queuePath, specId, implementationRevision, bindingVersion = 1, artifactPaths = [] }) {
   requireValue(bindingVersion === 0 || bindingVersion === 1, 'Unsupported binding version');
   const state = readQueue({ root, queuePath, specId });
@@ -509,22 +531,13 @@ export function snapshot({ root = process.cwd(), queuePath, specId, implementati
   const changeScope = spec.verification.changeScope === undefined ? undefined : captureChangeScope({ root, changeScope: spec.verification.changeScope, relativePath, inputs: declared, artifactPaths, topologyIgnoredPaths: [queuePath, ...specPaths] });
   const inputs = declared.sort((a, b) => a.path.localeCompare(b.path, 'en')).map(input => {
     requireValue(!(input.path === queuePath || input.path === specPath) || input.scope === undefined, `Queue and own spec inputs cannot narrow their binding: ${input.path}`);
-    const absent = input.state === 'absent';
-    if (absent) requireAbsent(root, input.path);
-    const bytes = absent ? Buffer.from(`joycraft:absent:${input.path}\n`) : readLocal(root, input.path);
-    let normalized = bytes;
-    let normalization = absent ? 'absent' : 'none';
-    if (!absent && input.path === queuePath) {
-      normalized = bindingVersion === 1 ? queueBinding.value : normalizedQueueForSubject(queue);
-      normalization = bindingVersion === 1 ? 'queue-scope' : 'queue-status';
-    } else if (!absent && specPaths.has(input.path)) {
-      normalized = specStatus(bytes).replace('__review_status__');
-      normalization = 'spec-status';
-    } else if (!absent && input.scope !== undefined) {
-      normalized = scopedRequirementForSubject(bytes, input.scope, input.path);
-      normalization = 'requirement-scope';
-    }
-    return { ...input, sha256: sha256(normalized), normalization };
+    let normalization = 'none';
+    if (input.state === 'absent') normalization = 'absent';
+    else if (input.path === queuePath) normalization = bindingVersion === 1 ? 'queue-scope' : 'queue-status';
+    else if (specPaths.has(input.path)) normalization = 'spec-status';
+    else if (input.scope !== undefined) normalization = 'requirement-scope';
+    const digest = inputDigest({ root, queue, specId, input: { ...input, normalization }, queueBinding });
+    return { ...input, sha256: digest, normalization };
   });
   if (implementationRevision === undefined) {
     implementationRevision = execFileSync('git', ['rev-parse', '--verify', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
