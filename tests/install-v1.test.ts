@@ -288,12 +288,13 @@ describe('sl3-02: update refreshes the managed block', () => {
 });
 
 describe('Joycraft 2.0 entry handoff', () => {
-  it('[AC:native] installs six short context-first instructions: the session update check, and no automatic small-job commands', () => {
+  it('[AC:native] installs seven short context-first instructions: the session update check, the live-change yes, and no automatic small-job commands', () => {
     const dir = project();
     expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
     const text = execFileSync(process.execPath, [join(dir, '.joycraft/runtime/entry-check.mjs'), 'block'], { encoding: 'utf8' });
     expect(text.trim().split(/\s+/).length).toBeLessThanOrEqual(210);
-    expect(text.match(/^- /gm)).toHaveLength(6);
+    expect(text.match(/^- /gm)).toHaveLength(7);
+    expect(text).toContain("- Get the user's yes before changing a live database, deploy or external API you did not create.\n<!-- /joycraft:managed -->");
     expect(text).toContain('First action in each session: run `node .joycraft/runtime/update-check.mjs check`');
     expect(text).toContain('Default to the native workflow');
     expect(text).toContain('Keep read-only work read-only');
