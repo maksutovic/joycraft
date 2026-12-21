@@ -371,3 +371,16 @@ describe('UI tournaments', () => {
       .toEqual(['A-claude-claude-opus-5-5:subagent', 'B-codex:cli', 'C-agy:cli', 'D-claude-claude-opus-5-5:subagent']);
   });
 });
+
+describe('the codex judge command line', () => {
+  it('puts the prompt before the images, so `-i` cannot take it as an image', async () => {
+    const { memberArgv } = await import(councilPath);
+    const argv: string[] = memberArgv({ host: 'codex', workdir: '/w', lastMessage: '/w/last.txt', images: ['/w/a.png', '/w/b.png'] });
+    const prompt = argv.findIndex(arg => arg.startsWith('Read TASK.md'));
+    expect(prompt).toBeGreaterThan(0);
+    expect(argv.slice(prompt + 1)).toEqual(['-i', '/w/a.png', '-i', '/w/b.png']);
+    expect(argv.slice(0, prompt)).not.toContain('-i');
+    const plain: string[] = memberArgv({ host: 'codex', workdir: '/w' });
+    expect(plain.at(-1)).toMatch(/^Read TASK\.md/);
+  });
+});

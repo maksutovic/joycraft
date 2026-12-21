@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "source": "joycraft",
-  "tag": "payload-dcb31e49ad5f",
-  "commit": "dcb31e49ad5f33ca60f4165882ab776595d454b7fca4e6515d5de639b53de283",
+  "tag": "payload-24e976a076eb",
+  "commit": "24e976a076eba1a55e542b3d5b2dd8b35c1834539160c9c7a596861d6d8ae5e1",
   "files": {
     ".agents/skills/joycraft-cleanup/SKILL.md": "f9dbf0fbc533069461a5faca9a2ed8c074e163b6faf00a893af6744fdf656d30",
     ".agents/skills/joycraft-context/SKILL.md": "49e849d116bbd9334316eb7eb6618ec97bd34b5389bb44ee5efb5b763b81f232",
@@ -64,7 +64,7 @@
     ".joycraft/runtime/context/search.mjs": "665cbecbb1bc21df895ed8ad3f115902929e8c0987455ad25de5769792df2725",
     ".joycraft/runtime/coordinator.mjs": "ce3a38713fb58158a0446a33d50de7d179580846134a618810899a17b1ef61fa",
     ".joycraft/runtime/council-config.mjs": "c6d9f50e4e6525a7be578cbb940753cdce258b94b32f283bc33ab74c963fb43e",
-    ".joycraft/runtime/council.mjs": "1bfc90c7e3fce88e34fae7453f0e0cea0d81141d977f21d703f869b3e05cb7c8",
+    ".joycraft/runtime/council.mjs": "284f58019ecd96e6b6c873151834ee62e6697b0275dfe0fa50d4fd080bfe9f6b",
     ".joycraft/runtime/delivery.mjs": "4e319dc0ba93af55c77b4d06f6a7bd65ef47400e54708065a0ba9cece22f1686",
     ".joycraft/runtime/dispatch-preflight.mjs": "268fbb2172bf261613994a33271da7410068f3a27e4abcac5afd0a471d5be25c",
     ".joycraft/runtime/dispatch-start.mjs": "f86ae28e6f1982659ae2cce30bd4dfb621eba8a6265c4ef5e75bae440d0f77ff",

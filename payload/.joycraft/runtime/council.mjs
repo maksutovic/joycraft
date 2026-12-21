@@ -297,7 +297,8 @@ export function memberArgv({ host, model, write = false, timeout = 900, lastMess
       return ['codex', 'exec', '--ignore-user-config', '--ephemeral', '--skip-git-repo-check', ...m('-m'),
         '--disable', 'apps', '--disable', 'plugins', '--disable', 'hooks', '-c', 'web_search="disabled"',
         '-c', 'default_permissions="council"', '-c', `permissions.council.filesystem=${fs}`, '-c', 'permissions.council.network.enabled=false',
-        '-C', workdir, ...(lastMessage ? ['-o', lastMessage] : []), ...images.flatMap(image => ['-i', image]), prompt];
+        // `-i` takes several values and swallows a prompt after it (even after `--`), so the prompt goes before the images.
+        '-C', workdir, ...(lastMessage ? ['-o', lastMessage] : []), prompt, ...images.flatMap(image => ['-i', image])];
     }
     case 'agy':
       // Headless agy denies every file and command tool without this flag (plan mode does not help);
