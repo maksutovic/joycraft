@@ -79,6 +79,7 @@ function scanProse(text) {
   let fence = null;
   let fenceIndent = null;
   let fenceUncertain = false;
+  let fenceBroken = false;
   let uncertainFrom = Infinity;
   let uncertainWhy = null;
   // An HTML block (CommonMark): `end` tells where it stops, `from` where it started.
@@ -95,7 +96,10 @@ function scanProse(text) {
       return '';
     }
     const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
-    if (!fence && !oneLineHtml.test(line) && !/^ {0,3}<!--.*-->\s*$/.test(line)) {
+    // A one-line element hides nothing only when a blank line or the end follows:
+    // CommonMark runs an HTML block to the next blank line.
+    const loneHtml = oneLineHtml.test(line) && !(raw[index + 1] ?? '').trim();
+    if (!fence && !loneHtml && !/^ {0,3}<!--.*-->\s*$/.test(line)) {
       // HTML at the left margin follows CommonMark: a comment or a pre, script, style
       // or textarea element runs to its closing text, other HTML to the next blank line.
       const start = /^ {0,3}<(!--|(pre|script|style|textarea)\b|[a-z][\w-]*|\/[a-z])/i.exec(line);
@@ -120,11 +124,12 @@ function scanProse(text) {
       // quote start they may be.
       const inlineOnly = fenceRun.test(line) && !/^[\s>+*\d.)-]*(`{3}|~{3})/.test(line);
       const uncertainFence = fenceRun.test(line) && !inlineOnly && (!opens || !line.startsWith(marker));
-      const html = /^[\s>+*\d.)-]*</.test(line) && !(line.trim().startsWith('<!--') && line.trim().endsWith('-->')) && !oneLineHtml.test(line);
+      const html = /^[\s>+*\d.)-]*</.test(line) && !(line.trim().startsWith('<!--') && line.trim().endsWith('-->')) && !loneHtml;
       if ((uncertainFence || html) && index < uncertainFrom) {
         uncertainFrom = index;
         uncertainWhy = uncertainFence ? 'an indented or inline code fence' : 'a line of raw HTML';
         fenceUncertain = Boolean(opens) && /^ {1,3}$/.test(line.slice(0, line.indexOf(marker)));
+        fenceBroken = false;
       }
       if (!opens) return line;
       fence = marker;
@@ -132,11 +137,12 @@ function scanProse(text) {
     } else if (marker && marker[0] === fence[0] && marker.length >= fence.length && /^[ \t]*$/.test(line.trimStart().slice(marker.length))) {
       if (fenceUncertain) {
         // Closed at its own indentation: the only uncertainty so far is resolved.
-        if (line.slice(0, line.indexOf(marker)) === fenceIndent) { uncertainFrom = Infinity; uncertainWhy = null; }
+        // A less-indented line inside can end a list item and the fence with it.
+        if (!fenceBroken && line.slice(0, line.indexOf(marker)) === fenceIndent) { uncertainFrom = Infinity; uncertainWhy = null; }
         fenceUncertain = false;
       }
       fence = null;
-    }
+    } else if (fenceUncertain && line.trim() && !line.startsWith(fenceIndent)) fenceBroken = true;
     return '';
   });
   return { raw, lines, uncertainFrom, uncertainWhy };
@@ -202,7 +208,7 @@ export function managedState(text) {
   const ambiguous = (line, reason) => ({ state: 'changed', line, ambiguous: true, reason });
   if (candidates.length && /\r(?!\n)/.test(text)) return ambiguous(candidates[0] + 1, 'the file uses bare carriage-return line endings');
   // One pair holding exactly the current block needs no write, so no doubt can make it unsafe.
-  if (candidates.length === 2 && lines[candidates[0]] && lines[candidates[1]] && raw.slice(candidates[0], candidates[1] + 1).map(line => line.trimEnd()).join('\n') === managedBlock) {
+  if (candidates.length === 2 && candidates[1] < uncertainFrom && lines[candidates[0]] && lines[candidates[1]] && raw.slice(candidates[0], candidates[1] + 1).map(line => line.trimEnd()).join('\n') === managedBlock) {
     return { state: 'block', line: candidates[0] + 1, range: { open: candidates[0], close: candidates[1], lines } };
   }
   if (candidates.length && candidates.at(-1) >= uncertainFrom) {

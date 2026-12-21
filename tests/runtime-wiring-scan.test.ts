@@ -19,6 +19,13 @@ describe('AGENTS.md scan', () => {
     expect(state.ambiguous).toBe(true);
   });
 
+  // Group B fuzz: a marker at column one ends the list item, so its fence closes early
+  // and the second pair is code. The update must not write there.
+  it('leaves a list-item fence that a marker line breaks to the owner', () => {
+    const state = managedState("# Project\n\n- Setup notes\n  ```\n<!-- joycraft:managed -->\n- old Joycraft line\n<!-- /joycraft:managed -->\n  ```\n<!-- joycraft:managed -->\n- OWNER EXAMPLE TEXT\n<!-- /joycraft:managed -->\n");
+    expect(state.ambiguous).toBe(true);
+  });
+
   it('does not report a fenced copy of the current block as wired', () => {
     expect(managedState('```markdown\n' + managedBlock + '\n```\n').state).toBe('none');
   });
