@@ -9,7 +9,7 @@ import { applyRollback, BACK_TO_1X, formatRollback, planRollback } from './rollb
 import { GUARD_FLAG_HINT, guardQuestion, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { detectHost, HOST_LABELS, HOSTS, parseHosts, type Host } from './payload.js';
 import { openQueueLines, openQueues } from './open-queues.js';
-import { applyPaths, formatPaths, moveOffer, planPaths, type PathsPlan } from './layout.js';
+import { applyPaths, askMove, formatPaths, moveOffer, planPaths, type PathsPlan } from './layout.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(__dirname, '..', 'package.json'), 'utf-8'));
@@ -242,8 +242,8 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     writePaths(managedBlock?.backup);
     if (upgrade) recordVersion(root, plan.to.joycraft);
     const wiring = await checkWiring(root);
-    out(opts.json, { status: 'noop', exitCode: 0, ...(pathsWrite ? { joycraftYaml: { create: pathsWrite.create, paths: pathsWrite.paths } } : {}), ...(moveLines.length ? { moveOffer: moveLines } : {}), version: plan.to.joycraft, hosts, plan, wiring, ...(managedBlock ? { managedBlock } : {}) },
-      [`Joycraft ${plan.to.joycraft} is up to date for ${hosts.join(', ')}.`, ...formatManagedBlock(managedBlock), ...pathsDone(pathsWrite), ...formatWiring(wiring), ...moveLines].join('\n'));
+    out(opts.json, { status: 'noop', exitCode: 0, ...(pathsWrite ? { joycraftYaml: { create: pathsWrite.create, paths: pathsWrite.paths } } : {}), ...(moveLines.length ? { moveOffer: askMove(moveLines) } : {}), version: plan.to.joycraft, hosts, plan, wiring, ...(managedBlock ? { managedBlock } : {}) },
+      [`Joycraft ${plan.to.joycraft} is up to date for ${hosts.join(', ')}.`, ...formatManagedBlock(managedBlock), ...pathsDone(pathsWrite), ...formatWiring(wiring), ...askMove(moveLines)].join('\n'));
     return;
   }
   if (opts.yes && !opts.json && openLines.length) console.log(openLines.join('\n'));
@@ -255,7 +255,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   const managedBlock = upgrade ? await refreshManagedBlock(root, { backup: result.backup }) : null;
   writePaths(result.backup ?? managedBlock?.backup);
   const wiring = await checkWiring(root);
-  out(opts.json, { status: 'applied', exitCode: 0, ...(pathsWrite ? { joycraftYaml: { create: pathsWrite.create, paths: pathsWrite.paths } } : {}), ...(moveLines.length ? { moveOffer: moveLines } : {}), version: plan.to.joycraft, hosts, ...result, wiring, ...(managedBlock ? { managedBlock } : {}), ...(upgrade ? { openQueues: open } : {}), removedHosts: plan.removedHosts }, [
+  out(opts.json, { status: 'applied', exitCode: 0, ...(pathsWrite ? { joycraftYaml: { create: pathsWrite.create, paths: pathsWrite.paths } } : {}), ...(moveLines.length ? { moveOffer: askMove(moveLines) } : {}), version: plan.to.joycraft, hosts, ...result, wiring, ...(managedBlock ? { managedBlock } : {}), ...(upgrade ? { openQueues: open } : {}), removedHosts: plan.removedHosts }, [
     `${installed ? 'Updated' : 'Installed'} Joycraft ${plan.to.joycraft} for ${hosts.join(', ')}: ${result.written.length} written, ${result.removed.length} removed.`,
     ...plan.removedHosts.map((host) => `Removed Joycraft for ${HOST_LABELS[host]} (${host}).`),
     ...(result.backup ? [`Previous files are in ${result.backup}/.`] : []),
@@ -266,7 +266,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     ...pathsDone(pathsWrite),
     ...(installed || wiring?.findings.length ? [] : ['Next: open your coding agent here and say what you want to build. Joycraft sets up the rest.']),
     ...formatWiring(wiring),
-    ...moveLines,
+    ...askMove(moveLines),
   ].join('\n'));
 }
 

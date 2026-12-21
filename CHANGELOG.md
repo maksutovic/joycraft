@@ -138,8 +138,8 @@ warnings visible and withholds archive readiness.
 - The update plan offers the move to `joycraft/` as a separate step. It lists the
   `git mv` commands and the files it rewrites: `joycraft.yaml`, the lines in
   `AGENTS.md` and `CLAUDE.md` that name the folders, and links in the context
-  pages. A printed line tells the agent that ran the update to tell the user
-  about the move and ask once. `layout.mjs move --yes` moves;
+  pages. After an applied update, the output ends with one question about the
+  move, for the agent to ask word for word. `layout.mjs move --yes` moves;
   `layout.mjs move --decline` stops the offer. The move refuses while a feature
   has a spec queue.
 - `paths.readOnly` in `joycraft.yaml` lists folders that people keep by hand,
