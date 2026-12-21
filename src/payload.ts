@@ -116,18 +116,33 @@ export function renderAntigravityAgent(content: string): string {
   return `---\n${outLines.join('\n')}\n---\n${body.replaceAll('.claude/skills/', '.agents/skills/')}`;
 }
 
+/**
+ * A Claude Code agent definition as GitHub Copilot CLI reads it from `.claude/agents/`.
+ * Copilot passes `model: inherit` through as a model name and refuses to start the agent
+ * ("The requested model is not supported"); without the field it uses the session's model,
+ * and Claude Code falls back to its default subagent model, which is the parent's.
+ */
+export function renderCopilotAgent(content: string): string {
+  const match = /^(---\r?\n)([\s\S]*?\r?\n)(---\r?\n[\s\S]*)$/.exec(content);
+  if (!match) return content;
+  return match[1] + match[2].replace(/^model:[ \t]*inherit[ \t]*\r?\n/m, '') + match[3];
+}
+
 /** Antigravity's optional wave loop: its skill, controller and wave agents. No other host installs them. */
 const ANTIGRAVITY_ONLY = /^(?:\.agents\/skills\/joycraft-wave\/|\.joycraft\/runtime\/wave-ctl\.mjs$|\.joycraft\/templates\/antigravity\/)/;
 
 /**
  * Where each payload file goes for the chosen hosts. Every host but Claude Code
  * reads `.agents/skills/`; Claude Code reads `.claude/skills/` and its agents;
+ * when Copilot CLI is chosen too, it reads those agents, so they omit `model: inherit`;
  * Antigravity also receives translated custom subagents in `.agents/agents/`
  * and the wave files.
  */
 export function filesForHosts(hosts: readonly Host[], root = payloadRoot(), pin = readPin(root)): PlannedFile[] {
   const claude = hosts.includes('claude');
   const antigravity = hosts.includes('antigravity');
+  // Copilot CLI also loads the custom agents that Claude Code's install writes to `.claude/agents/`.
+  const copilot = hosts.includes('copilot');
   const shared = hosts.some((host) => host !== 'claude');
   const emittedAntigravityAgents = new Set<string>();
   const out: PlannedFile[] = [];
@@ -143,7 +158,7 @@ export function filesForHosts(hosts: readonly Host[], root = payloadRoot(), pin 
         out.push({ path, source, bytes: text });
       }
     } else if (source.startsWith('.claude/agents/')) {
-      if (claude) out.push({ path: source, source, bytes });
+      if (claude) out.push({ path: source, source, bytes: copilot && source.endsWith('.md') ? Buffer.from(renderCopilotAgent(bytes.toString('utf8'))) : bytes });
       if (antigravity) {
         const path = source.replace(/^\.claude\/agents\//, '.agents/agents/');
         emittedAntigravityAgents.add(path);
