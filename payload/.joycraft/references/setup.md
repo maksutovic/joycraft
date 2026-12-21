@@ -267,22 +267,20 @@ worktree/bootstrap home and its conventions. If neither exists, setup may create
 create a worktree document for a non-Git or explicitly serial project, or use
 it to turn setup into a questionnaire.
 
-Create a worker worktree before setup. Its first action, before editing or UI
-work, is to inspect the manifest, lockfile, and documented commands from inside
-that new worktree. A manifest command or observed lockfile can identify a
+Create a worker worktree before setup. From inside it, first inspect the
+manifest, lockfile and documented commands, before any edit or UI work. A manifest command or observed lockfile can identify a
 dependency bootstrap such as `pnpm install --frozen-lockfile`. Run a dependency
 command only when the current request authorizes it. Do not infer that a
 package manager, cache, port, browser, or other host feature exists because
 another worktree had one.
 
-Use a gitignored file only when an explicit project allowlist names its
-path. The project owner may authorize copying an allowed path from the
-same project's coordinator through an explicit copy step. Do not copy files by default, including secrets,
-credentials, browser profiles, or host configuration.
+Use a gitignored file only when a project allowlist names its path; the owner
+may authorize an explicit copy of it from the coordinator. Copy nothing by
+default: no secrets, credentials, browser profiles or host configuration.
 
 Keep each worker's `node_modules`, build caches such as `.next`, runtime state,
-development-server port, and browser session separate. An immutable
-package-manager download/store cache may be shared when the project allows it.
+development-server port and browser session separate. The project may allow a
+shared immutable package-manager store.
 Before concurrent workers use a scarce project resource, follow the project's
 resource-lease convention and record the owner, resource, and release condition.
 If no lease convention or isolated alternative exists, treat the shared resource
@@ -307,9 +305,8 @@ update their existing home; [knowledge.md](knowledge.md) owns how each fact is
 routed, changed in place and kept current.
 
 Outside setup's interview, ask only for missing human knowledge that materially
-changes the next action. Prefer one short contextual question and continue
-independent work while it is pending. Do not generate a questionnaire or start
-building an imagined app.
+changes the next action. Ask one short question and continue independent work
+meanwhile. Write no questionnaire and build no imagined app.
 
 Use the project’s existing interaction home for a choice. Ask a question with
 options in the user's question style ([asking questions](artifacts.md#asking-questions)),
@@ -322,7 +319,7 @@ Step 5 of [Set up the context map](#set-up-the-context-map) is the finish
 check; also check that command claims match their cited source. Setup does not
 change credentials, install dependencies, or replace the user's workflow.
 When `.joycraft/installation.json` lists the `claude` host, offer the [gates](gates.md) once, in one line; turn them on only on the user's yes.
-When `.joycraft/installation.json` lists `antigravity`, note in one line that `joycraft-wave` reviews default to `flash`, escalating on high-risk diffs ([settings](settings.md)).
+When `.joycraft/installation.json` lists `antigravity`, note in one line that `joycraft-wave` reviews default to `flash`, escalating on high-risk diffs ([settings](settings.md)). A headless `agy` queue needs a long timeout: 2 specs took about 13 minutes in trials, as agy wakes the coordinator when its subagents finish.
 When `node .joycraft/runtime/archive.mjs ignore --check` prints `missing`, ask once whether search should skip the archive; rerun it with `--apply` on a yes, `--decline` on a no.
 When `node .joycraft/runtime/entry-check.mjs` reports `gate-rule` and `node .joycraft/runtime/cleanup.mjs gate-rule --check` prints `unset`, show the findings once with the before-and-after rewrite ([cleanup](cleanup.md)) as one question. Rewrite on a yes, and record the answer with `cleanup.mjs gate-rule --record rewritten` or `--record kept`.
 When the project already uses a doc or code checker (vale, or knip through a wrapper that prints `path:line: message`), offer once to add it to `checks:` ([settings](settings.md)).
