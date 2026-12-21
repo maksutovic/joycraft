@@ -10,13 +10,13 @@
       "decisionId": "presentation",
       "images": [
         {
-          "path": "docs/features/example-feature/screens/rows.png",
+          "path": "joycraft/features/example-feature/screens/rows.png",
           "label": "Compact rows",
           "alt": "Example collection rendered as compact rows",
           "caption": "Best when scan speed matters."
         },
         {
-          "path": "docs/features/example-feature/screens/cards.png",
+          "path": "joycraft/features/example-feature/screens/cards.png",
           "label": "Visual cards",
           "alt": "Example collection rendered as visual cards",
           "caption": "Best when imagery carries the choice."
@@ -26,7 +26,7 @@
   ],
   "reviews": [
     {
-      "path": "docs/features/example-feature/specs/review-1.report.json",
+      "path": "joycraft/features/example-feature/specs/review-1.report.json",
       "title": "Recorded implementation review"
     }
   ]

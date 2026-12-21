@@ -195,7 +195,7 @@ describe('queue-check gate-in-spec chains, scope and comment (1.9.1 spec 4)', ()
 // sl1-05: one refusal names every bad kind with the word to use; the template shows each kind.
 describe('queue-check verification input kinds (sl1-05)', () => {
   const template = join(__dirname, '..', 'payload', '.joycraft', 'templates', 'queue.json');
-  const templateFolder = 'docs/features/example-feature';
+  const templateFolder = 'joycraft/features/example-feature';
   const templateQueue = `${templateFolder}/specs/.joycraft-spec-queue.json`;
   function templated(edit: (body: string) => string) {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-queue-kinds-')));

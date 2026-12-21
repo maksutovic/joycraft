@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { archiveFeature, archivedPaths } from './archive.mjs';
 import { promiseChecks, tidyVerify } from './cleanup.mjs';
-import { readConfig, workPaths } from './config.mjs';
+import { readConfig, readOnlyRefusal, readOnlyRoot, workPaths } from './config.mjs';
 import { readLease, release } from './coordinator.mjs';
 import { templateArgv } from './dispatch-start.mjs';
 import { commandSpawn, evidenceEnv } from './evidence.mjs';
@@ -252,6 +252,22 @@ function hasQueue(root, file, git, born) {
     || (born && run(root, ['ls-tree', '--name-only', 'HEAD', '--', literal])));
 }
 
+/**
+ * A change in a read-only folder (paths.readOnly) stops a close: Joycraft never commits an
+ * edit there. Each line names the file, the undo and the report the owner gets instead.
+ */
+function readOnlyChanges(root, paths) {
+  if (!paths.readOnly?.length) return [];
+  const names = args => { try { return execFileSync('git', [...args, '-z'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).split('\0').filter(Boolean); } catch { return []; } };
+  const files = [...names(['diff', '--name-only']), ...names(['diff', '--cached', '--name-only']), ...names(['ls-files', '--others', '--exclude-standard'])];
+  const found = [];
+  for (const file of new Set(files)) {
+    const folder = readOnlyRoot(paths, file);
+    if (folder) found.push(`${readOnlyRefusal(file, folder)} Undo the change (git restore --staged --worktree -- ${file}, or delete a new file), then close again.`);
+  }
+  return found;
+}
+
 /** Every reason to stop, found before any change. `hard` problems stop even with --accept. */
 function problems(root, { slug, accept }, paths, git, born) {
   const briefPath = `${paths.features}/${slug}/brief.md`;
@@ -287,6 +303,7 @@ function problems(root, { slug, accept }, paths, git, born) {
     else if (/^(?:fail(?:ed)?|block(?:ed)?)\b/i.test(look)) soft.push(`The look failed: ${look}. Fix what it found and look again.`);
   }
   if (existsSync(path.join(root, target))) hard.push(`${target}/ already exists.`);
+  if (git) hard.push(...readOnlyChanges(root, paths));
   if (git && !hard.length) {
     const source = `${paths.features}/${slug}`;
     const inFolder = file => file === source || file.startsWith(`${source}/`);
@@ -411,6 +428,7 @@ function featureProblems(root, options, paths, git) {
   if (!git) found.push('This folder is not a Git repository; the feature close commits.');
   else {
     const dirty = run(root, ['status', '--porcelain', '--untracked-files=all']).split('\n').filter(Boolean);
+    found.push(...readOnlyChanges(root, paths));
     if (dirty.length) found.push(`The tree has ${dirty.length} uncommitted ${dirty.length === 1 ? 'change' : 'changes'} (git status --porcelain). The approved queue covers local commits of its own files: commit them by file name on the feature branch, with no question. Set aside or report any other change. Then close again.`);
     if (!hasIdentity(root)) found.push('Git has no user name and email. Set them with `git config user.name` and `git config user.email`.');
   }

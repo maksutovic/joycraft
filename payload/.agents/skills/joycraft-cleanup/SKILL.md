@@ -39,7 +39,8 @@ Read [cleanup reference](../../../.joycraft/references/cleanup.md) first.
 
 Follow the reference: the steps, in order. Code proves what is implemented,
 not what was intended. Never delete a context page to clear a finding; merge
-or redirect it.
+or redirect it. A `readOnly` finding (`paths.readOnly`) is the owner's: never
+edit, move or delete that page; list it for the owner.
 
 ## Gate lines
 

@@ -159,6 +159,8 @@ describe('tidy review fixes', () => {
 describe('tidy 1.9.1 cleanup fixes', () => {
   it('[AC:spec-3-1] new-doc skips a backlog* file under the docs root, in any case; other new docs still count', () => {
     const root = repo();
+    // docs/context on main makes this a 1.x layout: the docs root is docs/.
+    commit(root, 'docs/context/a.md', 'context', daysAgo(30));
     git(root, ['checkout', '-q', '-b', 'feature']);
     for (const file of ['docs/backlog.md', 'docs/Backlog-2026.md', 'docs/guides/x.md']) put(join(root, file), '# x\n');
     git(root, ['add', '.']); git(root, ['commit', '-q', '-m', 'docs']);
@@ -171,6 +173,7 @@ describe('tidy 1.9.1 cleanup fixes', () => {
     put(join(root, '.joycraft/runtime/.keep'), '');
     put(join(root, 'joycraft.yaml'), 'checks:\n  - name: lint\n    run: sh lint.sh\n');
     put(join(root, 'lint.sh'), 'echo "docs/guides/x.md:2: Use the active voice."\n');
+    put(join(root, 'docs/context/a.md'), '# a\n');
     git(root, ['add', '.']); git(root, ['commit', '-q', '-m', 'setup']);
     git(root, ['checkout', '-q', '-b', 'feature']);
     put(join(root, 'docs/guides/x.md'), '# x\n');
@@ -189,6 +192,8 @@ describe('tidy 1.9.1 cleanup fixes', () => {
 describe('tidy 1.9.2 backlog folder in any case', () => {
   it('[AC:spec-2-2] new-doc skips a file in a backlog folder of any letter case; other new docs still count', () => {
     const root = repo();
+    // docs/context on main makes this a 1.x layout: the docs root is docs/.
+    commit(root, 'docs/context/a.md', 'context', daysAgo(30));
     git(root, ['checkout', '-q', '-b', 'feature']);
     for (const file of ['docs/Backlog/x.md', 'docs/BACKLOG/y.md', 'docs/notes/backlog/z.md', 'docs/guides/x.md']) put(join(root, file), '# x\n');
     git(root, ['add', '.']); git(root, ['commit', '-q', '-m', 'docs']);

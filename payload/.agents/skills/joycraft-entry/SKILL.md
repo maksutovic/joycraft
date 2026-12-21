@@ -103,7 +103,7 @@ with no options.
 
 **Use the project's folders.** If `joycraft.yaml` exists, run
 `node .joycraft/runtime/config.mjs` and use its `paths` wherever Joycraft guidance
-says `docs/features`, `docs/archive` or `docs/context`.
+says `joycraft/features`, `joycraft/archive` or `joycraft/context`.
 
 **Change settings when asked.** To move Joycraft's folders, run something after
 archive (a wiki sync), map code to a context page, connect

@@ -7,14 +7,14 @@ import { boundQueueForSubject, briefDecisionRecords, canonical, featureFolderMat
 import { validateEvidence } from './evidence.mjs';
 import { validateOwnerAcceptance, validateWaiver } from './completion.mjs';
 import { docsRoot, projectRoot } from './cleanup.mjs';
-import { readConfig, workPaths } from './config.mjs';
+import { readConfig, readOnlyRoot, workPaths } from './config.mjs';
 import { isTestPath } from './test-changes.mjs';
 
 const featureName = value => {
   requireValue(typeof value === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(value), 'Feature must be a lowercase slug');
   return value;
 };
-// Folders come from joycraft.yaml (paths.features / paths.archive); defaults are docs/features and docs/archive.
+// Folders come from joycraft.yaml (paths.features / paths.archive); defaults are joycraft/features and joycraft/archive (docs/ in a 1.x project).
 // A feature folder is named for its queue feature, optionally after a YYYY-MM-DD- date.
 const archivePath = (root, folder) => `${workPaths(root).archive}/${folder}`;
 const featurePath = (root, folder) => `${workPaths(root).features}/${folder}`;
@@ -769,7 +769,8 @@ function relinkLive(root, plan) {
       if (names.test(text)) result.namedInOtherFiles.push(file);
       continue;
     }
-    const editable = under(file, docs) && !under(file, features) && !evidence.has(file) && !entryFile(file);
+    // A read-only folder (paths.readOnly) is the owner's: its links are listed, never rewritten.
+    const editable = under(file, docs) && !under(file, features) && !evidence.has(file) && !entryFile(file) && !readOnlyRoot(paths, file);
     let changed = false, links = false;
     const lines = markdownLines(text).map(({ line, code }, index) => {
       if (code) return line;

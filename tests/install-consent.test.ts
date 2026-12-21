@@ -73,6 +73,8 @@ function wired1x(hosts = 'codex'): string {
   const dir = project();
   expect(run(dir, 'init', '.', '--harness', hosts, '--yes').status).toBe(0);
   setVersion(dir, '1.14.3');
+  // 1.x wrote no joycraft.yaml; its work folders are under docs/.
+  rmSync(join(dir, 'joycraft.yaml'));
   write(dir, 'docs/features/search/specs/.joycraft-spec-queue.json', queue);
   rmSync(join(dir, '.joycraft/runtime/scope.mjs'));
   return dir;

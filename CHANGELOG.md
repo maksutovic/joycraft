@@ -124,6 +124,28 @@ warnings visible and withholds archive readiness.
   13 minutes in trials.
 - `queue-check.mjs` reports `proof-tool-missing` when a queued spec declares a
   Lean proof and Lean 4 is not installed, and decompose tells the user.
+- A new install keeps Joycraft's working files in `joycraft/features`,
+  `joycraft/archive` and `joycraft/context`, not in `docs/`. Install writes
+  these three paths in `joycraft.yaml`, so other tools that read the file find them.
+- Update moves no file. When `joycraft.yaml` has no paths, update writes the
+  folders the project uses now (for a 1.x project, `docs/features`,
+  `docs/archive` and `docs/context`), with a backup. A project with no
+  `joycraft.yaml` and these `docs/` folders keeps them.
+- The update plan offers the move to `joycraft/` as a separate step. It lists the
+  `git mv` commands and the files it rewrites: `joycraft.yaml`, the lines in
+  `AGENTS.md` and `CLAUDE.md` that name the folders, and links in the context
+  pages. The agent asks the user. `layout.mjs move --yes` moves;
+  `layout.mjs move --decline` stops the offer. The move refuses while a feature
+  has a spec queue.
+- `paths.readOnly` in `joycraft.yaml` lists folders that people keep by hand,
+  for example `[Wiki]`. Joycraft reads and maps their pages. It never edits,
+  moves or deletes them: tidy and cleanup report a stale page there for the
+  owner, `tidy --verify` and close refuse an edit there, age-out and archive
+  links skip them, and the context helper marks their results and writes no
+  report there. `config.mjs --writable <path>` tells an agent if it may edit a page.
+- Setup asks once whether the project has a folder of hand-kept docs and records
+  it in `paths.readOnly`. Setup creates `project.md` only when `AGENTS.md` or a
+  read-only page does not already state the project's purpose.
 - To go back: `npx joycraft@1.14.3 update . --yes`. 1.x receives no more releases.
   In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
   `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.

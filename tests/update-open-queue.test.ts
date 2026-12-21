@@ -26,6 +26,8 @@ const installed = () => {
   const dir = project();
   write(dir, 'AGENTS.md', '# App\n');
   expect(run(dir, 'init', '.', '--harness', 'claude', '--yes').status).toBe(0);
+  // A 1.x install: no joycraft.yaml, work folders under docs/.
+  rmSync(join(dir, 'joycraft.yaml'));
   return dir;
 };
 /** An older install: one Joycraft-owned file edited, so update has work to do. */

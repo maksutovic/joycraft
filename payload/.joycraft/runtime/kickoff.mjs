@@ -4,16 +4,18 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { defaults, workPaths } from './config.mjs';
 
 // The kickoff captures a founder's context in a bare project. The agent runs the
 // conversation; this helper keeps the parts that must not drift: detection, the
 // verbatim notes, the question budget, and the write rules.
-export const notesPath = 'docs/context/kickoff-notes.md';
+/** The verbatim kickoff notes, in the project's context folder (paths.context). */
+export const notesPath = root => { try { return `${workPaths(root).context}/kickoff-notes.md`; } catch { return `${defaults.paths.context}/kickoff-notes.md`; } };
 export const statePath = '.joycraft/local/kickoff.json';
 export const topics = ['users-and-purpose', 'first-outcome', 'constraints', 'stack', 'non-goals', 'undecided'];
 export const questionsPerRound = 3;
 // Files a kickoff may create: knowledge homes and host entry files, never a manifest or source.
-const knowledgeFile = /^(docs\/.+\.md|AGENTS\.md|CLAUDE\.md|GEMINI\.md|\.github\/copilot-instructions\.md)$/;
+const knowledgeFile = /^((?:docs|joycraft)\/.+\.md|joycraft\.yaml|AGENTS\.md|CLAUDE\.md|GEMINI\.md|\.github\/copilot-instructions\.md)$/;
 const skipDirs = new Set(['node_modules', '.git']);
 
 const read = file => { try { return readFileSync(file, 'utf8'); } catch { return null; } };
@@ -31,10 +33,10 @@ function files(root, dir = '') {
   return out.sort();
 }
 
-/** Bare: nothing outside docs/, README*, LICENSE*, host entry files and dotfiles. */
+/** Bare: nothing outside docs/, joycraft/, joycraft.yaml, README*, LICENSE*, host entry files and dotfiles. */
 export function detectBare(root) {
   const source = files(root).filter(file => !file.split('/').some(part => part.startsWith('.'))
-    && !file.startsWith('docs/') && !/^(README|LICENSE|AGENTS\.md$|CLAUDE\.md$|GEMINI\.md$)/i.test(file));
+    && !file.startsWith('docs/') && !file.startsWith('joycraft/') && file !== 'joycraft.yaml' && !/^(README|LICENSE|AGENTS\.md$|CLAUDE\.md$|GEMINI\.md$)/i.test(file));
   return { bare: source.length === 0, source: source.slice(0, 5) };
 }
 
@@ -76,7 +78,7 @@ export function startKickoff(root) {
 
 /** Append one user message verbatim; summarizing happens elsewhere, at the end. */
 export function appendNote(root, text) {
-  const file = path.join(root, notesPath);
+  const file = path.join(root, notesPath(root));
   if (!existsSync(file)) {
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, '# Kickoff notes\n\nThe user\'s own words from the project kickoff, verbatim and in order. Summaries live in the linked context files.\n');
@@ -144,7 +146,7 @@ export function summary(root) {
     const text = readFileSync(path.join(root, file), 'utf8');
     if (state.before[file] === hash(text)) continue;
     const headings = [...text.matchAll(/^#{2,3} (.+)$/gm)].map(match => match[1]).filter(heading => heading !== 'Sources');
-    const what = file === notesPath ? [`${text.split('\n---\n').length - 1} message(s), verbatim`]
+    const what = file === notesPath(root) ? [`${text.split('\n---\n').length - 1} message(s), verbatim`]
       : headings.length ? [headings.slice(0, 6).join(', ')] : [text.split('\n').find(line => line.trim() && !line.startsWith('#'))?.slice(0, 100) ?? ''];
     lines.push(`- ${file}${file in state.before ? ' (edited)' : ' (new)'}: ${what.join(' ')}`);
   }
@@ -165,8 +167,8 @@ export async function main(argv = process.argv.slice(2)) {
   requireDir(root);
   let result;
   if (command === 'detect') result = { ...detectBare(root), git: gitState(root).git, offer: shouldOffer(root, { requested: flags['--requested'] === true }) };
-  else if (command === 'start') { startKickoff(root); result = { started: true, notes: notesPath }; }
-  else if (command === 'note') { appendNote(root, readFileSync(0, 'utf8')); result = { appended: notesPath }; }
+  else if (command === 'start') { startKickoff(root); result = { started: true, notes: notesPath(root) }; }
+  else if (command === 'note') { appendNote(root, readFileSync(0, 'utf8')); result = { appended: notesPath(root) }; }
   else if (command === 'round') result = nextRound(root, { answered: (flags['--answered'] ?? '').split(',').filter(Boolean), enough: flags['--enough'] === true });
   else if (command === 'check') {
     const problems = checkKickoff(root);

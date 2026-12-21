@@ -165,7 +165,7 @@ describe('close.mjs', () => {
     const root = project();
     const none = runClose(root, 'title', '-m', 'feat: x', '--accept');
     expect(none.status).toBe(2);
-    expect(none.stderr).toContain('There is no brief at docs/features/title/brief.md.');
+    expect(none.stderr).toContain('There is no brief at joycraft/features/title/brief.md.');
     put(join(root, 'docs/features/title/brief.md'), brief(marked));
     put(join(root, 'docs/features/other/brief.md'), brief(marked));
     put(join(root, 'scratch.txt'), 'x\n');

@@ -66,7 +66,7 @@ describe('joycraft.yaml tests section', () => {
     }
     const defaults = run(fixture());
     expect(defaults.status, defaults.stderr).toBe(0);
-    expect(JSON.parse(defaults.stdout).paths).toEqual({ features: 'docs/features', archive: 'docs/archive', context: 'docs/context' });
+    expect(JSON.parse(defaults.stdout).paths).toEqual({ features: 'joycraft/features', archive: 'joycraft/archive', context: 'joycraft/context', readOnly: [] });
   });
 });
 

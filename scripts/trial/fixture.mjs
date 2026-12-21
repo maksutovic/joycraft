@@ -7,7 +7,9 @@
 // It packs the branch, then makes two Git projects with a tiny sample app:
 //   fresh/    the branch installed with `init`
 //   upgrade/  the published release installed first, then updated to the branch
-// and prints a short checklist. The folder stays until you delete it.
+//             (with a 1.x knowledge page in docs/context, which must stay there)
+// It checks the folder layout: fresh/ records joycraft/ paths in joycraft.yaml,
+// upgrade/ records its docs/ paths and nothing moved. Then it prints a short checklist. The folder stays until you delete it.
 //
 // Usage: node scripts/trial/fixture.mjs [--base <dir>]   (default: the OS temp folder)
 import { execFileSync } from 'node:child_process';
@@ -52,6 +54,27 @@ function sampleApp(dir) {
   commit(dir, 'chore: sample app');
 }
 
+const WORK = ['features', 'archive', 'context'];
+/** The folders joycraft.yaml records, by key (a line `  <key>: <folder>`). */
+function recordedPaths(dir) {
+  const file = path.join(dir, 'joycraft.yaml');
+  const text = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  return Object.fromEntries(WORK.map(key => [key, new RegExp(`^\\s+${key}:\\s*(\\S+)`, 'm').exec(text)?.[1] ?? null]));
+}
+
+/** Layout problems: fresh/ must record joycraft/, upgrade/ must keep docs/ in place. */
+export function layoutProblems(fresh, upgrade) {
+  const problems = [];
+  const [now, kept] = [recordedPaths(fresh), recordedPaths(upgrade)];
+  for (const key of WORK) {
+    if (now[key] !== `joycraft/${key}`) problems.push(`fresh/joycraft.yaml records ${key}: ${now[key]}, not joycraft/${key}`);
+    if (kept[key] !== `docs/${key}`) problems.push(`upgrade/joycraft.yaml records ${key}: ${kept[key]}, not docs/${key}`);
+  }
+  if (!existsSync(path.join(upgrade, 'docs/context/app.md'))) problems.push('upgrade/docs/context/app.md moved or is gone');
+  if (existsSync(path.join(upgrade, 'joycraft'))) problems.push('the update made upgrade/joycraft/ without a yes');
+  return problems;
+}
+
 function commit(dir, message) {
   sh('git', ['add', '-A'], dir);
   sh('git', ['-c', 'user.name=Joycraft fixture', '-c', 'user.email=fixture@localhost', 'commit', '-q', '-m', message], dir);
@@ -88,6 +111,10 @@ export async function setupFixture({
   const upgrade = path.join(folder, 'upgrade');
   mkdirSync(upgrade);
   sampleApp(upgrade);
+  // A 1.x project keeps its knowledge in docs/context.
+  mkdirSync(path.join(upgrade, 'docs/context'), { recursive: true });
+  writeFileSync(path.join(upgrade, 'docs/context/app.md'), '# App\n\nThe app adds numbers.\n');
+  commit(upgrade, 'docs: app context');
   try {
     await publishedInstall(upgrade);
   } catch (error) {
@@ -96,10 +123,12 @@ export async function setupFixture({
   commit(upgrade, 'chore: install the published Joycraft');
   // The fixture stands in for the user's yes to a major update.
   await cli(['update', '.', '--yes', '--major'], upgrade);
+  const layout = layoutProblems(fresh, upgrade);
+  if (layout.length) throw new Error(`Layout check failed: ${layout.join('; ')}. Fixture left in ${folder}.`);
 
   log(`Fixture ready: ${folder}`);
   for (const line of [
-    `Branch build ${version} is installed in fresh/ (init) and upgrade/ (published release, then update).`,
+    `Branch build ${version} is installed in fresh/ (init, joycraft/ folders) and upgrade/ (published release, then update; docs/ kept).`,
     '1. In fresh/, open your agent and run one small job (for example: "add a subtract function").',
     '2. In upgrade/, run one short feature: a brief, 2 specs, review and session end.',
     '3. Check that each new rule in the release notes shows up and nothing old breaks.',

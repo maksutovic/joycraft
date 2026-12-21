@@ -63,6 +63,15 @@ describe('archive rewrites live links', () => {
     expect(readFileSync(join(root, 'docs/notes/n.md'), 'utf8')).toBe(note);
   });
 
+  it('[AC:readonly-archive] a page in a read-only folder (paths.readOnly) under the docs root keeps its link and is listed', () => {
+    const wiki = '# Wiki\n\nSee [the brief](../features/x/brief.md).\n';
+    const root = fixture({ 'docs/wiki/page.md': wiki, 'joycraft.yaml': 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n  readOnly: [docs/wiki]\n' });
+    const result = apply(root);
+    expect(readFileSync(join(root, 'docs/wiki/page.md'), 'utf8')).toBe(wiki);
+    expect(result.links.rewritten).toEqual([]);
+    expect(result.links.namedInMarkdown).toEqual(['docs/wiki/page.md']);
+  });
+
   it('[AC:spec-7-3] a page inside the archive that links the feature folder is byte-identical after apply', () => {
     const old = '# Old\n\nSee [x](../../../features/x/brief.md).\n';
     const root = fixture({ 'docs/archive/old/feature/brief.md': old });

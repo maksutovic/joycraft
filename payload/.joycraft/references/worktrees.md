@@ -85,7 +85,7 @@ not write governing inputs or run cache-mutating runtime work there. The host
 must not claim a planned path as the actual root.
 
 Record project-specific bootstrap, ignored-file, disk, and resource requirements
-in `docs/context/worktrees.md` when that is the project's context home, or in
+in `joycraft/context/worktrees.md` when that is the project's context home, or in
 the existing context-map destination. Do not require a new record when no such
 facts are needed. The worker's first action after its tree exists is to run the
 documented bootstrap before edits, stateful runtime work, or packet preparation.

@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { parseYaml, readConfig } from './config.mjs';
+import { parseYaml, readConfig, readOnlyRefusal, readOnlyRoot } from './config.mjs';
 import { isObject, parseJson, requireValue } from './identity.mjs';
 import { namesCommand } from './queue-check.mjs';
 import { reviewLoopRange } from './review-tools.mjs';
@@ -470,8 +470,35 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
     }
   } catch { skipped.push({ check: 'unknown-worktree', reason: 'Not a Git repository.' }); }
 
+  markReadOnly(findings, config.paths);
   const counts = Object.fromEntries([...new Set(findings.map(item => item.check))].map(check => [check, findings.filter(item => item.check === check).length]));
   return { config: config.source ?? 'defaults', paths: config.paths, counts, findings, skipped };
+}
+
+/**
+ * A finding in a read-only folder (paths.readOnly) is the owner's to fix: it is
+ * never fixable by an agent, and its fix says to report it.
+ */
+function markReadOnly(findings, paths) {
+  for (const item of findings) {
+    const folder = item.path && readOnlyRoot(paths, item.path);
+    if (!folder) continue;
+    item.readOnly = true;
+    if ('fixable' in item) item.fixable = false;
+    item.fix = readOnlyRefusal(item.path, folder);
+  }
+  return findings;
+}
+
+/** Pages in read-only folders that an entry file links or names: mapped, so tidy reads them for drift. */
+function readOnlyMapped(root, paths) {
+  if (!paths.readOnly?.length) return [];
+  const pages = new Set();
+  for (const file of entryNames.filter(name => existsSync(path.join(root, name)))) {
+    const { links, mentions } = references(file, readText(root, file) ?? '');
+    for (const ref of [...links, ...mentions]) if (ref.target.endsWith('.md') && readOnlyRoot(paths, ref.target) && existsSync(path.join(root, ref.target))) pages.add(ref.target);
+  }
+  return [...pages];
 }
 
 // tidy: drift that a stateless Git range caused, so session end can clean it.
@@ -528,9 +555,10 @@ const lockfiles = ['package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml',
 const codeShaped = (word, span) => !/^[A-Z]{1,4}$/.test(word)
   && (/[_\d]/.test(word) || /[A-Z]/.test(word.slice(1)) || new RegExp(`(?<![A-Za-z0-9_])${word}\\s*\\(`).test(span));
 
-/** Map-reached pages: the entry files and the context pages. */
-function mappedPages(root, { features, archive, context }) {
-  return [...entryNames.filter(file => existsSync(path.join(root, file))), ...markdownFiles(root, context, [features, archive])];
+/** Map-reached pages: the entry files, the context pages and the mapped pages of read-only folders. */
+function mappedPages(root, paths) {
+  const { features, archive, context } = paths;
+  return [...entryNames.filter(file => existsSync(path.join(root, file))), ...markdownFiles(root, context, [features, archive]), ...readOnlyMapped(root, paths)];
 }
 
 /**
@@ -556,11 +584,11 @@ function goneSymbols(root, config, range, read) {
   const hits = spawnSync('git', gitArgs(['grep', '-F', '-w', '-o', '-h', '-I', '-f', '-', range.head, ...notMarkdown]), { cwd: root, input: `${symbols.join('\n')}\n`, ...gitOptions });
   requireValue(hits.status === 0 || hits.status === 1, `git grep failed: ${hits.stderr}`);
   const alive = new Set(hits.stdout.split('\n'));
-  return named.filter(item => !alive.has(item.symbol)).map(({ file, line, symbol }) => ({
+  return markReadOnly(named.filter(item => !alive.has(item.symbol)).map(({ file, line, symbol }) => ({
     check: 'gone-symbol', path: file, line, symbol, fixable: !isEntry(file),
     detail: `Names ${symbol}, which this range removed from the code; no code at ${range.head.slice(0, 7)} has it.`,
     fix: isEntry(file) ? 'Report it: tidy never edits an entry file.' : 'Fix this line to name the current code, or remove it.',
-  }));
+  })), config.paths);
 }
 
 /** Findings the range caused. `read(file)` gives a page's text (the working tree by default). */
@@ -577,7 +605,7 @@ function rangeFindings(root, config, range, read = file => readText(root, file))
   }));
   const entryNamed = file => named.has(file);
   const added = git(root, ['diff', '--name-only', '--diff-filter=A', '-z', range.base, range.head, '--', docs]).split('\0')
-    .filter(file => file.endsWith('.md') && !inside(file, features) && !inside(file, archive)
+    .filter(file => file.endsWith('.md') && !inside(file, features) && !inside(file, archive) && !readOnlyRoot(config.paths, file)
       && !backlogFile(docs === '.' ? file : file.slice(docs.length + 1)) && !entryNamed(file));
   const groups = new Map();
   for (const file of added) { const folder = path.posix.dirname(file); groups.set(folder, [...(groups.get(folder) ?? []), file]); }
@@ -742,6 +770,7 @@ export function tidyReport({ root = process.cwd(), base, now = Date.now(), limit
   const all = quick ? [] : [...customChecks(root, config.checks, out.skipped), ...promiseChecks(root, config.paths.context, out.skipped, { timeout: promiseTimeout })];
   if (range.skipped) out.skipped.push({ check: 'tidy', reason: range.skipped });
   else all.push(...rangeFindings(root, config, range));
+  markReadOnly(all, config.paths);
   const rank = item => (inside(item.path, config.paths.context) ? 0 : 1);
   all.sort((a, b) => rank(a) - rank(b) || a.path.localeCompare(b.path) || (a.line ?? 0) - (b.line ?? 0));
   out.findings = all.slice(0, limit);
@@ -857,6 +886,8 @@ export function tidyVerify({ root = process.cwd(), base, now = Date.now() } = {}
   let lines = 0;
   for (const file of changed) {
     if (isEntry(file)) { out.refused.push({ path: file, reason: 'An entry file: tidy never edits one.' }); continue; }
+    const folder = readOnlyRoot(config.paths, file);
+    if (folder) { out.refused.push({ path: file, reason: readOnlyRefusal(file, folder) }); continue; }
     if (!named.has(file)) { out.refused.push({ path: file, reason: 'No fixable tidy finding names this file.' }); continue; }
     // Nothing staged, or all of it: then git commit -a and a staged commit hold the verified working tree.
     const [diff, staged] = [rawDiff(root, file, false), rawDiff(root, file, true)];
@@ -974,7 +1005,7 @@ export function ageOut({ root = process.cwd(), days, apply = false, now = Date.n
     const name = path.posix.basename(file);
     return file.endsWith('.md') && !entryNames.includes(name) && name !== 'CLAUDE.local.md' && !projectFiles.test(name)
       && !under(file).split('/').some(part => part.startsWith('.')) && !installed.has(file)
-      && ![features, archive, context].some(folder => inside(file, folder)) && !reached.has(file)
+      && ![features, archive, context, ...paths.readOnly].some(folder => inside(file, folder)) && !reached.has(file)
       && !backlogFile(under(file));
   };
   const tracked = entries.filter(({ file }) => working(file));

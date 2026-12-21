@@ -9,7 +9,7 @@ last_updated_by: Codex
 
 ## The code
 
-The package ships `dist/cli.js` (`bin`, built from `src/cli.ts`) and `payload/`. It has no library export (`main`). `src/` holds only the CLI: `cli`, `install-v1`, `payload`, `legacy-07`, `legacy-guard`, `route-hook` and `rollback`, plus the release descriptor `joycraft-release.json`. The 0.7 updater, its skill and template trees and their generators were removed; they are in the 0.7 git tags.
+The package ships `dist/cli.js` (`bin`, built from `src/cli.ts`) and `payload/`. It has no library export (`main`). `src/` holds only the CLI: `cli`, `install-v1`, `payload`, `layout` (the work folders in `joycraft.yaml` and the opt-in move offer), `legacy-07`, `legacy-guard`, `route-hook` and `rollback`, plus the release descriptor `joycraft-release.json`. The 0.7 updater, its skill and template trees and their generators were removed; they are in the 0.7 git tags.
 
 ## Install flow
 
