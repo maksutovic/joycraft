@@ -24,23 +24,23 @@ An optional `verification.changeScope` records an explicit full Git commit SHA i
 
 A requirement input may optionally declare exact `scope.anchors` or `scope.decisionIds`. Anchors bind complete named heading subtrees together with their ancestor context and non-decision document context; decision IDs bind complete stable JSON decision records. They may be combined for a canonical brief whose frontmatter contains a `decisions:` JSON array. A criterion may name such a record as `frontmatter.decisions.<id>`; an explicit `decisionIds` selector must include that ID. Heading-only scopes keep all frontmatter decisions governing. Pure JSON decision records support `decisionIds` only, so unsupported JSON heading anchors fail instead of being ignored. Anchor selection supports ATX (`#`) headings outside fenced code blocks; setext and linked headings are not selectors. A required criterion anchor must be included by an anchored scope. Missing or ambiguous selections stop the snapshot. Omit `scope` to bind the entire requirement file. Queue and reviewed-spec inputs cannot be narrowed. A heading or decision record is evidence of governing context, never a grant of human authority.
 
-Older reports without `subject.binding` retain their original whole-queue, whole-file freshness behavior. New reports must keep receipts in independently captured files: a mutable verification input cannot double as a receipt.
+Older reports without `subject.binding` keep whole-queue, whole-file freshness. A new report's receipts are separate captured files, never a mutable verification input.
 
-Use the original `implementationRevision` as provenance on a re-check while recomputing the bound current inputs. A report-only commit can therefore be compatible; changed, missing, or renamed inputs are not. The snapshot includes no permission to accept the work.
+On a re-check, keep the original `implementationRevision` as provenance; recompute the bound inputs. A report-only commit stays compatible; changed, missing or renamed inputs do not. The snapshot includes no permission to accept the work.
 
 ## Independent report and guarded acceptance
 
 The report must use the shared schema and bind its subject identity. It records the actual implementer/reviewer native identities, `independent: true` only when a separate reviewer context actually reviewed the work, scope review, flow evidence, receipts, limits, unresolved items, optional `findings`, and a PASS/FAIL/UNVERIFIED verdict.
 
-A native child can share its parent session. Supply `implementerActor` and `reviewer.actor` together, each with the observed `host`, `sessionId`, and the actual `agentId` when the host issued a child invocation ID. Preserve the matching legacy session fields. A root actor may omit `agentId`; a same-session child review needs its real distinct actor identity. Do not substitute a task name, worktree path, random UUID, or invented ID. Legacy reports without actor metadata still require distinct session IDs. An identity distinguishes invocations; it does not establish independent context or honest observations.
+A native child can share its parent session. Supply `implementerActor` and `reviewer.actor` together, each with the observed `host`, `sessionId`, and the actual `agentId` when the host issued a child invocation ID. Preserve the matching legacy session fields. A root actor may omit `agentId`; a same-session child review needs its real distinct actor identity. Do not substitute a task name, worktree path, random UUID, or invented ID. Legacy reports without actor metadata still require distinct session IDs. An identity tells invocations apart; it does not prove independence or honest observations.
 
-`finalize-review` (with `complete` retained as a compatibility alias) accepts only an `in-review` spec with a matching current subject, a PASS verdict, truthful independent-review attestation, reviewed scope, valid receipt hashes, and sufficient evidence for every declared criterion. Missing, nonzero, failed, or unverified required evidence cannot become passing verification. On success it updates the queue/spec status surfaces to `done` and records the accepted report digest.
+`finalize-review` (alias `complete`) accepts only an `in-review` spec with a matching current subject, a PASS verdict, truthful independent-review attestation, reviewed scope, valid receipt hashes, and sufficient evidence for every declared criterion. Missing, nonzero, failed, or unverified required evidence cannot become passing verification. On success it updates the queue/spec status surfaces to `done` and records the accepted report digest.
 
 A `follow-up` finding never blocks. A `blocking` or `decision-needed` finding refuses completion with exit 2 and names it; a held spec stays `in-review` and only its dependents wait. A malformed finding is refused with exit 2, naming the field; other report refusals exit 1. `status.mjs` lists as `questions` the follow-ups of accepted reports that the feature's `follow-ups.json` (`follow-ups.mjs`) does not record as handled, and the decision-needed findings of each `in-review` spec's latest current report.
 
-Finalizing the same accepted report again is idempotent; another report cannot silently replace it. Treat any nonzero exit as a rejected or incomplete operation; preserve the current status and report the actual reason.
+Finalizing the same accepted report again changes nothing; another report cannot replace it. Treat any nonzero exit as a refusal: keep the current status and report the reason.
 
-A queue-wide lock coordinates this helper's queue writes, not arbitrary editors or workers. It checks inputs and receipts before and after its two writes; keep the reviewed inputs stable during completion. Later edits require fresh review. Attestations cannot prevent manual bypass.
+A queue-wide lock coordinates only this helper's queue writes. It checks inputs and receipts before and after its two writes; keep reviewed inputs stable. Later edits require fresh review. Attestations cannot prevent manual bypass.
 
 ## Explicit owner acceptance of current findings
 
@@ -139,7 +139,7 @@ words (at least three; whitespace and line wraps are normalized).
   says.
 
 Limit: a review that ran before `waiver.json` existed is caught only by the
-folder guard. The waiver comes from the interview, so it exists before dispatch.
+folder guard.
 On success the queue entry records `waiver: { path, sha256 }`, plus
 `review: { path, sha256 }` for a report-backed completion, mutually exclusive
 with `acceptedReport` and `ownerAcceptance`. A waived spec counts as `done` for
@@ -152,8 +152,10 @@ emit one `joycraft-count: {"id":"live","executions":2}` line with the actual
 criterion ID and successful count. Match `executions` to that captured count.
 Exclude skips and fallback. Record environment and limits.
 
-Run `commands.proofs` independently. Check assumptions and the real application
-bridge. Report both observations together for that criterion alone. Repair and
+Run `commands.proofs` independently. Read the whole Lean model and the bridge
+test, and compare them line by line with the real implementation, as you judge a
+changed test. A model that differs from the code is FAIL even when Lean prints
+PASS. Report both observations together for that criterion alone. Repair and
 rerun with a fresh prefix. Never weaken a claim to pass.
 
 Captured PASS requires argv and a receipt whose last line is the footer of

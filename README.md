@@ -402,12 +402,14 @@ may hold only plain definitions and theorems: imports, notation, macros,
 instances, options and `#` commands are refused, because they could change
 what the statement means. The statement is read as one Lean proposition and may
 rely on one model definition, the code under test; list more in the proof's
-`subjects`. The run prints the proposition as Lean read it and the model
-definitions it relied on. The check proves exactly that proposition: read all of
+`subjects`. Each model name must be unique and must not reuse a Lean name, so a
+namespaced copy or a `where min` helper is refused. The run prints the
+proposition as Lean read it, the model definitions it relied on and their source. The check proves exactly that proposition: read all of
 it, including `≥` or `≤` where you expect `=`, and any top-level `→` or `∨`.
-"Relies on: none" means it does not constrain your code. This catches honest
-mistakes and the known ways a model file can grade itself; reviewers still read
-the model and check that each named definition is the code under test. The second
+"Relies on: none" means it does not constrain your code. The check is
+experimental: it catches honest mistakes, not a hostile model file. Reviewers
+read the whole model and bridge test and compare them line by line with the
+code; a model that differs from the code fails the review even when Lean passes. The second
 runs a focused test against the application. Both need current receipts. A
 failed run gives feedback for a repair and fresh attempt. Missing tools leave
 the claim unverified. The runtime help for `proof.mjs` includes a queue example.

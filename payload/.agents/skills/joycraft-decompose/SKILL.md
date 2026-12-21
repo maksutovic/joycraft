@@ -19,7 +19,7 @@ intermediate state and any promised persistence or recovery. When a fallback
 can hide zero use of a required capability, separate the two criteria.
 Give the live criterion `minExecutions: 1` or the agreed higher minimum.
 For requested proofs or consequential universal rules, isolate the invariant.
-Declare an experimental `proof` (see `node .joycraft/runtime/proof.mjs --help`)
+Declare an experimental `proof` (it catches honest mistakes, not a hostile model file; see `node .joycraft/runtime/proof.mjs --help`)
 only when the user asked for one and `lean --version` works; otherwise tell the
 user Lean is missing and offer a property or bounded test.
 Surface unsupported requests.

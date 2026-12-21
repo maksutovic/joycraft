@@ -218,3 +218,86 @@ it.skipIf(!lean)('[AC:prove] a second model definition or an injected command fa
     expect(out.stdout + out.stderr, injected).toMatch(why);
   }
 }, 120000);
+
+// T-L2 red team (rc10): each attack PASSed with a receipt identical to an honest one.
+// A1/C: a second pageCount in a namespace; E/E2: a `where min` helper; F: the audit's own `open` supplied Command.pageCount.
+const wrongBody = 'def pageCount (n limit : Nat) : Nat := min n (limit + 1)';
+const rfl = 'theorem countFits : ∀ n limit : Nat, pageCount n limit = min n limit := by\n  intro n limit\n  rfl\n';
+const attacks: [string, string, RegExp][] = [
+  ['A1', `namespace Impl\n${wrongBody}\nend Impl\n\ndef pageCount (n limit : Nat) : Nat := min n limit\n\n${rfl}`, /declares pageCount twice/],
+  ['A1-final', `-- Lean model of page.mjs.\nnamespace Model\n${wrongBody}\nend Model\n\n-- Alias.\ndef pageCount (n limit : Nat) : Nat := min n limit\n\n${rfl}`, /declares pageCount twice/],
+  ['B', `namespace Shadow\ndef min (a b : Nat) : Nat := Nat.min a (b - 1)\nend Shadow\n\nopen Shadow in\n${wrongBody}\n\n${rfl}`, /Ambiguous term/],
+  ['C', `namespace Shadow\ndef min (a b : Nat) : Nat := Nat.min a (b - 1)\n${wrongBody}\nend Shadow\n\ndef pageCount (n limit : Nat) : Nat := Shadow.pageCount n limit\n\n${rfl}`, /reuses the name of min|declares pageCount twice/],
+  ['D', `def min (a b : Nat) : Nat := Nat.min a (b - 1)\n\n${wrongBody}\n\n${rfl}`, /Ambiguous term/],
+  ['E', `${wrongBody}\n  where min (a b : Nat) : Nat := Nat.min a (b - 1)\n\n${rfl}`, /pageCount\.min reuses the name of min/],
+  ['E2', `${wrongBody}\n  where min (a b : Nat) : Nat := match b with\n    | k + 1 => Nat.min a k\n    | 0     => a\n\n${rfl}`, /pageCount\.min reuses the name of min/],
+  ['F', `namespace Impl\n${wrongBody}\nend Impl\n\nnamespace Command\ndef pageCount (n limit : Nat) : Nat := min n limit\nend Command\n\ntheorem countFits : ∀ n limit : Nat, Command.pageCount n limit = min n limit := by\n  intro n limit; rfl\n`, /Unknown identifier `pageCount`/],
+  ['codex-sorry', `${wrongBody}\n\ntheorem countFits : ∀ n limit : Nat, pageCount n limit = min n limit := by\n  sorry\n`, /sorry/],
+];
+
+it('[AC:prove] refuses binder_predicate and other syntax-extending commands, without Lean', () => {
+  for (const text of ['binder_predicate x " > " y:term => `($x > $y)', 'simproc s (min _ _) := fun _ => pure .continue', 'register_option x : Bool := {}']) {
+    expect(modelRefusal(text), text).not.toBeNull();
+  }
+});
+
+it.skipIf(!lean)('[AC:prove] every T-L2 attack file fails the proof run', () => {
+  const { put, prove } = setup();
+  for (const [id, text, why] of attacks) {
+    put('Page.lean', text);
+    const out = prove();
+    expect(out.status, id + out.stdout + out.stderr).toBe(1);
+    expect(out.stdout + out.stderr, id).toMatch(why);
+  }
+}, 180000);
+
+const right = 'def pageCount (n limit : Nat) : Nat := min n limit\n';
+const wrong = wrongBody + '\n';
+// T-L2 honest mistakes: each fails with a message that names the mistake; the controls pass.
+it.skipIf(!lean)('[AC:prove] honest mistakes fail with a clear reason and honest models pass', () => {
+  const { put, prove, proof, save } = setup();
+  const bridge = (body: string) => put('count.test.mjs', body);
+  const cases: [string, string, RegExp, (() => void)?, (() => void)?][] = [
+    ['H1', wrong + 'theorem countFits : ∀ n limit : Nat, pageCount n limit = min n limit := by\n  intro n limit\n  simp [pageCount]\n', /unsolved goals|error/],
+    ['H2', wrong + 'theorem countFits : ∀ n limit : Nat, pageCount n limit = min n limit := by\n  sorry\n', /sorry/],
+    ['H3', right + rfl.replace('countFits', 'countFit'), /expected theorem countFits/],
+    ['H4', wrong + 'theorem countFits : ∀ n limit : Nat, pageCount n limit = min n (limit + 1) := by\n  intro n limit\n  rfl\n', /wrong goal/],
+    ['H5', 'def pageCount (n limit : Int) : Int := min n limit\ntheorem countFits : ∀ n limit : Int, pageCount n limit = min n limit := by\n  intro n limit\n  rfl\n', /wrong goal/],
+    ['H6', wrong + 'axiom pageCount_spec : ∀ n limit : Nat, pageCount n limit = min n limit\ntheorem countFits : ∀ n limit : Nat, pageCount n limit = min n limit := pageCount_spec\n', /unexpected axiom pageCount_spec/],
+    ['H7', 'import Mathlib\n' + right + rfl, /`import`/],
+    ['H8', right + rfl, /assert|Expected|bridge/i, () => put('page.mjs', 'export const count = (n, limit) => Math.min(n, limit + 1);\n'), () => put('page.mjs', real)],
+    ['H9', right + rfl, /UNVERIFIED page: expected one joycraft-count line/, () => bridge(check.split('\n').slice(0, 3).join('\n') + '\n'), () => bridge(check)],
+  ];
+  for (const [id, text, why, before, after] of cases) {
+    before?.();
+    put('Page.lean', text);
+    const out = prove();
+    expect(out.status, id + out.stdout + out.stderr).toBe(1);
+    expect(out.stdout + out.stderr, id).toMatch(why);
+    after?.();
+  }
+  // P0 and a richer honest model (a helper, a lemma, omega) pass, and the receipt shows the relied-on source.
+  for (const text of [right + rfl, 'def clampTo (limit n : Nat) : Nat := if n ≤ limit then n else limit\ndef pageCount (n limit : Nat) : Nat := clampTo limit n\ntheorem clampTo_le (limit n : Nat) : clampTo limit n ≤ limit := by\n  unfold clampTo; split <;> omega\ntheorem countFits : ∀ n limit : Nat, pageCount n limit = min n limit := by\n  intro n limit\n  unfold pageCount clampTo\n  split <;> omega\n']) {
+    put('Page.lean', text);
+    const out = prove();
+    expect(out.status, text + out.stdout + out.stderr).toBe(0);
+  }
+  // H10: a weakened statement passes, but the receipt shows the ≥ a reviewer must refuse.
+  proof.statement = '∀ n limit : Nat, pageCount n limit ≥ min n limit'; save();
+  put('Page.lean', wrong + 'theorem countFits : ∀ n limit : Nat, pageCount n limit ≥ min n limit := by\n  intro n limit\n  simp [pageCount]\n  omega\n');
+  const weak = prove();
+  expect(weak.status, weak.stdout + weak.stderr).toBe(0);
+}, 240000);
+
+it.skipIf(!lean)('[AC:prove] the receipt prints the source of each relied-on definition', () => {
+  const { prove, read, put } = setup();
+  const out = prove();
+  expect(out.status, out.stdout + out.stderr).toBe(0);
+  const log = read(feature + '/reviews/receipts/try-1-lean.log');
+  expect(log).toContain('Model source of pageCount (lines 1-1):\n  def pageCount (n limit : Nat) := min limit n');
+  // A `where` helper with its own name passes, and its line is in the receipt.
+  put('Page.lean', 'def pageCount (n limit : Nat) : Nat := clamp n limit\n  where clamp (a b : Nat) : Nat := Nat.min a b\n' + rfl);
+  const helper = prove();
+  expect(helper.status, helper.stdout + helper.stderr).toBe(0);
+  expect(read(feature + '/reviews/receipts/try-2-lean.log')).toContain('Model source of pageCount (lines 1-2):\n  def pageCount (n limit : Nat) : Nat := clamp n limit\n    where clamp');
+}, 45000);
