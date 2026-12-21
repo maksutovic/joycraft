@@ -39,3 +39,74 @@ describe('review-tools record (sl1-05)', () => {
     }
   });
 });
+
+// 2.0 B4: record writes only inside Joycraft's own range: its `## Review loop` heading through its marker line, both outside code.
+describe('review-tools record keeps owner text (2.0 B4)', () => {
+  const library = () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-review-tools-lib-')));
+    dirs.push(root);
+    writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'tally', scripts: { test: 'node --test' } }));
+    return root;
+  };
+  const record = (root: string) => reviewTools(root, 'record', '--root', root);
+
+  for (const fence of ['~~~', '```']) {
+    it(`[AC:2.0-review-range] a ${fence} fenced example and an H1 owner section survive two records byte for byte`, () => {
+      const root = library();
+      const owner = `# Pantry\n\n## Examples\n\n${fence}md\n## Review loop\nPair with an engineer.\n${fence}\n\n# Owner rules\nDo not publish draft stock.\n`;
+      writeFileSync(join(root, 'AGENTS.md'), owner);
+      const first = record(root);
+      expect(first.status, first.stderr).toBe(0);
+      const once = readFileSync(join(root, 'AGENTS.md'), 'utf8');
+      expect(once.startsWith(owner)).toBe(true);
+      expect(once.slice(owner.length)).toMatch(/^\n## Review loop\n[\s\S]*<!-- joycraft:review-loop v2 \{.*\} -->\n$/);
+      const second = record(root);
+      expect(second.status, second.stderr).toBe(0);
+      expect(readFileSync(join(root, 'AGENTS.md'), 'utf8')).toBe(once);
+    });
+  }
+
+  it('[AC:2.0-review-range] owner text after the marker stays, and a CRLF file keeps its line ends', () => {
+    const root = library();
+    writeFileSync(join(root, 'AGENTS.md'), '# Pantry\n');
+    expect(record(root).status).toBe(0);
+    const generated = readFileSync(join(root, 'AGENTS.md'), 'utf8');
+    const withNotes = `${generated}Our own review note.\n\n# Owner rules\nKeep it.\n`;
+    writeFileSync(join(root, 'AGENTS.md'), withNotes);
+    expect(record(root).status).toBe(0);
+    expect(readFileSync(join(root, 'AGENTS.md'), 'utf8')).toBe(withNotes);
+    const crlf = withNotes.replace(/\n/g, '\r\n');
+    writeFileSync(join(root, 'AGENTS.md'), crlf);
+    expect(record(root).status).toBe(0);
+    expect(readFileSync(join(root, 'AGENTS.md'), 'utf8')).toBe(crlf);
+  });
+
+  it('[AC:2.0-review-range] a hand-written or duplicated Review loop section is refused and left unchanged', () => {
+    const root = library();
+    const handWritten = '# Pantry\n\n## Review loop\n\nPair with an engineer.\n\n## Rules\n\n- Keep it.\n';
+    writeFileSync(join(root, 'AGENTS.md'), handWritten);
+    const refused = record(root);
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toContain('Joycraft did not record');
+    expect(readFileSync(join(root, 'AGENTS.md'), 'utf8')).toBe(handWritten);
+
+    writeFileSync(join(root, 'AGENTS.md'), '# Pantry\n');
+    expect(record(root).status).toBe(0);
+    const generated = readFileSync(join(root, 'AGENTS.md'), 'utf8');
+    const twice = `${generated}\n${generated.slice(generated.indexOf('## Review loop'))}`;
+    writeFileSync(join(root, 'AGENTS.md'), twice);
+    const ambiguous = record(root);
+    expect(ambiguous.status).toBe(1);
+    expect(ambiguous.stderr).toContain('more than one');
+    expect(readFileSync(join(root, 'AGENTS.md'), 'utf8')).toBe(twice);
+  });
+
+  it('[AC:2.0-review-range] a library row says n/a for the start command, never "not established"', () => {
+    const root = library();
+    writeFileSync(join(root, 'AGENTS.md'), '# Pantry\n');
+    expect(record(root).status).toBe(0);
+    const text = readFileSync(join(root, 'AGENTS.md'), 'utf8');
+    expect(text).toContain('| n/a (no app to start) |');
+    expect(text).not.toMatch(/not established/i);
+  });
+});

@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { journalPath, validateOwnerAcceptance, visibleReports } from './completion.mjs';
+import { journalPath, readAcceptedReport, validateOwnerAcceptance, visibleReports } from './completion.mjs';
 import { workPaths } from './config.mjs';
 import { nextCommand } from './coordinator.mjs';
 import { readFooter } from './evidence.mjs';
@@ -73,13 +73,13 @@ function acceptedEvidence({ root, queue, queuePath, spec, unread, handled, reche
   const { feature } = queue;
   const receipt = spec.acceptedReport;
   const paths = [], unavailable = [];
-  let report;
-  try {
-    const bytes = readLocal(root, receipt.path);
-    if (sha256(bytes) !== receipt.sha256) throw new Error('changed');
-    report = parseJson(bytes, receipt.path);
-  } catch {
-    unread.push({ feature, specId: spec.id, path: receipt.path, reason: 'The accepted report is missing or changed here, so its follow-ups cannot be listed.' });
+  // The same reader as submit, reopen and the gate.
+  const read = readAcceptedReport({ root, spec });
+  const report = read.state === 'ok' ? read.report : undefined;
+  if (read.state === 'missing' || read.state === 'changed') {
+    unread.push({ feature, specId: spec.id, path: receipt.path, state: read.state, reason: read.state === 'missing'
+      ? 'The accepted report is missing or unreadable here, so its follow-ups cannot be listed.'
+      : 'The accepted report changed since its acceptance, so its follow-ups cannot be listed.' });
   }
   const subject = report?.subject;
   if (subject?.specId !== spec.id || subject.queuePath !== queuePath || subject.identity !== subjectIdentity(subject)
@@ -171,6 +171,7 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
   const drift = [];
   const fixed = [];
   const readyToArchive = [];
+  const notReadyToArchive = [];
   const problems = [];
   const questions = [];
   const unreadReports = [];
@@ -218,13 +219,25 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
     features.push({ feature: queue.feature, queuePath, pendingJournal, specs, next, ...(load ? { load } : {}) });
     if (queue.specs.every(spec => spec.status === 'done')) {
       const brief = `${folder}/brief.md`;
-      try { readyToArchive.push({ feature: queue.feature, folder, openDecisions: openDecisions(root, brief) }); }
-      catch (error) {
+      try {
+        const open = openDecisions(root, brief);
+        const entry = { feature: queue.feature, folder, openDecisions: open };
+        // Ready means the close can archive it: nothing it would stop on is open. Drift that --fix repairs is the close's first step.
+        const blockers = [
+          ...open.map(id => `open decision ${id}`),
+          ...(pendingJournal ? ['a pending completion journal'] : []),
+          ...drift.filter(item => item.feature === queue.feature && !item.fixable).map(item => `spec ${item.specId} drift (queue ${item.queue}, frontmatter ${item.frontmatter})`),
+          ...unreadReports.filter(item => item.feature === queue.feature).map(item => `spec ${item.specId}'s accepted report ${item.path} is ${item.state === 'changed' ? 'changed' : 'missing or unreadable'}`),
+          ...legacyDecisions.filter(item => item.feature === queue.feature).map(item => `spec ${item.specId}'s legacy decision ${item.path} is missing or changed`),
+          ...questions.filter(item => item.feature === queue.feature).map(item => `spec ${item.specId} ${item.class} ${item.id} needs the user's answer`),
+        ];
+        if (blockers.length) notReadyToArchive.push({ ...entry, blockers }); else readyToArchive.push(entry);
+      } catch (error) {
         unreadDecisions.push({ feature: queue.feature, path: brief, reason: `Cannot check open decisions: ${error.code ?? error.message}` });
       }
     }
   }
-  return { features, drift, fixed, readyToArchive, ...(unreadDecisions.length ? { unreadDecisions } : {}), ...(recheck.length ? { recheck } : {}),
+  return { features, drift, fixed, readyToArchive, ...(notReadyToArchive.length ? { notReadyToArchive } : {}), ...(unreadDecisions.length ? { unreadDecisions } : {}), ...(recheck.length ? { recheck } : {}),
     worktrees: worktrees ? worktreeCounts(root) : null, problems, questions, unreadReports, legacyDecisions, openBriefs: openBriefs(root) };
 }
 

@@ -230,8 +230,10 @@ found script with its `--command`); `'apps/*'=<tool>` records one shared harness
 for those packages. `--skip <tool>` skips that missing tool in every package;
 `--skip apps/lab:<tool>` or `--skip apps/lab` skips only that package. Repeat
 `--command` per value. This writes or replaces only the `## Review loop` section
-of `AGENTS.md`: one row per package with its tool, what it can show, the command
-that starts the app and the command that takes the evidence. Recording again
+of `AGENTS.md` through its `<!-- joycraft:review-loop` marker: one row per
+package with its tool, what it can show, the command that starts the app and
+the command that takes the evidence. A section without that marker, or two,
+stops record unchanged: show the user and ask. Recording again
 keeps earlier choices and skips for packages the call does not name. Host tools
 go to the git-ignored `.joycraft/local/review-loop.json`, never `AGENTS.md`.
 Worker packets carry both. A skipped package's row says it is not reviewed

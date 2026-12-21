@@ -12,15 +12,27 @@ Use only for a requested record or an existing small-job brief. Never use for an
 
 - Ask a person to choose between options only through Joycraft's decision artifact (`node .joycraft/runtime/artifacts/cli.mjs`, see `.joycraft/references/artifacts.md#asking-questions`), in the project's question style. Plain chat with no decision is only for one quick yes/no or an open question with no options. Every page that shows a person a document, a question or a decision comes from that engine: never write your own HTML page for one. Show every other document a person must read (a plan, spec set, report or review) as an engine page (`--doc`), never only as Markdown in chat, where the person works (see `.joycraft/references/artifacts.md#showing-a-page`), and say where it is.
 
+## What close.mjs checks
+
+It counts a line as checked only with its evidence: its `test:` files ran and passed, and a `seen:` render file exists. It stops, before anything moves, on a `Look: FAIL` result, a tracked change that is not staged, a `test:` file that is not staged, and an archive path that Git ignores. Fix the cause and run it again.
+
 ## Example brief
+
+Give each goal its own `###` heading under `## Done when`.
 
 # Normalize blank labels
 
-Treat a blank label as missing.
+Treat a blank label as missing, and keep the row order.
 
 ## Done when
 
+### Blank labels
+
 - A whitespace-only label returns the missing value. `test: tests/label.test.ts`
 - A missing input still returns the missing value. `test: tests/label.test.ts`
+
+### Row order
+
+- Rows come back in the order given. `test: tests/order.test.ts`
 
 Look: not needed: internal normalization only

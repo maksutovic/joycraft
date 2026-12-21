@@ -5,6 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readConfig } from './config.mjs';
 import { isObject, nonempty, parseJson, readLocal, relativePath, requireValue, validateQueue } from './identity.mjs';
+import { decisionHolds } from './queue-check.mjs';
 
 // One session coordinates a queue at a time. The lease is a coordination record
 // that every worker tree of the repository can read; it is not authentication.
@@ -123,7 +124,9 @@ export function nextCommand({ root = process.cwd(), queuePath, prefer }) {
   const done = new Set(queue.specs.filter(spec => spec.status === 'done').map(spec => spec.id));
   const reviewing = queue.specs.filter(spec => spec.status === 'in-review');
   const review = reviewing.find(spec => spec.id === prefer) ?? reviewing[0];
-  const ready = queue.specs.find(spec => spec.status === 'todo' && (spec.depends_on ?? []).every(id => done.has(id)));
+  // A todo spec an open brief decision holds is not ready: start independent work first.
+  const held = new Set(queue.specs.some(spec => spec.status === 'todo') ? decisionHolds({ root, queuePath }).map(item => item.specId) : []);
+  const ready = queue.specs.find(spec => spec.status === 'todo' && !held.has(spec.id) && (spec.depends_on ?? []).every(id => done.has(id)));
   const [spec, role] = review ? [review, 'reviewer'] : ready ? [ready, 'implementer'] : [];
   if (!spec) return line(['node', '.joycraft/runtime/status.mjs', '--queue', queuePath]);
   const lease = readLease(root, queue.feature);

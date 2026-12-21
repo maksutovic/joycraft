@@ -5,9 +5,10 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { assertReviewAllowed, visibleReports } from './completion.mjs';
 import { readConfig } from './config.mjs';
-import { changedSinceBase, mainTree, readLease, shellQuote } from './coordinator.mjs';
+import { changedSinceBase, mainTree, nextCommand, readLease, shellQuote } from './coordinator.mjs';
 import { gitState, noGitCommit } from './kickoff.mjs';
 import { prepareDispatch } from './dispatch-preflight.mjs';
+import { decisionHolds } from './queue-check.mjs';
 import { testChanges } from './test-changes.mjs';
 import { traceSpec } from './trace.mjs';
 import { readLedger } from './worktrees.mjs';
@@ -286,12 +287,19 @@ export async function startDispatch(options, nativeEvent) {
     scope = { diff: ['git', 'diff', lease.baseRevision].join(' '), changed, ...(siblings.length ? { siblings } : {}),
       ...(outside.length ? { outside, note: 'No spec of this queue declares these changed files: file each `outside` path as a `note` finding; it is not a refusal. Do not file `siblings`.' } : {}) };
   }
-  const next = options.role === 'implementer' ? commands.submit : commands.checkReport;
+  // The same holds queue-check reports: an open decision this spec cites stops its implementer until the user settles it.
+  const holds = options.role === 'implementer' ? decisionHolds({ root, queuePath }).filter(item => item.specId === spec.id).map(item => item.message) : [];
+  let next = options.role === 'implementer' ? commands.submit : commands.checkReport;
+  if (holds.length) {
+    let other = null;
+    try { other = nextCommand({ root, queuePath }); } catch { /* an unreadable lease leaves only the hold */ }
+    next = `Do not implement this spec yet: ask the user to settle the open decision once (do not add it to the brief again).${other && other.includes('dispatch-start.mjs') ? ` Meanwhile start independent work: ${other}` : ''}`;
+  }
   // The implementer reads its own entry here instead of opening the whole queue file.
   const queueEntry = options.role === 'implementer'
     ? { id: spec.id, file: spec.file, depends_on: spec.depends_on, verification: spec.verification } : undefined;
   return { schemaVersion: 1, packetPath: outPath, packet, hooks, coordinator, ...(queueEntry ? { queueEntry } : {}), ...review, ...(warnings.length ? { warnings } : {}), ...(trace ? { trace } : {}), ...(changes ? { testChanges: changes } : {}), ...(scope ? { scope } : {}), commands,
-    ready: !hookConfig.enabled || hooks.eligible === true, next };
+    ...(holds.length ? { holds } : {}), ready: (!hookConfig.enabled || hooks.eligible === true) && !holds.length, next };
 }
 
 export const workspaceFlags = coordinatorRoot => ['--coordinator', coordinatorRoot, '--parallel', 'true', '--access', 'mutating'];

@@ -509,6 +509,13 @@ function requirementProjection(bytes, record) {
 }
 const restoredPath = (destination, record) => `${destination}/evidence/requirements/${sha256(canonical(record))}/${relativePath(record.path)}`;
 
+/** Every path an applied archive writes under its destination, from a preview plan. */
+export function archivedPaths(plan) {
+  if (plan.existing) return [];
+  return [...replayManifest(plan).files.map(file => file.archivedPath), `${plan.destination}/archive-replay.json`, `${plan.destination}/archive-recovery.json`,
+    ...(plan.asIs ? [plan.asIs.path] : [])].sort();
+}
+
 function replayManifest(plan) {
   const map = [
     ...plan.featureFiles.map(file => ({ originalPath: file.path, archivedPath: `${plan.destination}/feature/${file.path.slice(plan.source.length + 1)}`, sha256: file.sha256, operation: 'moved' })),

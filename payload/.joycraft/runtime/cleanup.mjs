@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { parseYaml, readConfig } from './config.mjs';
 import { isObject, parseJson, requireValue } from './identity.mjs';
 import { namesCommand } from './queue-check.mjs';
+import { reviewLoopRange } from './review-tools.mjs';
 import { projectStatus } from './status.mjs';
 import { managedState } from './wiring.mjs';
 import { listWorktrees } from './worktrees.mjs';
@@ -42,8 +43,9 @@ function ownText(text) {
   const cut = (start, end) => { if (start !== -1 && end > start) lines.splice(start, end - start + 1); };
   const { range } = managedState(text);
   if (range) cut(range.open, range.close);
-  const heading = lines.findIndex(line => line.trim() === '## Review loop');
-  cut(heading, lines.findIndex((line, index) => index > heading && /^<!-- joycraft:review-loop v\d+ /.test(line.trim())));
+  // The same range review-tools.mjs writes: an owner's own section, or one in a code fence, stays.
+  const loop = reviewLoopRange(lines.join('\n'));
+  if (loop.state === 'owned') cut(loop.start, loop.end);
   return lines.join('\n');
 }
 
@@ -296,8 +298,9 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
   const findings = [], skipped = [];
 
   const status = projectStatus({ root });
-  for (const item of status.readyToArchive) {
-    findings.push({ check: 'unarchived', path: item.folder, detail: `Every spec is done, but the feature is still in ${features}.${item.openDecisions.length ? ` Open decisions: ${item.openDecisions.join(', ')}.` : ''}`, fix: 'Archive it at session end (archive.mjs), after carrying durable facts into the context home.' });
+  for (const item of [...status.readyToArchive, ...(status.notReadyToArchive ?? [])]) {
+    const blocked = item.blockers?.length ? ` Before the archive: ${item.blockers.join('; ')}.` : '';
+    findings.push({ check: 'unarchived', path: item.folder, detail: `Every spec is done, but the feature is still in ${features}.${blocked}`, fix: 'Archive it at session end (archive.mjs), after carrying durable facts into the context home.' });
   }
   for (const item of status.drift) findings.push({ check: 'status-drift', path: item.file, detail: `Queue says ${item.queue}, frontmatter says ${item.frontmatter}.`, fix: item.fixable ? 'Run status.mjs --fix.' : item.reason });
 
@@ -407,10 +410,15 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
   }
   // gate-rule: a rule line that names the recorded gate or full command makes
   // every agent run it after every change. The Commands table row is where it belongs.
+  // Only a line that says when to run it is a rule (after each change, always, before a merge or
+  // commit); a bare mention is not. The owner's recorded `kept` answer is final.
   const gates = [...new Set([config.tests.gate, config.tests.full].filter(Boolean))];
-  if (gates.length) for (const file of entries) {
+  const when = /\b(?:after (?:every|each|any) (?:change|edit|step|commit)|every (?:change|edit|time)|each time|whenever|always|before (?:merg|commit|push|finish|you finish|handing|opening|done|any|each|every)\w*)/i;
+  let kept = false;
+  try { kept = gates.length > 0 && gateRulePreference({ root }) === 'kept'; } catch { /* unreadable preferences: report as before */ }
+  if (gates.length && !kept) for (const file of entries) {
     blankFences(parsed.get(file).text).split('\n').forEach((line, index) => {
-      if (line.trim().startsWith('|')) return;
+      if (line.trim().startsWith('|') || !when.test(line)) return;
       const command = gates.find(gate => namesCommand(line, gate));
       if (command) findings.push({ check: 'gate-rule', path: file, line: index + 1, command, detail: `Names the project gate \`${command}\` in a rule, so every agent runs it after each change.`, fix: 'Keep the command in the Commands table and say when it runs: once per spec at review or once per wave, not after every change.' });
     });

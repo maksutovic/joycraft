@@ -429,6 +429,11 @@ function readEnvMap(root) {
   return Object.fromEntries(Object.entries(map).filter(([name]) => !['CI', 'JOYCRAFT_EVIDENCE'].includes(name.toUpperCase())));
 }
 
+/** The environment of every Joycraft test run: the machine-local map, then CI=1 and JOYCRAFT_EVIDENCE=1. Refuses as readEnvMap does. */
+export function evidenceEnv(root, base = process.env) {
+  return { ...base, ...(readEnvMap(root) ?? {}), CI: '1', JOYCRAFT_EVIDENCE: '1' };
+}
+
 /**
  * Run the project's own command once, without a shell, with CI=1 and a time
  * limit. The child's stdout and stderr both go straight to one new receipt

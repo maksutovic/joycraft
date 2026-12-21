@@ -6,10 +6,13 @@ import { renderArtifact } from './render.mjs';
 import { startArtifact } from './server.mjs';
 import { artifactPages, briefQuestionStyle, effectiveQuestionStyle, parseQuestionStyle, projectQuestionStyle, setArtifactColors, setArtifactPages, setArtifactTheme, setQuestionStyle, withBriefQuestionStyle } from './preferences.mjs';
 
+const usage = 'Use serve [--brief <path> [--view <path>]] [--doc <file.md>]... [--theme light|dark], build [--brief <path> [--view <path>]] [--doc <file.md>]... --out <path> --mode claude|portable [--theme light|dark], import --brief <path> [--view <path>] --responses <path> [--apply], theme --set light|dark, pages [--set claude|local], colors --set <colors.json> | --reset, or questions [--brief <path>] [--set pacing=one-at-a-time|page,surface=chat|artifact | --clear]';
+
 export async function main(argv, root = process.cwd()) {
+  if (argv.some(arg => arg === '--help' || arg === '-h')) { console.log(`Usage: node .joycraft/runtime/artifacts/cli.mjs <command>\n${usage}`); return { help: true }; }
   const [command, ...args] = argv;
   const flags = command === 'serve' ? ['--brief', '--view', '--doc', '--theme'] : command === 'build' ? ['--brief', '--view', '--doc', '--out', '--mode', '--theme'] : command === 'import' ? ['--brief', '--view', '--responses', '--apply'] : command === 'theme' ? ['--set'] : command === 'pages' ? ['--set'] : command === 'colors' ? ['--set', '--reset'] : command === 'questions' ? ['--brief', '--set', '--clear'] : [];
-  if (!flags.length) throw new Error('Use serve [--brief <path> [--view <path>]] [--doc <file.md>]... [--theme light|dark], build [--brief <path> [--view <path>]] [--doc <file.md>]... --out <path> --mode claude|portable [--theme light|dark], import --brief <path> [--view <path>] --responses <path> [--apply], theme --set light|dark, pages [--set claude|local], colors --set <colors.json> | --reset, or questions [--brief <path>] [--set pacing=one-at-a-time|page,surface=chat|artifact | --clear]');
+  if (!flags.length) throw new Error(usage);
   const values = {};
   // --doc repeats: each Markdown file is one document on the page, in the order given.
   const docs = [];

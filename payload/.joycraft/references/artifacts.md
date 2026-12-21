@@ -221,7 +221,7 @@ saving.
 `build` creates a self-contained HTML file suitable for a native Claude cloud
 artifact (`--mode claude`) or a portable download (`--mode portable`). It does
 not create, publish, share, or update a cloud artifact. It refuses to overwrite
-an existing output, so choose a fresh filename for another build. Keep generated
+an existing output and names a free path to use. Keep generated
 files in the project-local artifact home; they are render outputs, not brief
 authority.
 

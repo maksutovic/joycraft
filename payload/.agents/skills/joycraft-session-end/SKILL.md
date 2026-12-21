@@ -121,8 +121,9 @@ docs it relinked and the path edits in the tests the preview listed.
 
 A `promise` finding holds the push: ask to fix it in one more spec, change or
 remove the promise, or open the PR anyway (`--accept-promise <page>:<line>`),
-then rerun `close.mjs`. With no
+then rerun `close.mjs`. Push and open a PR only with a yes from `## Rules` or
+the user, asked once before the first push and recorded there. With no
 `promise` finding, make one push that carries these commits and opens the PR, or updates the
 open one. With no remote, make the same commits, skip the push and say the work
-is local. After merge, session end does nothing more: say that the next session
+is local; do the same on a no. After merge, session end does nothing more: say that the next session
 start checks, read-only, that the change deployed and works.

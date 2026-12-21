@@ -446,7 +446,8 @@ export async function submit({ root = process.cwd(), queuePath, specId }) {
     queuePath = relativePath(queuePath);
     assertNoJournal(root, queuePath);
     const state = readQueue({ root, queuePath, specId });
-    if (state.spec.status === 'in-review') return { status: 'in-review', unchanged: true, untraced: [] };
+    // A repeated submit still names every accepted spec that needs repair, so an interrupted agent sees it again.
+    if (state.spec.status === 'in-review') return { status: 'in-review', unchanged: true, untraced: [], acceptedInputsChanged: acceptedInputsChanged({ root, queuePath, queue: state.queue, except: specId }) };
     requireValue(state.spec.status === 'todo', `Spec ${specId} is done; submit moves only a todo spec to in-review`);
     const requireDependencies = current => {
       const unmet = current.spec.depends_on.filter(id => current.queue.specs.find(spec => spec.id === id).status !== 'done');
@@ -467,22 +468,32 @@ export async function submit({ root = process.cwd(), queuePath, specId }) {
   } catch (error) { throw refused(error); }
 }
 
-/** The code, check and fixture inputs of a done spec's accepted report whose
- * bytes differ now. Requirements are left out: archive and review own them. */
-function acceptedReportOf(root, spec) {
-  try { return parseJson(readLocal(root, relativePath(spec.acceptedReport.path)), spec.acceptedReport.path); } catch { return null; }
+/**
+ * The one reader of a done spec's accepted report, for submit, reopen, status and the gate.
+ * `state` is `none` (no accepted report), `missing` (absent or not JSON), `changed` (its
+ * bytes differ from the digest recorded at acceptance) or `ok` with the parsed `report`.
+ */
+export function readAcceptedReport({ root, spec }) {
+  if (!isObject(spec.acceptedReport)) return { state: 'none' };
+  const file = spec.acceptedReport.path;
+  let bytes, report;
+  try { bytes = readLocal(root, relativePath(file)); report = parseJson(bytes, file); } catch { return { state: 'missing', path: file }; }
+  if (isSha256(spec.acceptedReport.sha256) && sha256(bytes) !== spec.acceptedReport.sha256) return { state: 'changed', path: file };
+  return { state: 'ok', path: file, report };
 }
 
 /** The accepted report path of a done PASS spec when that file is missing or unreadable, else null. */
 export function missingAcceptedReport({ root, spec }) {
-  if (spec.status !== 'done' || !isObject(spec.acceptedReport)) return null;
-  return acceptedReportOf(root, spec) === null ? spec.acceptedReport.path : null;
+  if (spec.status !== 'done') return null;
+  return readAcceptedReport({ root, spec }).state === 'missing' ? spec.acceptedReport.path : null;
 }
 
+/** The code, check and fixture inputs of a done spec's accepted report whose
+ * bytes differ now. Requirements are left out: archive and review own them. */
 export function changedAcceptedInputs({ root, spec }) {
-  if (spec.status !== 'done' || !isObject(spec.acceptedReport)) return [];
-  const report = acceptedReportOf(root, spec);
-  if (report === null) return [];
+  if (spec.status !== 'done') return [];
+  const { state, report } = readAcceptedReport({ root, spec });
+  if (state !== 'ok') return [];
   const inputs = Array.isArray(report?.subject?.inputs) ? report.subject.inputs : [];
   return inputs.filter(input => isObject(input) && ['code', 'check', 'fixture'].includes(input.kind) && isSha256(input.sha256)).filter(input => {
     const file = localPath(root, relativePath(input.path), true);
@@ -492,11 +503,14 @@ export function changedAcceptedInputs({ root, spec }) {
   }).map(input => input.path);
 }
 
-/** Every other done spec whose accepted code, check or fixture input changed, or whose accepted report is missing. */
+/** Every other done spec whose accepted code, check or fixture input changed, or whose accepted report is missing or changed. */
 export function acceptedInputsChanged({ root, queuePath, queue, except }) {
   return queue.specs.filter(spec => spec.id !== except).flatMap(spec => {
     const missing = missingAcceptedReport({ root, spec });
     if (missing !== null) return [{ specId: spec.id, paths: [], reportMissing: missing, next: `git checkout HEAD -- ${missing}` }];
+    const read = spec.status === 'done' ? readAcceptedReport({ root, spec }) : { state: 'none' };
+    // An edited report is not restored blindly: compare it with Git first, then restore the accepted bytes or ask the user.
+    if (read.state === 'changed') return [{ specId: spec.id, paths: [], reportChanged: read.path, next: `git diff HEAD -- ${read.path}` }];
     const paths = changedAcceptedInputs({ root, spec });
     return paths.length ? [{ specId: spec.id, paths, next: `node .joycraft/runtime/completion.mjs reopen --queue ${queuePath} --spec ${spec.id} --reason <why it changed>` }] : [];
   });
@@ -518,6 +532,8 @@ export async function reopen({ root = process.cwd(), queuePath, specId, reason }
     requireValue(isObject(state.spec.acceptedReport), `Spec ${specId} was accepted by an owner acceptance or waiver, not a PASS review; reopen does not apply`);
     const missing = missingAcceptedReport({ root, spec: state.spec });
     requireValue(missing === null, `Accepted report ${missing} of spec ${specId} is missing or unreadable, so its inputs cannot be compared; restore it from Git (git checkout HEAD -- ${missing}) before reopen`);
+    const read = readAcceptedReport({ root, spec: state.spec });
+    requireValue(read.state !== 'changed', `Accepted report ${read.path} of spec ${specId} changed since its acceptance, so its inputs cannot be trusted; compare it with Git (git diff HEAD -- ${read.path}), restore the accepted bytes if the edit was not meant, or stop and tell the user, before reopen`);
     const changed = changedAcceptedInputs({ root, spec: state.spec });
     requireValue(changed.length > 0, `No code, check or fixture input of spec ${specId} changed since its acceptance; nothing to review again`);
     const entry = { at: new Date().toISOString(), reason, report: state.spec.acceptedReport, changed };
@@ -906,6 +922,7 @@ export async function main(argv = process.argv.slice(2)) {
     result = await submit({ root, queuePath, specId: Number(flags['--spec']) });
     for (const id of result.untraced) process.stderr.write(`Warning: criterion ${id} has no [AC:${id}] test in the spec's check inputs\n`);
     for (const item of result.acceptedInputsChanged ?? []) if (item.reportMissing) process.stderr.write(`Warning: done spec ${item.specId}'s accepted report ${item.reportMissing} is missing or unreadable; restore it from Git: ${item.next}\n`);
+    else if (item.reportChanged) process.stderr.write(`Warning: done spec ${item.specId}'s accepted report ${item.reportChanged} changed since its acceptance; compare it with Git (${item.next}), restore the accepted bytes if the edit was not meant, or stop and tell the user. Do this before any other step.\n`);
     else process.stderr.write(`Warning: done spec ${item.specId}'s accepted input changed: ${item.paths.join(', ')}; its acceptance no longer covers these bytes. Reopen it for a fresh review: ${item.next}\n`);
   } else if (command === 'reopen') {
     result = await reopen({ root, queuePath, specId: Number(flags['--spec']), reason: flags['--reason'] });
@@ -917,7 +934,9 @@ export async function main(argv = process.argv.slice(2)) {
   else result = await complete({ root, queuePath, specId: Number(flags['--spec']), reportPath: flags['--report'], reviewerAgent: flags['--reviewer-agent'] });
   // submit, complete and finalize-review print the short form with the next command; --json prints all of it.
   if (['submit', 'complete', 'finalize-review'].includes(command)) {
-    const next = nextCommand({ root, queuePath, prefer: Number(flags['--spec']) });
+    // An accepted spec that needs repair comes before new work.
+    const repair = (result.acceptedInputsChanged ?? [])[0]?.next;
+    const next = repair ?? nextCommand({ root, queuePath, prefer: Number(flags['--spec']) });
     result = { ...result, ready: true, next };
     if (!json) {
       const { status, unchanged, changed, acceptedInputsChanged: reopen, ready } = result;

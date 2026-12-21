@@ -162,6 +162,31 @@ describe('reopen a done spec (1.9.4)', () => {
     expect(queue(root).specs[0].status).toBe('done');
   });
 
+  // 2.0 S8: one verified reader for an accepted report: submit, reopen, status and the gate agree.
+  it('[AC:2.0-report-integrity] a valid but changed accepted report is named by submit (every time), reopen, status and the gate', async () => {
+    const root = acceptedThenChanged();
+    const report = `${folder}/specs/review-1.report.json`;
+    put(join(root, report), '{}');
+    const submit = completion(root, 'submit', '--queue', queuePath, '--spec', '2');
+    expect(submit.status, submit.stderr).toBe(0);
+    const first = JSON.parse(submit.stdout);
+    expect(first.acceptedInputsChanged).toEqual([expect.objectContaining({ specId: 1, paths: [], reportChanged: report })]);
+    expect(first.next).toBe(first.acceptedInputsChanged[0].next);
+    expect(first.next).toContain(`git diff HEAD -- ${report}`);
+    expect(submit.stderr).toContain(`accepted report ${report} changed since its acceptance`);
+    const again = completion(root, 'submit', '--queue', queuePath, '--spec', '2');
+    expect(again.status, again.stderr).toBe(0);
+    expect(JSON.parse(again.stdout)).toMatchObject({ unchanged: true, acceptedInputsChanged: [expect.objectContaining({ reportChanged: report })] });
+    expect(again.stderr).toContain(`accepted report ${report} changed since its acceptance`);
+    const reopen = completion(root, 'reopen', '--queue', queuePath, '--spec', '1', '--reason', 'x');
+    expect(reopen.status).toBe(2);
+    expect(reopen.stderr).toContain(`Accepted report ${report} of spec 1 changed since its acceptance`);
+    const { projectStatus } = await import(join(runtime, 'status.mjs'));
+    const { checkGates } = await import(join(runtime, 'gate.mjs'));
+    expect(projectStatus({ root, worktrees: false }).unreadReports).toEqual([expect.objectContaining({ specId: 1, path: report, state: 'changed' })]);
+    expect(checkGates(root).failures).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'accepted-report', specId: 1, file: report })]));
+  });
+
   it('[AC:spec-5-2] reviewer startup in a worker tree skips a report path that exists only in the coordinator tree', () => {
     const root = acceptedThenChanged({ install: true });
     const pinned = realpathSync(mkdtempSync(join(tmpdir(), 'jc-reopen-pin-')));

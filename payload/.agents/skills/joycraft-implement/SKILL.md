@@ -108,9 +108,9 @@ without a green gate receipt (`delivery.mjs push --gate-receipt`, or
 [checked delivery](../../../.joycraft/references/delivery.md)). On red,
 `coordinator.mjs gate-owner` picks the spec for the fix round, else bisect only
 the failing file, newest commit first; a second red holds the push. Unless
-`AGENTS.md` says otherwise, push after each green gate (session end's one push
-opens the PR) and read CI once, on the PR, after session end's push. After a
-second red CI run, stop and report.
+`AGENTS.md` says otherwise, push (first push: ask once) after each green gate
+(session end's one push opens the PR) and read CI once, on the PR, after session
+end's push. After a second red CI run, stop and report.
 
 After each review wave (in `checkpoint`, after each accepted spec) and before
 the next wave, record each `follow-up` finding of the accepted reports with

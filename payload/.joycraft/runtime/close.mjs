@@ -1,16 +1,17 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { archiveFeature } from './archive.mjs';
+import { archiveFeature, archivedPaths } from './archive.mjs';
 import { promiseChecks, tidyVerify } from './cleanup.mjs';
 import { readConfig, workPaths } from './config.mjs';
 import { readLease, release } from './coordinator.mjs';
 import { templateArgv } from './dispatch-start.mjs';
-import { commandSpawn } from './evidence.mjs';
+import { commandSpawn, evidenceEnv } from './evidence.mjs';
 import { checkGates } from './gate.mjs';
 import { parseJson, readLocal } from './identity.mjs';
 import { gitState } from './kickoff.mjs';
+import { reviewLoopRange } from './review-tools.mjs';
 import { projectStatus } from './status.mjs';
 import { pruneWorktrees } from './worktrees.mjs';
 import { managedClose, managedOpen, proseLines } from './wiring.mjs';
@@ -57,12 +58,18 @@ const lookLine = /^\s*(?:[-*+]\s+|#{1,6}\s+)?(?:\*\*)?Look\b(?:\s*\([^)\n]*\))?(
 export function doneWhenLines(brief) {
   const lines = [];
   let inSection = false;
+  let sectionLevel = 0;
   let afterBlank = false;
   let current = null;
   for (const raw of proseLines(brief)) {
-    const heading = /^\s*#{1,6}\s+(.*)$/.exec(raw);
+    const heading = /^\s*(#{1,6})\s+(.*)$/.exec(raw);
     if (heading) {
-      inSection = /^done when\b/i.test(heading[1].trim());
+      // A deeper heading inside "Done when" is one goal's group: its lines stay in the section.
+      const level = heading[1].length;
+      if (!(inSection && level > sectionLevel)) {
+        inSection = /^done when\b/i.test(heading[2].trim());
+        sectionLevel = level;
+      }
       afterBlank = false;
       current = null;
       continue;
@@ -82,7 +89,10 @@ export function doneWhenLines(brief) {
     const number = index + 1;
     const mark = /\bnot checked:/i.test(text) ? 'not checked' : /\b(?:test|seen):/i.test(text) ? 'checked' : 'unmarked';
     const tests = [...text.matchAll(/\btest:\s*`?([^\s`;,]+)/gi)].map(match => match[1].replace(/[.)]+$/, ''));
-    return { number, text, mark, tests };
+    // A render named by a file path must exist; `seen: the page in Safari` names no file.
+    const renders = [...text.matchAll(/\bseen:\s*`?([^\s`;,]+)/gi)].map(match => match[1].replace(/[.)]+$/, ''))
+      .filter(token => token.includes('/') || /\.[A-Za-z0-9]{2,5}$/.test(token));
+    return { number, text, mark, tests, renders };
   });
 }
 
@@ -98,18 +108,73 @@ export function lookResult(brief) {
   return null;
 }
 
-/** Lines of AGENTS.md outside the managed block that still say "not established". */
+/**
+ * Lines of AGENTS.md that still say "not established": prose outside the managed
+ * block and outside Joycraft's recorded `## Review loop` range. A code fence is an
+ * example, and the Review loop rows are Joycraft's own record, not the owner's facts.
+ */
 export function notEstablished(root) {
   let text;
   try { text = readFileSync(path.join(root, 'AGENTS.md'), 'utf8'); } catch { return []; }
   const found = [];
+  const prose = proseLines(text);
+  const loop = reviewLoopRange(text);
+  const inLoop = index => loop.state === 'owned' && index >= loop.start && index <= loop.end;
   let managed = false;
   text.split('\n').forEach((line, index) => {
     if (line.includes(managedOpen)) managed = true;
-    if (!managed && /not established/i.test(line)) found.push(index + 1);
+    if (!managed && !inLoop(index) && /not established/i.test(prose[index] ?? '')) found.push(index + 1);
     if (line.includes(managedClose)) managed = false;
   });
   return found;
+}
+
+/**
+ * The paths Git would leave out of a commit because an ignore rule matches them, each
+ * with the rule (`.gitignore:3: *.log`). A path a negation (`!`) keeps is not ignored.
+ */
+export function ignoredPaths(root, paths) {
+  if (!paths.length) return [];
+  const result = spawnSync('git', ['check-ignore', '-z', '-v', '--stdin'], { cwd: root, input: paths.join('\0'), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  if (result.status === 1) return [];
+  if (result.status !== 0) throw new Error(`git check-ignore failed: ${String(result.stderr).trim()}`);
+  const fields = result.stdout.split('\0');
+  const out = [];
+  for (let index = 0; index + 3 < fields.length; index += 4) {
+    const [source, line, pattern, file] = fields.slice(index, index + 4);
+    if (pattern && !pattern.startsWith('!')) out.push({ path: file, rule: `${source}:${line}: ${pattern}` });
+  }
+  return out;
+}
+
+/** The ignore problem for a commit that must hold `paths`, or null. */
+export function ignoreProblem(root, paths) {
+  const ignored = ignoredPaths(root, paths);
+  if (!ignored.length) return null;
+  const shown = ignored.slice(0, 10).map(item => `${item.path} (${item.rule})`).join(', ');
+  const more = ignored.length > 10 ? ` and ${ignored.length - 10} more` : '';
+  return `Git ignores ${ignored.length === 1 ? 'this archive path' : 'these archive paths'}, so the commit would delete the files and leave the archive out: ${shown}${more}. `
+    + 'Nothing was moved. Change the ignore rule so Git keeps the archive (or ask the user), then close again.';
+}
+
+/** Every file under a folder, as project-relative paths. */
+function filesUnder(root, folder) {
+  const out = [];
+  const walk = relative => {
+    for (const entry of readdirSync(path.join(root, relative), { withFileTypes: true })) {
+      const child = `${relative}/${entry.name}`;
+      if (entry.isDirectory()) walk(child); else out.push(child);
+    }
+  };
+  if (existsSync(path.join(root, folder))) walk(folder);
+  return out.sort();
+}
+
+/** After a commit: the archive's files on disk that HEAD does not hold as they are (ignored, untracked or changed). */
+export function uncommittedArchive(root, folder) {
+  const status = run(root, ['status', '--porcelain', '-z', '--ignored', '--untracked-files=all', '--', folder]).split('\0').filter(Boolean).map(entry => entry.slice(3));
+  const held = run(root, ['ls-tree', '-r', '--name-only', 'HEAD', '--', folder]);
+  return held ? status : [folder, ...status];
 }
 
 const run = (root, args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -157,10 +222,15 @@ function runTests(root, lines) {
   if (!template) return { tests: 'not-run', files: 0, segment: 'Tests not run: no test command is recorded.' };
   if (!files.length) return { tests: 'not-run', files: 0, segment: 'Tests not run: no line names a test file.' };
   const argv = templateArgv(template, files);
+  let env;
+  // The same environment as evidence.mjs: JOYCRAFT_EVIDENCE=1 and the machine-local worker caps.
+  try { env = evidenceEnv(root); } catch (error) {
+    return { tests: 'failed', files: files.length, segment: 'Tests failed, closed with --accept.', problem: `The tests could not start: ${error.message}` };
+  }
   try {
     const start = commandSpawn(argv, { cwd: root });
-    execFileSync(start.command, start.args, { ...start.options, cwd: root, env: { ...process.env, CI: '1' }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 600_000, maxBuffer: 64 * 1024 * 1024 });
-    return { tests: 'passed', files: files.length, segment: `Tests: ${files.length} files passed.` };
+    execFileSync(start.command, start.args, { ...start.options, cwd: root, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 600_000, maxBuffer: 64 * 1024 * 1024 });
+    return { tests: 'passed', files: files.length, segment: `Tests: ${files.length} ${files.length === 1 ? 'file' : 'files'} passed.` };
   } catch (error) {
     if (error.code === 'ENOENT') return { tests: 'failed', files: files.length, segment: 'Tests failed, closed with --accept.',
       problem: `Could not start ${argv[0]}: ${error.message}. Check the recorded focused test command: ${argv.join(' ')}` };
@@ -204,12 +274,32 @@ function problems(root, { slug, accept }, paths, git, born) {
       for (const file of line.tests) {
         if (!existsSync(path.join(root, file))) { missingTest = true; soft.push(`Line ${line.number} names the test file ${file}, which does not exist.`); }
       }
+      line.rendersOk = true;
+      for (const file of line.renders) {
+        if (!existsSync(path.join(root, file))) { line.rendersOk = false; soft.push(`Line ${line.number} names the render ${file}, which does not exist.`); }
+      }
     }
     if (!look) soft.push('The brief has no `Look:` line with the look result.');
     // A job that changes no output a person reads skips the look, and says why.
     else if (/^not needed\s*:?\s*$/i.test(look)) soft.push('The `Look: not needed` line gives no reason. Write `Look: not needed: <why>`.');
+    // Two quotes that disagree block the close: fix, then look again.
+    else if (/^(?:fail(?:ed)?|block(?:ed)?)\b/i.test(look)) soft.push(`The look failed: ${look}. Fix what it found and look again.`);
   }
   if (existsSync(path.join(root, target))) hard.push(`${target}/ already exists.`);
+  if (git && !hard.length) {
+    const source = `${paths.features}/${slug}`;
+    const inFolder = file => file === source || file.startsWith(`${source}/`);
+    // The tests run on the working tree; the commit takes the index. They must be the same files.
+    const unstaged = run(root, ['diff', '--name-only', '-z']).split('\0').filter(file => file && !inFolder(file));
+    if (unstaged.length) hard.push(`These tracked files have changes that are not staged, so the commit would differ from what was checked: ${unstaged.join(', ')}. Stage them (git add) or set them aside, then close again.`);
+    const tests = [...new Set(lines.flatMap(line => line.tests))].filter(file => !inFolder(file) && existsSync(path.join(root, file)));
+    const staged = new Set(tests.length ? run(root, ['ls-files', '-z', '--cached', '--', ...tests.map(file => `:(literal)${file}`)]).split('\0').filter(Boolean) : []);
+    const loose = tests.filter(file => !staged.has(file));
+    if (loose.length) hard.push(`The test ${loose.length === 1 ? 'file' : 'files'} ${loose.join(', ')} ${loose.length === 1 ? 'is' : 'are'} not staged, so the commit would leave ${loose.length === 1 ? 'it' : 'them'} out. Stage ${loose.length === 1 ? 'it' : 'them'} (git add), then close again.`);
+    const moved = filesUnder(root, source).map(file => `${target}${file.slice(source.length)}`);
+    const ignored = ignoreProblem(root, moved);
+    if (ignored) hard.push(ignored);
+  }
   if (git && !hasIdentity(root)) hard.push('Git has no user name and email. Set them with `git config user.name` and `git config user.email`.');
   for (const number of notEstablished(root)) soft.push(`AGENTS.md line ${number} says "not established" outside the managed block. Update it.`);
   // The tests run last, and only when nothing hard stops the close and every named file exists.
@@ -237,6 +327,9 @@ export function close(argv) {
 
   const created = briefCreated(root, found.briefPath, git);
   const source = `${paths.features}/${options.slug}`;
+  // The index as it was, so a failed commit puts the brief and the staging back and the close can run again.
+  const indexFile = git ? path.resolve(root, run(root, ['rev-parse', '--git-path', 'index'])) : null;
+  const index = indexFile && existsSync(indexFile) ? readFileSync(indexFile) : null;
   mkdirSync(path.dirname(path.join(root, found.target)), { recursive: true });
   renameSync(path.join(root, source), path.join(root, found.target));
   if (existsSync(path.join(root, source)) || !existsSync(path.join(root, found.target, 'brief.md'))) {
@@ -246,21 +339,33 @@ export function close(argv) {
   let hash = null;
   let unstaged = 0;
   if (git) {
-    run(root, ['rm', '-r', '-q', '--cached', '--ignore-unmatch', '--', source]);
-    run(root, ['add', '-A', '--', found.target]);
-    try { run(root, ['commit', '-q', '-m', options.message]); } catch (error) {
-      throw new Error(`git commit failed. The brief is in ${found.target}/ and staged. Fix the cause, then run git commit.\n${String(error.stderr ?? error.message).trim()}`);
+    try {
+      run(root, ['rm', '-r', '-q', '--cached', '--ignore-unmatch', '--', source]);
+      run(root, ['add', '-A', '--', found.target]);
+      run(root, ['commit', '-q', '-m', options.message]);
+    } catch (error) {
+      let back = true;
+      try { renameSync(path.join(root, found.target), path.join(root, source)); if (index) writeFileSync(indexFile, index); } catch { back = false; }
+      const where = back ? `Nothing was committed: the brief is back in ${source}/ and the staging is as it was. Fix the cause, then close again.`
+        : `The brief is in ${found.target}/ and could not be moved back. Move it to ${source}/, check git status, then close again.`;
+      throw new Error(`git commit failed. ${where}\n${String(error.stderr ?? error.message).trim()}`);
     }
     hash = run(root, ['rev-parse', '--short', 'HEAD']);
-    if (tryRun(root, ['cat-file', '-e', `HEAD:./${found.target}/brief.md`]) === null) throw new Error(`commit ${hash} does not hold ${found.target}/brief.md.`);
+    const missing = uncommittedArchive(root, found.target);
+    if (missing.length) throw new Error(`commit ${hash} does not hold the archive as it is on disk: ${missing.join(', ')}. Commit these files in a new commit; never leave the brief only on this machine.`);
     unstaged = run(root, ['status', '--porcelain', '--untracked-files=all']).split('\n').filter(Boolean).length;
   }
 
   const lines = found.lines;
-  const notChecked = lines.filter(line => line.mark !== 'checked').map(line => line.number);
-  const checked = lines.length - notChecked.length;
+  // A line counts as checked only with its evidence: its tests ran and passed, and each named render exists.
+  const notChecked = lines.filter(line => line.mark !== 'checked' || line.rendersOk === false).map(line => line.number);
+  const testLines = lines.filter(line => !notChecked.includes(line.number) && line.tests.length);
+  const testNotRun = found.tests.tests === 'not-run' ? testLines.map(line => line.number) : [];
+  const testFailed = found.tests.tests === 'failed' ? testLines.map(line => line.number) : [];
+  const checked = lines.length - notChecked.length - testNotRun.length - testFailed.length;
   const look = found.look ?? 'none';
-  const counts = `${checked} of ${lines.length} lines checked${notChecked.length ? ` (not checked: ${notChecked.join(', ')})` : ''}.`;
+  const gaps = [['not checked', notChecked], ['test not run', testNotRun], ['test failed', testFailed]].filter(([, list]) => list.length).map(([name, list]) => `${name}: ${list.join(', ')}`);
+  const counts = `${checked} of ${lines.length} lines checked${gaps.length ? ` (${gaps.join('; ')})` : ''}.`;
   const committed = git ? `Commit ${hash}.` : 'No Git: not committed.';
   const out = [`Path: small job. ${counts} Look: ${look}. ${found.tests.segment} No code review ran. ${committed} Brief: ${found.target}/brief.md.`];
   if (unstaged) out.push(`Note: ${unstaged} ${unstaged === 1 ? 'file is' : 'files are'} not staged and not in this commit.`);
@@ -269,7 +374,7 @@ export function close(argv) {
   if (found.accepted.length) out.push(`Note: --accept closed past ${found.accepted.length} ${found.accepted.length === 1 ? 'problem' : 'problems'}.`);
 
   logRow(root, { event: 'closed', slug: options.slug, briefCreated: created, closedAt: new Date().toISOString(), lines: lines.length, checked, notChecked: notChecked.length, notCheckedLines: notChecked,
-    look, tests: found.tests.tests, testFiles: found.tests.files, refused: refusedRuns(root, options.slug), accepted: options.accept, commit: hash, firstCommit: git && !born });
+    look, tests: found.tests.tests, testFiles: found.tests.files, testNotRunLines: testNotRun, testFailedLines: testFailed, refused: refusedRuns(root, options.slug), accepted: options.accept, commit: hash, firstCommit: git && !born });
   return out.join('\n');
 }
 
@@ -344,6 +449,13 @@ function featureProblems(root, options, paths, git) {
       if (!repaired) found.push(`The archive preview stopped: ${error.message}`);
     }
   }
+  // Before any change: Git must keep every archived path, or the archive commit would hold only deletions.
+  // Without a preview (a lagging frontmatter stops it until the first step), the feature's own files stand in.
+  const destination = `${paths.archive}/${path.posix.basename(folder)}`;
+  const archived = preview ? archivedPaths(preview)
+    : [...filesUnder(root, folder).map(file => `${destination}/feature${file.slice(folder.length)}`), `${destination}/archive-replay.json`, `${destination}/archive-recovery.json`];
+  const ignored = git ? ignoreProblem(root, archived) : null;
+  if (ignored) found.push(ignored);
   return { problems: found, attestation, folder, queuePath, queue, specs, recheck: status.recheck ?? [], namedTests: (preview?.namedFiles ?? []).filter(file => file.test) };
 }
 
@@ -395,6 +507,9 @@ export function closeFeature(argv) {
   });
   const count = `${specs.length} of ${specs.length} specs done.`;
   if (held.length) throw new Hold([`Path: feature. ${count} Commits: ${commits.join(', ') || 'none'}. Held: nothing archived.`, ...held, ...notes].join('\n'));
+  // The archive plan after the records step: copied evidence (receipts) is known only now. Refuse before the move.
+  const late = step('archive check', () => ignoreProblem(root, archivedPaths(archiveFeature({ root, feature: path.posix.basename(folder), phase: 'session-end', attestation }).plan)));
+  if (late) throw new Refusal(`Close stopped before the archive: nothing was moved${commits.length ? ` (commits ${commits.join(', ')} hold only the session-end records)` : ''}.\n- ${late}`);
   step('prune', () => {
     for (const item of pruneWorktrees({ root, apply: true }).plan) if (item.action === 'keep') notes.push(`Note: kept worktree ${item.path}: ${item.reason}`);
   });
@@ -403,6 +518,9 @@ export function closeFeature(argv) {
   step('archive commit', () => {
     const hash = commitAll(root, `docs: archive ${path.posix.basename(folder)}`);
     if (hash) commits.push(hash);
+    // The commit must hold the archive's bytes, not only the deletion of the feature folder.
+    const missing = uncommittedArchive(root, archived.destination);
+    if (missing.length) throw new Error(`commit ${hash ?? 'HEAD'} does not hold the archive as it is on disk: ${missing.slice(0, 10).join(', ')}${missing.length > 10 ? ` and ${missing.length - 10} more` : ''}. Commit them in a new commit before anyone pulls`);
   });
   for (const file of namedTests) notes.push(`Note: ${file.path}:${file.line} names ${folder}; if the test reads the folder, change the path to ${archived.destination}/feature, run it, and commit.`);
   if (archived.afterArchive && !archived.afterArchive.ok) notes.push(`Note: the after-archive hook failed (exit ${archived.afterArchive.exitCode}): ${archived.afterArchive.command}`);

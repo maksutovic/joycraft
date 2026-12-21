@@ -73,6 +73,14 @@ export function checkGates(root = process.cwd()) {
     failures.push({ kind: 'legacy-decision', feature: item.feature, specId: item.specId, file: item.file,
       person: true, message: `Joycraft gate: ${item.feature} spec ${item.specId} (${item.file}) was accepted as done before the gates, but its decision file ${item.path} is missing or changed. Restore it from git; if you cannot, stop and tell the user.` });
   }
+  // An accepted report that is missing or changed no longer proves the acceptance it records.
+  for (const item of status.unreadReports) {
+    const step = item.state === 'changed'
+      ? `Compare it with Git (git diff HEAD -- ${item.path}); restore the accepted bytes if the edit was not meant, else stop and tell the user.`
+      : `Restore it from Git (git checkout HEAD -- ${item.path}); if you cannot, stop and tell the user.`;
+    failures.push({ kind: 'accepted-report', feature: item.feature, specId: item.specId, file: item.path,
+      message: `Joycraft gate: ${item.feature} spec ${item.specId}'s accepted report ${item.path} is ${item.state === 'changed' ? 'changed since its acceptance' : 'missing or unreadable'}. ${step}` });
+  }
   const owner = new Map(status.features.flatMap(feature => feature.specs.map(row => [row.file, feature])));
   for (const item of status.drift) {
     const step = driftStep(item, owner.get(item.file));

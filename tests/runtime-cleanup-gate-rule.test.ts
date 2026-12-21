@@ -105,3 +105,20 @@ describe('cleanup gate-rule polish (spec 27)', () => {
     expect(readFileSync(join(target, 'preferences.json'), 'utf8')).toBe('{"schemaVersion":1}');
   });
 });
+
+// 2.0 (F-6): a bare mention of the gate is not a rule, and the owner's recorded answer is final.
+describe('cleanup gate-rule false positives (2.0)', () => {
+  it('[AC:2.0-gate-rule] a plain "Run `npm test`." line with no when gives no finding', () => {
+    const root = fixture('npm test');
+    put(join(root, 'AGENTS.md'), '# App\n\nA small calculator. Run `npm test`.\n');
+    expect(gateRules(root)).toEqual([]);
+  });
+
+  it('[AC:2.0-gate-rule] after gate-rule --record kept, the same line gives no finding', () => {
+    const root = fixture('pnpm verify');
+    expect(gateRules(root)).toHaveLength(1);
+    expect(spawnSync(process.execPath, [cleanup, 'gate-rule', '--record', 'kept'], { cwd: root, encoding: 'utf8' }).status).toBe(0);
+    expect(gateRules(root)).toEqual([]);
+  });
+});
+
