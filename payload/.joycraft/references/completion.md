@@ -156,7 +156,8 @@ Run `commands.proofs` independently. Check assumptions and the real application
 bridge. Report both observations together for that criterion alone. Repair and
 rerun with a fresh prefix. Never weaken a claim to pass.
 
-Captured PASS requires argv and a matching successful unpatched receipt.
+Captured PASS requires argv and a receipt whose last line is the footer of
+that green, unpatched run at the reviewed commit or later.
 Keep raw output. Separate manual notes. Avoid pipelines that hide failures.
 Inspect source for structural claims and renders for visual claims, recording
 route, state, viewport, interactions and outcomes. Report reviewer identity,

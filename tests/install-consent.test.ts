@@ -205,6 +205,11 @@ describe('a major update shows what changes at every entry', () => {
     expect(text.stdout).toContain("Will update Joycraft's block in AGENTS.md");
     const json = JSON.parse(run(dir, 'update', '.', '--plan', '--json').stdout);
     expect(json.major).toMatchObject({ from: '1.14.3', to: version, changes: expect.arrayContaining([expect.stringContaining('To go back')]) });
+    // T-T1: the wave loss is named, both in the list and in the printed plan.
+    const wave = json.major.changes.find((line: string) => line.includes('joycraft-wave'));
+    expect(wave).toMatch(/Antigravity no longer prefers `joycraft-wave` by default/);
+    expect(wave).toMatch(/installs only for Antigravity/);
+    expect(text.stdout).toContain(wave);
     expect(json.managedBlock).toMatchObject({ updated: true });
     expect(treeHash(dir)).toBe(before);
 
@@ -221,6 +226,25 @@ describe('a major update shows what changes at every entry', () => {
     expect(result.status).toBe(1);
     expect(result.stdout).toContain(`run: npx joycraft@${version} update . --yes --major`);
     expect(result.stdout).not.toContain('joycraft@latest update . --yes --major');
+  });
+
+  it('[AC:one-yes] the major stop tells an agent with the user\'s yes to run the pinned command, and one without it to ask', () => {
+    const dir = wired1x();
+    const before = treeHash(dir);
+    const result = run(dir, 'update', '.', '--yes');
+    expect(result.status).toBe(1);
+    // A bare --yes still never applies a major.
+    expect(treeHash(dir)).toBe(before);
+    const consent = `npx joycraft@${version} update . --yes --major`;
+    expect(result.stdout).toContain(`If the user already said yes to this major update, run: ${consent}`);
+    expect(result.stdout).toContain('Otherwise show the user this plan and these changes, and ask first.');
+    const json = JSON.parse(run(dir, 'update', '.', '--yes', '--json').stdout);
+    expect(json).toMatchObject({ status: 'major', exitCode: 1, command: consent });
+    expect(treeHash(dir)).toBe(before);
+    // The update reference, which the entry skill and setup defer to, says the same.
+    const reference = readFileSync(join(repo, 'payload/.joycraft/references/update.md'), 'utf8').replace(/\s+/g, ' ');
+    expect(reference).toContain('run it if the user already said yes to this major update');
+    expect(reference).toContain('else show the changes and ask');
   });
 });
 

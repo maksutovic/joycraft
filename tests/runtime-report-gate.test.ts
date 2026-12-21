@@ -33,11 +33,12 @@ function fixture({ gate, argv, minExecutions }: { gate?: string; argv: string[];
   git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
   execFileSync(process.execPath, [join(runtime, 'completion.mjs'), 'snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json'], { cwd: root, stdio: 'ignore' });
   const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
-  put(join(root, '.joycraft/local/receipt.log'), 'ok\n');
+  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv, exitCode: 0, timedOut: false }) + '\n';
+  put(join(root, '.joycraft/local/receipt.log'), receipt);
   const report = { schemaVersion: 1, subject, implementerSessionId: 'impl-1', reviewer: { sessionId: 'review-1', independent: true, scopeReviewed: true },
     verdict: 'PASS', unresolved: [], createdAt: new Date().toISOString(),
     flows: [{ id: 'flow-1', subjectIdentity: subject.identity, representativeInput: 'the fixture', expected: 'the test passes', limits: ['fixture only'], criteria: ['spec-1-1'],
-      observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'it passed', receipts: [{ path: '.joycraft/local/receipt.log', sha256: hash('ok\n') }], command: { argv, exitCode: 0 } }] }] };
+      observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'it passed', receipts: [{ path: '.joycraft/local/receipt.log', sha256: hash(receipt) }], command: { argv, exitCode: 0 } }] }] };
   put(join(root, reportPath), JSON.stringify(report, null, 2));
   return root;
 }

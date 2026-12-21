@@ -35,6 +35,7 @@ const interactiveConsent = (opts: InstallOptions) => !opts.yes && !opts.json && 
 const MAJOR_CHANGES = [
   'Everyday questions and reversible edits no longer need a brief, a reviewer or a close. Say "recorded job" for the old small-job record.',
   'The decision-page rule applies inside features and recorded jobs only; everyday questions go to chat.',
+  'Antigravity no longer prefers `joycraft-wave` by default; `joycraft-wave` now installs only for Antigravity.',
   'Update and doctor refuse install paths that pass through a symbolic link (for example a linked .claude or .agents folder).',
   `To go back: ${BACK_TO_1X}.`,
 ];
@@ -205,11 +206,13 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   // A major update changes how the project works. Installed 1.x instructions run
   // `update --yes` and expect a plan that stops, so an unattended run stops here.
   if (major && !interactiveConsent(opts) && !opts.major) {
-    out(opts.json, { status: 'major', exitCode: 1, ...major, plan, ...(plannedBlock ? { managedBlock: plannedBlock } : {}), openQueues: open }, [
+    out(opts.json, { status: 'major', exitCode: 1, ...major, command: consent, plan, ...(plannedBlock ? { managedBlock: plannedBlock } : {}), openQueues: open }, [
       `Joycraft ${major.to} is a major update from ${major.from}. Nothing changed.`,
       formatPlan(plan), ...blockLines, ...openLines,
       ...majorLines.slice(1),
-      `Show the user this plan and these changes. After their yes, run: ${consent}`,
+      // One yes is enough: an agent that already has it runs the pinned command instead of asking again.
+      `If the user already said yes to this major update, run: ${consent}`,
+      'Otherwise show the user this plan and these changes, and ask first.',
     ].join('\n'));
     process.exitCode = 1;
     return;

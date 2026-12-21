@@ -37,15 +37,15 @@ These choices stay in `.joycraft/local/preferences.json`, on this machine.
 
 Use the version that the line or `latest` names:
 
-1. Run `npx joycraft@<latest> update . --plan --json`. Show the user the plan in
-   short lists: files changed and files backed up. With `apply`, skip this display.
+1. Run `npx joycraft@<latest> update . --plan --json`. Show the plan briefly:
+   files changed and files backed up. With `apply`, skip this display.
    When the plan's `openQueues` is not empty, a feature queue has specs that are not
    done, and they would follow the new rules. Name each feature and ask once: update
    now, or after the queue. With `apply`, do not ask: wait until the queue ends, then
    update.
-2. Explain major changes and get consent first. Run `npx joycraft@<latest> update . --yes`.
-   For a major update it prints the plan and the changes and stops: show them, and after
-   the user's yes rerun with `--major`.
+2. Run `npx joycraft@<latest> update . --yes`. A major update stops and prints its
+   changes and a pinned `--major` command: run it if the user already said yes to this
+   major update (a yes to its notice counts), else show the changes and ask.
    Only 0.7 needs a separate migration plan and approval.
 3. Run `npx joycraft@<latest> doctor .`, then `node .joycraft/runtime/entry-check.mjs`.
    Update backs up and rewrites one intact marked block in `AGENTS.md`.
@@ -68,7 +68,7 @@ Use the version that the line or `latest` names:
    `--record kept`, so no later update asks again.
 4. Tell the user in plain words what is different now. For a `minor` or
    `migration`, name what the user can now do or say, one line per release since
-   the old version, from the listed release summaries and the changelog when you can read it. When
+   the old version, from the listed release summaries and the changelog. When
    `node .joycraft/runtime/artifacts/cli.mjs questions` prints `unset: true`,
    ask for the question style now, as [setup](setup.md) step 2 says.
 5. Run the review-loop plan

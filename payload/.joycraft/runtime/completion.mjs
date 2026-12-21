@@ -1,5 +1,6 @@
 import { isMainModule } from './main.mjs';
 import { closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -83,11 +84,16 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
       // Extra red fault receipts are useful, but at least one captured run must back the claim.
       if (observation.result !== 'PASS') continue;
       const argv = observation.command?.argv;
-      const matches = footers.filter(({ run }) => run && run.exitCode === 0 && run.timedOut === false
+      // A test or command claim stands only on a run that evidence.mjs captured: its footer is the receipt's last line.
+      const ran = observation.method === 'test' || observation.method === 'command' || observation.command !== undefined;
+      if (ran && !footers.some(({ run }) => run)) throw refused(new Error(`Flow ${flow.id} needs a receipt that ends with its joycraft-evidence footer: capture the run with node .joycraft/runtime/evidence.mjs run --receipt <path>.log -- <command>.`));
+      const green = footers.filter(({ run }) => run && run.exitCode === 0 && run.timedOut === false
         && run.patch === undefined && canonical(run.argv) === canonical(argv));
+      const matches = green.filter(({ run }) => run.revision === undefined || reviewedRevision(root, subject.implementationRevision, run.revision));
       if (footers.length) {
         if (!commandArgv(argv)) throw refused(new Error(`Flow ${flow.id} needs the executed command argv.`));
-        if (!matches.length) throw refused(new Error(`Flow ${flow.id} needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.`));
+        if (!green.length) throw refused(new Error(`Flow ${flow.id} needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.`));
+        if (!matches.length) throw refused(new Error(`Flow ${flow.id} needs a receipt run at the reviewed revision ${subject.implementationRevision} or a later commit; rerun the command.`));
       }
       for (const criterion of subject.criteria) {
         if (!Array.isArray(flow.criteria) || !flow.criteria.includes(criterion.id)) continue;
@@ -118,6 +124,13 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
 }
 
 const refused = error => Object.assign(error, { exitCode: 2 });
+
+/** Whether a footer's revision is the reviewed commit or a later one: an older, unknown or missing commit is stale. */
+function reviewedRevision(root, reviewed, revision) {
+  if (typeof revision !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(revision)) return false;
+  if (revision === reviewed) return true;
+  try { execFileSync('git', ['merge-base', '--is-ancestor', reviewed, revision], { cwd: root, stdio: 'ignore' }); return true; } catch { return false; }
+}
 const findingClasses = ['blocking', 'decision-needed', 'follow-up', 'note'];
 const findingOrigins = ['new', 'pre-existing', 'unknown'];
 const findingFields = ['id', 'class', 'origin', 'criterion', 'at', 'summary', 'assumption'];

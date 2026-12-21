@@ -347,8 +347,9 @@ export function receiptFooter(bytes) {
   // A joined log cannot establish which command produced a count. Keep
   // supporting controls as separate receipts so their raw output survives.
   // A reporter can indent, color or prefix a nested run (e.g. TAP "# ").
-  // Reserve the evidence marker for the final line of a single capture.
-  if (text.slice(0, start).includes(footerMarker)) return false;
+  // Reserve a footer (the marker and a JSON value) for the final line of a single capture.
+  // A test title that only names the marker is plain output.
+  if (/joycraft-evidence:\s*[[{]/.test(text.slice(0, start))) return false;
   return parseFooter(text.slice(start).trimStart()) ?? false;
 }
 
