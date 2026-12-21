@@ -42,6 +42,11 @@ paths:
 
 The three folders are project-relative and different from each other.
 
+`joycraft.yaml` gains keys over time, for example `paths.readOnly` (folders
+that people keep by hand) and `council:` (the model panel). Read only the keys
+you need and ignore every key you do not know. Do not refuse a file because it
+has an unknown key, and do not write the file back without it.
+
 ### Feature brief: `<paths.features>/<slug>/brief.md`
 
 YAML frontmatter with `feature: <slug>` and one `decisions:` key, whose value
@@ -240,4 +245,6 @@ prints:
 ```
 
 The path is relative to the project root. A host that shows the page itself
-passes `--force-serve`.
+passes `--force-serve`. Always pass it when your environment may look headless
+to `serve`, for example when you start the agent with `CI` or `CODEX_CI` set:
+without it, you get a file and no server.
