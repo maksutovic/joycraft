@@ -84,9 +84,16 @@ Lean proofs are experimental. The model file must contain plain definitions and
 theorems only; imports, notation, macros, instances, options and `#` commands are
 refused because they could change what the recorded statement means. The statement
 is parsed as one Lean proposition and may rely on one model definition unless the
-proof lists more in `subjects`; a non-ASCII model name in it is refused. The theorem
-covers the model, and the application test covers only the inputs it exercises.
-The run prints the proposition as Lean read it: reviewers read all of it.
+proof lists more in `subjects`; a non-ASCII model name in it is refused. The
+statement is read with no namespace open. Two model declarations with the same
+last name, or one that reuses a Lean name (such as a `where min` helper), are
+refused, and so are `binder_predicate` and other syntax commands. A missing
+theorem is reported by name. The theorem covers the model, and the application
+test covers only the inputs it exercises. The run prints the proposition as Lean
+read it and the source of each model definition it relies on. The check catches
+honest mistakes, not a hostile model file: reviewers read the whole model and
+bridge test and compare them line by line with the code, and a model that differs
+from the code fails the review even when Lean passes.
 Only 0.7 needs migration.
 
 ## 1.14.3 — Tunable & risk-escalated Antigravity reviewer (`joycraft.yaml` `review:`, `joycraft-reviewer-deep`)

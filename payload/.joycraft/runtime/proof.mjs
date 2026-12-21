@@ -8,7 +8,7 @@ import { measuredCount, runEvidence } from './evidence.mjs';
 import { proofPlan, readLocal, requireValue, sha256, snapshot } from './identity.mjs';
 
 const usage = `node .joycraft/runtime/proof.mjs run --queue <queue> --spec <id> --criterion <id> --receipt <fresh-prefix>
-Use only trusted code. Requires Lean 4 on PATH and a self-contained module of plain definitions
+Experimental: it catches honest mistakes, not a hostile model file. Use only trusted code. Requires Lean 4 on PATH and a self-contained module of plain definitions
 and theorems: no imports, notation, macros, instances, options or # commands.
 Add these fields to one verification criterion, keeping its id and requirement:
 {"requiredKinds":["structural","runtime"],"proof":{"file":"Page.lean","theorem":"countFits","statement":"∀ n limit : Nat, pageCount n limit = min n limit","implementation":"page.mjs","bridge":["node","count.test.mjs"]}}
@@ -21,7 +21,8 @@ Use the criterion id and measured successful calls. Never count skipped or fallb
 Record assumptions and exclusions. Check a boundary and demonstrate a faulty edit fails.
 Run commands.proofs for each selected criterion. Fix a failed proof or implementation, keep the agreed
 statement fixed and rerun with a fresh prefix. Surface a false premise or unavailable tool.
-Reviewers rerun independently under the feature's reviews/receipts/ and use both observations
+Reviewers rerun independently under the feature's reviews/receipts/, compare the whole model and the bridge
+line by line with the real code (a model that differs is FAIL even when Lean passes), and use both observations
 from one attempt in a flow for that criterion alone. For strict change scope, declare exclusions
 for earlier attempts and other evidence files, or keep exploratory captures in ignored scratch.
 Lean proves the model. The application check covers only the inputs actually exercised.`;
