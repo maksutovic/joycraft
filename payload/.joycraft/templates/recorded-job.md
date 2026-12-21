@@ -14,7 +14,7 @@ Use only for a requested record or an existing small-job brief. Never use for an
 
 ## What close.mjs checks
 
-It counts a line as checked only with its evidence: its `test:` files ran and passed, and a `seen:` render file exists. It stops, before anything moves, on a `Look: FAIL` result, a tracked change that is not staged, a `test:` file that is not staged, and an archive path that Git ignores. Fix the cause and run it again.
+A line counts as checked only when its `test:` files pass or its `seen:` render exists. Close stops before any move on `Look: FAIL`, unstaged tracked changes or `test:` files, or an ignored archive path.
 
 ## Example brief
 
@@ -22,7 +22,7 @@ Give each goal its own `###` heading under `## Done when`.
 
 # Normalize blank labels
 
-Treat a blank label as missing, and keep the row order.
+Treat a blank label as missing; keep row order.
 
 ## Done when
 

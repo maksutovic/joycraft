@@ -232,8 +232,8 @@ for those packages. `--skip <tool>` skips that missing tool in every package;
 `--command` per value. This writes or replaces only the `## Review loop` section
 of `AGENTS.md` through its `<!-- joycraft:review-loop` marker: one row per
 package with its tool, what it can show, the command that starts the app and
-the command that takes the evidence. A section without that marker, or two,
-stops record unchanged: show the user and ask. Recording again
+the command that takes the evidence. With no such marker, or two, record
+changes nothing: ask the user. Recording again
 keeps earlier choices and skips for packages the call does not name. Host tools
 go to the git-ignored `.joycraft/local/review-loop.json`, never `AGENTS.md`.
 Worker packets carry both. A skipped package's row says it is not reviewed
@@ -324,7 +324,7 @@ Step 5 of [Set up the context map](#set-up-the-context-map) is the finish
 check; also check that command claims match their cited source. Setup does not
 change credentials, install dependencies, or replace the user's workflow.
 When `.joycraft/installation.json` lists the `claude` host, offer the [gates](gates.md) once, in one line; turn them on only on the user's yes.
-When `.joycraft/installation.json` lists `antigravity`, note in one line that the optional `joycraft-wave` skill's reviews default to `flash` with auto deep escalation on high-risk diffs ([settings](settings.md)); queue reviews are the same as on other hosts.
+When `.joycraft/installation.json` lists `antigravity`, note in one line that `joycraft-wave` reviews default to `flash`, escalating on high-risk diffs ([settings](settings.md)).
 When `node .joycraft/runtime/archive.mjs ignore --check` prints `missing`, ask once whether search should skip the archive; rerun it with `--apply` on a yes, `--decline` on a no.
 When `node .joycraft/runtime/entry-check.mjs` reports `gate-rule` and `node .joycraft/runtime/cleanup.mjs gate-rule --check` prints `unset`, show the findings once with the before-and-after rewrite ([cleanup](cleanup.md)) as one question. Rewrite on a yes, and record the answer with `cleanup.mjs gate-rule --record rewritten` or `--record kept`.
 When the project already uses a doc or code checker (vale, or knip through a wrapper that prints `path:line: message`), offer once to add it to `checks:` ([settings](settings.md)).

@@ -38,6 +38,20 @@ warnings visible and withholds archive readiness.
   stops. Rerun with `--major` after the user agrees. `--recover` refuses `--plan`.
 - Update rewrites the marked block in `AGENTS.md` after a backup. It leaves a
   block it cannot place safely, says why, and the agent asks before replacing it.
+- `init` on an installed project works as `update`, with the same stop. No
+  install writes anything before the user agrees. The printed `--major` command
+  names the version the plan showed. A `--harness` list that drops an installed
+  host stops under `--yes` unless `--remove-hosts` is given.
+- `joycraft-wave` and `wave-ctl.mjs` install only for Antigravity. Its wave
+  agents are now `joycraft-wave-implementer`, `joycraft-wave-reviewer` and
+  `joycraft-wave-reviewer-deep`; its default implementer and reviewer follow the
+  queue. `wave-ctl finalize` needs `--receipt` from verify, commits only the
+  reviewed files, and refuses a slug in use or with capital letters.
+- A recorded close counts a line only with passing tests or an existing render,
+  and stops before any move on unstaged work or an archive path Git ignores.
+  Review tools are recorded only inside their marked section of `AGENTS.md`.
+- Before the first push or pull request, the agent asks once unless the project's
+  rules already answer it.
 - To go back: `npx joycraft@1.14.3 update . --yes`. 1.x receives no more releases.
   In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
   `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.
@@ -48,6 +62,7 @@ refused because they could change what the recorded statement means. The stateme
 is parsed as one Lean proposition and may rely on one model definition unless the
 proof lists more in `subjects`; a non-ASCII model name in it is refused. The theorem
 covers the model, and the application test covers only the inputs it exercises.
+The run prints the proposition as Lean read it: reviewers read all of it.
 Only 0.7 needs migration.
 
 ## 1.14.3 — Tunable & risk-escalated Antigravity reviewer (`joycraft.yaml` `review:`, `joycraft-reviewer-deep`)
