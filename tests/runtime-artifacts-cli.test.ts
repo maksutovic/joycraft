@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -64,5 +64,45 @@ describe('artifacts cli.mjs', () => {
     expect(headlessSignal({ CI: 'false' })).toBeNull();
     expect(headlessSignal({ CLAUDE_CODE_SESSION_ATTENDED: '1' })).toBeNull();
     expect(headlessSignal({ JOYCRAFT_HEADLESS: '1' })).toBe('JOYCRAFT_HEADLESS=1');
+  });
+});
+
+// rc11: a UI host (an IDE side panel) runs serve and reads one JSON line, even when its environment looks headless.
+describe('artifacts cli.mjs serve for UI hosts', () => {
+  it('[AC:rc11-serve-json] --json with a headless signal prints only {"file"}', () => {
+    const root = project();
+    const result = runWith({ CI: 'true' }, root, 'serve', '--doc', 'changes.md', '--json');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout.trim().split('\n')).toHaveLength(1);
+    const line = JSON.parse(result.stdout);
+    expect(line).toEqual({ file: '.joycraft/local/artifacts/changes.html' });
+    expect(existsSync(join(root, line.file))).toBe(true);
+  });
+
+  it('[AC:rc11-serve-json] --force-serve --json serves under CI=true and prints {"url","port"} as the first line', async () => {
+    const root = project();
+    const child = spawn(process.execPath, [cli, 'serve', '--doc', 'changes.md', '--force-serve', '--json'], { cwd: root, env: { ...quiet, CI: 'true' } });
+    try {
+      const first = await new Promise<string>((accept, reject) => {
+        let out = '';
+        child.stdout.on('data', chunk => { out += chunk; if (out.includes('\n')) accept(out); });
+        child.once('exit', code => reject(new Error(`exited ${code}`)));
+        setTimeout(() => reject(new Error('no line')), 15000);
+      });
+      expect(first.trim().split('\n')).toHaveLength(1);
+      const line = JSON.parse(first);
+      expect(Object.keys(line).sort()).toEqual(['port', 'url']);
+      expect(line.url).toBe(`http://127.0.0.1:${line.port}`);
+      const page = await fetch(line.url, { headers: { host: `127.0.0.1:${line.port}` } });
+      expect(page.status).toBe(200);
+      expect(await page.text()).toContain('One change.');
+      expect(existsSync(join(root, '.joycraft/local/artifacts'))).toBe(false);
+    } finally { child.kill(); }
+  });
+
+  it('[AC:rc11-serve-json] --port refuses a value that is not a port', () => {
+    const result = run(project(), 'serve', '--doc', 'changes.md', '--port', 'abc');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('--port needs a whole number from 0 to 65535');
   });
 });

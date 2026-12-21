@@ -603,6 +603,9 @@ Do not commit, publish, or ask me for API keys.
 "Tested" means: we installed Joycraft in a test project, one agent built a spec, and
 a second, separate agent checked it and passed it.
 
+Building a tool or an editor plugin that reads a Joycraft project? Use the stable
+files and JSON commands in [For tool and plugin authors](docs/guides/tool-integration.md).
+
 ## Everything else: ask your agent
 
 You never need to run a Joycraft command yourself. Each of these is a short prompt

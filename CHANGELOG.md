@@ -58,6 +58,14 @@ warnings visible and withholds archive readiness.
   queue. Only a security or data-loss risk with no safe default becomes a decision.
 - In a headless run (`CI`, `CODEX_CI=1`, `CLAUDE_CODE_SESSION_ATTENDED=0` or
   `JOYCRAFT_HEADLESS=1`), `artifacts serve` writes the page file and prints its path.
+  A tool that shows the page itself, such as an editor panel, adds `--force-serve`
+  to serve anyway. `serve --json` prints one JSON line: `{"url","port"}`, or
+  `{"file"}` when it wrote a page file. `serve --port <n>` sets the port.
+- `update-check.mjs status --json` reports the installed version, the cached
+  latest version, whether an update or a new major is available and when the
+  cache was checked. It writes no file.
+- New guide for tool and plugin authors: `docs/guides/tool-integration.md` lists
+  the stable files and JSON commands that a tool can read.
 - When `update --yes` stops at a major, it prints the pinned `--major` command
   for an agent that already has the user's yes; a bare `--yes` never applies a
   major. The plan also says `joycraft-wave` installs only for Antigravity.
@@ -74,6 +82,8 @@ warnings visible and withholds archive readiness.
 - GitHub Copilot CLI can start Joycraft's subagents: with Copilot installed, the
   agent files leave out `model: inherit`. On Antigravity, the queue coordinator
   waits for each subagent's reply.
+  A headless `agy` queue needs a long timeout: a 2-spec queue took about
+  13 minutes in trials.
 - `queue-check.mjs` reports `proof-tool-missing` when a queued spec declares a
   Lean proof and Lean 4 is not installed, and decompose tells the user.
 - To go back: `npx joycraft@1.14.3 update . --yes`. 1.x receives no more releases.

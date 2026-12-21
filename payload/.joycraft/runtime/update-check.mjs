@@ -194,6 +194,35 @@ export function notice(result) {
   return `Joycraft ${result.latest} is available (you have ${result.installed}). Say "update Joycraft" to update, or "no Joycraft updates" to turn this off.`;
 }
 
+/**
+ * A read-only report for a UI host: the installed version, the cached latest release and
+ * whether an update is due. It writes no file and creates no folder. With refresh, it reads
+ * the registry when the cache is a day old, as check does, and saves the cache.
+ */
+export async function status(root, { refresh = false, fetcher = fetch, now = Date.now(), base = sharedRoot(root) } = {}) {
+  const installed = readJson(join(root, '.joycraft/installation.json')).joycraft;
+  const { update, snoozes } = updateSettings(root, base);
+  const cache = refresh ? (await latestRelease(base, { fetcher, now }) ?? {}) : readJson(join(base, '.joycraft/local/update-check.json'));
+  const valid = typeof installed === 'string' && stable.test(installed);
+  const latest = typeof cache.version === 'string' && stable.test(cache.version) ? cache.version : null;
+  const updateAvailable = Boolean(valid && latest && isNewer(latest, installed));
+  const kind = updateAvailable ? updateKind(latest, installed) : null;
+  const snoozed = snoozes.find(entry => entry?.version === latest && now < entry.until);
+  return {
+    schemaVersion: 1,
+    installed: valid ? installed : null,
+    latest,
+    updateAvailable,
+    kind,
+    major: kind === 'migration',
+    summary: updateAvailable ? oneLine(cache.summary) || null : null,
+    checkedAt: typeof cache.fetchedAt === 'number' ? new Date(cache.fetchedAt).toISOString() : null,
+    policy: policies.includes(update.policy) ? update.policy : 'notify',
+    pinned: update.pin === true,
+    snoozedUntil: snoozed ? new Date(snoozed.until).toISOString() : null,
+  };
+}
+
 export async function main(argv, root = process.cwd(), options = {}) {
   const [command = 'check', value] = argv;
   if (command === 'check') {
@@ -207,11 +236,19 @@ export async function main(argv, root = process.cwd(), options = {}) {
     } else if (result) console.log(JSON.stringify(result, null, 2));
     return result;
   }
+  if (command === 'status') {
+    const flags = argv.slice(1);
+    const unknown = flags.find(flag => !['--json', '--refresh'].includes(flag));
+    if (unknown) throw new Error(`Unknown argument: ${unknown}. Use status --json [--refresh]`);
+    const result = await status(root, { ...options, refresh: flags.includes('--refresh') });
+    console.log(flags.includes('--json') ? JSON.stringify(result) : JSON.stringify(result, null, 2));
+    return result;
+  }
   if (command === 'snooze') return snooze(root, value);
   if (command === 'policy') return setPolicy(root, value);
   if (command === 'pin') return setPin(root, true);
   if (command === 'unpin') return setPin(root, false);
-  throw new Error('Use check, snooze <version>, policy notify|auto-safe|off, pin or unpin');
+  throw new Error('Use check, status --json [--refresh], snooze <version>, policy notify|auto-safe|off, pin or unpin');
 }
 
 if (isMainModule(import.meta.url)) {

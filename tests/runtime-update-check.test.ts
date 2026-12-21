@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -285,5 +285,65 @@ describe('settings saved earlier in a linked worktree', () => {
     expect((await check(linked, registry('1.9.5').fetcher, start)).printed).toHaveLength(1);
     expect((await check(linked, registry('1.9.5').fetcher, start + 1000)).printed).toEqual([]);
     expect((await check(linked, registry('1.9.5').fetcher, start + 2 * day)).printed).toEqual([]);
+  });
+});
+
+// rc11: a UI host (an IDE side panel) reads the update state without changing it.
+function tree(root: string): Record<string, string> {
+  const files: Record<string, string> = {};
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) { files[`${path}/`] = ''; walk(path); } else files[path] = readFileSync(path).toString('base64');
+    }
+  };
+  walk(root);
+  return files;
+}
+
+describe('update-check status --json', () => {
+  it('[AC:rc11-status-json] reports versions from the cache and leaves the file tree byte-identical', async () => {
+    const root = project('1.9.3', { policy: 'notify' });
+    writeFileSync(join(root, '.joycraft', 'local', 'update-check.json'), JSON.stringify({ fetchedAt: start, version: '2.0.0', summary: 'Big change.' }));
+    const before = tree(root);
+    const { main } = await load();
+    const printed: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => { printed.push(args.join(' ')); });
+    const fetcher = (async () => { throw new Error('status must not read the registry'); }) as unknown as typeof fetch;
+    await main(['status', '--json'], root, { fetcher, now: start + 10 * day });
+    vi.restoreAllMocks();
+    expect(printed).toHaveLength(1);
+    expect(JSON.parse(printed[0])).toEqual({
+      schemaVersion: 1, installed: '1.9.3', latest: '2.0.0', updateAvailable: true, kind: 'migration', major: true,
+      summary: 'Big change.', checkedAt: new Date(start).toISOString(), policy: 'notify', pinned: false, snoozedUntil: null,
+    });
+    expect(tree(root)).toEqual(before);
+  });
+
+  it('[AC:rc11-status-json] with no cache and no local folder it reports nulls and creates nothing', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'jc-update-'));
+    dirs.push(root);
+    mkdirSync(join(root, '.joycraft'));
+    writeFileSync(join(root, '.joycraft', 'installation.json'), JSON.stringify({ joycraft: '1.9.3' }));
+    const before = tree(root);
+    const { main } = await load();
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const result = await main(['status', '--json'], root, { fetcher: registry('1.9.4').fetcher, now: start });
+    vi.restoreAllMocks();
+    expect(result).toMatchObject({ installed: '1.9.3', latest: null, updateAvailable: false, kind: null, major: false, checkedAt: null });
+    expect(existsSync(join(root, '.joycraft', 'local'))).toBe(false);
+    expect(tree(root)).toEqual(before);
+  });
+
+  it('[AC:rc11-status-json] --refresh reads the registry and saves only the cache', async () => {
+    const root = project('1.9.3');
+    const { fetcher, calls } = registry('1.9.4');
+    const { main } = await load();
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const result = await main(['status', '--json', '--refresh'], root, { fetcher, now: start });
+    vi.restoreAllMocks();
+    expect(calls).toHaveLength(1);
+    expect(result).toMatchObject({ latest: '1.9.4', updateAvailable: true, kind: 'patch', major: false });
+    expect(existsSync(join(root, '.joycraft', 'local', 'preferences.json'))).toBe(false);
   });
 });
