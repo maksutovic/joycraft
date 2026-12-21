@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "source": "joycraft",
-  "tag": "payload-60eabc6899cf",
-  "commit": "60eabc6899cfc537cac4e2534a18f390ca435395c6fff621b9533fd540dd04c0",
+  "tag": "payload-c243aae4f5ce",
+  "commit": "c243aae4f5ceb7525b39d5ebcb355981ff417595aec8c4b586eca3b65b9a5133",
   "files": {
     ".agents/skills/joycraft-cleanup/SKILL.md": "0bebae16c315afa0d9e4e0d4eed885a8178457945830e2e77989d0bd02c70a2b",
     ".agents/skills/joycraft-context/SKILL.md": "8eb9374846b8f0d99280217b3fc73cfddac97d72f3ff6f3aca4a86af58dd8b85",
@@ -43,7 +43,7 @@
     ".joycraft/references/testing-page.md": "cebab29e0debb7d5484a068dc36e0cf17a5855832585163eed5af58b773de110",
     ".joycraft/references/testing-review.md": "059634cc301287e223c743a4f57252364a1e811d09b05209bb9276565ae3130d",
     ".joycraft/references/testing.md": "8882ec478956b07d6f166bac0e38bf4bbf0e29c7d8dcc3d286ef34e2a70bb190",
-    ".joycraft/references/update.md": "f8edf93bce26c91c033b2d31f6678811db178c16e4ed61d42c162854de3950db",
+    ".joycraft/references/update.md": "7dfd9d4aa4f060bb9c7e0a45a82076ce145598631a4904a5cf0f17364b127c89",
     ".joycraft/references/workflow.md": "7697d77cafff4b81ed3ae5f7fb89a437d136492ad2c1651378408a2dade80279",
     ".joycraft/references/worktrees.md": "b37d659e46ddc40736c2e4c83c5b2448a258f9ff03498604edaaad047128b5e7",
     ".joycraft/runtime/archive.mjs": "c62e4b9580b25707e1ab540142480ab20adb7c28c2e130dffdcc38ae0aad2305",

@@ -39,10 +39,10 @@ Use the version that the line or `latest` names:
 
 1. Run `npx joycraft@<latest> update . --plan --json`. Show the plan briefly:
    files changed and files backed up. With `apply`, skip this display.
-   When the plan's `openQueues` is not empty, a feature queue has specs that are not
-   done, and they would follow the new rules. Name each feature and ask once: update
-   now, or after the queue. With `apply`, do not ask: wait until the queue ends, then
-   update.
+   When `openQueues` is not empty, its specs would follow the new rules: name each
+   feature and ask once, update now or after the queue, unless the user said now.
+   Write nothing before the answer. With `apply`, wait until the queue ends.
+   `init` on an installed project is this update.
 2. Run `npx joycraft@<latest> update . --yes`. A major update stops and prints its
    changes and a pinned `--major` command: run it if the user already said yes to this
    major update (a yes to its notice counts), else show the changes and ask.
@@ -68,7 +68,8 @@ Use the version that the line or `latest` names:
    `--record kept`, so no later update asks again.
 4. Tell the user in plain words what is different now. For a `minor` or
    `migration`, name what the user can now do or say, one line per release since
-   the old version, from the listed release summaries and the changelog. When
+   the old version, from the listed release summaries and the changelog; for a
+   major, every line of `major.changes`. When
    `node .joycraft/runtime/artifacts/cli.mjs questions` prints `unset: true`,
    ask for the question style now, as [setup](setup.md) step 2 says.
 5. Run the review-loop plan
