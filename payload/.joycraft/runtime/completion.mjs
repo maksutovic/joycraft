@@ -87,6 +87,16 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
       // A test or command claim stands only on a run that evidence.mjs captured: its footer is the receipt's last line.
       const ran = observation.method === 'test' || observation.method === 'command' || observation.command !== undefined;
       if (ran && !footers.some(({ run }) => run)) throw refused(new Error(`Flow ${flow.id} needs a receipt that ends with its joycraft-evidence footer: capture the run with node .joycraft/runtime/evidence.mjs run --receipt <path>.log -- <command>.`));
+      // Every log a captured claim cites must be a captured run at the reviewed commit or later; a render image carries no footer.
+      for (const receipt of ran ? observation.receipts : []) {
+        const receiptPath = relativePath(receipt.path);
+        if (/\.(png|jpe?g|webp|gif)$/i.test(receiptPath)) continue;
+        const run = footers.find(item => item.receiptPath === receiptPath)?.run;
+        if (!run) throw refused(new Error(`Flow ${flow.id} cites ${receiptPath}, which does not end with a joycraft-evidence footer. Capture it with node .joycraft/runtime/evidence.mjs run --receipt <path>.log -- <command>, or take it out of the observation.`));
+        if (run.revision !== undefined && !reviewedRevision(root, subject.implementationRevision, run.revision)) {
+          throw refused(new Error(`Flow ${flow.id} cites ${receiptPath}, which was run before the reviewed revision ${subject.implementationRevision}; rerun the command.`));
+        }
+      }
       const green = footers.filter(({ run }) => run && run.exitCode === 0 && run.timedOut === false
         && run.patch === undefined && canonical(run.argv) === canonical(argv));
       const matches = green.filter(({ run }) => run.revision === undefined || reviewedRevision(root, subject.implementationRevision, run.revision));

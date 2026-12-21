@@ -111,7 +111,9 @@ warnings visible and withholds archive readiness.
   major. The plan also says `joycraft-wave` installs only for Antigravity.
 - A PASS test or command observation reaches `done` only when its receipt ends
   with the `joycraft-evidence:` footer of a green, unpatched run at the reviewed
-  commit or later. Receipts captured without a footer must be run again.
+  commit or later. Every other log the observation cites needs a footer at that
+  commit or later too; the refusal names the receipt. Receipts captured without
+  a footer must be run again.
 - An open-queue line and the major stop say that a user who already said to
   update now is not asked again. `doctor` says when the entry files are not
   wired up instead of a plain `ok`, and names `entry-check.mjs`.

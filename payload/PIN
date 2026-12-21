@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "source": "joycraft",
-  "tag": "payload-24e976a076eb",
-  "commit": "24e976a076eba1a55e542b3d5b2dd8b35c1834539160c9c7a596861d6d8ae5e1",
+  "tag": "payload-7eaa9eaaa3e0",
+  "commit": "7eaa9eaaa3e0d85603cf0abdc558b34b5b014fb167d4e27b2dc439247465277c",
   "files": {
     ".agents/skills/joycraft-cleanup/SKILL.md": "f9dbf0fbc533069461a5faca9a2ed8c074e163b6faf00a893af6744fdf656d30",
     ".agents/skills/joycraft-context/SKILL.md": "49e849d116bbd9334316eb7eb6618ec97bd34b5389bb44ee5efb5b763b81f232",
@@ -29,7 +29,7 @@
     ".joycraft/references/archive.md": "a9b8d47e3deacc7f581f06f5354d0aaccaf6c380e8fffd4a33a4dd41ca8b3799",
     ".joycraft/references/artifacts.md": "eae65cdeae9ab216ce69da697a31010e2f903ce3740c1596396749a1661ea389",
     ".joycraft/references/cleanup.md": "580837bc6f25bbd69291fe57f6a7449eef3c50b20f4c7d7da6212ba168cb6a38",
-    ".joycraft/references/completion.md": "8d95f3cd7ea47f7db6ef2ccee735cfed42ca62db0d376e559e1c01822adda93e",
+    ".joycraft/references/completion.md": "218ea6355d67075c4acfaaa268a689fc47403551f9ddff784ec5251f32e4abf1",
     ".joycraft/references/context.md": "eb84d7363171225ab79fda7e73972bfb87626936afc45e2daa332d07eb7172d2",
     ".joycraft/references/council.md": "00ffb22b7ac21ce6ed4e7e5e6fb1d848619cd6d6894a19cc8c315c38ffe6bcd5",
     ".joycraft/references/delivery.md": "434f20a716ba7b53f7c21eef62602fb88e7e18ef0c11d9eea49cf889682130a7",
@@ -57,7 +57,7 @@
     ".joycraft/runtime/artifacts/server.mjs": "b7e5efab7ef8afc060b56278e6bc7f21bff325ddd4f64a6dde8e1051647851ff",
     ".joycraft/runtime/cleanup.mjs": "60808352202e5266907ebbb81811ad928dda253911e03a7d59726fac51a520b0",
     ".joycraft/runtime/close.mjs": "84c46d40860a4aab757241befe6dd249ae9cb595690656e80b9b9b06dada04d2",
-    ".joycraft/runtime/completion.mjs": "a96daf64143202f5d02d2f5610c39111d692f27fdff6e28d7ac22f35d7aba248",
+    ".joycraft/runtime/completion.mjs": "6aae962c634efc3cc48fb3e12b3bea0c530cbd2be03b8ab8ee416fbf09a6dfa4",
     ".joycraft/runtime/config.mjs": "b1034f8bb1d8b65aa9c163393435e5a5daa96446a2ccec0964f6003d782c1187",
     ".joycraft/runtime/context/cli.mjs": "f3265a566e5875d65837056369b184228eb5e0213a5a71c627a56ddb59565890",
     ".joycraft/runtime/context/index.mjs": "5a69d33d9a1a66ef23301e952ecb1ec427ff4b0baf408ede67a2600d3f2a173c",

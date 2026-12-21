@@ -106,6 +106,16 @@ describe('MC-12 receipt binding', () => {
     expectRefused(root, 'remains FAIL');
   });
 
+  it('case 5: refuses a PASS observation that cites a second receipt with no footer, and names it', () => {
+    const root = fixture(() => 'ok 1\n' + footer({}));
+    const report = JSON.parse(readFileSync(join(root, reportPath), 'utf8'));
+    const extra = `${folder}/receipts/notes.log`;
+    put(join(root, extra), 'ok 2 - typed by hand\n');
+    report.flows[0].observations[0].receipts.push({ path: extra, sha256: hash('ok 2 - typed by hand\n') });
+    put(join(root, reportPath), JSON.stringify(report, null, 2));
+    expectRefused(root, `cites ${extra}, which does not end with a joycraft-evidence footer`);
+  });
+
   it('case 2b: refuses a green footer that names an unknown or older revision', () => {
     expectRefused(fixture(() => 'ok 1\n' + footer({ revision: '0123456789abcdef0123456789abcdef01234567', dirty: false })), 'reviewed revision');
     expectRefused(fixture((_head, older) => 'ok 1\n' + footer({ revision: older, dirty: false })), 'reviewed revision');
