@@ -36,6 +36,12 @@ const plainAttribute = /^(simp|reducible|irreducible|inline|specialize|semireduc
 export function modelRefusal(text) {
   const found = metaCode.exec(text);
   if (found) return `Model uses \`${found[0].trim()}\`, which could change what the recorded statement means. Keep the model to plain definitions and theorems.`;
+  if (/_root_/.test(text)) return 'Model uses `_root_`: a root definition written inside a namespace reads its body in that namespace. Declare it outside the namespace.';
+  // A definition line in a comment looks like the model to a reader but is not compiled.
+  for (const [comment] of text.matchAll(/\/-[\s\S]*?(?:-\/|$)|--.*$/gm)) {
+    const line = /^[\s/*-]*((?:(?:private|protected|noncomputable|partial)\s+)*(?:def|abbrev|theorem|lemma|opaque|structure|inductive)\s+\S.*)$/m.exec(comment.replace(/^\/-|-\/$/g, '\n'));
+    if (line) return `A comment in the model holds the definition line \`${line[1].trim()}\`. A reader could take it for the model. Delete it or move it out of the comment.`;
+  }
   for (const [, list] of text.matchAll(/@\[([^\]]*)\]/g)) {
     const bad = list.split(',').map(item => item.trim()).find(item => !plainAttribute.test(item));
     if (bad !== undefined) return `Model uses attribute \`${bad}\`. Only simp, reducible, irreducible, inline and specialize are allowed.`;
@@ -92,21 +98,41 @@ run_cmd do
   for c in mine do
     unless c.toString.toList.all (fun (ch : Char) => ch.toNat < 128) do throwError "the statement uses the model name {c}, which is not plain ASCII"
   -- One definition per last name, and none that reuses a Lean name: a namespaced copy
-  -- (Impl.pageCount) or a \`where min\` helper would make a visible line mean something else.
+  -- (Impl.pageCount), a \`where min\` helper or a helper in a \`_\` namespace would make a visible line mean something else.
+  -- Only compiler-generated names are skipped; a \`_\` prefix that a person wrote is not.
   let names : List Name := match modelIdx with
     | some i => env.header.moduleData[i.toNat]!.constNames.toList
     | none => []
-  let aux (n : Name) : Bool := n.isInternalDetail || (match n with
-    | .str _ s => s.startsWith "match_" || s.startsWith "eq_" || s.startsWith "proof_" || s == "eq_def"
-    | _ => true)
+  let generated (s : String) : Bool := s.startsWith "_" || s.startsWith "match_" || s.startsWith "eq_" || s.startsWith "proof_" ||
+    ["splitter", "induct", "mutual_induct", "fun_cases", "rec", "recOn", "casesOn", "noConfusion", "noConfusionType", "below",
+     "brecOn", "binductionOn", "ibelow", "sizeOf_spec", "ctorIdx", "toCtorIdx"].contains s
+  let aux (n : Name) : Bool := match privateToUserName n with
+    | .str _ s => generated s
+    | _ => true
   let mut seen : List String := []
   for n in names.filter (fun n => !aux n) do
-    let last : String := match n with | .str _ s => s | _ => n.toString
-    if seen.contains last then throwError "the model declares {last} twice ({n}); keep one definition per name"
+    let user := privateToUserName n
+    if user.components.dropLast.any (fun p => match p with | .str _ s => s.startsWith "_" | _ => true) then
+      throwError "the model declares {user} in a namespace whose name starts with _; Lean hides such names, so use a plain namespace"
+    let last : String := match user with | .str _ s => s | _ => user.toString
+    if seen.contains last then throwError "the model declares {last} twice ({user}); keep one definition per name"
     seen := last :: seen
     let core := (ResolveName.resolveGlobalName env {} .anonymous [] (Name.mkSimple last)).filter (fun (c, _) => env.getModuleIdxFor? c != modelIdx)
     unless core.isEmpty do
-      throwError "the model declaration {n} reuses the name of {last} from Lean; rename it"
+      throwError "the model declaration {user} reuses the name of {last} from Lean; rename it"
+  -- Every model constant the relied-on definitions reach, so a helper in a body shows in the receipt.
+  let mut reached : Array Name := #[]
+  let mut todo : List Name := mine.toList
+  for _ in [0:100000] do
+    match todo with
+    | [] => break
+    | c :: rest =>
+      todo := rest
+      unless reached.contains c do
+        reached := reached.push c
+        if let some info := env.find? c then
+          let used := info.type.getUsedConstants ++ ((info.value? true).map (·.getUsedConstants)).getD #[]
+          todo := todo ++ (used.filter (fun d => env.getModuleIdxFor? d == modelIdx)).toList
   let allowed : Option (List Name) := ${allowed}
   match allowed with
   | some names => for c in mine do unless names.contains c do throwError "the statement uses the model definition {c}, which subjects does not name"
@@ -115,7 +141,7 @@ run_cmd do
     unless [\`\`propext, \`\`Classical.choice, \`\`Quot.sound].contains ax do throwError "unexpected axiom {ax}"
   let shown := toString (← liftTermElabM (Meta.ppExpr goal))
   logInfo m!"ELAB {shown.replace "\n" " "}"
-  for c in mine do
+  for c in reached do
     if let some r ← findDeclarationRanges? c then logInfo m!"DEF {c} {r.range.pos.line} {r.range.endPos.line}"
   logInfo m!"PASS {mine.toList}"
 `);
@@ -124,9 +150,13 @@ run_cmd do
     console.log(`PASS ${theorem}: ${statement}`);
     console.log(`Lean read the statement as: ${relied[1]}`);
     console.log(`The statement relies on these model definitions: ${relied[3] || 'none'}. Check that each is the code under test, and read the whole proposition above.`);
-    // Print the source of each relied-on definition, so the receipt shows a `where` helper or other body a first line hides.
+    // Print the source of each model definition the relied-on ones reach, so the receipt shows a `where` helper,
+    // a body helper or other code a first line hides.
     const lines = bytes.toString('utf8').split('\n');
+    const shown = new Set();
     for (const [, name, start, end] of relied[2].matchAll(/DEF (\S+) (\d+) (\d+)/g)) {
+      if (shown.has(`${start}-${end}`)) continue;
+      shown.add(`${start}-${end}`);
       const body = lines.slice(Number(start) - 1, Math.min(Number(end), Number(start) + 19));
       console.log(`Model source of ${name} (lines ${start}-${end}):\n${body.map(line => '  ' + line).join('\n')}`);
     }

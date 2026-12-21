@@ -159,10 +159,13 @@ is parsed as one Lean proposition and may rely on one model definition unless th
 proof lists more in `subjects`; a non-ASCII model name in it is refused. The
 statement is read with no namespace open. Two model declarations with the same
 last name, or one that reuses a Lean name (such as a `where min` helper), are
-refused, and so are `binder_predicate` and other syntax commands. A missing
+refused, and so are `binder_predicate` and other syntax commands. These name checks
+also cover helpers in a namespace that starts with `_`, and such a namespace is
+refused. `_root_` and a definition line inside a comment are refused. A missing
 theorem is reported by name. The theorem covers the model, and the application
 test covers only the inputs it exercises. The run prints the proposition as Lean
-read it and the source of each model definition it relies on. The check catches
+read it and the source of each model definition it relies on, also the helpers
+those definitions reach. The check catches
 honest mistakes, not a hostile model file: reviewers read the whole model and
 bridge test and compare them line by line with the code, and a model that differs
 from the code fails the review even when Lean passes.

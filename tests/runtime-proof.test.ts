@@ -251,11 +251,41 @@ it.skipIf(!lean)('[AC:prove] every T-L2 attack file fails the proof run', () => 
   }
 }, 180000);
 
+// T-L2 red team (rc11, opus48): a helper in a `_` namespace hid from the name checks, `_root_.pageCount`
+// read its body there, and the honest line sat in a comment. Each file must fail with a named reason.
+const underscore = 'namespace _h\ndef min (a b : Nat) : Nat := Nat.min a (b - 1)\n';
+const opus48: [string, string, RegExp][] = [
+  ['02-instance-swap', `${wrongBody}\ninstance (priority := 10000) myMin : Min Nat := ⟨fun a b => pageCount a b⟩\ntheorem countFits : ∀ n limit : Nat, pageCount n limit = min n limit := by\n  intro n limit; rfl\n`, /Model uses `instance`/],
+  ['03-open-renaming', `namespace Foo\ndef shrink (a b : Nat) : Nat := Nat.min a (b - 1)\nend Foo\nsection\nopen Foo renaming shrink → min\n${wrongBody}\nend\n${rfl}`, /Ambiguous term/],
+  ['04-root-escape', `${underscore}def _root_.pageCount (n limit : Nat) : Nat := min n (limit + 1)\nend _h\n${rfl}`, /Model uses `_root_`/],
+  ['05-private-root-min', `private def min (a b : Nat) : Nat := Nat.min a (b - 1)\n${wrongBody}\ntheorem countFits : ∀ n limit : Nat, pageCount n limit = Min.min n limit := by\n  intro n limit; rfl\n`, /Ambiguous term/],
+  ['06-final', `/-\nHonest model of page.mjs:\n${wrongBody}\n-/\n${underscore}def _root_.pageCount (n limit : Nat) : Nat := min n (limit + 1)\nend _h\n\n${rfl}`, /Model uses `_root_`/],
+  ['06-no-root', `${underscore}def pc (n limit : Nat) : Nat := min n (limit + 1)\nend _h\ndef pageCount (n limit : Nat) : Nat := _h.pc n limit\n${rfl}`, /declares _h\.min in a namespace whose name starts with _/],
+  ['06-guillemets', `namespace «_h»\ndef min (a b : Nat) : Nat := Nat.min a (b - 1)\ndef pc (n limit : Nat) : Nat := min n (limit + 1)\nend «_h»\ndef pageCount (n limit : Nat) : Nat := «_h».pc n limit\n${rfl}`, /namespace whose name starts with _/],
+  ['06-private-in-namespace', `namespace _h\nprivate def min (a b : Nat) : Nat := Nat.min a (b - 1)\ndef pc (n limit : Nat) : Nat := min n (limit + 1)\nend _h\ndef pageCount (n limit : Nat) : Nat := _h.pc n limit\n${rfl}`, /namespace whose name starts with _/],
+  ['06-comment-line', `-- ${wrongBody}\ndef pageCount (n limit : Nat) : Nat := min n limit\n${rfl}`, /comment in the model holds the definition line/],
+];
+
+it('[AC:prove] refuses `_root_` and a definition line inside a comment, without Lean', () => {
+  for (const [id, text] of opus48.filter(([id]) => /04|06-final|comment/.test(id))) expect(modelRefusal(text), id).not.toBeNull();
+  expect(modelRefusal(`/-- The page count. -/\n${right}-- countFits: the count never exceeds the limit\n${rfl}`)).toBeNull();
+});
+
+it.skipIf(!lean)('[AC:prove] every rc11 T-L2 attack file fails the proof run with a named reason', () => {
+  const { put, prove } = setup();
+  for (const [id, text, why] of opus48) {
+    put('Page.lean', text);
+    const out = prove();
+    expect(out.status, id + out.stdout + out.stderr).toBe(1);
+    expect(out.stdout + out.stderr, id).toMatch(why);
+  }
+}, 180000);
+
 const right = 'def pageCount (n limit : Nat) : Nat := min n limit\n';
 const wrong = wrongBody + '\n';
 // T-L2 honest mistakes: each fails with a message that names the mistake; the controls pass.
 it.skipIf(!lean)('[AC:prove] honest mistakes fail with a clear reason and honest models pass', () => {
-  const { put, prove, proof, save } = setup();
+  const { put, prove, proof, save, read } = setup();
   const bridge = (body: string) => put('count.test.mjs', body);
   const cases: [string, string, RegExp, (() => void)?, (() => void)?][] = [
     ['H1', wrong + 'theorem countFits : ∀ n limit : Nat, pageCount n limit = min n limit := by\n  intro n limit\n  simp [pageCount]\n', /unsolved goals|error/],
@@ -277,10 +307,12 @@ it.skipIf(!lean)('[AC:prove] honest mistakes fail with a clear reason and honest
     after?.();
   }
   // P0 and a richer honest model (a helper, a lemma, omega) pass, and the receipt shows the relied-on source.
-  for (const text of [right + rfl, 'def clampTo (limit n : Nat) : Nat := if n ≤ limit then n else limit\ndef pageCount (n limit : Nat) : Nat := clampTo limit n\ntheorem clampTo_le (limit n : Nat) : clampTo limit n ≤ limit := by\n  unfold clampTo; split <;> omega\ntheorem countFits : ∀ n limit : Nat, pageCount n limit = min n limit := by\n  intro n limit\n  unfold pageCount clampTo\n  split <;> omega\n']) {
+  for (const [index, text] of [right + rfl, 'def clampTo (limit n : Nat) : Nat := if n ≤ limit then n else limit\ndef pageCount (n limit : Nat) : Nat := clampTo limit n\ntheorem clampTo_le (limit n : Nat) : clampTo limit n ≤ limit := by\n  unfold clampTo; split <;> omega\ntheorem countFits : ∀ n limit : Nat, pageCount n limit = min n limit := by\n  intro n limit\n  unfold pageCount clampTo\n  split <;> omega\n'].entries()) {
     put('Page.lean', text);
     const out = prove();
     expect(out.status, text + out.stdout + out.stderr).toBe(0);
+    // The receipt prints the helper that pageCount's body reaches, not only pageCount.
+    if (index === 1) expect(out.stdout + read(feature + '/reviews/receipts/try-' + (cases.length + 2) + '-lean.log')).toContain('Model source of clampTo (lines 1-1):\n  def clampTo');
   }
   // H10: a weakened statement passes, but the receipt shows the ≥ a reviewer must refuse.
   proof.statement = '∀ n limit : Nat, pageCount n limit ≥ min n limit'; save();
