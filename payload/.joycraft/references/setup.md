@@ -304,9 +304,7 @@ both as non-authoritative and never link to them as current truth.
 The brief retains decision authority under `workflow.md`; the context document
 and decision log must not become competing answer stores. Later accepted facts
 update their existing home; [knowledge.md](knowledge.md) owns how each fact is
-routed, changed in place and kept current. There
-is no setup-complete sentinel: useful source content, not a flag, determines
-whether context is available.
+routed, changed in place and kept current.
 
 Outside setup's interview, ask only for missing human knowledge that materially
 changes the next action. Prefer one short contextual question and continue

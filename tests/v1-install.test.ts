@@ -265,6 +265,27 @@ describe('spec 12: install and update from the payload', () => {
     expect(doctor(dir).ok).toBe(true);
   });
 
+  it('with Copilot chosen, .claude/agents/ omits `model: inherit`, which Copilot rejects as an unknown model', () => {
+    // Group A trial F14: Copilot's task call failed with "400 The requested model is not supported"
+    // (modelSelectionSource agent_definition_default) until `model: inherit` was deleted.
+    const agentFiles = (hosts: Host[]) => new Map(filesForHosts(hosts)
+      .filter((file) => file.path.startsWith('.claude/agents/')).map((file) => [file.path, file.bytes.toString('utf8')]));
+    const claude = agentFiles(['claude']);
+    expect(claude.get('.claude/agents/joycraft-reviewer.md')).toMatch(/^model: inherit$/m);
+    for (const hosts of [['claude', 'copilot'], ['claude', 'copilot', 'antigravity']] as Host[][]) {
+      const files = agentFiles(hosts);
+      expect([...files.keys()], hosts.join()).toEqual([...claude.keys()]);
+      for (const [path, text] of files) {
+        expect(text, path).not.toMatch(/^model: inherit$/m);
+        expect(text.replace(/^model: inherit\n/m, ''), path).toBe(text);
+        expect(text, path).toBe(claude.get(path)!.replace(/^model: inherit\n/m, ''));
+      }
+      expect(files.get('.claude/agents/joycraft-reviewer.md')).toMatch(/^name: joycraft-reviewer$/m);
+    }
+    // Copilot alone installs no agent files, as before.
+    expect(agentFiles(['copilot']).size).toBe(0);
+  });
+
   it('renderAntigravityAgent rejects missing frontmatter and unmapped tools or models', () => {
     expect(() => renderAntigravityAgent('# No frontmatter\n')).toThrow(/frontmatter/i);
     expect(() => renderAntigravityAgent('---\nname: bad\ntools: UnknownTool\n---\nBody\n')).toThrow(/Unsupported tool/);

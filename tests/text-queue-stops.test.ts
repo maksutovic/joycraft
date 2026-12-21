@@ -48,3 +48,12 @@ describe('no localhost page in a headless run', () => {
     expect(step).toContain('`serve` writes the file and prints its path.');
   });
 });
+
+describe('a coordinator waits for subagents that return before they finish', () => {
+  // Group A trial F13: headless Antigravity dispatched the implementer, said "waiting for it to finish"
+  // and ended the run, in 5 of 5 queue runs, so no spec was reviewed or committed.
+  // The implement skill is at its word cap, so the queue's claim says it on Antigravity (tests/runtime-coordinator-wait.test.ts).
+  it('[AC:2.0-agy-wait] the wave skill waits for each subagent reply and never ends the turn with one running', () => {
+    expect(flat('.agents/skills/joycraft-wave/SKILL.md')).toContain('Subagent calls return at once: wait for each reply before the next step or turn end.');
+  });
+});

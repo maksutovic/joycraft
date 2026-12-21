@@ -595,6 +595,18 @@ describe('the runtime prints the next command (sl3-04)', () => {
   const lease = (root: string) => JSON.parse(readFileSync(join(root, '.joycraft/local/coordinators/f.json'), 'utf8'));
   const claim = (root: string, session: string, ...extra: string[]) => node(root, 'coordinator.mjs', ['claim', '--queue', queuePath, '--session', session, '--host', 'claude', ...extra]);
 
+  // Group A trial F13: headless Antigravity dispatched the implementer and ended its turn before the
+  // subagent finished, in 5 of 5 queue runs. The implement skill is at its word cap, so the claim says it.
+  it('[AC:2.0-agy-wait] an Antigravity claim tells the coordinator to wait for each subagent reply; other hosts get no such line', () => {
+    const { root } = fixture({ focused: 'node {files}', checks: ['tests/a.mjs'] });
+    const agy = node(root, 'coordinator.mjs', ['claim', '--queue', queuePath, '--session', 'lead-1', '--host', 'antigravity']);
+    expect(agy.status, agy.stderr).toBe(0);
+    expect(JSON.parse(agy.stdout).waitForSubagents).toBe('Antigravity returns from a subagent call before the subagent finishes. Wait for each reply before the next step. Never end your turn while a dispatched spec is open.');
+    const claude = claim(root, 'lead-1');
+    expect(claude.status, claude.stderr).toBe(0);
+    expect(JSON.parse(claude.stdout)).not.toHaveProperty('waitForSubagents');
+  });
+
   it('[AC:sl3-04-base] a first claim records HEAD as baseRevision; a renewal and a take-over keep it', () => {
     const { root } = fixture({ focused: 'node {files}', checks: ['tests/a.mjs'] });
     const head = git(root, 'rev-parse', 'HEAD');

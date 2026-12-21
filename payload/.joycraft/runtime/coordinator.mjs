@@ -255,6 +255,8 @@ export function gateOwner({ root = process.cwd(), queuePath, files }) {
   }) };
 }
 
+const antigravityWait = 'Antigravity returns from a subagent call before the subagent finishes. Wait for each reply before the next step. Never end your turn while a dispatched spec is open.';
+
 export async function main(argv = process.argv.slice(2)) {
   const [command, ...rest] = argv;
   const flags = {};
@@ -273,11 +275,14 @@ export async function main(argv = process.argv.slice(2)) {
     const { lease } = result;
     // The default output is the short form; --json prints the whole lease.
     const next = nextCommand({ root, queuePath: lease.queuePath });
+    // Antigravity's subagent call returns before the subagent finishes; a coordinator that
+    // ends its turn then leaves the spec unreviewed and uncommitted.
+    const wait = flags['--host'] === 'antigravity' ? { waitForSubagents: antigravityWait } : {};
     if (flags['--json'] !== true) {
-      process.stdout.write(`${JSON.stringify({ ready: true, renewed: result.renewed, feature: lease.feature, sessionId: lease.sessionId, ...(lease.baseRevision ? { baseRevision: lease.baseRevision } : {}), next }, null, 2)}\n`);
+      process.stdout.write(`${JSON.stringify({ ready: true, renewed: result.renewed, feature: lease.feature, sessionId: lease.sessionId, ...(lease.baseRevision ? { baseRevision: lease.baseRevision } : {}), next, ...wait }, null, 2)}\n`);
       return result;
     }
-    result = { ...result, ready: true, next };
+    result = { ...result, ready: true, next, ...wait };
   }
   else if (command === 'heartbeat') result = heartbeat(options);
   else if (command === 'release') result = release(options);

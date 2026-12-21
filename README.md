@@ -54,6 +54,14 @@ Once your agent sets up the context map, talk to it as usual.
 - **Ask for the full workflow** to get a reviewed queue. Joycraft also directs
   multi-session delivery, consequential uncertainty, repeated failures and sensitive
   changes such as payments to this workflow. Existing queues stay on it.
+- **The agent asks first** before it changes a live database, deploy or external
+  API that it did not create for the task.
+
+These routes were measured with strong models: Opus 5.5, Fable 5.2 and Codex Astra.
+Smaller models, such as Sonnet, send sensitive changes to the full workflow less
+reliably. On the same real tasks, 2.0 used fewer tokens than 1.14.3 on all three
+hosts measured (Claude Code, Codex and Antigravity). On Codex it used 34% fewer
+(95% CI: 27% to 39% fewer).
 
 For a feature the steps are as follows.
 
