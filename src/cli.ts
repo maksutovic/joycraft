@@ -317,10 +317,10 @@ program
     // Wiring is advice: it is listed, but only install problems set the exit code.
     const wiring = result.installed ? await checkWiring(dir) : null;
     out(opts.json, { ...result, wiring }, !result.installed ? 'Joycraft is not installed here.'
-      : [`Joycraft ${result.tag}: ${result.ok ? 'ok' : 'needs attention'}`, ...result.missing.map((path) => `  missing: ${path}`),
+      : [`Joycraft ${result.tag}: ${!result.ok ? 'needs attention' : wiring?.findings.length ? 'files ok, entry files not wired up' : 'ok'}`, ...result.missing.map((path) => `  missing: ${path}`),
         ...result.edited.map((path) => `  edited: ${path}`),
         ...(wiring?.findings ?? []).map((finding) => `  advice (${finding.path}): ${finding.detail}`),
-        ...(wiring?.findings.length ? [`  To wire it up, tell your agent: "${WIRING_SENTENCE}"`] : [])].join('\n'));
+        ...(wiring?.findings.length ? [`  To wire it up, tell your agent: "${WIRING_SENTENCE}"`, '  An agent runs `node .joycraft/runtime/entry-check.mjs` and follows its output.'] : [])].join('\n'));
     if (!result.ok) process.exitCode = 1;
   });
 

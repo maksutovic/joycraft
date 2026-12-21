@@ -130,7 +130,8 @@ describe('spec 10: init, update and doctor report an unwired project', () => {
     applyInstall(planInstall(dir, ['claude']));
     const result = run(dir, 'doctor', '.');
     expect(result.status).toBe(0);
-    expect(result.stdout).toMatch(/: ok/);
+    expect(result.stdout).toMatch(/: files ok, entry files not wired up/);
+    expect(result.stdout).toContain("entry-check.mjs");
     expect(result.stdout.match(/^ {2}advice \(/gm)).toHaveLength(3);
     expect(result.stdout).toContain(`"${WIRING_SENTENCE}"`);
     const json = JSON.parse(run(dir, 'doctor', '.', '--json').stdout);

@@ -64,6 +64,9 @@ warnings visible and withholds archive readiness.
 - A PASS test or command observation reaches `done` only when its receipt ends
   with the `joycraft-evidence:` footer of a green, unpatched run at the reviewed
   commit or later. Receipts captured without a footer must be run again.
+- An open-queue line and the major stop say that a user who already said to
+  update now is not asked again. `doctor` says when the entry files are not
+  wired up instead of a plain `ok`, and names `entry-check.mjs`.
 - To go back: `npx joycraft@1.14.3 update . --yes`. 1.x receives no more releases.
   In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
   `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.
