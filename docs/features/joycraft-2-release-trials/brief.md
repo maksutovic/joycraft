@@ -229,7 +229,8 @@ decisions: [
   {
   "id": "lean-review",
   "status": "clarified",
-  "answer": "fix-experimental",
+  "answer": "hold",
+  "note": "Hold Lean for 2.1 (2026-12-21, after T-L2 on rc13 found a false PASS; replaces fix-experimental)",
   "question": "How does the Lean proof check ship?",
   "context": "The reviewer is already a separate agent that runs the proof itself; the implementer cannot certify its own work. But the implementer writes the Lean model and the bridge test that the reviewer runs, the same as with tests. The red team hid a bug in a model helper; the receipt looked honest. Nothing tells the reviewer to compare the Lean model with the real code, as it already does for test diffs.",
   "options": [

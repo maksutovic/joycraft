@@ -411,7 +411,7 @@ function rolePaths(role, manifest) {
     name: role,
     skillPath: matches[0],
     referencePaths: [testing[0], ...copies, '.joycraft/references/testing.md', '.joycraft/references/completion.md', '.joycraft/references/dispatch.md', '.joycraft/references/worktrees.md', '.joycraft/contracts/types.d.ts'],
-    runtimePaths: ['.joycraft/runtime/completion.mjs', '.joycraft/runtime/identity.mjs', '.joycraft/runtime/evidence.mjs', '.joycraft/runtime/dispatch-preflight.mjs', '.joycraft/runtime/dispatch-start.mjs', '.joycraft/runtime/scope.mjs', '.joycraft/runtime/proof.mjs', '.joycraft/runtime/main.mjs'],
+    runtimePaths: ['.joycraft/runtime/completion.mjs', '.joycraft/runtime/identity.mjs', '.joycraft/runtime/evidence.mjs', '.joycraft/runtime/dispatch-preflight.mjs', '.joycraft/runtime/dispatch-start.mjs', '.joycraft/runtime/scope.mjs', '.joycraft/runtime/main.mjs'],
     requiredCapabilities: role === 'reviewer' ? ['agent:separate-context'] : [],
   };
 }

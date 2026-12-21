@@ -495,7 +495,7 @@ export function commandSpawn(argv, { platform = process.platform, env = process.
 /** Stop a child and, on Windows, the processes it started (cmd.exe runs the real command as its child). */
 const killWindowsTree = child => { if (spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' }).status !== 0) child.kill('SIGKILL'); };
 
-export async function runEvidence({ root = process.cwd(), receipt, timeoutMs = defaultTimeoutMs, argv, patch, proofBinding }) {
+export async function runEvidence({ root = process.cwd(), receipt, timeoutMs = defaultTimeoutMs, argv, patch }) {
   refuse(commandArgv(argv), `A command is needed after --. ${usage}`);
   refuse(Number.isSafeInteger(timeoutMs) && timeoutMs > 0 && timeoutMs <= 2 ** 31 - 1, `--timeout-ms must be a whole number of milliseconds from 1 to ${2 ** 31 - 1}`);
   const envMap = readEnvMap(root);
@@ -558,7 +558,7 @@ export async function runEvidence({ root = process.cwd(), receipt, timeoutMs = d
       : { wallMs, load: [loadStart, loadEnd], cores, loaded: loadStart > cores };
     const output = readEnd(file);
     const tail = exitCode === 0 ? undefined : output.replace(/\n$/, '').split('\n').slice(-tailLines).join('\n');
-    const footer = { ...facts, ...(proofBinding ? { proofBinding } : {}), argv: [...argv], exitCode, timedOut, revision: commit.commit, dirty: commit.dirty, ...(applied ? { env: applied } : {}), ...(patchFacts ? { patch: patchFacts } : {}) };
+    const footer = { ...facts, argv: [...argv], exitCode, timedOut, revision: commit.commit, dirty: commit.dirty, ...(applied ? { env: applied } : {}), ...(patchFacts ? { patch: patchFacts } : {}) };
     appendFileSync(file, `${endsAtLineEnd(file) ? '' : '\n'}${footerTag}${JSON.stringify(footer)}\n`);
     const digest = createHash('sha256');
     for await (const chunk of createReadStream(file)) digest.update(chunk);

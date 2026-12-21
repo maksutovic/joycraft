@@ -42,13 +42,6 @@ reports current differences from accepted inputs. `close.mjs` summarizes
 them separately from historical acceptance. An unchanged digest says nothing
 about an undeclared dependency or the truth of a reported observation.
 
-Selected proof criteria add `commands.proofs` to worker startup. The planner
-records a proposition, Lean fixture, named theorem, implementation and check.
-`proof.mjs` checks the theorem and then captures a measured application test.
-`completion.mjs` binds the pair to one attempt and the declared inputs.
-The proof concerns the model. Assess the implementation link separately.
-Lean 4 is optional for the package and required to pass a selected proof.
-
 Tools outside an agent (editor panels, dashboards) read a project only through
 the files and JSON commands in `docs/guides/tool-integration.md`. Keep that page
 true when a queue, brief, status, wiring, cleanup, update-check or serve shape

@@ -152,12 +152,6 @@ emit one `joycraft-count: {"id":"live","executions":2}` line with the actual
 criterion ID and successful count. Match `executions` to that captured count.
 Exclude skips and fallback. Record environment and limits.
 
-Run `commands.proofs` independently. Read the whole Lean model and the bridge
-test, and compare them line by line with the real implementation, as you judge a
-changed test. A model that differs from the code is FAIL even when Lean prints
-PASS. Report both observations together for that criterion alone. Repair and
-rerun with a fresh prefix. Never weaken a claim to pass.
-
 Captured PASS requires argv; every cited log ends with a footer at the reviewed
 commit or later, one from that green, unpatched run.
 Keep raw output. Separate manual notes. Avoid pipelines that hide failures.

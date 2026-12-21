@@ -21,15 +21,9 @@ persistence or recovery. If a fallback could pass with no live use, separate it
 and set `minExecutions` on the required runtime criterion. Assert a positive
 count on the real path and report `executions` in its own flow.
 
-For a precise invariant, consider a counterexample search, property test or
-bounded model first. Use a formal proof only when the stronger guarantee
-matters. State the assumptions, connect the model to production code and
-test that connection. Keep user journeys as separate evidence.
-Declare `proof` (experimental: it catches honest mistakes, not a hostile model
-file) only when the user asked for one and `lean --version`
-works, per `node .joycraft/runtime/proof.mjs --help`.
-Pin the proposition before implementation. Name a counterexample the real
-application check should catch. Keep the model small and self-contained.
+For a precise invariant, use a counterexample search, property test or bounded
+model. State the assumptions, connect the model to production code and test that
+connection. Keep user journeys as separate evidence.
 
 For a rule over open-ended input (names, documents, classifications), add an
 **Open-input rule** line: the closed check set (path), which error costs more,

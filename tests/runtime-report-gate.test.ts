@@ -46,6 +46,16 @@ function fixture({ gate, argv, minExecutions }: { gate?: string; argv: string[];
 const checkReport = (root: string) => spawnSync(process.execPath, [join(runtime, 'dispatch-preflight.mjs'), 'check-report', '--worker-root', root, '--queue', queuePath, '--spec', '1', '--report', reportPath], { cwd: root, encoding: 'utf8' });
 const finalize = (root: string) => spawnSync(process.execPath, [join(runtime, 'completion.mjs'), 'finalize-review', '--queue', queuePath, '--spec', '1', '--report', reportPath], { cwd: root, encoding: 'utf8' });
 
+it('a queued criterion that declares a formal proof is refused, never accepted without the check', () => {
+  const root = fixture({ argv: ['node', 'live'] });
+  const queue = JSON.parse(readFileSync(join(root, queuePath), 'utf8'));
+  queue.specs[0].verification.criteria[0].proof = { file: 'Page.lean', theorem: 'countFits' };
+  put(join(root, queuePath), JSON.stringify(queue));
+  const result = checkReport(root);
+  expect(result.status).not.toBe(0);
+  expect(result.stderr).toContain('declares a formal proof, which this Joycraft version does not check');
+});
+
 describe('check-report refuses a report that ran the gate', () => {
   it('[AC:spec-6-1] a report whose observation ran the recorded gate is refused, also in a shell form', () => {
     const root = fixture({ gate: 'pnpm verify', argv: ['pnpm', 'verify'] });

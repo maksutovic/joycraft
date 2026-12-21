@@ -388,37 +388,6 @@ test must emit one line such as `joycraft-count: {"id":"live","executions":2}`
 using its criterion ID and measured count. Joycraft checks the count against the
 captured command output. The reviewer checks which path the test exercised.
 
-#### When a proof helps (experimental)
-
-Ask for a formal proof of a specific rule, such as “For all natural numbers
-of available rows and page sizes, return the smaller number.” The planner
-declares a proof only when you ask for one and Lean is installed. Ordinary
-changes need no proof tooling.
-
-With Lean 4 on PATH, the builder and independent reviewer each run the proof
-command listed in `commands.proofs` at worker startup. The first check compares the named theorem
-in a self-contained model with the proposition fixed in the queue. The model
-may hold only plain definitions and theorems: imports, notation, macros,
-instances, options and `#` commands are refused, because they could change
-what the statement means. The statement is read as one Lean proposition and may
-rely on one model definition, the code under test; list more in the proof's
-`subjects`. Each model name must be unique and must not reuse a Lean name, so a
-namespaced copy or a `where min` helper is refused. The run prints the
-proposition as Lean read it, the model definitions it relied on and their source. The check proves exactly that proposition: read all of
-it, including `≥` or `≤` where you expect `=`, and any top-level `→` or `∨`.
-"Relies on: none" means it does not constrain your code. The check is
-experimental: it catches honest mistakes, not a hostile model file. Reviewers
-read the whole model and bridge test and compare them line by line with the
-code; a model that differs from the code fails the review even when Lean passes. The second
-runs a focused test against the application. Both need current receipts. A
-failed run gives feedback for a repair and fresh attempt. Missing tools leave
-the claim unverified. The runtime help for `proof.mjs` includes a queue example.
-
-Use trusted project code. The checker executes Lean and the specified test.
-The theorem covers the model under its assumptions. Reviewers must check the
-translation, including real data types, limits and the test's ability to catch
-a faulty implementation. Keep integration and user journey checks separate.
-
 At a handoff, status lists `recheck` for accepted specs whose declared files
 changed or became unavailable. Rerun the affected checks before relying on
 the earlier result. A comment edit can trigger this reminder. An undeclared

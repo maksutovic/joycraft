@@ -8,7 +8,7 @@ import { commandArgv, measuredCount, receiptFooter } from './evidence.mjs';
 import { readConfig } from './config.mjs';
 import { changedSinceBase, nextCommand } from './coordinator.mjs';
 import { gitState, noGitCommit } from './kickoff.mjs';
-import { briefDecisionRecords, canonical, isObject, isSha256, localPath, nonempty, parseJson, proofPlan, readLocal, readQueue, relativePath, requireValue, sha256, snapshot, subjectIdentity, validateIndependentReview, validateNativeActor } from './identity.mjs';
+import { briefDecisionRecords, canonical, isObject, isSha256, localPath, nonempty, parseJson, readLocal, readQueue, relativePath, requireValue, sha256, snapshot, subjectIdentity, validateIndependentReview, validateNativeActor } from './identity.mjs';
 
 export { snapshot } from './identity.mjs';
 
@@ -65,7 +65,6 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
   requireValue(!subject.inputs.some(input => input.path === reportPath), 'Report cannot be a bound verification input');
   for (const flow of report.flows) {
     requireValue(isObject(flow) && flow.subjectIdentity === subject.identity && Array.isArray(flow.observations), 'Flow evidence must match the reviewed subject');
-    let proofPrefix;
     for (const observation of flow.observations) {
       requireValue(isObject(observation) && Array.isArray(observation.receipts), 'Observation needs receipt references');
       const footers = [];
@@ -107,23 +106,8 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
       }
       for (const criterion of subject.criteria) {
         if (!Array.isArray(flow.criteria) || !flow.criteria.includes(criterion.id)) continue;
-        if (criterion.proof) {
-          const structural = observation.kind === 'structural';
-          const suffix = structural ? '-lean.log' : '-bridge.log';
-          const receipt = matches[0]?.receiptPath;
-          const directory = path.posix.join(path.posix.dirname(path.posix.dirname(state.queuePath)), 'reviews', 'receipts');
-          const prefix = receipt?.slice(0, -suffix.length);
-          const plan = proofPlan(subject, criterion, prefix);
-          if (flow.criteria.length !== 1 || flow.observations.length !== 2 || matches.length !== 1
-            || !flow.observations.some(item => item?.kind === (structural ? 'runtime' : 'structural') && item.result === 'PASS')
-            || !receipt.endsWith(suffix) || path.posix.dirname(receipt) !== directory || (proofPrefix && prefix !== proofPrefix)
-            || matches[0].run.proofBinding !== plan.binding || canonical(argv) !== canonical(structural ? plan.lean : plan.bridge)) {
-            throw refused(new Error(`${criterion.id} needs both current proof.mjs captures from one review attempt under ${directory}.`));
-          }
-          proofPrefix = prefix;
-        }
-        if (observation.kind !== 'runtime' || (!criterion.proof && !criterion.minExecutions)) continue;
-        const minimum = criterion.minExecutions ?? 1;
+        if (observation.kind !== 'runtime' || !criterion.minExecutions) continue;
+        const minimum = criterion.minExecutions;
         if (flow.criteria.length !== 1 || !Number.isSafeInteger(observation.executions) || observation.executions < minimum
           || matches.length !== 1 || measuredCount(matches[0].bytes, criterion.id) !== observation.executions) {
           throw refused(new Error(`${criterion.id} needs executions >= ${minimum} matching one captured joycraft-count line for that path.`));

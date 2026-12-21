@@ -44,16 +44,6 @@ export interface Criterion {
   requiredKinds: EvidenceKind[];
   /** Optional positive minimum for the live path in one runtime observation. */
   minExecutions?: number;
-  /** Optional self-contained Lean 4 theorem and separate application check. */
-  proof?: {
-    file: string;
-    theorem: string;
-    statement: string;
-    /** Model definitions the statement may rely on; default: one. */
-    subjects?: string[];
-    implementation: string;
-    bridge: string[];
-  };
 }
 export interface VerificationInput {
   path: string;

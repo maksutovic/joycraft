@@ -163,11 +163,6 @@ function workerCommands({ root, queuePath, spec, role, reportPath, featureFolder
   const receipt = path.posix.join(receiptFolder, `spec-${spec.id}-${role}-focused-${stamp}.log`);
   const line = words => words.map(shellQuote).join(' ');
   const steps = {};
-  const proofs = spec.verification.criteria.filter(criterion => criterion.proof);
-  if (proofs.length) steps.proofs = proofs.map((criterion, index) => line([
-    'node', '.joycraft/runtime/proof.mjs', 'run', '--queue', queuePath, '--spec', spec.id, '--criterion', criterion.id,
-    '--receipt', path.posix.join(receiptFolder, `spec-${spec.id}-${role}-proof-${index}-${stamp}`),
-  ]));
   if (focused) steps.evidence = `${line(['node', '.joycraft/runtime/evidence.mjs', 'run', '--receipt', receipt, '--'])} ${focused.command}`;
   if (role === 'implementer') steps.submit = line(['node', '.joycraft/runtime/completion.mjs', 'submit', '--queue', queuePath, '--spec', spec.id]);
   else {

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { captureChangeScope, validateChangeScope } from './scope.mjs';
@@ -134,44 +134,7 @@ export function parseJson(bytes, label) {
   try { return JSON.parse(bytes.toString('utf8')); } catch { throw new Error(`Invalid JSON: ${label}`); }
 }
 
-function validateProof({ id, proof, requiredKinds }, inputs) {
-  const needs = message => `Proof criterion ${id} needs ${message}`;
-  requireValue(isObject(proof) && Object.keys(proof).every(key =>
-    ['file', 'theorem', 'statement', 'subjects', 'implementation', 'bridge'].includes(key)), needs('a supported proof plan'));
-  requireValue(requiredKinds.length === 2 && requiredKinds.includes('structural') && requiredKinds.includes('runtime'),
-    needs('structural and runtime evidence in its own flow'));
-  requireValue(nonempty(proof.theorem) && /^[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*$/.test(proof.theorem)
-    && nonempty(proof.statement) && !/[\u0000-\u001f\u007f]|--|\/-/.test(proof.statement), needs('a named theorem and single-line proposition'));
-  requireValue(proof.subjects === undefined || (Array.isArray(proof.subjects) && proof.subjects.length
-    && proof.subjects.every(name => typeof name === 'string' && /^[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*$/.test(name))),
-    needs('subjects as a list of model definition names'));
-  const bound = (kind, file) => !inputs || inputs.some(input =>
-    input.kind === kind && input.state !== 'absent' && relativePath(input.path) === file);
-  const file = relativePath(proof.file);
-  const implementation = relativePath(proof.implementation);
-  requireValue(file.endsWith('.lean') && bound('fixture', file) && bound('code', implementation) && file !== implementation,
-    needs('a .lean fixture and separate implementation code input'));
-  requireValue(Array.isArray(proof.bridge) && proof.bridge.every(word => nonempty(word) && !word.includes('\0'))
-    && proof.bridge.slice(1).some(word => bound('check', word)), needs('a focused bridge argv naming a check input'));
-}
-
-/** The `lean --version` line when Lean 4 is on PATH, else null: the proof runner's preflight, for checks that run before it. */
-export function lean4Version() {
-  const result = spawnSync('lean', ['--version'], { encoding: 'utf8', timeout: 60000 });
-  const version = String(result.stdout ?? '').trim();
-  return !result.error && result.status === 0 && version.includes('version 4.') ? version : null;
-}
-
-// Revisions and lifecycle fields can change between running a check and recording its review.
-export function proofPlan({ queuePath, specId, inputs }, criterion, prefix) {
-  return {
-    binding: sha256(canonical({ queuePath, specId, inputs, criterion, prefix })),
-    lean: ['node', '.joycraft/runtime/proof.mjs', 'lean', '--queue', queuePath, '--spec', String(specId), '--criterion', criterion.id, '--receipt', prefix],
-    bridge: criterion.proof.bridge,
-  };
-}
-
-export function validateCriteria(criteria, inputs) {
+export function validateCriteria(criteria) {
   requireValue(Array.isArray(criteria) && criteria.length > 0, 'Verification needs at least one criterion');
   const ids = new Set();
   for (const criterion of criteria) {
@@ -185,7 +148,7 @@ export function validateCriteria(criteria, inputs) {
     requireValue(isObject(criterion.requirement) && nonempty(criterion.requirement.anchor), `Criterion ${criterion.id} needs a requirement anchor`);
     relativePath(criterion.requirement.path);
     requireValue(Array.isArray(criterion.requiredKinds) && criterion.requiredKinds.length > 0 && criterion.requiredKinds.every(kind => evidenceKinds.includes(kind)) && new Set(criterion.requiredKinds).size === criterion.requiredKinds.length, `Invalid required evidence kinds: ${criterion.id}`);
-    if (criterion.proof !== undefined) validateProof(criterion, inputs);
+    requireValue(criterion.proof === undefined, `Criterion ${criterion.id} declares a formal proof, which this Joycraft version does not check; use a property or bounded test`);
   }
 }
 
@@ -244,7 +207,7 @@ export function validateQueue(queue, { select } = {}) {
     }
     requireValue(Array.isArray(spec.depends_on) && spec.depends_on.every(Number.isSafeInteger) && !spec.depends_on.includes(spec.id) && new Set(spec.depends_on).size === spec.depends_on.length, `Invalid dependencies for spec ${spec.id}`);
     requireValue(isObject(spec.verification) && Array.isArray(spec.verification.inputs), `Missing verification scope for spec ${spec.id}`);
-    if (!select || select(spec)) validateCriteria(spec.verification.criteria, spec.verification.inputs);
+    if (!select || select(spec)) validateCriteria(spec.verification.criteria);
     const inputs = new Set();
     for (const [inputIndex, input] of spec.verification.inputs.entries()) {
       const inputPath = relativePath(input.path);

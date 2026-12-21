@@ -2,7 +2,7 @@ import { existsSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readConfig } from './config.mjs';
-import { briefDecisionRecords, featureFolderMatches, isObject, lean4Version, localPath, parseJson, readLocal, relativePath, validateQueue } from './identity.mjs';
+import { briefDecisionRecords, featureFolderMatches, isObject, localPath, parseJson, readLocal, relativePath, validateQueue } from './identity.mjs';
 
 // Before the first dispatch, find the queue gaps a program can decide, so each
 // goes back to the brief as a question while the user is present. It reports;
@@ -381,7 +381,6 @@ export function checkQueue({ root = process.cwd(), queuePath }) {
   const open = decisions.filter(record => isObject(record) && record.status === 'open' && typeof record.id === 'string');
 
   const unfinished = queue.specs.some(spec => spec.status !== 'done');
-  let lean;
   for (const spec of queue.specs) {
     if (spec.status === 'done' && !unfinished) continue;
     for (const input of spec.verification.inputs) {
@@ -394,11 +393,6 @@ export function checkQueue({ root = process.cwd(), queuePath }) {
       gap('missing-input', spec.id, inputPath, `spec ${spec.id}: verification input ${inputPath} does not exist and is not declared state: 'absent'.`);
     }
     if (spec.status === 'done') continue;
-    // A proof criterion stalls as UNVERIFIED without Lean 4; say so before the spec is queued.
-    for (const criterion of spec.verification.criteria.filter(item => item.proof !== undefined)) {
-      lean ??= lean4Version() ?? '';
-      if (!lean) gap('proof-tool-missing', spec.id, criterion.id, `spec ${spec.id}: criterion ${criterion.id} declares a Lean proof, but \`lean --version\` finds no Lean 4 here. Tell the user, and offer to install Lean 4 or to use a property or bounded test instead.`);
-    }
     const file = path.posix.join(folder, spec.file);
     const at = `spec ${spec.id} (${file}`;
     if (existsSync(localPath(root, file, true))) {

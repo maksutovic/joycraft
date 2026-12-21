@@ -20,11 +20,9 @@ Status and feature close flag earlier evidence when its inputs change. The
 original acceptance stays in the record. A recorded job that becomes a queued
 feature now requires feature closure.
 
-An experimental proof criterion checks a named Lean 4 theorem against its recorded
-statement, then tests the actual implementation separately. Both checks must
-match the reviewed inputs. Counted live paths require a `joycraft-count` line
-from the captured run. An unreadable decision file now leaves other handoff
-warnings visible and withholds archive readiness.
+Counted live paths require a `joycraft-count` line from the captured run. An
+unreadable decision file now leaves other handoff warnings visible and withholds
+archive readiness.
 
 ### What's new
 
@@ -63,10 +61,8 @@ warnings visible and withholds archive readiness.
   block it cannot place safely, says why, and the agent asks before replacing it.
 - Install and update add a prompt hook for Claude Code (`.claude/settings.json`)
   and Codex (`.codex/hooks.json`). It runs `.joycraft/runtime/route-hint.mjs`.
-  When a request names auth, payments, deployment, data migration, data deletion,
-  an external API or a formal proof (for example "prove formally", "formal
-  proof", "prove that … never …", Lean), the agent gets one line: use
-  `joycraft-entry`. It never
+  When a request names auth, payments, deployment, data migration, data deletion
+  or an external API, the agent gets one line: use `joycraft-entry`. It never
   blocks a prompt, sends nothing and writes nothing. The plan shows the change
   before the yes. Update adds only Joycraft's entry and keeps your other hooks.
   A hook you take out stays out. Removing a host removes only its entry.
@@ -74,8 +70,8 @@ warnings visible and withholds archive readiness.
   and trust Joycraft's prompt hook.
 - The `AGENTS.md` block now routes by an explicit list. Do directly: questions,
   local reversible edits, bug fixes, config tweaks. Use `joycraft-entry`:
-  setup, features, queues, formal proofs (also when the answer is only in chat)
-  and any auth, payment, deployment, data-migration or external-API change. Do not ask about such a change in chat instead.
+  setup, features, queues and any auth, payment, deployment, data-migration or
+  external-API change. Do not ask about such a change in chat instead.
 - The rule to ask before a live database, deploy or external API change now
   yields to the project's own rules in `AGENTS.md`.
 - `init` on an installed project works as `update`, with the same stop. No
@@ -126,8 +122,6 @@ warnings visible and withholds archive readiness.
   waits for each subagent's reply.
   A headless `agy` queue needs a long timeout: a 2-spec queue took about
   13 minutes in trials.
-- `queue-check.mjs` reports `proof-tool-missing` when a queued spec declares a
-  Lean proof and Lean 4 is not installed, and decompose tells the user.
 - A new install keeps Joycraft's working files in `joycraft/features`,
   `joycraft/archive` and `joycraft/context`, not in `docs/`. Install writes
   these three paths in `joycraft.yaml`, so other tools that read the file find them.
@@ -157,23 +151,6 @@ warnings visible and withholds archive readiness.
   In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
   `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.
 
-Lean proofs are experimental. The model file must contain plain definitions and
-theorems only; imports, notation, macros, instances, options and `#` commands are
-refused because they could change what the recorded statement means. The statement
-is parsed as one Lean proposition and may rely on one model definition unless the
-proof lists more in `subjects`; a non-ASCII model name in it is refused. The
-statement is read with no namespace open. Two model declarations with the same
-last name, or one that reuses a Lean name (such as a `where min` helper), are
-refused, and so are `binder_predicate` and other syntax commands. These name checks
-also cover helpers in a namespace that starts with `_`, and such a namespace is
-refused. `_root_` and a definition line inside a comment are refused. A missing
-theorem is reported by name. The theorem covers the model, and the application
-test covers only the inputs it exercises. The run prints the proposition as Lean
-read it and the source of each model definition it relies on, also the helpers
-those definitions reach. The check catches
-honest mistakes, not a hostile model file: reviewers read the whole model and
-bridge test and compare them line by line with the code, and a model that differs
-from the code fails the review even when Lean passes.
 Only 0.7 needs migration.
 
 ## 1.14.3 — Tunable & risk-escalated Antigravity reviewer (`joycraft.yaml` `review:`, `joycraft-reviewer-deep`)

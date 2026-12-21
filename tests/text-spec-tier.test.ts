@@ -75,7 +75,6 @@ it('[AC:independent-outcomes] the template and decomposition ask for distinct ou
 });
 
 it('[AC:targeted] gives the stronger check a limited scope and a focused handoff', () => {
-  expect(template).toContain('formal proof only when the stronger guarantee matters');
   expect(template).toContain('connect the model to production code');
   expect(decompose).toContain('`check` (runnable test files)');
   const testing = read('.agents', 'skills', 'joycraft-testing', 'SKILL.md');

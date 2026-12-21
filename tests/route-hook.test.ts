@@ -32,12 +32,6 @@ describe('route-hint.mjs (the prompt hook)', () => {
     ['Write a migration that adds a column to the users schema', 'data migration'],
     ['Handle the GitHub webhook for new issues', 'an external API'],
     ['Drop all records older than a year', 'data deletion'],
-    ['Prove formally that clamp never returns a negative value', 'a formal proof'],
-    ['Write a formal proof that the parser terminates', 'a formal proof'],
-    ['Formally verify the sort function', 'a formal proof'],
-    ['Prove that balance() never goes below zero', 'a formal proof'],
-    ['Prove that the queue always keeps its order', 'a formal proof'],
-    ['Check this with Lean 4', 'a formal proof'],
   ])('names the area for "%s"', (prompt, area) => {
     expect(matchAreas(prompt)).toContain(area);
     const out = JSON.parse(hint(prompt));
