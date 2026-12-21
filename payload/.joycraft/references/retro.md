@@ -6,54 +6,45 @@ it does not run on every session end or change acceptance.
 
 ## Prepare native session evidence
 
-If current host context or an already-cleaned record is sufficient, read it
-directly. For a native Claude or Codex JSONL transcript, use the deterministic
-local helper with an explicit source and a new private output directory:
+When host context or a cleaned record is enough, read it directly. For a
+native Claude or Codex JSONL transcript, run the local helper with the source
+and a new private output folder:
 
 ```sh
 node .joycraft/runtime/retro.mjs prepare --source /absolute/path/session.jsonl --out /absolute/path/new-retro-evidence
 ```
 
-An optional physical line range selects a known episode; review coverage before
-treating it as complete:
+A line range selects one known episode; check coverage before you trust it:
 
 ```sh
 node .joycraft/runtime/retro.mjs prepare --source /absolute/path/session.jsonl --out /absolute/path/new-retro-episode --from-line 120 --to-line 380
 ```
 
-Line selection reduces the prepared context, not source-read memory: this small
-helper reads the supplied file into memory. Use an existing episode export for
-sources too large for that approach, retaining the original source references
-and any selection limits.
+The helper reads the whole file into memory, even with a line range; for a
+source too large for that, use an existing episode export and keep its source
+references and selection limits.
 
 Read `coverage.json` first, then `conversation.md` and `tools.jsonl`. The source
-hash and physical line references let you return to exact raw evidence. The
-conversation preserves selected human and assistant text; tool calls/results
-stay in the compact ledger. Tool previews are partial; full results remain in
-the original record. Reasoning and routine transport metadata are disclosed as
-omitted rather than mixed with the human conversation. Unsupported or malformed
-content is reported as a gap. Inspect needed raw lines before concluding that a
-brief preview, missing result or incomplete transcript proves a failure.
+hash and line references lead back to the raw evidence. The conversation keeps
+human and assistant text; tool calls and results stay in the compact ledger,
+with partial previews. Reasoning and transport metadata are marked omitted;
+unsupported or malformed content is reported as a gap. Read the raw lines
+before you conclude that a short preview, missing result or incomplete
+transcript proves a failure.
 
-The helper reads only the supplied file and writes the explicitly requested new
-output directory. It performs no discovery, provider call, classification or
-edits to existing project sources. Choosing an output inside a checkout creates
-new untracked files there; keep raw and prepared records in a private directory
-outside tracked project documentation. Pattern redaction is a
-precaution, not a guarantee of anonymity or comprehensive secret removal;
-inspect material before sharing it. It creates no permission or decision state.
-Other harness formats can be read directly; do not describe an unsupported
-format as normalized or invent native coverage.
-
-Keep any linked session/worker files and final review reports as separate
-sources. A single file may not contain all workers or continuations.
+The helper reads only the given file and writes only the new output folder: no
+discovery, provider call, classification or edit. Keep raw and prepared
+records in a private folder outside tracked documentation. Redaction is a
+precaution, not a guarantee: inspect material before sharing it. Read other
+harness formats directly; never call them normalized. Keep linked worker
+files and review reports as separate sources: one file may not hold every
+worker or continuation.
 
 ## Judge a candidate
 
-For each supported finding, retain its event/line reference, actual observation,
-current owning source, proposed destination and a concrete validation. Check
-whether the source was absent, stale, delivered but ignored, or incorrect. This
-distinction matters before changing a skill.
+For each supported finding, keep its line reference, observation, owning
+source, proposed destination and a concrete validation. Before changing a
+skill, find out whether the source was absent, stale, ignored or wrong.
 
 | Observed problem | Smallest useful destination |
 |---|---|
@@ -66,17 +57,15 @@ distinction matters before changing a skill.
 | Required logs, fixtures or capability were unavailable | The project's bootstrap or evidence access |
 | Intent changed without reaching a worker | Existing brief and source-delivery path |
 
-These are possible remedies, not categories that must all produce findings.
-Missing CI alone is a lead; evaluate the task's actual feedback path. Avoid
-adding tests that mirror implementation or guards that reject authorized ordinary
-work. Test a proposed control on its motivating failure and a legitimate allowed
-case. Existing human authorization may supersede an older scoped instruction.
+These are possible remedies, not categories to fill. Missing CI alone is a
+lead: look at the task's real feedback path. Add no test that mirrors the
+implementation and no guard that rejects ordinary authorized work; test a
+control on its motivating failure and on one allowed case. Newer human
+authorization may supersede an older scoped instruction.
 
-Show the user only the context necessary to assess each candidate. Keep full
-evidence behind references. A chosen, verified repair establishes a local fact;
-effectiveness on other tasks remains unproven. Session-end archival still moves
-only wholly accepted features at the session boundary, retaining historical
-evidence and promoting continuing facts through the existing context path.
+Show the user only the context each candidate needs; keep full evidence behind
+references. A verified repair is a local fact, not proof for other tasks.
+Session-end archival is unchanged.
 
 ## Attribution
 

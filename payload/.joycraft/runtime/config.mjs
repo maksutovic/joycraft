@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isObject, relativePath, requireValue } from './identity.mjs';
+import { councilDefaults, readCouncil } from './council-config.mjs';
 
 // joycraft.yaml is project-owned: Joycraft reads it and never rewrites it. The
 // parser accepts a small YAML subset (maps, lists, scalars, flow lists) and names
@@ -19,6 +20,7 @@ export const defaults = Object.freeze({
     escalateTo: 'inherit',
     highRiskPaths: Object.freeze([]),
   }),
+  council: councilDefaults,
 });
 
 function scalar(text, line) {
@@ -136,7 +138,7 @@ export function parseYaml(text) {
 }
 
 const known = { paths: ['features', 'archive', 'context'], hooks: ['afterArchive'], cleanup: ['impact', 'entryWords'], checks: null,
-  tests: ['focused', 'gate', 'full', 'gateRuns'], review: ['model', 'escalateTo', 'highRiskPaths'] };
+  tests: ['focused', 'gate', 'full', 'gateRuns'], review: ['model', 'escalateTo', 'highRiskPaths'], council: null };
 const testCommands = ['focused', 'gate', 'full'];
 const reviewModels = ['auto', 'flash', 'inherit', 'pro'];
 const escalateModels = ['inherit', 'pro'];
@@ -190,7 +192,7 @@ export function readConfig(root = process.cwd()) {
   requireValue(isObject(parsed), `${configFile} must be a map of settings`);
   for (const [section, value] of Object.entries(parsed)) {
     requireValue(Object.hasOwn(known, section), `${configFile}: unknown section ${section}; known sections are ${Object.keys(known).join(', ')}`);
-    if (section === 'checks') continue;
+    if (section === 'checks' || section === 'council') continue;
     requireValue(value === null || isObject(value), `${configFile}: ${section} must be a map`);
     for (const key of Object.keys(value ?? {})) requireValue(known[section].includes(key), `${configFile}: unknown setting ${section}.${key}`);
   }
@@ -238,7 +240,7 @@ export function readConfig(root = process.cwd()) {
     requireValue(entry.timeout == null || (typeof entry.timeout === 'number' && entry.timeout > 0 && Number.isFinite(entry.timeout)), `${label} (${entry.name}): timeout must be a positive number of seconds`);
   }
   return { source: configFile, paths, hooks, cleanup: { impact: impact.map(entry => ({ source: entry.source, docs: entry.docs.map(relativePath) })), entryWords },
-    checks: checks.map(({ name, run, timeout }) => ({ name, run, ...(timeout == null ? {} : { timeout }) })), tests: readTests(parsed.tests), review: readReview(parsed.review) };
+    checks: checks.map(({ name, run, timeout }) => ({ name, run, ...(timeout == null ? {} : { timeout }) })), tests: readTests(parsed.tests), review: readReview(parsed.review), council: readCouncil(parsed.council) };
 }
 
 /** Project-relative work folders for a project. */

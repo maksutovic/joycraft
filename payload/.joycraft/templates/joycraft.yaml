@@ -47,3 +47,27 @@ cleanup:
 #   escalateTo: inherit
 #   highRiskPaths:
 #     - src/auth/**
+
+# council: a panel of model CLIs (see .joycraft/references/council.md). Off
+# until you add members. Each stage is off, high-risk or always: spec reviews
+# specs before implementation, code reviews a spec's change, ui runs a UI
+# tournament. escalateAfterFailures calls the council after that many failed
+# reviews of one spec (0 = never). Outside CLIs run read-only and isolated.
+# council:
+#   members:
+#     - host: claude          # claude, codex, agy, opencode, pi, omp, copilot
+#     - host: codex           # add model: <id> to pick a model; else the CLI default
+#     - host: agy
+#   stages:
+#     spec: high-risk
+#     code: high-risk
+#     ui: off
+#   escalateAfterFailures: 3
+#   tournament:
+#     contestants: 3          # 2 to 8
+#     bracket: single         # single or round-robin
+#     judge: council-then-user  # council-then-user, user or council
+#   limits:
+#     maxMembers: 5
+#     timeout: 900            # seconds per member
+#     packetKB: 1024

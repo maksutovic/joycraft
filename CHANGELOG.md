@@ -26,6 +26,29 @@ match the reviewed inputs. Counted live paths require a `joycraft-count` line
 from the captured run. An unreadable decision file now leaves other handoff
 warnings visible and withholds archive readiness.
 
+### What's new
+
+- **Council.** A panel of model CLIs (for example claude, codex and agy) can
+  review specs before implementation, review a spec's change, and judge UI
+  tournaments. Set it in `joycraft.yaml` under `council:`: members, each stage
+  `off`, `high-risk` or `always`, and the number of failed reviews after which
+  the council runs (default 3). It is off until you add members. Setup offers
+  it once, with the CLIs it found.
+- **Spec review against your own rules.** The council checks a spec against the
+  design rules your project states, not against general practice, so an
+  unusual design on purpose is not "fixed" back to the common one.
+- **UI tournaments.** Members build several versions of one screen; the council
+  scores them in a single-elimination or round-robin bracket, and one decision
+  page shows them side by side with the ranking. The judge is the council then
+  you (default), you alone, or the council alone for unattended runs. Say
+  "tournament: 4 contestants, round robin" to change the defaults for one run.
+- **Isolated outside members.** Each outside CLI works read-only on a copy of
+  the inputs, with a scratch home folder that links only its own sign-in, no MCP
+  servers or connectors, and a macOS sandbox that hides your home folder, the
+  project, local databases and Docker. Joycraft asks once per project before the
+  first outside run. Where the sandbox is missing (Linux, Windows), the host's
+  own subagents stand in, and the agent says why.
+
 ### What changes for 1.x projects
 
 - Everyday questions and reversible edits no longer get a brief, an independent

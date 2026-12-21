@@ -325,6 +325,7 @@ When `.joycraft/installation.json` lists the `claude` host, offer the [gates](ga
 When `.joycraft/installation.json` lists `antigravity`, note in one line that `joycraft-wave` reviews default to `flash`, escalating on high-risk diffs ([settings](settings.md)).
 When `node .joycraft/runtime/archive.mjs ignore --check` prints `missing`, ask once whether search should skip the archive; rerun it with `--apply` on a yes, `--decline` on a no.
 When `node .joycraft/runtime/entry-check.mjs` reports `gate-rule` and `node .joycraft/runtime/cleanup.mjs gate-rule --check` prints `unset`, show the findings once with the before-and-after rewrite ([cleanup](cleanup.md)) as one question. Rewrite on a yes, and record the answer with `cleanup.mjs gate-rule --record rewritten` or `--record kept`.
+When `node .joycraft/runtime/council.mjs detect --host <host>` prints `ask: true`, offer the [council](council.md#setup) once.
 When the project already uses a doc or code checker (vale, or knip through a wrapper that prints `path:line: message`), offer once to add it to `checks:` ([settings](settings.md)).
 End setup in at most 120 words: what changed, what you assumed, what to say next.
 
