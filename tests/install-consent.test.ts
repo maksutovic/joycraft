@@ -205,6 +205,11 @@ describe('a major update shows what changes at every entry', () => {
     expect(text.stdout).toContain("Will update Joycraft's block in AGENTS.md");
     const json = JSON.parse(run(dir, 'update', '.', '--plan', '--json').stdout);
     expect(json.major).toMatchObject({ from: '1.14.3', to: version, changes: expect.arrayContaining([expect.stringContaining('To go back')]) });
+    // T-T1: the wave loss is named, both in the list and in the printed plan.
+    const wave = json.major.changes.find((line: string) => line.includes('joycraft-wave'));
+    expect(wave).toMatch(/Antigravity no longer prefers `joycraft-wave` by default/);
+    expect(wave).toMatch(/installs only for Antigravity/);
+    expect(text.stdout).toContain(wave);
     expect(json.managedBlock).toMatchObject({ updated: true });
     expect(treeHash(dir)).toBe(before);
 
