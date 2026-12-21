@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { captureChangeScope, validateChangeScope } from './scope.mjs';
@@ -153,6 +153,13 @@ function validateProof({ id, proof, requiredKinds }, inputs) {
     needs('a .lean fixture and separate implementation code input'));
   requireValue(Array.isArray(proof.bridge) && proof.bridge.every(word => nonempty(word) && !word.includes('\0'))
     && proof.bridge.slice(1).some(word => bound('check', word)), needs('a focused bridge argv naming a check input'));
+}
+
+/** The `lean --version` line when Lean 4 is on PATH, else null: the proof runner's preflight, for checks that run before it. */
+export function lean4Version() {
+  const result = spawnSync('lean', ['--version'], { encoding: 'utf8', timeout: 60000 });
+  const version = String(result.stdout ?? '').trim();
+  return !result.error && result.status === 0 && version.includes('version 4.') ? version : null;
 }
 
 // Revisions and lifecycle fields can change between running a check and recording its review.
