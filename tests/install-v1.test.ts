@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { applyInstall, checkWiring, formatWiring, planInstall, WIRING_SENTENCE } from '../src/install-v1.js';
+// @ts-expect-error -- plain JavaScript runtime module
+import { managedBlock } from '../payload/.joycraft/runtime/wiring.mjs';
 
 // Spec 10 (install-entry-files): init, update and doctor report an unwired
 // project and never write AGENTS.md or CLAUDE.md. Spec sl3-02: the one exception,
@@ -22,9 +24,10 @@ const run = (dir: string, ...args: string[]) => spawnSync(process.execPath, [cli
 
 const UNWIRED_AGENTS = '# App\n\nSome notes the team wrote.\n';
 const UNWIRED_CLAUDE = '# Claude notes\n\nUse pnpm.\n';
+// Wired in 2.0 means the marked block; loose Joycraft lines are a finding.
 const WIRED_AGENTS = [
   '# App', '',
-  'At session start run `node .joycraft/runtime/update-check.mjs check`.', '',
+  managedBlock, '',
   '## Context Map', '',
   '| Document | Read it when… |', '|---|---|',
   '| `docs/architecture.md` | Changing how modules talk to each other |', '',
@@ -568,3 +571,15 @@ it('[AC:upgrade] keeps an unexpected project entry in a migration backup out of 
   expect(bytes(dir, 'AGENTS.md')).toBe(UNWIRED_AGENTS);
   expect(bytes(dir, '.joycraft/installation.json')).toBe(before);
 });
+
+describe('loose Joycraft lines (trial T-U1 F-25)', () => {
+  it('reports loose lines as unwired so doctor and update name entry-check', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'joycraft-loose-'));
+    writeFileSync(join(dir, 'AGENTS.md'), '# App\n\n- First action in each session: run `node .joycraft/runtime/update-check.mjs check`.\n');
+    const wiring = await checkWiring(dir);
+    expect(wiring?.wired).toBe(false);
+    expect(wiring?.findings.map((finding: { check: string }) => finding.check)).toContain('loose-joycraft-lines');
+    rmSync(dir, { recursive: true, force: true });
+  });
+});
+

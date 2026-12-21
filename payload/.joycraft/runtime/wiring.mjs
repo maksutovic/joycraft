@@ -279,6 +279,8 @@ export function checkWiring(root, { hosts } = {}) {
       findings.push({ check: block.ambiguous ? 'managed-block-ambiguous' : 'managed-block', path: 'AGENTS.md',
         detail: block.ambiguous ? `Update does not change Joycraft's block in AGENTS.md: ${block.reason}.` : "Joycraft's block in AGENTS.md differs from this version.",
         fix: block.ambiguous ? `Do not edit the markers unattended. ${show}` : 'Review the update plan for this block.' });
+    } else if (block.state === 'loose') {
+      findings.push({ check: 'loose-joycraft-lines', path: 'AGENTS.md', detail: "AGENTS.md has Joycraft's lines as loose text, not the marked block, so updates cannot refresh them.", fix: 'Replace only those lines with the output of `node .joycraft/runtime/entry-check.mjs block`.' });
     } else if (block.state === 'none') {
       findings.push({ check: 'no-joycraft-lines', path: 'AGENTS.md', detail: "AGENTS.md has no Joycraft block, so sessions do not start with Joycraft.", fix: 'Put the output of `node .joycraft/runtime/entry-check.mjs block` in AGENTS.md with a targeted edit.' });
     }
