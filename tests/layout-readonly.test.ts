@@ -1,4 +1,5 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFile, execFileSync, spawnSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -22,8 +23,9 @@ const jc = (root: string, ...args: string[]) => spawnSync(process.execPath, [cli
 
 const dirs: string[] = [home];
 afterEach(() => { for (const dir of dirs.splice(1)) rmSync(dir, { recursive: true, force: true }); });
-beforeAll(() => {
-  execFileSync(join(repo, 'node_modules/.bin/tsup'), ['src/cli.ts', '--format', 'esm', '--platform', 'node', '--out-dir', '.test-dist-layout', '--no-config'], { cwd: repo, stdio: 'ignore' });
+// Built without blocking the worker, so vitest's own messages keep flowing under load.
+beforeAll(async () => {
+  await promisify(execFile)(join(repo, 'node_modules/.bin/tsup'), ['src/cli.ts', '--format', 'esm', '--platform', 'node', '--out-dir', '.test-dist-layout', '--no-config'], { cwd: repo });
 }, 120000);
 
 function project({ withGit = true } = {}) {
