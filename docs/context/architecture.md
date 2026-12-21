@@ -49,6 +49,11 @@ records a proposition, Lean fixture, named theorem, implementation and check.
 The proof concerns the model. Assess the implementation link separately.
 Lean 4 is optional for the package and required to pass a selected proof.
 
+Tools outside an agent (editor panels, dashboards) read a project only through
+the files and JSON commands in `docs/guides/tool-integration.md`. Keep that page
+true when a queue, brief, status, wiring, cleanup, update-check or serve shape
+changes; `tests/tool-integration-doc.test.ts` checks its status words.
+
 ## Key files
 
 | File | Purpose |
