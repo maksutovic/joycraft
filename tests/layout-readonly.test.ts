@@ -197,7 +197,8 @@ describe('install and update write the folders; the move is opt-in', () => {
     expect(read(root, 'joycraft.yaml')).toBe('tests:\n  gate: pnpm test\n\npaths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n');
     expect(existsSync(join(root, 'docs/context/a.md'))).toBe(true);
     expect(existsSync(join(root, 'joycraft'))).toBe(false);
-    expect(result.stdout).toContain('Agent: after the update, ask the user once whether to move.');
+    // Codex skipped a line that only said "Agent:"; the line now names the agent that ran the command and says to tell the user.
+    expect(result.stdout).toContain('Agent that ran this command: the user has not seen this offer. In your next reply, tell the user in one sentence what the move does, then ask once whether to move.');
     // A second update has nothing to write and still offers the move until the user answers.
     const again = (await jc(root, 'update', '.', '--plan'));
     expect(again.stdout).not.toContain('joycraft.yaml gains');

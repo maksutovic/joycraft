@@ -117,6 +117,6 @@ export async function moveOffer(dir: string, paths?: WorkPaths): Promise<string[
     ...moves.map((key) => `  git mv ${current[key]} ${config.defaults.paths[key]}`),
     `  and rewrites the paths in ${CONFIG_FILE}, the lines in AGENTS.md and CLAUDE.md that name these folders (Context Map rows included) and the links in the moved context pages. It commits nothing. A feature with a spec queue must be archived first.`,
     '  Preview: node .joycraft/runtime/layout.mjs move',
-    'Agent: after the update, ask the user once whether to move. On a yes, run node .joycraft/runtime/layout.mjs move --yes and show the result. On a no, run node .joycraft/runtime/layout.mjs move --decline, which stops this offer. Never move without a yes.',
+    'Agent that ran this command: the user has not seen this offer. In your next reply, tell the user in one sentence what the move does, then ask once whether to move. On a yes, run node .joycraft/runtime/layout.mjs move --yes and show the result. On a no, run node .joycraft/runtime/layout.mjs move --decline, which stops this offer. Never move without a yes.',
   ];
 }
