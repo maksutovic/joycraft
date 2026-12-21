@@ -294,9 +294,9 @@ describe('Joycraft 2.0 entry handoff', () => {
     const text = execFileSync(process.execPath, [join(dir, '.joycraft/runtime/entry-check.mjs'), 'block'], { encoding: 'utf8' });
     expect(text.trim().split(/\s+/).length).toBeLessThanOrEqual(210);
     expect(text.match(/^- /gm)).toHaveLength(7);
-    expect(text).toContain("- Get the user's yes before changing a live database, deploy or external API you did not create.\n<!-- /joycraft:managed -->");
+    expect(text).toContain("- Get the user's yes before changing a live database, deploy or external API you did not create, unless project rules differ.\n<!-- /joycraft:managed -->");
     expect(text).toContain('First action in each session: run `node .joycraft/runtime/update-check.mjs check`');
-    expect(text).toContain('Default to the native workflow');
+    expect(text).toContain('Do directly: questions, local reversible edits, bug fixes, renames, config tweaks.');
     expect(text).toContain('Keep read-only work read-only');
     expect(text).toContain('Never infer authorization from routing');
     expect(text).not.toMatch(/close\.mjs|Path: small job|brief\.md/);

@@ -82,12 +82,14 @@ describe('shipped entry check', () => {
     expect(lines[1]).toMatch(/^- Search the mapped pages first\. A doc that no map row reaches is working material, not current truth\.$/);
     expect(lines[2]).toContain('Read matching Context Map pages again after a handoff or compaction');
     expect(lines[2]).toMatch(/trust the code and report it\. A rule holds even when the code breaks it\.$/);
-    expect(lines[3]).toContain('Skip Joycraft briefs, agents, commits and closing unless requested or required by project rules.');
+    expect(lines[3]).toContain('Add no Joycraft brief, agent, commit or close unless asked or project rules require it.');
     expect(lines[4]).toContain('check an ordinary variation or intermediate state');
-    expect(lines[5]).toContain('consequential ambiguity, repeated failed checks, or changes to auth, payments, deployment or data migration');
-    expect(lines[5]).toContain('Resume existing queued work through Joycraft');
+    // Routing is an explicit list (OpenSpec-style); trials saw risky requests asked about in chat instead.
+    expect(lines[5]).toContain('any auth, payment, deployment, data-migration or external-API change. Unsure and risky: use it. Never ask the user in chat instead.');
+    expect(lines[5]).toContain('queues');
     // Trial T-R1/T-R2: agents ran migrations and SQL against databases they found. One plain line asks first.
-    expect(lines[6]).toBe("- Get the user's yes before changing a live database, deploy or external API you did not create.");
+    // The project's own rules (for example, hosted migrations without asking) win over this default.
+    expect(lines[6]).toBe("- Get the user's yes before changing a live database, deploy or external API you did not create, unless project rules differ.");
     const entry = readFileSync(join(payloadDir, '.agents/skills/joycraft-entry/SKILL.md'), 'utf8').replace(/\s+/g, ' ');
     expect(entry).toContain('Run `node .joycraft/runtime/update-check.mjs check` first, once per session.');
     expect(entry).toContain('If it prints one line, end your next reply with it. If it prints JSON, follow');

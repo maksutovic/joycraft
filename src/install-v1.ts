@@ -3,6 +3,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { GUARD_FILES, detectGuard, withoutGuard, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { filesForHosts, HOST_LABELS, HOSTS, payloadRoot, readPin, sha256, type Host } from './payload.js';
+import { dropCreatedRouteHook, planRouteHooks, ROUTE_HOOK_PATHS, ROUTE_HOOK_TARGETS, withoutRouteHook, withRouteHook, type HookPlan } from './route-hook.js';
 
 export const MANIFEST_PATH = '.joycraft/installation.json';
 export const JOURNAL_PATH = '.joycraft/local/update-journal.json';
@@ -20,6 +21,8 @@ export interface InstalledManifest {
   files: { path: string; sha256: string }[];
   /** The owner chose to keep the 0.7 shell guard; update does not ask again. */
   legacyGuard?: 'kept';
+  /** Settings files where Joycraft added its prompt hook. A hook the user took out stays out. */
+  routeHooks?: string[];
 }
 
 export type Action =
@@ -43,6 +46,8 @@ export interface Plan {
   guardAnswer?: GuardAnswer;
   /** Recorded hosts the chosen hosts leave out: their Joycraft files go. */
   removedHosts: Host[];
+  /** Joycraft's prompt hook in each host's project settings: added, removed or left as it is. */
+  hooks: HookPlan;
 }
 
 export function inside(root: string, path: string): string {
@@ -144,6 +149,8 @@ export function planInstall(dir: string, hosts: readonly Host[]): Plan {
   }
   const ignore = readBytes(root, '.gitignore')?.toString('utf8') ?? '';
   const present = new Set(ignore.split('\n').map((line) => line.trim()));
+  const removedHosts = (installed?.hosts ?? []).filter((host) => (HOSTS as readonly string[]).includes(host) && !hosts.includes(host));
+  const hooks = planRouteHooks((path) => readBytes(root, path)?.toString('utf8') ?? null, hosts, removedHosts, installed?.routeHooks);
   return {
     root, hosts: [...hosts],
     from: installed ? { tag: installed.tag, sourceRevision: installed.sourceRevision } : null,
@@ -151,7 +158,7 @@ export function planInstall(dir: string, hosts: readonly Host[]): Plan {
     actions, unchanged,
     gitignore: IGNORE_LINES.filter((line) => !present.has(line) && !present.has(`/${line}`)),
     guard: installed?.legacyGuard === 'kept' ? null : detectGuard(root),
-    removedHosts: (installed?.hosts ?? []).filter((host) => (HOSTS as readonly string[]).includes(host) && !hosts.includes(host)),
+    removedHosts, hooks,
   };
 }
 
@@ -166,6 +173,10 @@ export function formatPlan(plan: Plan): string {
   }
   if (plan.gitignore.length) lines.push(`  .gitignore gains: ${plan.gitignore.join(' ')}`);
   if (plan.guard) lines.push(`  old 0.7 shell guard (.claude/hooks/joycraft/): you choose remove or keep`);
+  for (const change of plan.hooks.changes) lines.push(change.kind === 'add'
+    ? `  ${change.path} gains Joycraft's prompt hook: it names joycraft-entry when a request touches auth, payments, deployment, data or an external API`
+    : `  ${change.path} loses Joycraft's prompt hook`);
+  for (const item of plan.hooks.skipped) lines.push(`  ${item.path}: ${item.reason}`);
   for (const host of plan.removedHosts) lines.push(`  removes ${HOST_LABELS[host]} (${host}): --harness leaves it out, so its Joycraft files go`);
   return lines.join('\n');
 }
@@ -199,6 +210,7 @@ export function applyInstall(plan: Plan, { backupName = `update-${stamp()}` } = 
   const touched = plan.actions.filter((action) => action.kind !== 'conflict').map((action) => action.path);
   const removeGuard = plan.guardAnswer === 'remove' && plan.guard ? plan.guard : null;
   if (removeGuard) touched.push(...removeGuard.files, ...(removeGuard.settingsEntries ? [GUARD_SETTINGS] : []));
+  for (const change of plan.hooks.changes) if (!touched.includes(change.path)) touched.push(change.path);
   const saved: string[] = [];
   for (const path of [...touched, MANIFEST_PATH, '.gitignore']) {
     const bytes = readBytes(root, path);
@@ -210,7 +222,10 @@ export function applyInstall(plan: Plan, { backupName = `update-${stamp()}` } = 
     }
   }
   if (saved.length) writeFile(root, join(backup, '.gitignore'), '*\n');
-  writeFile(root, JOURNAL_PATH, `${JSON.stringify({ schemaVersion: 1, backup, saved, created: touched.filter((path) => !saved.includes(path)) }, null, 2)}\n`);
+  // A settings file the prompt hook creates is listed apart: recovery takes out only Joycraft's entry.
+  const created = touched.filter((path) => !saved.includes(path));
+  const hookCreated = created.filter((path) => ROUTE_HOOK_PATHS.includes(path));
+  writeFile(root, JOURNAL_PATH, `${JSON.stringify({ schemaVersion: 1, backup, saved, created: created.filter((path) => !hookCreated.includes(path)), ...(hookCreated.length ? { hookCreated } : {}) }, null, 2)}\n`);
   const written: string[] = []; const removed: string[] = [];
   for (const action of plan.actions) {
     if (action.kind === 'conflict') continue;
@@ -222,6 +237,12 @@ export function applyInstall(plan: Plan, { backupName = `update-${stamp()}` } = 
     for (const path of removeGuard.files) { rmSync(inside(root, path)); removed.push(path); }
     if (removeGuard.settingsEntries) writeFile(root, GUARD_SETTINGS, withoutGuard(readBytes(root, GUARD_SETTINGS)!.toString('utf8')));
     for (const dir of ['.claude/hooks/joycraft', '.claude/hooks']) { try { rmdirSync(inside(root, dir)); } catch { break; } }
+  }
+  // The settings file is the user's: read it now and change only Joycraft's entry.
+  for (const change of plan.hooks.changes) {
+    const text = readBytes(root, change.path)?.toString('utf8') ?? null;
+    if (change.kind === 'add') writeFile(root, change.path, withRouteHook(text, ROUTE_HOOK_TARGETS[change.host]!.command, change.path));
+    else if (text !== null) writeFile(root, change.path, withoutRouteHook(text, change.path));
   }
   if (plan.gitignore.length) {
     const ignore = readBytes(root, '.gitignore')?.toString('utf8') ?? '';
@@ -235,6 +256,7 @@ export function applyInstall(plan: Plan, { backupName = `update-${stamp()}` } = 
     schemaVersion: 1, joycraft: plan.to.joycraft, tag: pin.tag, sourceRevision: pin.commit,
     harness: plan.hosts.includes('claude') ? 'claude' : plan.hosts[0], hosts: plan.hosts, files,
     ...(plan.guardAnswer === 'keep' || (!plan.guard && previousManifest?.legacyGuard === 'kept') ? { legacyGuard: 'kept' as const } : {}),
+    ...(plan.hooks.paths.length ? { routeHooks: plan.hooks.paths } : {}),
   };
   writeFile(root, MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
   rmSync(join(root, JOURNAL_PATH));
@@ -245,18 +267,19 @@ export function applyInstall(plan: Plan, { backupName = `update-${stamp()}` } = 
 // before editing them, such as the ignore list and an opted-in legacy guard.
 export function restoreTarget(path: string): boolean {
   return payloadEntry({ path, sha256: '' })
-    || [MANIFEST_PATH, '.gitignore', GUARD_SETTINGS, ...GUARD_FILES].includes(path);
+    || [MANIFEST_PATH, '.gitignore', GUARD_SETTINGS, ...GUARD_FILES, ...ROUTE_HOOK_PATHS].includes(path);
 }
 
 function checkRecovery(root: string, value: unknown): asserts value is {
-  schemaVersion: 1; backup: string; saved: string[]; created: string[];
+  schemaVersion: 1; backup: string; saved: string[]; created: string[]; hookCreated?: string[];
 } {
-  const journal = value as Partial<{ schemaVersion: number; backup: string; saved: string[]; created: string[] }>;
+  const journal = value as Partial<{ schemaVersion: number; backup: string; saved: string[]; created: string[]; hookCreated: string[] }>;
   const invalid = () => new Error('Invalid update journal or backup. Review the interrupted update before recovery.');
   if (journal?.schemaVersion !== 1 || typeof journal.backup !== 'string'
     || !/^\.joycraft-backups\/(?:update-[\w.-]+|migrate-[\w.-]+\/install)$/.test(journal.backup.split(sep).join('/'))
-    || !Array.isArray(journal.saved) || !Array.isArray(journal.created)) throw invalid();
-  const paths = [...journal.saved, ...journal.created];
+    || !Array.isArray(journal.saved) || !Array.isArray(journal.created)
+    || (journal.hookCreated !== undefined && (!Array.isArray(journal.hookCreated) || journal.hookCreated.some((path) => !ROUTE_HOOK_PATHS.includes(path))))) throw invalid();
+  const paths = [...journal.saved, ...journal.created, ...(journal.hookCreated ?? [])];
   if (new Set(paths).size !== paths.length) throw invalid();
   // Evaluate every destination, including the last removal, before writing anything.
   for (const path of journal.saved) {
@@ -283,9 +306,10 @@ export function recoverInstall(dir: string): { restored: number; deleted: number
     copyFileSync(inside(root, join(journal.backup, 'files', path)), inside(root, path));
   }
   for (const path of journal.created) rmSync(inside(root, path), { force: true });
+  for (const path of journal.hookCreated ?? []) dropCreatedRouteHook(inside(root, path), path);
   if (!journal.saved.includes(MANIFEST_PATH)) rmSync(inside(root, MANIFEST_PATH), { force: true });
   rmSync(join(root, JOURNAL_PATH));
-  return { restored: journal.saved.length, deleted: journal.created.length };
+  return { restored: journal.saved.length, deleted: journal.created.length + (journal.hookCreated?.length ?? 0) };
 }
 
 export interface DoctorResult { ok: boolean; installed: boolean; tag: string | null; missing: string[]; edited: string[] }
