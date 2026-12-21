@@ -21,10 +21,10 @@ export const managedClose = '<!-- /joycraft:managed -->';
 const managedLines = [
   "First action in each session: run `node .joycraft/runtime/update-check.mjs check`. If it prints one line, end your next reply with it. If it prints JSON, follow `.joycraft/references/update.md`.",
   "Search the mapped pages first. A doc that no map row reaches is working material, not current truth.",
-  "Read matching Context Map pages again after a handoff or compaction. Take names and rules from current decisions. When code contradicts a fact, trust the code and report it. A rule holds even when the code breaks it.",
-  "Do directly: questions, local reversible edits, bug fixes, renames, config tweaks. Add no Joycraft brief, agent, commit or close unless asked or project rules require it. Keep read-only work read-only.",
-  "When wording, identity or timing matters, check an ordinary variation or intermediate state that could expose an error. Report anything unverified. Fix mapped facts you make stale.",
-  "Use `joycraft-entry` for setup, features, multi-session work, queues, proofs, repeated failed checks, any auth, payment, deployment, data-migration or external-API change. Unsure and risky: use it. Never ask about those in chat instead. Never infer authorization from routing.",
+  "Reread matching Context Map pages after a handoff or compaction. Take names and rules from current decisions. When code contradicts a fact, trust the code and report it. A rule holds even when the code breaks it.",
+  "Do directly: questions, local reversible edits, bug fixes, config tweaks. Add no Joycraft brief, agent, commit or close unless asked or project rules require it. Keep read-only work read-only.",
+  "When wording, identity or timing matters, check an ordinary variation or intermediate state that could expose errors. Report anything unverified. Fix mapped facts you make stale.",
+  "Use `joycraft-entry` for setup, features, multi-session work, queues, formal proofs (even chat-only), repeated failed checks, any auth, payment, deployment, data-migration or external-API change. Unsure and risky: use it. Never ask about those in chat instead. Never infer authorization from routing.",
   "Get the user's yes before changing a live database, deploy or external API you did not create, unless project rules differ."
 ];
 export const managedBlock = [managedOpen, ...managedLines.map(line => `- ${line}`), managedClose].join('\n');

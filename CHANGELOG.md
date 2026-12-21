@@ -63,17 +63,19 @@ warnings visible and withholds archive readiness.
   block it cannot place safely, says why, and the agent asks before replacing it.
 - Install and update add a prompt hook for Claude Code (`.claude/settings.json`)
   and Codex (`.codex/hooks.json`). It runs `.joycraft/runtime/route-hint.mjs`.
-  When a request names auth, payments, deployment, data migration, data deletion
-  or an external API, the agent gets one line: use `joycraft-entry`. It never
+  When a request names auth, payments, deployment, data migration, data deletion,
+  an external API or a formal proof (for example "prove formally", "formal
+  proof", "prove that … never …", Lean), the agent gets one line: use
+  `joycraft-entry`. It never
   blocks a prompt, sends nothing and writes nothing. The plan shows the change
   before the yes. Update adds only Joycraft's entry and keeps your other hooks.
   A hook you take out stays out. Removing a host removes only its entry.
 - Codex runs a project hook only after you trust it. Open `/hooks` in Codex once
   and trust Joycraft's prompt hook.
 - The `AGENTS.md` block now routes by an explicit list. Do directly: questions,
-  local reversible edits, bug fixes, renames, config tweaks. Use `joycraft-entry`:
-  setup, features, queues and any auth, payment, deployment, data-migration or
-  external-API change. Do not ask about such a change in chat instead.
+  local reversible edits, bug fixes, config tweaks. Use `joycraft-entry`:
+  setup, features, queues, formal proofs (also when the answer is only in chat)
+  and any auth, payment, deployment, data-migration or external-API change. Do not ask about such a change in chat instead.
 - The rule to ask before a live database, deploy or external API change now
   yields to the project's own rules in `AGENTS.md`.
 - `init` on an installed project works as `update`, with the same stop. No

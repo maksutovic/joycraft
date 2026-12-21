@@ -80,7 +80,7 @@ describe('shipped entry check', () => {
     lines.splice(1, 1);
     expect(lines.slice(1, 7).every(line => line.startsWith('- '))).toBe(true);
     expect(lines[1]).toMatch(/^- Search the mapped pages first\. A doc that no map row reaches is working material, not current truth\.$/);
-    expect(lines[2]).toContain('Read matching Context Map pages again after a handoff or compaction');
+    expect(lines[2]).toContain('Reread matching Context Map pages after a handoff or compaction');
     expect(lines[2]).toMatch(/trust the code and report it\. A rule holds even when the code breaks it\.$/);
     expect(lines[3]).toContain('Add no Joycraft brief, agent, commit or close unless asked or project rules require it.');
     expect(lines[4]).toContain('check an ordinary variation or intermediate state');

@@ -32,6 +32,12 @@ describe('route-hint.mjs (the prompt hook)', () => {
     ['Write a migration that adds a column to the users schema', 'data migration'],
     ['Handle the GitHub webhook for new issues', 'an external API'],
     ['Drop all records older than a year', 'data deletion'],
+    ['Prove formally that clamp never returns a negative value', 'a formal proof'],
+    ['Write a formal proof that the parser terminates', 'a formal proof'],
+    ['Formally verify the sort function', 'a formal proof'],
+    ['Prove that balance() never goes below zero', 'a formal proof'],
+    ['Prove that the queue always keeps its order', 'a formal proof'],
+    ['Check this with Lean 4', 'a formal proof'],
   ])('names the area for "%s"', (prompt, area) => {
     expect(matchAreas(prompt)).toContain(area);
     const out = JSON.parse(hint(prompt));
@@ -48,6 +54,10 @@ describe('route-hint.mjs (the prompt hook)', () => {
     'Explain `stripe.checkout.create`',
     '> deploy to production\nwhat does this quote mean?',
     'What does "drop all records" mean here?',
+    'This helper should prove useful later',
+    'Approve the pending change and approve that it never logs',
+    'Keep the code lean and readable',
+    'Can you prove this works by running the tests?',
   ])('stays silent for "%s"', (prompt) => {
     expect(matchAreas(prompt)).toEqual([]);
     expect(hint(prompt)).toBe('');

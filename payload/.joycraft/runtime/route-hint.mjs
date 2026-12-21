@@ -13,6 +13,7 @@ export const areas = [
   ['deployment', ['deploy\\w*', 'production', 'prod', 'regions?', 'release (?:config|pipeline|workflow)s?', 'infrastructure', 'dns']],
   ['data migration', ['migrations?', 'migrate', 'schemas?', 'database', 'db', 'backfill']],
   ['an external API', ['webhooks?', 'external api', 'third[- ]party', 'api (?:integration|client)s?']],
+  ['a formal proof', ['prove formally', 'formally (?:prove|verify|verified)', 'formal (?:proofs?|verification)', 'prove that [^.?!\\n]{0,120}?\\b(?:never|always)', 'lean ?4', 'lean (?:proofs?|theorems?|files?|models?)', '(?:in|with|using) lean']],
   ['data deletion', ['(?:delete|drop|truncate|wipe|purge) (?:all |the |every )?(?:data|records|rows|tables?|users|accounts)']],
 ];
 
