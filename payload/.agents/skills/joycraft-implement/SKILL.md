@@ -81,7 +81,7 @@ Only the guarded completion path moves a spec to `done`. Use manual snapshot/com
 When a current independent review is `FAIL` or `UNVERIFIED`, fix
 straightforward failures within existing authorization and get a fresh
 review. With `council:` in `joycraft.yaml`, run `node .joycraft/runtime/council.mjs check`
-(`--stage spec` before the first dispatch, `--stage code` per spec) and, after
+(`--stage spec` before dispatch, `--stage code` per spec) and, after
 each FAIL, `escalate`; follow each `then`. A spec gets at most three reviews: reviewer startup prints
 `reviewRound` and refuses a fourth. If startup refuses a review or a second FAIL
 on the same criterion occurs, send no further fix and never amend acceptance
