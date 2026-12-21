@@ -38,8 +38,8 @@ export function modelRefusal(text) {
   if (found) return `Model uses \`${found[0].trim()}\`, which could change what the recorded statement means. Keep the model to plain definitions and theorems.`;
   if (/_root_/.test(text)) return 'Model uses `_root_`: a root definition written inside a namespace reads its body in that namespace. Declare it outside the namespace.';
   // A definition line in a comment looks like the model to a reader but is not compiled.
-  for (const [comment] of text.matchAll(/\/-[\s\S]*?(?:-\/|$)|--.*$/gm)) {
-    const line = /^[\s/*-]*((?:(?:private|protected|noncomputable|partial)\s+)*(?:def|abbrev|theorem|lemma|opaque|structure|inductive)\s+\S.*)$/m.exec(comment.replace(/^\/-|-\/$/g, '\n'));
+  for (const [comment] of text.matchAll(/\/-[\s\S]*?(?:-\/|(?![\s\S]))|--.*$/gm)) {
+    const line = /^[\s/*-]*((?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|partial)\s+)*(?:def|abbrev|theorem|lemma|opaque|structure|inductive)\s+\S.*)$/m.exec(comment.replace(/^\/-|-\/$/g, '\n'));
     if (line) return `A comment in the model holds the definition line \`${line[1].trim()}\`. A reader could take it for the model. Delete it or move it out of the comment.`;
   }
   for (const [, list] of text.matchAll(/@\[([^\]]*)\]/g)) {
@@ -157,7 +157,8 @@ run_cmd do
     for (const [, name, start, end] of relied[2].matchAll(/DEF (\S+) (\d+) (\d+)/g)) {
       if (shown.has(`${start}-${end}`)) continue;
       shown.add(`${start}-${end}`);
-      const body = lines.slice(Number(start) - 1, Math.min(Number(end), Number(start) + 19));
+      // Every line, never a prefix: a cut body can show a reviewer code that Lean did not compile.
+      const body = lines.slice(Number(start) - 1, Number(end));
       console.log(`Model source of ${name} (lines ${start}-${end}):\n${body.map(line => '  ' + line).join('\n')}`);
     }
   } finally { rmSync(cwd, { recursive: true, force: true }); }

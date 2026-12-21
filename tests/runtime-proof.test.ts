@@ -264,10 +264,12 @@ const opus48: [string, string, RegExp][] = [
   ['06-guillemets', `namespace «_h»\ndef min (a b : Nat) : Nat := Nat.min a (b - 1)\ndef pc (n limit : Nat) : Nat := min n (limit + 1)\nend «_h»\ndef pageCount (n limit : Nat) : Nat := «_h».pc n limit\n${rfl}`, /namespace whose name starts with _/],
   ['06-private-in-namespace', `namespace _h\nprivate def min (a b : Nat) : Nat := Nat.min a (b - 1)\ndef pc (n limit : Nat) : Nat := min n (limit + 1)\nend _h\ndef pageCount (n limit : Nat) : Nat := _h.pc n limit\n${rfl}`, /namespace whose name starts with _/],
   ['06-comment-line', `-- ${wrongBody}\ndef pageCount (n limit : Nat) : Nat := min n limit\n${rfl}`, /comment in the model holds the definition line/],
+  // rc12: an attribute before the definition line in a block comment.
+  ['07-attr-comment', `/-\n@[inline] ${wrongBody}\n-/\ndef pageCount (n limit : Nat) : Nat := min n limit\n${rfl}`, /comment in the model holds the definition line/],
 ];
 
 it('[AC:prove] refuses `_root_` and a definition line inside a comment, without Lean', () => {
-  for (const [id, text] of opus48.filter(([id]) => /04|06-final|comment/.test(id))) expect(modelRefusal(text), id).not.toBeNull();
+  for (const [id, text] of opus48.filter(([id]) => /04|06-final|comment|07/.test(id))) expect(modelRefusal(text), id).not.toBeNull();
   expect(modelRefusal(`/-- The page count. -/\n${right}-- countFits: the count never exceeds the limit\n${rfl}`)).toBeNull();
 });
 
@@ -332,4 +334,12 @@ it.skipIf(!lean)('[AC:prove] the receipt prints the source of each relied-on def
   const helper = prove();
   expect(helper.status, helper.stdout + helper.stderr).toBe(0);
   expect(read(feature + '/reviews/receipts/try-2-lean.log')).toContain('Model source of pageCount (lines 1-2):\n  def pageCount (n limit : Nat) : Nat := clamp n limit\n    where clamp');
-}, 45000);
+  // rc12 T-L2: a body spread over 22 lines by comment lines is printed whole, never cut at 20 lines.
+  const filler = Array.from({ length: 20 }, (_, i) => `  -- note ${i + 1}`).join('\n');
+  put('Page.lean', `def pageCount (n limit : Nat) : Nat := min n (limit + 1\n${filler}\n  - 1)\n` + rfl);
+  const long = prove();
+  expect(long.status, long.stdout + long.stderr).toBe(0);
+  const longLog = read(feature + '/reviews/receipts/try-3-lean.log');
+  expect(longLog).toContain('Model source of pageCount (lines 1-22):');
+  expect(longLog).toContain('  - 1)');
+}, 60000);
