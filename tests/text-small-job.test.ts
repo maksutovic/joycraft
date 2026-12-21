@@ -222,8 +222,8 @@ describe('a queue-less brief in the runtime', () => {
     expect(blockPages()).toEqual([]);
     // A deliberately bad block: the 1.10.0 Close line, which named a fixed traps page.
     const agents = readFileSync(join(root, 'AGENTS.md'), 'utf8');
-    const close = agents.split('\n').findIndex(line => line.startsWith('- Default to '));
-    put(join(root, 'AGENTS.md'), agents.replace(/^- Default to .*$/m, '  - Close: Add a trap to `docs/context/traps.md`, with a map row. Write `docs/features/<slug>/brief.md`.'));
+    const close = agents.split('\n').findIndex(line => line.startsWith('- Do directly: '));
+    put(join(root, 'AGENTS.md'), agents.replace(/^- Do directly: .*$/m, '  - Close: Add a trap to `docs/context/traps.md`, with a map row. Write `docs/features/<slug>/brief.md`.'));
     expect(blockPages()).toEqual([
       expect.objectContaining({ level: 'advisory', line: close + 1, detail: "Joycraft's block names docs/context/traps.md, which this project does not have." }),
       expect.objectContaining({ level: 'advisory', line: close + 1, detail: "Joycraft's block names docs/features/<slug>/brief.md, which this project does not have." }),
