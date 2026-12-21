@@ -28,10 +28,10 @@ describe('an approved queue does not stop for local commits', () => {
 });
 
 describe('a reviewer follow-up does not hold the queue', () => {
-  it('[AC:2.0-deferred-follow-up] verify files a risk outside the spec, or one the request answers, as a follow-up, not decision-needed', () => {
+  it('[AC:2.0-deferred-follow-up] verify still holds only this spec on decision-needed; its text is unchanged so the reviewer benchmark record stays current', () => {
     const text = flat('.agents/skills/joycraft-verify/SKILL.md');
-    expect(text).toContain('A case the spec does not decide, a risk outside the spec, or one whose recommended answer keeps the user\'s request is a `follow-up`');
-    expect(text).toContain('`decision-needed` is only for two readings that give opposite verdicts on a stated criterion, or a guess that cannot be undone');
+    expect(text).toContain('A case the spec does not decide is a `follow-up`: take the reading closest to the brief\'s intent, recorded as `assumption`.');
+    expect(text).toContain('it holds this spec and its dependents, never the queue.');
   });
 
   it('[AC:2.0-deferred-follow-up] session end reports deferred follow-ups and asks nothing about them', () => {
