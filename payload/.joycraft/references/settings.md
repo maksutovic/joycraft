@@ -19,6 +19,7 @@ and keep their comments and order. Map plain requests to settings:
 | "Run drift, vale or docaudit at session end" | `checks:` (`name`, `run`; tidy reads `path:line: message` and `path:line rule message` lines; pick the checker's line output format) |
 | "Our focused test is `pnpm test <file>`" / "run the gate once per wave" | `tests:` (`focused` with `{files}`, `gate`, `full`; `gateRuns`: `wave` or `spec`) |
 | "Escalate auth paths / deep review" | `review:` (`model`, `escalateTo`, `highRiskPaths`) |
+| "Use claude, codex and agy as a council" | `council:` ([council](council.md)) |
 
 1. Read `joycraft.yaml`. If it does not exist, start from
    `.joycraft/templates/joycraft.yaml` and keep only the settings the user changes.

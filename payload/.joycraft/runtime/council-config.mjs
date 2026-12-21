@@ -1,0 +1,98 @@
+import { isObject, requireValue } from './identity.mjs';
+
+// The `council:` section of joycraft.yaml. A council is a panel of model CLIs
+// that review a spec before implementation, review code after it, or judge a
+// UI tournament. Everything is off by default: no members, every stage off.
+
+export const councilHosts = Object.freeze(['claude', 'codex', 'agy', 'opencode', 'pi', 'omp', 'copilot']);
+export const stageNames = Object.freeze(['spec', 'code', 'ui']);
+export const stageModes = Object.freeze(['off', 'high-risk', 'always']);
+export const brackets = Object.freeze(['single', 'round-robin']);
+export const judges = Object.freeze(['council-then-user', 'user', 'council']);
+
+export const councilDefaults = Object.freeze({
+  members: Object.freeze([]),
+  stages: Object.freeze({ spec: 'off', code: 'off', ui: 'off' }),
+  escalateAfterFailures: 3,
+  tournament: Object.freeze({ contestants: 3, bracket: 'single', judge: 'council-then-user' }),
+  limits: Object.freeze({ maxMembers: 5, timeout: 900, packetKB: 1024 }),
+});
+
+const file = 'joycraft.yaml';
+const keys = ['members', 'stages', 'escalateAfterFailures', 'tournament', 'limits'];
+const has = (object, key) => Object.hasOwn(object ?? {}, key);
+
+function wholeNumber(value, label, min, max) {
+  requireValue(Number.isInteger(value) && value >= min && value <= max, `${file}: ${label} must be a whole number from ${min} to ${max}, not ${JSON.stringify(value)}`);
+  return value;
+}
+
+function oneOf(value, list, label) {
+  requireValue(list.includes(value), `${file}: ${label} must be one of ${list.join(', ')}, not ${JSON.stringify(value)}`);
+  return value;
+}
+
+/** A member's unique name: its host, or host-model when the same host sits twice. */
+export const memberName = member => member.name ?? (member.model ? `${member.host}-${member.model}` : member.host).replace(/[^\w.-]+/g, '-');
+
+/** Validate the parsed `council:` map and fill defaults. Every error names the setting. */
+export function readCouncil(parsed) {
+  if (parsed == null) return structuredClone(councilDefaults);
+  requireValue(isObject(parsed), `${file}: council must be a map`);
+  for (const key of Object.keys(parsed)) requireValue(keys.includes(key), `${file}: unknown setting council.${key}; known settings are ${keys.join(', ')}`);
+  const council = structuredClone(councilDefaults);
+
+  if (parsed.limits != null) {
+    requireValue(isObject(parsed.limits), `${file}: council.limits must be a map of maxMembers, timeout and packetKB`);
+    for (const key of Object.keys(parsed.limits)) requireValue(has(councilDefaults.limits, key), `${file}: unknown setting council.limits.${key}`);
+    if (has(parsed.limits, 'maxMembers')) council.limits.maxMembers = wholeNumber(parsed.limits.maxMembers, 'council.limits.maxMembers', 1, 9);
+    if (has(parsed.limits, 'timeout')) council.limits.timeout = wholeNumber(parsed.limits.timeout, 'council.limits.timeout (seconds per member)', 30, 7200);
+    if (has(parsed.limits, 'packetKB')) council.limits.packetKB = wholeNumber(parsed.limits.packetKB, 'council.limits.packetKB', 16, 16384);
+  }
+
+  if (has(parsed, 'members') && parsed.members != null) {
+    requireValue(Array.isArray(parsed.members), `${file}: council.members must be a list; each item has host and an optional model`);
+    const names = new Set();
+    council.members = parsed.members.map((entry, index) => {
+      const label = `council.members item ${index + 1}`;
+      const member = typeof entry === 'string' ? { host: entry } : entry;
+      requireValue(isObject(member), `${file}: ${label} must be a host name or a map with host and model`);
+      for (const key of Object.keys(member)) requireValue(['host', 'model', 'name'].includes(key), `${file}: unknown setting ${label}.${key}; use host, model and name`);
+      oneOf(member.host, councilHosts, `${label}.host`);
+      requireValue(member.model == null || (typeof member.model === 'string' && /^[\w./:@-]+$/.test(member.model)), `${file}: ${label}.model must be a model id with no spaces, not ${JSON.stringify(member.model)}`);
+      requireValue(member.name == null || (typeof member.name === 'string' && /^[\w.-]{1,40}$/.test(member.name)), `${file}: ${label}.name may use only letters, digits, dot, dash and underscore`);
+      const clean = { host: member.host, ...(member.model ? { model: member.model } : {}), ...(member.name ? { name: member.name } : {}) };
+      const name = memberName(clean);
+      requireValue(!names.has(name), `${file}: council.members has ${name} twice; give one a different model or a name`);
+      names.add(name);
+      return clean;
+    });
+    requireValue(council.members.length <= council.limits.maxMembers, `${file}: council.members has ${council.members.length} members; council.limits.maxMembers is ${council.limits.maxMembers}`);
+  }
+
+  if (parsed.stages != null) {
+    requireValue(isObject(parsed.stages), `${file}: council.stages must be a map of spec, code and ui`);
+    for (const [key, value] of Object.entries(parsed.stages)) {
+      requireValue(stageNames.includes(key), `${file}: unknown stage council.stages.${key}; stages are ${stageNames.join(', ')}`);
+      // YAML reads a bare `off` as the string "off"; false means off too.
+      council.stages[key] = value === false ? 'off' : oneOf(value, stageModes, `council.stages.${key}`);
+    }
+  }
+
+  if (has(parsed, 'escalateAfterFailures')) {
+    const value = parsed.escalateAfterFailures;
+    council.escalateAfterFailures = value === 'off' || value === false ? 0 : wholeNumber(value, 'council.escalateAfterFailures (0 or off turns it off)', 0, 10);
+  }
+
+  if (parsed.tournament != null) {
+    requireValue(isObject(parsed.tournament), `${file}: council.tournament must be a map of contestants, bracket and judge`);
+    for (const key of Object.keys(parsed.tournament)) requireValue(has(councilDefaults.tournament, key), `${file}: unknown setting council.tournament.${key}`);
+    if (has(parsed.tournament, 'contestants')) council.tournament.contestants = wholeNumber(parsed.tournament.contestants, 'council.tournament.contestants', 2, 8);
+    if (has(parsed.tournament, 'bracket')) council.tournament.bracket = oneOf(parsed.tournament.bracket, brackets, 'council.tournament.bracket');
+    if (has(parsed.tournament, 'judge')) council.tournament.judge = oneOf(parsed.tournament.judge, judges, 'council.tournament.judge');
+  }
+
+  const used = stageNames.filter(stage => council.stages[stage] !== 'off' && !(stage === 'ui' && council.tournament.judge === 'user'));
+  requireValue(used.length === 0 || council.members.length > 0, `${file}: council.stages turns on ${used.join(', ')} but council.members is empty; add members or set the stages to off`);
+  return council;
+}

@@ -16,9 +16,7 @@ inputs before review ([focused discovery](../../../.joycraft/references/architec
 a local repair needs none.
 
 Work the ready authorized queue autonomously. A `todo` spec is ready when every
-dependency is `done`; a merge or `in-review` status is insufficient. Preserve the limits of an
-explicitly owner-accepted dependency. Run independent ready work while a
-branch waits on review, environment repair or a recorded owner hold.
+dependency is `done`; a merge or `in-review` status is insufficient.
 
 The host launches the worker first. Before any edit, the worker runs
 `node .joycraft/runtime/dispatch-start.mjs --queue <queue> --spec <id> --role
@@ -82,7 +80,9 @@ Only the guarded completion path moves a spec to `done`. Use manual snapshot/com
 
 When a current independent review is `FAIL` or `UNVERIFIED`, fix
 straightforward failures within existing authorization and get a fresh
-review. A spec gets at most three reviews: reviewer startup prints
+review. With `council:` in `joycraft.yaml`, run `node .joycraft/runtime/council.mjs check`
+(`--stage spec` before the first dispatch, `--stage code` per spec) and, after
+each FAIL, `escalate`; follow each `then`. A spec gets at most three reviews: reviewer startup prints
 `reviewRound` and refuses a fourth. If startup refuses a review or a second FAIL
 on the same criterion occurs, send no further fix and never amend acceptance
 yourself: note it under `## Decision needed` in the spec, leave it `in-review`,
