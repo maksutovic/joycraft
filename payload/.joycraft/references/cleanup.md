@@ -16,7 +16,7 @@ page with `type: log` or `type: history` frontmatter, `decision-log.md` and
 `shipped*.md`. `entry-check.mjs lost --base <rev>` lists the lines
 that a change dropped.
 
-`gate-rule` names an entry-file line, outside a table, that names the recorded
+`gate-rule` names an entry-file rule line, outside a table, that names the recorded
 `tests.gate` or `tests.full` command and when to run it. The line is the owner's rule: `joycraft-cleanup` offers its
 rewrite as one decision, `update` shows it once, `--record kept` ends it.
 
