@@ -236,7 +236,7 @@ describe('a major update shows what changes at every entry', () => {
     // A bare --yes still never applies a major.
     expect(treeHash(dir)).toBe(before);
     const consent = `npx joycraft@${version} update . --yes --major`;
-    expect(result.stdout).toContain(`If the user already said yes to this major update, run: ${consent}`);
+    expect(result.stdout).toContain(`If the user already said yes or to update now (open queues included), run: ${consent}`);
     expect(result.stdout).toContain('Otherwise show the user this plan and these changes, and ask first.');
     const json = JSON.parse(run(dir, 'update', '.', '--yes', '--json').stdout);
     expect(json).toMatchObject({ status: 'major', exitCode: 1, command: consent });

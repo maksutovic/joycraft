@@ -52,7 +52,7 @@ describe('update names unfinished feature queues', () => {
     stale(dir);
     write(dir, 'docs/features/search/specs/.joycraft-spec-queue.json', queue('search', ['done', 'todo']));
     const version = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')).version;
-    const line = `1 specs in search are not done. If you update now, they follow Joycraft ${version} rules. You can update after the queue.`;
+    const line = `1 specs in search are not done. If you update now, they follow Joycraft ${version} rules. You can update after the queue. If the user already said to update now, do not ask again.`;
     expect(openQueueLines([{ feature: 'search', notDone: 1 }], version)).toEqual([line]);
 
     const text = run(dir, 'update', '.', '--plan');

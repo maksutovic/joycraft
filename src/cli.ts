@@ -187,7 +187,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
       const findings = wiring.findings.filter((finding) => finding.check !== 'managed-block');
       wiring = { ...wiring, findings, wired: !findings.length };
     }
-    out(opts.json, { ...plan, wiring, ...(plannedBlock ? { managedBlock: plannedBlock } : {}), ...(upgrade ? { openQueues: open } : {}), ...(major ? { major } : {}) },
+    out(opts.json, { ...plan, wiring, ...(plannedBlock ? { managedBlock: plannedBlock } : {}), ...(upgrade ? { openQueues: open } : {}), ...(open.length ? { openQueuesNote: 'If the user already said to update now, that answers the open-queue question: do not ask again.' } : {}), ...(major ? { major } : {}) },
       [formatPlan(plan), ...blockLines, ...formatWiring(wiring, '  ', { planned: true }), ...openLines,
         ...(major ? [...majorLines, `It needs the user's yes: ${consent}`] : [])].join('\n'));
     return;
@@ -206,13 +206,13 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   // A major update changes how the project works. Installed 1.x instructions run
   // `update --yes` and expect a plan that stops, so an unattended run stops here.
   if (major && !interactiveConsent(opts) && !opts.major) {
-    out(opts.json, { status: 'major', exitCode: 1, ...major, command: consent, plan, ...(plannedBlock ? { managedBlock: plannedBlock } : {}), openQueues: open }, [
+    out(opts.json, { status: 'major', exitCode: 1, ...major, command: consent, consentNote: 'Run command if the user already said yes or to update now; otherwise ask first and write no file before the answer.', plan, ...(plannedBlock ? { managedBlock: plannedBlock } : {}), openQueues: open }, [
       `Joycraft ${major.to} is a major update from ${major.from}. Nothing changed.`,
       formatPlan(plan), ...blockLines, ...openLines,
       ...majorLines.slice(1),
       // One yes is enough: an agent that already has it runs the pinned command instead of asking again.
-      `If the user already said yes to this major update, run: ${consent}`,
-      'Otherwise show the user this plan and these changes, and ask first.',
+      `If the user already said yes or to update now (open queues included), run: ${consent}`,
+      'Otherwise show the user this plan and these changes, and ask first. Write no file before the answer.',
     ].join('\n'));
     process.exitCode = 1;
     return;

@@ -40,5 +40,5 @@ export async function openQueues(root: string): Promise<OpenQueue[]> {
 }
 
 export function openQueueLines(open: readonly OpenQueue[], version: string): string[] {
-  return open.map(({ feature, notDone }) => `${notDone} specs in ${feature} are not done. If you update now, they follow Joycraft ${version} rules. You can update after the queue.`);
+  return open.map(({ feature, notDone }) => `${notDone} specs in ${feature} are not done. If you update now, they follow Joycraft ${version} rules. You can update after the queue. If the user already said to update now, do not ask again.`);
 }
