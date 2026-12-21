@@ -66,10 +66,11 @@ or `at` (file:line or receipt). `blocking` is only a failing stated criterion,
 a test you showed cannot fail, or a defect or regression in the changed code that you reproduced (command, exit
 status, what you saw). A reproduced defect is never a `follow-up`. A defect
 inside a criterion's scope that a user would hit blocks the spec: reproduce it.
-A case the spec does not decide is a `follow-up`: take the reading closest to
-the brief's intent, recorded as `assumption`. `decision-needed` is only for two readings that give
-opposite verdicts on a stated criterion, or a guess that cannot be undone; it
-holds this spec and its dependents, never the queue. Never repeat an earlier round's
+A case the spec does not decide, a risk outside the spec, or one whose
+recommended answer keeps the user's request is a `follow-up`: take the reading
+closest to the brief's intent, recorded as `assumption`. `decision-needed` is
+only for two readings that give opposite verdicts on a stated criterion, or a
+guess that cannot be undone; it holds this spec and its dependents. Never repeat an earlier round's
 finding as new. Do not file `siblings` or `archivedTags`. Each of these is a
 `note`, not a `follow-up`: a check that passed (a test change matching its
 class), another spec's file or an archived feature's tag that startup did not

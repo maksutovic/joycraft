@@ -6,8 +6,9 @@ compatibility: Requires Node.js 22+ and the installed .joycraft runtime for the 
 
 # Joycraft Session End
 
-Start with the clean-tree check: run `git status --porcelain`. When it prints
-anything, the tree holds the user's work: report what the steps below find, fix
+Start with the clean-tree check: run `git status --porcelain`. The approved
+queue's own files are not the user's: its approval covers their local commits,
+so commit them by file name, with no question. When anything else remains, the tree holds the user's work: report what the steps below find, fix
 nothing, commit nothing of the user's and push nothing. Run each step in its
 read-only form: `status.mjs` without `--fix`, `cleanup.mjs tidy` to report,
 the prune preview without `--apply`, the archive preview without `--apply`.
@@ -31,10 +32,8 @@ Completion needs an accepted PASS receipt or an owner-acceptance record
 bound to current findings. Commits, command results and implementer claims
 alone never suffice. Name blocked dependencies and independent ready work.
 
-On concurrent stops or restarts, report coordinator ownership, refs, worker
-trees, leases, locks and processes. Release only owned resources. Preserve
-ambiguous state for diagnosis. Never force a remote tip. Restart only from
-the journal with a new dispatch plan.
+On concurrent stops or restarts, report coordinator ownership, worker trees,
+leases and locks; release only owned resources; never force a remote tip.
 
 For each completed spec, report the implementation revision, independent reviewer session ID, report and receipt paths, actual commands and outcomes, visual inspection status where required, and known limitations. For owner-accepted work, also report the owner-acceptance record and its inherited limits as `done, owner-accepted with <limits>`; preserve the original `FAIL` or `UNVERIFIED` report rather than calling it PASS or verified. List each spec completed under a feature waiver as `done, waived by the user: "<instruction>"`, with any report's real verdict; never call it reviewed or verified.
 
@@ -48,7 +47,8 @@ Run `node .joycraft/runtime/status.mjs --fix` (repairs accepted specs' lagging
 frontmatter, lists features ready to archive) and
 `node .joycraft/runtime/gate.mjs check`. Do each gate message's step; tell
 the user any you could not clear. Ask the user only the status
-`questions` entries (findings rule: `$joycraft-verify`). Record each answer with
+`questions` entries (findings rule: `$joycraft-verify`); report its `deferred`
+entries as follow-ups for later, with no question. Record each answer with
 `node .joycraft/runtime/follow-ups.mjs`: a decision in the brief, then
 `--decided`; a requested change in a new spec or the held spec, then
 `--fixed` once done; a "no" as `--dismissed` with the user's words. Never
@@ -103,14 +103,11 @@ node .joycraft/runtime/archive.mjs archive --feature <slug> --phase session-end 
 Keep historical reports as they are. Never describe old code hashes as a new
 acceptance.
 
-If queue or spec edits after acceptance block archival, find the cause. Use the
+If queue or spec edits after acceptance block archival, use the
 archive-reconciliation path in the archive guidance when the owner authorized
-it. Record the instruction, affected report and input hashes, cause, resolution
-and limits; keep every original report and accepted version. Do not ask again
-for authorization you have. Do not rewrite acceptance hashes, roll back a queue
-to satisfy old reports, or re-review done work only to move a folder. Report
-`archived with reconciliation`, never renewed acceptance. Unresolved product
-work and corrupt or missing evidence still block closure.
+it, and report `archived with reconciliation`, never renewed acceptance. Never
+rewrite acceptance hashes, roll back a queue or re-review done work only to
+move a folder. Unresolved product work and corrupt or missing evidence still block closure.
 
 After `--apply`, fix the tests the preview listed in `namedFiles` (see the
 archive guidance), then commit the move and those edits in their own commit,

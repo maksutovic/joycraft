@@ -220,4 +220,39 @@ describe('follow-ups ledger', () => {
     expect(skill).toMatch(/new spec[^.]*`--fixed[^.]*done/);
     expect(skill).toMatch(/"no"[^.]*`--dismissed[^.]*user's words/);
   });
+
+  // Queue-stop fix 2: a reviewer follow-up whose recommended answer keeps the request never became a hold again.
+  it('[AC:2.0-deferred-follow-up] --deferred keeps the follow-up for later: no question, no brief edit, listed by status and by close, which archives', async () => {
+    const root = fixture();
+    const brief = readFileSync(join(root, folder, 'brief.md'));
+    for (const [finding, assumption] of [['f1', 'Assumed: an empty list prints only the header, as asked.'], ['f2', 'Assumed: keep the error text the user asked for.']]) {
+      const deferred = record(root, '--spec', '1', '--finding', finding, '--deferred', assumption);
+      expect(deferred.status, deferred.stderr).toBe(0);
+    }
+    expect(ledger(root).entries[0]).toEqual({ spec: 1, finding: 'f1', outcome: 'deferred', assumption: 'Assumed: an empty list prints only the header, as asked.' });
+    const refused = record(root, '--spec', '1', '--finding', 'f1', '--deferred', '  ');
+    expect(refused.status).toBe(2);
+    expect(refused.stderr).toMatch(/assumption/);
+    expect((await questionIds(root)).ids).toEqual([]);
+    const { projectStatus } = await import(join(runtime, 'status.mjs'));
+    expect(projectStatus({ root }).deferred).toEqual([
+      { feature: 'x', specId: 1, finding: 'f1', assumption: 'Assumed: an empty list prints only the header, as asked.' },
+      { feature: 'x', specId: 1, finding: 'f2', assumption: 'Assumed: keep the error text the user asked for.' }]);
+    expect(readFileSync(join(root, folder, 'brief.md')).equals(brief)).toBe(true);
+    commit(root);
+    const closed = runClose(root);
+    expect(closed.status, closed.stderr).toBe(0);
+    expect(closed.stdout).toContain('Note: follow-up for later: spec 1 f1: Assumed: an empty list prints only the header, as asked.');
+    expect(existsSync(join(root, folder))).toBe(false);
+  });
+
+  it('[AC:2.0-deferred-follow-up] close names --deferred first for an unhandled follow-up, and a dirty tree says the queue covers its own local commits', () => {
+    const root = fixture();
+    const refused = runClose(root);
+    expect(refused.status).toBe(2);
+    expect(refused.stderr).toContain('--deferred <assumption> when it is outside the spec or its recommended answer keeps the user\'s request (no question)');
+    put(join(root, 'src/new.js'), 'x\n');
+    const dirty = runClose(root);
+    expect(dirty.stderr).toContain('The approved queue covers local commits of its own files: commit them by file name on the feature branch, with no question.');
+  });
 });

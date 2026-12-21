@@ -22,8 +22,7 @@ branch waits on review, environment repair or a recorded owner hold.
 
 The host launches the worker first. Before any edit, the worker runs
 `node .joycraft/runtime/dispatch-start.mjs --queue <queue> --spec <id> --role
-implementer --coordinator-session <id>` from its root (`--help` lists the
-defaults). The coordinator runs it only when it implements the spec itself.
+implementer --coordinator-session <id>` from its root. The coordinator runs it only when it implements the spec itself.
 Use the packet only when `ready` is true.
 
 If reports show a possible recurring failure, follow [recurring failure guidance](../../../.joycraft/references/recurring-failures.md) first.
@@ -45,12 +44,12 @@ own tree and build/cache state, on every host:
 Launch its worker without host worktree isolation (Claude Code: no Agent
 `isolation`, an agent type without `isolation` frontmatter), naming the printed `workerRoot`. It first runs the project bootstrap. Read [worker isolation](../../../.joycraft/references/worktrees.md)
 for parallel work, integration, cleanup or resource limits. Without
-isolation, replan the wave: set the entry's `execution.parallel` to `false`
-before dispatch, with the reason, and run it serially; else leave it unstarted.
+isolation, set the entry's `execution.parallel` to `false`
+before dispatch, with the reason, and run it serially.
 
 Implement the spec; run checks and any rendered inspection as you go, in the tiers of [running tests](../../../.joycraft/references/testing.md#running-tests). Tests come from the spec, tagged `[AC:<criterion-id>]`. Add a test only when it can fail for a reason no existing test can; one test may carry several `[AC:]` tags and cover several checks; extend the existing test file first. A new acceptance test fails before the code exists. Do not commit tests of one-off run state. Before `submit` on a spec that changes what a user sees, run the Look bullet in `.joycraft/templates/recorded-job.md`. When the implementation is finished, set it `in-review` with `node .joycraft/runtime/completion.mjs submit --queue <queue> --spec <id>`. A passing suite, commit or empty ready set accepts nothing.
 
-Honor the queue's commit mode. In `batch`, commit and review the independent ready
+Honor the queue's commit mode; the queue's approval covers these local commits: never ask. In `batch`, commit and review the independent ready
 wave at its boundary before advancing its dependents, not after the whole dependency chain. In `checkpoint`, commit each finished spec,
 integrate it, rerun its focused tests after any integration edit, and review the
 integrated bytes before continuing. In `isolated`, do all of `checkpoint` and
@@ -61,7 +60,7 @@ agent type when installed) with its raw requirements and project context. A work
 At the review boundary, invoke `$joycraft-verify`; its
 `dispatch-start.mjs --role reviewer` snapshots the subject, checks delivery and
 binds the packet. Supply only observed host capabilities and raw current
-sources, coupled ones included; never a desired verdict or reasoning. It needs
+sources, coupled ones included; never a desired verdict. It needs
 the actual host session identity
 ([dispatch guidance](../../../.joycraft/references/dispatch.md)); keep packets
 and subjects under `.joycraft/local/packets/`, not among reviewed sources.
@@ -72,15 +71,14 @@ Without a separate review context, leave the spec `in-review`; invent no ID.
 When a recorded tool breaks mid-run, repair and record it as
 `$joycraft-verify` says, leave that spec `in-review`, and continue with
 specs that do not depend on it. At the first hold, tell the user the spec,
-tool, cause and repair tried. Session end lists every held
-spec.
+tool, cause and repair tried.
 
 A tool break stops the queue only when the project will not build or
 install, the worktree or repository is broken, or the next step would touch data
 or systems outside the project (a shared database, a deploy). Every other tool
 break is repair, then hold.
 
-Only the guarded completion path can move an `in-review` spec to `done`. Use manual snapshot/complete only at an explicit non-native boundary, after reading [completion guidance](../../../.joycraft/references/completion.md).
+Only the guarded completion path moves a spec to `done`. Use manual snapshot/complete only at a non-native boundary, after reading [completion guidance](../../../.joycraft/references/completion.md).
 
 When a current independent review is `FAIL` or `UNVERIFIED`, fix
 straightforward failures within existing authorization and get a fresh
@@ -115,15 +113,15 @@ end's push. After a second red CI run, stop and report.
 After each review wave (in `checkpoint`, after each accepted spec) and before
 the next wave, record each `follow-up` finding of the accepted reports with
 `node .joycraft/runtime/follow-ups.mjs --queue <queue> --spec <id> --finding <id>`
-and one outcome. A defect or gap inside the brief's intent: append a fix spec to
-this queue, with no question to the user, then `--fixed <new spec>`. One that
-changes scope or has no safe default: add an open brief decision, then
-`--decided <id>`. One that is not a defect: `--dismissed <reason>`.
+and one outcome, with no question to the user. A defect or gap inside the brief's intent: append a fix spec to
+this queue, then `--fixed <new spec>`. One outside the spec, or whose
+recommended answer keeps the user's request: `--deferred <assumption>`, with no
+brief edit. Only a security or data-loss risk in this change with no safe
+default gets an open brief decision, then `--decided <id>`. One that is not a defect: `--dismissed <reason>`.
 
 After review and completion, continue with the next ready authorized spec.
 When no spec can start (each one held or waiting on a held spec), run `$joycraft-session-end` without waiting for the user.
-Report blockers and the next action first, then measured progress. When a run
-stops or skips planned work, say why and what state is kept; explain any
-external setting needed and its effect. Give each concise stage
+Report blockers and the next action first, then progress. When a run
+stops or skips work, say why and what state is kept. Give each concise stage
 update once; never repeat pre-dispatch text after the dispatch. Never describe unavailable,
 failed, or uninspected evidence as passing.

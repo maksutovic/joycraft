@@ -85,9 +85,12 @@ describe('follow-up triage', () => {
     expect(step).toContain('`follow-up` finding of the accepted reports');
     expect(step).toContain('`node .joycraft/runtime/follow-ups.mjs --queue <queue> --spec <id> --finding <id>`');
     // (a) inside the brief's intent: a fix spec in the same queue, no question.
-    expect(step).toMatch(/A defect or gap inside the brief's intent: append a fix spec to this queue, with no question to the user, then `--fixed <new spec>`\./);
-    // (b) scope change or no safe default: an open brief decision.
-    expect(step).toMatch(/One that changes scope or has no safe default: add an open brief decision, then `--decided <id>`\./);
+    expect(step).toContain('and one outcome, with no question to the user.');
+    expect(step).toMatch(/A defect or gap inside the brief's intent: append a fix spec to this queue, then `--fixed <new spec>`\./);
+    // (b) 2.0 queue stops: outside the spec, or the recommended answer keeps the request: deferred, no brief edit.
+    expect(step).toContain('One outside the spec, or whose recommended answer keeps the user\'s request: `--deferred <assumption>`, with no brief edit.');
+    // (c) only a security or data-loss risk with no safe default becomes an open brief decision.
+    expect(step).toMatch(/Only a security or data-loss risk in this change with no safe default gets an open brief decision, then `--decided <id>`\./);
     // (c) not a defect: dismissed with a reason.
     expect(step).toMatch(/One that is not a defect: `--dismissed <reason>`\./);
     // The skill's own cap (tests/text-wave-gate.test.ts) still holds.
