@@ -34,7 +34,7 @@ self-contained HTML slice using the supplied JSON flow-array decision format,
 this optional helper provides a compact preview shell and saves directly to the brief:
 
 ```sh
-node .agents/skills/joycraft-ui-slice/scripts/serve.mjs --brief docs/features/<slug>/brief.md --slice docs/features/<slug>/slice.html [--decision <id>]
+node .agents/skills/joycraft-ui-slice/scripts/serve.mjs --brief joycraft/features/<slug>/brief.md --slice joycraft/features/<slug>/slice.html [--decision <id>]
 ```
 
 Read `.joycraft/references/workflow.md#interactive-slices` for the format

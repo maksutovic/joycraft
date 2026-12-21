@@ -6,7 +6,7 @@ compatibility: Guarded review and completion require Node.js 22+, the installed 
 
 # Joycraft Implement
 
-Carry out already-authorized specs in `docs/features/<slug>/specs/.joycraft-spec-queue.json`. Native edits and recorded small jobs have no queue and skip this skill.
+Carry out already-authorized specs in `joycraft/features/<slug>/specs/.joycraft-spec-queue.json`. Native edits and recorded small jobs have no queue and skip this skill.
 
 Before changing code, read `AGENTS.md`, each page whose context-map row matches the spec, the parent brief, the spec, and its declared verification inputs. Record assumptions when context is missing. Stop for a scope-changing contradiction or an unresolved consequential decision.
 

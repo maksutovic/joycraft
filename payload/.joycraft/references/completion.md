@@ -70,7 +70,7 @@ files:
 {
   "schemaVersion": 1,
   "kind": "owner-acceptance",
-  "queuePath": "docs/features/example/specs/.joycraft-spec-queue.json",
+  "queuePath": "joycraft/features/example/specs/.joycraft-spec-queue.json",
   "specId": 5,
   "subjectIdentity": "<current report subject.identity>",
   "review": { "path": "evidence/spec-5-review.json", "sha256": "<SHA-256 of the actual report file>" },
@@ -108,11 +108,11 @@ decision, then write the feature's one waiver file, `waiver.json` beside
 {
   "schemaVersion": 1,
   "kind": "feature-waiver",
-  "queuePath": "docs/features/example/specs/.joycraft-spec-queue.json",
+  "queuePath": "joycraft/features/example/specs/.joycraft-spec-queue.json",
   "covers": ["no-review"],
   "instruction": "quick janky prototype, skip review on this",
   "decision": "skip-review",
-  "source": { "path": "docs/features/example/brief.md", "sha256": "<SHA-256 of the brief>" },
+  "source": { "path": "joycraft/features/example/brief.md", "sha256": "<SHA-256 of the brief>" },
   "createdAt": "2026-11-02T12:00:00.000Z"
 }
 ```

@@ -93,8 +93,8 @@ export function canonical(value) {
 }
 
 export function relativePath(value) {
-  requireValue(nonempty(value) && !value.includes('\\') && !value.includes('\0'), 'Expected a nonempty project-relative path such as docs/features/example/brief.md');
-  requireValue(!path.posix.isAbsolute(value) && !/^[a-z]:/i.test(value), `Expected a project-relative path; use a path relative to the project root, such as docs/features/example/brief.md, not absolute path: ${value}`);
+  requireValue(nonempty(value) && !value.includes('\\') && !value.includes('\0'), 'Expected a nonempty project-relative path such as joycraft/features/example/brief.md');
+  requireValue(!path.posix.isAbsolute(value) && !/^[a-z]:/i.test(value), `Expected a project-relative path; use a path relative to the project root, such as joycraft/features/example/brief.md, not absolute path: ${value}`);
   requireValue(!value.split('/').includes('..'), `Parent traversal is not allowed: ${value}`);
   const normalized = path.posix.normalize(value);
   requireValue(normalized !== '.' && !normalized.endsWith('/'), `Expected a file path: ${value}`);
@@ -552,7 +552,7 @@ export function snapshot({ root = process.cwd(), queuePath, specId, implementati
   const briefPath = path.posix.join(path.posix.dirname(path.posix.dirname(queuePath)), 'brief.md');
   const declared = spec.verification.inputs.map(input => ({ path: relativePath(input.path), kind: input.kind, ...(input.state === undefined ? {} : { state: input.state }), ...(input.scope === undefined ? {} : { scope: validateScope(input.scope, `Verification input ${input.path}`) }) }));
   for (const required of [specPath, briefPath, ...spec.verification.criteria.map(criterion => relativePath(criterion.requirement.path))]) {
-    requireValue(declared.some(input => input.path === required && input.kind === 'requirement'), `Verification inputs must explicitly bind required ${required === briefPath ? 'brief' : 'requirement'}: ${required}; queues belong at docs/features/<feature>/specs/.joycraft-spec-queue.json, with the brief at docs/features/<feature>/brief.md. Current queue: ${queuePath}`);
+    requireValue(declared.some(input => input.path === required && input.kind === 'requirement'), `Verification inputs must explicitly bind required ${required === briefPath ? 'brief' : 'requirement'}: ${required}; queues belong at <paths.features>/<feature>/specs/.joycraft-spec-queue.json, with the brief at <paths.features>/<feature>/brief.md. Current queue: ${queuePath}`);
   }
   const queueInput = declared.find(input => input.path === queuePath);
   requireValue(!queueInput || queueInput.kind === 'requirement', `The queue input ${queuePath} must use kind requirement; got ${queueInput?.kind}`);

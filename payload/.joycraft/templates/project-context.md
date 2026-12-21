@@ -1,6 +1,6 @@
 # <Project name>
 
-Copy to `docs/context/project.md` during a kickoff or setup. Delete every section that
+Copy to `joycraft/context/project.md` during a kickoff or setup. Delete every section that
 has no content yet; never leave a placeholder. Mark each statement as the
 user's words, a decision, or an assumption.
 

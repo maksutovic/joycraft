@@ -5,9 +5,12 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { rankContext } from './index.mjs';
 import { safeRelativePath } from './search.mjs';
+import { readOnlyRefusal, readOnlyRoot, workPaths } from '../config.mjs';
 
 async function saveReport(report, path, root) {
   if (!safeRelativePath(path)) throw new Error('invalid-output-path: use a project-relative new file');
+  const folder = readOnlyRoot(workPaths(root), path);
+  if (folder) throw new Error(`invalid-output-path: ${readOnlyRefusal(path, folder)}`);
   const project = await realpath(root);
   const parts = path.split('/');
   for (let index = 1; index < parts.length; index += 1) {

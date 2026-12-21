@@ -65,6 +65,8 @@ describe('age-out review fixes', () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-age-out-big-')));
     dirs.push(root);
     git(root, ['init', '-q', '-b', 'main']);
+    // A 1.x layout: the docs root is docs/.
+    put(root, 'joycraft.yaml', 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n');
     const names = Array.from({ length: 2500 }, (_, index) => `docs/research/some-long-topic-folder/2026-10-01-research-note-number-${index}.md`);
     for (let round = 0; round < 12; round += 1) {
       for (const name of names) put(root, name, `# note ${round}\n`);
@@ -204,7 +206,7 @@ describe('age-out review 9 fixes', () => {
 
   it('[review-9-r2-4] a docs root with no tracked file gives one skipped entry instead of an empty list', () => {
     const root = repo({ 'notes/a.md': '# a\n' });
-    expect(ageOut(root, ['--days', '14'])).toMatchObject({ count: 0, docs: [], skipped: [{ path: 'docs', reason: 'Git tracks no file under docs' }] });
+    expect(ageOut(root, ['--days', '14'])).toMatchObject({ count: 0, docs: [], skipped: [{ path: 'joycraft', reason: 'Git tracks no file under joycraft' }] });
   });
 
   it('[review-9-r2-5] a project in a subfolder of its repository lists its old docs and skips a dirty one', () => {

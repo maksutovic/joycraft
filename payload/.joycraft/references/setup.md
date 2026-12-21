@@ -29,7 +29,7 @@ render nothing, ask nothing: a repeated setup must leave the project unchanged.
    establish the stack and real commands; a declared command is unrun until
    executed. In a large repo, read the entry docs and their pointers first,
    then one area at a time; propose each area you did not read as an item of
-   a `## Not yet mapped` list in `docs/context/project.md` (current areas
+   a `## Not yet mapped` list in `<paths.context>/project.md` (current areas
    only, no history), so a later session maps it when work reaches it. Do
    not scan neighboring projects or credential files, and do not run
    installs, deployments or destructive commands.
@@ -55,6 +55,12 @@ render nothing, ask nothing: a repeated setup must leave the project unchanged.
    what the user answered or a home already states. Keep the user's words apart
    from your observations and assumptions. On a bare project, offer the [kickoff](#kickoff-for-a-new-project)
    instead.
+
+   **Human-owned docs.** Ask once, in the recorded style: does the project keep
+   docs by hand that agents may read but never edit (for example `Wiki/`)? On a
+   yes, add the folder to `paths.readOnly` in `joycraft.yaml`, map its pages,
+   and add `- <folder>/ is read-only: read and map it, never edit it; report a
+   stale page to the owner.` under `## Rules`.
 
    **Git.** `node .joycraft/runtime/kickoff.mjs detect --root .` prints
    `"git"`. When it is false, settle Git here, one time. Submit and the
@@ -83,6 +89,8 @@ render nothing, ask nothing: a repeated setup must leave the project unchanged.
      reformats theirs.
      Every row targets a file that exists after the write.
    - **Homes**, only with content, routed by [knowledge.md](knowledge.md).
+     Create `project.md` only when neither `AGENTS.md` nor a read-only page
+     states the purpose.
    - **Promises**: propose a promise only for a guarantee the project states,
      or CI checks, that the test gate (`tests.gate`) does not cover, never a
      check the gate already runs; run each command on the current checkout
@@ -164,7 +172,7 @@ run `git init` first, as [step 2](#set-up-the-context-map) says for a bare proje
    the kickoff changed.
 2. Ask the user to talk freely; voice-to-text dumps are fine. Pipe each message,
    verbatim, to `kickoff.mjs note --root .`. It appends to
-   `docs/context/kickoff-notes.md`, so nothing is lost to summarizing.
+   `joycraft/context/kickoff-notes.md`, so nothing is lost to summarizing.
 3. Decide which topics the dump answered and run
    `kickoff.mjs round --root . --answered <topics>`. Ask only the topics it
    returns (at most 3 a round), each as one short question that would change a
@@ -172,9 +180,9 @@ run `git init` first, as [step 2](#set-up-the-context-map) says for a bare proje
    when the user says enough or wants to start right away.
 4. Write the knowledge homes, following the rules above: `AGENTS.md` (purpose,
    established constraints, stack and commands marked `decided`, `proposed` or
-   `not established`, context map), the `CLAUDE.md` pointer, `docs/context/project.md`
+   `not established`, context map), the `CLAUDE.md` pointer, `joycraft/context/project.md`
    from `.joycraft/templates/project-context.md`, and, when there is a
-   decision, `docs/context/decision-log.md` from `templates/decisions.md`, with
+   decision, `joycraft/context/decision-log.md` from `templates/decisions.md`, with
    reasons and rejected options. Keep the user's words apart from assumptions.
    A stated stack preference stays `proposed` until the user confirms it.
 5. Run `kickoff.mjs check --root .` and fix every problem it reports: no
@@ -261,45 +269,36 @@ command.
 ## Project-owned worktrees
 
 For an observed Git project with a parallel-worker preference, keep bootstrap
-guidance in the existing `docs/context/worktrees.md` or another mapped
+guidance in the existing `joycraft/context/worktrees.md` or another mapped
 worktree/bootstrap home and its conventions. If neither exists, setup may create
-`docs/context/worktrees.md` and add one `AGENTS.md` context-map link. Do not
+`joycraft/context/worktrees.md` and add one `AGENTS.md` context-map link. Do not
 create a worktree document for a non-Git or explicitly serial project, or use
 it to turn setup into a questionnaire.
 
-Create a worker worktree before setup. Its first action, before editing or UI
-work, is to inspect the manifest, lockfile, and documented commands from inside
-that new worktree. A manifest command or observed lockfile can identify a
-dependency bootstrap such as `pnpm install --frozen-lockfile`. Run a dependency
-command only when the current request authorizes it. Do not infer that a
-package manager, cache, port, browser, or other host feature exists because
-another worktree had one.
+A new worker worktree first inspects its manifest, lockfile and documented
+commands from inside, before editing or UI work. They can identify a bootstrap
+such as `pnpm install --frozen-lockfile`; run it only when the request authorizes
+it. Do not infer a package manager, cache, port or browser from another worktree.
 
-Use a gitignored file only when an explicit project allowlist names its
-path. The project owner may authorize copying an allowed path from the
-same project's coordinator through an explicit copy step. Do not copy files by default, including secrets,
-credentials, browser profiles, or host configuration.
+Use a gitignored file only when a project allowlist names its path; the owner may
+authorize copying it from the coordinator. Copy nothing by default: no secrets,
+credentials, browser profiles or host configuration.
 
-Keep each worker's `node_modules`, build caches such as `.next`, runtime state,
-development-server port, and browser session separate. An immutable
-package-manager download/store cache may be shared when the project allows it.
-Before concurrent workers use a scarce project resource, follow the project's
-resource-lease convention and record the owner, resource, and release condition.
-If no lease convention or isolated alternative exists, treat the shared resource
-as unavailable until the project owner establishes one.
+Keep each worker's `node_modules`, build caches (`.next`), runtime state, dev
+port and browser session separate; an immutable package store may be shared when
+the project allows it. A scarce shared resource needs the project's
+resource-lease convention (owner, resource, release); without one it is unavailable.
 
 ## Knowledge grows with the work
 
 Which home holds which kind of fact, and when to create one, is in
 [knowledge guidance](knowledge.md). A current feature lives in
-`docs/features/<slug>/brief.md` and its queue in `docs/features/<slug>/specs/`.
+`joycraft/features/<slug>/brief.md` and its queue in `joycraft/features/<slug>/specs/`.
 
-Optional project-owned `joycraft.yaml` sets folders, hooks, impact maps, tests, checks, and Antigravity `review:` tiers. Create from `.joycraft/templates/joycraft.yaml` only when asked; never overwrite. `node .joycraft/runtime/config.mjs` prints active settings.
-
-Only the context homes are current project knowledge. `docs/features/` is working
-material (a brief or spec there can be out of date until the feature is
-archived) and `docs/archive/` is history: retrieval, wikis and doc audits treat
-both as non-authoritative and never link to them as current truth.
+The project's `joycraft.yaml` names the folders (install writes them), tests,
+checks and more ([settings](settings.md)); `node .joycraft/runtime/config.mjs`
+prints them. Only the context homes and read-only pages are current knowledge;
+features and the archive are working material and history, never current truth.
 
 The brief retains decision authority under `workflow.md`; the context document
 and decision log must not become competing answer stores. Later accepted facts
@@ -307,9 +306,7 @@ update their existing home; [knowledge.md](knowledge.md) owns how each fact is
 routed, changed in place and kept current.
 
 Outside setup's interview, ask only for missing human knowledge that materially
-changes the next action. Prefer one short contextual question and continue
-independent work while it is pending. Do not generate a questionnaire or start
-building an imagined app.
+changes the next action: one short question; continue other work meanwhile.
 
 Use the project’s existing interaction home for a choice. Ask a question with
 options in the user's question style ([asking questions](artifacts.md#asking-questions)),

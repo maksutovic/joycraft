@@ -258,7 +258,7 @@ export function unmappedAreas(text) {
 }
 
 function contextPage(root) {
-  try { return `${workPaths(root).context}/project.md`; } catch { return 'docs/context/project.md'; }
+  try { return `${workPaths(root).context}/project.md`; } catch { return 'joycraft/context/project.md'; }
 }
 
 const outsideJoycraft = target => target !== '.joycraft' && !target.startsWith('.joycraft/') && !target.startsWith('../');

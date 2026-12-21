@@ -1,0 +1,244 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+
+// rc11 owner decisions: folder-layout = move-default (new installs keep Joycraft's
+// working files in joycraft/, existing projects keep docs/ until the user moves
+// them) and wiki-root = in-2-0 (paths.readOnly: folders Joycraft reads and maps
+// but never writes).
+const repo = join(__dirname, '..');
+const runtime = join(repo, 'payload', '.joycraft', 'runtime');
+const cli = join(repo, '.test-dist-layout/cli.js');
+const home = realpathSync(mkdtempSync(join(tmpdir(), 'jc-layout-home-')));
+const env = { ...process.env, HOME: home, XDG_CONFIG_HOME: home, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: join(home, 'none'),
+  GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' };
+const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const put = (root: string, file: string, body: string) => { mkdirSync(dirname(join(root, file)), { recursive: true }); writeFileSync(join(root, file), body); };
+const read = (root: string, file: string) => readFileSync(join(root, file), 'utf8');
+const node = (root: string, script: string, ...args: string[]) => spawnSync(process.execPath, [join(runtime, script), ...args], { cwd: root, env, encoding: 'utf8' });
+const jc = (root: string, ...args: string[]) => spawnSync(process.execPath, [cli, ...args], { cwd: root, env, encoding: 'utf8', input: '' });
+
+const dirs: string[] = [home];
+afterEach(() => { for (const dir of dirs.splice(1)) rmSync(dir, { recursive: true, force: true }); });
+beforeAll(() => {
+  execFileSync(join(repo, 'node_modules/.bin/tsup'), ['src/cli.ts', '--format', 'esm', '--platform', 'node', '--out-dir', '.test-dist-layout', '--no-config'], { cwd: repo, stdio: 'ignore' });
+}, 120000);
+
+function project({ withGit = true } = {}) {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-layout-')));
+  dirs.push(root);
+  if (withGit) git(root, 'init', '-q', '-b', 'main');
+  return root;
+}
+const save = (root: string, message: string) => { git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', message); };
+const wiki = 'paths:\n  features: joycraft/features\n  archive: joycraft/archive\n  context: joycraft/context\n  readOnly: [Wiki]\n';
+
+describe('paths.readOnly in joycraft.yaml', () => {
+  it('[AC:readonly-config] parses a block or flow list, rejects an overlap with a work folder, and --writable exits 2 inside it', async () => {
+    const { readConfig, readOnlyRoot } = await import(join(runtime, 'config.mjs'));
+    const root = project();
+    put(root, 'joycraft.yaml', 'paths:\n  readOnly:\n    - Wiki/\n    - handbook\n');
+    const config = readConfig(root);
+    expect(config.paths.readOnly).toEqual(['Wiki', 'handbook']);
+    expect(readOnlyRoot(config.paths, 'Wiki/a/b.md')).toBe('Wiki');
+    expect(readOnlyRoot(config.paths, 'Wikipedia.md')).toBeNull();
+    put(root, 'joycraft.yaml', wiki);
+    expect(readConfig(root).paths.readOnly).toEqual(['Wiki']);
+    put(root, 'joycraft.yaml', 'paths:\n  readOnly: [joycraft]\n');
+    expect(() => readConfig(root)).toThrow(/overlaps the work folder/);
+    put(root, 'joycraft.yaml', wiki);
+    const refused = node(root, 'config.mjs', '--writable', 'Wiki/guide.md');
+    expect(refused.status).toBe(2);
+    expect(refused.stdout).toMatch(/read-only folder \(paths\.readOnly/);
+    expect(node(root, 'config.mjs', '--writable', 'joycraft/context/a.md').status).toBe(0);
+  });
+
+  it('[AC:layout-defaults] a new project defaults to joycraft/; a project with the 1.x docs/ folders keeps them', async () => {
+    const { readConfig } = await import(join(runtime, 'config.mjs'));
+    const fresh = project();
+    expect(readConfig(fresh).paths).toMatchObject({ features: 'joycraft/features', archive: 'joycraft/archive', context: 'joycraft/context' });
+    const old = project();
+    put(old, 'docs/context/a.md', '# A\n');
+    expect(readConfig(old).paths).toMatchObject({ features: 'docs/features', archive: 'docs/archive', context: 'docs/context' });
+    put(old, 'joycraft.yaml', 'paths:\n  features: docs/features\n');
+    expect(readConfig(old).paths.archive).toBe('docs/archive');
+  });
+});
+
+describe('writers refuse read-only folders', () => {
+  /** A branch removes getWidget; a mapped wiki page still names it. */
+  function drift() {
+    const root = project();
+    put(root, 'src/widget.ts', 'export function getWidget() {\n  return 1;\n}\nexport const keep = 2;\n');
+    put(root, 'Wiki/guide.md', '# Guide\n\nCall `getWidget()` to load one.\n');
+    put(root, 'AGENTS.md', '# A\n\n## Context Map\n\n| Document | Read it when |\n|---|---|\n| [guide](Wiki/guide.md) | Loading widgets |\n');
+    put(root, 'joycraft.yaml', wiki);
+    save(root, 'init');
+    git(root, 'checkout', '-q', '-b', 'feature');
+    put(root, 'src/widget.ts', 'export const keep = 2;\n');
+    save(root, 'remove getWidget');
+    return root;
+  }
+
+  it('[AC:readonly-tidy] tidy reports the stale wiki line as the owner\'s, and --verify refuses an edit to it', () => {
+    const root = drift();
+    const report = node(root, 'cleanup.mjs', 'tidy');
+    const finding = JSON.parse(report.stdout).findings.find((item: { path: string }) => item.path === 'Wiki/guide.md');
+    expect(finding).toMatchObject({ check: 'gone-symbol', readOnly: true, fixable: false });
+    expect(finding.fix).toMatch(/report the stale or wrong text to the owner/);
+    put(root, 'Wiki/guide.md', '# Guide\n\nRead `keep` for the value.\n');
+    const verify = node(root, 'cleanup.mjs', 'tidy', '--verify');
+    expect(verify.status).toBe(2);
+    expect(JSON.parse(verify.stdout).refused).toEqual([expect.objectContaining({ path: 'Wiki/guide.md', reason: expect.stringMatching(/read-only/) })]);
+  });
+
+  it('[AC:readonly-age-out] age-out never moves a page in a read-only folder under the docs root', () => {
+    const root = project();
+    put(root, 'joycraft.yaml', 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n  readOnly: [docs/wiki]\n');
+    put(root, 'docs/context/a.md', '# A\n');
+    put(root, 'docs/wiki/old.md', '# Old\n');
+    put(root, 'docs/notes/old.md', '# Old note\n');
+    save(root, 'init');
+    const result = node(root, 'cleanup.mjs', 'age-out', '--days', '1', '--apply');
+    expect(result.status, result.stderr).toBe(0);
+    const out = JSON.parse(result.stdout);
+    // Nothing is a day old yet; the read-only page is not even a candidate.
+    expect(out.docs.map((doc: { path: string }) => doc.path)).not.toContain('docs/wiki/old.md');
+    const later = spawnSync(process.execPath, ['-e', `import(${JSON.stringify(join(runtime, 'cleanup.mjs'))}).then(m => console.log(JSON.stringify(m.ageOut({ root: ${JSON.stringify(root)}, days: 1, now: Date.now() + 5 * 86400000 }))))`], { env, encoding: 'utf8' });
+    const paths = JSON.parse(later.stdout).docs.map((doc: { path: string }) => doc.path);
+    expect(paths).toContain('docs/notes/old.md');
+    expect(paths).not.toContain('docs/wiki/old.md');
+  });
+
+  it('[AC:readonly-context] the context helper marks wiki results read-only and refuses --out into the wiki', () => {
+    const root = project();
+    put(root, 'joycraft.yaml', wiki);
+    put(root, 'Wiki/billing.md', '# Billing\n\nInvoices run monthly.\n');
+    save(root, 'init');
+    const found = node(root, 'context/cli.mjs', '--query', 'billing invoices');
+    expect(found.status, found.stderr).toBe(0);
+    expect(JSON.parse(found.stdout).references.find((item: { path: string }) => item.path === 'Wiki/billing.md')).toMatchObject({ readOnly: true });
+    const out = node(root, 'context/cli.mjs', '--query', 'billing', '--out', 'Wiki/rank.json');
+    expect(out.status).toBe(1);
+    expect(out.stderr).toMatch(/read-only folder/);
+    expect(existsSync(join(root, 'Wiki/rank.json'))).toBe(false);
+  });
+
+  it('[AC:readonly-close] a small-job close refuses a change in the wiki and commits nothing', () => {
+    const root = project();
+    put(root, 'joycraft.yaml', wiki);
+    put(root, 'AGENTS.md', '# Demo\n');
+    put(root, 'Wiki/guide.md', '# Guide\n');
+    save(root, 'init');
+    put(root, 'joycraft/features/title/brief.md', '# Title\n\nAdd a title.\n\n## Done when\n\n1. The title shows. not checked: demo\n\n- Look: not needed: no output\n');
+    put(root, 'Wiki/guide.md', '# Guide, edited by an agent\n');
+    git(root, 'add', 'Wiki/guide.md');
+    const result = node(root, 'close.mjs', 'title', '-m', 'feat: title', '--root', root);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toMatch(/Wiki\/guide\.md is in Wiki\/, a read-only folder/);
+    expect(git(root, 'rev-list', '--count', 'HEAD')).toBe('1');
+    expect(existsSync(join(root, 'joycraft/features/title/brief.md'))).toBe(true);
+  });
+
+  it('[AC:readonly-map] Context Map rows into a read-only folder pass the wiring and entry checks', async () => {
+    const { checkWiring, managedBlock } = await import(join(runtime, 'wiring.mjs'));
+    const { entryReport } = await import(join(runtime, 'entry-check.mjs'));
+    const root = project();
+    put(root, 'joycraft.yaml', wiki);
+    put(root, 'Wiki/guide.md', '# Guide\n');
+    put(root, 'AGENTS.md', `# Demo\n\n${managedBlock}\n\n## Rules\n\n- Wiki/ is read-only: read and map it, never edit it; report a stale page to the owner.\n\n## Context Map\n\n| Read when | Document |\n|---|---|\n| Changing how guides work | [guide](Wiki/guide.md) |\n`);
+    save(root, 'init');
+    expect(checkWiring(root).findings).toEqual([]);
+    expect(entryReport({ root }).gate).toBe(0);
+  });
+});
+
+describe('install and update write the folders; the move is opt-in', () => {
+  it('[AC:layout-fresh] init writes joycraft.yaml with the three joycraft/ paths', () => {
+    const root = project();
+    put(root, 'AGENTS.md', '# App\n');
+    const result = jc(root, 'init', '.', '--harness', 'claude', '--yes');
+    expect(result.status, result.stdout + result.stderr).toBe(0);
+    const yaml = read(root, 'joycraft.yaml');
+    for (const key of ['features', 'archive', 'context']) expect(yaml).toMatch(new RegExp(`^  ${key}: joycraft/${key}$`, 'm'));
+    expect(result.stdout).toContain("Wrote joycraft.yaml: Joycraft's folders are joycraft/features, joycraft/archive, joycraft/context.");
+    expect(result.stdout).not.toContain('Optional move');
+  });
+
+  it('[AC:layout-upgrade] update of a docs/ project writes its docs/ paths, keeps the file\'s settings, moves nothing and offers the move', () => {
+    const root = project();
+    put(root, 'AGENTS.md', '# App\n');
+    expect(jc(root, 'init', '.', '--harness', 'claude', '--yes').status).toBe(0);
+    // A 1.x project: its knowledge in docs/, a joycraft.yaml with no paths.
+    put(root, 'joycraft.yaml', 'tests:\n  gate: pnpm test\n');
+    put(root, 'docs/context/a.md', '# A\n');
+    put(root, 'docs/features/x/brief.md', '# X\n');
+    const plan = jc(root, 'update', '.', '--plan');
+    expect(plan.stdout).toContain('joycraft.yaml gains paths (backed up); it records the folders this project uses now: docs/features, docs/archive, docs/context. Nothing moves.');
+    expect(plan.stdout).toContain('git mv docs/context joycraft/context');
+    expect(plan.stdout).toContain('git mv docs/features joycraft/features');
+    expect(plan.stdout).not.toContain('git mv docs/archive');
+    expect(read(root, 'joycraft.yaml')).toBe('tests:\n  gate: pnpm test\n');
+    const result = jc(root, 'update', '.', '--yes');
+    expect(result.status, result.stdout + result.stderr).toBe(0);
+    expect(read(root, 'joycraft.yaml')).toBe('tests:\n  gate: pnpm test\n\npaths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n');
+    expect(existsSync(join(root, 'docs/context/a.md'))).toBe(true);
+    expect(existsSync(join(root, 'joycraft'))).toBe(false);
+    expect(result.stdout).toContain('Agent: after the update, ask the user once whether to move.');
+    // A second update has nothing to write and still offers the move until the user answers.
+    const again = jc(root, 'update', '.', '--plan');
+    expect(again.stdout).not.toContain('joycraft.yaml gains');
+    expect(again.stdout).toContain('Optional move');
+  });
+
+  it('[AC:layout-move] the opt-in move: plan, --yes moves and rewrites the map rows, --decline stops the offer', () => {
+    const root = project();
+    put(root, 'AGENTS.md', '# App\n\n## Context Map\n\n| Read when | Document |\n|---|---|\n| Changing billing | [billing](docs/context/billing.md) |\n| Old notes | `docs/contextual.md` |\n');
+    put(root, 'joycraft.yaml', 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n  readOnly: [docs/wiki]\n');
+    put(root, 'docs/context/billing.md', '# Billing\n\nSee [traps](traps.md) and `docs/features/old/brief.md`.\n');
+    put(root, 'docs/context/traps.md', '# Traps\n');
+    put(root, 'docs/archive/old/brief.md', 'Brief at docs/features/old/brief.md\n');
+    put(root, 'docs/wiki/home.md', 'See docs/context/billing.md\n');
+    put(root, 'docs/contextual.md', '# Mine\n');
+    save(root, 'init');
+    const plan = node(root, 'layout.mjs', 'move');
+    expect(plan.status, plan.stderr).toBe(0);
+    expect(plan.stdout).toContain('git mv docs/context joycraft/context');
+    expect(plan.stdout).toContain('git mv docs/archive joycraft/archive');
+    expect(plan.stdout).toContain('docs/features does not exist; only its path changes');
+    expect(plan.stdout).toContain('rewrite AGENTS.md: 1 line(s)');
+    expect(existsSync(join(root, 'joycraft'))).toBe(false);
+    const moved = node(root, 'layout.mjs', 'move', '--yes');
+    expect(moved.status, moved.stderr).toBe(0);
+    expect(read(root, 'joycraft/context/billing.md')).toContain('`joycraft/features/old/brief.md`');
+    expect(read(root, 'AGENTS.md')).toContain('[billing](joycraft/context/billing.md)');
+    expect(read(root, 'AGENTS.md')).toContain('`docs/contextual.md`');
+    expect(read(root, 'joycraft.yaml')).toContain('  context: joycraft/context\n');
+    expect(read(root, 'joycraft.yaml')).toContain('readOnly: [docs/wiki]');
+    // History and the read-only folder are left as they are.
+    expect(read(root, 'joycraft/archive/old/brief.md')).toBe('Brief at docs/features/old/brief.md\n');
+    expect(read(root, 'docs/wiki/home.md')).toBe('See docs/context/billing.md\n');
+    expect(git(root, 'status', '--porcelain')).toMatch(/R {2}docs\/context\/traps\.md -> joycraft\/context\/traps\.md/);
+
+    const other = project();
+    put(other, 'AGENTS.md', '# App\n');
+    expect(jc(other, 'init', '.', '--harness', 'claude', '--yes').status).toBe(0);
+    rmSync(join(other, 'joycraft.yaml'));
+    put(other, 'docs/context/a.md', '# A\n');
+    expect(jc(other, 'update', '.', '--plan').stdout).toContain('Optional move');
+    expect(node(other, 'layout.mjs', 'move', '--decline').status).toBe(0);
+    expect(jc(other, 'update', '.', '--plan').stdout).not.toContain('Optional move');
+  });
+
+  it('[AC:layout-move-queue] the move refuses while a feature has a spec queue', () => {
+    const root = project();
+    put(root, 'docs/features/x/specs/.joycraft-spec-queue.json', '{}\n');
+    put(root, 'docs/context/a.md', '# A\n');
+    const result = node(root, 'layout.mjs', 'move', '--yes');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/spec queue/);
+    expect(existsSync(join(root, 'docs/context/a.md'))).toBe(true);
+  });
+});

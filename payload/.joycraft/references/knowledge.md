@@ -13,7 +13,7 @@ a chain of past decisions to learn how things are today.
   place. Do not add a dated addendum, a "superseded by" or "previously" note,
   struck-through text, or a footnote that corrects a stale table.
 - **Why goes to the decision log.** The reason and the rejected options go in an
-  entry in the decision log (default `docs/context/decision-log.md`). A changed
+  entry in the decision log (default `joycraft/context/decision-log.md`). A changed
   decision gets a new entry that names the choice it replaces. The live home
   carries only the current statement.
 - **History stays out of live homes.** The old value of a changed fact lives in
@@ -24,6 +24,9 @@ a chain of past decisions to learn how things are today.
   an old decision-log entry back into a live home until you have checked it
   against the code.
 - Record what the work established or observed. Keep proposals and guesses out.
+- **Read-only folders stay as they are.** A page under `paths.readOnly` is the
+  owner's: read and map it, never edit, move or delete it. Report a stale or
+  wrong page to the owner as a finding; agent facts go in `paths.context`.
 
 ## Routing a fact at session end
 
@@ -33,12 +36,12 @@ the map has no home for it.
 
 | Fact | Kind | Home |
 |---|---|---|
-| What the project is (purpose, users, owners, constraints), and the areas setup has not mapped yet | domain | `docs/context/project.md` (from `.joycraft/templates/project-context.md`) |
-| Navigation across code boundaries (where a flow lives) | explanation | A reference page the map links, e.g. `docs/context/architecture.md` |
+| What the project is (purpose, users, owners, constraints), and the areas setup has not mapped yet | domain | The page that already states the purpose (`AGENTS.md` or a read-only page), else `<paths.context>/project.md` (from `.joycraft/templates/project-context.md`) |
+| Navigation across code boundaries (where a flow lives) | explanation | A reference page the map links, e.g. `joycraft/context/architecture.md` |
 | Decision | explanation | Current choice in the home that owns that area; reason and rejected options in the decision log |
-| Trap (something that misleads or breaks, and how to avoid it) | how-to | The troubleshooting page, default `docs/context/traps.md` |
+| Trap (something that misleads or breaks, and how to avoid it) | how-to | The troubleshooting page, default `joycraft/context/traps.md` |
 | Reference (where something lives, how to run or look it up) | reference | A reference page the map links |
-| Production fact (deploy, environments, data, external services) | reference | The production page, default `docs/context/production.md` |
+| Production fact (deploy, environments, data, external services) | reference | The production page, default `joycraft/context/production.md` |
 | Feature intent and product choices for live work | | The feature brief; do not copy them into a context home |
 | Promise: a standing guarantee about the product and the command that checks it | reference | The promises page, default `<paths.context>/promises.md` |
 
@@ -63,7 +66,7 @@ For each fact:
    when" stays true.
 
 Then check that every page you created or edited is reachable from the map, that
-no link points into `docs/features/` or `docs/archive/`, and that no live home
+no link points into `joycraft/features/` or `joycraft/archive/`, and that no live home
 holds a dated addendum or "superseded" note (`node .joycraft/runtime/cleanup.mjs`
 reports unmapped pages and broken or working-material links).
 

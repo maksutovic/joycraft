@@ -4,7 +4,7 @@ import { constants } from 'node:fs';
 import { lstat, open, realpath } from 'node:fs/promises';
 import { isAbsolute, join, relative, sep } from 'node:path';
 import { promisify } from 'node:util';
-import { workPaths } from '../config.mjs';
+import { readOnlyRoot, workPaths } from '../config.mjs';
 
 const exec = promisify(execFile);
 export const MAX_FILE_BYTES = 512 * 1024;
@@ -30,7 +30,7 @@ export function excludedReason(path) {
   return null;
 }
 
-function archivedReason(path, includeArchive, archive = 'docs/archive') {
+function archivedReason(path, includeArchive, archive = 'joycraft/archive') {
   return !includeArchive && (path === archive || path.startsWith(`${archive}/`)) ? 'archived-context' : null;
 }
 
@@ -102,7 +102,7 @@ async function readSafeFile(root, path) {
 
 /** Discover references without following symlinks or reading ignored/private paths. */
 export async function findCandidates({ query, paths, includeArchive = false }, { root = process.cwd() } = {}) {
-  const archiveFolder = workPaths(root).archive;
+  const work = workPaths(root), archiveFolder = work.archive;
   if (typeof query !== 'string' || !query.trim() || Buffer.byteLength(query) > 4000) throw new Error('invalid-query: supply 1–4000 UTF-8 bytes');
   if (paths !== undefined && (!Array.isArray(paths) || !paths.length || paths.some(path => !safeRelativePath(path)))) throw new Error('invalid-paths: use project-relative files or directories');
   if (typeof includeArchive !== 'boolean') throw new Error('invalid-include-archive: use a boolean');
@@ -134,7 +134,8 @@ export async function findCandidates({ query, paths, includeArchive = false }, {
     const contentMatches = terms.filter(term => lowerText.includes(term));
     const localScore = pathMatches.length * 3 + contentMatches.length;
     if (!selections && localScore === 0) { omitted.push({ path, reason: 'no-keyword-match' }); continue; }
-    candidates.push({ path, sha256: file.sha256, bytes: file.bytes, localScore,
+    // A page in a read-only folder (paths.readOnly) is the owner's: read it, never edit it.
+    candidates.push({ path, ...(readOnlyRoot(work, path) ? { readOnly: true } : {}), sha256: file.sha256, bytes: file.bytes, localScore,
       matches: { path: pathMatches, content: contentMatches }, snippet: excerpt(file.text, terms) });
   }
   if (selections) {

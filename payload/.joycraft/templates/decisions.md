@@ -1,6 +1,6 @@
 # Decision log
 
-Copy to `docs/context/decision-log.md` during a kickoff when there is at least
+Copy to `joycraft/context/decision-log.md` during a kickoff when there is at least
 one decision. One entry per decision, newest first. A feature brief still owns
 its current decisions; this log keeps the reasons that outlive one feature.
 

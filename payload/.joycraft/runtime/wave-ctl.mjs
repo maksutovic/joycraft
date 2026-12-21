@@ -24,7 +24,7 @@ const DEFAULT_HIGH_RISK_PATTERNS = [
 ];
 
 /** Select deterministic cold-reviewer tier, agent name, and runtime model alias. */
-export function selectReviewTier({ reviewConfig, changedFiles = [], securityFlags = [], failCount = 0, forceDeep = false, docFolders = ['docs'] } = {}) {
+export function selectReviewTier({ reviewConfig, changedFiles = [], securityFlags = [], failCount = 0, forceDeep = false, docFolders = ['joycraft', 'docs'] } = {}) {
   const cfg = {
     model: reviewConfig?.model ?? 'auto',
     escalateTo: reviewConfig?.escalateTo ?? 'inherit',
@@ -470,7 +470,7 @@ function handleVerify(cwd, flags) {
     securityFlags,
     failCount,
     forceDeep: Boolean(flags.deep),
-    docFolders: Object.values(where.paths),
+    docFolders: [where.paths.features, where.paths.archive, where.paths.context],
   });
 
   const ok = Boolean(typecheckRes.ok && buildRes.ok && testRes.ok);
@@ -534,7 +534,7 @@ function handleReviewTier(cwd, flags) {
     changedFiles: files,
     failCount,
     forceDeep: Boolean(flags.deep),
-    docFolders: Object.values(where.paths),
+    docFolders: [where.paths.features, where.paths.archive, where.paths.context],
   });
 
   console.log(JSON.stringify({

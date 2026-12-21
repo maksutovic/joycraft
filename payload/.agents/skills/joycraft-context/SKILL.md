@@ -17,8 +17,8 @@ Use a concrete request to find local candidates and their bounded snippets:
 node .joycraft/runtime/context/cli.mjs --query "<current request>"
 ```
 
-Narrow discovery with `--paths docs/context src/relevant-area` when the relevant
-area is known. Retrieval excludes `docs/archive/` unless historical material is
+Narrow discovery with `--paths joycraft/context src/relevant-area` when the relevant
+area is known. Retrieval excludes `joycraft/archive/` unless historical material is
 specifically needed; add `--history` to inspect it as reading context, never as
 current authority. Results come in local-search order. Read `.joycraft/references/context.md` for output
 and failure details.
@@ -59,3 +59,7 @@ notes, a screenshot or pasted text to capture, follow
    request that already says to apply the change counts as the yes.
 7. Run `node .joycraft/runtime/cleanup.mjs` and fix any `missing-path`,
    `unmapped`, `orphan` or `broken-link` finding the change caused.
+
+A page under `paths.readOnly` (a `readOnly` result; `config.mjs --writable
+<path>` exits 2) is the owner's: never edit it. Report its stale fact to the
+owner and write the current fact in `paths.context`.

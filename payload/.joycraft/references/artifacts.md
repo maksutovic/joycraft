@@ -14,7 +14,7 @@ whose real interaction must be explored stays in `joycraft-ui-slice`.
 Do not assume the user remembers what you remember. Before you ask, run:
 
 ```sh
-node .joycraft/runtime/artifacts/cli.mjs questions --brief docs/features/<slug>/brief.md
+node .joycraft/runtime/artifacts/cli.mjs questions --brief joycraft/features/<slug>/brief.md
 ```
 
 It prints `pacing`, `surface` and where each came from. With `unset: true`, use
@@ -132,14 +132,14 @@ The view data has this shape:
     "title": "Current and proposed",
     "decisionId": "presentation",
     "images": [{
-      "path": "docs/features/example/screens/current.png",
+      "path": "joycraft/features/example/screens/current.png",
       "label": "Current",
       "alt": "Current collection screen",
       "caption": "The existing compact list."
     }]
   }],
   "reviews": [{
-    "path": "docs/features/example/specs/review-1.report.json",
+    "path": "joycraft/features/example/specs/review-1.report.json",
     "title": "Independent review"
   }]
 }
@@ -205,12 +205,12 @@ The shared command accepts the brief and, optionally, a selected view:
 
 ```sh
 node .joycraft/runtime/artifacts/cli.mjs serve \
-  --brief docs/features/<slug>/brief.md \
-  [--view docs/features/<slug>/artifact.json] [--theme light|dark]
+  --brief joycraft/features/<slug>/brief.md \
+  [--view joycraft/features/<slug>/artifact.json] [--theme light|dark]
 
 node .joycraft/runtime/artifacts/cli.mjs build \
-  --brief docs/features/<slug>/brief.md \
-  [--view docs/features/<slug>/artifact.json] \
+  --brief joycraft/features/<slug>/brief.md \
+  [--view joycraft/features/<slug>/artifact.json] \
   --out .joycraft/local/artifacts/<slug>.html \
   --mode claude|portable [--theme light|dark]
 ```
@@ -230,13 +230,13 @@ For a detached artifact, export the responses and import them deliberately:
 
 ```sh
 node .joycraft/runtime/artifacts/cli.mjs import \
-  --brief docs/features/<slug>/brief.md \
-  [--view docs/features/<slug>/artifact.json] \
+  --brief joycraft/features/<slug>/brief.md \
+  [--view joycraft/features/<slug>/artifact.json] \
   --responses responses.json
 
 node .joycraft/runtime/artifacts/cli.mjs import \
-  --brief docs/features/<slug>/brief.md \
-  [--view docs/features/<slug>/artifact.json] \
+  --brief joycraft/features/<slug>/brief.md \
+  [--view joycraft/features/<slug>/artifact.json] \
   --responses responses.json --apply
 ```
 

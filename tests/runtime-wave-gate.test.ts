@@ -296,9 +296,9 @@ describe('spec 27 delivery polish', () => {
   // Spec: docs/features/2026-11-22-fixes-1-9-1/specs/05-docs-root-manifests.md
   it('[AC:spec-5-1] a manifest or lockfile under the docs root, feature folders too, needs the gate again; other JSON keeps the old receipt', () => {
     const cases: Array<[string, number]> = [
-      ['docs/site/package.json', 1], ['docs/site/tsconfig.build.json', 1], ['docs/features/f/pnpm-lock.yaml', 1],
-      ['docs/archive/f/package-lock.json', 1], ['docs/site/yarn.lock', 1],
-      ['docs/site/data.json', 0], ['docs/features/f/notes.md', 0],
+      ['joycraft/site/package.json', 1], ['joycraft/site/tsconfig.build.json', 1], ['joycraft/features/f/pnpm-lock.yaml', 1],
+      ['joycraft/archive/f/package-lock.json', 1], ['joycraft/site/yarn.lock', 1],
+      ['joycraft/site/data.json', 0], ['joycraft/features/f/notes.md', 0],
     ];
     for (const [path, status] of cases) {
       const { root, remote, first, head } = deliveryFixture();
@@ -326,9 +326,9 @@ describe('spec 27 delivery polish', () => {
   // Spec: docs/features/2026-11-22-followups-1-9-2/specs/03-more-manifests.md
   it('[AC:spec-3-1] jsconfig, deno.json, deno.jsonc and pnpm-workspace.yaml under the docs root need the gate again; other JSON keeps the old receipt', () => {
     const cases: Array<[string, number]> = [
-      ['docs/site/deno.json', 1], ['docs/features/x/pnpm-workspace.yaml', 1], ['docs/site/jsconfig.json', 1],
-      ['docs/archive/f/jsconfig.app.json', 1], ['docs/site/Deno.JSONC', 1], ['docs/site/PNPM-Workspace.yaml', 1],
-      ['docs/notes.json', 0],
+      ['joycraft/site/deno.json', 1], ['joycraft/features/x/pnpm-workspace.yaml', 1], ['joycraft/site/jsconfig.json', 1],
+      ['joycraft/archive/f/jsconfig.app.json', 1], ['joycraft/site/Deno.JSONC', 1], ['joycraft/site/PNPM-Workspace.yaml', 1],
+      ['joycraft/notes.json', 0],
     ];
     for (const [path, status] of cases) {
       const { root, remote, first, head } = deliveryFixture();

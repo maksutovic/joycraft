@@ -52,9 +52,13 @@ describe('fixture project for the branch build', () => {
       for (const file of ['package.json', 'src/sum.js', 'test/sum.test.js']) expect(existsSync(join(dir, file)), `${name}/${file}`).toBe(true);
       expect(installedVersion(dir)).toBe(version);
     }
-    // upgrade/: the app, then the published install, each committed; the branch update then changes it.
+    // upgrade/: the app, a docs/context page, then the published install, each committed; the branch update then changes it.
     const upgrade = join(result.folder, 'upgrade');
-    expect(commits(upgrade)).toBe(2);
+    expect(commits(upgrade)).toBe(3);
+    // [AC:layout-fixture] fresh/ records joycraft/ folders; upgrade/ keeps its docs/ knowledge in place.
+    expect(readFileSync(join(result.folder, 'fresh', 'joycraft.yaml'), 'utf8')).toContain('  context: joycraft/context\n');
+    expect(readFileSync(join(upgrade, 'joycraft.yaml'), 'utf8')).toContain('  context: docs/context\n');
+    expect(existsSync(join(upgrade, 'docs/context/app.md'))).toBe(true);
     expect(execFileSync('git', ['show', 'HEAD:.joycraft/installation.json'], { cwd: upgrade, encoding: 'utf8' })).toContain('"joycraft": "0.0.1"');
     expect(readFileSync(join(upgrade, '.joycraft/references/update.md'), 'utf8')).not.toBe('released text\n');
   }, 60000);

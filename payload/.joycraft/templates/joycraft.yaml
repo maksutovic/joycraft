@@ -1,10 +1,13 @@
-# joycraft.yaml: project settings for Joycraft. This file is yours; Joycraft only
-# reads it. Every setting is optional; delete what you do not change.
+# joycraft.yaml: project settings for Joycraft. This file is yours. Install and
+# update write the three paths once, on your yes; nothing else is written here.
 
 paths:
-  features: docs/features   # working briefs and specs (not current knowledge)
-  archive: docs/archive     # finished features (history)
-  context: docs/context     # current project knowledge
+  features: joycraft/features   # working briefs and specs (not current knowledge)
+  archive: joycraft/archive     # finished features (history)
+  context: joycraft/context     # current project knowledge
+  # Folders people keep by hand (a wiki). Joycraft reads and maps them and
+  # never edits, moves or deletes anything in them: it reports a stale page.
+  # readOnly: [Wiki]
 
 hooks:
   # Runs once after a feature is archived, from the project root, with
@@ -16,7 +19,7 @@ cleanup:
   # code changed after the page last changed.
   impact: []
   #  - source: src/auction/**
-  #    docs: [docs/context/auction-rules.md]
+  #    docs: [joycraft/context/auction-rules.md]
   # Word budget for AGENTS.md and CLAUDE.md; cleanup.mjs flags a longer file.
   # entryWords: 1000
 

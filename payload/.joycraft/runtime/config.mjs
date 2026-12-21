@@ -4,12 +4,13 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isObject, relativePath, requireValue } from './identity.mjs';
 
-// joycraft.yaml is project-owned: Joycraft reads it and never rewrites it. The
+// joycraft.yaml is project-owned. The runtime only reads it; the CLI writes the
+// three work folders into it once, on the user's yes, at install or update. The
 // parser accepts a small YAML subset (maps, lists, scalars, flow lists) and names
 // the line of anything else, so a typo never silently changes behavior.
 export const configFile = 'joycraft.yaml';
 export const defaults = Object.freeze({
-  paths: Object.freeze({ features: 'docs/features', archive: 'docs/archive', context: 'docs/context' }),
+  paths: Object.freeze({ features: 'joycraft/features', archive: 'joycraft/archive', context: 'joycraft/context', readOnly: Object.freeze([]) }),
   hooks: Object.freeze({}),
   cleanup: Object.freeze({ impact: Object.freeze([]), entryWords: 1000 }),
   checks: Object.freeze([]),
@@ -20,6 +21,19 @@ export const defaults = Object.freeze({
     highRiskPaths: Object.freeze([]),
   }),
 });
+
+// Joycraft 1.x kept its work folders under docs/. A project that never wrote its
+// paths keeps them there: the folders it has decide, so a new default moves nothing.
+export const legacyPaths = Object.freeze({ features: 'docs/features', archive: 'docs/archive', context: 'docs/context' });
+export const workKeys = Object.freeze(['features', 'archive', 'context']);
+
+/** The default work folders for `root`: the 1.x docs/ ones when the project has them and no joycraft/ ones. */
+export function defaultPaths(root, explicit = {}) {
+  const has = folder => existsSync(path.join(root, folder));
+  const current = workKeys.some(key => has(defaults.paths[key]));
+  const legacy = !current && (workKeys.some(key => has(legacyPaths[key])) || Object.values(explicit).some(value => typeof value === 'string' && value.startsWith('docs/')));
+  return { ...(legacy ? legacyPaths : defaults.paths), readOnly: [] };
+}
 
 function scalar(text, line) {
   const value = text.trim();
@@ -135,7 +149,7 @@ export function parseYaml(text) {
   return result;
 }
 
-const known = { paths: ['features', 'archive', 'context'], hooks: ['afterArchive'], cleanup: ['impact', 'entryWords'], checks: null,
+const known = { paths: ['features', 'archive', 'context', 'readOnly'], hooks: ['afterArchive'], cleanup: ['impact', 'entryWords'], checks: null,
   tests: ['focused', 'gate', 'full', 'gateRuns'], review: ['model', 'escalateTo', 'highRiskPaths'] };
 const testCommands = ['focused', 'gate', 'full'];
 const reviewModels = ['auto', 'flash', 'inherit', 'pro'];
@@ -185,7 +199,7 @@ function readTests(parsed) {
 /** Read joycraft.yaml (or return defaults) and validate every known field. */
 export function readConfig(root = process.cwd()) {
   const file = path.join(root, configFile);
-  if (!existsSync(file)) return { source: null, ...structuredClone(defaults) };
+  if (!existsSync(file)) return { source: null, ...structuredClone(defaults), paths: defaultPaths(root) };
   const parsed = parseYaml(readFileSync(file, 'utf8'));
   requireValue(isObject(parsed), `${configFile} must be a map of settings`);
   for (const [section, value] of Object.entries(parsed)) {
@@ -194,15 +208,17 @@ export function readConfig(root = process.cwd()) {
     requireValue(value === null || isObject(value), `${configFile}: ${section} must be a map`);
     for (const key of Object.keys(value ?? {})) requireValue(known[section].includes(key), `${configFile}: unknown setting ${section}.${key}`);
   }
-  const paths = { ...defaults.paths };
-  for (const [key, value] of Object.entries(parsed.paths ?? {})) {
+  const explicit = Object.fromEntries(Object.entries(parsed.paths ?? {}).filter(([key]) => key !== 'readOnly'));
+  const paths = defaultPaths(root, explicit);
+  for (const [key, value] of Object.entries(explicit)) {
     requireValue(typeof value === 'string', `${configFile}: paths.${key} must be a project-relative folder`);
     paths[key] = relativePath(value.replace(/\/+$/, ''));
   }
-  const folders = Object.values(paths);
+  const folders = workKeys.map(key => paths[key]);
   requireValue(new Set(folders).size === folders.length, `${configFile}: paths.features, paths.archive and paths.context must differ`);
   // The work folders may sit inside the context home (e.g. context: docs); nothing else may nest.
-  for (const [ak, a] of Object.entries(paths)) for (const [bk, b] of Object.entries(paths)) {
+  for (const ak of workKeys) for (const bk of workKeys) {
+    const [a, b] = [paths[ak], paths[bk]];
     requireValue(a === b || !b.startsWith(`${a}/`) || (ak === 'context' && bk !== 'context'), `${configFile}: ${b} cannot sit inside ${a}`);
   }
   // The docs root (the folders' common parent, as cleanup.mjs docsRoot reads it) holds every
@@ -211,7 +227,8 @@ export function readConfig(root = process.cwd()) {
   const common = [];
   for (let index = 0; parts.every(list => index < list.length && list[index] === parts[0][index]); index += 1) common.push(parts[0][index]);
   requireValue(common.length > 0 && !common.some(part => part.startsWith('.')),
-    `${configFile}: the docs root (the common parent of paths.features ${paths.features}, paths.archive ${paths.archive} and paths.context ${paths.context}) is ${common.length ? `${common.join('/')}, a hidden folder` : 'the project root'}; put all three under one visible folder such as docs/`);
+    `${configFile}: the docs root (the common parent of paths.features ${paths.features}, paths.archive ${paths.archive} and paths.context ${paths.context}) is ${common.length ? `${common.join('/')}, a hidden folder` : 'the project root'}; put all three under one visible folder such as joycraft/`);
+  paths.readOnly = readOnlyFolders(parsed.paths?.readOnly, folders);
 
   const hooks = {};
   if (parsed.hooks?.afterArchive != null) {
@@ -244,6 +261,74 @@ export function readConfig(root = process.cwd()) {
 /** Project-relative work folders for a project. */
 export const workPaths = root => readConfig(root).paths;
 
+// paths.readOnly: folders people keep by hand (a wiki). Joycraft reads and maps them and
+// never writes, moves or deletes anything in them; a stale page there is a finding for the owner.
+function readOnlyFolders(value, work) {
+  if (value == null) return [];
+  const list = Array.isArray(value) ? value : [value];
+  return list.map((entry, index) => {
+    requireValue(typeof entry === 'string' && entry.trim(), `${configFile}: paths.readOnly item ${index + 1} must be a project-relative folder`);
+    const folder = relativePath(entry.trim().replace(/\/+$/, ''));
+    requireValue(folder !== '.joycraft' && !folder.startsWith('.joycraft/'), `${configFile}: paths.readOnly cannot hold Joycraft's own folder ${folder}`);
+    for (const home of work) {
+      requireValue(folder !== home && !home.startsWith(`${folder}/`) && !folder.startsWith(`${home}/`),
+        `${configFile}: paths.readOnly ${folder} overlaps the work folder ${home}; Joycraft writes there, so it cannot be read-only`);
+    }
+    return folder;
+  }).filter((folder, index, all) => all.indexOf(folder) === index);
+}
+
+/**
+ * `text` (a joycraft.yaml, or null for none) with paths.features, paths.archive and
+ * paths.context set to `paths`. Only those lines change: a missing key is added
+ * under `paths:`, a different value is replaced, comments and order stay. The
+ * result is parsed again, so a file this cannot edit safely throws instead.
+ */
+export function withPaths(text, paths) {
+  const keys = workKeys.map(key => `${key}: ${paths[key]}`);
+  if (text == null || text.trim() === '') {
+    return ['# joycraft.yaml: project settings for Joycraft. This file is yours. Every setting',
+      '# is described in .joycraft/templates/joycraft.yaml.', '', 'paths:', ...keys.map(line => `  ${line}`),
+      '  # readOnly: [Wiki]   # folders people keep by hand: Joycraft reads them, never edits them', ''].join('\n');
+  }
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.split(/\r?\n/);
+  let start = lines.findIndex(line => /^paths:\s*(?:(?:null|~)\s*)?(?:#.*)?$/.test(line));
+  requireValue(start !== -1 || !lines.some(line => /^paths:/.test(line)), `${configFile}: its paths line holds a value; write the three folders by hand`);
+  if (start === -1) {
+    const tail = lines.at(-1) === '' ? lines.pop() : null;
+    lines.push(...(lines.length ? [''] : []), 'paths:');
+    start = lines.length - 1;
+    if (tail !== null) lines.push(tail);
+  } else lines[start] = lines[start].replace(/^paths:\s*(?:null|~)?/, 'paths:');
+  let end = start + 1;
+  while (end < lines.length && (lines[end].trim() === '' || /^\s/.test(lines[end]) || /^#/.test(lines[end]))) end += 1;
+  const child = lines.slice(start + 1, end).find(line => /^\s+[A-Za-z]/.test(line));
+  const indent = child ? /^\s+/.exec(child)[0] : '  ';
+  const add = [];
+  for (const [index, key] of workKeys.entries()) {
+    const at = lines.slice(start + 1, end).findIndex(line => line.startsWith(`${indent}${key}:`));
+    if (at === -1) { add.push(`${indent}${keys[index]}`); continue; }
+    const line = lines[start + 1 + at];
+    const comment = /\s+#.*$/.exec(line.slice(indent.length + key.length + 1))?.[0] ?? '';
+    lines[start + 1 + at] = `${indent}${keys[index]}${comment}`;
+  }
+  lines.splice(start + 1, 0, ...add);
+  const result = lines.join(eol);
+  const parsed = parseYaml(result).paths ?? {};
+  requireValue(workKeys.every(key => parsed[key] === paths[key]), `${configFile}: could not set the three paths safely; write them by hand`);
+  return result;
+}
+
+/** The read-only folder that holds `file` (project-relative), or null. */
+export function readOnlyRoot(paths, file) {
+  const target = path.posix.normalize(String(file).replace(/^\.\//, ''));
+  return (paths?.readOnly ?? []).find(folder => target === folder || target.startsWith(`${folder}/`)) ?? null;
+}
+
+/** The sentence for a refused write into a read-only folder. */
+export const readOnlyRefusal = (file, folder) => `${file} is in ${folder}/, a read-only folder (paths.readOnly in ${configFile}). Joycraft never edits it: report the stale or wrong text to the owner as a finding.`;
+
 /** Globs support only *, ** and ?, which Git pathspecs and globToRegExp read the same way. */
 export function checkGlob(glob, label = 'glob') {
   requireValue(typeof glob === 'string' && glob.trim() && !/[[\]{}!\\]/.test(glob), `${configFile}: ${label} may use only *, ** and ? as wildcards: ${glob}`);
@@ -266,9 +351,19 @@ export function globToRegExp(glob) {
 }
 
 export async function main(argv = process.argv.slice(2)) {
-  const index = argv.indexOf('--root');
-  requireValue(argv.length === 0 || (argv.length === 2 && index === 0), 'Usage: config.mjs [--root <project>]');
-  const result = readConfig(path.resolve(index === 0 ? argv[1] : '.'));
+  const args = [...argv];
+  const at = args.indexOf('--root');
+  const root = path.resolve(at === -1 ? '.' : args.splice(at, 2)[1] ?? '.');
+  const writable = args.indexOf('--writable');
+  requireValue(args.length === 0 || (args.length === 2 && writable === 0), 'Usage: config.mjs [--writable <path>] [--root <project>]');
+  // --writable <path>: exit 0 when Joycraft may edit the path, 2 with the reason when it is read-only.
+  if (writable === 0) {
+    const folder = readOnlyRoot(readConfig(root).paths, relativePath(args[1]));
+    if (folder) { process.stdout.write(`${readOnlyRefusal(args[1], folder)}\n`); process.exitCode = 2; return { writable: false, folder }; }
+    process.stdout.write('writable\n');
+    return { writable: true };
+  }
+  const result = readConfig(root);
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`);
   return result;
 }

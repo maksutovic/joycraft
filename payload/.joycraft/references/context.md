@@ -11,18 +11,18 @@ From the consumer Git project root:
 
 ```sh
 node .joycraft/runtime/context/cli.mjs --query "Fix CSV export encoding and reuse the existing format decision"
-node .joycraft/runtime/context/cli.mjs --query "CSV export format" --paths docs/context src/export
+node .joycraft/runtime/context/cli.mjs --query "CSV export format" --paths joycraft/context src/export
 node .joycraft/runtime/context/cli.mjs --query "CSV export format" --history
 ```
 
-Add `--out docs/context-rank.json` to save the entire report and print only its
+Add `--out .joycraft/local/context-rank.json` to save the entire report and print only its
 status and counts. The destination must be a new project-relative file in an
 existing plain directory; existing files are never overwritten. Without `--out`,
 stdout contains the complete JSON, including all exclusion records.
 
 The command inventories Git-tracked and untracked nonignored files, then selects
 UTF-8 text using deterministic keyword/path matches. Ordinary retrieval excludes
-`docs/archive/` before files are read or scored and records each exclusion as
+`joycraft/archive/` before files are read or scored and records each exclusion as
 `archived-context`. Use `--history` only when historical material is relevant;
 it remains reading context and never current authority. Programmatic callers use
 `includeArchive: true` for the same opt-in. Explicit `--paths` accepts
@@ -63,10 +63,9 @@ unresolved coverage. Read `architecture.md` for focused examples. This expands
 source discovery only when the seam matters; it does not make the context map a
 second source of product decisions or a prohibition.
 
-Treat only the context homes as current authority. `docs/features/` is working
-material that can be stale until its feature is archived, and `docs/archive/` is
-history; see [knowledge guidance](knowledge.md) for which home holds what. Joycraft ships no wiki. Skills
-do not need to be named by the user: pick the step from the request.
+Treat only the context homes and read-only pages as current authority; features
+are working material and the archive is history ([knowledge guidance](knowledge.md)).
+Pick the step from the request; the user need not name a skill.
 
 ## Changing context
 
@@ -77,18 +76,15 @@ fact, current state only, reasons in the decision log, history in the archive);
 these steps apply it to a request.
 
 **Read the map and homes.** Start from the context map in `AGENTS.md` (or the
-project's own map). Search the live homes, not `docs/features/` or
-`docs/archive/`, for the subject of each fact: a different wording of the same
+project's own map). Search the live homes, not `joycraft/features/` or
+`joycraft/archive/`, for the subject of each fact: a different wording of the same
 rule counts as the same fact.
 
-**Turn input into facts.** A meeting note, screenshot or pasted thread usually
-holds several facts and some noise. Keep each statement that was settled or
-observed: a decision and its reason, a trap and how to avoid it, a reference, a
-production fact. Leave out action items, open questions, ideas nobody decided
-on, attendance and opinions; name them in the proposal as left out, so the user
-can correct the cut. For a screenshot, read the facts from what it shows and
-say which ones you could not read. Do not copy the raw note into the project,
-and do not keep a link to it as a source: the homes state the facts themselves.
+**Turn input into facts.** Keep each statement that was settled or observed: a
+decision and its reason, a trap, a reference, a production fact. Leave out action
+items, open questions, undecided ideas, attendance and opinions, and name them
+in the proposal as left out. For a screenshot, say which facts you could not
+read. Do not copy the raw note into the project or link it as a source.
 
 **Add.** Route each fact by the table in `knowledge.md` to the home the map
 already names for that kind. When the map has no home for it, create a focused
@@ -111,11 +107,10 @@ that it no longer applies. When the page that held it has no facts left, delete
 the page, its map row and every link or backticked mention of it. Do not leave
 an empty page, a row to a missing file or a "removed" note in a live home.
 
-**Approve, then write.** Before writing, show each affected file and the change
-as a unified diff (or the new file in full), the home chosen for each fact, and
-anything left out. Write only after the user says yes, and only what they
-approved. A prompt that already approves the change, as in a scripted run, is
-that yes; still show what you wrote afterwards.
+**Approve, then write.** Show each change as a unified diff (a new file in full),
+the home chosen for each fact, and anything left out. Write only what the user
+approved. A prompt that already approves the change is that yes; still show what
+you wrote.
 
 **Check the map.** Run `node .joycraft/runtime/cleanup.mjs`. The change must not
 add a `missing-path`, `unmapped`, `orphan`, `broken-link` or `working-link`
