@@ -28,7 +28,7 @@ Lean proves the model. The application check covers only the inputs actually exe
 
 // The audit imports the model, so anything that runs code at import or changes how the
 // recorded statement reads would let the model grade itself. Refuse it, comments included.
-const metaCode = /\b(import|export|initialize|builtin_initialize|set_option|macro|macro_rules|syntax|notation|infix|infixl|infixr|prefix|postfix|elab|elab_rules|run_cmd|run_elab|run_meta|instance|attribute|unsafe|implemented_by|extern|include_str|declare_syntax_cat)\b|#[A-Za-z]|deriving\s+instance/;
+const metaCode = /\b(import|export|initialize|builtin_initialize|set_option|macro|macro_rules|syntax|notation|infix|infixl|infixr|prefix|postfix|elab|elab_rules|run_cmd|run_elab|run_meta|instance|attribute|unsafe|implemented_by|extern|include_str|declare_syntax_cat|binder_predicate|simproc|dsimproc|register_simp_attr|register_option)\b|#[A-Za-z]|deriving\s+instance/;
 const plainAttribute = /^(simp|reducible|irreducible|inline|specialize|semireducible)$/;
 
 /** Why a model file cannot be audited, or null. Exported for tests that run without Lean. */
@@ -76,18 +76,36 @@ run_cmd do
   let stx ← match Parser.runParserCategory env \`term ${JSON.stringify(statement)} with
     | .ok s => pure s
     | .error e => throwError "the statement is not one Lean proposition: {e}"
-  let goal ← liftTermElabM do
+  -- Read the statement with no namespace open: the audit's own \`open\` must not let a model name such as Command.pageCount answer for pageCount.
+  let goal ← withScope (fun sc => { sc with openDecls := [], currNamespace := .anonymous }) <| liftTermElabM do
     let e ← Term.elabTerm stx (some (mkSort Level.zero))
     Term.synthesizeSyntheticMVarsNoPostponing
     instantiateMVars e
   if goal.hasMVar then throwError "the statement leaves something to infer"
-  unless env.getModuleIdxFor? \`${theorem} == env.getModuleIdx? \`Candidate do throwError "wrong module"
-  let some (.thmInfo thm) := env.find? \`${theorem} | throwError "expected theorem"
+  let some (.thmInfo thm) := env.find? \`${theorem} | throwError "expected theorem ${theorem} in the model file"
+  unless env.getModuleIdxFor? \`${theorem} == env.getModuleIdx? \`Candidate do throwError "wrong module: ${theorem} is not declared in the model file"
   unless thm.type == goal do throwError "wrong goal"
-  let mine := goal.getUsedConstants.filter (fun c => env.getModuleIdxFor? c == env.getModuleIdx? \`Candidate)
+  let modelIdx := env.getModuleIdx? \`Candidate
+  let mine := goal.getUsedConstants.filter (fun c => env.getModuleIdxFor? c == modelIdx)
   -- A model name that only looks like a core name (dotless i, Greek iota) would change what the statement means.
   for c in mine do
     unless c.toString.toList.all (fun (ch : Char) => ch.toNat < 128) do throwError "the statement uses the model name {c}, which is not plain ASCII"
+  -- One definition per last name, and none that reuses a Lean name: a namespaced copy
+  -- (Impl.pageCount) or a \`where min\` helper would make a visible line mean something else.
+  let names : List Name := match modelIdx with
+    | some i => env.header.moduleData[i.toNat]!.constNames.toList
+    | none => []
+  let aux (n : Name) : Bool := n.isInternalDetail || (match n with
+    | .str _ s => s.startsWith "match_" || s.startsWith "eq_" || s.startsWith "proof_" || s == "eq_def"
+    | _ => true)
+  let mut seen : List String := []
+  for n in names.filter (fun n => !aux n) do
+    let last : String := match n with | .str _ s => s | _ => n.toString
+    if seen.contains last then throwError "the model declares {last} twice ({n}); keep one definition per name"
+    seen := last :: seen
+    let core := (ResolveName.resolveGlobalName env {} .anonymous [] (Name.mkSimple last)).filter (fun (c, _) => env.getModuleIdxFor? c != modelIdx)
+    unless core.isEmpty do
+      throwError "the model declaration {n} reuses the name of {last} from Lean; rename it"
   let allowed : Option (List Name) := ${allowed}
   match allowed with
   | some names => for c in mine do unless names.contains c do throwError "the statement uses the model definition {c}, which subjects does not name"
@@ -96,13 +114,21 @@ run_cmd do
     unless [\`\`propext, \`\`Classical.choice, \`\`Quot.sound].contains ax do throwError "unexpected axiom {ax}"
   let shown := toString (← liftTermElabM (Meta.ppExpr goal))
   logInfo m!"ELAB {shown.replace "\n" " "}"
+  for c in mine do
+    if let some r ← findDeclarationRanges? c then logInfo m!"DEF {c} {r.range.pos.line} {r.range.endPos.line}"
   logInfo m!"PASS {mine.toList}"
 `);
-    const relied = /^ELAB (.*)\nPASS \[(.*)\]$/.exec(checked);
+    const relied = /^ELAB (.*)\n((?:DEF \S+ \d+ \d+\n)*)PASS \[(.*)\]$/.exec(checked);
     requireValue(relied, `Lean audit was inconclusive: ${checked}`);
     console.log(`PASS ${theorem}: ${statement}`);
     console.log(`Lean read the statement as: ${relied[1]}`);
-    console.log(`The statement relies on these model definitions: ${relied[2] || 'none'}. Check that each is the code under test, and read the whole proposition above.`);
+    console.log(`The statement relies on these model definitions: ${relied[3] || 'none'}. Check that each is the code under test, and read the whole proposition above.`);
+    // Print the source of each relied-on definition, so the receipt shows a `where` helper or other body a first line hides.
+    const lines = bytes.toString('utf8').split('\n');
+    for (const [, name, start, end] of relied[2].matchAll(/DEF (\S+) (\d+) (\d+)/g)) {
+      const body = lines.slice(Number(start) - 1, Math.min(Number(end), Number(start) + 19));
+      console.log(`Model source of ${name} (lines ${start}-${end}):\n${body.map(line => '  ' + line).join('\n')}`);
+    }
   } finally { rmSync(cwd, { recursive: true, force: true }); }
 }
 
