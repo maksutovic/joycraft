@@ -52,6 +52,12 @@ warnings visible and withholds archive readiness.
   Review tools are recorded only inside their marked section of `AGENTS.md`.
 - Before the first push or pull request, the agent asks once unless the project's
   rules already answer it.
+- An approved queue commits its own files on the feature branch without asking.
+  A reviewer follow-up outside the spec, or whose recommended answer keeps the
+  request, is recorded with `follow-ups.mjs --deferred` and does not hold the
+  queue. Only a security or data-loss risk with no safe default becomes a decision.
+- In a headless run (`CI`, `CODEX_CI=1`, `CLAUDE_CODE_SESSION_ATTENDED=0` or
+  `JOYCRAFT_HEADLESS=1`), `artifacts serve` writes the page file and prints its path.
 - To go back: `npx joycraft@1.14.3 update . --yes`. 1.x receives no more releases.
   In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
   `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.
