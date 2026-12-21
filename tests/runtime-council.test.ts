@@ -63,7 +63,7 @@ const darwin = { platform: 'darwin', exists: () => true };
 describe('council config', () => {
   it('is off by default and parses members, stages, escalation and tournament', async () => {
     const { readConfig } = await import(configPath);
-    expect(readConfig(project(''))?.council).toEqual({ members: [], stages: { spec: 'off', code: 'off', ui: 'off' }, escalateAfterFailures: 3,
+    expect(readConfig(project(''))?.council).toEqual({ members: [], stages: { spec: 'off', code: 'off', ui: 'off' }, escalateAfterFailures: 2,
       tournament: { contestants: 3, bracket: 'single', judge: 'council-then-user' }, limits: { maxMembers: 5, timeout: 900, packetKB: 1024 } });
     const council = readConfig(project()).council;
     expect(council.members).toEqual([{ host: 'claude', model: 'claude-opus-5-5' }, { host: 'codex' }, { host: 'agy' }]);

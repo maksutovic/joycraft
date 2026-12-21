@@ -62,7 +62,7 @@ cleanup:
 #     spec: high-risk
 #     code: high-risk
 #     ui: off
-#   escalateAfterFailures: 3
+#   escalateAfterFailures: 2
 #   tournament:
 #     contestants: 3          # 2 to 8
 #     bracket: single         # single or round-robin

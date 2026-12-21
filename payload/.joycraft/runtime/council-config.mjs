@@ -13,7 +13,7 @@ export const judges = Object.freeze(['council-then-user', 'user', 'council']);
 export const councilDefaults = Object.freeze({
   members: Object.freeze([]),
   stages: Object.freeze({ spec: 'off', code: 'off', ui: 'off' }),
-  escalateAfterFailures: 3,
+  escalateAfterFailures: 2,
   tournament: Object.freeze({ contestants: 3, bracket: 'single', judge: 'council-then-user' }),
   limits: Object.freeze({ maxMembers: 5, timeout: 900, packetKB: 1024 }),
 });
