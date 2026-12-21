@@ -579,6 +579,8 @@ describe('loose Joycraft lines (trial T-U1 F-25)', () => {
     const wiring = await checkWiring(dir);
     expect(wiring?.wired).toBe(false);
     expect(wiring?.findings.map((finding: { check: string }) => finding.check)).toContain('loose-joycraft-lines');
+    expect(formatWiring(wiring).join('\n')).toContain('is part of the approved update');
+    expect(formatWiring(wiring, '', { planned: true }).join('\n')).not.toContain('is part of the approved update');
     rmSync(dir, { recursive: true, force: true });
   });
 });

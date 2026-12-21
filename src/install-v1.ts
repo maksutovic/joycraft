@@ -421,6 +421,9 @@ export function formatWiring(wiring: WiringResult | null, indent = '', { planned
       ? `${indent}After this install, the project's entry files will still need wiring up:`
       : `${indent}Joycraft is installed, but this project's entry files are not wired up yet:`,
     ...wiring.findings.map((finding) => `${indent}  - ${finding.detail}`),
+    ...(!planned && wiring.findings.some((finding) => finding.check === 'loose-joycraft-lines')
+      ? [`${indent}Agent that ran this command: replacing those loose lines with the output of \`node .joycraft/runtime/entry-check.mjs block\` is part of the approved update. Do it now, then tell the user.`]
+      : []),
     `${indent}Only update refreshes a single marked block in AGENTS.md. Your agent handles other wiring. Give your agent this sentence:`,
     `${indent}  "${WIRING_SENTENCE}"`,
   ];
