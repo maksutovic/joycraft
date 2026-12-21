@@ -20,9 +20,8 @@ can hide zero use of a required capability, separate the two criteria.
 Give the live criterion `minExecutions: 1` or the agreed higher minimum.
 For requested proofs or consequential universal rules, isolate the invariant.
 Declare an experimental `proof` (see `node .joycraft/runtime/proof.mjs --help`)
-only when the user asked for one and `lean --version` shows Lean 4. Without it,
-queue no proof spec: tell the user Lean is missing and offer to install it or
-use a property or bounded test.
+only when the user asked for one and `lean --version` works; otherwise tell the
+user Lean is missing and offer a property or bounded test.
 Surface unsupported requests.
 
 Use `.joycraft/templates/spec.md` and `queue.json` as small starting

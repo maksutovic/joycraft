@@ -66,6 +66,6 @@ describe('queue-check names a missing Lean before a proof spec is queued', () =>
 describe('decompose checks for Lean before it queues a proof', () => {
   it('[AC:2.0-lean-missing] decompose queues no proof spec without Lean 4 and tells the user', () => {
     const text = readFileSync(join(__dirname, '..', 'payload', '.agents', 'skills', 'joycraft-decompose', 'SKILL.md'), 'utf8').replace(/\s+/g, ' ');
-    expect(text).toContain('only when the user asked for one and `lean --version` shows Lean 4. Without it, queue no proof spec: tell the user Lean is missing and offer to install it or use a property or bounded test.');
+    expect(text).toContain('only when the user asked for one and `lean --version` works; otherwise tell the user Lean is missing and offer a property or bounded test.');
   });
 });
