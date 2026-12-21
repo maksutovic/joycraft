@@ -67,6 +67,15 @@ warnings visible and withholds archive readiness.
 - An open-queue line and the major stop say that a user who already said to
   update now is not asked again. `doctor` says when the entry files are not
   wired up instead of a plain `ok`, and names `entry-check.mjs`.
+- The `AGENTS.md` block adds one line: get the user's yes before changing a live
+  database, deploy or external API the agent did not create. Update, init and
+  doctor report loose 1.x Joycraft lines as not wired up, and the agent that ran
+  the update replaces them with the block as part of the approved update.
+- GitHub Copilot CLI can start Joycraft's subagents: with Copilot installed, the
+  agent files leave out `model: inherit`. On Antigravity, the queue coordinator
+  waits for each subagent's reply.
+- `queue-check.mjs` reports `proof-tool-missing` when a queued spec declares a
+  Lean proof and Lean 4 is not installed, and decompose tells the user.
 - To go back: `npx joycraft@1.14.3 update . --yes`. 1.x receives no more releases.
   In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
   `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.
