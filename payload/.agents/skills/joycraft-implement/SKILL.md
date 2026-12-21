@@ -23,7 +23,9 @@ branch waits on review, environment repair or a recorded owner hold.
 The host launches the worker first. Before any edit, the worker runs
 `node .joycraft/runtime/dispatch-start.mjs --queue <queue> --spec <id> --role
 implementer --coordinator-session <id>` from its root. The coordinator runs it only when it implements the spec itself.
-Use the packet only when `ready` is true.
+Use the packet only when `ready` is true. Some hosts (Antigravity) return from
+a subagent call before it finishes: wait for its reply before the next step.
+Never end your turn while a dispatched spec is open.
 
 If reports show a possible recurring failure, follow [recurring failure guidance](../../../.joycraft/references/recurring-failures.md) first.
 
