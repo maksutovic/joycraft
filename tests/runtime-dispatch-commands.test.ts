@@ -420,12 +420,13 @@ describe('reviewer agent ID bound at finish (sl2-06c)', () => {
     const out = node(root, 'completion.mjs', ['snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json']);
     expect(out.status, out.stderr).toBe(0);
     const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
-    put(join(root, '.joycraft/local/receipt.log'), 'ok\n');
+    const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false }) + '\n';
+    put(join(root, '.joycraft/local/receipt.log'), receipt);
     const report = { schemaVersion: 1, subject, implementerSessionId: 'lead-1', implementerActor: { host: 'claude', sessionId: 'lead-1', ...(implementerAgent ? { agentId: implementerAgent } : {}) },
       reviewer: { sessionId: 'lead-1', actor: { host: 'claude', sessionId: 'lead-1', ...(reviewerAgent ? { agentId: reviewerAgent } : {}) }, independent: true, scopeReviewed: true },
       verdict, unresolved: verdict === 'PASS' ? [] : ['the check did not pass'], createdAt: new Date().toISOString(),
       flows: [{ id: 'flow-1', subjectIdentity: subject.identity, representativeInput: 'the fixture', expected: 'the tests pass', limits: ['fixture only'], criteria: ['spec-1-1'],
-        observations: [{ kind: 'runtime', method: 'test', result, ...(cause ? { cause } : {}), actual: 'they ran', receipts: [{ path: '.joycraft/local/receipt.log', sha256: sha('ok\n') }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }] };
+        observations: [{ kind: 'runtime', method: 'test', result, ...(cause ? { cause } : {}), actual: 'they ran', receipts: [{ path: '.joycraft/local/receipt.log', sha256: sha(receipt) }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }] };
     put(join(root, reportPath), JSON.stringify(report, null, 2));
     return root;
   }
@@ -634,12 +635,13 @@ describe('the runtime prints the next command (sl3-04)', () => {
     // A PASS report from the same session, finalized with the launch-result agent ID.
     expect(node(root, 'completion.mjs', ['snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json']).status).toBe(0);
     const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
-    put(join(root, '.joycraft/local/receipt.log'), 'ok\n');
+    const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['node', 'tests/a.mjs'], exitCode: 0, timedOut: false }) + '\n';
+    put(join(root, '.joycraft/local/receipt.log'), receipt);
     put(join(root, reportPath), JSON.stringify({ schemaVersion: 1, subject, implementerSessionId: 'lead-1', implementerActor: { host: 'claude', sessionId: 'lead-1' },
       reviewer: { sessionId: 'lead-1', actor: { host: 'claude', sessionId: 'lead-1' }, independent: true, scopeReviewed: true },
       verdict: 'PASS', unresolved: [], createdAt: new Date().toISOString(),
       flows: [{ id: 'flow-1', subjectIdentity: subject.identity, representativeInput: 'the fixture', expected: 'the tests pass', limits: ['fixture only'], criteria: ['spec-1-1'],
-        observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'they ran', receipts: [{ path: '.joycraft/local/receipt.log', sha256: sha('ok\n') }], command: { argv: ['node', 'tests/a.mjs'], exitCode: 0 } }] }] }, null, 2));
+        observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'they ran', receipts: [{ path: '.joycraft/local/receipt.log', sha256: sha(receipt) }], command: { argv: ['node', 'tests/a.mjs'], exitCode: 0 } }] }] }, null, 2));
     const finalized = node(root, 'completion.mjs', ['finalize-review', '--queue', queuePath, '--spec', '1', '--report', reportPath, '--reviewer-agent', 'agent-7']);
     expect(finalized.status, finalized.stderr).toBe(0);
     const final = JSON.parse(finalized.stdout);

@@ -46,11 +46,12 @@ function passReport(root: string, reportPath: string, createdAt = new Date().toI
   const out = `.joycraft/local/subject-${Math.random().toString(36).slice(2)}.json`;
   execFileSync(process.execPath, [join(runtime, 'completion.mjs'), 'snapshot', '--queue', queuePath, '--spec', '1', '--out', out], { cwd: root, stdio: 'ignore' });
   const subject = JSON.parse(readFileSync(join(root, out), 'utf8'));
-  put(join(root, '.joycraft/local/receipt.log'), 'ok\n');
+  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false }) + '\n';
+  put(join(root, '.joycraft/local/receipt.log'), receipt);
   put(join(root, reportPath), JSON.stringify({ schemaVersion: 1, subject, implementerSessionId: 'impl-1', reviewer: { sessionId: 'review-1', independent: true, scopeReviewed: true },
     verdict: 'PASS', unresolved: [], createdAt,
     flows: [{ id: 'flow-1', subjectIdentity: subject.identity, representativeInput: 'the fixture', expected: 'the test passes', limits: ['fixture only'], criteria: ['spec-1-1'],
-      observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'it passed', receipts: [{ path: '.joycraft/local/receipt.log', sha256: hash('ok\n') }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }] }, null, 2));
+      observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'it passed', receipts: [{ path: '.joycraft/local/receipt.log', sha256: hash(receipt) }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }] }, null, 2));
 }
 
 /** Spec 1 accepted on review-1.report.json, then its check input edited and committed. */

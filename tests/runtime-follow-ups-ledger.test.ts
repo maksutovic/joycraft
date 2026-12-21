@@ -48,7 +48,8 @@ function fixture({ spec2Done = true } = {}) {
   const legacy = JSON.stringify({ schemaVersion: 1, kind: 'legacy', queuePath, statement: 'Accept it as it is.', statedAt: '2026-11-21T00:00:00Z', specs: [2], reason: 'Done before the gates.' });
   put(join(root, `${folder}/specs/legacy.json`), legacy);
   put(join(root, 'tests/a.test.ts'), 'test\n');
-  put(join(root, receiptPath), 'ok\n');
+  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false }) + '\n';
+  put(join(root, receiptPath), receipt);
   const spec2 = { id: 2, file: '02-b.md', depends_on: [], mode: 'checkpoint', verification: { inputs: [] },
     ...(spec2Done ? { status: 'done', ownerAcceptance: { path: `${folder}/specs/legacy.json`, sha256: hash(legacy), legacy: true } } : { status: 'in-review' }) };
   put(join(root, queuePath), JSON.stringify({ schemaVersion: 1, feature: 'x', specs: [{ id: 1, file: '01-a.md', depends_on: [], status: 'in-review', mode: 'checkpoint',
@@ -60,7 +61,7 @@ function fixture({ spec2Done = true } = {}) {
   const report = { schemaVersion: 1, subject, implementerSessionId: 'impl-1', reviewer: { sessionId: 'review-1', independent: true, scopeReviewed: true },
     verdict: 'PASS', unresolved: [], createdAt: new Date().toISOString(),
     flows: [{ id: 'flow-1', subjectIdentity: subject.identity, representativeInput: 'the fixture', expected: 'the test passes', limits: ['fixture only'], criteria: ['spec-1-1'],
-      observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'it passed', receipts: [{ path: receiptPath, sha256: hash('ok\n') }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }],
+      observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'it passed', receipts: [{ path: receiptPath, sha256: hash(receipt) }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }],
     findings: [followUp('f1', 'The empty list case is not decided.'), followUp('f2', 'The error text names no file.'), { id: 'n1', class: 'note', origin: 'new', summary: 'Class 1 test change.' }] };
   put(join(root, reportPath), JSON.stringify(report, null, 2));
   const final = spawnSync(process.execPath, [join(runtime, 'completion.mjs'), 'finalize-review', '--queue', queuePath, '--spec', '1', '--report', reportPath], { cwd: root, env, encoding: 'utf8' });
