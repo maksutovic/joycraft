@@ -6,10 +6,12 @@ import { briefDecisionRecords, isObject, localPath, nonempty, parseJson, readLoc
 
 // A feature's follow-ups.json records how each follow-up of an accepted report
 // was handled: fixed by a spec of the same queue, decided by a brief decision,
-// or dismissed with a reason. Reports never change; status reads this file and
-// stops asking about a handled follow-up.
+// dismissed with a reason, or deferred: kept for later with the assumption the
+// queue took, so it never holds the queue or edits the brief. Reports never
+// change; status reads this file, stops asking about a handled follow-up and
+// lists the deferred ones.
 export const ledgerName = 'follow-ups.json';
-const outcomes = ['fixed', 'decided', 'dismissed'];
+const outcomes = ['fixed', 'decided', 'dismissed', 'deferred'];
 const refusal = message => Object.assign(new Error(message), { refusal: true });
 
 /** The feature folder of a queue at <folder>/specs/.joycraft-spec-queue.json. */
@@ -19,6 +21,7 @@ export const ledgerPathOf = queuePath => `${featureFolderOf(queuePath)}/${ledger
 function validEntry(entry) {
   if (!isObject(entry) || !['string', 'number'].includes(typeof entry.spec) || !nonempty(entry.finding) || !outcomes.includes(entry.outcome)) return false;
   if (entry.outcome === 'dismissed') return typeof entry.reason === 'string';
+  if (entry.outcome === 'deferred') return typeof entry.assumption === 'string';
   return ['string', 'number'].includes(typeof entry.by) && String(entry.by).trim() !== '';
 }
 
@@ -30,7 +33,7 @@ export function readLedger(root, queuePath) {
     const ledger = parseJson(readLocal(root, file), file);
     if (!isObject(ledger) || ledger.schemaVersion !== 1 || !Array.isArray(ledger.entries)) throw new Error(`${file} needs { "schemaVersion": 1, "entries": [...] }`);
     const bad = ledger.entries.findIndex(entry => !validEntry(entry));
-    if (bad !== -1) throw new Error(`${file} entries[${bad}] needs spec, finding, an outcome of ${outcomes.join(', ')}, and by (or reason when dismissed)`);
+    if (bad !== -1) throw new Error(`${file} entries[${bad}] needs spec, finding, an outcome of ${outcomes.join(', ')}, and by (or reason when dismissed, assumption when deferred)`);
     return { path: file, entries: ledger.entries };
   } catch (error) {
     return { path: file, entries: [], problem: `${error.message}. Every follow-up stays a question until it is fixed.` };
@@ -44,12 +47,13 @@ function briefDecisions(root, queuePath) {
 }
 
 /** A predicate: is this spec's finding handled? Fixed needs a done spec, decided an answered
- * (not open or assigned) brief decision, dismissed a nonempty reason. */
+ * (not open or assigned) brief decision, dismissed a nonempty reason, deferred a nonempty assumption. */
 export function handledBy(root, queuePath, queue, entries) {
   if (!entries.length) return () => false;
   const decisions = briefDecisions(root, queuePath);
   const ok = entry => {
     if (entry.outcome === 'dismissed') return nonempty(entry.reason);
+    if (entry.outcome === 'deferred') return nonempty(entry.assumption);
     if (entry.outcome === 'fixed') return queue.specs.some(spec => String(spec.id) === String(entry.by) && spec.status === 'done');
     const decision = decisions.find(record => record.id === entry.by);
     return Boolean(decision) && nonempty(decision.status) && !['open', 'assigned'].includes(decision.status);
@@ -59,6 +63,13 @@ export function handledBy(root, queuePath, queue, entries) {
     const entry = latest.get(`${specId}\u0000${findingId}`);
     return Boolean(entry) && ok(entry);
   };
+}
+
+/** The deferred follow-ups of a ledger, latest entry per finding: { specId, finding, assumption }. */
+export function deferredFollowUps(entries) {
+  const latest = new Map(entries.map(entry => [`${entry.spec}\u0000${entry.finding}`, entry]));
+  return [...latest.values()].filter(entry => entry.outcome === 'deferred' && nonempty(entry.assumption))
+    .map(entry => ({ specId: entry.spec, finding: entry.finding, assumption: entry.assumption.trim() }));
 }
 
 /** The follow-up findings of a done spec's accepted report. */
@@ -72,9 +83,9 @@ function acceptedFollowUps(root, spec) {
 }
 
 /** Add (or replace) one entry. Returns the entry written. */
-export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, finding, fixed, decided, dismissed }) {
-  const given = [['fixed', fixed], ['decided', decided], ['dismissed', dismissed]].filter(([, value]) => value !== undefined);
-  if (given.length !== 1) throw refusal('Give exactly one of --fixed <spec>, --decided <decision> or --dismissed <reason>.');
+export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, finding, fixed, decided, dismissed, deferred }) {
+  const given = [['fixed', fixed], ['decided', decided], ['dismissed', dismissed], ['deferred', deferred]].filter(([, value]) => value !== undefined);
+  if (given.length !== 1) throw refusal('Give exactly one of --fixed <spec>, --decided <decision>, --dismissed <reason> or --deferred <assumption>.');
   if (!nonempty(queuePath) || !nonempty(String(specId ?? '')) || !nonempty(finding)) throw refusal('Give --queue, --spec and --finding.');
   const queue = parseJson(readLocal(root, queuePath), queuePath);
   if (!isObject(queue) || !Array.isArray(queue.specs)) throw refusal(`${queuePath} has no specs list.`);
@@ -91,6 +102,9 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
   } else if (outcome === 'decided') {
     if (!briefDecisions(root, queuePath).some(record => record.id === value)) throw refusal(`--decided ${value}: the brief has no decision ${value}.`);
     entry.by = value;
+  } else if (outcome === 'deferred') {
+    if (!nonempty(value)) throw refusal('--deferred needs the assumption the queue took, such as "Assumed: keep the requested output".');
+    entry.assumption = value.trim();
   } else {
     if (!nonempty(value)) throw refusal('--dismissed needs a nonempty reason.');
     entry.reason = value.trim();
@@ -106,13 +120,13 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
   return { path: current.path, entry };
 }
 
-const usage = 'Usage: follow-ups.mjs --queue <queue> --spec <id> --finding <id> (--fixed <spec> | --decided <decision> | --dismissed <reason>) [--root <project>]';
+const usage = 'Usage: follow-ups.mjs --queue <queue> --spec <id> --finding <id> (--fixed <spec> | --decided <decision> | --dismissed <reason> | --deferred <assumption>) [--root <project>]';
 
 export function main(argv = process.argv.slice(2)) {
   const flags = {};
   for (let index = 0; index < argv.length; index += 2) {
     const name = argv[index];
-    if (!['--queue', '--spec', '--finding', '--fixed', '--decided', '--dismissed', '--root'].includes(name) || argv[index + 1] === undefined) {
+    if (!['--queue', '--spec', '--finding', '--fixed', '--decided', '--dismissed', '--deferred', '--root'].includes(name) || argv[index + 1] === undefined) {
       process.stderr.write(`${usage}\n`); process.exitCode = 2; return null;
     }
     if (flags[name] !== undefined) { process.stderr.write(`${name} is given twice. ${usage}\n`); process.exitCode = 2; return null; }
@@ -120,7 +134,7 @@ export function main(argv = process.argv.slice(2)) {
   }
   try {
     const result = recordFollowUp({ root: path.resolve(flags['--root'] ?? '.'), queuePath: flags['--queue'], spec: flags['--spec'], finding: flags['--finding'],
-      fixed: flags['--fixed'], decided: flags['--decided'], dismissed: flags['--dismissed'] });
+      fixed: flags['--fixed'], decided: flags['--decided'], dismissed: flags['--dismissed'], deferred: flags['--deferred'] });
     process.stdout.write(`${JSON.stringify(result)}\n`);
     return result;
   } catch (error) {

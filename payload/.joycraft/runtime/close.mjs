@@ -411,7 +411,7 @@ function featureProblems(root, options, paths, git) {
   if (!git) found.push('This folder is not a Git repository; the feature close commits.');
   else {
     const dirty = run(root, ['status', '--porcelain', '--untracked-files=all']).split('\n').filter(Boolean);
-    if (dirty.length) found.push(`The tree has ${dirty.length} uncommitted ${dirty.length === 1 ? 'change' : 'changes'} (git status --porcelain). Commit or remove them first.`);
+    if (dirty.length) found.push(`The tree has ${dirty.length} uncommitted ${dirty.length === 1 ? 'change' : 'changes'} (git status --porcelain). The approved queue covers local commits of its own files: commit them by file name on the feature branch, with no question. Set aside or report any other change. Then close again.`);
     if (!hasIdentity(root)) found.push('Git has no user name and email. Set them with `git config user.name` and `git config user.email`.');
   }
   for (const page of options.context) {
@@ -432,7 +432,7 @@ function featureProblems(root, options, paths, git) {
   for (const failure of checkGates(root).failures) if (!(failure.kind === 'drift' && repairs.has(failure.file))) found.push(failure.message);
   for (const item of status.questions) {
     const answer = item.class === 'follow-up'
-      ? `Ask the user, then record the answer with node .joycraft/runtime/follow-ups.mjs --queue ${queuePath} --spec ${item.specId} --finding ${item.id} --fixed <spec> | --decided <decision> | --dismissed <reason>.`
+      ? `Record it with node .joycraft/runtime/follow-ups.mjs --queue ${queuePath} --spec ${item.specId} --finding ${item.id} and one of: --deferred <assumption> when it is outside the spec or its recommended answer keeps the user's request (no question); --dismissed <reason> when it is not a defect; --fixed <spec>; or, only for a security or data-loss risk in this change with no safe default, ask the user and give --decided <decision>.`
       : 'Ask the user, then follow the session-end steps.';
     found.push(`Status question on spec ${item.specId} (${item.class} ${item.id}): ${item.summary} ${answer}`);
   }
@@ -457,7 +457,7 @@ function featureProblems(root, options, paths, git) {
     : [...filesUnder(root, folder).map(file => `${destination}/feature${file.slice(folder.length)}`), `${destination}/archive-replay.json`, `${destination}/archive-recovery.json`];
   const ignored = git ? ignoreProblem(root, archived) : null;
   if (ignored) found.push(ignored);
-  return { problems: found, attestation, folder, queuePath, queue, specs, recheck: status.recheck ?? [], namedTests: (preview?.namedFiles ?? []).filter(file => file.test) };
+  return { problems: found, attestation, folder, queuePath, queue, specs, recheck: status.recheck ?? [], deferred: status.deferred ?? [], namedTests: (preview?.namedFiles ?? []).filter(file => file.test) };
 }
 
 /** Commit everything changed in the tree, when anything is. Returns the short hash or null. */
@@ -481,6 +481,8 @@ export function closeFeature(argv) {
     const missing = item.unavailable.length ? `unavailable ${item.unavailable.join(', ')}` : '';
     return `Recheck accepted spec ${item.specId} (${[changed, missing].filter(Boolean).join(', ')}). ${item.next}`;
   });
+  // A deferred follow-up never stops the close: report it with its assumption, for the next feature.
+  for (const item of found.deferred) notes.push(`Note: follow-up for later: spec ${item.specId} ${item.finding}: ${item.assumption}`);
   const step = (name, action) => {
     try { return action(); } catch (error) {
       throw new Error(`the ${name} step failed after ${commits.length ? `commits ${commits.join(', ')}` : 'no commit'}: ${String(error.stderr ?? error.message).trim()}`);

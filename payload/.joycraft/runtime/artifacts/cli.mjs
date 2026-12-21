@@ -1,5 +1,6 @@
 import { isMainModule } from '../main.mjs';
-import { resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { basename, dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadArtifact, persistResponses, readProjectFile, replaceBrief, writeArtifact } from './model.mjs';
 import { renderArtifact } from './render.mjs';
@@ -8,7 +9,26 @@ import { artifactPages, briefQuestionStyle, effectiveQuestionStyle, parseQuestio
 
 const usage = 'Use serve [--brief <path> [--view <path>]] [--doc <file.md>]... [--theme light|dark], build [--brief <path> [--view <path>]] [--doc <file.md>]... --out <path> --mode claude|portable [--theme light|dark], import --brief <path> [--view <path>] --responses <path> [--apply], theme --set light|dark, pages [--set claude|local], colors --set <colors.json> | --reset, or questions [--brief <path>] [--set pacing=one-at-a-time|page,surface=chat|artifact | --clear]';
 
-export async function main(argv, root = process.cwd()) {
+/** The signal that no person can open a local page in this run (a one-shot `claude -p`, `codex exec` or CI), or null. */
+export function headlessSignal(env = process.env) {
+  if (env.JOYCRAFT_HEADLESS === '1') return 'JOYCRAFT_HEADLESS=1';
+  if (env.CLAUDE_CODE_SESSION_ATTENDED === '0') return 'CLAUDE_CODE_SESSION_ATTENDED=0';
+  if (env.CODEX_CI === '1') return 'CODEX_CI=1';
+  if (env.CI && !['0', 'false'].includes(env.CI.toLowerCase())) return 'CI';
+  return null;
+}
+
+/** A free page path under .joycraft/local/artifacts/ named for the brief's feature folder or the first document. */
+function headlessPagePath(root, options) {
+  const source = options.brief ? basename(dirname(options.brief)) : basename(options.docs[0]).replace(/\.[^.]*$/, '');
+  const name = (source.replace(/[^\w.-]+/g, '-').replace(/^[.-]+/, '') || 'page');
+  const candidate = n => `.joycraft/local/artifacts/${name}${n > 1 ? `-${n}` : ''}.html`;
+  let n = 1;
+  while (existsSync(resolve(root, candidate(n)))) n += 1;
+  return candidate(n);
+}
+
+export async function main(argv, root = process.cwd(), env = process.env) {
   if (argv.some(arg => arg === '--help' || arg === '-h')) { console.log(`Usage: node .joycraft/runtime/artifacts/cli.mjs <command>\n${usage}`); return { help: true }; }
   const [command, ...args] = argv;
   const flags = command === 'serve' ? ['--brief', '--view', '--doc', '--theme'] : command === 'build' ? ['--brief', '--view', '--doc', '--out', '--mode', '--theme'] : command === 'import' ? ['--brief', '--view', '--responses', '--apply'] : command === 'theme' ? ['--set'] : command === 'pages' ? ['--set'] : command === 'colors' ? ['--set', '--reset'] : command === 'questions' ? ['--brief', '--set', '--clear'] : [];
@@ -79,6 +99,15 @@ export async function main(argv, root = process.cwd()) {
   // An image that is not a plain project image file shows as text: name it, so the author can correct the path.
   const imagesNotShown = model => (model.documents ?? []).flatMap(document => document.imagesNotShown ?? []);
   if (command === 'serve') {
+    // A served page dies with a one-shot session: write the page file instead and print its path.
+    const signal = headlessSignal(env);
+    if (signal) {
+      const { model } = await loadArtifact({ ...options, mode: 'portable' });
+      const out = headlessPagePath(root, options);
+      const path = await writeArtifact({ root, path: out, html: await renderArtifact(model) });
+      console.log(`No person can open a local page in this run (${signal}), so nothing was served. Page file: ${out}\nGive this path in your final message, never a localhost link.${options.brief ? ` Answers come back with: import --brief ${options.brief} --responses <file>.` : ''}`);
+      return { headless: signal, path, out };
+    }
     const server = await startArtifact(options);
     const notShown = imagesNotShown((await loadArtifact(options)).model);
     console.log(`Artifact: ${server.url}\n${notShown.length ? `Images shown as text (not a PNG, JPEG, WebP or GIF file in the project, or too large): ${notShown.join(', ')}\n` : ''}${options.brief ? `Answers save directly to ${options.brief}.` : 'This page is read-only: it shows the documents as they are now.'} Stop with Ctrl-C.`);

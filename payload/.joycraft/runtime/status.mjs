@@ -6,7 +6,7 @@ import { journalPath, readAcceptedReport, validateOwnerAcceptance, visibleReport
 import { workPaths } from './config.mjs';
 import { nextCommand } from './coordinator.mjs';
 import { readFooter } from './evidence.mjs';
-import { handledBy, readLedger } from './follow-ups.mjs';
+import { deferredFollowUps, handledBy, readLedger } from './follow-ups.mjs';
 import { reviewRoundKey } from './dispatch-start.mjs';
 import { briefDecisionRecords, inputDigest, isObject, isSha256, localPath, nonempty, parseJson, readLocal, sha256, snapshot, specStatus, subjectIdentity, validateQueue } from './identity.mjs';
 import { decide, listWorktrees } from './worktrees.mjs';
@@ -166,7 +166,8 @@ function loadLine(root, receipts) {
 
 /** Report every queue's specs (in paths.features, or only `queue` when given), drift between queue and frontmatter, features ready to archive,
  * a feature's `load` line when its test runs started loaded, and the questions for the user: follow-ups of accepted reports that follow-ups.json
- * does not record as handled, and decision-needed findings of current reports. `worktrees: false` skips the worktree listing. */
+ * does not record as handled, and decision-needed findings of current reports. `deferred` lists the follow-ups kept for later, each with
+ * the assumption the queue took: they are reported, never asked or held. `worktrees: false` skips the worktree listing. */
 export function projectStatus({ root = process.cwd(), fix = false, queue: only = null, worktrees = true } = {}) {
   const features = [];
   const drift = [];
@@ -179,6 +180,7 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
   const unreadDecisions = [];
   const recheck = [];
   const legacyDecisions = [];
+  const deferred = [];
   const named = only === null ? null : path.posix.normalize((path.isAbsolute(only) ? path.relative(root, only) : only).split(path.sep).join('/'));
   for (const queuePath of named === null ? queuePaths(root) : [named]) {
     const folder = path.posix.dirname(path.posix.dirname(queuePath));
@@ -189,6 +191,7 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
     const ledger = readLedger(root, queuePath);
     if (ledger.problem) problems.push({ path: ledger.path, problem: ledger.problem });
     const handled = handledBy(root, queuePath, queue, ledger.entries);
+    deferred.push(...deferredFollowUps(ledger.entries).map(item => ({ feature: queue.feature, ...item })));
     const specs = queue.specs.map(spec => {
       const specPath = path.posix.join(path.posix.dirname(queuePath), spec.file);
       let frontmatter = null;
@@ -239,7 +242,7 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
     }
   }
   return { features, drift, fixed, readyToArchive, ...(notReadyToArchive.length ? { notReadyToArchive } : {}), ...(unreadDecisions.length ? { unreadDecisions } : {}), ...(recheck.length ? { recheck } : {}),
-    worktrees: worktrees ? worktreeCounts(root) : null, problems, questions, unreadReports, legacyDecisions, openBriefs: openBriefs(root) };
+    worktrees: worktrees ? worktreeCounts(root) : null, problems, questions, ...(deferred.length ? { deferred } : {}), unreadReports, legacyDecisions, openBriefs: openBriefs(root) };
 }
 
 export async function main(argv = process.argv.slice(2)) {
