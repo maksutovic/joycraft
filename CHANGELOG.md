@@ -58,6 +58,12 @@ warnings visible and withholds archive readiness.
   queue. Only a security or data-loss risk with no safe default becomes a decision.
 - In a headless run (`CI`, `CODEX_CI=1`, `CLAUDE_CODE_SESSION_ATTENDED=0` or
   `JOYCRAFT_HEADLESS=1`), `artifacts serve` writes the page file and prints its path.
+- When `update --yes` stops at a major, it prints the pinned `--major` command
+  for an agent that already has the user's yes; a bare `--yes` never applies a
+  major. The plan also says `joycraft-wave` installs only for Antigravity.
+- A PASS test or command observation reaches `done` only when its receipt ends
+  with the `joycraft-evidence:` footer of a green, unpatched run at the reviewed
+  commit or later. Receipts captured without a footer must be run again.
 - To go back: `npx joycraft@1.14.3 update . --yes`. 1.x receives no more releases.
   In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
   `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.
