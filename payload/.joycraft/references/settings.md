@@ -24,7 +24,7 @@ and keep their comments and order. Map plain requests to settings:
    `.joycraft/templates/joycraft.yaml` and keep only the settings the user changes.
 2. For `hooks.afterArchive`, find the command in the project first: a wiki or doc
    script, a `package.json` script, or the tool the user named. If none exists, ask
-   what should run; do not write a script unless the user asks for one. The command
+   what should run. The command
    gets `JOYCRAFT_FEATURE`, `JOYCRAFT_ARCHIVE_PATH` and `JOYCRAFT_SOURCE_PATH`.
 3. For `cleanup.impact`, check that each `docs` page exists and each `source` glob
    matches files.
@@ -32,15 +32,15 @@ and keep their comments and order. Map plain requests to settings:
    and offer to move them in the same change.
 5. Show the change as a short diff and write it on the user's yes.
 6. Run `node .joycraft/runtime/config.mjs`. If it stops, fix the file and run it
-   again. Tell the user the settings now in effect, in one or two lines.
+   again. Tell the user the settings now in effect.
 
 To answer "what are my Joycraft settings?", run `config.mjs` and say what differs
-from the defaults.
+from the defaults. On "turn off Joycraft's prompt hook", remove only the hook entry
+that runs `route-hint.mjs`. Update does not add it back.
 
 ## A wiki the user keeps
 
-Joycraft has no wiki of its own, and it works with one. When the user mentions their
-wiki, offer two things: a context-map row that says when to read it, and an
+When the user mentions their wiki, offer two things: a context-map row that says when to read it, and an
 `afterArchive` command that updates it when a feature is archived (above). In a doc
 audit, the wiki is a context home; `paths.features` and `paths.archive` are
 working material and history, not current knowledge.
@@ -53,11 +53,11 @@ On "uninstall Joycraft" or "remove Joycraft":
    and the `sha256` it had at install.
 2. Show the user what goes: the listed files, with each file whose bytes changed
    since install marked as edited, Joycraft's Stop hook in `.claude/settings.json`
-   when the gates are on, and `.joycraft/` itself. Say what stays: `AGENTS.md`,
+   when the gates are on, the `route-hint.mjs` prompt hook entry, and `.joycraft/`
+   itself. Say what stays: `AGENTS.md`,
    `CLAUDE.md`, `docs/` and `joycraft.yaml` are theirs.
 3. Offer to remove the Joycraft lines from `AGENTS.md` and `CLAUDE.md` (the managed
    block, and the context map rows that point into `.joycraft/`). Show that diff
    separately.
 4. On the user's yes, first run `node .joycraft/runtime/gate.mjs hook --off`. It
-   removes Joycraft's Stop hook. When the gates are off, it changes nothing. Then
-   delete the files, then `.joycraft/`. Do not commit.
+   removes Joycraft's Stop hook. Remove the `route-hint.mjs` entry. Then delete the files, then `.joycraft/`. Do not commit.

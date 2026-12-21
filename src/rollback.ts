@@ -4,6 +4,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { BACKUP_ROOT, MANIFEST_PATH, inside, payloadEntry, readManifest, restoreTarget } from './install-v1.js';
 import { MIGRATION_RECORD, checkMigrationPaths } from './legacy-07.js';
 import { sha256 } from './payload.js';
+import { dropCreatedRouteHook, ROUTE_HOOK_PATHS } from './route-hook.js';
 
 interface Record07 { moves: { from: string; to: string }[]; settingsBackup: string | null; installBackup: string | null }
 
@@ -141,6 +142,9 @@ export function applyRollback(plan: RollbackPlan): void {
     }
   }
   if (record.settingsBackup) copyFileSync(inside(root, record.settingsBackup), join(root, '.claude/settings.json'));
+  // The install added Joycraft's prompt hook, and the runtime it runs is gone now. A file the
+  // install changed came back from its backup above; a file it created loses Joycraft's entry.
+  for (const path of ROUTE_HOOK_PATHS) dropCreatedRouteHook(inside(root, path), path);
   const restoring = new Set(plan.restore);
   for (const { from, to } of record.moves) {
     if (!restoring.has(from) || !existsSync(inside(root, to))) continue;

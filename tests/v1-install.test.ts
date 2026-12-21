@@ -8,6 +8,7 @@ import { applyInstall, doctor, planInstall, readManifest } from '../src/install-
 import { detectLegacy, migrateLegacy, planLegacy, recoverLegacy } from '../src/legacy-07.js';
 import { applyRollback, formatRollback, GATE_HOOK_COMMAND, planRollback } from '../src/rollback.js';
 import { detectHost, filesForHosts, parseHosts, renderAntigravityAgent, type Host } from '../src/payload.js';
+import { withoutRouteHook } from '../src/route-hook.js';
 
 const repo = join(__dirname, '..');
 // Its own build folder, so packaging tests that read dist/ never see a partial build.
@@ -93,7 +94,7 @@ describe('spec 12: install and update from the payload', () => {
     expect(planInstall(dir, ['claude']).actions.some((action) => action.path === user)).toBe(false);
   });
 
-  it('AC2: init and update never change the bytes of AGENTS.md, CLAUDE.md or the user settings', () => {
+  it('AC2: init and update never change the bytes of AGENTS.md, CLAUDE.md or the user settings, except Joycraft\'s prompt hook entry', () => {
     const dir = stack('node');
     const user = {
       'AGENTS.md': '# My project\n\nMy own rules.\n',
@@ -104,10 +105,12 @@ describe('spec 12: install and update from the payload', () => {
     for (const [path, text] of Object.entries(user)) writeFileSync(join(dir, path), text);
     const init = run(dir, 'init', '.', '--harness', 'claude,codex', '--yes');
     expect(init.status, init.stderr).toBe(0);
-    for (const [path, text] of Object.entries(user)) expect(readFileSync(join(dir, path), 'utf8'), path).toBe(text);
+    // The settings gain only Joycraft's prompt hook; without it, every byte is the user's.
+    const unhooked = (path: string) => { const text = readFileSync(join(dir, path), 'utf8'); return path.endsWith('settings.json') ? withoutRouteHook(text) : text; };
+    for (const [path, text] of Object.entries(user)) expect(unhooked(path), path).toBe(text);
     const update = run(dir, 'update', '.', '--yes');
     expect(update.status, update.stderr).toBe(0);
-    for (const [path, text] of Object.entries(user)) expect(readFileSync(join(dir, path), 'utf8'), path).toBe(text);
+    for (const [path, text] of Object.entries(user)) expect(unhooked(path), path).toBe(text);
   });
 
   it('AC3: the host choice is recorded and reused', () => {

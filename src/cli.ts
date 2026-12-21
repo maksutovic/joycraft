@@ -222,7 +222,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   plan.guardAnswer = guardAnswer;
   // What a person at the terminal sees before the question; a major update names its changes.
   const consentText = (extra: string[] = []) => [formatPlan(plan), ...extra, ...blockLines, ...openLines, ...majorLines].join('\n');
-  if (!plan.actions.some((action) => action.kind !== 'conflict') && !plan.gitignore.length && !guardAnswer) {
+  if (!plan.actions.some((action) => action.kind !== 'conflict') && !plan.gitignore.length && !guardAnswer && !plan.hooks.changes.length) {
     // A stale block between Joycraft's markers, or an old version record, is rewritten even
     // when no file changes. That is still a write, so it waits for the same yes as any other.
     const version = upgrade && recordVersion(root, plan.to.joycraft, { dryRun: true });
@@ -250,9 +250,16 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     ...formatManagedBlock(managedBlock),
     ...guardDone(guardAnswer),
     ...result.conflicts.map((path) => `Kept your file (not installed): ${path}`),
+    ...hookLines(plan),
     ...(installed || wiring?.findings.length ? [] : ['Next: open your coding agent here and say what you want to build. Joycraft sets up the rest.']),
     ...formatWiring(wiring),
   ].join('\n'));
+}
+
+/** What the user does once for a prompt hook this run added. */
+function hookLines(plan: { hooks: { changes: { host: Host; kind: string }[] } }): string[] {
+  return plan.hooks.changes.some((change) => change.host === 'codex' && change.kind === 'add')
+    ? ['Codex runs a project hook only after you trust it. In Codex, open /hooks once and trust Joycraft\'s prompt hook.'] : [];
 }
 
 const program = new Command();
