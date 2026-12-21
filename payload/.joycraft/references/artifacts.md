@@ -1,8 +1,7 @@
 # Decision artifacts
 
 The artifact engine builds every page that shows a person a document, a
-question or a decision. Never write your own HTML page for one, also when
-there are many questions. Record every choice the user must make between
+question or a decision. Never write your own HTML page for one. Record every choice the user must make between
 options as a brief decision, then ask it in the user's
 [question style](#asking-questions): on a page or in chat. The engine also
 renders a Markdown [document](#showing-a-page), a comparison of existing
@@ -94,9 +93,12 @@ Show each page where the person works, and always say its path or link.
    page there, not in the system browser.
 3. **A person at a terminal, no viewer.** Open it in the system browser (`open`,
    `xdg-open` or `start`).
-4. **No person watching.** In a non-interactive run (`claude -p`, `codex exec`,
-   CI), open nothing; print the path. Signals: `CLAUDE_CODE_SESSION_ATTENDED=0`,
-   `CODEX_CI=1`, `CI` set, or no terminal. These beat `CLAUDE_CODE_ENTRYPOINT`,
+4. **No person watching.** In a headless or one-shot run (`claude -p`,
+   `codex exec`, `pi -p`, CI), never `serve`: a localhost page dies with the
+   session. Run `build --mode portable`, or publish where the host can, and
+   give the file path or link. Signals: the one-shot prompt,
+   `CLAUDE_CODE_SESSION_ATTENDED=0`, `CODEX_CI=1` or `CI` set; on these,
+   `serve` writes the file and prints its path. They beat `CLAUDE_CODE_ENTRYPOINT`,
    which a nested run inherits from the app that started it.
 
 ## Decisions and view data
@@ -184,9 +186,8 @@ node .joycraft/runtime/artifacts/cli.mjs colors --reset
 
 `--set` refuses a palette whose text or controls would be hard to read and names
 each failing pair; adjust those colors and try again. `--reset` restores the kit
-colors. Add one link to the existing context map for the preference
-file when recording a durable preference, if it is not already linked; do not
-copy the selected value into the map. Theme and colors are cosmetic: they do
+colors. Link the preference file from the context map once, without its
+values. Theme and colors are cosmetic: they do
 not change brief answers, source or view binding, or Claude answer storage.
 
 The renderer binds the resulting model to `source.path`, the current brief

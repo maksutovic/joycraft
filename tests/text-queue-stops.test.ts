@@ -38,3 +38,13 @@ describe('a reviewer follow-up does not hold the queue', () => {
     expect(flat('.agents/skills/joycraft-session-end/SKILL.md')).toContain('report its `deferred` entries as follow-ups for later, with no question.');
   });
 });
+
+describe('no localhost page in a headless run', () => {
+  it('[AC:2.0-headless-pages] artifacts.md says never serve in a one-shot run, and names the file path or a published link', () => {
+    const text = flat('.joycraft/references/artifacts.md');
+    const step = text.slice(text.indexOf('4. **No person watching.**'), text.indexOf('## Decisions and view data'));
+    expect(step).toContain('never `serve`: a localhost page dies with the session.');
+    expect(step).toContain('Run `build --mode portable`, or publish where the host can, and give the file path or link.');
+    expect(step).toContain('`serve` writes the file and prints its path.');
+  });
+});
