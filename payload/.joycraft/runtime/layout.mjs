@@ -15,8 +15,9 @@ const queueName = path.posix.join('specs', '.joycraft-spec-queue.json');
 const preferencesFile = '.joycraft/preferences.json';
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-function git(root, args) {
-  try { return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); } catch { return null; }
+function git(root, args, empty = []) {
+  try { return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }); }
+  catch (error) { return empty.includes(error.status) ? '' : null; }
 }
 
 /** Markdown files under a folder, project-relative, no symlinks followed. */
@@ -47,6 +48,23 @@ function rewrite(text, moves) {
   return { text: next, lines };
 }
 
+/**
+ * The project's other files that name a moved folder (code, tests, tool settings, other docs).
+ * The move leaves them alone, so the person must see them before the yes. Left out: Joycraft's own
+ * installed files, archived history and Git-ignored files. Null without Git: not checked.
+ */
+function references(root, config, moves, handled) {
+  const found = git(root, ['grep', '-lIzF', '--untracked', ...moves.flatMap(move => ['-e', move.from]), '--', '.'], [1]);
+  if (found === null) return null;
+  let installed = {};
+  try { installed = JSON.parse(readFileSync(path.join(root, '.joycraft/installation.json'), 'utf8')).files ?? {}; } catch { /* not installed by the CLI */ }
+  const own = new Set(Array.isArray(installed) ? installed.map(file => file.path ?? file) : Object.keys(installed));
+  return found.split('\0').filter(file => file && !handled.has(file) && !own.has(file)
+    && !/^\.joycraft(?:-backups)?\//.test(file) && !file.startsWith(`${config.paths.archive}/`)
+    && rewrite(readFileSync(path.join(root, file), 'utf8'), moves).lines).sort()
+    .map(file => readOnlyRoot(config.paths, file) ? `${file} (read-only: the owner edits it)` : file);
+}
+
 /** What the move does, and why it cannot run (`problems`). Writes nothing. */
 export function planMove(root) {
   const config = readConfig(root);
@@ -74,7 +92,9 @@ export function planMove(root) {
     const { lines } = rewrite(readFileSync(path.join(root, page), 'utf8'), moved);
     if (lines) files.push({ path: context ? `${context.to}${page.slice(context.from.length)}` : page, lines });
   }
-  return { moves, files, problems, paths: { ...Object.fromEntries(workKeys.map(key => [key, target[key]])) } };
+  const handled = new Set(['AGENTS.md', 'CLAUDE.md', configFile, ...markdown(root, config.paths.context)]);
+  const others = moves.length ? references(root, config, moved, handled) : [];
+  return { moves, files, others, problems, paths: { ...Object.fromEntries(workKeys.map(key => [key, target[key]])) } };
 }
 
 /** The plan as lines a person reads. */
@@ -85,6 +105,11 @@ export function formatMove(plan) {
     ...plan.moves.map(move => move.exists ? `  git mv ${move.from} ${move.to}` : `  ${move.from} does not exist; only its path changes`),
     `  ${configFile}: paths become ${workKeys.map(key => plan.paths[key]).join(', ')}`,
     ...plan.files.filter(file => file.path !== configFile).map(file => `  rewrite ${file.path}: ${file.lines} line(s) name the old folders`),
+    ...(plan.others === null ? ['  Not checked (no Git repository): other files that name the old folders.'] : []),
+    ...(plan.others?.length ? [
+      `  Not changed: ${plan.others.length} other file(s) also name the old folders. Show the user this list, and edit them only on their yes:`,
+      ...plan.others.map(file => `    ${file}`),
+    ] : []),
     '  Archived features keep their old paths: they are history. Nothing is committed.',
     ...plan.problems.map(problem => `  Cannot move: ${problem}`),
   ];

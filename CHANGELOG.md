@@ -141,7 +141,9 @@ warnings visible and withholds archive readiness.
   pages. After an applied update, the output ends with one question about the
   move, for the agent to ask word for word. `layout.mjs move --yes` moves;
   `layout.mjs move --decline` stops the offer. The move refuses while a feature
-  has a spec queue.
+  has a spec queue, and update does not offer it then. The preview also lists
+  the other files that name the old folders, for example tests and tool
+  settings. The move does not change those files.
 - `paths.readOnly` in `joycraft.yaml` lists folders that people keep by hand,
   for example `[Wiki]`. Joycraft reads and maps their pages. It never edits,
   moves or deletes them: tidy and cleanup report a stale page there for the

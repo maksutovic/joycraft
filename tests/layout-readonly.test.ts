@@ -216,8 +216,14 @@ describe('install and update write the folders; the move is opt-in', () => {
     put(root, 'docs/archive/old/brief.md', 'Brief at docs/features/old/brief.md\n');
     put(root, 'docs/wiki/home.md', 'See docs/context/billing.md\n');
     put(root, 'docs/contextual.md', '# Mine\n');
+    put(root, 'tests/docs.test.ts', "read('docs/context/billing.md');\n");
+    put(root, 'src/other.ts', "read('docs/contextual.md');\n");
     save(root, 'init');
     const plan = (await node(root, 'layout.mjs', 'move'));
+    // Every other file that names a moved folder is shown before the yes, and the move leaves it alone.
+    expect(plan.stdout).toContain('Not changed: 2 other file(s) also name the old folders.');
+    expect(plan.stdout).toContain('    docs/wiki/home.md (read-only: the owner edits it)\n    tests/docs.test.ts\n');
+    expect(plan.stdout).not.toContain('src/other.ts');
     expect(plan.status, plan.stderr).toBe(0);
     expect(plan.stdout).toContain('git mv docs/context joycraft/context');
     expect(plan.stdout).toContain('git mv docs/archive joycraft/archive');
@@ -234,6 +240,8 @@ describe('install and update write the folders; the move is opt-in', () => {
     // History and the read-only folder are left as they are.
     expect(read(root, 'joycraft/archive/old/brief.md')).toBe('Brief at docs/features/old/brief.md\n');
     expect(read(root, 'docs/wiki/home.md')).toBe('See docs/context/billing.md\n');
+    expect(read(root, 'tests/docs.test.ts')).toBe("read('docs/context/billing.md');\n");
+    expect(moved.stdout).toContain('    tests/docs.test.ts');
     expect(git(root, 'status', '--porcelain')).toMatch(/R {2}docs\/context\/traps\.md -> joycraft\/context\/traps\.md/);
 
     const other = project();
@@ -254,5 +262,12 @@ describe('install and update write the folders; the move is opt-in', () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(/spec queue/);
     expect(existsSync(join(root, 'docs/context/a.md'))).toBe(true);
+    // Update does not ask about a move that would refuse.
+    put(root, 'AGENTS.md', '# App\n');
+    expect((await jc(root, 'init', '.', '--harness', 'claude', '--yes')).status).toBe(0);
+    const update = await jc(root, 'update', '.', '--yes');
+    expect(update.status, update.stdout + update.stderr).toBe(0);
+    expect(update.stdout).not.toContain('Optional move');
+    expect(update.stdout).not.toContain('Do you want me to move them?');
   });
 });

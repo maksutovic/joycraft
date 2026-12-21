@@ -24,6 +24,8 @@ export interface PathsPlan {
   text: string;
 }
 
+interface MovePlan { problems: string[]; others: string[] | null }
+
 interface ConfigModule {
   parseYaml(text: string): Record<string, unknown>;
   readConfig(root: string): { paths: WorkPaths & { readOnly: string[] } };
@@ -112,10 +114,18 @@ export async function moveOffer(dir: string, paths?: WorkPaths): Promise<string[
   if (KEYS.some((key) => existsSync(join(root, config.defaults.paths[key])))) return [];
   const moves = KEYS.filter((key) => existsSync(join(root, current[key])));
   if (!moves.length) return [];
+  // A move that would refuse (an open spec queue, a folder in the way) is not offered: a later update offers it.
+  let plan: MovePlan;
+  try {
+    const layout = await import(pathToFileURL(join(payloadRoot(), '.joycraft', 'runtime', 'layout.mjs')).href) as { planMove(root: string): MovePlan };
+    plan = layout.planMove(root);
+  } catch { return []; }
+  if (plan.problems.length) return [];
   return [
     'Optional move, not part of this update: Joycraft 2.0 keeps its own folders in joycraft/, apart from your docs/. It moves:',
     ...moves.map((key) => `  git mv ${current[key]} ${config.defaults.paths[key]}`),
-    `  and rewrites the paths in ${CONFIG_FILE}, the lines in AGENTS.md and CLAUDE.md that name these folders (Context Map rows included) and the links in the moved context pages. It commits nothing. A feature with a spec queue must be archived first.`,
+    `  and rewrites the paths in ${CONFIG_FILE}, the lines in AGENTS.md and CLAUDE.md that name these folders (Context Map rows included) and the links in the moved context pages. It commits nothing.`,
+    ...(plan.others?.length ? [`  ${plan.others.length} other file(s) also name these folders. The move does not change them; the preview lists them.`] : []),
     '  Preview: node .joycraft/runtime/layout.mjs move',
   ];
 }
@@ -130,6 +140,6 @@ export function askMove(offer: string[]): string[] {
     ...offer,
     'Agent that ran this command: the update is done and one question is open. End your final message to the user with it, word for word:',
     '  "Joycraft can keep its own folders in joycraft/, apart from your docs/. Do you want me to move them? Nothing moves without your yes."',
-    'On a yes, run node .joycraft/runtime/layout.mjs move --yes and show the result. On a no, run node .joycraft/runtime/layout.mjs move --decline, which stops this offer.',
+    'On a yes, run node .joycraft/runtime/layout.mjs move --yes, show the result, and ask before you edit any other file it lists. On a no, run node .joycraft/runtime/layout.mjs move --decline, which stops this offer.',
   ];
 }
