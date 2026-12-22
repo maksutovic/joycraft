@@ -5,7 +5,7 @@ import path from 'node:path';
 import { configFile, defaults, legacyPaths, parseConfig, readConfig, readOnlyRoot, withPaths, workKeys } from './config.mjs';
 import { ignoredPaths } from './close.mjs';
 import { isObject, parseJson, requireValue } from './identity.mjs';
-import { contextMap, linkDefinitions, readableLines, rowTargets } from './wiring.mjs';
+import { checkWiring, contextMap, linkDefinitions, readableLines, rowTargets } from './wiring.mjs';
 
 // The opt-in move of Joycraft's work folders (paths.features, paths.archive,
 // paths.context) to the joycraft/ defaults, so a docs/ folder holds only the
@@ -19,8 +19,8 @@ const preferencesFile = '.joycraft/preferences.json';
 const entryFiles = ['AGENTS.md', 'CLAUDE.md'];
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-function git(root, args, empty = []) {
-  try { return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }); }
+function git(root, args, empty = [], input = '') {
+  try { return execFileSync('git', args, { cwd: root, encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }); }
   catch (error) { return empty.includes(error.status) ? '' : null; }
 }
 
@@ -44,8 +44,11 @@ function entriesUnder(root, folder, skip = []) {
 /** The context pages the move rewrites. Feature and archive folders inside the context home are records: they keep their text. */
 const contextPages = (root, { context, features, archive }) => entriesUnder(root, context, [features, archive]).filter(entry => entry.plain && /\.md$/i.test(entry.file)).map(entry => entry.file);
 
-/** `text` with each moved folder prefix replaced, and the number of lines that changed. */
-function rewrite(text, moves) {
+/**
+ * `text` with each moved folder prefix replaced, and the number of lines that changed. In a page,
+ * `/docs/features` counts only in a link or a table row: in prose it can be an address of the website.
+ */
+function rewrite(text, moves, page = false) {
   let lines = 0;
   // `docs/context.md` is another file, so a dot and a letter end the match. A folder of one word
   // (`docs`) counts only with its slash: the bare word is prose.
@@ -53,7 +56,8 @@ function rewrite(text, moves) {
   const patterns = moves.map(({ from, to, fold }) => ({ to, pattern: new RegExp(`(?<![\\p{L}\\p{N}_./-])(/|(?:\\.{1,2}/)*)${escape(from)}(?![\\p{L}\\p{N}_-]|\\.[\\p{L}\\p{N}_])${from.includes('/') ? '' : '(?=/)'}`, fold ? 'giu' : 'gu') }));
   const next = text.split('\n').map(line => {
     let changed = line;
-    for (const { pattern, to } of patterns) changed = changed.replace(pattern, (_, up) => up + to);
+    const rooted = !page || /^\s*\|/.test(line);
+    for (const { pattern, to } of patterns) changed = changed.replace(pattern, (whole, up, at, full) => up === '/' && !rooted && !/(?:\]\(|\]:\s+)<?$/.test(full.slice(0, at)) ? whole : up + to);
     if (changed !== line) lines += 1;
     return changed;
   }).join('\n');
@@ -95,7 +99,7 @@ function references(root, config, moves, handled) {
     if (!file || !existsSync(path.join(root, file)) || lstatSync(path.join(root, file)).isSymbolicLink() || own.has(file)
       || /^\.joycraft(?:-backups)?\//.test(file) || file.startsWith(`${config.paths.archive}/`)) return false;
     const text = readFileSync(path.join(root, file), 'utf8');
-    return backslashed(text, moves) || htmlBroken(root, file, text, moves) || (!handled.has(file) && (/\.md$/i.test(file) ? updated(root, file, text, moves) : rewrite(text, moves)).lines > 0);
+    return backslashed(text, moves) || htmlBroken(root, file, text, moves) || (!handled.has(file) && (rewrite(text, moves).lines > 0 || (/\.md$/i.test(file) && updated(root, file, text, moves).lines > 0)));
   })
     .map(file => readOnlyRoot(config.paths, file, root) ? `${file} (read-only: the owner edits it)` : movedPath(file, moves)).sort();
 }
@@ -115,8 +119,8 @@ function movedPath(file, moves) {
  */
 function relink(root, page, text, moves) {
   const folder = path.posix.dirname(movedPath(page, moves));
-  return text.replace(/(\]\(|^ {0,3}\[[^\]\n]+\]:[ \t]+)(?:<([^<>\n]+)>|([^)\s<>]+))/gm, (whole, open, angled, bare) => {
-    const [, link, anchor] = /^([^#]*)(.*)$/.exec(angled ?? bare);
+  return text.replace(/(\]\(|^ {0,3}\[[^\]\n]+\]:[ \t]+)(?:<([^<>\n]+)>|((?:[^()\s<>]|\([^()\s<>]*\))+))/gm, (whole, open, angled, bare) => {
+    const [, link, anchor] = /^([^#?]*)(.*)$/.exec(angled ?? bare);
     if (!link || /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(link)) return whole;
     let name = link;
     try { name = decodeURI(link); } catch { /* read it as written */ }
@@ -136,7 +140,7 @@ const changedLines = (before, after) => { const next = after.split('\n'); return
 
 /** The text a page has after the move, and the number of its lines that change. */
 function updated(root, page, text, moves) {
-  const next = rewrite(relink(root, page, text, moves), moves).text;
+  const next = rewrite(relink(root, page, text, moves), moves, true).text;
   return { text: next, lines: changedLines(text, next) };
 }
 
@@ -156,19 +160,40 @@ function notPlain(root, folder) {
   return null;
 }
 
+/** Where `file` leads once the folders have moved, through every link on the way, or null when it leads nowhere. `base` is the real project folder. */
+function followMoved(base, file, moves) {
+  const local = place => path.relative(base, place).split(path.sep).join('/');
+  let parts = file.split('/'), done = base;
+  for (let links = 0; parts.length;) {
+    const next = path.resolve(done, parts.shift());
+    const name = local(next);
+    const move = moves.find(({ to }) => name === to || name.startsWith(`${to}/`));
+    if (!move && movedPath(name, moves) !== name) return null;
+    const stat = lstat(move ? path.join(base, move.from + name.slice(move.to.length)) : next);
+    if (!stat && !moves.some(({ to }) => to.startsWith(`${name}/`))) return null;
+    if (!stat?.isSymbolicLink()) { done = next; continue; }
+    if ((links += 1) > 40) return null;
+    const to = readlinkSync(move ? path.join(base, move.from + name.slice(move.to.length)) : next);
+    if (path.isAbsolute(to)) done = path.parse(to).root;
+    parts = [...to.split(/[\\/]/).filter(Boolean), ...parts];
+  }
+  return done;
+}
+
 /** Every symbolic link of the project that the move would break: in a moved folder, an entry file, or anywhere else Git lists. */
 function brokenLinks(root, moves) {
-  const there = place => movedPath(path.relative(root, place).split(path.sep).join('/'), moves);
+  const base = realpathSync.native(root);
+  // The disk can hold a name in another letter case than the link's text.
+  const same = (a, b) => a !== null && a.normalize('NFC').toLowerCase() === b.normalize('NFC').toLowerCase();
   // Mode 120000 is a link in the index. Git lists an untracked link like any other file.
   const tracked = (git(root, ['ls-files', '-s', '-z']) ?? '').split('\0').filter(line => line.startsWith('120000')).map(line => line.slice(line.indexOf('\t') + 1));
   const others = (git(root, ['ls-files', '-z', '--others', '--exclude-standard']) ?? '').split('\0').filter(Boolean);
   const links = [...moves.flatMap(move => entriesUnder(root, move.from)).filter(entry => entry.link).map(entry => entry.file),
     ...[...entryFiles, ...tracked, ...others].filter(file => lstat(path.join(root, file))?.isSymbolicLink())];
   return [...new Set(links)].filter(file => {
-    const to = readlinkSync(path.join(root, file));
-    const target = path.resolve(root, path.dirname(file), to);
-    if (!existsSync(target)) return false;
-    return path.resolve(root, path.dirname(movedPath(file, moves)), to) !== path.resolve(root, there(target));
+    let now;
+    try { now = realpathSync.native(path.join(root, file)); } catch { return false; }
+    return !same(followMoved(base, movedPath(file, moves), moves), path.resolve(base, movedPath(path.relative(base, now).split(path.sep).join('/'), moves)));
   });
 }
 
@@ -193,6 +218,34 @@ function queuesIn(root, home) {
   return lstat(folder)?.isDirectory() ? readdirSync(folder).filter(name => existsSync(path.join(folder, name, queueName))) : [];
 }
 
+/** Files not in Git that an ignore rule for the new place hides: after the move `git status` would not show them. */
+function hiddenFiles(root, moves) {
+  return moves.filter(move => move.exists).flatMap(({ from, to }) => ignoredPaths(root, (git(root, ['ls-files', '-z', '--others', '--exclude-standard', '--', from]) ?? '')
+    .split('\0').filter(Boolean).map(file => to + file.slice(from.length))).map(item => item.path));
+}
+
+/** The branches that hold an unfinished spec queue in `features`, with a fixed number of Git processes however many branches there are. */
+function openBranches(root, features) {
+  const refs = (git(root, ['for-each-ref', '--no-merged=HEAD', '--format=%(refname) %(symref)', 'refs/heads', 'refs/remotes']) ?? '').split('\n')
+    .filter(line => line.endsWith(' ')).map(line => line.trim());
+  if (!refs.length) return [];
+  const objects = git(root, ['rev-list', '--objects', '--stdin'], [], [...refs, '--not', 'HEAD', '--', features, ''].join('\n')) ?? '';
+  const queues = objects.split('\n').filter(line => line.endsWith(`/${queueName}`)).map(line => [line.slice(0, line.indexOf(' ')), line.slice(line.indexOf(' ') + 1)]);
+  const finished = text => { try { const { specs } = JSON.parse(text); return specs.length > 0 && specs.every(spec => spec.status === 'done'); } catch { return false; } };
+  // Each entry is `<id> blob <size>`, the bytes, a line end. Every distinct queue is read once.
+  const bytes = Buffer.from(git(root, ['cat-file', '--batch'], [], queues.map(([id]) => `${id}\n`).join('')) ?? '', 'utf8');
+  const open = new Set();
+  for (let at = 0; at < bytes.length;) {
+    const end = bytes.indexOf(10, at);
+    const [id, , size] = bytes.toString('utf8', at, end).split(' ');
+    if (!finished(bytes.toString('utf8', end + 1, end + 1 + Number(size)))) open.add(id);
+    at = end + 2 + Number(size);
+  }
+  const wanted = refs.flatMap(ref => [...new Set(queues.filter(([id]) => open.has(id)).map(([, file]) => file))].map(file => [ref, file]));
+  const found = (git(root, ['cat-file', '--batch-check=%(objectname)'], [], wanted.map(([ref, file]) => `${ref}:${file}\n`).join('')) ?? '').split('\n');
+  return [...new Set(wanted.filter((_, index) => open.has(found[index])).map(([ref]) => ref.replace(/^refs\/(?:heads|remotes)\//, '')))];
+}
+
 /** Files that Git ignores by a rule for the old place only: after the move `git add` would take them. A rule inside the folder moves with it. */
 function exposedFiles(root, moves) {
   return moves.filter(move => move.exists).flatMap(({ from, to }) => {
@@ -204,15 +257,16 @@ function exposedFiles(root, moves) {
   });
 }
 
-/** What the move does, and why it cannot run (`problems`). Writes nothing. `edits` holds each file's bytes before and its text after. */
-export function planMove(root) {
+/** What the move does, and why it cannot run (`problems`). Writes nothing. `branches` also looks for open queues on other branches; an offer leaves that out. `edits` holds each file's bytes before and its text after. */
+export function planMove(root, { branches = false } = {}) {
   const config = readConfig(root);
   const target = defaults.paths;
   const moves = workKeys.filter(key => config.paths[key] !== target[key]).map(key => ({ key, from: config.paths[key], to: target[key], exists: existsSync(path.join(root, config.paths[key])), fold: foldsCase(root, config.paths[key]) }));
   const paths = Object.fromEntries(workKeys.map(key => [key, target[key]]));
   // joycraft.yaml names the new folder, but only the old one is there: a move stopped halfway, or the old one is the project's.
-  const unfinished = config.source === null ? [] : workKeys.filter(key => config.paths[key] === target[key] && !lstat(path.join(root, target[key])) && existsSync(path.join(root, legacyPaths[key])))
-    .map(key => ({ key, from: legacyPaths[key], to: target[key], queued: key === 'features' ? queuesIn(root, legacyPaths[key]) : [] }));
+  const unfinished = config.source === null ? [] : workKeys.filter(key => config.paths[key] === target[key] && existsSync(path.join(root, legacyPaths[key])))
+    .map(key => ({ key, from: legacyPaths[key], to: target[key], there: Boolean(lstat(path.join(root, target[key]))), queued: key === 'features' ? queuesIn(root, legacyPaths[key]) : [] }))
+    .filter(item => !item.there || item.queued.length);
   if (!moves.length) return { moves, files: [], others: [], problems: [], paths, edits: [], unfinished };
   const problems = [];
   const real = place => { try { return realpathSync.native(path.join(root, place)); } catch { return null; } };
@@ -222,6 +276,12 @@ export function planMove(root) {
     else if (lstat(path.join(root, move.to))) {
       problems.push(move.exists ? `${move.to} already exists; move or merge it by hand first.`
         : `${move.to} exists and ${move.from} does not: an earlier move may have stopped halfway. Check git status, move ${move.to} back to ${move.from}, then run this again.`);
+    } else {
+      // The index can hold a file that is not on the disk, as its only copy: a move would replace it.
+      const parent = path.posix.dirname(move.to);
+      const held = [...new Set((git(root, ['ls-files', '-z', '--', `:(literal,icase)${parent}`]) ?? '').split('\0'))]
+        .filter(file => { const name = file.toLowerCase(); return name === parent || name === move.to || name.startsWith(`${move.to}/`); });
+      if (held.length) problems.push(`Git already tracks files where ${move.to} would go, but they are not on the disk: ${held.slice(0, 5).join(', ')}${held.length > 5 ? ', …' : ''}. Bring them back to the disk or commit what you want to keep, then move the folder by hand.`);
     }
     const source = notPlain(root, move.from);
     if (source) problems.push(source);
@@ -230,12 +290,10 @@ export function planMove(root) {
   const queued = queuesIn(root, config.paths.features);
   if (queued.length) problems.push(`These features have a spec queue, which records file paths: ${queued.join(', ')}. Archive them at session end first.`);
   // A merge after the move would bring such a queue back in the old folder, with the old paths in it.
-  const branches = (git(root, ['for-each-ref', '--no-merged=HEAD', '--format=%(refname:short)%09%(symref)', 'refs/heads', 'refs/remotes']) ?? '').split('\n')
-    .filter(line => line.endsWith('\t')).map(line => line.trim())
-    .filter(ref => (git(root, ['ls-tree', '-r', '--name-only', ref, '--', config.paths.features]) ?? '').split('\n').some(file => file.endsWith(`/${queueName}`)));
-  if (branches.length) problems.push(`These branches have an open spec queue in ${config.paths.features}: ${branches.join(', ')}. Archive each feature on its branch and merge it first. If nobody needs a branch any more, ask the user what to do with it.`);
+  const held = branches ? openBranches(root, config.paths.features) : [];
+  if (held.length) problems.push(`These branches have an open spec queue in ${config.paths.features}: ${held.join(', ')}. Archive each feature on its branch and merge it first. If nobody needs a branch any more, ask the user what to do with it.`);
   const moved = moves.map(({ from, to, fold }) => ({ from, to, fold }));
-  const broken = brokenLinks(root, moved);
+  const broken = brokenLinks(root, moved.filter((_, index) => moves[index].exists));
   if (broken.length) problems.push(`The move would break ${broken.length === 1 ? 'this symbolic link' : 'these symbolic links'}: ${broken.slice(0, 5).join(', ')}${broken.length > 5 ? ', …' : ''}. Change or remove ${broken.length === 1 ? 'it' : 'them'} first.`);
 
   const files = [], edits = [];
@@ -267,7 +325,7 @@ export function planMove(root) {
     if (lines) files.push({ path: movedPath(file, moved), lines });
   }
   const others = references(root, config, moved, new Set([...entryFiles, configFile, ...pages]));
-  return { moves, files, others, exposed: exposedFiles(root, moves), problems: [...new Set(problems)], paths, edits, unfinished };
+  return { moves, files, others, exposed: exposedFiles(root, moves), hidden: hiddenFiles(root, moves), problems: [...new Set(problems)], paths, edits, unfinished };
 }
 
 const listLimit = 40;
@@ -291,8 +349,8 @@ function otherLines(others, features) {
 
 /** The plan as lines a person reads. */
 export function formatMove(plan) {
-  const unfinished = (plan.unfinished ?? []).flatMap(({ from, to, queued }) => [
-    `${configFile} says ${to}, which does not exist, but ${from} does.`,
+  const unfinished = (plan.unfinished ?? []).flatMap(({ from, to, there, queued }) => [
+    there ? `${configFile} says ${to}, but ${from} has a feature too.` : `${configFile} says ${to}, which does not exist, but ${from} does.`,
     queued.length ? `  It holds a feature with a spec queue: ${queued.join(', ')}. A branch from before the move brought it back. Do not move it, because the queue records its paths. Archive it on that branch as it was before the merge, then merge again.`
       : `  If an earlier move stopped halfway, move ${from} to ${to} with git mv (make the folder ${path.posix.dirname(to)} first), then run this again. If ${from} is your own folder, leave it.`,
   ]);
@@ -309,6 +367,7 @@ export function formatMove(plan) {
       ...otherLines(plan.others, plan.paths.features).map(file => `    ${file}`),
     ] : []),
     ...(plan.exposed?.length ? [`  Git ignores ${plan.exposed.length} file(s) now, but not at the new place. Add an ignore rule for them before you commit: ${plan.exposed.slice(0, 10).join(', ')}${plan.exposed.length > 10 ? ', …' : ''}`] : []),
+    ...(plan.hidden?.length ? [`  Git would ignore ${plan.hidden.length} file(s) at the new place, so git status would not show them. Change the ignore rule, or add them to Git first: ${plan.hidden.slice(0, 10).join(', ')}${plan.hidden.length > 10 ? ', …' : ''}`] : []),
     '  Archived features keep their old paths: they are history. Nothing is committed.',
     ...plan.problems.map(problem => `  Cannot move: ${problem}`),
   ];
@@ -316,19 +375,25 @@ export function formatMove(plan) {
 
 /** Move the folders and rewrite the lines the plan lists. Refuses when the plan has a problem; a failure on the way is undone. */
 export function applyMove(root) {
-  const plan = planMove(root);
+  const plan = planMove(root, { branches: true });
   requireValue(plan.problems.length === 0, `layout.mjs move stopped; nothing moved.\n${plan.problems.map(problem => `- ${problem}`).join('\n')}`);
   if (!plan.moves.length) return plan;
   const at = file => path.join(root, file);
   // A plain rename is only for a folder with no tracked file: after it, Git would not know that a tracked page moved.
   const moveFolder = (from, to, fold) => {
-    const tracked = git(root, ['ls-files', '--', `:(literal${fold ? ',icase' : ''})${from}`]);
+    const tracked = git(root, ['ls-files', '-z', '--', `:(literal${fold ? ',icase' : ''})${from}`]);
     if (tracked === null && lstat(at('.git'))) throw new Error('Git cannot read this repository. Run git status to see why.');
-    if (!tracked) { renameSync(at(from), at(to)); return; }
-    try { execFileSync('git', ['mv', '--', from, to], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); }
-    catch (error) { throw new Error(`git mv ${from} ${to} failed: ${String(error.stderr || error.message).trim()}`); }
+    if (!tracked) { renameSync(at(from), at(to)); return from; }
+    // On a disk that ignores letter case, Git still wants the name in its index: `Docs/features`.
+    const names = [...new Set(tracked.split('\0').filter(Boolean).map(file => file.slice(0, from.length)))];
+    if (names.length > 1) throw new Error(`Git tracks this folder under more than one name: ${names.join(', ')}. Give it one name first.`);
+    try { execFileSync('git', ['mv', '--', names[0], to], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }); }
+    catch (error) { throw new Error(`git mv ${names[0]} ${to} failed: ${String(error.stderr || error.message).trim()}`); }
+    return names[0];
   };
   const mapped = mapTargets(root);
+  const wiring = () => { const counts = {}; for (const { check } of checkWiring(root).findings) counts[check] = (counts[check] ?? 0) + 1; return counts; };
+  const wired = wiring();
   // A write that never started leaves nothing to put back.
   const restore = (file, before) => {
     if (before === null) rmSync(at(file), { force: true });
@@ -344,8 +409,9 @@ export function applyMove(root) {
     for (const { from, to, fold } of plan.moves.filter(item => item.exists)) {
       const parent = path.posix.dirname(to);
       if (!existsSync(at(parent))) { undo.push([parent, () => { if (existsSync(at(parent))) rmdirSync(at(parent)); }]); mkdirSync(at(parent)); }
-      undo.push([to, () => { if (!existsSync(at(from)) && existsSync(at(to))) moveFolder(to, from); }]);
-      moveFolder(from, to, fold);
+      let source = from;
+      undo.push([to, () => { if (!existsSync(at(from)) && existsSync(at(to))) moveFolder(to, source); }]);
+      source = moveFolder(from, to, fold);
     }
     // Every Context Map link that led to a page before must still lead to one.
     const after = mapTargets(root);
@@ -354,6 +420,9 @@ export function applyMove(root) {
     const { before, text } = plan.edits.find(edit => edit.file === configFile);
     undo.push([configFile, () => restore(configFile, before)]);
     writeFileSync(at(configFile), text);
+    // An agent must still reach everything it reached before, also through a link nobody listed.
+    const worse = Object.entries(wiring()).filter(([check, count]) => count > (wired[check] ?? 0)).map(([check]) => check);
+    if (worse.length) throw new Error(`The entry files would no longer lead agents to the rules (${worse.join(', ')}). Run node .joycraft/runtime/wiring.mjs, and check each link that AGENTS.md or CLAUDE.md goes through.`);
   } catch (error) {
     const left = [];
     for (const [file, back] of undo.reverse()) { try { back(); } catch (failure) { left.push(`- ${file}: ${failure.message}`); } }
@@ -382,14 +451,14 @@ export async function main(argv = process.argv.slice(2)) {
   const at = args.indexOf('--root');
   const root = path.resolve(at === -1 ? '.' : (args.splice(at, 2)[1] ?? '.'));
   requireValue(args[0] === 'move' && args.length <= 2 && (args.length === 1 || ['--yes', '--decline'].includes(args[1])), usage);
-  if (args[1] === '--decline') { process.stdout.write('Kept the current folders; update will not offer the move again.\n'); return declineMove(root); }
+  if (args[1] === '--decline') { const result = declineMove(root); process.stdout.write('Kept the current folders; update will not offer the move again.\n'); return result; }
   if (args[1] === '--yes') {
     const result = applyMove(root);
     process.stdout.write(`${formatMove(result).join('\n')}\n${result.applied ? 'Moved. Review with git status, run node .joycraft/runtime/wiring.mjs, then commit.\n' : ''}`);
     if (result.unfinished.length) process.exitCode = 1;
     return result;
   }
-  const plan = planMove(root);
+  const plan = planMove(root, { branches: true });
   process.stdout.write(`${formatMove(plan).join('\n')}\n${plan.moves.length && !plan.problems.length ? 'Run with --yes to move, or --decline to keep the folders where they are.\n' : ''}`);
   if (plan.problems.length || plan.unfinished.length) process.exitCode = 1;
   return plan;
