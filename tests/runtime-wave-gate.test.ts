@@ -254,6 +254,22 @@ describe('spec 27 delivery polish', () => {
     expect(notAncestor.stderr.trim()).toBe('gate-receipt-stale');
   }, 30000);
 
+  it('[AC:r4-delivery-subfolder] in a project below the repository root a docs commit keeps the receipt; a change in another package does not', () => {
+    const { root: top, first } = deliveryFixture();
+    const root = join(top, 'apps/web');
+    put(join(root, '.gitignore'), 'receipts/\n');
+    put(join(root, 'joycraft.yaml'), 'tests:\n  gate: node gate.mjs\n');
+    git(top, 'add', '.'); git(top, 'commit', '-q', '-m', 'web');
+    footer(root, 'green.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: git(top, 'rev-parse', 'HEAD'), dirty: false });
+    put(join(root, 'joycraft/archive/x/brief.md'), '# X\n');
+    git(top, 'add', '.'); git(top, 'commit', '-q', '-m', 'docs: archive x');
+    const pushed = push(root, first, ['--gate-receipt', 'receipts/green.log']);
+    expect(pushed.status, pushed.stderr).toBe(0);
+    put(join(top, 'joycraft/archive/x/brief.md'), '# Other package\n');
+    git(top, 'add', '.'); git(top, 'commit', '-q', '-m', 'other');
+    expect(push(root, first, ['--gate-receipt', 'receipts/green.log']).stderr).toContain('gate-receipt-stale');
+  });
+
   it('[review-27-7] only Markdown and JSON under the docs root, or a non-symlink record file in a feature or archive folder, keeps an old receipt', () => {
     const cases: Array<[string, (root: string) => void, number]> = [
       ['context record', root => put(join(root, 'docs/context/log.md'), 'x\n'), 0],

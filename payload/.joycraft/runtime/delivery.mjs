@@ -6,7 +6,7 @@ import { isMainModule } from './main.mjs';
  */
 import { createHash } from 'node:crypto';
 import { realpathSync } from 'node:fs';
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, lstat, readFile, readlink, rm, stat, writeFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep, win32 } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -65,7 +65,11 @@ async function committedJson(root, base, head) {
 async function trackedManifest(root) {
   const paths = (await git(root, ['ls-files', '-z'])).toString('utf8').split('\0').filter(Boolean);
   const entries = [];
-  for (const path of paths) entries.push([path, digest(await readFile(join(root, path)))]);
+  for (const path of paths) {
+    // A link counts by its own text, also when it leads nowhere. The index tree already holds a submodule's commit.
+    const info = await lstat(join(root, path));
+    entries.push([path, info.isSymbolicLink() ? `link ${await readlink(join(root, path))}` : info.isDirectory() ? 'submodule' : digest(await readFile(join(root, path)))]);
+  }
   return digest(JSON.stringify(entries));
 }
 
@@ -161,14 +165,17 @@ async function docsOnlySince(root, revision, head) {
   if (unsafe(docs)) return false;
   const records = [paths.features, paths.archive].filter(folder => !unsafe(folder));
   // --raw -z gives ":<old mode> <new mode> <old blob> <new blob> <status>\0<path>\0" per change.
+  // The paths are from the top of the repository, which can be above the project.
+  const prefix = await gitText(root, ['rev-parse', '--show-prefix']);
   const fields = (await git(root, ['diff', '--raw', '--no-renames', '-z', revision, head, '--'])).toString('utf8').split('\0');
   const changes = [];
   for (let index = 0; index + 1 < fields.length; index += 2) {
     if (!fields[index].startsWith(':')) return false;
     const [oldMode, newMode] = fields[index].slice(1).split(' ');
-    changes.push({ modes: [oldMode, newMode], path: fields[index + 1] });
+    changes.push({ modes: [oldMode, newMode], path: fields[index + 1].startsWith(prefix) ? fields[index + 1].slice(prefix.length) : null });
   }
   return changes.every(({ modes, path }) => {
+    if (path === null) return false;
     if (!modes.every(mode => mode === '000000' || mode === '100644' || mode === '100755')) return false;
     if (!path.startsWith(`${docs}/`)) return false;
     if (manifest.test(path.split('/').at(-1))) return false;
