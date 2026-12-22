@@ -224,11 +224,12 @@ describe('council isolation per host', () => {
     expect(own.members[0].runAs).toBe('subagent');
   });
 
-  it('[AC:r4-tmpdir] with an unusual TMPDIR, a member may not read the other members\' copies', async () => {
+  it('[AC:r4-tmpdir] with an unusual TMPDIR, a member may not read the other members\' copies or another run', async () => {
     const { memberLaunch } = await import(councilPath);
     const plan = memberLaunch({ ...base, workdir: '/opt/ci/run/work/m', scratch: '/opt/ci/run/home/m', tmp: '/opt/ci/run', member: { host: 'claude' }, cliPath: '/opt/bin/claude', env: leaky });
     const rules = plan.profile.split('\n').filter((line: string) => line.includes('file-read-data'));
-    expect(rules[0]).toMatch(/^\(deny .*\(subpath "\/opt\/ci\/run"\)/);
+    // The whole temp folder, so another council run in it stays unread too.
+    expect(rules[0]).toMatch(/^\(deny .*\(subpath "\/opt\/ci"\)/);
     expect(rules[1]).toMatch(/^\(allow .*\(subpath "\/opt\/ci\/run\/work\/m"\)/);
   });
 
@@ -378,7 +379,27 @@ describe('council secrets', () => {
     expect(diff).toContain('TOKEN=placeholder');
     expect(diff).not.toContain('LEAK');
     expect(result.leftOut).toEqual(['.dev.vars', '.env.production', 'old.tfvars', 'settings.txt']);
-    expect(readFileSync(join(tmp, 'work/codex/TASK.md'), 'utf8')).toContain('Left out of changes.diff because they may hold secrets: .dev.vars');
+    expect(readFileSync(join(tmp, 'work/codex/TASK.md'), 'utf8')).toContain('Left out of the packet because they may hold secrets: .dev.vars');
+  });
+
+  it('[AC:r5-left-out] a file with a secret-looking name is left out and named, and the council goes on; alone, it stops', async () => {
+    const { prepare } = await import(councilPath);
+    const root = project();
+    const held = ['public/locales/en/auth.json', 'public/locales/en/forgot-password.json'];
+    for (const file of held) put(join(root, file), '{"title":"HELD"}\n');
+    put(join(root, 'public/locales/en/home.json'), '{"title":"Home"}\n');
+    const options = { root, stage: 'code', host: 'claude', env: { PATH: `${fakeBin()}:${process.env.PATH}` }, ...darwin };
+    for (const files of [['src/store.ts', ...held], ['src/store.ts', 'public']]) {
+      const result = prepare({ ...options, files });
+      const { tmp } = JSON.parse(readFileSync(join(root, result.runDir, 'run.json'), 'utf8'));
+      dirs.push(tmp);
+      expect(result.leftOut).toEqual(held);
+      expect(result.plan.join('\n')).toContain(`Left out, because the name looks like a secret or a connector config: ${held.join(', ')}.`);
+      expect(readFileSync(join(tmp, 'packet/TASK.md'), 'utf8')).toContain(`Left out of the packet because they may hold secrets: ${held.join(', ')}.`);
+      expect(result.files).toContain('INPUTS/src/store.ts');
+      expect(readdirSync(tmp, { recursive: true }).map(String).filter(file => /auth\.json|forgot-password/.test(file) && file.includes('INPUTS'))).toEqual([]);
+    }
+    expect(() => prepare({ ...options, files: held })).toThrow(/Nothing to review: .*auth\.json.* looks like a secret/);
   });
 
   it('[AC:r3-secrets] knows the other common secret names, and lets ordinary files through', async () => {

@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import installInventory from '../src/data/install-inventory.json';
 import { applyInstall, planInstall, readManifest, recoverInstall } from '../src/install-v1.js';
-import { detectGuard, GUARD_LIST, GUARD_SCRIPT, withoutGuard } from '../src/legacy-guard.js';
+import { detectGuard, guardEntries, GUARD_LIST, GUARD_SCRIPT, withoutGuard } from '../src/legacy-guard.js';
 import { migrateLegacy, planLegacy } from '../src/legacy-07.js';
 import { sha256 } from '../src/payload.js';
 
@@ -147,6 +147,13 @@ describe('legacy-guard-retire spec 1', () => {
   it('[AC:remove] withoutGuard drops emptied groups and events and keeps everything else', () => {
     const text = JSON.stringify({ model: 'x', hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: GUARD_SCRIPT }] }] } });
     expect(JSON.parse(withoutGuard(text))).toEqual({ model: 'x' });
+  });
+
+  it('[AC:r5-backslash] a guard entry written with backslashes is found and removed; another hook stays', () => {
+    const windows = { type: 'command', command: 'bash ".\\.claude\\hooks\\joycraft\\block-dangerous.sh"' };
+    const text = JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [windows, OTHER_HOOK] }] } });
+    expect(guardEntries(text)).toBe(1);
+    expect(JSON.parse(withoutGuard(text)).hooks.PreToolUse).toEqual([{ matcher: 'Bash', hooks: [OTHER_HOOK] }]);
   });
 
   it('[AC:r4-bom] remove also works on settings with a byte order mark, and keeps the mark', () => {

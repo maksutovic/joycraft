@@ -188,11 +188,11 @@ export function emptySettings(text: string): boolean {
  * project hooks gains it, unless the user took it out after Joycraft added it
  * (`previous` lists where Joycraft added it; an older install lists nothing).
  * A host the run removes loses it. A linked file, one that is not plain JSON and one in a
- * read-only folder (`readOnly`) are left as they are. With `foreign`, the project has its own
- * file at the script's path: Joycraft registers no hook for it.
+ * read-only folder (`readOnly`) are left as they are. `foreign` names a file of the project in the place of the
+ * script, or of the skill the hook names: Joycraft registers no hook then.
  */
 export function planRouteHooks(read: (path: string) => string | null, hosts: readonly Host[], removedHosts: readonly Host[], previous?: readonly string[],
-  { foreign = false, readOnly = [] as readonly string[], previousEmpty = {} as Record<string, EmptyContainer> } = {}): HookPlan {
+  { foreign = (() => null) as (host: Host) => string | null, readOnly = [] as readonly string[], previousEmpty = {} as Record<string, EmptyContainer> } = {}): HookPlan {
   const changes: HookChange[] = []; const skipped: HookPlan['skipped'] = []; const paths: string[] = [];
   const empty: Record<string, EmptyContainer> = {};
   const locked = 'it is in a read-only folder (paths.readOnly in joycraft.yaml)';
@@ -206,9 +206,10 @@ export function planRouteHooks(read: (path: string) => string | null, hosts: rea
       if (readOnly.includes(target.path)) throw new Error(locked);
       text = read(target.path);
       if (text !== null) parse(text, target.path);
-      if (foreign) {
+      const own = foreign(host);
+      if (own) {
         if (hasRouteHook(text)) changes.push({ path: target.path, host, kind: 'remove', keep: previousEmpty[target.path] });
-        throw new Error(`the project has its own ${ROUTE_HOOK_SCRIPT}, and Joycraft does not register a script it did not install. To get the hook, rename your file and run update`);
+        throw new Error(`the project has its own ${own}, and ${own === ROUTE_HOOK_SCRIPT ? 'Joycraft does not register a script it did not install' : 'the hook would send your agent to it'}. To get the hook, move that file and run update`);
       }
     } catch (error) {
       skipped.push({ path: target.path, reason: `Joycraft's optional prompt hook was not added: ${skipReason(error as Error, target.path)}. Everything else works without it` });
