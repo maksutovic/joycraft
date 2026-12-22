@@ -113,5 +113,6 @@ Your agent runs these. They are here for reference and for CI:
 
 Use `--plan --json` with `init` or `update` to preview the install. Run
 `--recover` separately. It restores an interrupted operation and refuses
-`--plan`. If a file path passes through a symbolic link or a recovery record
+`--plan`. It copies any file it does not recognize before it restores it, and prints
+where the copy is. If a file path passes through a symbolic link or a recovery record
 names an unexpected file, inspect the affected paths before retrying.

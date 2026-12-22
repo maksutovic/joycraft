@@ -133,7 +133,15 @@ archive readiness.
   13 minutes in trials.
 - `rollback` and `update --recover` keep what you changed in a settings file after
   the install, and take out only Joycraft's part. `--recover` also covers
-  `AGENTS.md` and `joycraft.yaml`.
+  `AGENTS.md` and `joycraft.yaml`. It first copies each file that changed in a way
+  it does not recognize, and names the copies. Rollback of a 0.7 migration puts the
+  0.7 hooks back, and refuses an incomplete backup before it changes anything.
+- `init` and `update` stop before any write when `joycraft.yaml` is not valid or
+  cannot be edited. The message names what to change.
+- Files that are not UTF-8 are edited without a change to your other bytes, or left
+  alone with a message.
+- A project with its own `.joycraft/runtime/route-hint.mjs` gets no prompt hook. The
+  output says so.
 - With `--json`, `init` and `update` print one JSON object for every stop, with
   `status` and `exitCode`.
 - A new install keeps Joycraft's working files in `joycraft/features`,
@@ -180,7 +188,8 @@ archive readiness.
   read-only page does not already state the project's purpose.
 - To go back, take `paths.readOnly` and any `council:` section out of
   `joycraft.yaml`, because the 1.14.3 scripts stop on them. Then run
-  `npx joycraft@1.14.3 update . --yes`. 1.x receives no more releases.
+  `npx joycraft@1.14.3 update . --yes`. The entry that names `route-hint.mjs` in your
+  settings does nothing after that; you can delete it. 1.x receives no more releases.
   In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
   `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.
 
