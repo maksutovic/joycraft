@@ -7,10 +7,12 @@ import { archiveFeature, archivedPaths } from './archive.mjs';
 import { promiseChecks, tidyVerify } from './cleanup.mjs';
 import { configFile, legacyPaths, readConfig, readOnlyChange, readOnlyRefusal, workPaths } from './config.mjs';
 import { readLease, release, shellQuote } from './coordinator.mjs';
+import { visibleReports } from './completion.mjs';
 import { templateArgv } from './dispatch-start.mjs';
 import { commandSpawn, evidenceEnv } from './evidence.mjs';
+import { readLedger } from './follow-ups.mjs';
 import { checkGates } from './gate.mjs';
-import { briefDecisionRecords, parseJson, readLocal } from './identity.mjs';
+import { briefDecisionRecords, parseJson, readLocal, sha256 } from './identity.mjs';
 import { gitState } from './kickoff.mjs';
 import { reviewLoopRange } from './review-tools.mjs';
 import { isFolder, projectStatus } from './status.mjs';
@@ -467,7 +469,13 @@ function openQuestions(root, folder, questions) {
     const options = (Array.isArray(record.options) ? record.options : []).map(option => option?.label ?? option?.value ?? option).filter(option => typeof option === 'string');
     return `- ${record.question ?? record.id}${record.context ? ` ${record.context}` : ''}${options.length ? ` Options: ${options.join('; ')}.` : ''}`;
   });
-  return [...lines, ...questions.map(item => `- ${item.summary} (${item.class} ${item.id} on spec ${item.specId}: ${item.class === 'follow-up' ? 'fix or record it first; ask only if no fix is safe' : 'give the options'})`)];
+  // A follow-up is the agent's own work first, unless it waits for one of the decisions above.
+  const named = item => `- ${item.summary} (${item.class} ${item.id} on spec ${item.specId})`;
+  const user = [...lines, ...questions.filter(item => item.class !== 'follow-up').map(named)];
+  const own = questions.filter(item => item.class === 'follow-up' && (!item.decision || item.decision.answer !== null)).map(named);
+  return [...(user.length ? ['Only the user can answer the following. When you stop here, end your final message with each question and its options, in plain words, also when you asked it earlier:', ...user] : []),
+    ...(lines.length ? ['Say also: answer before this branch is merged. A squash merge drops the reviewed brief from the history, and the feature then closes only as unverified.'] : []),
+    ...(own.length ? ['Handle these yourself first. If you stop with one left, say so in your final message:', ...own] : [])];
 }
 
 /** Every reason to stop a feature close, found before any change. */
@@ -512,11 +520,14 @@ function featureProblems(root, options, paths, git) {
     else found.push(failure.message);
   }
   for (const item of status.questions) {
-    const answer = item.class === 'follow-up'
+    const answer = item.decision ? item.decision.answer === null ? `It waits for the user's answer to ${item.decision.id}.`
+      : `The user answered ${item.decision.id}: ${item.decision.answer}. When that asks for a change, append a fix spec, complete it and record it with node .joycraft/runtime/follow-ups.mjs --queue ${queuePath} --spec ${item.specId} --finding ${item.id} --fixed <spec>. When it asks for none, record --decided ${item.decision.id} again.`
+      : item.class === 'follow-up'
       ? `Record it with node .joycraft/runtime/follow-ups.mjs --queue ${queuePath} --spec ${item.specId} --finding ${item.id} and one of: --fixed <spec> after a fix spec, always for a security or data-loss problem; --deferred <assumption> --risk none when it is outside the spec or its recommended answer keeps the user's request (no question); --dismissed <reason> when it is not a defect; or, only for a security or data-loss problem with no safe fix, ask the user and give --decided <decision>.`
       : 'Ask the user, then follow the session-end steps.';
     found.push(`Status question on spec ${item.specId} (${item.class} ${item.id}): ${item.summary} ${answer}`);
   }
+  for (const item of status.unreadDecisions ?? []) found.push(`${item.path}: ${item.reason}. Repair it, so its open decisions can be read.`);
   const ask = openQuestions(root, folder, status.questions);
   try {
     const lease = readLease(root, queue.feature);
@@ -555,6 +566,29 @@ function acceptedFindings(root, spec) {
   } catch { return []; }
 }
 
+/** What became of each follow-up that was not deferred: the agent chose each outcome, so the close names it. A finding
+ * of an earlier review that the accepted one leaves out is named too: nothing records whether it was fixed. */
+function settledFindings(root, queuePath, folder, specs) {
+  const { entries } = readLedger(root, queuePath);
+  let decisions = [];
+  try { decisions = briefDecisionRecords(readLocal(root, `${folder}/brief.md`), `${folder}/brief.md`); } catch { /* the archive check names an unreadable brief */ }
+  return specs.filter(spec => spec.acceptedReport).flatMap(spec => {
+    const reports = visibleReports({ root, queuePath, specId: spec.id });
+    const current = reports.filter(item => item.path === spec.acceptedReport.path).flatMap(item => item.report.findings ?? []).map(item => item?.summary);
+    const seen = new Set();
+    return reports.flatMap(({ path: file, report }) => (report.findings ?? []).filter(item => item?.class === 'follow-up' && item.summary).flatMap(item => {
+      const own = file === spec.acceptedReport.path, digest = sha256(readLocal(root, file));
+      const entry = entries.findLast(each => String(each.spec) === String(spec.id) && each.finding === item.id && (each.report === undefined ? own : each.report === digest));
+      if (entry?.outcome === 'deferred' || (!own && !entry && (current.includes(item.summary) || seen.has(item.summary)))) return [];
+      seen.add(item.summary);
+      const answer = entry?.outcome === 'decided' ? decisions.find(record => record?.id === entry.by)?.answer : null;
+      const [word, why] = entry?.outcome === 'dismissed' ? ['Dismissed', entry.reason] : entry?.outcome === 'decided' ? ['Decided', `${entry.by}: ${answer}`]
+        : entry?.outcome === 'fixed' ? ['Fixed', `by spec ${entry.by}`] : ['Open at review', 'from an earlier review; the accepted one does not name it'];
+      return [`${word}: spec ${spec.id} ${item.id}: ${item.summary} | ${why}`];
+    }));
+  });
+}
+
 /** Commit everything changed in the tree, when anything is. Returns the short hash or null. */
 function commitAll(root, message, refused) {
   if (!run(root, ['status', '--porcelain', '--untracked-files=all', '--', '.'])) return null;
@@ -572,7 +606,7 @@ export function closeFeature(argv) {
   const root = realpathSync(path.resolve(options.root));
   const paths = workPaths(root);
   const found = featureProblems(root, options, paths, gitState(root).git);
-  if (found.problems.length) throw new Refusal(`Close stopped: nothing was changed.\n${found.problems.map(problem => `- ${problem}`).join('\n')}\nFix these, or use the session-end steps.${found.ask?.length ? `\n\nOnly the user can answer the following. When you stop here, end your final message with each question and its options, in plain words, also when you asked it earlier:\n${found.ask.join('\n')}` : ''}`);
+  if (found.problems.length) throw new Refusal(`Close stopped: nothing was changed.\n${found.problems.map(problem => `- ${problem}`).join('\n')}\nFix these, or use the session-end steps.${found.ask?.length ? `\n\n${found.ask.join('\n')}` : ''}`);
   const { folder, queuePath, queue, specs, attestation, namedTests } = found;
   const commits = [];
   const notes = found.recheck.map(item => {
@@ -586,6 +620,10 @@ export function closeFeature(argv) {
   // The ledger cannot say that a finding from before a reopen was fixed since, so that line claims only the review.
   const open = found.deferred.map(item => `${item.reopened ? 'Open at review' : 'Not fixed'}: spec ${item.specId} ${item.finding}: ${item.summary ?? 'its accepted report says what was found'} | ${item.assumption}`);
   open.push(...specs.flatMap(spec => acceptedFindings(root, spec)));
+  const settled = settledFindings(root, queuePath, folder, specs);
+  open.push(...settled.filter(line => line.startsWith('Open at review')));
+  const handled = settled.filter(line => !line.startsWith('Open at review'));
+  if (handled.length) notes.push(...handled, 'Tell the user each "Fixed", "Decided" or "Dismissed" line that names a security or data-loss problem, with its danger.');
   if (open.length) notes.unshift(...open, 'Tell the user each "Not fixed" line, and each "Open at review" line that no later spec fixed. Ask before the push if one is a security or data-loss risk.');
   const step = (name, action) => {
     try { return action(); } catch (error) {

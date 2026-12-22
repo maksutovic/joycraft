@@ -143,7 +143,7 @@ describe('reviewer checks (sl3-07)', () => {
   });
 
   it('[AC:sl3-07-reproduced] a reproduced defect blocks and is never a follow-up', () => {
-    expect(verify).toContain('that you reproduced (command, exit status, what you saw). A reproduced defect is never a `follow-up`.');
+    expect(verify).toContain('that you reproduced (command, exit status, what you saw). A reproduced defect is never a `follow-up`, with one exception: a security or data-loss problem outside the changed code is always a `follow-up`, never a `note`, with its danger in `summary`.');
     expect(verify).toContain("A defect inside a criterion's scope that a user would hit blocks the spec");
     expect(verify).not.toContain('A probe outside the named checks');
   });

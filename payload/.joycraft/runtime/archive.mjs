@@ -120,9 +120,11 @@ function briefAmendments(root, source, briefPath, later) {
     try {
       const old = splitBriefDecisions(before, briefPath), now = splitBriefDecisions(after, briefPath);
       const same = new Map(now.records.map(record => [record.id, record]));
-      return old.rest === now.rest && old.records.every(record => {
+      // Only the answer of a decision that waited for one may change: not its question, its options or an earlier "no".
+      const asked = ({ status, answer, note, ...rest }) => canonical(rest);
+      return old.rest === now.rest && same.size === now.records.length && old.records.every(record => {
         const kept = same.get(record.id);
-        return kept !== undefined && (canonical(kept) === canonical(record) || (!isDecisionAnswered(record) && kept.question === record.question));
+        return kept !== undefined && (canonical(kept) === canonical(record) || (['open', 'assigned'].includes(record.status) && !isDecisionAnswered(record) && asked(kept) === asked(record)));
       });
     } catch { return false; }
   };
@@ -135,7 +137,7 @@ function briefAmendments(root, source, briefPath, later) {
   const hashAt = revision => { const bytes = committedBytes(root, revision, briefPath); return bytes === null ? null : sha256(bytes); };
   const entryFor = commit => `${commit} (fromSha256 ${hashAt(`${commit}^`)}, toSha256 ${hashAt(commit)})`;
   const howTo = 'with the answered owner decision that authorized it, as .joycraft/references/archive.md shows for brief-amendments.json';
-  requireValue(existsSync(localPath(root, recordPath, true)), `${changed} (no ${recordPath} records its amendments; add one entry for each later brief commit, ${howTo}: ${later.map(entryFor).join('; ')})`);
+  requireValue(existsSync(localPath(root, recordPath, true)), `${changed} (no ${recordPath} records its amendments; add one entry for each later brief commit, ${howTo}: ${later.map(entryFor).join('; ')}). While that decision is open, wait for the user's answer. Never add a decision that nobody asked`);
   const record = parseJson(readLocal(root, recordPath), recordPath);
   requireValue(isObject(record) && record.schemaVersion === 1 && record.kind === 'joycraft-brief-amendments' && record.brief === briefPath && Array.isArray(record.amendments), `Brief amendment record is malformed: ${recordPath}`);
   const decisions = briefDecisionRecords(readLocal(root, briefPath), briefPath);
@@ -208,7 +210,7 @@ export function historicalRequirement(root, source, input, project, normalizatio
     // Older versions can predate the selected heading or decision. They are not matches.
     try { return bytes !== null && sha256(project(bytes)) === input.sha256; } catch { return false; }
   });
-  requireValue(accepted !== undefined, `${changed} (no committed version matches the accepted bytes)`);
+  requireValue(accepted !== undefined, `${changed} (no committed version matches the accepted bytes). A squash merge or another rewrite of the history drops that version, and no new review brings it back. Tell the user. On their yes, run archive.mjs archive with --as-is, as .joycraft/references/archive.md shows`);
   const later = gitIn(root, ['log', '--full-history', '--topo-order', '--format=%H', '--reverse', `${accepted}..HEAD`, '--', input.path]).split('\n').filter(Boolean);
   const raw = committedBytes(root, accepted, input.path);
   const record = { path: input.path, normalization: input.normalization ?? 'none', ...(input.scope !== undefined ? { scope: input.scope } : {}), acceptedSha256: input.sha256, acceptedCommit: accepted, restoredSha256: sha256(raw), laterCommits: later };
@@ -436,6 +438,13 @@ export function previewArchiveFeature({ root = process.cwd(), feature, phase, at
   if (asIs) requireValue(Array.isArray(queue.specs) && queue.specs.length > 0, 'The queue has no specs');
   else requireValue(Array.isArray(queue.specs) && queue.specs.length > 0 && queue.specs.every(spec => spec.status === 'done'), 'Every spec must be done before archiving the whole feature');
   if (reconciliation) requireValue(reconciliation.used.size === reconciliation.record.entries.length, 'Archive reconciliation contains unused or stale entries');
+  // A question that only the user can answer is never filed away. --as-is archives on the user's own words.
+  if (!asIs) {
+    const brief = `${source}/brief.md`, bytes = existsSync(localPath(root, brief, true)) ? readLocal(root, brief) : Buffer.from('');
+    requireValue(!/^\uFEFF?---\r?\n/.test(bytes.toString('utf8')) || /\n---(?:\r?\n|$)/.test(bytes.toString('utf8')), `${brief} has no closing --- after its frontmatter, so its open decisions cannot be read`);
+    const open = briefDecisionRecords(bytes, brief).filter(record => record?.status === 'open').map(record => record.id);
+    requireValue(!open.length, `${brief} has an open decision: ${open.join(', ')}. Ask the user and save the answer there, or set it to backlogged or discarded when the user says so`);
+  }
   // Every spec holds its acceptance: as is changes nothing, so this is the normal archive.
   if (asIs && unverified.length === 0) asIs = false;
   const copies = new Map();

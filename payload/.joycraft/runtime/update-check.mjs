@@ -189,8 +189,10 @@ export const setPin = (root, pin) => savePreference(sharedRoot(root), update => 
 
 /** The one line for a release the user only needs to hear about; null when the JSON flow applies. */
 export function notice(result) {
-  if (!result || result.action === 'apply' || result.kind === 'migration') return null;
+  if (!result || result.action === 'apply') return null;
+  // A pinned project hears of a new major once in seven days too, not in every session.
   if (result.action === 'note') return result.message;
+  if (result.kind === 'migration') return null;
   return `Joycraft ${result.latest} is available (you have ${result.installed}). Say "update Joycraft" to update, or "no Joycraft updates" to turn this off.`;
 }
 

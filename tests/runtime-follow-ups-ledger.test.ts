@@ -64,8 +64,8 @@ function acceptFail(root: string) {
 }
 
 /** Feature `x`: spec 1 accepted by a PASS report with follow-ups f1 and f2; spec 2 legacy-done
- * (or in-review); the brief holds an answered, an open and an assigned decision. Committed, lease claimed. */
-function fixture({ spec2Done = true, owner = false } = {}) {
+ * (or in-review); the brief holds an answered and an assigned decision, and with `open` an open one. Committed, lease claimed. */
+function fixture({ spec2Done = true, owner = false, open = false } = {}) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-follow-ups-')));
   dirs.push(root);
   git(root, 'init', '-q', '-b', 'main');
@@ -74,7 +74,7 @@ function fixture({ spec2Done = true, owner = false } = {}) {
   put(join(root, '.gitignore'), '.joycraft/local/\n');
   put(join(root, 'AGENTS.md'), '# Demo\n\nSee [decisions](docs/context/decision-log.md).\n');
   put(join(root, context), '# Decisions\n');
-  put(join(root, folder, 'brief.md'), `---\nfeature: x\ndecisions: ${JSON.stringify(decisions, null, 2)}\n---\n# Brief\n\n## Goal\n\nText.\n`);
+  put(join(root, folder, 'brief.md'), `---\nfeature: x\ndecisions: ${JSON.stringify(decisions.filter(item => open || item.status !== 'open'), null, 2)}\n---\n# Brief\n\n## Goal\n\nText.\n`);
   const spec1 = `${folder}/specs/01-a.md`;
   put(join(root, spec1), '---\nid: 1\nstatus: in-review\n---\n# A\n\n## acceptance\n\n- It works. Check: the test passes.\n');
   put(join(root, `${folder}/specs/02-b.md`), `---\nid: 2\nstatus: ${spec2Done ? 'done' : 'in-review'}\n---\n# B\n`);
@@ -107,7 +107,7 @@ const commit = (root: string) => { git(root, 'add', '-A'); git(root, 'commit', '
 
 describe('follow-ups ledger', () => {
   it('[AC:close-prints-question] a refused close prints each open decision with its options, for the final message', () => {
-    const root = fixture();
+    const root = fixture({ open: true });
     const brief = join(root, folder, 'brief.md');
     writeFileSync(brief, readFileSync(brief, 'utf8').replace(/"id": "d-open",\s+"status": "open",\s+"question": "Which\?"/, '"id": "d-open", "status": "open", "question": "What happens to old links?", "context": "Anyone can guess them.", "options": [{"value": "keep", "label": "Keep them"}, {"value": "off", "label": "Switch them off"}]'));
     writeLedger(root, [{ spec: 1, finding: 'f1', outcome: 'decided', by: 'd-open' }]);
@@ -116,8 +116,83 @@ describe('follow-ups ledger', () => {
     expect(result.status).toBe(2);
     const ask = result.stderr.split('end your final message with each question and its options')[1] ?? '';
     expect(ask).toContain('- What happens to old links? Anyone can guess them. Options: Keep them; Switch them off.');
-    expect(ask).toContain('(follow-up f2 on spec 1: fix or record it first; ask only if no fix is safe)');
+    const [user, own] = ask.split('Handle these yourself first.');
+    expect(user).toContain('Say also: answer before this branch is merged.');
+    expect(own).toContain('- The error text names no file. (follow-up f2 on spec 1)');
+    expect(own).not.toContain('f1');
     expect(ask).not.toContain('Which?');
+  });
+
+  it('[AC:r6-open-decision-holds] an open decision, or a brief that cannot be read, stops the close on its own', () => {
+    const root = fixture({ open: true });
+    for (const finding of ['f1', 'f2']) record(root, '--spec', '1', '--finding', finding, '--dismissed', 'Not a defect.');
+    commit(root);
+    const held = runClose(root);
+    expect(held.status).toBe(2);
+    expect(held.stderr).toContain(`${folder}/brief.md has an open decision: d-open.`);
+    expect(held.stderr.split('Only the user can answer the following.')[1]).toContain('- Which?');
+    expect(held.stderr).not.toContain('Handle these yourself first.');
+    const brief = join(root, folder, 'brief.md'), text = readFileSync(brief, 'utf8');
+    writeFileSync(brief, text.replace('\n---\n# Brief', '\n# Brief')); commit(root);
+    expect(runClose(root).stderr).toContain('Cannot check open decisions: Unclosed brief frontmatter');
+    git(root, 'reset', '-q', '--hard', 'HEAD~1');
+    writeFileSync(brief, text.replace('"status": "open"', '"status": "clarified", "answer": "keep"')); commit(root);
+    expect(runClose(root).status).toBe(0);
+  });
+
+  it('[AC:r6-answer-asks-again] an answer that comes after --decided is a new question, until the change is built or the agent records that none is needed', async () => {
+    const root = fixture({ open: true });
+    record(root, '--spec', '1', '--finding', 'f2', '--dismissed', 'Not a defect.');
+    const asked = record(root, '--spec', '1', '--finding', 'f1', '--decided', 'd-open');
+    expect(JSON.parse(asked.stdout).next).toContain('Commit the brief with only this decision added');
+    commit(root);
+    expect(runClose(root).stderr).toContain("It waits for the user's answer to d-open.");
+    const brief = join(root, folder, 'brief.md');
+    writeFileSync(brief, readFileSync(brief, 'utf8').replace('"status": "open"', '"status": "clarified", "answer": "switch them off"')); commit(root);
+    expect((await questionIds(root)).ids).toEqual(['f1']);
+    const answered = runClose(root);
+    expect(answered.status).toBe(2);
+    expect(answered.stderr).toContain('The user answered d-open: switch them off. When that asks for a change, append a fix spec');
+    expect(answered.stderr).not.toContain('Only the user can answer');
+    expect(record(root, '--spec', '1', '--finding', 'f1', '--decided', 'd-open').status).toBe(0);
+    commit(root);
+    const closed = runClose(root);
+    expect(closed.status, closed.stderr).toBe(0);
+    expect(closed.stdout).toContain('Decided: spec 1 f1: The empty list case is not decided. | d-open: switch them off');
+  });
+
+  it('[AC:r6-answer-asks-again] a shelved decision without an answer in words leaves its finding a question', async () => {
+    const root = fixture({ open: true });
+    writeLedger(root, [{ spec: 1, finding: 'f1', outcome: 'decided', by: 'd-open' }]);
+    const brief = join(root, folder, 'brief.md'), text = readFileSync(brief, 'utf8');
+    for (const status of ['backlogged', 'discarded', 'clarified', 'pending']) {
+      writeFileSync(brief, text.replace('"status": "open"', `"status": "${status}"`));
+      expect((await questionIds(root)).ids).toContain('f1');
+    }
+    writeFileSync(brief, text.replace('"status": "open"', '"status": "backlogged", "answer": "Later, after the launch."'));
+    expect((await questionIds(root)).ids).not.toContain('f1');
+  });
+
+  it('[AC:r6-every-finding-named] close names what became of each follow-up, and a spec cannot fix a finding of its own accepted review', () => {
+    const root = fixture();
+    const earlier = JSON.parse(readFileSync(join(root, reportPath), 'utf8'));
+    put(join(root, `${folder}/specs/review-0.report.json`), JSON.stringify({ ...earlier, verdict: 'FAIL', findings: [...firstFindings, followUp('f9', 'Any visitor can read the log.')] }));
+    const own = record(root, '--spec', '1', '--finding', 'f1', '--fixed', '1');
+    expect(own.status).toBe(2);
+    expect(own.stderr).toContain('so spec 1 did not fix it');
+    const risky = record(root, '--spec', '1', '--finding', 'f1', '--dismissed', 'Was there before.', '--risk', 'security');
+    expect(risky.status).toBe(2);
+    expect(risky.stderr).toContain('A security finding is not dismissed');
+    expect(existsSync(join(root, ledgerPath))).toBe(false);
+    record(root, '--spec', '1', '--finding', 'f1', '--dismissed', 'Was there before.');
+    record(root, '--spec', '1', '--finding', 'f2', '--fixed', '2');
+    commit(root);
+    const closed = runClose(root);
+    expect(closed.status, closed.stderr).toBe(0);
+    expect(closed.stdout).toContain('Dismissed: spec 1 f1: The empty list case is not decided. | Was there before.');
+    expect(closed.stdout).toContain('Fixed: spec 1 f2: The error text names no file. | by spec 2');
+    expect(closed.stdout).toContain('Open at review: spec 1 f9: Any visitor can read the log. | from an earlier review');
+    expect(closed.stdout.match(/The empty list case/g)).toHaveLength(1);
   });
 
   it('[AC:spec-3-1] follow-ups.mjs records fixed, decided and dismissed entries and refuses what the accepted report or queue lacks', () => {
@@ -170,7 +245,7 @@ describe('follow-ups ledger', () => {
   });
 
   it('[AC:spec-3-2] decided by an answered decision: no question; by an open or assigned one: still a question', async () => {
-    const root = fixture();
+    const root = fixture({ open: true });
     writeLedger(root, [{ spec: 1, finding: 'f1', outcome: 'decided', by: 'd-answered' }, { spec: 1, finding: 'f2', outcome: 'decided', by: 'd-open' }]);
     expect((await questionIds(root)).ids).toEqual(['f2']);
     writeLedger(root, [{ spec: 1, finding: 'f1', outcome: 'decided', by: 'd-assigned' }]);
@@ -251,7 +326,7 @@ describe('follow-ups ledger', () => {
 
   it('[AC:spec-3-5] session end asks only the questions status lists and records each answer with follow-ups.mjs', () => {
     const skill = readFileSync(join(payload, '.agents/skills/joycraft-session-end/SKILL.md'), 'utf8').replace(/\s+/g, ' ');
-    expect(skill).toMatch(/Ask the user only the status `questions` entries/);
+    expect(skill).toMatch(/Ask the user only open decisions and status `questions`/);
     expect(skill).toContain('node .joycraft/runtime/follow-ups.mjs');
     expect(skill).toMatch(/decision in the brief[^.]*`--decided/);
     expect(skill).toMatch(/new spec[^.]*`--fixed[^.]*done/);

@@ -6,7 +6,7 @@ import { journalPath, readAcceptedReport, validateOwnerAcceptance, visibleReport
 import { defaults, legacyPaths, readConfig, readOnlyRoot, workPaths } from './config.mjs';
 import { nextCommand } from './coordinator.mjs';
 import { readFooter } from './evidence.mjs';
-import { deferredFollowUps, handledBy, readLedger } from './follow-ups.mjs';
+import { decisionOf, deferredFollowUps, handledBy, readLedger } from './follow-ups.mjs';
 import { reviewRoundKey } from './dispatch-start.mjs';
 import { briefDecisionRecords, isObject, isSha256, localPath, nonempty, parseJson, readLocal, sameInput, sha256, snapshot, specStatus, subjectIdentity, validateQueue } from './identity.mjs';
 import { decide, listWorktrees } from './worktrees.mjs';
@@ -76,7 +76,7 @@ function question(feature, spec, finding, report) {
 
 // This is a file comparison, not a new verdict. Preserve accepted follow-ups
 // even when an old report has no supported input binding.
-function acceptedEvidence({ root, queue, queuePath, spec, unread, handled, recheck }) {
+function acceptedEvidence({ root, queue, queuePath, spec, unread, handled, linked, recheck }) {
   const { feature } = queue;
   const receipt = spec.acceptedReport;
   const paths = [], unavailable = [];
@@ -104,7 +104,10 @@ function acceptedEvidence({ root, queue, queuePath, spec, unread, handled, reche
     recheck.push({ feature, specId: spec.id, paths, unavailable,
       next: 'Inspect the affected claims. Restore missing evidence or rerun their focused checks before relying on the result.' });
   }
-  return findingsOf(report, 'follow-up').filter(finding => !handled(spec.id, finding.id)).map(finding => question(feature, spec, finding, receipt.path));
+  return findingsOf(report, 'follow-up').filter(finding => !handled(spec.id, finding.id)).map(finding => {
+    const decision = linked(spec.id, finding.id);
+    return { ...question(feature, spec, finding, receipt.path), ...(decision ? { decision } : {}) };
+  });
 }
 
 /** The decision-needed findings of an in-review spec's current report: the latest
@@ -197,6 +200,7 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
     const ledger = readLedger(root, queuePath);
     if (ledger.problem) problems.push({ path: ledger.path, problem: ledger.problem });
     const handled = handledBy(root, queuePath, queue, ledger.entries);
+    const linked = decisionOf(root, queuePath, queue, ledger.entries);
     deferred.push(...deferredFollowUps(ledger.entries, queue).map(item => ({ feature: queue.feature, ...item })));
     const specs = queue.specs.map(spec => {
       const specPath = path.posix.join(path.posix.dirname(queuePath), spec.file);
@@ -218,7 +222,7 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
           row.frontmatter = spec.status;
         } else drift.push({ feature: queue.feature, specId: spec.id, file: specPath, queue: spec.status, frontmatter, fixable, ...(readOnly ? { readOnly } : {}), reason });
       }
-      if (spec.status === 'done' && isObject(spec.acceptedReport)) questions.push(...acceptedEvidence({ root, queue, queuePath, spec, unread: unreadReports, handled, recheck }));
+      if (spec.status === 'done' && isObject(spec.acceptedReport)) questions.push(...acceptedEvidence({ root, queue, queuePath, spec, unread: unreadReports, handled, linked, recheck }));
       if (spec.status === 'done' && spec.ownerAcceptance?.legacy === true && !legacyIntact(root, queuePath, spec)) {
         legacyDecisions.push({ feature: queue.feature, specId: spec.id, file: specPath, path: spec.ownerAcceptance.path, reason: 'The legacy decision file is missing or changed.' });
       }

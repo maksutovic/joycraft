@@ -69,7 +69,8 @@ and `options` (`value`, `label`, `description`, `example`, `tradeoff`,
 
 Decision states: `open`, `clarified`, `backlogged`, `discarded`, `assigned`.
 
-Only `open` blocks the feature. A small job has a brief and no queue.
+Only `open` blocks the feature. A finding that waits for a decision also needs its
+`answer`. A small job has a brief and no queue.
 
 ### Spec queue: `<paths.features>/<slug>/specs/.joycraft-spec-queue.json`
 

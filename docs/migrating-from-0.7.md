@@ -41,6 +41,8 @@ and exits 1:
   `.omp/skills/`, the Pi and Oh My Pi extensions and scripts, `docs/templates/`, the
   version-check hook and the 0.7 bookkeeping in `docs/.joycraft/`.
 - **Customized**: 0.7 files you changed, listed by path. You choose for each one.
+  A changed file at a path where the new version installs its own file is listed apart: it
+  is always archived.
 - **Kept**: your project knowledge and settings (the list below).
 - **Install**: the files of the current version.
 

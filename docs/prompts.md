@@ -37,7 +37,8 @@ Upgrade this project from Joycraft 0.7 to the latest version. Go one step at a t
    Joycraft files I changed, and what stays.
 3. If I changed any Joycraft files, ask me one question: keep them in place, or
    archive them? Archived files are moved to a backup folder, not deleted.
-4. Wait until I say go. Then run
+4. Tell me that this move is one way: the old files stay in a backup folder, but no
+   command goes back to 0.7. Wait until I say go. Then run
    `npx joycraft@latest update . --migrate --keep-custom --yes` if I chose keep, or
    `npx joycraft@latest update . --migrate --archive-custom --yes` if I chose archive
    or changed no files.
@@ -84,7 +85,7 @@ Joycraft works with no settings. Say what you want and the agent edits
 
 ```text
 Change these Joycraft settings, and show me the change before you write it:
-- Keep Joycraft's briefs and specs in joycraft/working/features, and finished features in joycraft/working/archive.
+- Keep Joycraft's briefs and specs in joycraft/working/features, and finished features in joycraft/working/archive. (If our Joycraft pages are in docs/, use docs/working/ in both.)
 - Whenever a feature is archived, run our wiki sync script.
 - The page joycraft/context/auction-rules.md describes src/auction. Flag it when that code changes.
 - On Antigravity, escalate reviews on src/payments/** to deep review (or always use deep reviews).
@@ -159,6 +160,17 @@ accepted review.
 ```text
 Run Joycraft's gate check with `node .joycraft/runtime/gate.mjs check` and show me
 what it names. Change nothing yet. For each spec it names, tell me what you recommend.
+Do not commit, publish, or ask me for API keys.
+```
+
+## Turn on the prompt hook
+
+Optional, for Claude Code and Codex. [What it does](../README.md#optional-hooks).
+
+```text
+Run `npx joycraft@latest update . --prompt-hook --yes`. Tell me which settings file changed.
+If I use Codex, remind me to open /hooks once and trust the hook. My teammates need Node.js
+on their PATH if we commit that file.
 Do not commit, publish, or ask me for API keys.
 ```
 

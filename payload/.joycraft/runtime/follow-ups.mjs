@@ -49,8 +49,22 @@ function briefDecisions(root, queuePath) {
   catch { return []; }
 }
 
-/** A predicate: is this spec's finding handled? Fixed needs a done spec, decided an answered
- * (not open or assigned) brief decision, dismissed a nonempty reason, deferred a nonempty assumption. */
+/** A decision holds the user's answer: shelved or discarded without a word is no answer to a finding. */
+const answered = decision => Boolean(decision) && nonempty(decision.status) && !['open', 'assigned'].includes(decision.status) && nonempty(String(decision.answer ?? ''));
+
+/** The brief decision that a finding's latest entry names, or null: { id, answer }, answer null while the user has not answered. */
+export function decisionOf(root, queuePath, queue, entries) {
+  const decisions = briefDecisions(root, queuePath);
+  return (specId, findingId) => {
+    const entry = entries.findLast(item => String(item.spec) === String(specId) && item.finding === findingId && answersReport(queue, item));
+    if (entry?.outcome !== 'decided') return null;
+    const decision = decisions.find(record => record.id === entry.by);
+    return { id: entry.by, answer: answered(decision) ? String(decision.answer) + (nonempty(decision.note) ? ` (${decision.note.trim()})` : '') : null };
+  };
+}
+
+/** A predicate: is this spec's finding handled? Fixed needs a done spec, decided a brief decision
+ * that was answered before the entry was written (a later answer can ask for a change), dismissed a nonempty reason, deferred a nonempty assumption. */
 export function handledBy(root, queuePath, queue, entries) {
   if (!entries.length) return () => false;
   const decisions = briefDecisions(root, queuePath);
@@ -59,7 +73,7 @@ export function handledBy(root, queuePath, queue, entries) {
     if (entry.outcome === 'deferred') return nonempty(entry.assumption);
     if (entry.outcome === 'fixed') return queue.specs.some(spec => String(spec.id) === String(entry.by) && spec.status === 'done');
     const decision = decisions.find(record => record.id === entry.by);
-    return Boolean(decision) && nonempty(decision.status) && !['open', 'assigned'].includes(decision.status);
+    return entry.waiting !== true && answered(decision);
   };
   const latest = new Map(entries.filter(entry => answersReport(queue, entry)).map(entry => [`${entry.spec}\u0000${entry.finding}`, entry]));
   return (specId, findingId) => {
@@ -104,20 +118,24 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
   const reported = findings.find(item => item.id === finding);
   if (!reported) throw refusal(`The accepted report of spec ${spec.id} has no follow-up ${finding}.`);
   const [outcome, value] = given[0];
-  const entry = { spec: spec.id, finding, outcome, report: spec.acceptedReport.sha256 };
+  if (outcome === 'dismissed' && risk !== undefined && risk !== 'none') throw refusal(`A ${risk} finding is not dismissed, wherever it came from. Append a fix spec to this queue, complete it, then record --fixed <spec>, or ask the user with an open brief decision.`);
+  // What was found stays with the answer, so the close can tell the user both.
+  const entry = { spec: spec.id, finding, outcome, report: spec.acceptedReport.sha256, ...(nonempty(reported.summary) ? { summary: reported.summary.trim() } : {}) };
   if (outcome === 'fixed') {
     const by = queue.specs.find(item => String(item.id) === String(value));
     if (!by) throw refusal(`--fixed ${value}: no spec ${value} in ${queuePath}.`);
+    if (by === spec) throw refusal(`--fixed ${value}: the accepted review of spec ${value} still names this finding, so spec ${value} did not fix it. Name the spec that did.`);
     entry.by = by.id;
   } else if (outcome === 'decided') {
-    if (!briefDecisions(root, queuePath).some(record => record.id === value)) throw refusal(`--decided ${value}: the brief has no decision ${value}.`);
+    const decision = briefDecisions(root, queuePath).find(record => record.id === value);
+    if (!decision) throw refusal(`--decided ${value}: the brief has no decision ${value}.`);
     entry.by = value;
+    if (!answered(decision)) entry.waiting = true;
   } else if (outcome === 'deferred') {
     if (!nonempty(value)) throw refusal('--deferred needs the assumption the queue took, such as "Assumed: keep the requested output".');
     if (!risks.includes(risk)) throw refusal(`--deferred needs --risk ${risks.join('|')}: what can go wrong for a user while this finding stays.`);
     if (risk !== 'none') throw refusal(`A ${risk} finding is not put off, wherever it came from. Append a fix spec to this queue, complete it, then record --fixed <spec>. If no fix is safe without the user, ask with an open brief decision, then record --decided <decision>.`);
     entry.risk = risk;
-    if (nonempty(reported.summary)) entry.summary = reported.summary.trim();
     entry.assumption = value.trim();
   } else {
     if (!nonempty(value)) throw refusal('--dismissed needs a nonempty reason.');
@@ -135,7 +153,7 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
   const temporary = `${target}.${process.pid}.tmp`;
   writeFileSync(temporary, `${JSON.stringify({ schemaVersion: 1, entries }, null, 2)}\n`);
   renameSync(temporary, target);
-  return { path: current.path, entry };
+  return { path: current.path, entry, ...(entry.waiting ? { next: `Commit the brief with only this decision added; other new text there needs an amendment record. After the answer: a fix spec and --fixed when it asks for a change, or --decided ${entry.by} again when it asks for none.` } : {}) };
 }
 
 const usage = 'Usage: follow-ups.mjs --queue <queue> --spec <id> --finding <id> (--fixed <spec> | --decided <decision> | --dismissed <reason> | --deferred <assumption> --risk <none|security|data-loss>) [--root <project>]';

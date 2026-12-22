@@ -12,7 +12,7 @@
   ],
   "joycraft": {
     "release": "2.0.0",
-    "summary": "Everyday edits need no brief; sensitive and larger work goes to a reviewed queue. Adds a prompt hook on Claude Code and Codex, a joycraft/ folder for new projects (yours stay), read-only folders, an optional council, and a yes before any major update.",
+    "summary": "Everyday edits need no brief; sensitive and larger work goes to a reviewed queue. Adds a joycraft/ folder for new projects (yours stay), read-only folders, an optional prompt hook and an experimental council (both off), and a yes before any major update.",
     "autoSafeEligible": false
   },
   "scripts": {

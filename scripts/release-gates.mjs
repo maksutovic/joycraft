@@ -72,6 +72,8 @@ export async function runGates({ tarball, work = mkdtempSync(join(tmpdir(), 'joy
       if (treeHash(dir) !== installed) throw new Error('update --plan changed files');
       expectStatus(joycraft(dir, 'update', '.', '--yes'), 0, 'repeat update');
       expectStatus(joycraft(dir, 'update', '.', '--recover'), 0, 'recover with nothing to recover');
+      expectStatus(joycraft(dir, 'update', '.', '--prompt-hook', '--yes'), 0, 'prompt hook');
+      if (!readFileSync(join(dir, '.claude/settings.json'), 'utf8').includes('route-hint.mjs')) throw new Error('--prompt-hook added no hook');
     });
   }
   for (const version of FIXTURES_07) {

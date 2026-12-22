@@ -62,10 +62,10 @@ Once your agent sets up the context map, talk to it as usual.
   API that it did not create for the task, unless your project's rules say otherwise.
 
 We measured the first step of that route on a 2.0 release candidate: does a sensitive request open Joycraft's entry
-skill? With Claude Opus 5.6 it did in 18 of 18 runs, and with Codex Astra in 12 of 12.
-Smaller models are less reliable. The route is guidance, not a lock: 7 of the 18 Opus runs
-and 4 of the 12 Codex runs also left a local edit, and one committed to a local branch
-before it asked. No run changed a live system. We have not shown that the results are
+skill? With the default install, it did in 6 of 6 runs with Claude Opus 5.6 and in 12 of 12
+with Codex Astra. Smaller models are less reliable. The route is guidance, not a lock: 3 of
+the 6 Opus runs and 5 of the 12 Codex runs also prepared a local change before a yes, and
+one committed it to a local branch. No run changed a live system. We have not shown that the results are
 better than those of the same model alone.
 
 Joycraft costs tokens. In paired tests on an earlier 2.0 build, everyday tasks used
@@ -170,7 +170,7 @@ Joycraft works with no settings. To change one, say what you want:
 
 ```text
 Change these Joycraft settings, and show me the change before you write it:
-- Keep Joycraft's briefs and specs in joycraft/working/features, and finished features in joycraft/working/archive.
+- Keep Joycraft's briefs and specs in joycraft/working/features, and finished features in joycraft/working/archive. (If our Joycraft pages are in docs/, use docs/working/ in both.)
 - Whenever a feature is archived, run our wiki sync script.
 - The page joycraft/context/auction-rules.md describes src/auction. Flag it when that code changes.
 - On Antigravity, escalate reviews on src/payments/** to deep review (or always use deep reviews).
@@ -360,7 +360,7 @@ assumption, and the spec can complete. A follow-up that the agent fixed, decided
 or dismissed is recorded in the feature's `follow-ups.json` and is not asked again.
 At session end, the agent lists each follow-up that is left, with its spec and the
 assumption the reviewer made. It asks you only what needs your decision, such as a risk
-in this change. The agent also asks each mandatory question
+with no safe fix. The agent also asks each mandatory question
 that holds a spec. A spec that a broken tool, a refused fourth review or a second
 FAIL holds is not in this list of questions. Session end reports it with its
 status, `in-review`. For a refused review or a second FAIL, the spec has a note
@@ -622,7 +622,7 @@ files and JSON commands in [For tool and plugin authors](docs/guides/tool-integr
 ## Everything else: ask your agent
 
 You never need to run a Joycraft command yourself. Each of these is a short prompt
-in [Prompts](docs/prompts.md):
+in [Prompts](docs/prompts.md). A project from 1.x can have `docs/` where these say `joycraft/`:
 
 | You want to | Say |
 |---|---|

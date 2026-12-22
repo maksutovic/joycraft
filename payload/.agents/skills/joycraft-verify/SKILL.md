@@ -64,7 +64,9 @@ Items under a spec's "Deferred until deploy" section are not criteria; each is a
 Findings rule: give each `findings` entry its `class`, `origin`, and `criterion`
 or `at` (file:line or receipt). `blocking` is only a failing stated criterion,
 a test you showed cannot fail, or a defect or regression in the changed code that you reproduced (command, exit
-status, what you saw). A reproduced defect is never a `follow-up`. A defect
+status, what you saw). A reproduced defect is never a `follow-up`, with
+one exception: a security or data-loss problem outside the changed code is always a `follow-up`,
+never a `note`, with its danger in `summary`. A defect
 inside a criterion's scope that a user would hit blocks the spec: reproduce it.
 A case the spec does not decide is a `follow-up`: take the reading closest to
 the brief's intent, recorded as `assumption`. `decision-needed` is only for two readings that give

@@ -96,14 +96,18 @@ archive readiness.
   A reviewer follow-up outside the spec, or whose recommended answer keeps the
   request, is recorded with `follow-ups.mjs --deferred` and does not hold the
   queue.
-- **A question recorded in the brief no longer blocks the close.** A commit that only
-  adds decisions or answers open ones needs no amendment record. A changed answer or
-  changed text still does. When `close` stops on an open
-  decision, it prints the question and its options for the agent's final message.
+- **An open question holds the feature.** `close` and the normal archive stop while the
+  brief has an open decision, and `close` prints the question and its options for the
+  agent's final message. An answer that comes later asks the agent to build the change, or
+  to record that none is needed.
+- Recording a question or its answer in the brief needs no amendment record. A changed
+  answer or other changed text still does. Answer before you squash-merge the branch: a
+  squash drops the reviewed brief from the history.
 - **A security or data-loss finding is fixed, not put off.** `--deferred` needs
   `--risk`, and refuses `security` and `data-loss`, also for a problem that was there
   before the feature. The agent adds a fix spec to the queue. When no fix is safe
-  without you, it asks, and the feature stays open until you answer.
+  without you, it asks, and the feature stays open until you answer. `close` names each
+  finding with what became of it: fixed, decided, dismissed or not fixed.
 - In a headless run (`CI`, `CODEX_CI=1`, `CLAUDE_CODE_SESSION_ATTENDED=0` or
   `JOYCRAFT_HEADLESS=1`), `artifacts serve` writes the page file and prints its path.
   A tool that shows the page itself, such as an editor panel, adds `--force-serve`
@@ -139,16 +143,22 @@ archive readiness.
 - `update --recover` keeps what you changed in a settings file after
   the install, and take out only Joycraft's part. `--recover` also covers
   `AGENTS.md` and `joycraft.yaml`. It first copies each file that changed in a way
-  it does not recognize, and names the copies.
+  it does not recognize, and names the copies. It stops before any change when a file is
+  missing from the backup or a folder it must change is in `paths.readOnly`.
 - `init` and `update` stop before any write when `joycraft.yaml` is not valid or
   cannot be edited, when a file they must change is in a `paths.readOnly` folder, when
   a file of yours is in the place of a Joycraft runtime script, when another run or an
   interrupted one is open, and when anything in the plan changed before your yes.
+  A file of yours that you save while an update runs is not overwritten: the update stops
+  and names the recovery command.
   They also stop when an older 2.x command runs in a project that a newer Joycraft
   installed. The message names what to change.
 - `joycraft rollback` is gone. It only undid the move from 0.7. That move is now one way:
   the 0.7 files stay in `.joycraft-backups/`, and `update --recover` still puts back a
   migration that stopped partway.
+- The folder move stops in a sparse checkout that leaves its folders off the disk, and
+  names the command that brings them back.
+- `doctor --json` has a `newer` field when a newer Joycraft installed the project.
 - Files that are not UTF-8 are edited without a change to your other bytes, or left
   alone with a message.
 - When a later spec changes a file that an accepted spec declared, the agent finishes
@@ -227,6 +237,8 @@ archive readiness.
   `npx joycraft@1.14.3 update . --yes`. If you turned on the prompt hook, delete the entry that names `route-hint.mjs`. 1.x receives no more releases.
   In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
   `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.
+- To stay on 1.x with no notice, say "Turn off Joycraft update checks". With "Stay on
+  this version", 1.14.3 still names 2.0 in each session.
 
 Only 0.7 needs migration.
 

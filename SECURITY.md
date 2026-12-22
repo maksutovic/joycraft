@@ -45,8 +45,10 @@ agent's own permission model.
   must always do, ask first about, or never do. A cleanup changes a rule only on
   your answer, and lists every changed rule in a permission ledger before the
   commit.
-- **Questions go to you.** Every choice that changes scope, cost or what is
-  built is a decision you answer. An agent never answers it for you.
+- **Questions go to you.** A choice that changes what you asked for is a decision you
+  answer. In a queue you approved, the agent does not ask before it fixes a gap inside
+  your brief's intent, or a security or data-loss problem, also an old one. It tells you
+  at the end.
 - **Independent review.** A second agent that did not write the code checks
   each spec. A spec is done only with an accepted review or your explicit
   acceptance.
@@ -55,8 +57,7 @@ agent's own permission model.
   review, or for a person's answer, does not stop it.
 - **The prompt hook.** It is off by default. On Claude Code and Codex you can turn on a
   local script that reads each prompt and adds one line for the agent when the prompt names a sensitive area. It blocks
-  nothing, sends nothing and writes nothing. Delete the entry that names
-  `route-hint.mjs` to turn it off.
+  nothing, sends nothing and writes nothing. To turn it off, delete the `route-hint.mjs` entry.
 - **Git authority is yours.** The agent pushes only where your project permits
   it, and Joycraft never merges for you.
 - **Permission modes.** You do not need `--dangerously-skip-permissions` to run

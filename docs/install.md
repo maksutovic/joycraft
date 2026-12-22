@@ -33,6 +33,12 @@ asks for the same consent.
 Joycraft changes no agent settings by default. You can ask for two hooks later: see
 [Optional hooks](../README.md#optional-hooks).
 
+**If your linter or formatter runs on the whole project** (`eslint .`,
+`prettier --check .`, a format step in a commit hook), add `.joycraft/`,
+`.joycraft-backups/`, `joycraft/`, `.agents/`, `.claude/skills/joycraft-*` and
+`.claude/agents/joycraft-*` to its ignore list before you commit the install. If not, its
+check fails on Joycraft's own files, and each update reports them as edited.
+
 ### Antigravity review tiers
 
 Antigravity uses the Joycraft queue by default, with the same implementer and
@@ -101,6 +107,7 @@ Your agent runs these. They are here for reference and for CI:
 | `npx joycraft@latest update . --yes` | Update; backs up files you edited first. A new major version prints its plan and stops |
 | `npx joycraft@<version> update . --yes --major` | Update to a new major version, after you agreed to its plan |
 | `npx joycraft@latest update . --recover` | Put files back after an interrupted update |
+| `npx joycraft@latest update . --prompt-hook --yes` | Turn on the optional prompt hook (Claude Code and Codex) |
 | `npx joycraft@latest doctor .` | Check the install |
 | `npx joycraft@latest update . --migrate --archive-custom --yes` | Move a 0.7 project to the current version |
 | `node .joycraft/runtime/update-check.mjs policy off` | Turn off update checks |

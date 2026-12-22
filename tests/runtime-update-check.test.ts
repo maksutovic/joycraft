@@ -97,6 +97,14 @@ describe('update notice', () => {
     expect([printed, result, calls]).toEqual([[], null, []]);
   });
 
+  it('[AC:r6-pin-major] a pinned project hears of a new major once in seven days, not in every session', async () => {
+    const root = project('1.9.3', { pin: true });
+    const { fetcher } = registry('2.0.0');
+    expect((await check(root, fetcher, start)).printed).toEqual(['Joycraft 2.0.0 is available. This project stays on 1.9.3 by choice.']);
+    expect((await check(root, fetcher, start + day)).printed).toEqual([]);
+    expect((await check(root, fetcher, start + 8 * day)).printed).toHaveLength(1);
+  });
+
   it('[AC:sl2-04] a pinned project gets its note as one plain line, once', async () => {
     const root = project('1.9.3', { pin: true });
     const { fetcher } = registry('1.9.4');
