@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -48,6 +48,14 @@ describe('worktrees prune and cited receipts', () => {
     const result = pruneWorktrees({ root, apply: true });
     expect(result.plan[0].action).toBe('remove');
     expect(git(root, 'worktree', 'list')).not.toContain(tree);
+  });
+
+  it('[AC:r5-prune-untracked] keeps a tree with a file not in Git when the user hides such files from git status', async () => {
+    const { root, tree, pruneWorktrees } = await fixture();
+    git(root, 'config', 'status.showUntrackedFiles', 'no');
+    put(join(tree, 'notes/new.txt'), 'only here\n');
+    expect(pruneWorktrees({ root, apply: true }).plan[0]).toMatchObject({ action: 'keep' });
+    expect(readFileSync(join(tree, 'notes/new.txt'), 'utf8')).toBe('only here\n');
   });
 
   it('[AC:prune-receipt-copied] prunes once the cited receipt also exists in the main checkout', async () => {

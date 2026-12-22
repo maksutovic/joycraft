@@ -178,7 +178,8 @@ export function listWorktrees({ root = process.cwd(), into = 'HEAD', sizes = tru
       ...(entry ? { feature: entry.feature, specId: entry.specId, coordinatorSession: entry.coordinatorSession, ledgerBranch: entry.branch, specStatus: spec.status } : {}),
       ...(entry && exists ? { ignored: ignoredEntries(absolute), evidenceOnlyHere: evidenceOnlyHere(root, absolute, spec, here) } : {}),
       merged: typeof tree.HEAD === 'string' && gitOk(root, ['merge-base', '--is-ancestor', tree.HEAD, target]),
-      clean: exists && gitOk(absolute, ['diff', '--quiet', 'HEAD']) && git(absolute, ['status', '--porcelain']).trim() === '',
+      // The user's Git settings can hide a new file from a plain `git status`.
+      clean: exists && gitOk(absolute, ['diff', '--quiet', 'HEAD']) && git(absolute, ['status', '--porcelain', '--untracked-files=normal']).trim() === '',
       exists,
     };
     if (sizes) record.bytes = exists ? sizeOf(absolute) : 0;

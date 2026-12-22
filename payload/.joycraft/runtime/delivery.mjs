@@ -53,10 +53,13 @@ async function mergeState(root) {
   try { await stat(join(absoluteGitDir, 'rebase-apply')); throw new Error('unfinished-git-operation'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
 }
 
+// TypeScript and VS Code allow comments in these files.
+const commented = /(?:^|\/)(?:[tj]sconfig[^/]*|\.vscode\/[^/]+)\.json$/;
+
 async function committedJson(root, base, head) {
   const names = (await git(root, ['diff', '--name-only', '-z', '--diff-filter=ACMRT', base, head])).toString('utf8').split('\0').filter(Boolean);
   const checked = [];
-  for (const path of names.filter(name => name.endsWith('.json') || name.endsWith('.jsonl'))) {
+  for (const path of names.filter(name => /\.jsonl?$/.test(name) && !commented.test(name))) {
     lineJson(await git(root, ['show', `${head}:${path}`]), path); checked.push(path);
   }
   return checked;
@@ -83,7 +86,8 @@ async function stableState(root) {
 
 async function introducedConflictMarkers(root, base, head) {
   const diff = (await git(root, ['diff', '--no-color', '--unified=0', base, head])).toString('utf8');
-  return diff.split('\n').some(line => /^\+(?:<{7,}|={7,}|>{7,}|\|{7,})(?:\s|$)/.test(line));
+  // A line of `=` alone is a Markdown heading or a test log; a real conflict has the other markers too.
+  return diff.split('\n').some(line => /^\+(?:<{7,}|>{7,}|\|{7,})(?:\s|$)/.test(line));
 }
 
 /** Check the committed range only. Returns paths and immutable SHA evidence, never file contents. */

@@ -3,7 +3,7 @@ import { existsSync, readdirSync, realpathSync, statSync, writeFileSync } from '
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { journalPath, readAcceptedReport, validateOwnerAcceptance, visibleReports } from './completion.mjs';
-import { legacyPaths, readConfig, readOnlyRoot, workPaths } from './config.mjs';
+import { defaults, legacyPaths, readConfig, readOnlyRoot, workPaths } from './config.mjs';
 import { nextCommand } from './coordinator.mjs';
 import { readFooter } from './evidence.mjs';
 import { deferredFollowUps, handledBy, readLedger } from './follow-ups.mjs';
@@ -197,7 +197,7 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
     const ledger = readLedger(root, queuePath);
     if (ledger.problem) problems.push({ path: ledger.path, problem: ledger.problem });
     const handled = handledBy(root, queuePath, queue, ledger.entries);
-    deferred.push(...deferredFollowUps(ledger.entries).map(item => ({ feature: queue.feature, ...item })));
+    deferred.push(...deferredFollowUps(ledger.entries, queue).map(item => ({ feature: queue.feature, ...item })));
     const specs = queue.specs.map(spec => {
       const specPath = path.posix.join(path.posix.dirname(queuePath), spec.file);
       let frontmatter = null;
@@ -228,7 +228,7 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
     const load = loadLine(root, receiptPaths(root, folder, queuePath, queue.specs));
     let next = null;
     // Work on a queue that a branch brought back to the old folder stops later on; the move explains the way out.
-    if (workPaths(root).features !== legacyPaths.features && queuePath.startsWith(`${legacyPaths.features}/`)) next = 'node .joycraft/runtime/layout.mjs move';
+    if (workPaths(root).features === defaults.paths.features && queuePath.startsWith(`${legacyPaths.features}/`)) next = 'node .joycraft/runtime/layout.mjs move';
     else try { next = nextCommand({ root, queuePath }); } catch { /* an unreadable lease leaves next empty */ }
     features.push({ feature: queue.feature, queuePath, pendingJournal, specs, next, ...(load ? { load } : {}) });
     if (queue.specs.every(spec => spec.status === 'done')) {

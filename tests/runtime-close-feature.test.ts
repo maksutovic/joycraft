@@ -101,6 +101,17 @@ describe('close.mjs --feature', () => {
     expect(git(root, 'status', '--porcelain')).toBe('?? secret-idea.js');
   });
 
+  it('[AC:r5-race-name] a tracked file that a check changes is named in full, with the .gitignore hint', () => {
+    const root = fixture();
+    put(join(root, 'docs/context/promises.md'), '# Promises\n\n| Promise | Check | Why |\n|---|---|---|\n| It holds | `echo new > a-report.txt` | Writes |\n');
+    put(join(root, 'a-report.txt'), 'old\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'promises');
+    const result = runClose(root, '--context', context);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('These files changed while the checks ran: a-report.txt.');
+    expect(result.stderr).toContain('let Git ignore that file or change the check');
+  });
+
   it('[AC:r4-plain-docs] a plain file at docs/features does not crash status, gate, cleanup or close', () => {
     const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-close-plain-')));
     dirs.push(root);
