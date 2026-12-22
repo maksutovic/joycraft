@@ -1,6 +1,7 @@
-import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -58,7 +59,7 @@ function fakeBin() {
 }
 
 const queue = 'docs/features/demo/specs/.joycraft-spec-queue.json';
-const darwin = { platform: 'darwin', exists: () => true };
+const darwin = { platform: 'darwin', exists: () => true, probe: () => true };
 
 describe('council config', () => {
   it('is off by default and parses members, stages, escalation and tournament', async () => {
@@ -82,6 +83,9 @@ describe('council config', () => {
     ['council:\n  tournament:\n    judge: crowd\n', /judge must be one of council-then-user, user, council/],
     ['council:\n  quorum: 2\n', /unknown setting council.quorum/],
     ['council:\n  members:\n    - host: codex\n      token: x\n', /unknown setting council.members item 1.token/],
+    ['council:\n  members:\n    - host: codex\n      effort: huge\n', /item 1.effort must be one of low, medium, high, xhigh, max/],
+    ['council:\n  members:\n    - host: codex\n      name: ..\n', /item 1.name may use only/],
+    ['council:\n  members:\n    - agy\n    - antigravity\n', /has agy twice/],
     ['council:\n  limits:\n    maxMembers: 1\n  members:\n    - claude\n    - codex\n', /maxMembers is 1/],
   ])('refuses %j with a clear error', (yaml, message) => {
     const root = project(yaml);
@@ -122,8 +126,9 @@ describe('council packets and runners', () => {
     expect(task).toContain("project's OWN stated rules");
     expect(task).toContain('not against\ngeneral best practice');
     expect(task).toContain('The person asked: check the store rule');
-    expect(result.next[0]).toBe(`node .joycraft/runtime/council.mjs run --run ${result.run}`);
-    expect(result.next[1]).toContain('Subagent claude-claude-opus-5-5 (model claude-opus-5-5)');
+    expect(result.next[0]).toMatch(/Before anything is sent, show the user the plan/);
+    expect(result.next[1]).toBe(`node .joycraft/runtime/council.mjs run --run ${result.run}`);
+    expect(result.next[2]).toContain('Subagent claude-claude-opus-5-5 (model claude-opus-5-5)');
   });
 
   it('refuses outside members without isolation and lets subagents stand in, saying why', async () => {
@@ -163,39 +168,35 @@ describe('council isolation per host', () => {
 
   it('claude: read-only tools, no MCP servers, sandboxed, no real HOME or secret', async () => {
     const { memberLaunch } = await import(councilPath);
-    const plan = memberLaunch({ ...base, member: { host: 'claude', model: 'claude-opus-5-5' }, cliPath: '/opt/bin/claude', env: leaky });
+    const plan = memberLaunch({ ...base, member: { host: 'claude', model: 'claude-opus-5-5', effort: 'high' }, cliPath: '/opt/bin/claude', env: leaky });
     expect(plan.argv.slice(0, 3)).toEqual(['/usr/bin/sandbox-exec', '-f', base.profilePath]);
-    expect(plan.argv).toEqual(expect.arrayContaining(['--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--disable-slash-commands', '--model', 'claude-opus-5-5']));
+    expect(plan.argv).toEqual(expect.arrayContaining(['--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--disable-slash-commands', '--model', 'claude-opus-5-5', '--effort', 'high']));
     expect(plan.argv[plan.argv.indexOf('--tools') + 1]).toBe('Read,Grep,Glob');
     expect(plan.argv[plan.argv.indexOf('--permission-mode') + 1]).toBe('dontAsk');
-    expect(plan.argv).not.toContain('bypassPermissions');
     expect(plan.env.HOME).toBe(base.scratch);
     for (const key of ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'AWS_SECRET_ACCESS_KEY']) expect(plan.env).not.toHaveProperty(key);
     expect(plan.env.SUPABASE_ACCESS_TOKEN).toBe('council-invalid');
-    expect(plan.env.GITHUB_TOKEN).toBe('council-invalid');
     expect(JSON.stringify(plan.env)).not.toContain('real');
-    expect(plan.profile).toContain(`(deny file-read-data (subpath "${home}"))`);
-    expect(plan.profile).toContain(`(deny file-read-data file-write* (subpath "${base.project}"))`);
-    expect(plan.profile).toContain(`(deny file-read-data file-write* (subpath "${home}/.gemini/config"))`);
-    expect(plan.profile).toContain(`(deny file-write* (subpath "${base.workdir}"))`);
-    expect(plan.profile).toContain('(remote tcp "*:5432")');
-    expect(plan.profile).toContain('/var/run/docker.sock');
+    expect(plan.profile).toMatch(/\(deny process-exec\*\)\n\(allow process-exec\* \(literal "\/opt\/bin\/claude"\) \(literal "\/usr\/bin\/security"\)\)/);
+    expect(plan.profile).toContain('login.keychain-db');
+    // Only its own sign-in: not the rest of ~/.claude, the caches or the other host folders.
+    expect(plan.profile).not.toMatch(/"\/Users\/someone\/\.claude"|Caches|\.gemini|Preferences/);
   });
 
-  it('claude keeps a CLAUDE_CONFIG_DIR the user set, as a path only', async () => {
+  it('claude gets a fresh config folder; CLAUDE_CONFIG_DIR only names the sign-in to look up', async () => {
     const { memberLaunch } = await import(councilPath);
-    const plan = memberLaunch({ ...base, member: { host: 'claude' }, cliPath: '/opt/bin/claude', env: { ...leaky, CLAUDE_CONFIG_DIR: `${home}/.claude-harvest` } });
-    expect(plan.env.CLAUDE_CONFIG_DIR).toBe(`${home}/.claude-harvest`);
-    expect(plan.profile).toContain(`(allow file-write* (subpath "${home}/.claude-harvest")`);
+    const plan = memberLaunch({ ...base, member: { host: 'claude' }, cliPath: '/opt/bin/claude', env: { ...leaky, CLAUDE_CONFIG_DIR: `${home}/.claude-work` } });
+    expect(plan.env).toMatchObject({ CLAUDE_CONFIG_DIR: `${base.scratch}/.claude`, CLAUDE_SECURESTORAGE_CONFIG_DIR: `${home}/.claude-work` });
+    expect(plan.profile).not.toContain(`"${home}/.claude-work"`);
   });
 
   it('codex: its own read-only permission profile, no apps, plugins, hooks, web search or user config', async () => {
     const { memberLaunch } = await import(councilPath);
-    const plan = memberLaunch({ ...base, member: { host: 'codex', model: 'gpt-x' }, cliPath: '/opt/bin/codex', env: leaky, lastMessage: '/tmp/jc/out/last.md' });
+    const plan = memberLaunch({ ...base, member: { host: 'codex', model: 'gpt-x', effort: 'xhigh' }, cliPath: '/opt/bin/codex', env: leaky, lastMessage: '/tmp/jc/out/last.md' });
     expect(plan.argv[0]).toBe('/opt/bin/codex');
     expect(plan.profile).toBeNull();
     const argv = plan.argv.join(' ');
-    for (const flag of ['exec', '--ignore-user-config', '--ephemeral', '--disable apps', '--disable plugins', '--disable hooks', 'web_search="disabled"', 'permissions.council.network.enabled=false', '-C /tmp/jc/work/m', '-m gpt-x']) expect(argv).toContain(flag);
+    for (const flag of ['exec', '--ignore-user-config', '--ephemeral', '--disable apps', '--disable plugins', '--disable hooks', 'web_search="disabled"', 'permissions.council.network.enabled=false', '-C /tmp/jc/work/m', '-m gpt-x', 'model_reasoning_effort="xhigh"', '"/private/tmp"="deny"', '"/private/var/tmp"="deny"']) expect(argv).toContain(flag);
     expect(argv).toContain(`"${base.workdir}"="read"`);
     expect(argv).not.toMatch(/dangerously|danger-full-access/);
     expect(plan.env.CODEX_HOME).toBe(`${base.scratch}/.codex`);
@@ -203,48 +204,284 @@ describe('council isolation per host', () => {
     expect(plan.env).not.toHaveProperty('OPENAI_API_KEY');
   });
 
-  it('agy: skips its own prompts only inside the sandbox, which keeps it read-only', async () => {
+  it('agy: skips its own prompts only inside the sandbox, with every write and command tool denied', async () => {
     const { memberLaunch } = await import(councilPath);
-    const plan = memberLaunch({ ...base, member: { host: 'agy' }, cliPath: '/opt/bin/agy', env: leaky });
+    const plan = memberLaunch({ ...base, member: { host: 'agy', effort: 'high' }, cliPath: '/opt/bin/agy', env: leaky });
     expect(plan.argv.slice(0, 3)).toEqual(['/usr/bin/sandbox-exec', '-f', base.profilePath]);
-    expect(plan.argv).toEqual(expect.arrayContaining(['--dangerously-skip-permissions', '--sandbox', '--no-server', '--print-timeout', '600s']));
-    expect(plan.profile).toContain(`(deny file-write* (subpath "${base.workdir}"))`);
-    expect(plan.profile).toContain(`(deny file-read-data file-write* (subpath "${home}/.gemini/config"))`);
-    expect(plan.profile).toContain(`(subpath "${home}/.gemini/antigravity-cli")`);
+    expect(plan.argv).toEqual(expect.arrayContaining(['--dangerously-skip-permissions', '--sandbox', '--no-server', '--print-timeout', '600s', '--effort', 'high']));
+    expect(JSON.parse(plan.argv[plan.argv.indexOf('--settings') + 1]).permissions.deny).toEqual(['command(*)', 'read_url(*)', 'mcp(*)', 'write_file(*)']);
+    expect(plan.profile).not.toContain('Keychains');
+    expect(plan.profile).not.toContain('/usr/bin/security');
   });
 
-  it.each(['pi', 'omp', 'opencode', 'copilot'])('%s is sandboxed with a scratch HOME and read-only tools', async host => {
-    const { memberLaunch } = await import(councilPath);
-    const plan = memberLaunch({ ...base, member: { host }, cliPath: `/opt/bin/${host}`, env: leaky });
-    expect(plan.argv[0]).toBe('/usr/bin/sandbox-exec');
-    expect(plan.env.HOME).toBe(base.scratch);
-    expect(plan.argv.join(' ')).not.toMatch(/--auto\b|allow-all|dangerously|--approve|-a\b/);
+  it.each(['pi', 'omp', 'opencode', 'copilot'])('%s is refused as an outside member, and works as the host you are in', async host => {
+    const { prepare } = await import(councilPath);
+    const root = project(`council:\n  members:\n    - ${host}\n`);
+    const options = { root, stage: 'code', files: ['src/store.ts'], env: { PATH: fakeBin() }, ...darwin };
+    expect(() => prepare({ ...options, host: 'claude' })).toThrow(new RegExp(`${host} cannot join from outside: .*only claude, codex, agy run as outside members.*--members`));
+    const own = prepare({ ...options, host });
+    dirs.push(JSON.parse(readFileSync(join(root, own.runDir, 'run.json'), 'utf8')).tmp);
+    expect(own.members[0].runAs).toBe('subagent');
   });
 
-  it('a build contestant may write only its own copy', async () => {
+  it('a build contestant may write only the out folder of its copy', async () => {
     const { memberLaunch } = await import(councilPath);
     const plan = memberLaunch({ ...base, member: { host: 'claude' }, cliPath: '/opt/bin/claude', env: leaky, write: true });
     expect(plan.argv[plan.argv.indexOf('--tools') + 1]).toBe('Read,Grep,Glob,Edit,Write');
-    expect(plan.profile).toContain(`(subpath "${base.workdir}")`);
-    expect(plan.profile).not.toContain(`(deny file-write* (subpath "${base.workdir}"))`);
-    expect(plan.profile).toContain(`(deny file-read-data file-write* (subpath "${base.project}"))`);
+    const writes = plan.profile.split('\n').filter((line: string) => line.startsWith('(allow file-write*')).join('\n');
+    expect(writes).toContain(`(subpath "${base.workdir}/out")`);
+    expect(writes).not.toContain(`(subpath "${base.workdir}")`);
   });
 
-  it('the scratch home links only the host sign-in and empty MCP configs', async () => {
+  it('escapes every path in a profile, and refuses one with a control character', async () => {
+    const { sandboxProfile, quoted } = await import(councilPath);
+    expect(sandboxProfile({ home, project: '/w/a"b\\c' })).toContain('(subpath "/w/a\\"b\\\\c")');
+    expect(() => quoted('/w/a\nb')).toThrow(/control character. Rename that folder/);
+  });
+
+  it('the scratch home holds only the host sign-in and empty MCP configs', async () => {
     const { scratchHome } = await import(councilPath);
     const fakeHome = temp('jc-council-home-');
-    put(join(fakeHome, '.gemini/antigravity-cli/token'), 'x');
+    put(join(fakeHome, '.gemini/antigravity-cli/antigravity-oauth-token'), 'x');
+    put(join(fakeHome, '.gemini/antigravity-cli/history.db'), 'x');
     put(join(fakeHome, '.gemini/config/mcp_config.json'), '{"mcpServers":{"prod":{}}}');
     put(join(fakeHome, '.codex/auth.json'), '{}');
     put(join(fakeHome, '.codex/config.toml'), '[mcp_servers.prod]');
     put(join(fakeHome, '.ssh/id_rsa'), 'secret');
     const agy = scratchHome({ host: 'agy', dir: join(temp('jc-s-'), 'agy'), env: {}, home: fakeHome });
-    expect(lstatSync(join(agy, '.gemini/antigravity-cli')).isSymbolicLink()).toBe(true);
+    // A private copy: the member cannot change the real sign-in, and its history stays out of the user's.
+    expect(readdirSync(join(agy, '.gemini/antigravity-cli'))).toEqual(['antigravity-oauth-token']);
+    expect(lstatSync(join(agy, '.gemini/antigravity-cli/antigravity-oauth-token')).isSymbolicLink()).toBe(false);
     expect(readFileSync(join(agy, '.gemini/config/mcp_config.json'), 'utf8')).toBe('{"mcpServers":{}}\n');
     expect(existsSync(join(agy, '.ssh'))).toBe(false);
     const codex = scratchHome({ host: 'codex', dir: join(temp('jc-s-'), 'codex'), env: {}, home: fakeHome });
     expect(readdirSync(join(codex, '.codex'))).toEqual(['auth.json']);
     expect(readlinkSync(join(codex, '.codex/auth.json'))).toBe(join(fakeHome, '.codex/auth.json'));
+  });
+});
+
+// Real sandbox-exec canaries. Skipped where macOS cannot start a sandbox (Linux, or a sandboxed host).
+const canStart = process.platform === 'darwin' && spawnSync('/usr/bin/sandbox-exec', ['-p', '(version 1)(allow default)', '/usr/bin/true']).status === 0;
+
+describe.runIf(canStart)('the member sandbox, for real', () => {
+  async function jail(options: Record<string, unknown> = {}) {
+    const { sandboxProfile } = await import(councilPath);
+    const base = temp('jc-jail-');
+    const [fakeHome, root, workdir, scratch] = ['home', 'project', 'work', 'scratch'].map(name => { mkdirSync(join(base, name)); return join(base, name); });
+    put(join(fakeHome, '.ssh/id_fake'), 'PLANTED');
+    put(join(fakeHome, 'Library/Keychains/login.keychain-db'), 'KEYS');
+    put(join(root, 'code.ts'), 'PROJECT');
+    put(join(base, 'other-member.md'), 'OTHER');
+    put(join(workdir, 'TASK.md'), 'TASK');
+    const profile = join(base, 'member.sb');
+    const starts = [process.execPath, realpathSync(process.execPath)];
+    writeFileSync(profile, sandboxProfile({ home: fakeHome, project: root, reads: [workdir, ...starts], writes: [scratch], starts, ...options }));
+    const run = (code: string) => new Promise<string>(resolve => {
+      const child = spawn('/usr/bin/sandbox-exec', ['-f', profile, process.execPath, '-e', `const fs = require('fs'), net = require('net'), cp = require('child_process'); const say = fn => { try { console.log('YES ' + fn()); } catch (e) { console.log('NO ' + e.code); } }; ${code}`], { cwd: workdir, env: { HOME: scratch, PATH: '/usr/bin:/bin' } });
+      let out = '';
+      child.stdout.on('data', chunk => { out += chunk; });
+      child.stderr.on('data', chunk => { out += chunk; });
+      child.on('close', () => resolve(out.trim()));
+    });
+    return { base, fakeHome, root, workdir, scratch, run };
+  }
+  const read = (file: string) => `say(() => fs.readFileSync(${JSON.stringify(file)}, 'utf8'));`;
+  const write = (file: string) => `say(() => fs.writeFileSync(${JSON.stringify(file)}, 'x'));`;
+  const connect = (target: unknown) => `net.connect(${JSON.stringify(target)}).on('connect', () => { console.log('YES'); process.exit(); }).on('error', e => { console.log('NO ' + e.code); process.exit(); });`;
+
+  it('reads its own copy, and no home folder, project, other member or keychain', async () => {
+    const { base, fakeHome, root, workdir, run } = await jail();
+    expect(await run(read(join(workdir, 'TASK.md')))).toBe('YES TASK');
+    for (const file of [join(fakeHome, '.ssh/id_fake'), join(root, 'code.ts'), join(base, 'other-member.md'), join(fakeHome, 'Library/Keychains/login.keychain-db')]) expect(await run(read(file)), file).toBe('NO EPERM');
+    expect(await run(`say(() => fs.readdirSync(${JSON.stringify(homedir())}));`)).toBe('NO EPERM');
+    const claude = await jail({ keychain: true });
+    expect(await claude.run(read(join(claude.fakeHome, 'Library/Keychains/login.keychain-db')))).toBe('YES KEYS');
+    expect(await claude.run(read(join(claude.fakeHome, '.ssh/id_fake')))).toBe('NO EPERM');
+  });
+
+  it('writes its scratch folder and nothing else', async () => {
+    const { base, fakeHome, root, workdir, scratch, run } = await jail();
+    expect(await run(write(join(scratch, 'ok')))).toMatch(/^YES/);
+    for (const file of [join(base, 'x'), join(fakeHome, 'x'), join(root, 'x'), join(workdir, 'x'), '/private/tmp/jc-council-canary', '/Users/Shared/jc-council-canary']) {
+      expect(await run(write(file)), file).toBe('NO EPERM');
+      expect(existsSync(file)).toBe(false);
+    }
+  });
+
+  it('starts no other program', async () => {
+    const { run } = await jail();
+    for (const program of ['/bin/sh', '/usr/bin/open', '/usr/bin/security', '/usr/bin/git']) expect(await run(`say(() => cp.execFileSync(${JSON.stringify(program)}, ['--version']));`), program).toBe('NO EPERM');
+  });
+
+  it('reaches no Unix socket and no local port', async () => {
+    const { base, run } = await jail({ listen: true });
+    const socket = join(base, 's.sock');
+    const listen = (target: unknown) => new Promise<ReturnType<typeof createServer>>(resolve => { const server = createServer(client => client.end()); server.listen(target as string, () => resolve(server)); });
+    const servers = [await listen(socket), await listen({ port: 0, host: '127.0.0.1' })];
+    try {
+      expect(await run(connect({ path: socket }))).toBe('NO EPERM');
+      expect(await run(connect({ port: (servers[1].address() as { port: number }).port, host: '127.0.0.1' }))).toBe('NO EPERM');
+    } finally { for (const server of servers) server.close(); }
+  });
+});
+
+describe('council secrets', () => {
+  it('knows secret files, and lets templates and source files through', async () => {
+    const { isSecret } = await import(councilPath);
+    for (const file of ['.env', 'app/.env.production', '.envrc', '.dev.vars', '.git-credentials', 'infra/prod.tfvars', 'infra/prod.auto.tfvars.json', '.npmrc', '.mcp.json', 'config/credentials.json', 'config/credentials.yml.enc', '.aws/credentials', 'secrets.yaml', 'key.pem', 'id_ed25519', 'service-account.json']) expect(isSecret(file), file).toBe(true);
+    for (const file of ['.env.example', 'app/.env.sample', 'prod.tfvars.example', 'src/auth/credentials.ts', 'src/secrets/index.ts', 'src/environment.ts', '.docker/Dockerfile']) expect(isSecret(file), file).toBe(false);
+  });
+
+  it('leaves every secret file out of --diff, renamed and deleted ones too, and names them', async () => {
+    const { prepare } = await import(councilPath);
+    const root = project();
+    const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t.t', ...args], { cwd: root });
+    const body = (tag: string) => Array.from({ length: 8 }, (_, i) => `${tag}_${i}=LEAK-${tag}-${i}`).join('\n') + '\n';
+    for (const [file, tag] of [['.env.production', 'CHANGED'], ['.dev.vars', 'DELETED'], ['old.tfvars', 'RENAMED']]) put(join(root, file), body(tag));
+    git('add', '-Af'); git('commit', '-qm', 'base');
+    put(join(root, '.env.production'), `${body('CHANGED')}NEW=LEAK-NEW\n`);
+    rmSync(join(root, '.dev.vars'));
+    renameSync(join(root, 'old.tfvars'), join(root, 'settings.txt'));
+    put(join(root, 'src/store.ts'), 'export const store = { visible: 1 };\n');
+    put(join(root, '.env.example'), 'TOKEN=placeholder\n');
+    git('add', '-Af');
+    const result = prepare({ root, stage: 'code', files: ['src/store.ts'], diffBase: 'HEAD', host: 'claude', env: { PATH: fakeBin() }, ...darwin });
+    const { tmp } = JSON.parse(readFileSync(join(root, result.runDir, 'run.json'), 'utf8'));
+    dirs.push(tmp);
+    const diff = readFileSync(join(tmp, 'work/codex/changes.diff'), 'utf8');
+    expect(diff).toContain('visible: 1');
+    expect(diff).toContain('TOKEN=placeholder');
+    expect(diff).not.toContain('LEAK');
+    expect(result.leftOut).toEqual(['.dev.vars', '.env.production', 'old.tfvars', 'settings.txt']);
+    expect(readFileSync(join(tmp, 'work/codex/TASK.md'), 'utf8')).toContain('Left out of changes.diff because they may hold secrets: .dev.vars');
+  });
+
+  it('refuses a --diff value that git would read as an option', async () => {
+    const { prepare } = await import(councilPath);
+    expect(() => prepare({ root: project(), stage: 'code', files: ['src/store.ts'], diffBase: '-O/etc/hosts', env: { PATH: fakeBin() }, ...darwin })).toThrow(/--diff takes a git revision/);
+  });
+
+  it('refuses a file behind a folder link that leaves the project', async () => {
+    const { prepare } = await import(councilPath);
+    const root = project();
+    const outside = temp('jc-council-out-');
+    put(join(outside, 'a.txt'), 'x');
+    symlinkSync(outside, join(root, 'linked'));
+    expect(() => prepare({ root, stage: 'code', files: ['linked/a.txt'], env: { PATH: fakeBin() }, ...darwin })).toThrow(/leaves the project/);
+  });
+});
+
+describe('council before and after a run', () => {
+  const pass = 'ok\n```json\n{"verdict": "PASS", "summary": "s", "findings": []}\n```';
+  async function three(answers: Record<string, unknown>, stage = 'code', extra: Record<string, unknown> = {}) {
+    const council = await import(councilPath);
+    const root = project('council:\n  members:\n    - host: claude\n      model: claude-opus-5-6\n      effort: high\n    - codex\n    - antigravity\n  tournament:\n    judge: council\n');
+    const env = { PATH: fakeBin() };
+    const prepared = council.prepare({ root, stage, files: ['src/store.ts'], env, ...darwin, ...extra });
+    dirs.push(JSON.parse(readFileSync(join(root, prepared.runDir, 'run.json'), 'utf8')).tmp);
+    council.recordConsent(root);
+    await council.runCouncil({ root, id: prepared.run, env, home: temp('jc-council-realhome-'), launcher: async (plan: { cwd: string; out: string }) => {
+      const answer = answers[plan.cwd.split('/').at(-1) as string] as { text?: string; code?: number; timedOut?: boolean };
+      writeFileSync(plan.out, answer.text ?? '');
+      return { code: answer.code ?? 0, timedOut: answer.timedOut ?? false, seconds: 1, stderr: '' };
+    } });
+    return { council, root, prepared, result: council.collect({ root, id: prepared.run }) };
+  }
+
+  it('the plan names each member: CLI, model, effort, how it runs and who gets the files', async () => {
+    const { prepared } = await three({ 'claude-claude-opus-5-6': { text: pass }, codex: { text: pass }, agy: { text: pass } });
+    expect(prepared.plan[0]).toMatch(/Claude Code CLI \(.*\/claude\), model claude-opus-5-6, effort high\. Runs on its own, isolated, on a copy\. The project files in the packet go to Anthropic\./);
+    expect(prepared.plan[1]).toMatch(/Codex CLI .*model not set \(the default\).*go to OpenAI/);
+    expect(prepared.plan[2]).toMatch(/Antigravity CLI .*go to Google/);
+  });
+
+  it('is unanimous only when every chosen member answered', async () => {
+    const all = await three({ 'claude-claude-opus-5-6': { text: pass }, codex: { text: pass }, agy: { text: pass } });
+    expect(all.result).toMatchObject({ councilVerdict: 'PASS', consensus: 'unanimous', headline: 'Council verdict: PASS (unanimous; 3 of 3 members answered: 3 PASS).' });
+    // A member that failed or timed out does not count, even when it printed a PASS.
+    const one = await three({ 'claude-claude-opus-5-6': { text: pass }, codex: { text: pass, code: 71 }, agy: { text: pass, timedOut: true } });
+    expect(one.result).toMatchObject({ councilVerdict: 'INCOMPLETE', consensus: 'incomplete', missing: ['codex: failed (exit 71)', 'agy: timed out'],
+      headline: 'Council verdict: INCOMPLETE (1 of 3 members answered: 1 PASS). No answer from codex: failed (exit 71); agy: timed out.' });
+    expect(one.result.next[0]).toMatch(/ask: try again, or go on with 1 of 3/);
+    expect(readFileSync(join(one.root, one.result.report), 'utf8').split('\n')[2]).toBe(`**${one.result.headline}**`);
+    const empty = await three({ 'claude-claude-opus-5-6': { text: pass }, codex: { text: '' }, agy: { text: '```json\n{"verdict": "MAYBE"}\n```' } });
+    expect(empty.result.missing).toEqual(['codex: returned nothing', 'agy: gave no verdict']);
+  });
+
+  it('bad scores do not crash collect, and no winner is picked without every member', async () => {
+    const good = '```json\n{"scores": [{"contestant": "A", "score": 3}, {"contestant": "B", "score": 7}]}\n```';
+    const { result, council, root, prepared } = await three({ 'claude-claude-opus-5-6': { text: good }, codex: { text: '```json\n{"scores": {"A": 9}, "findings": 3}\n```' }, agy: { text: '```json\n{"scores": [null, {"contestant": "A", "score": "high"}]}\n```' } },
+      'ui', { contestantArgs: ['A=src/store.ts', 'B=AGENTS.md'] });
+    expect(result).toMatchObject({ ranking: ['B', 'A'], winner: null, missing: ['codex: gave no score from 0 to 10 for A, B', 'agy: gave no score from 0 to 10 for A, B'] });
+    expect(() => council.tournamentView({ root, id: prepared.run, brief: 'docs/features/demo/brief.md', decision: 'x', out: 'v.json', recordWinner: true })).toThrow(/a member gave no answer/);
+  });
+
+  it('removes each scratch home, with its sign-in, after the run', async () => {
+    const { root, prepared } = await three({ 'claude-claude-opus-5-6': { text: pass }, codex: { text: '' }, agy: { text: pass } });
+    const { tmp } = JSON.parse(readFileSync(join(root, prepared.runDir, 'run.json'), 'utf8'));
+    expect(existsSync(join(tmp, 'work'))).toBe(true);
+    expect(readdirSync(join(tmp, 'home'))).toEqual([]);
+  });
+
+  it('detect starts the sandbox once; a sandboxed host gets subagents and the reason', async () => {
+    const { detect, prepare } = await import(councilPath);
+    const root = project();
+    const env = { PATH: fakeBin() };
+    const blocked = { ...darwin, probe: () => false };
+    expect(detect({ root, env, ...darwin }).isolation.ok).toBe(true);
+    expect(detect({ root, env, ...blocked }).isolation).toMatchObject({ ok: false, reason: expect.stringMatching(/did not start a sandbox here/) });
+    const result = prepare({ root, stage: 'code', files: ['src/store.ts'], host: 'claude', env, ...blocked });
+    dirs.push(JSON.parse(readFileSync(join(root, result.runDir, 'run.json'), 'utf8')).tmp);
+    expect(result.members.map((member: { runAs: string }) => member.runAs)).toEqual(['subagent', 'subagent', 'subagent']);
+  });
+
+  it('takes antigravity for agy, as a host and as a member', async () => {
+    const { detect, prepare } = await import(councilPath);
+    const { readConfig } = await import(configPath);
+    const root = project('council:\n  members:\n    - antigravity\n');
+    expect(readConfig(root).council.members).toEqual([{ host: 'agy' }]);
+    const bin = temp('jc-council-bin-');
+    put(join(bin, 'agy'), '#!/bin/sh\n'); chmodSync(join(bin, 'agy'), 0o755);
+    expect(detect({ root: project(''), env: { PATH: bin }, host: 'antigravity', ...darwin }).ask).toBe(false);
+    const result = prepare({ root, stage: 'code', files: ['src/store.ts'], host: 'antigravity', members: ['antigravity'], env: { PATH: bin }, ...darwin });
+    dirs.push(JSON.parse(readFileSync(join(root, result.runDir, 'run.json'), 'utf8')).tmp);
+    expect(result.members).toMatchObject([{ host: 'agy', runAs: 'subagent' }]);
+  });
+
+  it('prepares a build with no members and no --host, and with a CLAUDE.md linked to AGENTS.md', async () => {
+    const { prepare } = await import(councilPath);
+    const root = project('');
+    symlinkSync('AGENTS.md', join(root, 'CLAUDE.md'));
+    const result = prepare({ root, stage: 'build', files: ['src/store.ts'], contestants: '2', env: { PATH: fakeBin() }, ...darwin });
+    const run = JSON.parse(readFileSync(join(root, result.runDir, 'run.json'), 'utf8'));
+    dirs.push(run.tmp);
+    expect(result.members.map((member: { runAs: string }) => member.runAs)).toEqual(['subagent', 'subagent']);
+    expect(run.rules).toEqual(['AGENTS.md']);
+  });
+
+  it('a run id cannot leave the runs folder', async () => {
+    const { loadRun } = await import(councilPath);
+    expect(() => loadRun(project(), '..')).toThrow(/--run takes a run id/);
+  });
+
+  it.skipIf(process.platform === 'win32')('stops its members when the runner is stopped, and counts none of them', async () => {
+    const { prepare, recordConsent, collect } = await import(councilPath);
+    const root = project('council:\n  members:\n    - codex\n');
+    const bin = temp('jc-council-bin-');
+    const pidFile = join(bin, 'pid');
+    put(join(bin, 'codex'), `#!/bin/sh\necho $$ > ${pidFile}\nsleep 60 & wait\n`); chmodSync(join(bin, 'codex'), 0o755);
+    const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, HOME: temp('jc-council-realhome-') };
+    const prepared = prepare({ root, stage: 'code', files: ['src/store.ts'], env, ...darwin });
+    dirs.push(JSON.parse(readFileSync(join(root, prepared.runDir, 'run.json'), 'utf8')).tmp);
+    recordConsent(root);
+    const runner = spawn(process.execPath, [councilPath, 'run', '--run', prepared.run], { cwd: root, env, stdio: 'ignore' });
+    const closed = new Promise<number | null>(resolve => { runner.on('close', resolve); });
+    while (!existsSync(pidFile) || !readFileSync(pidFile, 'utf8').trim()) await new Promise(resolve => { setTimeout(resolve, 20); });
+    const pid = Number(readFileSync(pidFile, 'utf8'));
+    runner.kill('SIGTERM');
+    expect(await closed).toBe(143);
+    expect(() => process.kill(pid, 0)).toThrow();
+    expect(collect({ root, id: prepared.run }).missing).toEqual(['codex: stopped']);
   });
 });
 

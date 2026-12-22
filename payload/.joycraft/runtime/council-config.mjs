@@ -5,6 +5,11 @@ import { isObject, requireValue } from './identity.mjs';
 // UI tournament. Everything is off by default: no members, every stage off.
 
 export const councilHosts = Object.freeze(['claude', 'codex', 'agy', 'opencode', 'pi', 'omp', 'copilot']);
+/** The only hosts that may join from another host: their isolation is proven live. */
+export const outsideHosts = Object.freeze(['claude', 'codex', 'agy']);
+export const efforts = Object.freeze(['low', 'medium', 'high', 'xhigh', 'max']);
+/** Joycraft's installer calls Antigravity `antigravity`; its CLI is `agy`. */
+export const hostName = host => (host === 'antigravity' ? 'agy' : host);
 export const stageNames = Object.freeze(['spec', 'code', 'ui']);
 export const stageModes = Object.freeze(['off', 'high-risk', 'always']);
 export const brackets = Object.freeze(['single', 'round-robin']);
@@ -51,17 +56,18 @@ export function readCouncil(parsed) {
   }
 
   if (has(parsed, 'members') && parsed.members != null) {
-    requireValue(Array.isArray(parsed.members), `${file}: council.members must be a list; each item has host and an optional model`);
+    requireValue(Array.isArray(parsed.members), `${file}: council.members must be a list; each item has host and an optional model and effort`);
     const names = new Set();
     council.members = parsed.members.map((entry, index) => {
       const label = `council.members item ${index + 1}`;
       const member = typeof entry === 'string' ? { host: entry } : entry;
       requireValue(isObject(member), `${file}: ${label} must be a host name or a map with host and model`);
-      for (const key of Object.keys(member)) requireValue(['host', 'model', 'name'].includes(key), `${file}: unknown setting ${label}.${key}; use host, model and name`);
-      oneOf(member.host, councilHosts, `${label}.host`);
-      requireValue(member.model == null || (typeof member.model === 'string' && /^[\w./:@-]+$/.test(member.model)), `${file}: ${label}.model must be a model id with no spaces, not ${JSON.stringify(member.model)}`);
-      requireValue(member.name == null || (typeof member.name === 'string' && /^[\w.-]{1,40}$/.test(member.name)), `${file}: ${label}.name may use only letters, digits, dot, dash and underscore`);
-      const clean = { host: member.host, ...(member.model ? { model: member.model } : {}), ...(member.name ? { name: member.name } : {}) };
+      for (const key of Object.keys(member)) requireValue(['host', 'model', 'effort', 'name'].includes(key), `${file}: unknown setting ${label}.${key}; use host, model, effort and name`);
+      const host = oneOf(hostName(member.host), councilHosts, `${label}.host`);
+      if (member.effort != null) oneOf(member.effort, efforts, `${label}.effort`);
+      requireValue(member.model == null || (typeof member.model === 'string' && /^\w[\w./:@-]*$/.test(member.model)), `${file}: ${label}.model must be a model id with no spaces, not ${JSON.stringify(member.model)}`);
+      requireValue(member.name == null || (typeof member.name === 'string' && /^\w[\w.-]{0,39}$/.test(member.name)), `${file}: ${label}.name may use only letters, digits, dot, dash and underscore, and starts with a letter or digit`);
+      const clean = { host, ...(member.model ? { model: member.model } : {}), ...(member.effort ? { effort: member.effort } : {}), ...(member.name ? { name: member.name } : {}) };
       const name = memberName(clean);
       requireValue(!names.has(name), `${file}: council.members has ${name} twice; give one a different model or a name`);
       names.add(name);
