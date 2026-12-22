@@ -167,11 +167,11 @@ export function formatRollback(plan: RollbackPlan): string {
 export function applyRollback(plan: RollbackPlan): void {
   const { root } = plan;
   const record = migrationRecord(root, plan.backup);
-  // Check every destination before the first change, so a linked path stops here with nothing removed.
-  for (const path of [...plan.remove, ...plan.restore, ...plan.files.map((file) => file.path), GATE_STATE]) inside(root, path);
   const saved = record.installBackup ? join(record.installBackup, 'files') : null;
   const targets = (saved ? filesUnder(root, saved) : []).map((path) => ({ from: path, to: relative(saved!, path) }))
     .filter(({ to }) => ![...ROUTE_HOOK_PATHS, '.gitignore'].includes(to.split(sep).join('/')));
+  // Check every path before the first change, so a linked one stops here with nothing removed.
+  for (const path of [...plan.remove, ...plan.restore, ...record.moves.map(({ to }) => to), ...targets.map(({ to }) => to), ...plan.files.map((file) => file.path), GATE_STATE]) inside(root, path);
   for (const path of plan.remove) { rmSync(inside(root, path), { force: true }); pruneFolders(root, path); }
   const put = (from: string, to: string) => { mkdirSync(dirname(inside(root, to)), { recursive: true }); copyFileSync(inside(root, from), inside(root, to)); };
   // Files the install replaced or removed (the 0.7 guard) come back; a file the user kept or changed since stays.

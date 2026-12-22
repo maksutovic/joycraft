@@ -385,11 +385,11 @@ describe('recovery and rollback keep what the user changed later', () => {
   });
 
   /** A real 0.7.17 project, migrated by this CLI. */
-  function migrated() {
+  function migrated(guard = 'keep') {
     const dir = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
     dirs.push(dir);
     execFileSync('tar', ['-xzf', join(repo, 'tests/fixtures/v07/0.7.17.tar.gz'), '-C', dir]);
-    const result = run(dir, 'update', '.', '--migrate', '--archive-custom', '--legacy-guard', 'keep', '--yes');
+    const result = run(dir, 'update', '.', '--migrate', '--archive-custom', '--legacy-guard', guard, '--yes');
     expect(result.status, result.stderr).toBe(0);
     return dir;
   }
@@ -418,20 +418,16 @@ describe('recovery and rollback keep what the user changed later', () => {
   });
 
   it('[AC:rollback-links] a linked folder stops rollback before anything is removed', () => {
-    const dir = migrated();
-    write(dir, 'elsewhere/x.txt', '');
-    const record = readdirSync(join(dir, '.joycraft-backups')).find((name) => name.startsWith('migrate-'))!;
-    const moved = JSON.parse(read(dir, `.joycraft-backups/${record}/migration.json`)!).moves.map((move: { from: string }) => move.from);
-    // The folder of the last file to restore becomes a link.
-    const last = moved.map((path: string) => dirname(path)).findLast((path: string) => path !== '.' && !existsSync(join(dir, path)));
-    mkdirSync(dirname(join(dir, last)), { recursive: true });
-    symlinkSync(join(dir, 'elsewhere'), join(dir, last));
-    const before = readFileSync(join(dir, '.joycraft/installation.json'));
+    const dir = migrated('remove');
+    // Rollback puts the old guard back under .claude/hooks/, which is now a link.
+    mkdirSync(join(dir, 'elsewhere'));
+    expect(existsSync(join(dir, '.claude/hooks'))).toBe(false);
+    symlinkSync(join(dir, 'elsewhere'), join(dir, '.claude/hooks'));
+    const before = treeHash(dir);
     const result = run(dir, 'rollback', '--yes');
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(/symbolic link/);
-    expect(readFileSync(join(dir, '.joycraft/installation.json'))).toEqual(before);
-    expect(readdirSync(join(dir, 'elsewhere'))).toEqual(['x.txt']);
+    expect(treeHash(dir)).toBe(before);
   });
 });
 
