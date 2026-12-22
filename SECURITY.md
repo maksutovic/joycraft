@@ -84,7 +84,7 @@ What limits an outside member:
   database sockets and local ports are out of reach.
 - Codex runs in its own sandbox, not Joycraft's. The commands its model runs have no
   network and cannot write during a review.
-- Files that look like secrets are refused by name and left out of the diff. Joycraft
+- Files that look like secrets by name are left out, and the plan names them. Joycraft
   does not search file contents for secrets, so a key in an ordinary source file is sent.
 
 What it can still reach:

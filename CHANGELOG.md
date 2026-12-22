@@ -46,7 +46,7 @@ archive readiness.
   member's CLI, model, effort and vendor, and asks once per project for each vendor.
   A yes covers only the vendors that question named. It names the files it sends and new files Git does not track. Each member
   works on a copy with a temporary home folder and no MCP servers or connectors.
-  Files that look like secrets are left out. [Security](SECURITY.md#the-council)
+  Files with a name that looks like a secret are left out and named. [Security](SECURITY.md#the-council)
   says what a member can still reach.
 - **A missing member never counts as agreement.** The council's result is then
   `INCOMPLETE`, and the headline names who is missing.
@@ -139,8 +139,9 @@ archive readiness.
 - `init` and `update` stop before any write when `joycraft.yaml` is not valid or
   cannot be edited, when a file they must change is in a `paths.readOnly` folder, when
   a file of yours is in the place of a Joycraft runtime script, when another run or an
-  interrupted one is open, and when the project changed after your yes. The message
-  names what to change.
+  interrupted one is open, and when anything in the plan changed before your yes.
+  They also stop when an older 2.x command runs in a project that a newer Joycraft
+  installed. The message names what to change.
 - `joycraft rollback` is gone. It only undid the move from 0.7. That move is now one way:
   the 0.7 files stay in `.joycraft-backups/`, and `update --recover` still puts back a
   migration that stopped partway.
@@ -161,8 +162,8 @@ archive readiness.
   their line endings changed.
 - `init` and `update` stop in your home folder, unless Joycraft is installed there.
 - A crafted link in Markdown can no longer run a script in a page Joycraft builds.
-- A project with its own `.joycraft/runtime/route-hint.mjs` gets no prompt hook. The
-  output says so.
+- A project with its own `.joycraft/runtime/route-hint.mjs` or `joycraft-entry` skill
+  gets no prompt hook. The output says so.
 - With `--json`, `init` and `update` print one JSON object for every stop, with
   `status` and `exitCode`.
 - A new install keeps Joycraft's working files in `joycraft/features`,
@@ -196,7 +197,7 @@ archive readiness.
 - For scripts that read finding ids: a linked `AGENTS.md` is `entry-file-linked`,
   and loose 1.x lines are `loose-joycraft-lines`. Both were `managed-block`.
 - `paths.readOnly` in `joycraft.yaml` lists folders that people keep by hand,
-  for example `[Wiki]`. Joycraft reads and maps their pages. It never edits,
+  for example `[Wiki]`. It cannot name `.joycraft-backups`. Joycraft reads and maps their pages. It never edits,
   moves or deletes them: tidy and cleanup report a stale page there for the
   owner, `tidy --verify` refuses an edit there, close refuses a staged one and
   names a queue commit that has one, no Joycraft script writes its output there, age-out and archive

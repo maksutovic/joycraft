@@ -202,7 +202,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     const guardAnswer = await answerGuard(plan.guard, opts, detail);
     if (guardAnswer === 'stop' || stopped(opts, legacyStop(plan, guardAnswer), detail)) return;
     if (!(await approved(opts, formatLegacyPlan(plan, false), 'Migrate the 0.7 install to this version of Joycraft?', detail))) return;
-    // joycraft.yaml is not written here, because the runtime keeps a 0.7 project's docs/ folders because they exist.
+    // joycraft.yaml is not written here, because the runtime keeps a 0.7 project's docs/ folders as they are.
     // The yes was for the plan on the screen: with another one now, nothing is written.
     const now = await look();
     if (now.config.error || JSON.stringify(now.detail) !== JSON.stringify(detail)) throw new Error(CHANGED);
