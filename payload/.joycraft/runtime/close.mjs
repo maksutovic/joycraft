@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { archiveFeature, archivedPaths } from './archive.mjs';
 import { promiseChecks, tidyVerify } from './cleanup.mjs';
-import { readConfig, readOnlyChange, readOnlyRefusal, workPaths } from './config.mjs';
+import { configFile, legacyPaths, readConfig, readOnlyChange, readOnlyRefusal, workPaths } from './config.mjs';
 import { readLease, release, shellQuote } from './coordinator.mjs';
 import { templateArgv } from './dispatch-start.mjs';
 import { commandSpawn, evidenceEnv } from './evidence.mjs';
@@ -55,6 +55,13 @@ const itemStart = /^\s*(?:[-*+]|\d+[.)])\s+/;
 const doneWhenText = /^(?:\*\*)?done when\b/i;
 const lookLine = /^\s*(?:[-*+]\s+|#{1,6}\s+)?(?:\*\*)?Look\b(?:\s*\([^)\n]*\))?(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.*)$/i;
 
+/** For each `<mark>:` in a line, the comma-separated paths after it. */
+const markedPaths = (text, mark) => [...text.matchAll(new RegExp(`\\b${mark}:\\s*(\`?[^\\s\`;,]+\`?(?:\\s*,\\s*\`?[^\\s\`;,]+\`?)*)`, 'gi'))]
+  .map(match => match[1].split(',').map(token => token.trim().replace(/^`|`$/g, '').replace(/[.)]+$/, '')));
+
+/** What a person can look at: an image, a PDF or an HTML page. A log or a source file is no look. */
+const isRender = file => /\.(?:png|jpe?g|gif|webp|avif|svg|bmp|tiff?|heic|pdf|html?)$/i.test(file);
+
 /** The "Done when" lines: the items under a "Done when" heading, and any line that starts with "Done when". */
 export function doneWhenLines(brief) {
   const lines = [];
@@ -89,10 +96,9 @@ export function doneWhenLines(brief) {
   return lines.map(({ text }, index) => {
     const number = index + 1;
     const mark = /\bnot checked:/i.test(text) ? 'not checked' : /\b(?:test|seen):/i.test(text) ? 'checked' : 'unmarked';
-    const tests = [...text.matchAll(/\btest:\s*`?([^\s`;,]+)/gi)].map(match => match[1].replace(/[.)]+$/, ''));
+    const tests = markedPaths(text, 'test').flatMap(([first, ...more]) => [first, ...more.filter(file => path.extname(file) === path.extname(first))]);
     // A render named by a file path must exist; `seen: the page in Safari` names no file.
-    const renders = [...text.matchAll(/\bseen:\s*`?([^\s`;,]+)/gi)].map(match => match[1].replace(/[.)]+$/, ''))
-      .filter(token => token.includes('/') || /\.[A-Za-z0-9]{2,5}$/.test(token));
+    const renders = markedPaths(text, 'seen').flat().filter(token => token.includes('/') || /\.[A-Za-z0-9]{2,5}$/.test(token));
     return { number, text, mark, tests, renders };
   });
 }
@@ -257,6 +263,7 @@ function hasQueue(root, file, git, born) {
 
 /** File names from a Git command with -z, relative to the project also when it is a subfolder of the repository. */
 const names = (root, args) => run(root, args).split('\0').filter(Boolean);
+const shortList = list => `${list.slice(0, 10).join(', ')}${list.length > 10 ? ` and ${list.length - 10} more` : ''}`;
 
 /**
  * A staged change in a read-only folder (paths.readOnly) stops a close: Joycraft never commits
@@ -271,9 +278,10 @@ function readOnlyChanges(root, paths) {
   });
 }
 
-/** One note per commit since the queue's base that changed a read-only folder, or none. */
-function readOnlyCommits(root, paths, feature) {
-  const base = paths.readOnly?.length ? readLease(root, feature)?.baseRevision : null;
+/** One note per commit since the queue was added that changed a read-only folder, or none. A lease can be missing or start late, so it is not the base. */
+function readOnlyCommits(root, paths, queuePath) {
+  const added = paths.readOnly?.length ? tryRun(root, ['log', '--diff-filter=A', '--format=%H', '--', queuePath])?.split('\n').at(-1) : null;
+  const base = added && (tryRun(root, ['rev-parse', '-q', '--verify', `${added}^`]) ?? added);
   if (!base) return [];
   const log = tryRun(root, ['log', '--relative', '--no-renames', '--name-only', '-z', '--format=%x01%h', `${base}..HEAD`, '--', '.']) ?? '';
   return log.split('\x01').filter(Boolean).flatMap(entry => {
@@ -372,7 +380,7 @@ export function close(argv) {
   }
 
   let hash = null;
-  let unstaged = 0;
+  let left = [], fresh = [], taken = [];
   if (git) {
     try {
       run(root, ['rm', '-r', '-q', '--cached', '--ignore-unmatch', '--', source]);
@@ -388,13 +396,15 @@ export function close(argv) {
     hash = run(root, ['rev-parse', '--short', 'HEAD']);
     const missing = uncommittedArchive(root, found.target);
     if (missing.length) throw new Error(`commit ${hash} does not hold the archive as it is on disk: ${missing.join(', ')}. Commit these files in a new commit; never leave the brief only on this machine.`);
-    unstaged = run(root, ['status', '--porcelain', '--untracked-files=all', '--', '.']).split('\n').filter(Boolean).length;
+    left = run(root, ['status', '--porcelain', '--untracked-files=all', '--', '.']).split('\n').filter(Boolean);
+    fresh = names(root, ['ls-files', '-z', '--others', '--exclude-standard']);
+    taken = names(root, ['show', '--relative', '--no-renames', '--name-only', '-z', '--format=', 'HEAD']).filter(file => ![source, found.target].some(folder => file.startsWith(`${folder}/`)));
   }
 
   const lines = found.lines;
   // A line counts as checked only with its evidence: its tests ran and passed, and each named render exists.
-  // `seen: ok` names neither a test nor a render, so it is not checked.
-  const notChecked = lines.filter(line => line.mark !== 'checked' || line.rendersOk === false || !(line.tests.length || line.renders.length)).map(line => line.number);
+  // `seen: ok` and `seen: src/a.ts` name neither a test nor a render, so they are not checked.
+  const notChecked = lines.filter(line => line.mark !== 'checked' || line.rendersOk === false || !(line.tests.length || line.renders.some(isRender))).map(line => line.number);
   const testLines = lines.filter(line => !notChecked.includes(line.number) && line.tests.length);
   const testNotRun = found.tests.tests === 'not-run' ? testLines.map(line => line.number) : [];
   const testFailed = found.tests.tests === 'failed' ? testLines.map(line => line.number) : [];
@@ -404,7 +414,8 @@ export function close(argv) {
   const counts = `${checked} of ${lines.length} lines checked${gaps.length ? ` (${gaps.join('; ')})` : ''}.`;
   const committed = git ? `Commit ${hash}.` : 'No Git: not committed.';
   const out = [`Path: small job. ${counts} Look: ${look}. ${found.tests.segment} No code review ran. ${committed} Brief: ${found.target}/brief.md.`];
-  if (unstaged) out.push(`Note: ${unstaged} ${unstaged === 1 ? 'file is' : 'files are'} not staged and not in this commit.`);
+  if (taken.length) out.push(`Note: beside the brief, the commit holds every staged file: ${shortList(taken)}. If the user staged one of them before this job, tell the user.`);
+  if (left.length) out.push(`Note: ${left.length} ${left.length === 1 ? 'file is' : 'files are'} not staged and not in this commit.${fresh.length ? ` New: ${shortList(fresh)}. If this job made one, commit it too.` : ''}`);
   const open = otherOpenBriefs(root, paths.features, options.slug);
   if (open.length) out.push(`Note: other open briefs: ${open.join(', ')}.`);
   if (found.unstaged.length) out.push(`Note: the checks ran with changes that are not in this commit: ${found.unstaged.join(', ')}. They are as they were. Tell the user.`);
@@ -444,10 +455,12 @@ function featureProblems(root, options, paths, git) {
   const folder = featureFolder(root, paths.features, options.feature);
   const attestation = { schemaVersion: 1, phase: 'session-end', host: { sessionId: options.session, quiescent: true, activeWorkers: [], dependentWork: [] },
     durableContext: { carried: true, references: [] } };
+  let clean = false;
   if (!git) found.push('This folder is not a Git repository; the feature close commits.');
   else {
     const dirty = run(root, ['status', '--porcelain', '--untracked-files=all', '--', '.']).split('\n').filter(Boolean);
     found.push(...readOnlyChanges(root, paths));
+    clean = !dirty.length;
     if (dirty.length) found.push(`The tree has ${dirty.length} uncommitted ${dirty.length === 1 ? 'change' : 'changes'} (git status --porcelain). The approved queue covers local commits of its own files: commit them by file name on the feature branch, with no question. Any other change is the user's work: do not commit, stash or undo it. Tell the user which files, and close again when the user has saved them.`);
     if (!hasIdentity(root)) found.push('Git has no user name and email. Set them with `git config user.name` and `git config user.email`.');
   }
@@ -457,7 +470,11 @@ function featureProblems(root, options, paths, git) {
     else if (!existsSync(path.join(root, page))) found.push(`Context page ${page} does not exist.`);
     else attestation.durableContext.references.push(page);
   }
-  if (!folder) return { problems: [...found, `There is no queue at ${paths.features}/${options.feature}/${queueName}.`], attestation };
+  if (!folder) {
+    const old = featureFolder(root, legacyPaths.features, options.feature);
+    return { problems: [...found, old ? `${old} was brought back by a branch from before the folder move: ${configFile} says ${paths.features}. Its queue records the old paths. Archive it on that branch as it was before the merge, then merge again.`
+      : `There is no queue at ${paths.features}/${options.feature}/${queueName}.`], attestation };
+  }
   const queuePath = `${folder}/${queueName}`;
   let queue;
   try { queue = parseJson(readLocal(root, queuePath), queuePath); } catch (error) { return { problems: [...found, error.message], attestation }; }
@@ -466,7 +483,13 @@ function featureProblems(root, options, paths, git) {
   // Drift that status --fix repairs is the first step of the close, not a stop.
   const status = projectStatus({ root, queue: queuePath });
   const repairs = new Set(status.drift.filter(item => item.fixable).map(item => item.file));
-  for (const failure of checkGates(root).failures) if (!(failure.kind === 'drift' && repairs.has(failure.file))) found.push(failure.message);
+  const elsewhere = [];
+  for (const failure of checkGates(root).failures) {
+    if (failure.kind === 'drift' && repairs.has(failure.file)) continue;
+    // Another feature's report is that feature's own problem: say it, and close this one.
+    if (failure.kind === 'accepted-report' && failure.feature !== queue.feature) elsewhere.push(`Note: another feature needs a look. ${failure.message}`);
+    else found.push(failure.message);
+  }
   for (const item of status.questions) {
     const answer = item.class === 'follow-up'
       ? `Record it with node .joycraft/runtime/follow-ups.mjs --queue ${queuePath} --spec ${item.specId} --finding ${item.id} and one of: --deferred <assumption> when it is outside the spec or its recommended answer keeps the user's request (no question); --dismissed <reason> when it is not a defect; --fixed <spec>; or, only for a security or data-loss risk in this change with no safe default, ask the user and give --decided <decision>.`
@@ -485,6 +508,9 @@ function featureProblems(root, options, paths, git) {
       const lag = /status disagreement for spec (\d+);/.exec(error.message);
       const repaired = lag && specs.some(spec => String(spec.id) === lag[1] && repairs.has(path.posix.join(path.posix.dirname(queuePath), spec.file)));
       if (!repaired) found.push(`The archive preview stopped: ${error.message}`);
+      // git checkout skips a file it thinks is current, so the command removes them first; git rm refuses a file with an edit.
+      const eol = !repaired && clean ? run(root, ['ls-files', '--eol', '--', folder]).split('\n').some(line => /^i\/lf\s+w\/crlf/.test(line)) : false;
+      if (eol) found.push(`Git checked ${folder} out with Windows line endings, so its bytes differ from the accepted ones. Run git rm -r -q -- ${shellQuote(folder)} && git -c core.autocrlf=false checkout HEAD -- ${shellQuote(folder)}, then close again.`);
     }
   }
   // Before any change: Git must keep every archived path, or the archive commit would hold only deletions.
@@ -494,14 +520,15 @@ function featureProblems(root, options, paths, git) {
     : [...filesUnder(root, folder).map(file => `${destination}/feature${file.slice(folder.length)}`), `${destination}/archive-replay.json`, `${destination}/archive-recovery.json`];
   const ignored = git ? ignoreProblem(root, archived) : null;
   if (ignored) found.push(ignored);
-  return { problems: found, attestation, folder, queuePath, queue, specs, recheck: status.recheck ?? [], deferred: status.deferred ?? [], namedTests: (preview?.namedFiles ?? []).filter(file => file.test) };
+  return { problems: found, elsewhere, attestation, folder, queuePath, queue, specs, recheck: status.recheck ?? [], deferred: status.deferred ?? [], namedTests: (preview?.namedFiles ?? []).filter(file => file.test) };
 }
 
 /** Commit everything changed in the tree, when anything is. Returns the short hash or null. */
-function commitAll(root, message) {
+function commitAll(root, message, refused) {
   if (!run(root, ['status', '--porcelain', '--untracked-files=all', '--', '.'])) return null;
   run(root, ['add', '-A', '--', '.']);
-  run(root, ['commit', '-q', '-m', message]);
+  try { run(root, ['commit', '-q', '-m', message]); }
+  catch (error) { throw new Error(`${String(error.stderr ?? error.message).trim()}\n${refused} Fix what the commit reports, stage any file you change, then run git commit -m ${shellQuote(message)}`); }
   return run(root, ['rev-parse', '--short', 'HEAD']);
 }
 
@@ -518,9 +545,11 @@ export function closeFeature(argv) {
     const missing = item.unavailable.length ? `unavailable ${item.unavailable.join(', ')}` : '';
     return `Recheck accepted spec ${item.specId} (${[changed, missing].filter(Boolean).join(', ')}). ${item.next}`;
   });
-  // A deferred follow-up never stops the close: report it with its assumption, for the next feature.
-  notes.push(...readOnlyCommits(root, paths, queue.feature));
-  for (const item of found.deferred) notes.push(`Note: follow-up for later: spec ${item.specId} ${item.finding}: ${item.assumption}`);
+  notes.push(...readOnlyCommits(root, paths, queuePath));
+  notes.push(...found.elsewhere);
+  // A deferred follow-up never stops the close, so it comes first and says what was found, not only what was assumed.
+  const open = found.deferred.map(item => `Not fixed: spec ${item.specId} ${item.finding}: ${item.summary ?? 'its accepted report says what was found'} | ${item.assumption}`);
+  if (open.length) notes.unshift(...open, 'Tell the user each "Not fixed" line. Ask before the push if one is a security or data-loss risk.');
   const step = (name, action) => {
     try { return action(); } catch (error) {
       throw new Error(`the ${name} step failed after ${commits.length ? `commits ${commits.join(', ')}` : 'no commit'}: ${String(error.stderr ?? error.message).trim()}`);
@@ -528,7 +557,7 @@ export function closeFeature(argv) {
   };
   step('records', () => {
     projectStatus({ root, fix: true, queue: queuePath });
-    const hash = commitAll(root, 'docs: session-end records');
+    const hash = commitAll(root, 'docs: session-end records', 'Nothing was moved, and the records are staged. After the commit, close again.');
     if (hash) commits.push(hash);
   });
   step('tidy', () => {
@@ -546,7 +575,10 @@ export function closeFeature(argv) {
     }
     for (const item of skipped) notes.push(`Note: promise skipped: ${item.promise} (${item.reason})`);
   });
-  const count = `${specs.length} of ${specs.length} specs done.`;
+  const gaps = [[specs.filter(spec => spec.ownerAcceptance), 'accepted by the user without a PASS review'], [specs.filter(spec => spec.waiver), 'done under the user\'s waiver without a PASS review']]
+    .filter(([list]) => list.length).map(([list, how]) => `spec ${list.map(spec => spec.id).join(', ')} ${how}`);
+  if (open.length) gaps.push(`${open.length} ${open.length === 1 ? 'follow-up' : 'follow-ups'} not fixed`);
+  const count = `${specs.length} of ${specs.length} specs done${gaps.length ? ` (${gaps.join('; ')})` : ''}.`;
   if (held.length) throw new Hold([`Path: feature. ${count} Commits: ${commits.join(', ') || 'none'}. Held: nothing archived.`, ...held, ...notes].join('\n'));
   // The archive plan after the records step: copied evidence (receipts) is known only now. Refuse before the move.
   const late = step('archive check', () => ignoreProblem(root, archivedPaths(archiveFeature({ root, feature: path.posix.basename(folder), phase: 'session-end', attestation }).plan)));
@@ -557,7 +589,7 @@ export function closeFeature(argv) {
   step('lease', () => { if (readLease(root, queue.feature)) release({ root, queuePath, session: options.session }); });
   const archived = step('archive', () => archiveFeature({ root, feature: path.posix.basename(folder), phase: 'session-end', attestation, apply: true }));
   step('archive commit', () => {
-    const hash = commitAll(root, `docs: archive ${path.posix.basename(folder)}`);
+    const hash = commitAll(root, `docs: archive ${path.posix.basename(folder)}`, `The feature is already moved to ${archived.destination} and staged: do not close again.`);
     if (hash) commits.push(hash);
     // The commit must hold the archive's bytes, not only the deletion of the feature folder.
     const missing = uncommittedArchive(root, archived.destination);

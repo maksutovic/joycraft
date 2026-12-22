@@ -223,6 +223,37 @@ describe("close.mjs leaves the owner's work alone (2.0 rc16)", () => {
     expect(result.stdout).toContain('1 of 3 lines checked (not checked: 1, 2)');
   });
 
+  it('[AC:r3-close-marks] a seen: line counts only with a render, and test: a, b runs both files', () => {
+    const root = project();
+    put(join(root, 'notes/out.txt'), 'text\n');
+    put(join(root, 'tests/red.test.mjs'), "import test from 'node:test';\ntest('red', () => { throw new Error('second file ran'); });\n");
+    git(root, 'add', '.');
+    put(join(root, 'docs/features/trim/brief.md'), brief('## Done when\n\n- One. seen: notes/out.txt\n- Two. seen: `looks/shot.png`, looks/none.png\n- Three. test: tests/ok.test.mjs, `tests/red.test.mjs`, looks/shot.png shows it'));
+    const refused = runClose(root, 'trim', '-m', 'fix: x');
+    expect(refused.status).toBe(2);
+    expect(refused.stderr).toContain('names the render looks/none.png, which does not exist');
+    expect(refused.stderr).toContain('second file ran');
+    put(join(root, 'looks/none.png'), 'png\n');
+    put(join(root, 'tests/red.test.mjs'), pass);
+    git(root, 'add', '.');
+    const result = runClose(root, 'trim', '-m', 'fix: x');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('2 of 3 lines checked (not checked: 1)');
+    expect(result.stdout).toContain('Tests: 2 files passed.');
+  });
+
+  it('[AC:r3-close-names] close names each staged file it commits and each new file it leaves out', () => {
+    const root = project();
+    put(join(root, 'docs/features/trim/brief.md'), brief(line));
+    put(join(root, 'src/owner.ts'), 'owner\n');
+    git(root, 'add', 'src/owner.ts');
+    put(join(root, 'src/forgotten.ts'), 'x\n');
+    const result = runClose(root, 'trim', '-m', 'fix: x');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('the commit holds every staged file: src/owner.ts.');
+    expect(result.stdout).toContain('1 file is not staged and not in this commit. New: src/forgotten.ts.');
+  });
+
   it('[AC:rc16-ds-store] an ignored .DS_Store in the brief folder does not stop the close', () => {
     const root = project();
     put(join(root, '.gitignore'), '.DS_Store\n.joycraft/local/\n');

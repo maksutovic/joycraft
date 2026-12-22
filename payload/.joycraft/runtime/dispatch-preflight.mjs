@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { constants } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { canonical, isObject, isSha256, nonempty, parseJson, readLocal, readQueue, relativePath, requireAbsent, requireValue, sha256, snapshot, validateNativeActor, validateQueue } from './identity.mjs';
+import { canonical, isObject, isSha256, nonempty, parseJson, readLocal, readQueue, relativePath, requireAbsent, requireValue, sameDigest, sha256, snapshot, validateNativeActor, validateQueue } from './identity.mjs';
 import { assertReviewAllowed, checkReport } from './completion.mjs';
 import { requireWritable } from './config.mjs';
 import { reviewLoopSection } from './review-tools.mjs';
@@ -251,9 +251,7 @@ export function readInstallationManifest(root, manifestPath = '.joycraft/install
 function verifyInstalledFiles(root, manifest, files) {
   for (const file of files) {
     const bytes = readLocal(root, file);
-    const expected = manifest.files.get(file);
-    const matches = sha256(bytes) === expected || (bytes.includes(13) && sha256(Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'), 'utf8')) === expected);
-    requireValue(matches, `Installed file differs from manifest: ${file}`);
+    requireValue(sameDigest(bytes, manifest.files.get(file)), `Installed file differs from manifest: ${file}`);
   }
 }
 

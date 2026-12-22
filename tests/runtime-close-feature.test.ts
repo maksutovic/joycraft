@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -117,7 +117,7 @@ describe('close.mjs --feature', () => {
     expect(added).toBeGreaterThan(0);
     expect(added).toBeLessThanOrEqual(2);
     const hashes = git(root, 'log', `-${added}`, '--format=%h').split('\n').reverse();
-    expect(lines[0]).toBe(`Path: feature. 2 of 2 specs done. Commits: ${hashes.join(', ')}. Archive: docs/archive/x.`);
+    expect(lines[0]).toBe(`Path: feature. 2 of 2 specs done (spec 1, 2 accepted by the user without a PASS review). Commits: ${hashes.join(', ')}. Archive: docs/archive/x.`);
     expect(git(root, 'log', `-${added}`, '--format=%s').split('\n').reverse()).toEqual(['docs: session-end records', 'docs: archive x']);
     expect(existsSync(join(root, folder))).toBe(false);
     expect(existsSync(join(root, 'docs/archive/x/feature/brief.md'))).toBe(true);
@@ -153,6 +153,34 @@ describe('close.mjs --feature', () => {
     expect(result.status, result.stderr).toBe(0);
     const notes = result.stdout.split('\n').filter(line => line.includes('read-only folder'));
     expect(notes).toEqual([expect.stringContaining(`commit ${hash} changed Wiki/pricing.md`)]);
+  });
+
+  it('[AC:rc16-readonly-commit] the commit is named also when the lease starts after it, or is gone', () => {
+    const root = fixture();
+    put(join(root, 'joycraft.yaml'), 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n  readOnly: [Wiki]\n');
+    put(join(root, 'Wiki/pricing.md'), 'agent text\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'feat: spec 1');
+    rmSync(lease(root));
+    const result = runClose(root, '--context', context);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('changed Wiki/pricing.md in a read-only folder');
+  });
+
+  it('[AC:r3-hook-refusal] a commit hook that refuses the archive commit: the printed git commit finishes the close', () => {
+    const root = fixture();
+    const hook = join(root, '.git/hooks/pre-commit');
+    put(hook, '#!/bin/sh\nif git diff --cached --name-only | grep -q docs/archive/; then echo "no archive today" >&2; exit 1; fi\n');
+    chmodSync(hook, 0o755);
+    const result = runClose(root, '--context', context);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('no archive today');
+    expect(result.stderr).toContain('The feature is already moved to docs/archive/x and staged: do not close again.');
+    const command = /then run (git commit -m '[^']+')/.exec(result.stderr)![1];
+    rmSync(hook);
+    execFileSync('sh', ['-c', command], { cwd: root, env, stdio: 'ignore' });
+    expect(git(root, 'status', '--porcelain')).toBe('');
+    expect(git(root, 'log', '-1', '--format=%s')).toBe('docs: archive x');
+    expect(git(root, 'ls-tree', '-r', '--name-only', 'HEAD')).toContain('docs/archive/x/feature/brief.md');
   });
 
   it('[AC:sl3-05-refuse] another session\'s lease stops the close', () => {

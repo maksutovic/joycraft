@@ -8,6 +8,10 @@ const statuses = ['todo', 'in-review', 'done'];
 const kinds = ['code', 'requirement', 'check', 'fixture'];
 const evidenceKinds = ['runtime', 'visual', 'structural'];
 export const sha256 = value => createHash('sha256').update(value).digest('hex');
+
+/** True when `bytes` has the recorded digest, also after Git checked the file out with Windows line endings. */
+export const sameDigest = (bytes, expected) => sha256(bytes) === expected
+  || (bytes.includes(13) && sha256(Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'), 'utf8')) === expected);
 export const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 export const nonempty = value => typeof value === 'string' && value.trim().length > 0;
 export const isSha256 = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);

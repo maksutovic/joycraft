@@ -230,21 +230,73 @@ describe('follow-ups ledger', () => {
       const deferred = record(root, '--spec', '1', '--finding', finding, '--deferred', assumption);
       expect(deferred.status, deferred.stderr).toBe(0);
     }
-    expect(ledger(root).entries[0]).toEqual({ spec: 1, finding: 'f1', outcome: 'deferred', assumption: 'Assumed: an empty list prints only the header, as asked.' });
+    expect(ledger(root).entries[0]).toEqual({ spec: 1, finding: 'f1', outcome: 'deferred', summary: 'The empty list case is not decided.', assumption: 'Assumed: an empty list prints only the header, as asked.' });
     const refused = record(root, '--spec', '1', '--finding', 'f1', '--deferred', '  ');
     expect(refused.status).toBe(2);
     expect(refused.stderr).toMatch(/assumption/);
     expect((await questionIds(root)).ids).toEqual([]);
     const { projectStatus } = await import(join(runtime, 'status.mjs'));
     expect(projectStatus({ root }).deferred).toEqual([
-      { feature: 'x', specId: 1, finding: 'f1', assumption: 'Assumed: an empty list prints only the header, as asked.' },
-      { feature: 'x', specId: 1, finding: 'f2', assumption: 'Assumed: keep the error text the user asked for.' }]);
+      { feature: 'x', specId: 1, finding: 'f1', summary: 'The empty list case is not decided.', assumption: 'Assumed: an empty list prints only the header, as asked.' },
+      { feature: 'x', specId: 1, finding: 'f2', summary: 'The error text names no file.', assumption: 'Assumed: keep the error text the user asked for.' }]);
     expect(readFileSync(join(root, folder, 'brief.md')).equals(brief)).toBe(true);
     commit(root);
     const closed = runClose(root);
     expect(closed.status, closed.stderr).toBe(0);
-    expect(closed.stdout).toContain('Note: follow-up for later: spec 1 f1: Assumed: an empty list prints only the header, as asked.');
+    // The finding itself, straight after the first line, and in its count: a deferred risk cannot pass unread.
+    const lines = closed.stdout.split('\n');
+    expect(lines[0]).toContain('2 of 2 specs done (spec 2 accepted by the user without a PASS review; 2 follow-ups not fixed).');
+    expect(lines.slice(1, 4)).toEqual(['Not fixed: spec 1 f1: The empty list case is not decided. | Assumed: an empty list prints only the header, as asked.',
+      'Not fixed: spec 1 f2: The error text names no file. | Assumed: keep the error text the user asked for.',
+      'Tell the user each "Not fixed" line. Ask before the push if one is a security or data-loss risk.']);
     expect(existsSync(join(root, folder))).toBe(false);
+  });
+
+  it('[AC:r3-report-crlf] a Windows line-ending checkout is no change to a report, and the printed repair lets the feature close', async () => {
+    const root = fixture();
+    for (const id of ['f1', 'f2']) record(root, '--spec', '1', '--finding', id, '--deferred', 'Assumed: later.');
+    commit(root);
+    rmSync(join(root, folder), { recursive: true });
+    git(root, 'config', 'core.autocrlf', 'true');
+    git(root, 'checkout', '-q', '--', folder);
+    // Past Git's one-second racy window: the index now says every file is current.
+    await new Promise(done => setTimeout(done, 1100));
+    git(root, 'status');
+    expect(readFileSync(join(root, reportPath), 'utf8')).toContain('\r\n');
+    const { projectStatus } = await import(join(runtime, 'status.mjs'));
+    expect(projectStatus({ root }).unreadReports).toEqual([]);
+    const stopped = runClose(root);
+    expect(stopped.status).toBe(2);
+    execFileSync('sh', ['-c', /Run (git rm .*), then close again/.exec(stopped.stderr)![1]], { cwd: root, env, stdio: 'ignore' });
+    const closed = runClose(root);
+    expect(closed.status, closed.stderr).toBe(0);
+  });
+
+  it('[AC:r3-other-report] a changed report of another feature is a note at close; the feature\'s own still stops it', () => {
+    const root = fixture();
+    for (const id of ['f1', 'f2']) record(root, '--spec', '1', '--finding', id, '--deferred', 'Assumed: later.');
+    const other = 'docs/features/y/specs';
+    put(join(root, other, '01-a.md'), '---\nid: 1\nstatus: done\n---\n# A\n');
+    put(join(root, other, 'r.json'), '{ "verdict": "PASS" }\n');
+    put(join(root, other, '.joycraft-spec-queue.json'), JSON.stringify({ schemaVersion: 1, feature: 'y', specs: [{ id: 1, file: '01-a.md', status: 'done', mode: 'batch', depends_on: [], verification: { inputs: [] }, acceptedReport: { path: `${other}/r.json`, sha256: '0'.repeat(64) } }] }));
+    commit(root);
+    const good = readFileSync(join(root, reportPath));
+    put(join(root, reportPath), JSON.stringify(JSON.parse(good.toString())));
+    commit(root);
+    const own = runClose(root);
+    expect(own.status).toBe(2);
+    expect(own.stderr).toContain('x spec 1\'s accepted report');
+    expect(own.stderr).not.toContain('y spec 1');
+    // The way out that the message names works for a report no commit can restore.
+    expect(own.stderr).toContain('--as-is --owner-instruction');
+    put(join(root, '.joycraft/local/attestation.json'), JSON.stringify({ schemaVersion: 1, phase: 'session-end', host: { sessionId: 's1', quiescent: true, activeWorkers: [], dependentWork: [] }, durableContext: { carried: true, references: [context] } }));
+    const asIs = spawnSync(process.execPath, [join(runtime, 'archive.mjs'), 'archive', '--feature', 'x', '--phase', 'session-end', '--attestation', '.joycraft/local/attestation.json', '--as-is', '--owner-instruction', 'Archive it as it is.'], { cwd: root, env, encoding: 'utf8' });
+    expect(asIs.status, asIs.stderr).toBe(0);
+    writeFileSync(join(root, reportPath), good);
+    commit(root);
+    const closed = runClose(root);
+    expect(closed.status, closed.stderr).toBe(0);
+    expect(closed.stdout).toMatch(/Note: another feature needs a look\. Joycraft gate: y spec 1's accepted report/);
   });
 
   it('[AC:2.0-deferred-follow-up] close names --deferred first for an unhandled follow-up, and a dirty tree says the queue covers its own local commits', () => {
