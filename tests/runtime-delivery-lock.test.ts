@@ -65,6 +65,22 @@ describe('delivery lock holder', () => {
     expect((await push(root, first)).ok).toBe(true);
   });
 
+  it('[AC:r5-delivery-honest] a test log with lines of = and a tsconfig.json with comments pass; a real conflict and broken JSON do not', async () => {
+    const { root, first } = fixture();
+    const { checkDelivery } = await import(runtime);
+    const commit = (file: string, body: string) => { mkdirSync(join(root, '.vscode'), { recursive: true }); writeFileSync(join(root, file), body); git(root, 'add', '.'); git(root, 'commit', '-q', '-m', file); };
+    commit('unittest.log', `${'='.repeat(70)}\nFAIL: test_a\n`);
+    commit('guide.md', 'Title\n=======\n');
+    commit('tsconfig.json', '{\n  // Visit https://aka.ms/tsconfig\n  "compilerOptions": {},\n}\n');
+    commit('.vscode/settings.json', '{ /* team */ }\n');
+    expect((await checkDelivery({ root, base: first })).ok).toBe(true);
+    commit('data.json', '{ // no\n}\n');
+    await expect(checkDelivery({ root, base: first })).rejects.toThrow('malformed-json:data.json');
+    commit('data.json', '{}\n');
+    commit('c.txt', '<<<<<<< HEAD\na\n=======\nb\n>>>>>>> x\n');
+    await expect(checkDelivery({ root, base: first })).rejects.toThrow('introduced-conflict-markers');
+  });
+
   it('[AC:lock-dead-takeover-taken] takes over a takeover directory that a dead taker left behind', async () => {
     const { root, remote, first, lock } = fixture();
     holder(lock, deadPid());
