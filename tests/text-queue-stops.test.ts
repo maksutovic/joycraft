@@ -35,7 +35,7 @@ describe('a reviewer follow-up does not hold the queue', () => {
   });
 
   it('[AC:2.0-deferred-follow-up] session end reports deferred follow-ups and asks nothing about them', () => {
-    expect(flat('.agents/skills/joycraft-session-end/SKILL.md')).toContain('report its `deferred` entries as follow-ups for later, with no question.');
+    expect(flat('.agents/skills/joycraft-session-end/SKILL.md')).toContain('report its `deferred` entries as follow-ups, with no question.');
   });
 });
 
