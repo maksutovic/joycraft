@@ -55,11 +55,14 @@ cleanup:
 # until you add members. Each stage is off, high-risk or always: spec reviews
 # specs before implementation, code reviews a spec's change, ui runs a UI
 # tournament. escalateAfterFailures calls the council after that many failed
-# reviews of one spec (0 = never). Outside CLIs run read-only and isolated.
+# reviews of one spec (0 = never). An outside CLI gets a copy of the project
+# files it reviews, so they go to its vendor. It runs isolated, on macOS only.
 # council:
 #   members:
-#     - host: claude          # claude, codex, agy, opencode, pi, omp, copilot
-#     - host: codex           # add model: <id> to pick a model; else the CLI default
+#     - host: claude          # claude, codex or agy (Antigravity); opencode, pi,
+#       model: <id>           #   omp and copilot only when you work in that one
+#       effort: high          # low, medium, high, xhigh or max
+#     - host: codex           # no model or effort = the CLI's default, maybe a small one
 #     - host: agy
 #   stages:
 #     spec: high-risk
