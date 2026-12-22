@@ -48,8 +48,6 @@ function fixture({ spec2Done = true } = {}) {
   const legacy = JSON.stringify({ schemaVersion: 1, kind: 'legacy', queuePath, statement: 'Accept it as it is.', statedAt: '2026-11-21T00:00:00Z', specs: [2], reason: 'Done before the gates.' });
   put(join(root, `${folder}/specs/legacy.json`), legacy);
   put(join(root, 'tests/a.test.ts'), 'test\n');
-  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false }) + '\n';
-  put(join(root, receiptPath), receipt);
   const spec2 = { id: 2, file: '02-b.md', depends_on: [], mode: 'checkpoint', verification: { inputs: [] },
     ...(spec2Done ? { status: 'done', ownerAcceptance: { path: `${folder}/specs/legacy.json`, sha256: hash(legacy), legacy: true } } : { status: 'in-review' }) };
   put(join(root, queuePath), JSON.stringify({ schemaVersion: 1, feature: 'x', specs: [{ id: 1, file: '01-a.md', depends_on: [], status: 'in-review', mode: 'checkpoint',
@@ -58,6 +56,8 @@ function fixture({ spec2Done = true } = {}) {
   git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
   execFileSync(process.execPath, [join(runtime, 'completion.mjs'), 'snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json'], { cwd: root, env, stdio: 'ignore' });
   const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
+  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
+  put(join(root, receiptPath), receipt);
   const report = { schemaVersion: 1, subject, implementerSessionId: 'impl-1', reviewer: { sessionId: 'review-1', independent: true, scopeReviewed: true },
     verdict: 'PASS', unresolved: [], createdAt: new Date().toISOString(),
     flows: [{ id: 'flow-1', subjectIdentity: subject.identity, representativeInput: 'the fixture', expected: 'the test passes', limits: ['fixture only'], criteria: ['spec-1-1'],

@@ -19,9 +19,9 @@ const queuePath = `${folder}/specs/.joycraft-spec-queue.json`;
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); });
 
-type Kind = 'legacy' | 'journal' | 'unaccepted';
+type Kind = 'legacy' | 'journal' | 'unaccepted' | 'report';
 /** A project with one spec per kind: a legacy acceptance whose decision file is missing,
- * a drift under a pending completion journal, or a done spec with no acceptance. */
+ * a drift under a pending completion journal, a done spec with no acceptance, or one whose accepted report changed. */
 function fixture(kinds: Kind[]) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-stop-hook-')));
   dirs.push(root);
@@ -39,6 +39,10 @@ function fixture(kinds: Kind[]) {
       return { ...base, status: 'in-review' };
     }
     put(join(root, folder, 'specs', file), `---\nid: ${id}\nstatus: done\n---\n# U\n`);
+    if (kind === 'report') {
+      put(join(root, folder, 'specs/review.json'), '{ "verdict": "PASS" }\n');
+      return { ...base, status: 'done', acceptedReport: { path: `${folder}/specs/review.json`, sha256: '0'.repeat(64) } };
+    }
     return { ...base, status: 'done' };
   });
   put(join(root, queuePath), JSON.stringify({ schemaVersion: 1, feature: 'x', specs }, null, 2));
@@ -59,6 +63,16 @@ describe('gate.mjs check as the Stop hook', () => {
       expect(shown).not.toMatch(/do not ask the user again/);
       expect(JSON.parse(result.stdout).systemMessage).toMatch(/stop and tell the user/);
     }
+  });
+
+  it('[AC:rc16-gate-person] a changed accepted report stops once, names a formatting commit hook, and lets the repeated stop through', () => {
+    const root = fixture(['report']);
+    const first = check(root);
+    expect(first.status).toBe(2);
+    expect(first.stderr).toContain('a commit hook that formats JSON (Prettier, lint-staged) is a likely cause');
+    const again = check(root, { stop_hook_active: true });
+    expect(again.status, again.stderr).toBe(0);
+    expect(JSON.parse(again.stdout).systemMessage).toContain('changed since its acceptance');
   });
 
   it('[AC:spec-4-2] a repeated stop with an agent-fixable failure still exits 2', () => {

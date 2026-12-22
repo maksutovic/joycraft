@@ -152,8 +152,9 @@ emit one `joycraft-count: {"id":"live","executions":2}` line with the actual
 criterion ID and successful count. Match `executions` to that captured count.
 Exclude skips and fallback. Record environment and limits.
 
-Captured PASS requires argv; every cited log ends with a footer at the reviewed
-commit or later, one from that green, unpatched run.
+Captured PASS requires argv; every cited log ends with a footer whose `revision`
+is the reviewed commit or later, one from that green, unpatched run. An unpatched
+failure of the same command on the same code refuses the PASS.
 Keep raw output. Separate manual notes. Avoid pipelines that hide failures.
 Inspect source for structural claims and renders for visual claims, recording
 route, state, viewport, interactions and outcomes. Report reviewer identity,
@@ -165,7 +166,7 @@ for broken tools), failures `FAIL`. Record skipped packages and checks beyond
 
 Each status write is journaled in `.joycraft-completion.pending.json` beside the queue. A caught failure rolls back when safe and keeps the journal unless nothing was written; an interrupted one leaves it. Do not hand-edit the files to force completion.
 
-Inspect the journal and affected files, then run `recover`. It restores the before bytes only when each file matches the journal's before or after hash, and removes the journal only after that, so replaying it is safe. Preserve the journal and rejected report for diagnosis. Retry `complete` or `accept-owner` only while its original review and any owner instruction remain current; otherwise obtain fresh evidence and authorization appropriate to the changed scope. If recovery reports a conflict or invalid journal, stop and report it.
+Inspect the journal and affected files, then run `recover`. It restores the before bytes only when each file matches the journal's before or after hash, and removes the journal only after that. Preserve the journal and rejected report. Retry `complete` or `accept-owner` only while its original review and any owner instruction remain current; otherwise get fresh evidence and authorization. If recovery reports a conflict or invalid journal, stop and report it.
 
 Host names compare without letter-case differences; session and agent IDs stay
 opaque and case-exact. IDs must be nonempty, bounded, trim-stable and free of

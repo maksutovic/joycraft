@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { archiveFeature, archivedPaths } from './archive.mjs';
 import { promiseChecks, tidyVerify } from './cleanup.mjs';
 import { readConfig, readOnlyRefusal, readOnlyRoot, workPaths } from './config.mjs';
-import { readLease, release } from './coordinator.mjs';
+import { readLease, release, shellQuote } from './coordinator.mjs';
 import { templateArgv } from './dispatch-start.mjs';
 import { commandSpawn, evidenceEnv } from './evidence.mjs';
 import { checkGates } from './gate.mjs';
@@ -148,9 +148,12 @@ export function ignoredPaths(root, paths) {
   return out;
 }
 
+/** A file macOS writes by itself: the archive loses nothing when Git leaves it out. */
+const systemFile = file => path.posix.basename(file) === '.DS_Store';
+
 /** The ignore problem for a commit that must hold `paths`, or null. */
 export function ignoreProblem(root, paths) {
-  const ignored = ignoredPaths(root, paths);
+  const ignored = ignoredPaths(root, paths).filter(item => !systemFile(item.path));
   if (!ignored.length) return null;
   const shown = ignored.slice(0, 10).map(item => `${item.path} (${item.rule})`).join(', ');
   const more = ignored.length > 10 ? ` and ${ignored.length - 10} more` : '';
@@ -173,7 +176,7 @@ function filesUnder(root, folder) {
 
 /** After a commit: the archive's files on disk that HEAD does not hold as they are (ignored, untracked or changed). */
 export function uncommittedArchive(root, folder) {
-  const status = run(root, ['status', '--porcelain', '-z', '--ignored', '--untracked-files=all', '--', folder]).split('\0').filter(Boolean).map(entry => entry.slice(3));
+  const status = run(root, ['status', '--porcelain', '-z', '--ignored', '--untracked-files=all', '--', folder]).split('\0').filter(Boolean).map(entry => entry.slice(3)).filter(file => !systemFile(file));
   const held = run(root, ['ls-tree', '-r', '--name-only', 'HEAD', '--', folder]);
   return held ? status : [folder, ...status];
 }
@@ -252,20 +255,32 @@ function hasQueue(root, file, git, born) {
     || (born && run(root, ['ls-tree', '--name-only', 'HEAD', '--', literal])));
 }
 
+/** File names from a Git command with -z, relative to the project also when it is a subfolder of the repository. */
+const names = (root, args) => run(root, args).split('\0').filter(Boolean);
+
 /**
- * A change in a read-only folder (paths.readOnly) stops a close: Joycraft never commits an
- * edit there. Each line names the file, the undo and the report the owner gets instead.
+ * A staged change in a read-only folder (paths.readOnly) stops a close: Joycraft never commits
+ * an edit there. An unstaged one is not in the commit, so it is not looked at. The printed
+ * command only unstages: the file itself can hold the owner's unsaved text.
  */
 function readOnlyChanges(root, paths) {
   if (!paths.readOnly?.length) return [];
-  const names = args => { try { return execFileSync('git', [...args, '-z'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).split('\0').filter(Boolean); } catch { return []; } };
-  const files = [...names(['diff', '--name-only']), ...names(['diff', '--cached', '--name-only']), ...names(['ls-files', '--others', '--exclude-standard'])];
-  const found = [];
-  for (const file of new Set(files)) {
+  return names(root, ['diff', '--cached', '--relative', '--no-renames', '--name-only', '-z']).flatMap(file => {
     const folder = readOnlyRoot(paths, file);
-    if (folder) found.push(`${readOnlyRefusal(file, folder)} Undo the change (git restore --staged --worktree -- ${file}, or delete a new file), then close again.`);
-  }
-  return found;
+    return folder ? [`${readOnlyRefusal(file, folder)} Take it out of the commit with git restore --staged -- ${shellQuote(file)} (this leaves the file as it is), then close again. A change you did not make is the owner's: leave it alone. If you made it, tell the owner and ask before you undo it.`] : [];
+  });
+}
+
+/** One note per commit since the queue's base that changed a read-only folder, or none. */
+function readOnlyCommits(root, paths, feature) {
+  const base = paths.readOnly?.length ? readLease(root, feature)?.baseRevision : null;
+  if (!base) return [];
+  const log = tryRun(root, ['log', '--relative', '--no-renames', '--name-only', '-z', '--format=%x01%h', `${base}..HEAD`, '--', '.']) ?? '';
+  return log.split('\x01').filter(Boolean).flatMap(entry => {
+    const [hash, ...files] = entry.split('\0').map(item => item.trim()).filter(Boolean);
+    const changed = files.filter(file => readOnlyRoot(paths, file));
+    return changed.length ? [`Note: commit ${hash} changed ${changed.join(', ')} in a read-only folder (paths.readOnly in joycraft.yaml). Joycraft must not edit it. If the owner did not make this commit, show it to the owner before the push and ask if it stays.`] : [];
+  });
 }
 
 /** Every reason to stop, found before any change. `hard` problems stop even with --accept. */
@@ -280,6 +295,7 @@ function problems(root, { slug, accept }, paths, git, born) {
   let lines = [];
   let look = null;
   let missingTest = false;
+  let unstaged = [];
   if (!existsSync(path.join(root, briefPath))) hard.push(`There is no brief at ${briefPath}.`);
   else {
     const brief = readFileSync(path.join(root, briefPath), 'utf8');
@@ -308,8 +324,9 @@ function problems(root, { slug, accept }, paths, git, born) {
     const source = `${paths.features}/${slug}`;
     const inFolder = file => file === source || file.startsWith(`${source}/`);
     // The tests run on the working tree; the commit takes the index. They must be the same files.
-    const unstaged = run(root, ['diff', '--name-only', '-z']).split('\0').filter(file => file && !inFolder(file));
-    if (unstaged.length) hard.push(`These tracked files have changes that are not staged, so the commit would differ from what was checked: ${unstaged.join(', ')}. Stage them (git add) or set them aside, then close again.`);
+    // Joycraft cannot know who changed a file, so this stops once and --accept goes on: the user's own work never blocks a close.
+    unstaged = names(root, ['diff', '--relative', '--no-renames', '--name-only', '-z']).filter(file => !inFolder(file));
+    if (unstaged.length) soft.push(`These tracked files have changes that are not staged, so the commit would differ from what was checked: ${unstaged.join(', ')}. If you made a change for this job, stage it (git add). Any other change is the user's work: do not stage, stash or undo it. When only the user's changes are left, close again with --accept.`);
     const tests = [...new Set(lines.flatMap(line => line.tests))].filter(file => !inFolder(file) && existsSync(path.join(root, file)));
     const staged = new Set(tests.length ? run(root, ['ls-files', '-z', '--cached', '--', ...tests.map(file => `:(literal)${file}`)]).split('\0').filter(Boolean) : []);
     const loose = tests.filter(file => !staged.has(file));
@@ -326,7 +343,7 @@ function problems(root, { slug, accept }, paths, git, born) {
     : runTests(root, lines);
   if (tests?.problem) soft.push(tests.problem);
   if (!hard.length && tests?.files && queued()) hard.push(promote);
-  return { hard, soft: accept ? [] : soft, accepted: accept ? soft : [], lines, look, tests, briefPath, target };
+  return { hard, soft: accept ? [] : soft, accepted: accept ? soft : [], unstaged, lines, look, tests, briefPath, target };
 }
 
 export function close(argv) {
@@ -371,12 +388,13 @@ export function close(argv) {
     hash = run(root, ['rev-parse', '--short', 'HEAD']);
     const missing = uncommittedArchive(root, found.target);
     if (missing.length) throw new Error(`commit ${hash} does not hold the archive as it is on disk: ${missing.join(', ')}. Commit these files in a new commit; never leave the brief only on this machine.`);
-    unstaged = run(root, ['status', '--porcelain', '--untracked-files=all']).split('\n').filter(Boolean).length;
+    unstaged = run(root, ['status', '--porcelain', '--untracked-files=all', '--', '.']).split('\n').filter(Boolean).length;
   }
 
   const lines = found.lines;
   // A line counts as checked only with its evidence: its tests ran and passed, and each named render exists.
-  const notChecked = lines.filter(line => line.mark !== 'checked' || line.rendersOk === false).map(line => line.number);
+  // `seen: ok` names neither a test nor a render, so it is not checked.
+  const notChecked = lines.filter(line => line.mark !== 'checked' || line.rendersOk === false || !(line.tests.length || line.renders.length)).map(line => line.number);
   const testLines = lines.filter(line => !notChecked.includes(line.number) && line.tests.length);
   const testNotRun = found.tests.tests === 'not-run' ? testLines.map(line => line.number) : [];
   const testFailed = found.tests.tests === 'failed' ? testLines.map(line => line.number) : [];
@@ -389,6 +407,7 @@ export function close(argv) {
   if (unstaged) out.push(`Note: ${unstaged} ${unstaged === 1 ? 'file is' : 'files are'} not staged and not in this commit.`);
   const open = otherOpenBriefs(root, paths.features, options.slug);
   if (open.length) out.push(`Note: other open briefs: ${open.join(', ')}.`);
+  if (found.unstaged.length) out.push(`Note: the checks ran with changes that are not in this commit: ${found.unstaged.join(', ')}. They are as they were. Tell the user.`);
   if (found.accepted.length) out.push(`Note: --accept closed past ${found.accepted.length} ${found.accepted.length === 1 ? 'problem' : 'problems'}.`);
 
   logRow(root, { event: 'closed', slug: options.slug, briefCreated: created, closedAt: new Date().toISOString(), lines: lines.length, checked, notChecked: notChecked.length, notCheckedLines: notChecked,
@@ -427,9 +446,9 @@ function featureProblems(root, options, paths, git) {
     durableContext: { carried: true, references: [] } };
   if (!git) found.push('This folder is not a Git repository; the feature close commits.');
   else {
-    const dirty = run(root, ['status', '--porcelain', '--untracked-files=all']).split('\n').filter(Boolean);
+    const dirty = run(root, ['status', '--porcelain', '--untracked-files=all', '--', '.']).split('\n').filter(Boolean);
     found.push(...readOnlyChanges(root, paths));
-    if (dirty.length) found.push(`The tree has ${dirty.length} uncommitted ${dirty.length === 1 ? 'change' : 'changes'} (git status --porcelain). The approved queue covers local commits of its own files: commit them by file name on the feature branch, with no question. Set aside or report any other change. Then close again.`);
+    if (dirty.length) found.push(`The tree has ${dirty.length} uncommitted ${dirty.length === 1 ? 'change' : 'changes'} (git status --porcelain). The approved queue covers local commits of its own files: commit them by file name on the feature branch, with no question. Any other change is the user's work: do not commit, stash or undo it. Tell the user which files, and close again when the user has saved them.`);
     if (!hasIdentity(root)) found.push('Git has no user name and email. Set them with `git config user.name` and `git config user.email`.');
   }
   for (const page of options.context) {
@@ -480,7 +499,7 @@ function featureProblems(root, options, paths, git) {
 
 /** Commit everything changed in the tree, when anything is. Returns the short hash or null. */
 function commitAll(root, message) {
-  if (!run(root, ['status', '--porcelain', '--untracked-files=all'])) return null;
+  if (!run(root, ['status', '--porcelain', '--untracked-files=all', '--', '.'])) return null;
   run(root, ['add', '-A', '--', '.']);
   run(root, ['commit', '-q', '-m', message]);
   return run(root, ['rev-parse', '--short', 'HEAD']);
@@ -500,6 +519,7 @@ export function closeFeature(argv) {
     return `Recheck accepted spec ${item.specId} (${[changed, missing].filter(Boolean).join(', ')}). ${item.next}`;
   });
   // A deferred follow-up never stops the close: report it with its assumption, for the next feature.
+  notes.push(...readOnlyCommits(root, paths, queue.feature));
   for (const item of found.deferred) notes.push(`Note: follow-up for later: spec ${item.specId} ${item.finding}: ${item.assumption}`);
   const step = (name, action) => {
     try { return action(); } catch (error) {

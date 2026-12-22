@@ -84,7 +84,8 @@ archive readiness.
   queue. `wave-ctl finalize` needs `--receipt` from verify, commits only the
   reviewed files, and refuses a slug in use or with capital letters.
 - A recorded close counts a line only with passing tests or an existing render,
-  and stops before any move on unstaged work or an archive path Git ignores.
+  and stops before any move on an archive path Git ignores. It stops once on
+  unstaged changes, because they can be the user's; `--accept` closes without them.
   Review tools are recorded only inside their marked section of `AGENTS.md`.
 - Before the first push or pull request, the agent asks once unless the project's
   rules already answer it.
@@ -109,7 +110,9 @@ archive readiness.
   with the `joycraft-evidence:` footer of a green, unpatched run at the reviewed
   commit or later. Every other log the observation cites needs a footer at that
   commit or later too; the refusal names the receipt. Receipts captured without
-  a footer must be run again.
+  a footer must be run again. For a spec that is not done, each footer needs a
+  `revision`. A failed and a passed run of one command on the same code are
+  refused, unless the failed run is the deliberate one (`--patch`).
 - An open-queue line and the major stop say that a user who already said to
   update now is not asked again. `doctor` says when the entry files are not
   wired up instead of a plain `ok`, and names `entry-check.mjs`.
@@ -153,9 +156,14 @@ archive readiness.
 - `paths.readOnly` in `joycraft.yaml` lists folders that people keep by hand,
   for example `[Wiki]`. Joycraft reads and maps their pages. It never edits,
   moves or deletes them: tidy and cleanup report a stale page there for the
-  owner, `tidy --verify` and close refuse an edit there, age-out and archive
+  owner, `tidy --verify` refuses an edit there, close refuses a staged one and
+  names a queue commit that has one, no Joycraft script writes its output there, age-out and archive
   links skip them, and the context helper marks their results and writes no
   report there. `config.mjs --writable <path>` tells an agent if it may edit a page.
+- Decision pages show paragraphs, lists, `code` and bold text in a question's
+  context. A page with a long document keeps a link to its questions in view.
+- `wave-ctl verify` runs the project's recorded test command, and stops when there
+  is none. It no longer assumes Vitest.
 - Setup asks once whether the project has a folder of hand-kept docs and records
   it in `paths.readOnly`. Setup creates `project.md` only when `AGENTS.md` or a
   read-only page does not already state the project's purpose.

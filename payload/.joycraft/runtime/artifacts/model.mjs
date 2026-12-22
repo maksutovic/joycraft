@@ -5,6 +5,7 @@ import { dirname, extname, join, resolve, sep } from 'node:path';
 import { questionsFromBrief, saveAnswers } from './decisions.mjs';
 import { artifactTheme, checkedTheme, artifactColors } from './preferences.mjs';
 import { renderDocument } from './document.mjs';
+import { readOnlyRefusal, readOnlyRoot, workPaths } from '../config.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const string = value => typeof value === 'string' && value.trim().length > 0;
@@ -201,6 +202,8 @@ export async function saveLocal({ root = process.cwd(), brief, view, docs, theme
 }
 
 export async function writeArtifact({ root = process.cwd(), path, html }) {
+  const folder = readOnlyRoot(workPaths(root), projectPath(path), root);
+  if (folder) throw new Error(`Use another --out path. ${readOnlyRefusal(path, folder)}`);
   const target = await checkedPath(root, path, { output: true });
   await mkdir(dirname(target), { recursive: true });
   await checkedPath(root, path, { output: true });
@@ -212,7 +215,7 @@ export async function writeArtifact({ root = process.cwd(), path, html }) {
     const candidate = n => `${path.slice(0, dot)}-${n}${path.slice(dot)}`;
     let n = 2;
     while (existsSync(resolve(root, candidate(n)))) n += 1;
-    throw new Error(`${path} already exists; build never overwrites a page. Use a new --out path, such as ${candidate(n)}.`);
+    throw Object.assign(new Error(`${path} already exists; build never overwrites a page. Use a new --out path, such as ${candidate(n)}.`), { code: 'EEXIST' });
   }
   try { await file.writeFile(html); } finally { await file.close(); }
   return resolve(target);

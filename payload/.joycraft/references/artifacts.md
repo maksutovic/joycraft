@@ -105,13 +105,13 @@ Show each page where the person works, and always say its path or link.
 
 A brief decision keeps its existing `id`, `status`, `question`, `answer`,
 `options`, and `affected` fields. A decision can also have `context` and `why`
-(shown before the options), `details` (under "More detail") and
+(shown before the options), `details` (under "More detail"; all three show
+paragraphs, lists, `code` and **bold**) and
 `recommendation` (the reason for the recommended option). An option can have
 `description`, `example`, `tradeoff`, `recommended: true` (one option at most;
 not `custom`) and `requiresNote: true` when that option needs a short
-explanation. All of these are optional, and the page lists the recommended
-option first. Every question also offers "Something else" (value `custom`,
-note required), so the person can always answer in their own words; do not
+explanation. All are optional; the page lists the recommended option first. Every question also offers "Something else" (value `custom`,
+note required); do not
 declare it unless you want different wording. The canonical answer remains an
 option `value`, including `custom`. A saved answer keeps its note box: the
 person can change the note and save again. To change a saved answer, the

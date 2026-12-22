@@ -15,7 +15,10 @@ export const statePath = '.joycraft/local/kickoff.json';
 export const topics = ['users-and-purpose', 'first-outcome', 'constraints', 'stack', 'non-goals', 'undecided'];
 export const questionsPerRound = 3;
 // Files a kickoff may create: knowledge homes and host entry files, never a manifest or source.
-const knowledgeFile = /^((?:docs|joycraft)\/.+\.md|joycraft\.yaml|AGENTS\.md|CLAUDE\.md|GEMINI\.md|\.github\/copilot-instructions\.md)$/;
+const homes = /^((?:docs|joycraft)\/.+\.md|joycraft\.yaml|AGENTS\.md|CLAUDE\.md|GEMINI\.md|\.github\/copilot-instructions\.md)$/;
+const contextFolder = root => path.posix.dirname(notesPath(root));
+/** A test for one project: the homes above, and Markdown in its own context folder (paths.context). */
+const knowledgeFiles = root => { const context = `${contextFolder(root)}/`; return file => homes.test(file) || (file.startsWith(context) && file.endsWith('.md')); };
 const skipDirs = new Set(['node_modules', '.git']);
 
 const read = file => { try { return readFileSync(file, 'utf8'); } catch { return null; } };
@@ -35,7 +38,8 @@ function files(root, dir = '') {
 
 /** Bare: nothing outside docs/, joycraft/, joycraft.yaml, README*, LICENSE*, host entry files and dotfiles. */
 export function detectBare(root) {
-  const source = files(root).filter(file => !file.split('/').some(part => part.startsWith('.'))
+  const context = `${contextFolder(root)}/`;
+  const source = files(root).filter(file => !file.startsWith(context) && !file.split('/').some(part => part.startsWith('.'))
     && !file.startsWith('docs/') && !file.startsWith('joycraft/') && file !== 'joycraft.yaml' && !/^(README|LICENSE|AGENTS\.md$|CLAUDE\.md$|GEMINI\.md$)/i.test(file));
   return { bare: source.length === 0, source: source.slice(0, 5) };
 }
@@ -110,13 +114,14 @@ export function checkKickoff(root) {
   const state = readState(root);
   if (!state) throw new Error('No kickoff in progress; run start first');
   const problems = [];
+  const isKnowledge = knowledgeFiles(root);
   const now = files(root);
   for (const file of now) {
     if (file.split('/').some(part => part.startsWith('.'))) continue;
-    if (!(file in state.before) && !knowledgeFile.test(file)) problems.push(`created ${file}: the kickoff writes knowledge files only, no scaffold or manifest`);
-    if (file in state.before && state.before[file] !== hash(readFileSync(path.join(root, file))) && !knowledgeFile.test(file)) problems.push(`changed ${file}`);
+    if (!(file in state.before) && !isKnowledge(file)) problems.push(`created ${file}: the kickoff writes knowledge files only, no scaffold or manifest`);
+    if (file in state.before && state.before[file] !== hash(readFileSync(path.join(root, file))) && !isKnowledge(file)) problems.push(`changed ${file}`);
   }
-  for (const file of now.filter(name => knowledgeFile.test(name) && !(name in state.before && state.before[name] === hash(readFileSync(path.join(root, name)))))) {
+  for (const file of now.filter(name => isKnowledge(name) && !(name in state.before && state.before[name] === hash(readFileSync(path.join(root, name)))))) {
     const text = readFileSync(path.join(root, file), 'utf8');
     if (!text.trim() || !text.split('\n').some(line => line.trim() && !line.startsWith('#'))) problems.push(`${file} is empty`);
     for (const link of links(text)) {
@@ -142,7 +147,7 @@ export function summary(root) {
   const state = readState(root);
   if (!state) throw new Error('No kickoff in progress; run start first');
   const lines = ['Captured in the kickoff:'];
-  for (const file of files(root).filter(name => knowledgeFile.test(name))) {
+  for (const file of files(root).filter(knowledgeFiles(root))) {
     const text = readFileSync(path.join(root, file), 'utf8');
     if (state.before[file] === hash(text)) continue;
     const headings = [...text.matchAll(/^#{2,3} (.+)$/gm)].map(match => match[1]).filter(heading => heading !== 'Sources');

@@ -120,6 +120,20 @@ describe('no-git start advice (sl1-03)', () => {
     expect(detect(root).git).toBe(true);
   });
 
+  it('[AC:rc16-kickoff-context] a custom paths.context is a knowledge home: detect stays bare and check accepts its Markdown', () => {
+    const root = tempDir();
+    put(join(root, 'joycraft.yaml'), 'paths:\n  features: handbook/features\n  archive: handbook/archive\n  context: handbook/notes\n');
+    const kick = (...args: string[]) => spawnSync('node', [kickoff, ...args, '--root', root], { encoding: 'utf8' });
+    expect(kick('start').status).toBe(0);
+    put(join(root, 'handbook/notes/users.md'), '# Users\n\nPlumbers.\n');
+    expect(JSON.parse(kick('detect').stdout)).toMatchObject({ bare: true });
+    const check = kick('check');
+    expect(`${check.stdout}${check.stderr}`).not.toContain('handbook/notes/users.md');
+    put(join(root, 'handbook/notes/app.js'), '1\n');
+    const bad = kick('check');
+    expect(`${bad.stdout}${bad.stderr}`).toContain('created handbook/notes/app.js');
+  });
+
   it('[AC:sl1-03-advice] no Git gives no-git advice, never a finding, and wiring keeps its exit code', () => {
     const bare = plain();
     const repo = plain();

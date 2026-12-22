@@ -46,7 +46,7 @@ function passReport(root: string, reportPath: string, createdAt = new Date().toI
   const out = `.joycraft/local/subject-${Math.random().toString(36).slice(2)}.json`;
   execFileSync(process.execPath, [join(runtime, 'completion.mjs'), 'snapshot', '--queue', queuePath, '--spec', '1', '--out', out], { cwd: root, stdio: 'ignore' });
   const subject = JSON.parse(readFileSync(join(root, out), 'utf8'));
-  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false }) + '\n';
+  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
   put(join(root, '.joycraft/local/receipt.log'), receipt);
   put(join(root, reportPath), JSON.stringify({ schemaVersion: 1, subject, implementerSessionId: 'impl-1', reviewer: { sessionId: 'review-1', independent: true, scopeReviewed: true },
     verdict: 'PASS', unresolved: [], createdAt,
@@ -185,7 +185,7 @@ describe('reopen a done spec (1.9.4)', () => {
     const { projectStatus } = await import(join(runtime, 'status.mjs'));
     const { checkGates } = await import(join(runtime, 'gate.mjs'));
     expect(projectStatus({ root, worktrees: false }).unreadReports).toEqual([expect.objectContaining({ specId: 1, path: report, state: 'changed' })]);
-    expect(checkGates(root).failures).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'accepted-report', specId: 1, file: report })]));
+    expect(checkGates(root).failures).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'accepted-report', specId: 1, file: report, person: true, message: expect.stringContaining('a commit hook that formats JSON') })]));
   });
 
   it('[AC:spec-5-2] reviewer startup in a worker tree skips a report path that exists only in the coordinator tree', () => {

@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -59,6 +59,18 @@ describe('task startup commands', () => {
     expect(reviewer.output.commands.focused.command).toBe('pnpm test tests/a.test.ts tests/b.test.ts');
     const appended = start(fixture({ focused: 'npx vitest run' }), 'implementer');
     expect(appended.output.commands.focused.command).toBe('npx vitest run tests/a.test.ts tests/b.test.ts');
+  });
+
+  it('[AC:rc16-readonly-packet] startup never writes its packet into a read-only folder', () => {
+    const { root, manifest } = fixture({});
+    put(join(root, 'joycraft.yaml'), 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n  readOnly: [Wiki]\n');
+    put(join(root, 'Wiki/a.md'), 'x\n');
+    put(join(root, '.gitignore'), '.joycraft/local/\nWiki/packet.json\n');
+    const result = spawnSync(process.execPath, [join(root, '.joycraft/runtime/dispatch-start.mjs'), '--worker-root', root, '--expected-manifest', manifest, '--queue', queuePath, '--spec', '1', '--role', 'implementer',
+      '--implementer-session', 'impl-1', '--out', 'Wiki/packet.json', '--capabilities', 'filesystem:read,filesystem:write-report', '--native-session', 'impl-1'], { cwd: root, encoding: 'utf8' });
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('read-only folder');
+    expect(existsSync(join(root, 'Wiki/packet.json'))).toBe(false);
   });
 
   it('[AC:spec-5-2] each step is one plain command with literal paths', () => {
@@ -420,7 +432,7 @@ describe('reviewer agent ID bound at finish (sl2-06c)', () => {
     const out = node(root, 'completion.mjs', ['snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json']);
     expect(out.status, out.stderr).toBe(0);
     const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
-    const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false }) + '\n';
+    const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
     put(join(root, '.joycraft/local/receipt.log'), receipt);
     const report = { schemaVersion: 1, subject, implementerSessionId: 'lead-1', implementerActor: { host: 'claude', sessionId: 'lead-1', ...(implementerAgent ? { agentId: implementerAgent } : {}) },
       reviewer: { sessionId: 'lead-1', actor: { host: 'claude', sessionId: 'lead-1', ...(reviewerAgent ? { agentId: reviewerAgent } : {}) }, independent: true, scopeReviewed: true },
@@ -647,7 +659,7 @@ describe('the runtime prints the next command (sl3-04)', () => {
     // A PASS report from the same session, finalized with the launch-result agent ID.
     expect(node(root, 'completion.mjs', ['snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json']).status).toBe(0);
     const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
-    const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['node', 'tests/a.mjs'], exitCode: 0, timedOut: false }) + '\n';
+    const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['node', 'tests/a.mjs'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
     put(join(root, '.joycraft/local/receipt.log'), receipt);
     put(join(root, reportPath), JSON.stringify({ schemaVersion: 1, subject, implementerSessionId: 'lead-1', implementerActor: { host: 'claude', sessionId: 'lead-1' },
       reviewer: { sessionId: 'lead-1', actor: { host: 'claude', sessionId: 'lead-1' }, independent: true, scopeReviewed: true },

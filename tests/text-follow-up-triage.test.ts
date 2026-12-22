@@ -38,14 +38,14 @@ function fixture() {
   put(join(root, folder, 'brief.md'), '---\nfeature: x\ndecisions: []\n---\n# Brief\n\n## Goal\n\nText.\n');
   put(join(root, spec1), '---\nid: 1\nstatus: in-review\n---\n# A\n\n## acceptance\n\n- It works. Check: the test passes.\n');
   put(join(root, 'tests/a.test.ts'), 'test\n');
-  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false }) + '\n';
-  put(join(root, receiptPath), receipt);
   put(join(root, queuePath), JSON.stringify({ schemaVersion: 1, feature: 'x', specs: [{ id: 1, file: '01-a.md', depends_on: [], status: 'in-review', mode: 'checkpoint',
     verification: { inputs: [{ path: `${folder}/brief.md`, kind: 'requirement' }, { path: spec1, kind: 'requirement' }, { path: 'tests/a.test.ts', kind: 'check' }],
       criteria: [{ id: 'spec-1-1', requirement: { path: spec1, anchor: 'acceptance' }, requiredKinds: ['runtime'] }] } }] }, null, 2));
   git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
   expect(node(root, 'completion.mjs', 'snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json').status).toBe(0);
   const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
+  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
+  put(join(root, receiptPath), receipt);
   const report = { schemaVersion: 1, subject, implementerSessionId: 'impl-1', reviewer: { sessionId: 'review-1', independent: true, scopeReviewed: true },
     verdict: 'PASS', unresolved: [], createdAt: new Date().toISOString(),
     flows: [{ id: 'flow-1', subjectIdentity: subject.identity, representativeInput: 'the fixture', expected: 'the test passes', limits: ['fixture only'], criteria: ['spec-1-1'],

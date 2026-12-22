@@ -14,7 +14,7 @@ Use only for a requested record or an existing small-job brief. Never use for an
 
 ## What close.mjs checks
 
-A line counts as checked only when its `test:` files pass or its `seen:` render exists. Close stops before any move on `Look: FAIL`, unstaged tracked changes or `test:` files, or an ignored archive path.
+A line counts as checked only when its `test:` files pass or its `seen:` render exists. Close stops on `Look: FAIL`, an unstaged `test:` file, ignored archive or other unstaged change (leave the user's; use `--accept`).
 
 ## Example brief
 
