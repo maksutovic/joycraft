@@ -205,10 +205,10 @@ export function proseLines(text) {
   return scanProse(text).lines;
 }
 
-const readableLines = text => scanProse(text).readable;
+export const readableLines = text => scanProse(text).readable;
 
 /** The lines under the context map heading, up to the next heading of the same or a higher level; null when there is none. */
-function contextMap(text) {
+export function contextMap(text) {
   const lines = readableLines(text);
   // Any heading whose text starts with "context map": `## Context Map (read only what you need)`.
   const start = lines.findIndex(line => /^ {0,3}#{1,6}\s+context map\b/i.test(line));
@@ -219,7 +219,7 @@ function contextMap(text) {
 }
 
 /** Reference-link definitions (`[label]: target`) outside code, keyed by lowercased label. */
-function linkDefinitions(lines) {
+export function linkDefinitions(lines) {
   const out = new Map();
   for (const line of lines) {
     const match = /^ {0,3}\[([^\]]+)\]:\s+(?:<([^>]+)>|(\S+))/.exec(line);
@@ -234,7 +234,7 @@ function linkDefinitions(lines) {
  * reference links (`[p][ref]`, `[p][]`) and backticked paths. A leading `/` means
  * the project root.
  */
-function rowTargets(row, definitions = new Map()) {
+export function rowTargets(row, definitions = new Map()) {
   const raw = [
     ...[...row.matchAll(/\[[^\]]*\]\((?:<([^>]+)>|([^)\s]+))[^)]*\)/g)].map(match => match[1] ?? match[2]),
     ...[...row.matchAll(/\[([^\]]*)\]\[([^\]]*)\]/g)].map(match => definitions.get((match[2] || match[1]).trim().toLowerCase())).filter(Boolean),

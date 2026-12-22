@@ -31,16 +31,18 @@ export const workKeys = Object.freeze(['features', 'archive', 'context']);
 
 /**
  * The default work folders for `root`. A path that joycraft.yaml names decides first (`context: docs`
- * is a 1.x value). Else the folders decide: with both families, docs/ wins while it holds a 1.x spec
- * queue or a 1.x Joycraft is installed, so an open queue never drops out of sight.
+ * is a 1.x value). Else an installed 1.x Joycraft keeps docs/. Else the folders decide: with both
+ * families, docs/ wins while it holds a 1.x spec queue, so an open queue never drops out of sight.
  */
 export function defaultPaths(root, explicit = {}) {
   const has = folder => existsSync(path.join(root, folder));
   const names = top => Object.values(explicit).some(value => typeof value === 'string' && value.split('/')[0] === top);
   const choose = () => {
     if (names('docs')) return true;
-    if (names('joycraft') || !workKeys.some(key => has(legacyPaths[key]))) return false;
-    return !workKeys.some(key => has(defaults.paths[key])) || installedOne(root) || hasQueue(root, legacyPaths.features);
+    if (names('joycraft')) return false;
+    if (installedOne(root)) return true;
+    if (!workKeys.some(key => has(legacyPaths[key]))) return false;
+    return !workKeys.some(key => has(defaults.paths[key])) || hasQueue(root, legacyPaths.features);
   };
   return { ...(choose() ? legacyPaths : defaults.paths), readOnly: [] };
 }
@@ -232,12 +234,12 @@ export function parseConfig(root, text) {
     requireValue(value === null || isObject(value), `${configFile}: ${section} must be a map`);
     for (const key of Object.keys(value ?? {})) requireValue(known[section].includes(key), `${configFile}: unknown setting ${section}.${key}`);
   }
-  const explicit = Object.fromEntries(Object.entries(parsed.paths ?? {}).filter(([key]) => key !== 'readOnly'));
-  const paths = defaultPaths(root, explicit);
-  for (const [key, value] of Object.entries(explicit)) {
+  // Normalize first (`./docs/work` is docs/work): the written paths choose the defaults for the others.
+  const explicit = Object.fromEntries(Object.entries(parsed.paths ?? {}).filter(([key]) => key !== 'readOnly').map(([key, value]) => {
     requireValue(typeof value === 'string', `${configFile}: paths.${key} must be a project-relative folder`);
-    paths[key] = relativePath(value.replace(/\/+$/, ''));
-  }
+    return [key, relativePath(value.replace(/\/+$/, ''))];
+  }));
+  const paths = { ...defaultPaths(root, explicit), ...explicit };
   const folders = workKeys.map(key => paths[key]);
   requireValue(new Set(folders).size === folders.length, `${configFile}: paths.features, paths.archive and paths.context must differ`);
   // The work folders may sit inside the context home (e.g. context: docs); nothing else may nest.
@@ -252,7 +254,7 @@ export function parseConfig(root, text) {
   for (let index = 0; parts.every(list => index < list.length && list[index] === parts[0][index]); index += 1) common.push(parts[0][index]);
   requireValue(common.length > 0 && !common.some(part => part.startsWith('.')),
     `${configFile}: the docs root (the common parent of paths.features ${paths.features}, paths.archive ${paths.archive} and paths.context ${paths.context}) is ${common.length ? `${common.join('/')}, a hidden folder` : 'the project root'}; put all three under one visible folder such as joycraft/`);
-  paths.readOnly = readOnlyFolders(parsed.paths?.readOnly, folders);
+  paths.readOnly = readOnlyFolders(parsed.paths?.readOnly, folders, root);
 
   const hooks = {};
   if (parsed.hooks?.afterArchive != null) {
@@ -287,7 +289,7 @@ export const workPaths = root => readConfig(root).paths;
 
 // paths.readOnly: folders people keep by hand (a wiki). Joycraft reads and maps them and
 // never writes, moves or deletes anything in them; a stale page there is a finding for the owner.
-function readOnlyFolders(value, work) {
+function readOnlyFolders(value, work, root) {
   if (value == null) return [];
   const list = Array.isArray(value) ? value : [value];
   return list.map((entry, index) => {
@@ -295,7 +297,8 @@ function readOnlyFolders(value, work) {
     const folder = relativePath(entry.trim().replace(/\/+$/, ''));
     requireValue(folder !== '.joycraft' && !folder.startsWith('.joycraft/'), `${configFile}: paths.readOnly cannot hold Joycraft's own folder ${folder}`);
     for (const home of work) {
-      requireValue(folder !== home && !home.startsWith(`${folder}/`) && !folder.startsWith(`${home}/`),
+      // On the disk too: a link or another letter case can make two names one folder.
+      requireValue(!readOnlyRoot({ readOnly: [folder] }, home, root) && !readOnlyRoot({ readOnly: [home] }, folder, root),
         `${configFile}: paths.readOnly ${folder} overlaps the work folder ${home}; Joycraft writes there, so it cannot be read-only`);
     }
     return folder;
@@ -326,7 +329,7 @@ export function withPaths(text, paths) {
     lines.push(...(lines.length ? [''] : []), 'paths:');
     start = lines.length - 1;
     if (tail !== null) lines.push(tail);
-  } else lines[start] = lines[start].replace(/^paths:\s*(?:null|~)?/, 'paths:');
+  } else lines[start] = lines[start].replace(/^paths:\s*(?:null|~)/, 'paths:');
   let end = start + 1;
   while (end < lines.length && (lines[end].trim() === '' || /^\s/.test(lines[end]) || /^#/.test(lines[end]))) end += 1;
   const child = lines.slice(start + 1, end).find(line => /^\s+[A-Za-z]/.test(line));
@@ -347,35 +350,63 @@ export function withPaths(text, paths) {
 }
 
 /**
- * The read-only folder that holds `file` (project-relative), or null. Without `root` the
- * names decide. With `root` (the project folder) the disk decides too, so a link or another
- * letter case that leads into the folder also counts.
+ * The read-only folder that holds `file`, or null. The disk decides as well as the name, so a
+ * link or another letter case that leads into the folder also counts, for a file that does not
+ * exist yet too. `root` (the project folder) is required: without it the check would miss those.
  */
 export function readOnlyRoot(paths, file, root) {
+  requireValue(typeof root === 'string', 'readOnlyRoot needs the project folder');
   const folders = paths?.readOnly ?? [];
-  const target = path.posix.normalize(String(file).replace(/^\.\//, ''));
-  const named = folders.find(folder => target === folder || target.startsWith(`${folder}/`));
-  if (named || root === undefined || !folders.length) return named ?? null;
-  const same = (a, b) => a !== null && b !== null && a.ino === b.ino && a.dev === b.dev;
+  if (!folders.length) return null;
+  const named = namedFolder(folders, file);
+  if (named) return named;
   const stat = place => { try { return statSync(place, { bigint: true }); } catch { return null; } };
-  const homes = folders.map(folder => ({ folder, info: stat(path.join(root, folder)) }));
+  // A folder that does not exist yet has no identity on the disk: its name decides, in any letter case.
+  const fold = place => place.normalize('NFC').toLowerCase();
+  const homes = folders.map(folder => {
+    const place = path.join(root, folder), info = stat(place);
+    return { folder, info, name: info ? null : fold(realPlace(place)) };
+  });
   for (let place = realPlace(path.resolve(root, String(file))); ; place = path.dirname(place)) {
     const info = stat(place);
-    const home = homes.find(item => same(item.info, info));
+    const home = homes.find(item => item.info ? info && item.info.ino === info.ino && item.info.dev === info.dev : item.name === fold(place));
     if (home) return home.folder;
     if (path.dirname(place) === place) return null;
   }
 }
 
-/** The real path of the deepest part of `place` that exists. A link to nothing leads to where a write would land. */
+function namedFolder(folders, file) {
+  const target = path.posix.normalize(String(file));
+  return folders.find(folder => target === folder || target.startsWith(`${folder}/`)) ?? null;
+}
+
+/** As readOnlyRoot, for a path that Git lists as changed: a changed link is itself the change, so only the folder that holds it is followed. */
+export const readOnlyChange = (paths, file, root) => namedFolder(paths?.readOnly ?? [], file)
+  ?? (path.posix.dirname(file) === '.' ? null : readOnlyRoot(paths, path.posix.dirname(file), root));
+
+/**
+ * Every script calls this before it writes a project file (tests/runtime-writers.test.ts lists them all).
+ * It throws when `target` (project-relative or absolute) is in a read-only folder. `hint` starts the message.
+ */
+export function requireWritable(root, target, hint = '') {
+  const folder = readOnlyRoot(readConfig(root).paths, target, root);
+  requireValue(!folder, `${hint}${readOnlyRefusal(target, folder)}`);
+}
+
+/**
+ * The real path of `place`. For a missing part: the real path of its nearest existing parent, then
+ * the missing names. A link to nothing leads to where a write would land.
+ */
 function realPlace(place) {
+  const missing = [];
   for (let current = place, links = 0; ;) {
-    try { return realpathSync.native(current); } catch { /* missing, or a link to nothing */ }
+    try { return path.join(realpathSync.native(current), ...missing); } catch { /* missing, or a link to nothing */ }
     let link = null;
     if (links < 40) { try { link = readlinkSync(current); links += 1; } catch { /* not a link */ } }
-    const next = link === null ? path.dirname(current) : path.resolve(path.dirname(current), link);
-    if (next === current) return current;
-    current = next;
+    if (link !== null) { current = path.resolve(path.dirname(current), link); continue; }
+    if (path.dirname(current) === current) return path.join(current, ...missing);
+    missing.unshift(path.basename(current));
+    current = path.dirname(current);
   }
 }
 
