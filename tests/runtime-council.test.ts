@@ -224,6 +224,14 @@ describe('council isolation per host', () => {
     expect(own.members[0].runAs).toBe('subagent');
   });
 
+  it('[AC:r4-tmpdir] with an unusual TMPDIR, a member may not read the other members\' copies', async () => {
+    const { memberLaunch } = await import(councilPath);
+    const plan = memberLaunch({ ...base, workdir: '/opt/ci/run/work/m', scratch: '/opt/ci/run/home/m', tmp: '/opt/ci/run', member: { host: 'claude' }, cliPath: '/opt/bin/claude', env: leaky });
+    const rules = plan.profile.split('\n').filter((line: string) => line.includes('file-read-data'));
+    expect(rules[0]).toMatch(/^\(deny .*\(subpath "\/opt\/ci\/run"\)/);
+    expect(rules[1]).toMatch(/^\(allow .*\(subpath "\/opt\/ci\/run\/work\/m"\)/);
+  });
+
   it('a build contestant may write only the out folder of its copy', async () => {
     const { memberLaunch } = await import(councilPath);
     const plan = memberLaunch({ ...base, member: { host: 'claude' }, cliPath: '/opt/bin/claude', env: leaky, write: true });
@@ -334,6 +342,21 @@ describe('council secrets', () => {
     for (const file of ['.env.example', 'app/.env.sample', 'prod.tfvars.example', 'src/auth/credentials.ts', 'src/secrets/index.ts', 'src/environment.ts', '.docker/Dockerfile']) expect(isSecret(file), file).toBe(false);
   });
 
+  it('[AC:r4-names] the plan names every changed file whose content is in the diff', async () => {
+    const { isSecret, prepare } = await import(councilPath);
+    const root = project();
+    const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t.t', ...args], { cwd: root });
+    put(join(root, 'config/app.json'), '{"a":1}\n');
+    git('add', '-Af'); git('commit', '-qm', 'base');
+    put(join(root, 'config/app.json'), '{"a":2}\n');
+    const result = prepare({ root, stage: 'code', files: ['src/store.ts'], diffBase: 'HEAD', env: { PATH: fakeBin() }, ...darwin });
+    dirs.push(JSON.parse(readFileSync(join(root, result.runDir, 'run.json'), 'utf8')).tmp);
+    expect(result.changed).toEqual(['config/app.json']);
+    expect(result.plan.join('\n')).toContain('config/app.json');
+    for (const file of ['kubeconfig.yaml', 'helm/secrets.prod.yaml', 'secrets/db_password', 'deploy/deploy_key', 'android/key.properties', '.codex/auth.json', 'passwords.txt', 'rootkey.csv', '.yarnrc.yml', '.aws/config', 'wp-config.php', 'sa-key.json', 'appsettings.Production.json', 'auth.json', '.my.cnf']) expect(isSecret(file), file).toBe(true);
+    for (const file of ['src/secrets/index.ts', 'src/passwords.ts', 'docs/secrets.md', 'gradle.properties', 'appsettings.json', 'application.yml', 'src/auth.ts', 'i18n/key.json']) expect(isSecret(file), file).toBe(false);
+  });
+
   it('leaves every secret file out of --diff, renamed and deleted ones too, and names them', async () => {
     const { prepare } = await import(councilPath);
     const root = project();
@@ -423,7 +446,7 @@ describe('council before and after a run', () => {
     const env = { PATH: fakeBin() };
     const prepared = council.prepare({ root, stage, files: ['src/store.ts'], env, ...darwin, ...extra });
     dirs.push(JSON.parse(readFileSync(join(root, prepared.runDir, 'run.json'), 'utf8')).tmp);
-    council.recordConsent(root);
+    council.recordConsent(root, prepared.run);
     await council.runCouncil({ root, id: prepared.run, env, home: temp('jc-council-realhome-'), launcher: async (plan: { cwd: string; out: string }) => {
       const answer = answers[plan.cwd.split('/').at(-1) as string] as { text?: string; code?: number; timedOut?: boolean };
       writeFileSync(plan.out, answer.text ?? '');
@@ -521,7 +544,7 @@ describe('council before and after a run', () => {
     const env = { ...process.env, PATH: `${bin}:${process.env.PATH}`, HOME: temp('jc-council-realhome-') };
     const prepared = prepare({ root, stage: 'code', files: ['src/store.ts'], env, ...darwin });
     dirs.push(JSON.parse(readFileSync(join(root, prepared.runDir, 'run.json'), 'utf8')).tmp);
-    recordConsent(root);
+    recordConsent(root, prepared.run);
     const runner = spawn(process.execPath, [councilPath, 'run', '--run', prepared.run], { cwd: root, env, stdio: 'ignore' });
     const closed = new Promise<number | null>(resolve => { runner.on('close', resolve); });
     while (!existsSync(pidFile) || !readFileSync(pidFile, 'utf8').trim()) await new Promise(resolve => { setTimeout(resolve, 20); });
@@ -542,7 +565,7 @@ describe('council run, collect and escalation', () => {
     const run = JSON.parse(readFileSync(join(root, prepared.runDir, 'run.json'), 'utf8'));
     dirs.push(run.tmp);
     await expect(runCouncil({ root, id: prepared.run, env, home: env.HOME, launcher: async () => ({ code: 0 }) })).rejects.toMatchObject({ exitCode: 3, message: expect.stringMatching(/Ask the user first/) });
-    recordConsent(root);
+    recordConsent(root, prepared.run);
     const launched: { argv: string[]; env: Record<string, string>; cwd: string }[] = [];
     const answers: Record<string, string> = {
       codex: 'Looks wrong.\n```json\n{"verdict": "FAIL", "summary": "s", "findings": [{"severity": "blocker", "where": "01-a.md", "issue": "adds a cache", "rule": "Layers are brute-forced"}]}\n```',
@@ -571,19 +594,25 @@ describe('council run, collect and escalation', () => {
 
   it('[AC:r3-consent] a yes counts for the vendors it named; a member of a new vendor is asked again', async () => {
     const { prepare, runCouncil, recordConsent, hasConsent } = await import(councilPath);
-    const root = project('council:\n  members:\n    - claude\n');
-    expect(recordConsent(root)).toEqual(['Anthropic']);
-    expect(hasConsent(root)).toBe(true);
-    put(join(root, 'joycraft.yaml'), 'council:\n  members:\n    - claude\n    - codex\n');
-    expect(hasConsent(root)).toBe(false);
+    const root = project('council:\n  members:\n    - claude\n    - codex\n');
     const env = { PATH: fakeBin() };
+    // The user is asked about Claude only: codex is in joycraft.yaml, but not in this run.
+    const one = prepare({ root, stage: 'code', files: ['src/store.ts'], members: ['claude'], env, ...darwin });
+    dirs.push(JSON.parse(readFileSync(join(root, one.runDir, 'run.json'), 'utf8')).tmp);
+    const command = `node .joycraft/runtime/council.mjs consent --yes --run ${one.run}`;
+    await expect(runCouncil({ root, id: one.run, env })).rejects.toMatchObject({ exitCode: 3, message: expect.stringContaining(command) });
+    // Without the run, nobody was named, so nothing is recorded.
+    expect(() => recordConsent(root)).toThrow(/name the run: consent --yes --run <id>/);
+    expect(hasConsent(root, [{ host: 'claude' }])).toBe(false);
+    expect(recordConsent(root, one.run)).toEqual(['Anthropic']);
+    expect(hasConsent(root)).toBe(false);
     const { run: id, runDir } = prepare({ root, stage: 'code', files: ['src/store.ts'], env, ...darwin });
     dirs.push(JSON.parse(readFileSync(join(root, runDir, 'run.json'), 'utf8')).tmp);
     const started: string[] = [];
     const options = { root, id, env, home: temp('jc-council-realhome-'), launcher: async (plan: { cwd: string; out: string }) => { started.push(plan.cwd); writeFileSync(plan.out, ''); return { code: 0, seconds: 1 }; } };
     await expect(runCouncil(options)).rejects.toMatchObject({ exitCode: 3, message: expect.stringContaining('OpenAI') });
     expect(started).toEqual([]);
-    expect(recordConsent(root)).toEqual(['Anthropic', 'OpenAI']);
+    expect(recordConsent(root, id)).toEqual(['Anthropic', 'OpenAI']);
     await runCouncil(options);
     expect(started).toHaveLength(2);
     // A yes from before vendors were stored names nobody.

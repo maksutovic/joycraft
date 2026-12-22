@@ -3,13 +3,13 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { inside, matches, pruneFolders, readBytes, readText, writeFile } from './files.js';
 import { BACKUP_ROOT, MANIFEST_PATH, payloadEntry, readManifest, restoreTarget } from './install-v1.js';
 import { checkMigrationPaths, GATE_HOOK_COMMAND, MIGRATION_RECORD, onlyJoycraftChanged, withoutJoycraftHooks } from './legacy-07.js';
-import { withOldHooks } from './legacy-guard.js';
+import { GUARD_FILES, GUARD_LIST, GUARD_SCRIPT, withOldHooks } from './legacy-guard.js';
 import { sha256 } from './payload.js';
 import { emptyContainer, emptySettings, hasRouteHook, ROUTE_HOOK_PATHS } from './route-hook.js';
 import { IGNORE_LINES, withoutIgnoreLines } from './user-files.js';
 
 export { GATE_HOOK_COMMAND };
-interface Record07 { moves: { from: string; to: string }[]; settingsBackup: string | null; installBackup: string | null }
+interface Record07 { moves: { from: string; to: string }[]; settingsBackup: string | null; installBackup: string | null; /** Files copied to the install backup, and files the migration made. Older records do not say. */ saved?: string[]; created?: string[] }
 
 export interface RollbackPlan {
   root: string;
@@ -22,14 +22,19 @@ export interface RollbackPlan {
   gateHook: boolean;
   /** User files: the old copy comes back (`from`), Joycraft's part goes (`text`), or the file goes (neither). */
   files: { path: string; from?: string; text?: string | Buffer }[];
+  /** The 0.7 shell guard, when a later update removed it: its files come from that update's backup. */
+  guard: { from: string; to: string }[];
+  /** Project files that the restored hooks run; all must be there at the end. */
+  hookFiles: string[];
   /** What rollback leaves for the user to know: a file with their later changes. */
   notes: string[];
 }
 
 const SETTINGS = '.claude/settings.json';
+const OLD_SCRIPTS = [GUARD_SCRIPT, '.claude/hooks/joycraft-version-check.mjs'];
 const GATE_STATE = '.joycraft/local/gate-hook.json';
 /** The way back from 2.x: the last 1.x release updates the install back to itself. */
-export const BACK_TO_1X = 'npx joycraft@1.14.3 update . --yes (in a project whose package.json sets devEngines.packageManager, use pnpm dlx joycraft@1.14.3 update . --yes). First take `paths.readOnly` and any `council:` section out of joycraft.yaml, because its scripts stop on them. An entry that names route-hint.mjs can stay in .claude/settings.json and .codex/hooks.json: it does nothing there, and you can delete it';
+export const BACK_TO_1X = 'npx joycraft@1.14.3 update . --yes (in a project whose package.json sets devEngines.packageManager, use pnpm dlx joycraft@1.14.3 update . --yes). First take `paths.readOnly` and any `council:` section out of joycraft.yaml, because its scripts stop on them. Finish and archive each open feature with a `deferred` entry in its follow-ups.json, because they stop on that too. Move a 0.7 skill you kept with --keep-custom out of the project, because the update stops on it. An entry that names route-hint.mjs can stay in .claude/settings.json and .codex/hooks.json: it does nothing there, and you can delete it';
 /** Whether the settings text holds the gate Stop hook. */
 function gateHookIn(text: string): boolean {
   let data: any;
@@ -72,11 +77,29 @@ export function listMigrations(dir: string): string[] {
   return readdirSync(base).filter((name) => name.startsWith('migrate-') && existsSync(join(base, name, MIGRATION_RECORD))).sort();
 }
 
+/** Backup of the newest later update that removed the 0.7 shell guard (`--legacy-guard remove`), or null. */
+function guardBackup(root: string, migration: string): string | null {
+  const stamp = migration.slice('migrate-'.length);
+  const name = readdirSync(join(root, BACKUP_ROOT)).filter((item) => item.startsWith('update-') && item.slice('update-'.length) > stamp).sort().reverse()
+    .find((item) => GUARD_FILES.some((path) => existsSync(inside(root, join(BACKUP_ROOT, item, 'files', path)))));
+  return name ? join(BACKUP_ROOT, name, 'files') : null;
+}
+
+/** Project files that the hooks in a settings text run. */
+function hookFiles(text: string | null): string[] {
+  let hooks: any;
+  try { hooks = JSON.parse((text ?? '').replace(/^\uFEFF/, '')).hooks; } catch { return []; }
+  const commands = Object.values<any>(hooks ?? {}).flatMap((groups) => (Array.isArray(groups) ? groups : []))
+    .flatMap((group: any) => (Array.isArray(group?.hooks) ? group.hooks : [])).map((hook: any) => hook?.command).filter((line: unknown): line is string => typeof line === 'string');
+  const file = /(?:^|[\s"'=;&|(]|\$\{?CLAUDE_PROJECT_DIR\}?"?\/)(?:\.\/)?(\.?[\w-][\w.-]*(?:\/[\w.-]+)+\.(?:sh|mjs|cjs|js|ts|py|rb))(?=$|[\s"';&|)])/g;
+  return [...new Set(commands.flatMap((line) => [...line.matchAll(file)].map((match) => match[1])))];
+}
+
 /**
  * What rollback does to each user file. The old copy comes back only when nothing but
  * Joycraft changed the file since; else the file stays and only Joycraft's part goes.
  */
-function userFiles(root: string, record: Record07, joycraftYaml?: string): Pick<RollbackPlan, 'files' | 'notes' | 'gateHook'> {
+function userFiles(root: string, record: Record07, later: string | null, joycraftYaml?: string): Pick<RollbackPlan, 'files' | 'notes' | 'gateHook'> {
   const files: RollbackPlan['files'] = []; const notes: string[] = [];
   let gateHook = false;
   const copy = (path: string) => {
@@ -109,6 +132,10 @@ function userFiles(root: string, record: Record07, joycraftYaml?: string): Pick<
         text = old;
       } catch { more = '. Joycraft cannot put its 0.7 hooks back, because the file is not plain JSON: copy them from there'; }
     }
+    if (!from && path === SETTINGS && later && existsSync(inside(root, join(later, path)))) {
+      // The migration did not touch this file; the later removal of the guard did.
+      try { text = withOldHooks(text, read(join(later, path))!); } catch { /* not plain JSON: the check below names what is missing */ }
+    }
     if (text !== now) {
       gateHook ||= path === SETTINGS && gateHookIn(now);
       files.push(!from && hasRouteHook(now) && emptySettings(text) ? { path } : { path, text });
@@ -121,7 +148,10 @@ function userFiles(root: string, record: Record07, joycraftYaml?: string): Pick<
   let nowIgnore: string | null = null;
   try { nowIgnore = readIgnore('.gitignore'); } catch (error) { if (ignore) throw error; }
   // The migration made the file: with only Joycraft's lines in it, it goes.
-  if (!ignore && nowIgnore === `${IGNORE_LINES.join('\n')}\n`) files.push({ path: '.gitignore' });
+  if (!ignore && nowIgnore === `${IGNORE_LINES.join('\n')}\n`) {
+    if (record.created?.includes('.gitignore')) files.push({ path: '.gitignore' });
+    else if (!record.saved) notes.push('.gitignore has only Joycraft\'s two lines. The backup does not say whether it was there before, so it stays; you can delete it');
+  }
   if (ignore && nowIgnore !== readIgnore(ignore)) {
     const old = readIgnore(ignore)!;
     const text = nowIgnore === null ? null : withoutIgnoreLines(nowIgnore, old);
@@ -152,7 +182,8 @@ export function planRollback(dir: string, stamp?: string, { force = false } = {}
   const record = migrationRecord(root, backup);
   // Every source must be there before rollback removes anything.
   const has = (path: string) => existsSync(inside(root, path));
-  const lost = [...record.moves.map(({ to }) => to), record.settingsBackup, record.installBackup].filter((path): path is string => path !== null && !has(path));
+  const lost = [...record.moves.map(({ to }) => to), record.settingsBackup, record.installBackup,
+    ...(record.installBackup ? (record.saved ?? []).map((path) => join(record.installBackup!, 'files', path)) : [])].filter((path): path is string => path !== null && !has(path));
   if (lost.length) throw new Error(`The backup ${backup} is not complete, so nothing was changed. Missing: ${lost.join(', ')}`);
   const restore: string[] = []; const blocked: string[] = []; const remove: string[] = []; const edited: string[] = [];
   const manifest = readManifest(root);
@@ -168,8 +199,25 @@ export function planRollback(dir: string, stamp?: string, { force = false } = {}
     if (existsSync(inside(root, from)) && !removing.has(from)) blocked.push(from);
     else restore.push(from);
   }
-  const { files, notes, gateHook } = userFiles(root, record, manifest?.joycraftYaml);
-  return { root, backup, restore, remove, edited, blocked, gateHook, files, notes };
+  const later = guardBackup(root, name);
+  const { files, notes, gateHook } = userFiles(root, record, later, manifest?.joycraftYaml);
+  const kept = (path: string) => record.installBackup !== null && has(join(record.installBackup, 'files', path));
+  const guard = later ? GUARD_FILES.filter((path) => !has(path) && !kept(path) && has(join(later, path))).map((path) => ({ from: join(later, path), to: path })) : [];
+  const willBe = (path: string) => (has(path) && !removing.has(path)) || restore.includes(path) || kept(path) || guard.some(({ to }) => to === path);
+  const run: string[] = []; const gone: string[] = [];
+  for (const { path, from, text } of files.filter((file) => ROUTE_HOOK_PATHS.includes(file.path))) {
+    const before = hookFiles(has(path) ? readText(root, path) : null);
+    for (const script of hookFiles(from ? readText(root, from) : typeof text === 'string' ? text : null)) {
+      if (willBe(script)) run.push(script);
+      // Only Joycraft's own two scripts can be missing because of Joycraft.
+      else if (OLD_SCRIPTS.includes(script) && !before.includes(script)) gone.push(script);
+      else notes.push(`A hook in ${path} runs ${script}, which is not in the project`);
+    }
+  }
+  // The script allows every command without its list, and the two were always installed together.
+  if (run.includes(GUARD_SCRIPT) && !has(GUARD_SCRIPT) && !willBe(GUARD_LIST) && !record.saved) gone.push(GUARD_LIST);
+  if (gone.length) throw new Error(`Nothing was changed. The old settings run ${gone.join(' and ')}, but no backup in ${BACKUP_ROOT}/ has ${gone.length > 1 ? 'them' : 'it'}. Put the file(s) back in the project, then run rollback again`);
+  return { root, backup, restore, remove, edited, blocked, gateHook, files, guard, hookFiles: run, notes };
 }
 
 export function formatRollback(plan: RollbackPlan): string {
@@ -193,11 +241,11 @@ export function applyRollback(plan: RollbackPlan): void {
   const targets = (saved ? filesUnder(root, saved) : []).map((path) => ({ from: path, to: relative(saved!, path) }))
     .filter(({ to }) => ![...ROUTE_HOOK_PATHS, '.gitignore'].includes(to.split(sep).join('/')));
   // Check every path before the first change, so a linked one stops here with nothing removed.
-  for (const path of [...plan.remove, ...plan.restore, ...record.moves.map(({ to }) => to), ...targets.map(({ to }) => to), ...plan.files.map((file) => file.path), GATE_STATE]) inside(root, path);
+  for (const path of [...plan.remove, ...plan.restore, ...record.moves.map(({ to }) => to), ...[...targets, ...plan.guard].map(({ to }) => to), ...plan.files.map((file) => file.path), GATE_STATE]) inside(root, path);
   for (const path of plan.remove) { rmSync(inside(root, path), { force: true }); pruneFolders(root, path); }
   const put = (from: string, to: string) => { mkdirSync(dirname(inside(root, to)), { recursive: true }); copyFileSync(inside(root, from), inside(root, to)); };
   // Files the install replaced or removed (the 0.7 guard) come back; a file the user kept or changed since stays.
-  for (const { from, to } of targets) if (!existsSync(inside(root, to))) put(from, to);
+  for (const { from, to } of [...targets, ...plan.guard]) if (!existsSync(inside(root, to))) put(from, to);
   for (const { path, from, text } of plan.files) {
     if (from) put(from, path);
     else if (text !== undefined) writeFile(root, path, text);
@@ -213,4 +261,6 @@ export function applyRollback(plan: RollbackPlan): void {
   }
   // The install's empty local-state folder goes too, when nothing else lives there.
   for (const dir of ['.joycraft/local', '.joycraft']) { try { rmdirSync(join(root, dir)); } catch { /* not empty */ } }
+  const missing = plan.hookFiles.filter((path) => !existsSync(inside(root, path)));
+  if (missing.length) throw new Error(`The 0.7 files are back, but a hook in the settings runs a file that is missing: ${missing.join(', ')}. The backup is ${plan.backup}/`);
 }

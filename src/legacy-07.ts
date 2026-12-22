@@ -1,13 +1,13 @@
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import installInventory from './data/install-inventory.json';
-import { inside, readText, removeTemps, writeFile } from './files.js';
-import { applyInstall, BACKUP_ROOT, formatPlan, JOURNAL_PATH, planInstall, readManifest, recoverInstall, type ApplyResult, type Plan } from './install-v1.js';
+import { inside, readText, removeTemps, writeFile, type Locked } from './files.js';
+import { applyInstall, BACKUP_ROOT, formatPlan, JOURNAL_PATH, MIGRATE_JOURNAL, planInstall, planStop, readManifest, recoverInstall, type ApplyResult, type Plan, type PlanStop } from './install-v1.js';
 import { withoutGuard, withOldHooks, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { sha256, type Host } from './payload.js';
 import { emptyContainer, withoutHook, withoutRouteHook, type EmptyContainer } from './route-hook.js';
 
-export const MIGRATE_JOURNAL = '.joycraft/local/migrate-journal.json';
+export { MIGRATE_JOURNAL };
 export const MIGRATION_RECORD = 'migration.json';
 export const GUIDE_URL = 'https://github.com/maksutovic/joycraft/blob/main/docs/migrating-from-0.7.md';
 export const STAY_COMMAND = 'npx joycraft@0.7.17 update';
@@ -89,7 +89,7 @@ function isKnown(path: string, bytes: Buffer, manifest: any, state: any): boolea
 }
 
 function migratedSettings(text: string): { text: string; versionHookRemoved: number; safeguardResolved: number } {
-  const settings = JSON.parse(text);
+  const settings = JSON.parse(text.replace(/^\uFEFF/, ''));
   let versionHookRemoved = 0; let safeguardResolved = 0;
   for (const [event, groups] of Object.entries<any>(settings.hooks ?? {})) {
     if (!Array.isArray(groups)) continue;
@@ -109,7 +109,7 @@ function migratedSettings(text: string): { text: string; versionHookRemoved: num
     })).filter((group) => group.hooks.length);
     if (!settings.hooks[event].length) delete settings.hooks[event];
   }
-  return { text: `${JSON.stringify(settings, null, 2)}\n`, versionHookRemoved, safeguardResolved };
+  return { text: `${text.startsWith('\uFEFF') ? '\uFEFF' : ''}${JSON.stringify(settings, null, 2)}\n`, versionHookRemoved, safeguardResolved };
 }
 
 const SETTINGS = '.claude/settings.json';
@@ -131,7 +131,7 @@ export function onlyJoycraftChanged(now: string, original: string): boolean {
 }
 
 /** What a migration would do. Reads only. */
-export function planLegacy(dir: string, hosts?: readonly Host[], { readOnly = [] as readonly string[] } = {}): LegacyPlan {
+export function planLegacy(dir: string, hosts?: readonly Host[], { locked = (() => null) as Locked } = {}): LegacyPlan {
   const root = resolve(dir);
   const legacy = detectLegacy(root);
   if (!legacy) throw new Error('No Joycraft 0.7 install found');
@@ -150,14 +150,18 @@ export function planLegacy(dir: string, hosts?: readonly Host[], { readOnly = []
     catch { throw new Error('.claude/settings.json is not valid JSON; fix it before migrating'); }
     // The migration edits this file, so one it cannot edit is refused now, not after files moved.
     if (settings) readText(root, SETTINGS);
-    if (settings && readOnly.includes(SETTINGS)) throw new Error(`${SETTINGS} is in a read-only folder (paths.readOnly in joycraft.yaml), and it holds hooks of Joycraft 0.7. Take the folder out of paths.readOnly for the migration`);
+    if (settings && locked(SETTINGS)) throw new Error(`${SETTINGS} is in a read-only folder (paths.readOnly in joycraft.yaml), and it holds hooks of Joycraft 0.7. Take the folder out of paths.readOnly for the migration`);
   }
   // Plan the 1.0 install as if the 0.7 files were already archived.
-  const install = planInstall(root, hosts?.length ? hosts : legacy.hosts, { readOnly });
+  const install = planInstall(root, hosts?.length ? hosts : legacy.hosts, { locked });
   const moving = new Set(archive.concat(customized));
   install.actions = install.actions.map((action) => (action.kind === 'conflict' && moving.has(action.path) ? { kind: 'add', path: action.path } : action));
   return { legacy, archive, customized, kept, install, settings, guard: install.guard };
 }
+
+/** Why this migration cannot run; null when it can. It moves the 0.7 files, so they may not be in a read-only folder either. */
+export const legacyStop = (plan: LegacyPlan, guardAnswer?: GuardAnswer): PlanStop | null =>
+  planStop({ ...plan.install, guardAnswer }, [...plan.archive, ...plan.customized]);
 
 export function formatLegacyPlan(plan: LegacyPlan, nextStep = true): string {
   const lines = [
@@ -200,6 +204,8 @@ export interface MigrationResult { backup: string; archived: string[]; keptCusto
  */
 export function migrateLegacy(plan: LegacyPlan, { keep = [] as string[], guardAnswer = undefined as GuardAnswer | undefined, stamp = new Date().toISOString().replace(/[:.]/g, '-') } = {}): MigrationResult {
   const root = plan.install.root;
+  const stop = legacyStop(plan, guardAnswer);
+  if (stop) throw new Error(stop.message);
   if (existsSync(join(root, MIGRATE_JOURNAL))) throw new Error('An interrupted migration is pending; run `joycraft update --recover` first');
   const install = new Set(plan.install.actions.map((action) => action.path));
   // A customized file at a path 1.0 installs is archived: keeping it would block the 1.0 skill.
@@ -220,11 +226,15 @@ export function migrateLegacy(plan: LegacyPlan, { keep = [] as string[], guardAn
     writeFile(root, SETTINGS, migratedSettings(original).text);
   }
   for (const { from, to } of moves) { move(root, from, to); pruneEmpty(root, from); }
-  const fresh = planInstall(root, plan.install.hosts, { readOnly: plan.install.readOnly });
+  const fresh = planInstall(root, plan.install.hosts, { locked: plan.install.locked });
+  const hadIgnore = existsSync(join(root, '.gitignore'));
   fresh.guardAnswer = guardAnswer;
   // The record is written while the install journal exists, so a stop at any point can be undone.
   const result = applyInstall(fresh, { backupName: `migrate-${stamp}/install`, beforeClose: (done) => writeFile(root, join(backup, MIGRATION_RECORD), `${JSON.stringify({
-    schemaVersion: 1, from: plan.legacy.version, to: fresh.to, moves, settingsBackup, installBackup: done.backup, created: done.written.filter((path) => !fresh.actions.some((action) => action.path === path && action.kind !== 'add')),
+    schemaVersion: 1, from: plan.legacy.version, to: fresh.to, moves, settingsBackup, installBackup: done.backup,
+    // Rollback needs every one of these copies, and deletes a .gitignore only when the migration made it.
+    saved: done.backup ? walk(root, `${done.backup.split(sep).join('/')}/files`).map((path) => path.slice(`${done.backup}/files/`.length)) : [],
+    created: [...done.written.filter((path) => !fresh.actions.some((action) => action.path === path && action.kind !== 'add')), ...(hadIgnore ? [] : ['.gitignore'])],
   }, null, 2)}\n`) });
   rmSync(join(root, MIGRATE_JOURNAL));
   return { backup, archived: moves.map((item) => item.from), keptCustom, install: result };

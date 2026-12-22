@@ -2,7 +2,7 @@ import { accessSync, constants, existsSync, lstatSync, readdirSync, readFileSync
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { payloadRoot } from './payload.js';
-import { ROUTE_HOOK_PATHS } from './route-hook.js';
+import type { Locked } from './files.js';
 
 // Joycraft 2.0 keeps its work folders in joycraft/ (1.x: docs/). The runtime reads them
 // from joycraft.yaml, and tools outside Joycraft read the same keys with the old docs/
@@ -105,15 +105,15 @@ export async function planPaths(dir: string, { fresh = false } = {}): Promise<Pa
 
 /**
  * The settings an install will run with: `text` is the joycraft.yaml it writes, else the
- * file there now. `readOnly` lists the host settings files in a read-only folder.
+ * file there now. `locked` names the read-only folder (paths.readOnly) that holds a path.
  */
-export async function checkConfig(dir: string, text?: string): Promise<{ error: string | null; readOnly: string[] }> {
+export async function checkConfig(dir: string, text?: string): Promise<{ error: string | null; locked: Locked }> {
   const root = resolve(dir);
   const config = await configModule();
   try {
     const { paths } = text === undefined ? config.readConfig(root) : config.parseConfig(root, text);
-    return { error: null, readOnly: paths.readOnly.length ? ROUTE_HOOK_PATHS.filter((path) => config.readOnlyRoot(paths, path, root)) : [] };
-  } catch (error) { return { error: `${CONFIG_FILE} is not valid: ${reason(error)}`, readOnly: [] }; }
+    return { error: null, locked: (path) => config.readOnlyRoot(paths, path, root) };
+  } catch (error) { return { error: `${CONFIG_FILE} is not valid: ${reason(error)}`, locked: () => null }; }
 }
 
 /** The plan's lines for joycraft.yaml. */
@@ -127,6 +127,17 @@ export function formatPaths(plan: PathsPlan | { error: string } | null): string[
     : `  ${verb} Joycraft's folders: ${folders}.`];
 }
 
+/** A folder argument as a shell reads it back. */
+export function quoted(dir: string): string {
+  if (/^[\w@%+=:,./-]+$/.test(dir)) return dir;
+  return process.platform === 'win32' ? `"${dir}"` : `'${dir.replaceAll("'", "'\\''")}'`;
+}
+
+/** The command for a runtime script of the project in `dir`, as the user named that folder. */
+export const runtimeCommand = (dir: string, script: string): string =>
+  `node ${quoted(`${dir === '.' ? '' : `${dir.replace(/[\\/]+$/, '')}/`}.joycraft/runtime/${script}`)}`;
+const moveCommand = (dir: string, flag = ''): string => `${runtimeCommand(dir, 'layout.mjs')} move${flag}${dir === '.' ? '' : ` --root ${quoted(dir)}`}`;
+
 /** The project's answer to the move offer, kept in `.joycraft/preferences.json`. */
 function moveDeclined(root: string): boolean {
   try {
@@ -138,7 +149,7 @@ function moveDeclined(root: string): boolean {
 /**
  * The opt-in move for a project that keeps the 1.x docs/ folders: the exact
  * commands and what they change. None when the project uses other folders, has
- * declined, or already has a joycraft/ work folder. Update never runs it.
+ * declined, or already has a joycraft/ work folder. Update never runs it. The commands name `dir` as the user gave it.
  */
 export async function moveOffer(dir: string, paths?: WorkPaths): Promise<string[]> {
   const root = resolve(dir);
@@ -158,10 +169,10 @@ export async function moveOffer(dir: string, paths?: WorkPaths): Promise<string[
   if (plan.problems.length) return [];
   return [
     'Optional move, not part of this update: Joycraft 2.0 keeps its own folders in joycraft/, apart from your docs/. It moves:',
-    ...moves.map((key) => `  git mv ${current[key]} ${config.defaults.paths[key]}`),
+    ...moves.map((key) => `  git ${dir === '.' ? '' : `-C ${quoted(dir)} `}mv ${current[key]} ${config.defaults.paths[key]}`),
     `  and rewrites the paths in ${CONFIG_FILE}, the lines in AGENTS.md and CLAUDE.md that name these folders (Context Map rows included) and the links in the moved context pages. It commits nothing.`,
     ...(plan.others?.length ? [`  ${plan.others.length} other file(s) also name these folders. The move does not change them; the preview lists them.`] : []),
-    '  Preview: node .joycraft/runtime/layout.mjs move',
+    `  Preview: ${moveCommand(dir)}`,
   ];
 }
 
@@ -169,13 +180,13 @@ export async function moveOffer(dir: string, paths?: WorkPaths): Promise<string[
  * The offer after an applied update, with the question last. A plan prints the
  * offer without it: an agent read the instruction there as plan detail and never asked.
  */
-export function askMove(offer: string[]): string[] {
+export function askMove(offer: string[], dir: string): string[] {
   if (!offer.length) return [];
-  const folders = offer.map((line) => /^ {2}git mv (\S+) /.exec(line)?.[1]).filter(Boolean).join(', ');
+  const folders = offer.map((line) => /^ {2}git (?:-C .+ )?mv (\S+) \S+$/.exec(line)?.[1]).filter(Boolean).join(', ');
   return [
     ...offer,
     'Agent that ran this command: the update is done and one question is open. End your final message to the user with it, word for word:',
     `  "Joycraft keeps its work in ${folders}. It can keep these folders in joycraft/ instead, apart from your docs/. Do you want me to move them? Nothing moves without your yes."`,
-    'On a yes, run node .joycraft/runtime/layout.mjs move --yes, show the result, and ask before you edit any other file it lists. On a no, run node .joycraft/runtime/layout.mjs move --decline, which stops this offer.',
+    `On a yes, run ${moveCommand(dir, ' --yes')}, show the result, and ask before you edit any other file it lists. On a no, run ${moveCommand(dir, ' --decline')}, which stops this offer.`,
   ];
 }

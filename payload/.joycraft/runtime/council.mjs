@@ -27,10 +27,14 @@ const SANDBOX = '/usr/bin/sandbox-exec';
 const SECRET = new RegExp(`(^|/)(${[
   '\\.env([._-].*)?', '[^/]*\\.env', 'env\\.(prod(uction)?|stag(e|ing)|dev(elopment)?|test|local)', '\\.flaskenv', '\\.envrc', '\\.dev\\.vars(\\..*)?', '[^/]*\\.tfvars(\\.json)?', '[^/]*\\.tfstate(\\..*)?',
   '\\.npmrc', '[._]netrc', '\\.pypirc', '\\.pgpass', '\\.git-credentials', '\\.htpasswd', '\\.?mcp\\.json', 'mcp_config\\.json',
-  '\\.codex/config\\.toml', '(local\\.settings|settings\\.local)\\.json', '[^/]*kubeconfig', '[^/]*\\.kdbx', '\\.vault[-_](token|pass)[^/]*',
+  '\\.codex/config\\.toml', '(local\\.settings|settings\\.local)\\.json', '[^/]*kubeconfig(\\.ya?ml)?', '[^/]*\\.kdbx', '\\.vault[-_](token|pass)[^/]*',
   // Source files such as src/auth/credentials.ts pass: only data files with these names are secret.
   '\\.?credentials', '\\.secrets?', '[^/]*(credentials?|secrets?)(\\.(json|ya?ml|toml|ini|cfg|conf|csv|txt|xml|properties|env|enc|bak))+',
   '\\.?secrets?/.*\\.(json|ya?ml|toml|ini|cfg|conf|csv|txt|xml|properties|env|enc|bak)', '[^/]*(client_secret|service[-_]?account|firebase-adminsdk)[^/]*\\.json',
+  '[^/]*secrets?(\\.[\\w-]+)+\\.(json|ya?ml|toml|ini|env|properties)', '\\.?secrets?/([^/]+/)*[^/.]+', '[^/]*passwords?\\.(txt|csv|json|ya?ml)',
+  // Sign-ins of package managers and clouds, and settings files that usually hold live values.
+  'auth\\.json', '\\.yarnrc\\.yml', '\\.aws/config', '\\.(my\\.cnf|s3cfg|boto|terraformrc)', 'wp-config\\.php', '(sa|gcp|gcloud|service)[-_]?key\\.json',
+  '(appsettings|application)[.-](prod(uction)?|staging)\\.(json|ya?ml|properties)', '(rootkey|accesskeys)\\.csv', '[^/]*deploy[-_](key|rsa)', '(key|keystore|signing)\\.properties',
   'id_(rsa|dsa|ed25519|ecdsa)[^/]*', '[^/]*\\.(pem|key|p8|p12|pfx|jks|keystore|ppk)', '\\.(ssh|gnupg)/.*', '\\.(kube/config|docker/config\\.json)',
 ].join('|')})$`, 'i');
 // A template with placeholder values, such as .env.example.
@@ -54,7 +58,7 @@ const usage = `Usage: node .joycraft/runtime/council.mjs <command>
   prepare --stage spec|code|ui|build [--queue <q>] [--spec <id>] [--files a,b] [--rules a,b]
           [--diff <base>] [--contestant <id>=<path>]... [--contestants N] [--bracket single|round-robin]
           [--judge council-then-user|user|council] [--members a,b] [--host <current host>] [--question <text>]
-  consent --yes                                        record the user's yes to outside CLI runs
+  consent --yes --run <id>                             record the user's yes to the vendors of this run
   run --run <id> [--only <member>]                     launch the outside CLI members
   collect --run <id>                                   combine member reports
   tournament-view --run <id> --brief <brief> --decision <id> --out <view.json> [--record-winner]
@@ -168,6 +172,7 @@ function agreedVendors(root) {
   try { const { vendors } = JSON.parse(readFileSync(path.join(root, consentFile), 'utf8')); return Array.isArray(vendors) ? vendors : []; } catch { return []; }
 }
 
+const outsideMembers = run => run.members.filter(member => member.runAs === 'cli');
 const vendorsOf = members => [...new Set(members.map(member => hostSpecs[member.host]?.vendor).filter(Boolean))].sort();
 
 /** Did the user agree to every vendor of these members (the ones in joycraft.yaml when none are given)? */
@@ -183,10 +188,11 @@ function localFolder(root) {
   if (!existsSync(ignore)) writeFileSync(ignore, '*\n');
 }
 
-/** Record the yes for the vendors of the members in joycraft.yaml; a vendor added later is asked again. */
-export function recordConsent(root, now = new Date()) {
-  const vendors = [...new Set([...agreedVendors(root), ...vendorsOf(readConfig(root).council.members)])].sort();
-  requireValue(vendors.length > 0, 'joycraft.yaml names no outside council member, so there is nothing to agree to');
+/** Record the yes for the vendors of the outside members of this run, the ones the question named; any other vendor is asked again. */
+export function recordConsent(root, id, now = new Date()) {
+  requireValue(id, 'A yes counts for one run\'s vendors, so name the run: consent --yes --run <id>. `council.mjs run --run <id>` prints the question and the exact command. Nothing was recorded');
+  const vendors = [...new Set([...agreedVendors(root), ...vendorsOf(outsideMembers(loadRun(root, id)))])].sort();
+  requireValue(vendors.length > 0, 'This run has no outside CLI member, so there is nothing to agree to');
   localFolder(root);
   writeFileSync(path.join(root, consentFile), `${JSON.stringify({ outsideRuns: true, vendors, at: now.toISOString() }, null, 2)}\n`);
   return vendors;
@@ -262,14 +268,14 @@ export function quoted(value) {
  * write only its scratch folder (and `writes`), read no user folder, temporary
  * folder or drive but its own, and reach only port 443.
  */
-export function sandboxProfile({ home = homedir(), project, reads = [], writes = [], starts = [], keychain = false, listen = false }) {
+export function sandboxProfile({ home = homedir(), project, denied = [], reads = [], writes = [], starts = [], keychain = false, listen = false }) {
   const list = (kind, items) => [...new Set(items)].map(item => `(${kind} ${quoted(item)})`).join(' ');
   home = real(home); reads = reads.map(real); writes = writes.map(real);
   const keychains = path.join(home, 'Library/Keychains');
   const lines = ['(version 1)', '(allow default)',
     '(deny process-exec*)', `(allow process-exec* ${list('literal', starts)})`,
     '(deny file-write*)', `(allow file-write* ${list('subpath', writes)} (literal "/dev/null") (literal "/dev/tty") (literal "/dev/dtracehelper"))`,
-    `(deny file-read-data ${list('subpath', ['/Users', home, '/Volumes', '/private/tmp', '/private/var/tmp', '/private/var/folders', ...(project ? [real(project)] : [])])})`,
+    `(deny file-read-data ${list('subpath', ['/Users', home, '/Volumes', '/private/tmp', '/private/var/tmp', '/private/var/folders', ...(project ? [real(project)] : []), ...denied.map(real)])})`,
     `(allow file-read-data ${list('subpath', [...reads, ...writes])})`,
     // Port 443 and name lookup only: no Unix socket (Docker, databases), no local port.
     '(deny network*)', '(allow network-outbound (remote tcp "*:443") (literal "/private/var/run/mDNSResponder"))', '(deny network-outbound (remote ip "localhost:*"))'];
@@ -335,7 +341,7 @@ export function memberArgv({ host, model, effort, write = false, timeout = 900, 
 }
 
 /** Everything one outside member needs to start: argv (wrapped), env, cwd. Pure apart from reading the CLI's location. */
-export function memberLaunch({ member, workdir, scratch, project, profilePath, cliPath, write = false, timeout, lastMessage, images, env = process.env, home = homedir() }) {
+export function memberLaunch({ member, workdir, scratch, project, tmp, profilePath, cliPath, write = false, timeout, lastMessage, images, env = process.env, home = homedir() }) {
   const { host } = member;
   const raw = memberArgv({ host, model: member.model, effort: member.effort, write, timeout, lastMessage, images, workdir });
   raw[0] = cliPath;
@@ -343,7 +349,7 @@ export function memberLaunch({ member, workdir, scratch, project, profilePath, c
   const own = program(cliPath);
   const claude = host === 'claude';
   // Claude Code reads its sign-in with the keychain tool; agy talks to its own helper on a local port.
-  const profile = wrap ? sandboxProfile({ home, project, reads: [...own.reads, workdir], starts: [...own.starts, ...(claude ? ['/usr/bin/security'] : [])],
+  const profile = wrap ? sandboxProfile({ home, project, denied: tmp ? [tmp] : [], reads: [...own.reads, workdir], starts: [...own.starts, ...(claude ? ['/usr/bin/security'] : [])],
     writes: [scratch, ...(write ? [path.join(workdir, 'out')] : []), ...(claude ? [path.join(claudeConfig(env, home), '.credentials.json')] : [])],
     keychain: claude, listen: host === 'agy' }) : null;
   return { argv: wrap ? [SANDBOX, '-f', profilePath, ...raw] : raw, env: memberEnv({ host, scratch, cliPath, env }), cwd: workdir, profile };
@@ -393,15 +399,16 @@ function copyInto(root, rel, target) {
 export function safeDiff(root, base) {
   requireValue(/^(?!-)[\w./~^@{}-]+$/.test(base), `--diff takes a git revision, not ${base}`);
   const git = args => execFileSync('git', ['diff', '--no-color', '--no-ext-diff', '--no-textconv', '--submodule=short', ...args], { cwd: root, maxBuffer: 64 * 1024 * 1024 });
-  const leftOut = new Set();
+  const leftOut = new Set(), changed = new Set();
   const names = git(['--name-status', '--find-renames=20%', '--find-copies=20%', '--relative', '-z', base, '--', '.']).toString('utf8').split('\0');
   for (let i = 0; i < names.length && names[i]; ) {
     const files = names.slice(i + 1, i + (/^[RC]/.test(names[i]) ? 3 : 2));
-    if (files.some(isSecret)) for (const file of files) leftOut.add(file);
+    for (const file of files) (files.some(isSecret) ? leftOut : changed).add(file);
     i += files.length + 1;
   }
   const skip = [...leftOut].map(file => `:(exclude,literal)${file}`);
   return { diff: git(['--no-renames', base, '--', '.', ':(exclude).joycraft/local', ...skip]), leftOut: [...leftOut].sort(),
+    changed: [...changed].filter(file => !leftOut.has(file) && !file.startsWith('.joycraft/local/')).sort(),
     // A diff shows no file that Git does not track yet.
     untracked: execFileSync('git', ['ls-files', '-o', '--exclude-standard', '-z', '--', '.', ':(exclude).joycraft/local'], { cwd: root, maxBuffer: 64 * 1024 * 1024 }).toString('utf8').split('\0').filter(Boolean).sort() };
 }
@@ -540,7 +547,7 @@ export function prepare({ root = process.cwd(), stage, queuePath, specId, files 
   const tmp = path.join(realpathSync(scratchRoot), `joycraft-council-${id}`);
   const packet = path.join(tmp, 'packet');
   localFolder(root);
-  let run, memberRecords, jail, packetFiles, leftOut = [], untracked = [];
+  let run, memberRecords, jail, packetFiles, leftOut = [], untracked = [], changed = [];
   try {
     mkdirSync(runDir, { recursive: true });
     // Project files wait here: no other user of this machine may read them.
@@ -560,7 +567,7 @@ export function prepare({ root = process.cwd(), stage, queuePath, specId, files 
     if (stage === 'code' && diffBase) {
       const change = safeDiff(root, diffBase);
       const { diff } = change;
-      leftOut = change.leftOut;
+      ({ leftOut, changed } = change);
       untracked = change.untracked.filter(file => !existsSync(path.join(packet, 'INPUTS', file)));
       bytes += diff.length;
       writeFileSync(path.join(packet, 'changes.diff'), diff);
@@ -605,8 +612,10 @@ export function prepare({ root = process.cwd(), stage, queuePath, specId, files 
   const subagents = memberRecords.filter(member => member.runAs === 'subagent');
   return {
     run: id, runDir: path.posix.join(runsFolder, id), stage, isolation: jail,
-    plan: [...memberRecords.map(planLine), ...(untracked.length ? [`Not in the packet: ${untracked.length} new file(s) that Git does not track yet: ${some(untracked)}. To include one, name it with --files or run git add on it, then prepare again.`] : [])],
+    plan: [...memberRecords.map(planLine), `Files in the packet: ${packetFiles.filter(file => file !== 'changes.diff').map(file => file.replace(/^INPUTS\//, '')).join(', ')}.`,
+      ...(changed.length ? [`Changed files whose content is in changes.diff: ${changed.join(', ')}.`] : []), ...(untracked.length ? [`Not in the packet: ${untracked.length} new file(s) that Git does not track yet: ${some(untracked)}. To include one, name it with --files or run git add on it, then prepare again.`] : [])],
     files: packetFiles,
+    ...(changed.length ? { changed } : {}),
     ...(leftOut.length ? { leftOut, leftOutReason: 'These changed files may hold secrets, so the diff leaves them out. Tell the user.' } : {}),
     members: memberRecords.map(({ workdir: _w, cliPath: _c, ...rest }) => rest),
     next: [
@@ -655,10 +664,11 @@ const outcomeFile = (root, member) => path.join(root, member.report.replace(/\.m
 
 export async function runCouncil({ root = process.cwd(), id, only, env = process.env, home = homedir(), launcher = launch }) {
   const run = loadRun(root, id);
-  const cli = run.members.filter(member => member.runAs === 'cli' && (!only || member.name === only));
+  const outside = outsideMembers(run);
+  const cli = outside.filter(member => !only || member.name === only);
   requireValue(cli.length > 0, 'This run has no outside CLI members to start; run the subagents, then collect');
-  if (!hasConsent(root, cli)) {
-    const error = new Error(`Ask the user first: "The council will send project files to other vendors, on each tool's own subscription:\n${cli.map(member => `- ${planLine(member)}`).join('\n')}\nRun outside CLIs in this project?" On yes, run council.mjs consent --yes, then run again. To change the list, prepare again with --members.`);
+  if (!hasConsent(root, outside)) {
+    const error = new Error(`Ask the user first: "The council will send project files to other vendors, on each tool's own subscription:\n${outside.map(member => `- ${planLine(member)}`).join('\n')}\nRun outside CLIs in this project?" On yes, run: node .joycraft/runtime/council.mjs consent --yes --run ${id}, then run again. To change the list, prepare again with --members.`);
     error.exitCode = 3;
     throw error;
   }
@@ -691,7 +701,7 @@ export async function runCouncil({ root = process.cwd(), id, only, env = process
       try {
         scratchHome({ host: member.host, dir: scratch, env, home });
         const images = member.host === 'codex' && run.stage === 'ui' ? imagesIn(path.join(member.workdir, 'contestants')) : [];
-        const plan = memberLaunch({ member, workdir: member.workdir, scratch, project, profilePath, cliPath: member.cliPath, write: run.stage === 'build', timeout: limits.timeout, lastMessage, images, env, home });
+        const plan = memberLaunch({ member, workdir: member.workdir, scratch, project, tmp: run.tmp, profilePath, cliPath: member.cliPath, write: run.stage === 'build', timeout: limits.timeout, lastMessage, images, env, home });
         if (plan.profile) writeFileSync(profilePath, plan.profile);
         result = await launcher({ argv: plan.argv, env: plan.env, cwd: plan.cwd, timeout: limits.timeout, out: stdout });
       } finally {
@@ -962,7 +972,7 @@ export async function main(argv = process.argv.slice(2), root = process.cwd()) {
   else if (command === 'prepare') result = prepare({ root, stage: opt('--stage'), queuePath: opt('--queue'), specId: opt('--spec'), files: list(opt('--files')), rules: list(opt('--rules')),
     diffBase: opt('--diff'), contestantArgs: parseOption(args, '--contestant', true), contestants: opt('--contestants'), bracket: opt('--bracket'), judge: opt('--judge'),
     members: list(opt('--members')), host: opt('--host'), question: opt('--question') });
-  else if (command === 'consent') { requireValue(args.includes('--yes'), 'consent records only the user\'s yes: consent --yes'); result = { consent: true, vendors: recordConsent(root), file: consentFile }; }
+  else if (command === 'consent') { requireValue(args.includes('--yes'), 'consent records only the user\'s yes: consent --yes --run <id>'); result = { consent: true, vendors: recordConsent(root, opt('--run')), file: consentFile }; }
   else if (command === 'run') result = await runCouncil({ root, id: opt('--run'), only: opt('--only') });
   else if (command === 'collect') result = collect({ root, id: opt('--run') });
   else if (command === 'tournament-view') { requireValue(opt('--brief') && opt('--decision') && opt('--out'), 'tournament-view needs --run, --brief, --decision and --out'); result = tournamentView({ root, id: opt('--run'), brief: opt('--brief'), decision: opt('--decision'), out: opt('--out'), recordWinner: args.includes('--record-winner') }); }

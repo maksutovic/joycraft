@@ -15,9 +15,9 @@ and print its steps. Run one on request too:
 node .joycraft/runtime/council.mjs prepare --stage spec|code|ui|build --host <this host> [--queue <q> --spec <id>] [--files a,b] [--rules <mapped design pages>] [--diff <base>] [--question "<the person's words>"]
 ```
 
-Show the printed `plan` (members, models, who gets files), then follow `next`.
+Show the printed `plan` (members, models, files), then follow `next`.
 If subagents stand in, or `run` exits 3, tell the person; on their yes, run
-`council.mjs consent --yes`. `collect` prints a `headline`: tell it whole. If a
+the consent command it prints. `collect` prints a `headline`: tell it whole. If a
 member is missing, the result is incomplete: ask before going on with fewer.
 Show `council-report.md` as an engine page (`--doc`).
 

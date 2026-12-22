@@ -2,6 +2,9 @@ import { chmodSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync,
 import { basename, dirname, join, resolve, sep } from 'node:path';
 import { sha256 } from './payload.js';
 
+/** The read-only folder (paths.readOnly in joycraft.yaml) that holds a project path, or null. */
+export type Locked = (path: string) => string | null;
+
 /** The absolute path of a project path; refuses one that leaves the project or passes through a symbolic link. */
 export function inside(root: string, path: string): string {
   const base = resolve(root);
@@ -46,6 +49,16 @@ export function readText(root: string, path: string): string | null {
 /** True when `bytes` are the ones `hash` names, also after a Git checkout turned their line ends into CRLF. */
 export function matches(bytes: Buffer, hash: string | undefined): boolean {
   return sha256(bytes) === hash || (bytes.includes('\r\n') && sha256(Buffer.from(bytes.toString('latin1').replaceAll('\r\n', '\n'), 'latin1')) === hash);
+}
+
+/** Make a new empty project file; false when something is there already. Of two runs, only one gets true. */
+export function claimFile(root: string, path: string): boolean {
+  const full = inside(root, path);
+  mkdirSync(dirname(full), { recursive: true });
+  try { writeFileSync(full, '', { flag: 'wx' }); return true; } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'EEXIST') return false;
+    throw error;
+  }
 }
 
 /** Write a project file in one step (temporary file, then rename). An existing file keeps its mode. */

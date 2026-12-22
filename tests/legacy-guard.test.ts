@@ -150,6 +150,28 @@ describe('legacy-guard-retire spec 1', () => {
     expect(JSON.parse(withoutGuard(text))).toEqual({ model: 'x' });
   });
 
+  it('[AC:r4-bom] remove also works on settings with a byte order mark, and keeps the mark', () => {
+    const dir = installedWithGuard();
+    write(dir, '.claude/settings.json', `\uFEFF${SETTINGS}`);
+    expect(run(dir, 'update', '.', '--yes', '--legacy-guard', 'remove').status).toBe(0);
+    const text = read(dir, '.claude/settings.json')!;
+    expect(text.startsWith('\uFEFF')).toBe(true);
+    expect(text).not.toContain(GUARD_SCRIPT);
+    expect(text).toContain('keep-me.mjs');
+    expect(read(dir, GUARD_SCRIPT)).toBe(null);
+  });
+
+  it('[AC:r4-bom] remove is refused when the registrations cannot be read; keep still works', () => {
+    const dir = installedWithGuard();
+    write(dir, '.claude/settings.json', `// mine\n${SETTINGS}`);
+    const before = guardFiles(dir);
+    const result = run(dir, 'update', '.', '--yes', '--legacy-guard', 'remove');
+    expect(result.status).toBe(1);
+    expect(result.stdout).toMatch(/settings\.json is not valid JSON.*--legacy-guard keep\. Nothing changed\./);
+    expect(guardFiles(dir)).toEqual(before);
+    expect(run(dir, 'update', '.', '--yes', '--legacy-guard', 'keep').status).toBe(0);
+  });
+
   it('[AC:remove] an interrupted remove is recovered byte for byte', () => {
     const dir = installedWithGuard();
     const plan = planInstall(dir, ['claude']);

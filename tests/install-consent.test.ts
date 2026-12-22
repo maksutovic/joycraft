@@ -1,4 +1,4 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -547,7 +547,7 @@ describe('the plan and the result say what an update touches', () => {
     write(dir, 'joycraft.yaml', 'paths:\n  features: ./working/items\n');
     write(dir, 'working/items/pay/specs/.joycraft-spec-queue.json', queue.replace('search', 'pay'));
     const before = treeHash(dir);
-    expect(JSON.parse(run(dir, 'update', '.', '--plan', '--json').stdout).openQueues).toEqual([{ feature: 'pay', notDone: 1 }]);
+    expect(JSON.parse(run(dir, 'update', '.', '--plan', '--json').stdout).openQueues).toEqual([{ feature: 'pay', notDone: 1 }, { feature: 'search', notDone: 1 }]);
     const result = run(dir, 'update', '.', '--yes', '--major');
     expect([result.status, treeHash(dir)]).toEqual([1, before]);
     expect(result.stdout).toMatch(/the docs root .* is the project root/);
@@ -570,15 +570,162 @@ describe('the plan and the result say what an update touches', () => {
     expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
   });
 
-  it('[AC:r3-readonly-hosts] a read-only .codex or .claude gets no hook settings, and the result says so', () => {
+  it('[AC:r3-readonly-hosts] a read-only .codex gets no hook settings, and the result says so', () => {
     const dir = project();
-    write(dir, '.claude/settings.json', '{}\n');
-    write(dir, 'joycraft.yaml', 'paths:\n  readOnly: [.codex, .claude]\n');
-    const result = run(dir, 'init', '.', '--harness', 'claude,codex', '--yes');
+    write(dir, 'joycraft.yaml', 'paths:\n  readOnly: [.codex]\n');
+    const result = run(dir, 'init', '.', '--harness', 'codex', '--yes');
     expect(result.status, result.stdout + result.stderr).toBe(0);
-    expect(read(dir, '.claude/settings.json')).toBe('{}\n');
     expect(existsSync(join(dir, '.codex/hooks.json'))).toBe(false);
-    expect(result.stdout.match(/prompt hook was not added: it is in a read-only folder/g)).toHaveLength(2);
+    expect(result.stdout.match(/prompt hook was not added: it is in a read-only folder/g)).toHaveLength(1);
+  });
+
+  it('[AC:r4-readonly] a file to install, replace, remove or move in a read-only folder stops the run before any write', () => {
+    const first = project();
+    write(first, 'joycraft.yaml', 'paths:\n  readOnly: [.claude, .agents]\n');
+    const old = wired1x('claude,codex');
+    write(old, 'joycraft.yaml', 'paths:\n  readOnly: [.claude/skills]\n');
+    write(old, '.claude/skills/joycraft-entry/SKILL.md', 'mine\n');
+    const legacy = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
+    dirs.push(legacy);
+    execFileSync('tar', ['-xzf', join(repo, 'tests/fixtures/v07/0.7.17.tar.gz'), '-C', legacy]);
+    write(legacy, 'joycraft.yaml', 'paths:\n  readOnly: [docs/templates]\n');
+    const done = project();
+    expect(run(done, 'init', '.', '--harness', 'claude,codex', '--yes').status).toBe(0);
+    write(done, 'joycraft.yaml', `${read(done, 'joycraft.yaml')}  readOnly: [.claude/agents]\n`);
+    for (const [dir, folder, ...args] of [[first, '.agents, .claude', 'init', '.', '--harness', 'claude,codex', '--yes'], [old, '.claude/skills', 'update', '.', '--yes', '--major'], [old, '.claude/skills', 'update', '.', '--yes'],
+      [legacy, 'docs/templates', 'update', '.', '--migrate', '--archive-custom', '--yes'], [done, '.claude/agents', 'update', '.', '--harness', 'codex', '--remove-hosts', '--yes']]) {
+      const before = treeHash(dir);
+      const result = run(dir, ...args);
+      expect([result.status, treeHash(dir)], `${args.join(' ')}\n${result.stdout}${result.stderr}`).toEqual([1, before]);
+      expect(result.stdout).toContain('Nothing changed.');
+      expect(result.stdout).toContain(`Take ${folder} out of paths.readOnly`);
+    }
+    expect(JSON.parse(run(old, 'update', '.', '--yes', '--json').stdout)).toMatchObject({ status: 'read-only', exitCode: 1 });
+    expect(JSON.parse(run(old, 'update', '.', '--plan', '--json').stdout)).toMatchObject({ stop: { status: 'read-only' } });
+  });
+
+  it('[AC:r4-readonly] a guard in a read-only folder is not removed, and a migration stops before it moves a file', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
+    dirs.push(dir);
+    execFileSync('tar', ['-xzf', join(repo, 'tests/fixtures/v07/0.7.17.tar.gz'), '-C', dir]);
+    write(dir, 'joycraft.yaml', 'paths:\n  readOnly: [.claude/hooks/joycraft]\n');
+    const before = treeHash(dir);
+    const result = run(dir, 'update', '.', '--migrate', '--archive-custom', '--yes', '--legacy-guard', 'remove');
+    expect([result.status, treeHash(dir)]).toEqual([1, before]);
+    expect(result.stdout).toMatch(/read-only folder \.claude\/hooks\/joycraft.*--legacy-guard keep/);
+  });
+
+  it('[AC:r4-conflict] a project file in the place of a runtime module stops the update; doctor names an install that lacks one', () => {
+    for (const name of ['main.mjs', 'council-config.mjs']) {
+      const dir = wired1x();
+      const path = `.joycraft/runtime/${name}`;
+      const manifestPath = join(dir, '.joycraft/installation.json');
+      const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+      writeFileSync(manifestPath, JSON.stringify({ ...manifest, files: manifest.files.filter((file: { path: string }) => file.path !== path) }));
+      write(dir, path, '// project helper\n');
+      const before = treeHash(dir);
+      const result = run(dir, 'update', '.', '--yes', '--major');
+      expect([result.status, treeHash(dir)]).toEqual([1, before]);
+      expect(result.stdout).toMatch(new RegExp(`${name}, and other files are there.*Nothing changed\\. Move them out of \\.joycraft/runtime/`));
+      // What rc.17 left behind: this version recorded, the module not installed.
+      setVersion(dir, version);
+      const checked = JSON.parse(run(dir, 'doctor', '.', '--json').stdout);
+      expect(checked).toMatchObject({ ok: false, notInstalled: [path] });
+      expect(run(dir, 'doctor', '.').stdout).toContain(`not installed, because the project has its own file there: ${path}`);
+    }
+  });
+
+  it('[AC:r4-pending] doctor and every update name an interrupted update and its recovery command', () => {
+    const dir = wired1x();
+    write(dir, '.joycraft/local/update-journal.json', '');
+    const before = treeHash(dir);
+    for (const args of [['update', '.', '--yes'], ['update', '.', '--plan'], ['update', '.', '--yes', '--major'], ['doctor', '.']]) {
+      const result = run(dir, ...args);
+      expect([result.status, treeHash(dir)], args.join(' ')).toEqual([1, before]);
+      expect(result.stdout + result.stderr).toMatch(/stopped partway here, or is still running.*npx joycraft@latest update \. --recover/);
+    }
+    // An empty journal is only the claim of a run that had changed nothing yet.
+    expect(run(dir, 'update', '.', '--recover').stdout).toContain('Nothing to recover.');
+    expect(existsSync(join(dir, '.joycraft/local/update-journal.json'))).toBe(false);
+  });
+
+  it('[AC:r4-stale-yes] a yes counts for the plan it saw: when the project changes before the answer, nothing is written', async () => {
+    const dir = project();
+    const child = spawn(process.execPath, ['--import', pathToFileURL(tty).href, cli, 'init', '.', '--harness', 'codex'], { cwd: dir });
+    let text = '';
+    const closed = new Promise<number | null>((resolve) => { child.on('close', resolve); });
+    child.stderr.on('data', (chunk) => { text += chunk; });
+    await new Promise<void>((resolve) => { child.stdout.on('data', (chunk) => { text += chunk; if (text.includes('Install Joycraft? [y/N]')) resolve(); }); });
+    write(dir, '.joycraft/runtime/route-hint.mjs', '// mine\n');
+    const before = treeHash(dir);
+    child.stdin.end('y\n');
+    expect(await closed).toBe(1);
+    expect(text).toContain('The project changed after this plan was made, so nothing was written.');
+    expect(treeHash(dir)).toBe(before);
+  });
+
+  it('[AC:r4-race] of two installs at one time, one finishes and the other writes nothing', async () => {
+    for (let round = 0; round < 6; round += 1) {
+      const dir = project();
+      const started = ['claude', 'codex'].map((host) => new Promise<{ host: string; code: number | null; text: string }>((resolve) => {
+        const child = spawn(process.execPath, [cli, 'init', '.', '--harness', host, '--yes'], { cwd: dir });
+        let text = '';
+        child.stderr.on('data', (chunk) => { text += chunk; });
+        child.on('close', (code) => resolve({ host, code, text }));
+      }));
+      const results = await Promise.all(started);
+      const won = results.filter((item) => item.code === 0);
+      // Started far enough apart, the second one is an ordinary update of the first.
+      if (won.length === 2) continue;
+      expect(won).toHaveLength(1);
+      const lost = results.find((item) => item.code !== 0)!;
+      expect(lost.text).toMatch(/still running|changed after this plan was made/);
+      expect(lost.text).not.toContain('ENOENT');
+      expect(JSON.parse(read(dir, '.joycraft/installation.json')!).hosts).toEqual([won[0].host]);
+      expect(existsSync(join(dir, lost.host === 'claude' ? '.claude' : '.agents'))).toBe(false);
+    }
+  }, 60000);
+
+  it('[AC:r4-home] a missing or empty HOME does not stop an install', () => {
+    for (const HOME of ['/does-not-exist-joycraft', '']) {
+      const dir = project();
+      const result = spawnSync(process.execPath, [cli, 'init', '.', '--harness', 'codex', '--yes'], { cwd: dir, encoding: 'utf8', input: '', env: { ...process.env, HOME } });
+      expect(result.status, result.stderr).toBe(0);
+    }
+  });
+
+  it('[AC:r4-move-target] the printed move commands work on the folder that was updated', () => {
+    const parent = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
+    dirs.push(parent);
+    const app = join(parent, 'apps/my web');
+    for (const dir of [parent, app]) {
+      write(dir, 'AGENTS.md', '# App\n');
+      write(dir, 'docs/context/app.md', '# App\n');
+      expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+      setVersion(dir, '1.14.3');
+      rmSync(join(dir, 'joycraft.yaml'));
+    }
+    execFileSync('git', ['init', '-q'], { cwd: parent });
+    execFileSync('git', ['add', '-A'], { cwd: parent });
+    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t.t', 'commit', '-qm', 'x'], { cwd: parent });
+    const result = run(parent, 'update', 'apps/my web', '--yes', '--major');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('Joycraft keeps its work in docs/context.');
+    const command = /On a yes, run (.+? move --yes.*?), show/.exec(result.stdout)![1];
+    const moved = spawnSync(command, { cwd: parent, encoding: 'utf8', shell: true });
+    expect(moved.status, moved.stderr).toBe(0);
+    expect([existsSync(join(app, 'joycraft/context/app.md')), existsSync(join(parent, 'docs/context/app.md'))]).toEqual([true, true]);
+    expect(result.stdout).toMatch(/Preview: .*--root 'apps\/my web'/);
+    expect(result.stdout).toMatch(/move --decline --root 'apps\/my web'/);
+  });
+
+  it('[AC:r4-json-args] a wrong argument under --json is one JSON object', () => {
+    const dir = project();
+    for (const args of [['update', '.', '--json', '--harness'], ['update', '.', '--json', '--nope'], ['doctor', '.', '--json', '--nope']]) {
+      const result = run(dir, ...args);
+      expect(result.status).toBe(1);
+      expect(JSON.parse(result.stdout)).toMatchObject({ status: 'error', exitCode: 1, error: expect.stringMatching(/argument missing|unknown option/) });
+    }
   });
 
   it('[AC:r3-json] a 0.7 stop under --json is one object with status, exitCode and every settings change; init asks nothing', () => {

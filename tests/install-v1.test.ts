@@ -134,7 +134,9 @@ describe('spec 10: init, update and doctor report an unwired project', () => {
     const result = run(dir, 'doctor', '.');
     expect(result.status).toBe(0);
     expect(result.stdout).toMatch(/: files ok, entry files not wired up/);
-    expect(result.stdout).toContain("entry-check.mjs");
+    // The command it names reports the problem.
+    expect(result.stdout).toContain('An agent runs `node .joycraft/runtime/wiring.mjs --root .` and follows its output.');
+    expect(spawnSync(process.execPath, ['.joycraft/runtime/wiring.mjs', '--root', '.'], { cwd: dir, encoding: 'utf8' }).stdout).toContain('AGENTS.md');
     expect(result.stdout.match(/^ {2}advice \(/gm)).toHaveLength(3);
     expect(result.stdout).toContain(`"${WIRING_SENTENCE}"`);
     const json = JSON.parse(run(dir, 'doctor', '.', '--json').stdout);

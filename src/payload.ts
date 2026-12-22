@@ -188,7 +188,8 @@ const OPENMP = /^OMP_(?:NUM_THREADS|THREAD_LIMIT|SCHEDULE|DYNAMIC|NESTED|MAX_ACT
 /** The host this CLI is running inside, from variables each host sets for its tools. */
 export function detectHost(env: NodeJS.ProcessEnv = process.env): Host | null {
   if (env.CLAUDECODE || env.CLAUDE_CODE_ENTRYPOINT) return 'claude';
-  if (Object.keys(env).some((name) => name.startsWith('CODEX_'))) return 'codex';
+  // CODEX_HOME is the user's own setting for the config folder; it is there in every shell.
+  if (Object.keys(env).some((name) => name.startsWith('CODEX_') && name !== 'CODEX_HOME')) return 'codex';
   if (env.OPENCODE || Object.keys(env).some((name) => name.startsWith('OPENCODE_'))) return 'opencode';
   if (Object.keys(env).some((name) => name.startsWith('COPILOT_'))) return 'copilot';
   if (env.OMP_CODING_AGENT || Object.keys(env).some((name) => name.startsWith('OMP_') && !OPENMP.test(name))) return 'omp';
