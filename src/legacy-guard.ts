@@ -55,6 +55,33 @@ export function withoutGuard(settingsText: string): string {
   return `${JSON.stringify(settings, null, 2)}\n`;
 }
 
+/** The two hooks a 0.7 install registered: the shell guard and the version check. */
+const OLD_HOOKS = [GUARD_SCRIPT, 'joycraft-version-check.mjs'];
+
+/**
+ * `now` with the 0.7 hooks that `before` registers and `now` lacks. Everything else in
+ * `now` stays. Throws when `now` is not plain JSON.
+ */
+export function withOldHooks(now: string, before: string): string {
+  const bom = now.startsWith('\uFEFF') ? '\uFEFF' : '';
+  const settings = JSON.parse(now.slice(bom.length));
+  const had = (groups: any, matcher: unknown, script: string) => Array.isArray(groups) && groups.some((group: any) => group?.matcher === matcher
+    && Array.isArray(group?.hooks) && group.hooks.some((hook: any) => typeof hook?.command === 'string' && hook.command.includes(script)));
+  const missing: [string, any][] = [];
+  for (const [event, groups] of Object.entries<any>(JSON.parse(before.replace(/^\uFEFF/, '')).hooks ?? {})) {
+    if (!Array.isArray(groups)) continue;
+    for (const group of groups) {
+      const hooks = (Array.isArray(group?.hooks) ? group.hooks : []).filter((hook: any) => typeof hook?.command === 'string'
+        && OLD_HOOKS.some((script) => hook.command.includes(script) && !had(settings.hooks?.[event], group.matcher, script)));
+      if (hooks.length) missing.push([event, { ...group, hooks }]);
+    }
+  }
+  if (!missing.length) return now;
+  settings.hooks ??= {};
+  for (const [event, group] of missing) (settings.hooks[event] ??= []).push(group);
+  return `${bom}${JSON.stringify(settings, null, 2)}\n`;
+}
+
 /** The 0.7 guard: its script, its list, or a settings entry that runs it. */
 export function detectGuard(dir: string): LegacyGuard | null {
   const root = resolve(dir);

@@ -1,11 +1,11 @@
-import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import installInventory from './data/install-inventory.json';
-import { inside, writeFile } from './files.js';
-import { applyInstall, BACKUP_ROOT, formatPlan, planInstall, recoverInstall, type ApplyResult, type Plan } from './install-v1.js';
-import { withoutGuard, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
+import { inside, readText, removeTemps, writeFile } from './files.js';
+import { applyInstall, BACKUP_ROOT, formatPlan, JOURNAL_PATH, planInstall, readManifest, recoverInstall, type ApplyResult, type Plan } from './install-v1.js';
+import { withoutGuard, withOldHooks, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { sha256, type Host } from './payload.js';
-import { withoutHook, withoutRouteHook } from './route-hook.js';
+import { emptyContainer, withoutHook, withoutRouteHook, type EmptyContainer } from './route-hook.js';
 
 export const MIGRATE_JOURNAL = '.joycraft/local/migrate-journal.json';
 export const MIGRATION_RECORD = 'migration.json';
@@ -117,21 +117,21 @@ const SETTINGS = '.claude/settings.json';
 export const GATE_HOOK_COMMAND = 'node "$CLAUDE_PROJECT_DIR"/.joycraft/runtime/gate.mjs check --root "$CLAUDE_PROJECT_DIR"';
 
 /** Settings text without the hooks Joycraft adds: the prompt hook and the gate's Stop hook. */
-export const withoutJoycraftHooks = (text: string, path = SETTINGS): string =>
-  withoutHook(withoutRouteHook(text, path), 'Stop', (hook) => hook?.type === 'command' && hook.command === GATE_HOOK_COMMAND, path);
+export const withoutJoycraftHooks = (text: string, path = SETTINGS, keep?: EmptyContainer): string =>
+  withoutHook(withoutRouteHook(text, path, keep), 'Stop', (hook) => hook?.type === 'command' && hook.command === GATE_HOOK_COMMAND, path);
 
 /** True when `now` differs from the settings before the migration only by what Joycraft changed, so the old file can come back whole. */
 export function onlyJoycraftChanged(now: string, original: string): boolean {
   try {
     const plain = (text: string) => JSON.stringify(JSON.parse(text.replace(/^\uFEFF/, '')));
-    const bare = plain(withoutJoycraftHooks(now));
+    const bare = plain(withoutJoycraftHooks(now, SETTINGS, emptyContainer(original)));
     const migrated = migratedSettings(original).text;
     return [original, migrated, withoutGuard(original), withoutGuard(migrated)].some((text) => plain(text) === bare);
   } catch { return false; }
 }
 
 /** What a migration would do. Reads only. */
-export function planLegacy(dir: string, hosts?: readonly Host[]): LegacyPlan {
+export function planLegacy(dir: string, hosts?: readonly Host[], { readOnly = [] as readonly string[] } = {}): LegacyPlan {
   const root = resolve(dir);
   const legacy = detectLegacy(root);
   if (!legacy) throw new Error('No Joycraft 0.7 install found');
@@ -148,11 +148,12 @@ export function planLegacy(dir: string, hosts?: readonly Host[]): LegacyPlan {
   if (settingsText) {
     try { const next = migratedSettings(settingsText); if (next.versionHookRemoved || next.safeguardResolved) settings = { versionHookRemoved: next.versionHookRemoved, safeguardResolved: next.safeguardResolved }; }
     catch { throw new Error('.claude/settings.json is not valid JSON; fix it before migrating'); }
-    // The migration edits this file, so a linked one is refused now, not after files moved.
-    if (settings) inside(root, SETTINGS);
+    // The migration edits this file, so one it cannot edit is refused now, not after files moved.
+    if (settings) readText(root, SETTINGS);
+    if (settings && readOnly.includes(SETTINGS)) throw new Error(`${SETTINGS} is in a read-only folder (paths.readOnly in joycraft.yaml), and it holds hooks of Joycraft 0.7. Take the folder out of paths.readOnly for the migration`);
   }
   // Plan the 1.0 install as if the 0.7 files were already archived.
-  const install = planInstall(root, hosts?.length ? hosts : legacy.hosts);
+  const install = planInstall(root, hosts?.length ? hosts : legacy.hosts, { readOnly });
   const moving = new Set(archive.concat(customized));
   install.actions = install.actions.map((action) => (action.kind === 'conflict' && moving.has(action.path) ? { kind: 'add', path: action.path } : action));
   return { legacy, archive, customized, kept, install, settings, guard: install.guard };
@@ -219,12 +220,12 @@ export function migrateLegacy(plan: LegacyPlan, { keep = [] as string[], guardAn
     writeFile(root, SETTINGS, migratedSettings(original).text);
   }
   for (const { from, to } of moves) { move(root, from, to); pruneEmpty(root, from); }
-  const fresh = planInstall(root, plan.install.hosts);
+  const fresh = planInstall(root, plan.install.hosts, { readOnly: plan.install.readOnly });
   fresh.guardAnswer = guardAnswer;
-  const result = applyInstall(fresh, { backupName: `migrate-${stamp}/install` });
-  writeFileSync(join(root, backup, MIGRATION_RECORD), `${JSON.stringify({
-    schemaVersion: 1, from: plan.legacy.version, to: fresh.to, moves, settingsBackup, installBackup: result.backup, created: result.written.filter((path) => !fresh.actions.some((action) => action.path === path && action.kind !== 'add')),
-  }, null, 2)}\n`);
+  // The record is written while the install journal exists, so a stop at any point can be undone.
+  const result = applyInstall(fresh, { backupName: `migrate-${stamp}/install`, beforeClose: (done) => writeFile(root, join(backup, MIGRATION_RECORD), `${JSON.stringify({
+    schemaVersion: 1, from: plan.legacy.version, to: fresh.to, moves, settingsBackup, installBackup: done.backup, created: done.written.filter((path) => !fresh.actions.some((action) => action.path === path && action.kind !== 'add')),
+  }, null, 2)}\n`) });
   rmSync(join(root, MIGRATE_JOURNAL));
   return { backup, archived: moves.map((item) => item.from), keptCustom, install: result };
 }
@@ -253,22 +254,57 @@ export function checkMigrationPaths(root: string, backup: string, record: {
   }
 }
 
-/** Put an interrupted migration back to the tree it started from. `kept` gets each user file with later changes. */
-export function recoverLegacy(dir: string, kept: string[] = []): boolean {
+export interface LegacyRecovery {
+  /** The migration was complete and only its journal was left: nothing was put back. */
+  finished: boolean;
+  /** User files with later changes, which stay. */
+  kept: string[];
+  /** Archived 0.7 files that did not come back, because another file is in their place. */
+  blocked: string[];
+  saved: string[]; savedTo: string | null;
+}
+
+/** Put an interrupted migration back to the tree it started from; null when none is pending. */
+export function recoverLegacy(dir: string): LegacyRecovery | null {
   const root = resolve(dir);
   const file = inside(root, MIGRATE_JOURNAL);
-  if (!existsSync(file)) return false;
+  if (!existsSync(file)) return null;
   const journal = JSON.parse(readFileSync(file, 'utf8'));
   if (journal?.schemaVersion !== 1) throw new Error('Invalid migration journal');
   checkMigrationPaths(root, journal.backup, journal);
-  kept.push(...recoverInstall(root).kept);
-  for (const { from, to } of journal.moves) if (existsSync(inside(root, to)) && !existsSync(inside(root, from))) move(root, to, from);
-  if (journal.settingsBackup && existsSync(inside(root, journal.settingsBackup))) {
-    const settings = inside(root, SETTINGS);
-    if (!existsSync(settings) || onlyJoycraftChanged(readFileSync(settings, 'utf8'), readFileSync(inside(root, journal.settingsBackup), 'utf8'))) copyFileSync(inside(root, journal.settingsBackup), settings);
-    else if (!kept.includes(SETTINGS)) kept.push(SETTINGS);
+  const has = (path: string) => existsSync(inside(root, path));
+  const record = join(journal.backup, MIGRATION_RECORD);
+  const close = () => { rmSync(join(root, MIGRATE_JOURNAL)); pruneEmpty(root, MIGRATE_JOURNAL, new Set()); };
+  if (!has(JOURNAL_PATH) && readManifest(root)) {
+    // The install is complete. An older Joycraft could stop here without its record; rollback needs one.
+    const installBackup = join(journal.backup, 'install');
+    if (!has(record)) writeFile(root, record, `${JSON.stringify({ schemaVersion: 1, from: null, moves: journal.moves, settingsBackup: journal.settingsBackup, installBackup: has(installBackup) ? installBackup : null }, null, 2)}\n`);
+    close();
+    return { finished: true, kept: [], blocked: [], saved: [], savedTo: null };
   }
-  rmSync(join(root, MIGRATE_JOURNAL));
-  pruneEmpty(root, MIGRATE_JOURNAL, new Set());
-  return true;
+  // Every source must be there before anything changes.
+  const lost = journal.moves.filter(({ from, to }: { from: string; to: string }) => !has(to) && !has(from)).map(({ to }: { to: string }) => to);
+  if (journal.settingsBackup && !has(journal.settingsBackup) && journal.moves.some(({ to }: { to: string }) => has(to))) lost.push(journal.settingsBackup);
+  if (lost.length) throw new Error(`The migration backup is not complete, so nothing was changed. Missing: ${lost.join(', ')}`);
+  removeTemps(root, [SETTINGS, MIGRATE_JOURNAL, record]);
+  const { kept, saved, savedTo } = recoverInstall(root);
+  // Not a migration that rollback can undo any more.
+  rmSync(inside(root, record), { force: true });
+  const blocked: string[] = [];
+  for (const { from, to } of journal.moves) {
+    if (!has(to)) continue;
+    if (has(from)) blocked.push(from);
+    else move(root, to, from);
+  }
+  if (journal.settingsBackup && has(journal.settingsBackup)) {
+    const settings = inside(root, SETTINGS);
+    const original = readFileSync(inside(root, journal.settingsBackup), 'utf8');
+    if (!existsSync(settings) || onlyJoycraftChanged(readFileSync(settings, 'utf8'), original)) copyFileSync(inside(root, journal.settingsBackup), settings);
+    else {
+      try { const now = readText(root, SETTINGS)!; const next = withOldHooks(now, original); if (next !== now) writeFile(root, SETTINGS, next); } catch { /* not plain JSON: it stays, and the copy is named */ }
+      if (!kept.includes(SETTINGS)) kept.push(SETTINGS);
+    }
+  }
+  close();
+  return { finished: false, kept, blocked, saved, savedTo };
 }

@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { payloadRoot } from './payload.js';
 
@@ -8,14 +8,15 @@ export interface OpenQueue { feature: string; notDone: number }
 
 const QUEUE = join('specs', '.joycraft-spec-queue.json');
 
-/** The project's features folder: joycraft.yaml `paths.features`, read by this package's own config reader; else the default. */
+/** The project's features folder: joycraft.yaml `paths.features`, read by this package's own config reader. With a mistake elsewhere in the file, the folder it names still counts. */
 async function featuresFolder(root: string): Promise<string> {
+  const config = await import(pathToFileURL(join(payloadRoot(), '.joycraft', 'runtime', 'config.mjs')).href);
+  try { return config.readConfig(root).paths.features; } catch { /* read the one setting */ }
   try {
-    const config = await import(pathToFileURL(join(payloadRoot(), '.joycraft', 'runtime', 'config.mjs')).href);
-    return config.readConfig(root).paths.features;
-  } catch {
-    return 'docs/features';
-  }
+    const named = config.parseYaml(readFileSync(join(root, 'joycraft.yaml'), 'utf8')).paths?.features;
+    if (typeof named === 'string' && !named.split('/').includes('..')) return posix.normalize(named);
+  } catch { /* the 1.x default */ }
+  return 'docs/features';
 }
 
 /**

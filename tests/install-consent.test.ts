@@ -336,7 +336,58 @@ describe('a first install beside the project\'s own docs folders', () => {
   });
 });
 
+it('[AC:r3-evidence] the word Joycraft or a joycraft.yaml is no install; its marker is', () => {
+  const folders = (files: Record<string, string>) => {
+    const dir = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
+    dirs.push(dir);
+    write(dir, 'docs/context/team.md', '# Team\n');
+    for (const [path, text] of Object.entries(files)) write(dir, path, text);
+    const result = run(dir, 'init', '.', '--harness', 'codex', '--yes');
+    expect(result.status, result.stdout + result.stderr).toBe(0);
+    return /context: (\S+)/.exec(read(dir, 'joycraft.yaml')!)![1];
+  };
+  expect(folders({ 'AGENTS.md': '# App\n\nWe are evaluating Joycraft for the first time.\n' })).toBe('joycraft/context');
+  expect(folders({ 'joycraft.yaml': 'paths:\n  readOnly: [docs]\n' })).toBe('joycraft/context');
+  expect(folders({ 'AGENTS.md': OLD_BLOCK })).toBe('docs/context');
+});
+
 describe('recovery and rollback keep what the user changed later', () => {
+  it('[AC:r3-recover-bytes] a payload file changed after the stop is copied and named before recovery replaces it', () => {
+    const dir = project();
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    const wiring = '.joycraft/runtime/wiring.mjs'; const hint = '.joycraft/runtime/route-hint.mjs'; const scope = '.joycraft/runtime/scope.mjs';
+    for (const path of [wiring, scope]) write(dir, path, '// old\n');
+    rmSync(join(dir, hint));
+    mkdirSync(join(dir, '.joycraft/local'), { recursive: true });
+    chmodSync(join(dir, '.joycraft'), 0o500);
+    try { expect(run(dir, 'update', '.', '--yes').status).toBe(1); } finally { chmodSync(join(dir, '.joycraft'), 0o755); }
+    write(dir, wiring, '// later wiring\n');
+    write(dir, hint, '// later hint\n');
+    write(dir, 'AGENTS.md.joycraft-123.tmp', 'half');
+    write(dir, 'AGENTS.md.joycraft-mine.tmp', 'mine');
+    const result = JSON.parse(run(dir, 'update', '.', '--recover', '--json').stdout);
+    expect(result.saved.sort()).toEqual([hint, wiring]);
+    expect(read(dir, join(result.savedTo, wiring))).toBe('// later wiring\n');
+    expect(read(dir, join(result.savedTo, hint))).toBe('// later hint\n');
+    expect([read(dir, wiring), read(dir, scope), read(dir, hint)]).toEqual(['// old\n', '// old\n', null]);
+    expect([read(dir, 'AGENTS.md.joycraft-123.tmp'), read(dir, 'AGENTS.md.joycraft-mine.tmp')]).toEqual([null, 'mine']);
+  });
+
+  it('[AC:r3-recover-1x] a 1.x journal: later settings and .gitignore edits are copied and named', () => {
+    const dir = project();
+    const backup = '.joycraft-backups/update-old';
+    const saved = ['.claude/settings.json', '.gitignore'];
+    write(dir, '.joycraft/local/update-journal.json', JSON.stringify({ schemaVersion: 1, backup, saved, created: [] }));
+    for (const path of saved) { write(dir, join(backup, 'files', path), 'before\n'); write(dir, path, `later ${path}\n`); }
+    const result = run(dir, 'update', '.', '--recover');
+    expect(result.status, result.stderr).toBe(0);
+    const folder = /copies are in (\S+)\/\./.exec(result.stdout)![1];
+    for (const path of saved) {
+      expect(result.stdout).toContain(`\n  ${path}`);
+      expect([read(dir, path), read(dir, join(folder, path))]).toEqual(['before\n', `later ${path}\n`]);
+    }
+  });
+
   /** An update whose last step fails: a write-protected .joycraft/ stops the manifest write. */
   function interrupted(change?: (dir: string) => void) {
     const dir = project();
@@ -477,14 +528,73 @@ describe('the plan and the result say what an update touches', () => {
     }
   });
 
-  it('[AC:yaml-error] an update names an error in joycraft.yaml', () => {
+  it('[AC:yaml-error] an update stops on an error in joycraft.yaml and changes nothing', () => {
     const dir = project();
     expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
     write(dir, 'joycraft.yaml', `${read(dir, 'joycraft.yaml')}nonsense: 1\n`);
+    const before = treeHash(dir);
     const result = run(dir, 'update', '.', '--yes');
-    expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toMatch(/joycraft\.yaml .*nonsense/);
-    expect(JSON.parse(run(dir, 'update', '.', '--yes', '--json').stdout).joycraftYaml.error).toMatch(/nonsense/);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toMatch(/joycraft\.yaml .*nonsense.*nothing was installed or updated/);
+    const json = JSON.parse(run(dir, 'update', '.', '--yes', '--json').stdout);
+    expect(json).toMatchObject({ status: 'config', exitCode: 1, joycraftYaml: { error: expect.stringMatching(/nonsense/) } });
+    expect(run(dir, 'update', '.', '--plan').stdout).toContain('Fix this first');
+    expect(treeHash(dir)).toBe(before);
+  });
+
+  it('[AC:r3-config] init and a major update stop when the resulting folders are not valid; the open queue at a custom path is named', () => {
+    const dir = wired1x();
+    write(dir, 'joycraft.yaml', 'paths:\n  features: ./working/items\n');
+    write(dir, 'working/items/pay/specs/.joycraft-spec-queue.json', queue.replace('search', 'pay'));
+    const before = treeHash(dir);
+    expect(JSON.parse(run(dir, 'update', '.', '--plan', '--json').stdout).openQueues).toEqual([{ feature: 'pay', notDone: 1 }]);
+    const result = run(dir, 'update', '.', '--yes', '--major');
+    expect([result.status, treeHash(dir)]).toEqual([1, before]);
+    expect(result.stdout).toMatch(/the docs root .* is the project root/);
+
+    const first = project();
+    write(first, 'joycraft.yaml', 'paths:\n  readOnly: [joycraft]\n');
+    expect(run(first, 'init', '.', '--harness', 'codex', '--yes').status).toBe(1);
+    expect(existsSync(join(first, '.joycraft'))).toBe(false);
+  });
+
+  it('[AC:r3-yaml-bytes] a joycraft.yaml that is not UTF-8 is left alone and the stop names the lines to add', () => {
+    const dir = project();
+    const bytes = Buffer.from('# caf\xe9\n', 'latin1');
+    writeFileSync(join(dir, 'joycraft.yaml'), bytes);
+    const result = run(dir, 'init', '.', '--harness', 'codex', '--yes');
+    expect(result.status).toBe(1);
+    expect(result.stdout).toMatch(/not UTF-8 text.*features: joycraft\/features/);
+    expect(readFileSync(join(dir, 'joycraft.yaml')).equals(bytes)).toBe(true);
+    writeFileSync(join(dir, 'joycraft.yaml'), Buffer.concat([bytes, Buffer.from('paths:\n  features: joycraft/features\n  archive: joycraft/archive\n  context: joycraft/context\n')]));
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+  });
+
+  it('[AC:r3-readonly-hosts] a read-only .codex or .claude gets no hook settings, and the result says so', () => {
+    const dir = project();
+    write(dir, '.claude/settings.json', '{}\n');
+    write(dir, 'joycraft.yaml', 'paths:\n  readOnly: [.codex, .claude]\n');
+    const result = run(dir, 'init', '.', '--harness', 'claude,codex', '--yes');
+    expect(result.status, result.stdout + result.stderr).toBe(0);
+    expect(read(dir, '.claude/settings.json')).toBe('{}\n');
+    expect(existsSync(join(dir, '.codex/hooks.json'))).toBe(false);
+    expect(result.stdout.match(/prompt hook was not added: it is in a read-only folder/g)).toHaveLength(2);
+  });
+
+  it('[AC:r3-json] a 0.7 stop under --json is one object with status, exitCode and every settings change; init asks nothing', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
+    dirs.push(dir);
+    execFileSync('tar', ['-xzf', join(repo, 'tests/fixtures/v07/0.7.17.tar.gz'), '-C', dir]);
+    for (const [status, ...args] of [['legacy', 'init', '.', '--plan'], ['legacy', 'update', '.', '--yes'], ['legacy-guard', 'update', '.', '--migrate'], ['needs-yes', 'update', '.', '--migrate', '--legacy-guard', 'keep']]) {
+      const result = run(dir, ...args, '--harness', 'claude,codex', '--json');
+      const json = JSON.parse(result.stdout);
+      expect([result.status, json.exitCode, json.status]).toEqual([1, 1, status]);
+      expect(json.hooks.changes.map((change: { path: string }) => change.path)).toEqual(['.claude/settings.json', '.codex/hooks.json']);
+      expect(json.settings.versionHookRemoved).toBe(1);
+      expect(json.guard.files).toHaveLength(2);
+    }
+    const asked = answer(project(), '', 'init', '.', '--json');
+    expect(JSON.parse(asked.stdout)).toMatchObject({ status: 'needs-yes', exitCode: 1, plan: { hooks: expect.anything() } });
   });
 
   it('[AC:json-errors] every failure under --json is one JSON object on stdout', () => {
@@ -544,4 +654,10 @@ describe('smaller update fixes', () => {
     expect(changes).toMatch(/New projects keep Joycraft's work in joycraft\//);
     expect(changes).toMatch(/take `paths\.readOnly` and any `council:` section out of joycraft\.yaml/);
   });
+});
+
+it('[AC:r3-back] the way back to 1.x says its scripts stop, and that a left hook entry is harmless', () => {
+  const changes = JSON.parse(run(wired1x(), 'update', '.', '--plan', '--json').stdout).major.changes.join('\n');
+  expect(changes).toContain('because its scripts stop on them');
+  expect(changes).toMatch(/route-hint\.mjs .*you can delete it/);
 });

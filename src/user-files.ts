@@ -2,7 +2,8 @@ import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { inside, pruneFolders, readBytes, writeFile } from './files.js';
 import { sha256 } from './payload.js';
-import { emptySettings, hasRouteHook, ROUTE_HOOK_PATHS, withoutRouteHook } from './route-hook.js';
+import { withOldHooks } from './legacy-guard.js';
+import { emptyContainer, emptySettings, hasRouteHook, ROUTE_HOOK_PATHS, withoutRouteHook } from './route-hook.js';
 
 // Files that belong to the user and that an install edits: settings, .gitignore,
 // AGENTS.md (the block) and joycraft.yaml. The update journal records each edit, so
@@ -35,8 +36,11 @@ function takeOut(edit: UserEdit, now: string, before: string | null): string {
     const parts = now.split(edit.block.after);
     return parts.length === 2 ? parts.join(edit.block.before) : now;
   }
-  if (ROUTE_HOOK_PATHS.includes(edit.path) && !hasRouteHook(before)) {
-    try { return withoutRouteHook(now, edit.path); } catch { return now; }
+  if (ROUTE_HOOK_PATHS.includes(edit.path)) {
+    try {
+      const text = hasRouteHook(before) ? now : withoutRouteHook(now, edit.path, emptyContainer(before));
+      return before === null ? text : withOldHooks(text, before);
+    } catch { return now; }
   }
   return now;
 }
@@ -48,11 +52,14 @@ export function undoEdit(root: string, backup: string, edit: UserEdit): boolean 
   const hash = now && sha256(now);
   if (hash === edit.before) return false;
   if (now && hash !== edit.after) {
-    const text = now.toString('utf8');
-    const next = takeOut(edit, text, edit.before === null ? null : readBytes(root, saved)!.toString('utf8'));
+    // .gitignore is edited as bytes; any other file that is not UTF-8 stays as it is.
+    const encoding = edit.path === '.gitignore' ? 'latin1' : 'utf8';
+    const text = now.toString(encoding);
+    if (!Buffer.from(text, encoding).equals(now)) return true;
+    const next = takeOut(edit, text, edit.before === null ? null : readBytes(root, saved)!.toString(encoding));
     if (next !== text) {
       if (edit.before === null && ROUTE_HOOK_PATHS.includes(edit.path) && emptySettings(next)) { rmSync(inside(root, edit.path)); pruneFolders(root, edit.path); }
-      else writeFile(root, edit.path, next);
+      else writeFile(root, edit.path, Buffer.from(next, encoding));
     }
     return true;
   }

@@ -163,6 +163,20 @@ describe('legacy-guard-retire spec 1', () => {
     expect(guardFiles(dir)).toEqual(before);
   });
 
+  it('[AC:r3-old-hooks] recovery puts the guard entry back into settings edited after the stop', () => {
+    const dir = installedWithGuard();
+    const plan = planInstall(dir, ['claude']);
+    plan.guardAnswer = 'remove';
+    chmodSync(join(dir, '.joycraft'), 0o500);
+    try { expect(() => applyInstall(plan)).toThrow(/--recover/); } finally { chmodSync(join(dir, '.joycraft'), 0o755); }
+    write(dir, '.claude/settings.json', JSON.stringify({ model: 'mine', ...JSON.parse(read(dir, '.claude/settings.json')!) }));
+    expect(recoverInstall(dir).kept).toEqual(['.claude/settings.json']);
+    const after = JSON.parse(read(dir, '.claude/settings.json')!);
+    expect(after.model).toBe('mine');
+    expect(JSON.stringify(after.hooks.PreToolUse)).toContain(GUARD_SCRIPT);
+    expect(detectGuard(dir)).toMatchObject({ settingsEntries: 1 });
+  });
+
   it('[AC:migrate] migration asks the same question; remove is undone by rollback', () => {
     const dir = mkdtempSync(join(tmpdir(), 'joycraft-guard-07-'));
     dirs.push(dir);

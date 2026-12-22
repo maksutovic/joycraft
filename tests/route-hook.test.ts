@@ -236,6 +236,40 @@ describe('install, update and remove-hosts', () => {
     }
   });
 
+  it('[AC:r3-foreign] a project file at the script\'s path gets no hook, and one registered before goes', () => {
+    const dir = project({ '.joycraft/runtime/route-hint.mjs': '// mine\n', '.codex/hooks.json': withRouteHook(null, ROUTE_HOOK_TARGETS.codex!.command) });
+    const plan = planInstall(dir, ['claude', 'codex']);
+    expect(plan.hooks.changes.map((change) => [change.path, change.kind])).toEqual([['.codex/hooks.json', 'remove']]);
+    expect(formatPlan(plan)).toMatch(/\.claude\/settings\.json: Joycraft's optional prompt hook was not added: the project has its own \.joycraft\/runtime\/route-hint\.mjs/);
+    applyInstall(plan);
+    expect(existsSync(join(dir, '.claude/settings.json'))).toBe(false);
+    expect(read(dir, '.joycraft/runtime/route-hint.mjs')).toBe('// mine\n');
+    rmSync(join(dir, '.joycraft/runtime/route-hint.mjs'));
+    expect(planInstall(dir, ['claude', 'codex']).hooks.changes.map((change) => change.kind)).toEqual(['add', 'add']);
+  });
+
+  it('[AC:r3-empty] an owner\'s empty hook containers stay when the host is removed', () => {
+    for (const mine of ['{"hooks":{"UserPromptSubmit":[],"Stop":[]}}\n', '{"hooks":{"UserPromptSubmit":[]}}\n', '{"hooks":{}}\n', '{"a":1}\n']) {
+      const dir = project({ '.codex/hooks.json': mine });
+      applyInstall(planInstall(dir, ['claude', 'codex']));
+      expect(hasRouteHook(read(dir, '.codex/hooks.json'))).toBe(true);
+      applyInstall(planInstall(dir, ['claude']));
+      expect(read(dir, '.codex/hooks.json')).toBe(mine);
+    }
+  });
+
+  it('[AC:r3-bytes] settings and .gitignore that are not UTF-8 keep every byte', () => {
+    const latin = Buffer.from('{"note":"caf\xe9"}\n', 'latin1'); const ignore = Buffer.from('caf\xe9/', 'latin1');
+    const dir = project({ '.codex/hooks.json': '', '.gitignore': '' });
+    writeFileSync(join(dir, '.codex/hooks.json'), latin);
+    writeFileSync(join(dir, '.gitignore'), ignore);
+    const plan = planInstall(dir, ['codex']);
+    expect(plan.hooks.skipped[0].reason).toContain('.codex/hooks.json is not UTF-8 text');
+    applyInstall(plan);
+    expect(readFileSync(join(dir, '.codex/hooks.json')).equals(latin)).toBe(true);
+    expect(readFileSync(join(dir, '.gitignore')).equals(Buffer.concat([ignore, Buffer.from('\n.joycraft/local/\n.joycraft-backups/\n')]))).toBe(true);
+  });
+
   it('a linked settings file or one with comments is skipped, and the install goes on', () => {
     const dir = project({ '.claude/settings.json': '{\n  // my note\n  "model": "opus"\n}\n', 'shared/hooks.json': '{}\n' });
     symlinkSync('shared', join(dir, '.codex'));
@@ -287,10 +321,26 @@ describe('the hook command', () => {
     }
   });
 
+  it('[AC:r3-nested] an older install inside a newer one does not run the outer script', () => {
+    const outer = project({ 'child/.joycraft/installation.json': '{"schemaVersion":1,"joycraft":"1.14.3","files":[]}' });
+    applyInstall(planInstall(outer, ['claude', 'codex']));
+    for (const command of [claude, codex]) {
+      const result = sh(command, join(outer, 'child'));
+      expect([result.status, result.stdout, result.stderr]).toEqual([0, '', '']);
+      expect(sh(command, outer).stdout).toContain('payments');
+    }
+  });
+
   it('has no character that sh, cmd or PowerShell reads inside double quotes', () => {
     for (const command of [claude, codex]) {
       expect(command).toMatch(/^node -e "[^"$`\\%!]+"$/);
     }
+  });
+
+  it('[AC:r3-nested] the command an earlier 2.0 candidate wrote is still Joycraft\'s to remove', () => {
+    const old = claude.replace("||f.existsSync(p.join(d,'.joycraft/installation.json'))", '');
+    expect(old).not.toBe(claude);
+    expect(withoutRouteHook(JSON.stringify({ hooks: { UserPromptSubmit: [{ hooks: [{ type: 'command', command: old }] }] } }))).toBe('{}');
   });
 
   it('a user hook that only names the script is not Joycraft\'s', () => {
