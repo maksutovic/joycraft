@@ -30,8 +30,8 @@ files. It never runs your code: no build, test, lint or install of your project.
   A decision page with a diagram loads one Mermaid script from cdnjs in your browser.
 - **The council is off by default.** If you turn it on, it starts the model CLIs you
   chose (Claude Code, Codex or Antigravity). They send the review material, which
-  includes project files, to their vendors under your own accounts.
-@@COUNCIL@@
+  includes project files, to their vendors under your own accounts. See
+  [The council](#the-council).
 
 The installed scripts in `.joycraft/runtime/` run when your agent calls them.
 They run the commands the agent passes (for example your test command through
@@ -63,6 +63,37 @@ agent's own permission model.
 - **Rules are guidance, not a sandbox.** They guide a cooperative agent. They do
   not protect you from untrusted code or a compromised model. Review what an
   agent changes; Joycraft makes that review cheap, it does not remove it.
+
+## The council
+
+The council asks other model CLIs to review work. It is off until you add members.
+Joycraft prints each member's CLI, model, effort and vendor before anything is sent,
+and asks for your consent once per project.
+
+What limits an outside member:
+
+- It runs only on macOS. Elsewhere, or where macOS cannot start a sandbox, subagents of
+  the agent you are in stand in, and Joycraft says why.
+- It works on a copy, with a temporary home folder that is deleted after its run. It
+  gets no MCP servers or connectors, and no secrets from your environment. A review
+  member has no working write tool.
+- Claude Code and Antigravity run inside a macOS sandbox. They cannot open files in your
+  home folder, your project, other drives or another member's folder, except their own
+  program and sign-in. They connect only to port 443 and name lookup, so Docker,
+  database sockets and local ports are out of reach.
+- Codex runs in its own sandbox, not Joycraft's. The commands its model runs have no
+  network and cannot write during a review.
+- Files that look like secrets are refused by name and left out of the diff. Joycraft
+  does not search file contents for secrets.
+
+What it can still reach:
+
+- Claude Code can read and write your login keychain file, because it renews its sign-in
+  there. Codex can renew its own sign-in file. Antigravity gets a copy of its token, and
+  can search the web through Google.
+- Port 443 is open to any address, not only the vendor's.
+- System files outside your home folder (`/etc`, `/Library`, `/opt`) stay readable.
+- `kill -9` on the council's runner does not stop its members. Ctrl-C does.
 
 ## Your AI tool's own safety model
 

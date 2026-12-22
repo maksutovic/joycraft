@@ -40,12 +40,15 @@ archive readiness.
   page shows them side by side with the ranking. The judge is the council then
   you (default), you alone, or the council alone for unattended runs. Say
   "tournament: 4 contestants, round robin" to change the defaults for one run.
-- **Isolated outside members.** Each outside CLI works read-only on a copy of
-  the inputs, with a scratch home folder that links only its own sign-in, no MCP
-  servers or connectors, and a macOS sandbox that hides your home folder, the
-  project, local databases and Docker. Joycraft asks once per project before the
-  first outside run. Where the sandbox is missing (Linux, Windows), the host's
-  own subagents stand in, and the agent says why.
+- **Isolated outside members.** Only Claude Code, Codex and Antigravity can join
+  from outside, and only on macOS. Elsewhere, subagents of the agent you are in
+  stand in, and Joycraft says why. Before anything is sent, Joycraft prints each
+  member's CLI, model, effort and vendor, and asks once per project. Each member
+  works on a copy with a temporary home folder and no MCP servers or connectors.
+  Files that look like secrets are left out. [Security](SECURITY.md#the-council)
+  says what a member can still reach.
+- **A missing member never counts as agreement.** The council's result is then
+  `INCOMPLETE`, and the headline names who is missing.
 
 ### What changes for 1.x projects
 
