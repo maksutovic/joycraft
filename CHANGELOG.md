@@ -146,6 +146,10 @@ archive readiness.
   the shell guard from the later backup when a later update removed it.
 - Files that are not UTF-8 are edited without a change to your other bytes, or left
   alone with a message.
+- When a later spec changes a file that an accepted spec declared, the agent finishes
+  the queue first and reopens that spec once at the end.
+- Close stops before the archive when a file changed while its checks ran.
+- In a read-only folder, `status.mjs --fix` reports the drift and writes nothing.
 - Closing a feature prints each deferred reviewer finding in full, and
   counts them in its first line. It names specs accepted without a PASS review.
 - A changed review report in another feature is a note at close, not a stop. A report
@@ -174,7 +178,7 @@ archive readiness.
   pages. After an applied update, the output ends with one question about the
   move, for the agent to ask word for word. `layout.mjs move --yes` moves;
   `layout.mjs move --decline` stops the offer. The move refuses while a feature
-  has a spec queue, here or on an unmerged branch, and update does not offer it then. The preview also lists
+  has a spec queue, here or on an unmerged branch. Update does not offer it while this checkout has one. The preview also lists
   the other files that name the old folders, for example tests and tool
   settings. The move does not change those files. In the context pages that move,
   relative links to pages that stay are updated.
