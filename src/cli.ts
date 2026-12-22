@@ -4,7 +4,7 @@ import { homedir } from 'os';
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve } from 'path';
 import { createInterface } from 'node:readline/promises';
-import { applyInstall, CHANGED, checkWiring, doctor, formatManagedBlock, formatPlan, formatWiring, INTERRUPTED, interrupted, MANIFEST_PATH, oldFileLines, planManagedBlock, WIRING_SENTENCE, planInstall, planStop, readManifest, recordedHosts, recoverInstall, samePlan, staleRecord, type Plan, type PlanStop, type UserWrite } from './install-v1.js';
+import { applyInstall, CHANGED, checkWiring, doctor, formatManagedBlock, formatPlan, formatWiring, forTarget, INTERRUPTED, interrupted, MANIFEST_PATH, oldFileLines, planManagedBlock, WIRING_SENTENCE, planInstall, planStop, readManifest, recordedHosts, recoverInstall, samePlan, staleRecord, type Plan, type PlanStop, type UserWrite } from './install-v1.js';
 import { detectLegacy, formatLegacyPlan, legacyStop, migrateLegacy, planLegacy, recoverLegacy } from './legacy-07.js';
 import { GUARD_FLAG_HINT, guardQuestion, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { detectHost, HOST_LABELS, HOSTS, parseHosts, type Host } from './payload.js';
@@ -33,18 +33,26 @@ const interactive = () => Boolean(process.stdin.isTTY && process.stdout.isTTY);
 const interactiveConsent = (opts: InstallOptions) => !opts.yes && !opts.json && interactive();
 
 /** The way back from 2.x: the last 1.x release updates the install back to itself. */
-const BACK_TO_1X = 'npx joycraft@1.14.3 update . --yes (in a project whose package.json sets devEngines.packageManager, use pnpm dlx joycraft@1.14.3 update . --yes). First take `paths.readOnly` and any `council:` section out of joycraft.yaml, because its scripts stop on them. Finish and archive each open feature with a `deferred` entry in its follow-ups.json, because they stop on that too. Move a 0.7 skill you kept with --keep-custom out of the project, because the update stops on it. An entry that names route-hint.mjs can stay in .claude/settings.json and .codex/hooks.json: it does nothing there, and you can delete it';
+const backTo1x = (dir: string): string => `npx joycraft@1.14.3 update ${quoted(dir)} --yes (in a project whose package.json sets devEngines.packageManager, use pnpm dlx joycraft@1.14.3 update ${quoted(dir)} --yes). First take \`paths.readOnly\` and any \`council:\` section out of joycraft.yaml, because its scripts stop on them. Finish and archive each open feature with a \`deferred\` entry in its follow-ups.json, because they stop on that too. Move a 0.7 skill you kept with --keep-custom out of the project, because the update stops on it. An entry that names route-hint.mjs can stay in .claude/settings.json and .codex/hooks.json: it does nothing there, and you can delete it`;
 
 /** What a project from the previous major version loses or must decide. Shown before a major update. */
-const MAJOR_CHANGES = [
+const majorChanges = (dir: string): string[] => [
   'Everyday questions and reversible edits no longer need a brief, a reviewer or a close. Say "recorded job" for the old small-job record.',
   'The decision-page rule applies inside features and recorded jobs only; everyday questions go to chat.',
   'Antigravity no longer prefers `joycraft-wave` by default; `joycraft-wave` now installs only for Antigravity.',
   'Claude Code and Codex get a prompt hook in .claude/settings.json and .codex/hooks.json. When a prompt names auth, payments, deployment, a data migration, an external API or data deletion, it adds one line that names the joycraft-entry skill. It sends nothing and writes no file. Delete the entry and it stays out.',
   'New projects keep Joycraft\'s work in joycraft/, not docs/. Yours stays where it is: joycraft.yaml records the folders you use now, and nothing moves without your yes.',
   'Update and doctor refuse install paths that pass through a symbolic link (for example a linked .claude or .agents folder).',
-  `To go back: ${BACK_TO_1X}.`,
+  `To go back: ${backTo1x(dir)}.`,
 ];
+
+/** True when Joycraft version `a` is newer than `b`. A release is newer than its own prereleases. */
+function newer(a: string, b: string): boolean {
+  const [x, y] = [a, b].map((version) => { const [core, pre] = version.split(/-(.*)/); return { core: core.split('.').map(Number), pre }; });
+  for (let i = 0; i < 3; i += 1) if (x.core[i] !== y.core[i]) return x.core[i] > y.core[i];
+  if (!x.pre || !y.pre) return !x.pre && Boolean(y.pre);
+  return x.pre.localeCompare(y.pre, 'en', { numeric: true }) > 0;
+}
 
 async function ask(question: string): Promise<string> {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -151,6 +159,10 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
 
   // A project with an install record is updated, also when it still holds 0.7 skills its owner kept.
   const installed = readManifest(root);
+  if (installed && newer(String(installed.joycraft), pkg.version)) {
+    stop(opts, 'newer', `This project runs Joycraft ${installed.joycraft}, and this command is the older Joycraft ${pkg.version}. Nothing changed. Run: npx joycraft@latest update ${quoted(dir)}`);
+    return;
+  }
   // Here the prompt hook would run in every project of this user.
   const home = homedir();
   if (!installed && home && existsSync(home) && existsSync(root) && realpathSync(root) === realpathSync(home)) {
@@ -159,14 +171,18 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   const legacy = installed ? null : detectLegacy(root);
   if (legacy) {
     const hosts = opts.harness ? parseHosts(opts.harness) : legacy.hosts;
-    const config = await checkConfig(root);
-    const plan = planLegacy(root, hosts, { locked: config.locked });
+    const look = async () => {
+      const config = await checkConfig(root);
+      const plan = planLegacy(root, hosts, { locked: config.locked });
+      // Every change the migration makes, for --json: `hooks` and `settings` are the settings files.
+      const detail = { legacy: plan.legacy, archive: plan.archive, customized: plan.customized, kept: plan.kept, settings: plan.settings, hooks: plan.install.hooks, gitignore: plan.install.gitignore, guard: plan.guard, install: plan.install.actions };
+      return { config, plan, detail };
+    };
+    const { config, plan, detail } = await look();
     const blocked = legacyStop(plan);
-    // Every change the migration makes, for --json: `hooks` and `settings` are the settings files.
-    const detail = { legacy: plan.legacy, archive: plan.archive, customized: plan.customized, kept: plan.kept, settings: plan.settings, hooks: plan.install.hooks, gitignore: plan.install.gitignore, guard: plan.guard, install: plan.install.actions };
     if (opts.plan || !opts.migrate) {
       out(opts.json, { status: opts.migrate ? 'plan' : 'legacy', exitCode: opts.migrate ? 0 : 1, ...detail, ...(blocked ? { stop: blocked } : {}), ...(config.error ? { joycraftYaml: { error: config.error } } : {}) },
-        [formatLegacyPlan(plan, !opts.migrate), ...formatPaths(config.error ? { error: config.error } : null), ...(blocked ? [`  ${blocked.message}.`] : [])].join('\n'));
+        [formatLegacyPlan(plan, !opts.migrate, dir), ...formatPaths(config.error ? { error: config.error } : null), ...(blocked ? [`  ${blocked.message}.`] : [])].join('\n'));
       if (!opts.migrate) process.exitCode = 1;
       return;
     }
@@ -187,47 +203,57 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     if (guardAnswer === 'stop' || stopped(opts, legacyStop(plan, guardAnswer), detail)) return;
     if (!(await approved(opts, formatLegacyPlan(plan, false), 'Migrate the 0.7 install to this version of Joycraft?', detail))) return;
     // joycraft.yaml is not written here, because the runtime keeps a 0.7 project's docs/ folders because they exist.
-    const result = migrateLegacy(plan, { keep, guardAnswer });
+    // The yes was for the plan on the screen: with another one now, nothing is written.
+    const now = await look();
+    if (now.config.error || JSON.stringify(now.detail) !== JSON.stringify(detail)) throw new Error(CHANGED);
+    const result = migrateLegacy(now.plan, { keep, guardAnswer });
     const wiring = await checkWiring(root);
     out(opts.json, { status: 'migrated', exitCode: 0, ...result, hooks: plan.install.hooks, wiring }, [
       `Migrated to Joycraft ${plan.install.to.joycraft}. ${result.archived.length} 0.7 file(s) archived in ${result.backup}/.`,
       ...(result.keptCustom.length ? [`Kept in place: ${result.keptCustom.join(', ')}`] : []),
       ...guardDone(guardAnswer),
       ...hookLines(plan.install),
-      ...formatWiring(wiring),
+      ...formatWiring(wiring, '', { dir }),
     ].join('\n'));
     return;
   }
 
   if (mode === 'update' && !installed) {
-    stop(opts, 'not-installed', 'Joycraft is not installed here. Install it with: npx joycraft@latest init');
+    stop(opts, 'not-installed', `Joycraft is not installed here. Install it with: npx joycraft@latest init${dir === '.' ? '' : ` ${quoted(dir)}`}`);
     return;
   }
   const hosts = await chooseHosts(root, opts);
   // An existing install is updated, whichever verb runs: init gets every guard update has.
   const upgrade = Boolean(installed);
-  // joycraft.yaml names the work folders, so the new joycraft/ default moves nothing in an older project.
-  // A project that never had Joycraft gets joycraft/, and its own docs/ folders are left alone.
-  const fresh = neverHadJoycraft(root, upgrade);
-  const pathsPlan = await planPaths(root, { fresh });
-  const pathsWrite = pathsPlan && !('error' in pathsPlan) ? pathsPlan : null;
-  const plan = planInstall(root, hosts, { locked: (await checkConfig(root, pathsWrite?.text)).locked });
-  const blocked = planStop(plan);
-  // An unfinished queue would follow the new rules for its remaining specs.
-  const open = upgrade ? await openQueues(root) : [];
-  const openLines = openQueueLines(open, plan.to.joycraft);
-  // The update rewrites the block between Joycraft's markers; every plan and question says so first.
-  const plannedBlock = upgrade ? (await planManagedBlock(root)).result : null;
-  const blockLines = formatManagedBlock(plannedBlock, { planned: true });
-  const pathsLines = formatPaths(pathsPlan);
+  // All that decides this run, and the lines that tell a person about it. Read again after the answer.
+  const look = async () => {
+    // joycraft.yaml names the work folders, so the new joycraft/ default moves nothing in an older project.
+    // A project that never had Joycraft gets joycraft/, and its own docs/ folders are left alone.
+    const fresh = neverHadJoycraft(root, upgrade);
+    const pathsPlan = await planPaths(root, { fresh });
+    const pathsWrite = pathsPlan && !('error' in pathsPlan) ? pathsPlan : null;
+    const plan = planInstall(root, hosts, { locked: (await checkConfig(root, pathsWrite?.text)).locked });
+    // An unfinished queue would follow the new rules for its remaining specs.
+    const open = upgrade ? await openQueues(root) : [];
+    const openLines = openQueueLines(open, plan.to.joycraft);
+    // The update rewrites the block between Joycraft's markers; every plan and question says so first.
+    const block = upgrade ? await planManagedBlock(root) : null;
+    const blockLines = [...formatManagedBlock(block?.result ?? null, { planned: true }), ...formatPaths(pathsPlan)];
+    const files: UserWrite[] = [...(block?.write ? [block.write] : []), ...(pathsWrite ? [{ path: 'joycraft.yaml' as const, text: pathsWrite.text }] : [])];
+    return { fresh, pathsPlan, pathsWrite, plan, open, openLines, block, blockLines, files, text: [formatPlan(plan), ...blockLines, ...openLines].join('\n') };
+  };
+  const seen = await look();
+  const { fresh, pathsPlan, pathsWrite, plan, open, openLines, blockLines } = seen;
+  const plannedBlock = seen.block?.result ?? null;
+  const userFiles = seen.files.map((file) => file.path);
+  const blocked = planStop(plan, userFiles);
   const pathsJson = pathsPlan ? { joycraftYaml: pathsWrite ? { create: pathsWrite.create, paths: pathsWrite.paths } : pathsPlan } : {};
   const skippedHooks = plan.hooks.skipped.length ? { skippedHooks: plan.hooks.skipped } : {};
   const moveLines = fresh ? [] : await moveOffer(dir, pathsWrite?.paths);
-  blockLines.push(...pathsLines);
   const majorOf = (version?: string) => Number.parseInt(version ?? '', 10);
   const major = installed && majorOf(installed.joycraft) < majorOf(plan.to.joycraft)
-    ? { from: installed.joycraft, to: plan.to.joycraft, changes: MAJOR_CHANGES } : null;
-  const majorLines = major ? [`Joycraft ${major.to} is a major update from ${major.from}.`, 'What changes:', ...MAJOR_CHANGES.map((line) => `  - ${line}`)] : [];
+    ? { from: installed.joycraft, to: plan.to.joycraft, changes: majorChanges(dir) } : null;
+  const majorLines = major ? [`Joycraft ${major.to} is a major update from ${major.from}.`, 'What changes:', ...major.changes.map((line) => `  - ${line}`)] : [];
   // The user's yes is for the version in this plan, so the command names it, not @latest.
   const consent = `npx joycraft@${plan.to.joycraft} update ${quoted(dir)} --yes --major${opts.legacyGuard ? ` --legacy-guard ${opts.legacyGuard}` : ''}${opts.harness ? ` --harness ${hosts.join(',')}` : ''}${opts.removeHosts ? ' --remove-hosts' : ''}`;
   if (opts.plan) {
@@ -239,7 +265,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
       wiring = { ...wiring, findings, wired: !findings.length };
     }
     out(opts.json, { ...plan, ...(blocked ? { stop: blocked } : {}), wiring, ...pathsJson, ...(moveLines.length ? { moveOffer: moveLines } : {}), ...(plannedBlock ? { managedBlock: plannedBlock } : {}), ...(upgrade ? { openQueues: open } : {}), ...(open.length ? { openQueuesNote: 'If the user already said to update now, that answers the open-queue question: do not ask again.' } : {}), ...(major ? { major } : {}) },
-      [formatPlan(plan), ...(blocked ? [`  ${blocked.message}.`] : []), ...blockLines, ...formatWiring(wiring, '  ', { planned: true }), ...openLines, ...moveLines,
+      [formatPlan(plan), ...(blocked ? [`  ${blocked.message}.`] : []), ...blockLines, ...formatWiring(wiring, '  ', { planned: true, dir }), ...openLines, ...moveLines,
         ...(major ? [...majorLines, `It needs the user's yes: ${consent}`] : [])].join('\n'));
     return;
   }
@@ -276,19 +302,16 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   const guardAnswer = await answerGuard(plan.guard, opts, detail);
   if (guardAnswer === 'stop') return;
   plan.guardAnswer = guardAnswer;
-  if (stopped(opts, planStop(plan), detail)) return;
+  if (stopped(opts, planStop(plan, userFiles), detail)) return;
   // What a person at the terminal sees before the question; a major update names its changes.
   const consentText = (extra: string[] = []) => [formatPlan(plan), ...extra, ...blockLines, ...openLines, ...majorLines].join('\n');
-  // Everything is read again after the answer: the yes was for this plan, and the user may have edited files meanwhile.
+  // The yes was for what the person saw: when any of it is different now, nothing is written.
   const apply = async () => {
-    const block = upgrade ? await planManagedBlock(root) : null;
-    const paths = pathsWrite ? await planPaths(root, { fresh }) : null;
-    if (paths && 'error' in paths) throw new Error(configStop(paths.error));
-    const { locked } = await checkConfig(root, paths?.text);
-    const now = { ...planInstall(root, hosts, { locked }), guardAnswer };
-    if (!samePlan(now, plan)) throw new Error(CHANGED);
-    const files: UserWrite[] = [...(block?.write ? [block.write] : []), ...(paths ? [{ path: 'joycraft.yaml' as const, text: paths.text }] : [])];
-    const result = applyInstall(now, { files });
+    const now = await look();
+    now.plan.guardAnswer = guardAnswer;
+    if (now.text !== seen.text || !samePlan(now.plan, plan)) throw new Error(CHANGED);
+    const { block } = now;
+    const result = applyInstall(now.plan, { files: now.files });
     const managedBlock = block && { ...block.result, ...(block.result.updated ? { backup: result.backup } : {}) };
     return { result, managedBlock };
   };
@@ -301,7 +324,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     const managedBlock = work ? (await apply()).managedBlock : plannedBlock;
     const wiring = await checkWiring(root);
     out(opts.json, { status: 'noop', exitCode: 0, ...pathsJson, ...(moveLines.length ? { moveOffer: askMove(moveLines, dir) } : {}), ...skippedHooks, version: plan.to.joycraft, hosts, plan, wiring, ...(managedBlock ? { managedBlock } : {}) },
-      [`Joycraft ${plan.to.joycraft} is up to date for ${hosts.join(', ')}.`, ...formatManagedBlock(managedBlock), ...skippedLines(plan), ...pathsDone(pathsWrite), ...formatWiring(wiring), ...askMove(moveLines, dir)].join('\n'));
+      [`Joycraft ${plan.to.joycraft} is up to date for ${hosts.join(', ')}.`, ...formatManagedBlock(managedBlock), ...skippedLines(plan), ...pathsDone(pathsWrite), ...formatWiring(wiring, '', { dir }), ...askMove(moveLines, dir)].join('\n'));
     return;
   }
   if (opts.yes && !opts.json && openLines.length) console.log(openLines.join('\n'));
@@ -322,7 +345,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     ...hookLines(plan),
     ...pathsDone(pathsWrite),
     ...(installed || wiring?.findings.length ? [] : ['Next: open your coding agent here and say what you want to build. Joycraft sets up the rest.']),
-    ...formatWiring(wiring),
+    ...formatWiring(wiring, '', { dir }),
     ...askMove(moveLines, dir),
   ].join('\n'));
 }
@@ -385,7 +408,7 @@ const installCommand = (name: 'init' | 'update', description: string) => program
     try { await install(dir, opts, name); }
     catch (error) {
       // A recovery command names the folder this run was given.
-      const message = (error as Error).message.replace(/update \. --recover/g, () => `update ${quoted(dir)} --recover`);
+      const message = forTarget((error as Error).message, dir);
       if (opts.json) console.log(JSON.stringify({ status: 'error', exitCode: 1, error: message }, null, 2));
       console.error(`Error: ${message}`);
       process.exitCode = 1;
@@ -411,15 +434,17 @@ program
     const version = readManifest(resolve(dir))?.joycraft;
     // An older major version passed its own checks: this version's rules apply only after an update.
     const older = version && Number.parseInt(version, 10) < Number.parseInt(pkg.version, 10) ? version : null;
-    const wiring = result.installed && !older ? await checkWiring(dir) : null;
-    const configError = result.installed && !older ? (await checkConfig(dir)).error : null;
+    const ahead = version && newer(version, pkg.version) ? version : null;
+    const wiring = result.installed && !older && !ahead ? await checkWiring(dir) : null;
+    const configError = result.installed && !older && !ahead ? (await checkConfig(dir)).error : null;
     if (configError) result.ok = false;
-    const pendingLines = result.interrupted ? [`  ${INTERRUPTED.replace('update . --recover', () => `update ${quoted(dir)} --recover`)}`] : [];
+    const pendingLines = result.interrupted ? [`  ${forTarget(INTERRUPTED, dir)}`] : [];
     out(opts.json, { ...result, wiring, ...(configError ? { config: configError } : {}), ...(older ? { update: { from: older, to: pkg.version } } : {}) }, !result.installed ? ['Joycraft is not installed here.', ...pendingLines].join('\n')
       : [`Joycraft ${result.tag}: ${!result.ok ? 'needs attention' : wiring?.findings.length ? 'files ok, entry files not wired up' : 'ok'}`, ...(configError ? [`  ${configError}`] : []), ...pendingLines, ...result.missing.map((path) => `  missing: ${path}`),
         ...result.notInstalled.map((path) => `  not installed, because the project has its own file there: ${path}. Move that file, then run update`),
         ...result.edited.map((path) => `  edited: ${path}`),
         ...(older ? [`  This project runs Joycraft ${older}, and this command is Joycraft ${pkg.version}. To see what an update changes, run: npx joycraft@latest update ${quoted(dir)} --plan`] : []),
+        ...(ahead ? [`  This project runs Joycraft ${ahead}, and this command is the older Joycraft ${pkg.version}. For a full check, run: npx joycraft@latest doctor ${quoted(dir)}`] : []),
         ...(wiring?.findings ?? []).map((finding) => `  advice (${finding.path}): ${finding.detail}`),
         ...(wiring?.findings.length ? [`  To wire it up, tell your agent: "${WIRING_SENTENCE}"`, `  An agent runs \`${runtimeCommand(dir, 'wiring.mjs')} --root ${quoted(dir)}\` and follows its output.`] : [])].join('\n'));
     if (!result.ok) process.exitCode = 1;

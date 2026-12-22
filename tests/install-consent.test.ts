@@ -55,6 +55,14 @@ const BELOW = '\n\n## Rules\n\n- Owner rule.\n';
 const currentBlock = () => execFileSync(process.execPath, [join(repo, 'payload/.joycraft/runtime/entry-check.mjs'), 'block'], { encoding: 'utf8' }).replace(/\n$/, '');
 const queue = JSON.stringify({ schemaVersion: 1, feature: 'search', specs: [{ id: 1, file: '01-x.md', depends_on: [], status: 'todo' }] });
 
+/** A project as the published 0.7.17 left it. */
+function legacy07(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
+  dirs.push(dir);
+  execFileSync('tar', ['-xzf', join(repo, 'tests/fixtures/v07/0.7.17.tar.gz'), '-C', dir]);
+  return dir;
+}
+
 function project(): string {
   const dir = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
   dirs.push(dir);
@@ -615,6 +623,117 @@ describe('the plan and the result say what an update touches', () => {
     expect(await closed).toBe(1);
     expect(text).toContain('The project changed after this plan was made, so nothing was written.');
     expect(treeHash(dir)).toBe(before);
+  });
+
+  it('[AC:r5-stale-yes] a yes also stops on a new config error, block line or open queue, and on a migration plan that changed', async () => {
+    const edits: [string, () => string, string[], string, (dir: string) => void][] = [
+      ['config error', () => { const dir = project(); write(dir, 'joycraft.yaml', 'paths:\n  features: joycraft/features\n  archive: joycraft/archive\n  context: joycraft/context\n'); return dir; },
+        ['init', '.', '--harness', 'codex'], 'Install Joycraft?', (dir) => write(dir, 'joycraft.yaml', 'paths:\n  features: ../out\n')],
+      ['block line', () => wired1x(), ['update', '.', '--major'], '[y/N]', (dir) => write(dir, 'AGENTS.md', read(dir, 'AGENTS.md')!.replace('<!-- /joycraft:managed -->', '- My new line.\n<!-- /joycraft:managed -->'))],
+      ['open queue', () => wired1x(), ['update', '.', '--major'], '[y/N]', (dir) => write(dir, 'docs/features/pay/specs/.joycraft-spec-queue.json', queue.replace('search', 'pay'))],
+      ['migration', () => legacy07(), ['update', '.', '--migrate', '--archive-custom', '--legacy-guard', 'keep'], 'Migrate the 0.7 install', (dir) => write(dir, 'joycraft.yaml', 'paths:\n  readOnly: [.codex]\n')],
+    ];
+    for (const [name, make, args, question, change] of edits) {
+      const dir = make();
+      const child = spawn(process.execPath, ['--import', pathToFileURL(tty).href, cli, ...args], { cwd: dir });
+      let text = '';
+      const closed = new Promise<number | null>((resolve) => { child.on('close', resolve); });
+      child.stderr.on('data', (chunk) => { text += chunk; });
+      await new Promise<void>((resolve) => { child.stdout.on('data', (chunk) => { text += chunk; if (text.includes(question)) resolve(); }); void closed.then(() => resolve()); });
+      change(dir);
+      const before = treeHash(dir);
+      child.stdin.end('y\n');
+      expect([await closed, treeHash(dir)], `${name}\n${text}`).toEqual([1, before]);
+      expect(text, name).toContain('The project changed after this plan was made, so nothing was written.');
+    }
+  }, 60000);
+
+  it('[AC:r5-readonly] a read-only backup folder or AGENTS.md stops the run before any question', () => {
+    const first = project();
+    write(first, 'joycraft.yaml', 'paths:\n  readOnly: [.joycraft-backups]\n');
+    const legacy = legacy07();
+    write(legacy, 'joycraft.yaml', 'paths:\n  readOnly: [.joycraft-backups]\n');
+    const old = wired1x();
+    write(old, 'joycraft.yaml', 'paths:\n  readOnly: [AGENTS.md]\n');
+    for (const [dir, folder, ...args] of [[first, '.joycraft-backups', 'init', '.', '--harness', 'codex', '--yes'], [legacy, '.joycraft-backups', 'update', '.', '--migrate', '--archive-custom', '--yes'],
+      [old, 'AGENTS.md', 'update', '.', '--yes', '--major']]) {
+      const before = treeHash(dir);
+      const result = run(dir, ...args);
+      expect([result.status, treeHash(dir)], `${args.join(' ')}\n${result.stdout}${result.stderr}`).toEqual([1, before]);
+      expect(result.stdout).toContain(`Take ${folder === 'AGENTS.md' ? folder : 'it'} out of paths.readOnly`);
+      expect(result.stdout).toContain(folder);
+    }
+  });
+
+  it('[AC:r5-migrate-race] of two migrations at one time, one finishes and the other changes nothing', async () => {
+    for (let round = 0; round < 4; round += 1) {
+      const dir = legacy07();
+      const results = await Promise.all([0, 1].map(() => new Promise<{ code: number | null; text: string }>((resolve) => {
+        const child = spawn(process.execPath, [cli, 'update', '.', '--migrate', '--archive-custom', '--legacy-guard', 'keep', '--yes'], { cwd: dir });
+        let text = '';
+        child.stdout.on('data', (chunk) => { text += chunk; });
+        child.stderr.on('data', (chunk) => { text += chunk; });
+        child.on('close', (code) => resolve({ code, text }));
+      })));
+      expect(results.filter((item) => item.text.includes('Migrated to Joycraft')), results.map((item) => item.text).join('\n')).toHaveLength(1);
+      expect(results.map((item) => item.text).join('\n')).not.toMatch(/ENOENT|stopped partway\. To/);
+      expect(readdirSync(join(dir, '.joycraft-backups')).filter((name) => name.startsWith('migrate-'))).toHaveLength(1);
+      expect(existsSync(join(dir, '.joycraft/local/migrate-journal.json'))).toBe(false);
+      expect(JSON.parse(run(dir, 'doctor', '.', '--json').stdout).ok).toBe(true);
+    }
+    // A claim with nothing in it: a migration that stopped before its first change.
+    const dir = legacy07();
+    const before = treeHash(dir);
+    write(dir, '.joycraft/local/migrate-journal.json', '');
+    expect(run(dir, 'update', '.', '--migrate', '--archive-custom', '--legacy-guard', 'keep', '--yes').status).toBe(1);
+    expect(run(dir, 'update', '.', '--recover').status).toBe(0);
+    expect(treeHash(dir)).toBe(before);
+  }, 60000);
+
+  it('[AC:r5-own-entry] with the project\'s own joycraft-entry skill no hook is added, and the plan and the result say so', () => {
+    const dir = project();
+    write(dir, '.agents/skills/joycraft-entry/SKILL.md', 'mine\n');
+    for (const args of [['init', '.', '--harness', 'codex', '--plan'], ['init', '.', '--harness', 'codex', '--yes']]) {
+      const result = run(dir, ...args);
+      expect(result.status, result.stderr).toBe(0);
+      expect(result.stdout).toMatch(/prompt hook was not added: the project has its own \.agents\/skills\/joycraft-entry\/SKILL\.md, and the hook would send your agent to it/);
+      expect(existsSync(join(dir, '.codex/hooks.json'))).toBe(false);
+    }
+    expect(read(dir, '.agents/skills/joycraft-entry/SKILL.md')).toBe('mine\n');
+  });
+
+  it('[AC:r5-newer] an older command on a project of a newer version stops and changes nothing; doctor says so', () => {
+    const dir = project();
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    for (const later of [`${Number.parseInt(version, 10)}.99.0`, '99.0.0-rc.1']) {
+      setVersion(dir, later);
+      const before = treeHash(dir);
+      for (const args of [['update', '.', '--yes'], ['update', '.', '--yes', '--major'], ['init', '.', '--yes'], ['update', '.', '--plan']]) {
+        const result = run(dir, ...args);
+        expect([result.status, treeHash(dir)], args.join(' ')).toEqual([1, before]);
+        expect(result.stdout).toContain(`This project runs Joycraft ${later}, and this command is the older Joycraft ${version}. Nothing changed. Run: npx joycraft@latest update .`);
+      }
+      expect(JSON.parse(run(dir, 'update', '.', '--yes', '--json').stdout)).toMatchObject({ status: 'newer', exitCode: 1 });
+      expect(run(dir, 'doctor', '.').stdout).toContain(`This project runs Joycraft ${later}, and this command is the older`);
+    }
+  });
+
+  it('[AC:r5-target] every printed command names the folder the run was given, quoted', () => {
+    const parent = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
+    dirs.push(parent);
+    symlinkSync(wired1x(), join(parent, 'my app'));
+    symlinkSync(legacy07(), join(parent, 'old app'));
+    mkdirSync(join(parent, 'new app'));
+    const major = run(parent, 'update', 'my app', '--yes').stdout;
+    expect(major).toContain("npx joycraft@1.14.3 update 'my app' --yes");
+    expect(major).toContain("pnpm dlx joycraft@1.14.3 update 'my app' --yes");
+    const legacy = run(parent, 'update', 'old app').stdout;
+    expect(legacy).toContain("npx joycraft@latest update --migrate 'old app'");
+    expect(legacy).toMatch(/Stay: +\S.* 'old app'\n/);
+    expect(run(parent, 'update', 'new app', '--yes').stdout).toContain("npx joycraft@latest init 'new app'");
+    write(join(parent, 'my app'), '.joycraft/local/update-journal.json', '');
+    expect(run(parent, 'doctor', 'my app').stdout).toContain("npx joycraft@latest update 'my app' --recover");
+    for (const text of [major, legacy]) expect(text).not.toMatch(/joycraft@\S+ (?:update|init|doctor)(?: \.|$| --yes)/m);
   });
 
   it('[AC:r4-race] of two installs at one time, one finishes and the other writes nothing', async () => {

@@ -415,12 +415,12 @@ describe('the migration and Joycraft\'s own hooks', () => {
 
   it('an interrupted migration keeps a hook the user added after it', () => {
     const dir = fixture07('0.7.17');
-    // The last step, the install record, fails on a folder in its place.
-    mkdirSync(join(dir, '.joycraft'), { recursive: true });
     const plan = planLegacy(dir);
-    mkdirSync(join(dir, '.joycraft/installation.json'));
-    expect(() => migrateLegacy(plan)).toThrow();
-    rmdirSync(join(dir, '.joycraft/installation.json'));
+    // The 1.0 install fails part way, after every 0.7 file has moved.
+    mkdirSync(join(dir, '.claude/agents'), { recursive: true });
+    chmodSync(join(dir, '.claude/agents'), 0o500);
+    expect(() => migrateLegacy(plan)).toThrow(/update \. --recover/);
+    chmodSync(join(dir, '.claude/agents'), 0o700);
     const settings = JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8'));
     settings.env = { MINE: '1' };
     writeFileSync(join(dir, '.claude/settings.json'), JSON.stringify(settings, null, 2));

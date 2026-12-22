@@ -1,9 +1,10 @@
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import installInventory from './data/install-inventory.json';
-import { inside, readText, removeTemps, writeFile, type Locked } from './files.js';
-import { applyInstall, BACKUP_ROOT, formatPlan, JOURNAL_PATH, MIGRATE_JOURNAL, planInstall, planStop, readManifest, recoverInstall, type ApplyResult, type Plan, type PlanStop } from './install-v1.js';
+import { claimFile, inside, readText, removeTemps, writeFile, type Locked } from './files.js';
+import { applyInstall, BACKUP_ROOT, CHANGED, formatPlan, INTERRUPTED, JOURNAL_PATH, MIGRATE_JOURNAL, planInstall, planStop, readManifest, recoverInstall, type ApplyResult, type Plan, type PlanStop } from './install-v1.js';
 import { withoutGuard, withOldHooks, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
+import { quoted } from './layout.js';
 import { sha256, type Host } from './payload.js';
 import { emptyContainer, withoutHook, withoutRouteHook, type EmptyContainer } from './route-hook.js';
 
@@ -162,7 +163,8 @@ export function planLegacy(dir: string, hosts?: readonly Host[], { locked = (() 
 export const legacyStop = (plan: LegacyPlan, guardAnswer?: GuardAnswer): PlanStop | null =>
   planStop({ ...plan.install, guardAnswer }, [...plan.archive, ...plan.customized]);
 
-export function formatLegacyPlan(plan: LegacyPlan, nextStep = true): string {
+export function formatLegacyPlan(plan: LegacyPlan, nextStep = true, dir = '.'): string {
+  const target = dir === '.' ? '' : ` ${quoted(dir)}`;
   const lines = [
     `Joycraft ${plan.legacy.version ?? '0.7'} found (${plan.legacy.signals.join(', ')}). Nothing has changed.`,
     '',
@@ -176,8 +178,8 @@ export function formatLegacyPlan(plan: LegacyPlan, nextStep = true): string {
   ];
   if (nextStep) {
     lines.push('', 'Choose one:',
-      '  Migrate:   npx joycraft@latest update --migrate   (add --keep-custom or --archive-custom to skip the questions)',
-      `  Stay:      ${STAY_COMMAND}`,
+      `  Migrate:   npx joycraft@latest update --migrate${target}   (add --keep-custom or --archive-custom to skip the questions)`,
+      `  Stay:      ${STAY_COMMAND}${target}`,
       `  Read:      ${GUIDE_URL}`);
   }
   return lines.join('\n');
@@ -196,8 +198,12 @@ function pruneEmpty(root: string, path: string, stop = new Set(['.claude', '.age
 
 export interface MigrationResult { backup: string; archived: string[]; keptCustom: string[]; install: ApplyResult }
 
+/** What two plans of one migration must have in common. */
+const sameLegacyPlan = (a: LegacyPlan, b: LegacyPlan): boolean => JSON.stringify(a) === JSON.stringify(b);
+
 /**
- * Migrate in one recoverable step. A journal lists every move before it happens;
+ * Migrate in one recoverable step. The journal is claimed first, as an empty file, so a second
+ * migration at the same time stops before it writes. It lists every move before it happens;
  * `recoverLegacy` puts an interrupted migration back. Files are moved, never
  * deleted; the 1.0 manifest is written last.
  */
@@ -205,7 +211,6 @@ export function migrateLegacy(plan: LegacyPlan, { keep = [] as string[], guardAn
   const root = plan.install.root;
   const stop = legacyStop(plan, guardAnswer);
   if (stop) throw new Error(stop.message);
-  if (existsSync(join(root, MIGRATE_JOURNAL))) throw new Error('An interrupted migration is pending; run `joycraft update --recover` first');
   const install = new Set(plan.install.actions.map((action) => action.path));
   // A customized file at a path 1.0 installs is archived: keeping it would block the 1.0 skill.
   const keptCustom = plan.customized.filter((path) => keep.includes(path) && !install.has(path));
@@ -216,20 +221,31 @@ export function migrateLegacy(plan: LegacyPlan, { keep = [] as string[], guardAn
   // Check every path before the first write: a linked folder stops here, with nothing moved.
   for (const path of [MIGRATE_JOURNAL, backup, ...moves.flatMap(({ from, to }) => [from, to]),
     ...(settingsBackup || (guardAnswer === 'remove' && plan.guard?.settingsEntries) ? [SETTINGS] : [])]) inside(root, path);
-  writeFile(root, join(backup, '.gitignore'), '*\n');
-  writeFile(root, MIGRATE_JOURNAL, `${JSON.stringify({ schemaVersion: 1, backup, moves, settingsBackup }, null, 2)}\n`);
-  if (settingsBackup) {
-    const original = readFileSync(join(root, SETTINGS), 'utf8');
-    mkdirSync(dirname(join(root, settingsBackup)), { recursive: true });
-    copyFileSync(join(root, SETTINGS), join(root, settingsBackup));
-    writeFile(root, SETTINGS, migratedSettings(original).text);
+  if (!claimFile(root, MIGRATE_JOURNAL)) throw new Error(`${INTERRUPTED}. This run changed nothing`);
+  try {
+    // The project may have changed since the plan was made; another run may even have migrated it.
+    if (!detectLegacy(root) || !sameLegacyPlan(planLegacy(root, plan.install.hosts, { locked: plan.install.locked }), plan)) throw new Error(CHANGED);
+    writeFile(root, join(backup, '.gitignore'), '*\n');
+    writeFile(root, MIGRATE_JOURNAL, `${JSON.stringify({ schemaVersion: 1, backup, moves, settingsBackup }, null, 2)}\n`);
+  } catch (error) { rmSync(join(root, MIGRATE_JOURNAL), { force: true }); pruneEmpty(root, MIGRATE_JOURNAL, new Set()); throw error; }
+  try {
+    if (settingsBackup) {
+      const original = readFileSync(join(root, SETTINGS), 'utf8');
+      mkdirSync(dirname(join(root, settingsBackup)), { recursive: true });
+      copyFileSync(join(root, SETTINGS), join(root, settingsBackup));
+      writeFile(root, SETTINGS, migratedSettings(original).text);
+    }
+    for (const { from, to } of moves) { move(root, from, to); pruneEmpty(root, from); }
+    const fresh = planInstall(root, plan.install.hosts, { locked: plan.install.locked });
+    fresh.guardAnswer = guardAnswer;
+    const result = applyInstall(fresh, { backupName: `migrate-${stamp}/install` });
+    rmSync(join(root, MIGRATE_JOURNAL));
+    return { backup, archived: moves.map((item) => item.from), keptCustom, install: result };
+  } catch (error) {
+    const message = (error as Error).message;
+    if (message.includes('--recover')) throw error;
+    throw new Error(`${message === CHANGED ? 'The project changed during the migration' : message.replace(/\.$/, '')}. The migration stopped partway. To put the files back, run: npx joycraft@${plan.install.to.joycraft} update . --recover`);
   }
-  for (const { from, to } of moves) { move(root, from, to); pruneEmpty(root, from); }
-  const fresh = planInstall(root, plan.install.hosts, { locked: plan.install.locked });
-  fresh.guardAnswer = guardAnswer;
-  const result = applyInstall(fresh, { backupName: `migrate-${stamp}/install` });
-  rmSync(join(root, MIGRATE_JOURNAL));
-  return { backup, archived: moves.map((item) => item.from), keptCustom, install: result };
 }
 
 /** Only restore files that the old installer could have archived, from this exact backup. */
@@ -271,6 +287,12 @@ export function recoverLegacy(dir: string): LegacyRecovery | null {
   const root = resolve(dir);
   const file = inside(root, MIGRATE_JOURNAL);
   if (!existsSync(file)) return null;
+  if (!lstatSync(file).size) {
+    // The migration stopped before its first change: only the claim is there.
+    rmSync(file);
+    pruneEmpty(root, MIGRATE_JOURNAL, new Set());
+    return null;
+  }
   const journal = JSON.parse(readFileSync(file, 'utf8'));
   if (journal?.schemaVersion !== 1) throw new Error('Invalid migration journal');
   checkMigrationPaths(root, journal.backup, journal);

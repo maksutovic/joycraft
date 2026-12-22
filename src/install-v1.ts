@@ -5,6 +5,7 @@ import { claimFile, inside, matches, pruneFolders, readBytes, readText, removeTe
 import { GUARD_FILES, detectGuard, guardLocked, withoutGuard, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { filesForHosts, HOST_LABELS, HOSTS, payloadRoot, readPin, sha256, type Host } from './payload.js';
 import { planRouteHooks, ROUTE_HOOK_PATHS, ROUTE_HOOK_SCRIPT, ROUTE_HOOK_TARGETS, withoutRouteHook, withRouteHook, type EmptyContainer, type HookPlan } from './route-hook.js';
+import { quoted, runtimeCommand } from './layout.js';
 import { IGNORE_LINES, undoEdit, USER_FILES, type UserEdit } from './user-files.js';
 
 export { inside };
@@ -67,7 +68,8 @@ export interface PlanStop { status: 'read-only' | 'conflict' | 'legacy-guard'; m
 
 /** Why this plan cannot be applied whole; null when it can. Nothing is written then. `moves` are more paths the run changes. */
 export function planStop(plan: Plan, moves: readonly string[] = []): PlanStop | null {
-  const held = [...moves, ...plan.actions.filter((action) => action.kind !== 'conflict').map((action) => action.path)].filter((path) => plan.locked(path));
+  if (plan.locked(BACKUP_ROOT)) return { status: 'read-only', message: `paths.readOnly in joycraft.yaml names ${plan.locked(BACKUP_ROOT)}, but every install and update saves its backups there. Nothing changed. Take it out of paths.readOnly, then run the command again` };
+  const held = [...moves, ...(plan.gitignore.length ? ['.gitignore'] : []), ...plan.actions.filter((action) => action.kind !== 'conflict').map((action) => action.path)].filter((path) => plan.locked(path));
   if (held.length) {
     const folders = [...new Set(held.map((path) => plan.locked(path)))].join(', ');
     return { status: 'read-only', message: `This run must change ${held.length} file(s) in read-only folders (paths.readOnly in joycraft.yaml: ${folders}): ${some(held)}. Nothing changed. Take ${folders} out of paths.readOnly, then run the command again` };
@@ -81,6 +83,8 @@ export function planStop(plan: Plan, moves: readonly string[] = []): PlanStop | 
 /** True when an update or a migration is running, or stopped partway. */
 export const interrupted = (dir: string): boolean => [JOURNAL_PATH, MIGRATE_JOURNAL].some((path) => existsSync(join(resolve(dir), path)));
 export const INTERRUPTED = 'A Joycraft update or migration stopped partway here, or is still running. If none is running, put the files back with: npx joycraft@latest update . --recover';
+/** A message whose commands name the folder the run was given, in place of `.`. */
+export const forTarget = (message: string, dir: string): string => message.replace(/(joycraft@\S+ (?:update|doctor)) \.(?=\s|$)/g, (_, command) => `${command} ${quoted(dir)}`);
 
 /** What two plans of one run must have in common; a difference means the project changed between them. */
 const planKey = (plan: Plan): string => JSON.stringify([plan.hosts, plan.from, plan.actions, plan.gitignore, plan.guard, plan.removedHosts, plan.hooks]);
@@ -157,7 +161,8 @@ export function planInstall(dir: string, hosts: readonly Host[], { locked = (() 
   const present = new Set(ignore.split('\n').map((line) => line.trim()));
   const removedHosts = (installed?.hosts ?? []).filter((host) => (HOSTS as readonly string[]).includes(host) && !hosts.includes(host));
   const hooks = planRouteHooks((path) => readText(root, path), hosts, removedHosts, installed?.routeHooks, {
-    foreign: actions.some((action) => action.kind === 'conflict' && action.path === ROUTE_HOOK_SCRIPT), readOnly: ROUTE_HOOK_PATHS.filter((path) => locked(path)), previousEmpty: installed?.emptyHooks,
+    foreign: (host) => [ROUTE_HOOK_SCRIPT, `${host === 'claude' ? '.claude' : '.agents'}/skills/joycraft-entry/SKILL.md`]
+      .find((path) => actions.some((action) => action.kind === 'conflict' && action.path === path)) ?? null, readOnly: ROUTE_HOOK_PATHS.filter((path) => locked(path)), previousEmpty: installed?.emptyHooks,
   });
   return {
     root, hosts: [...hosts],
@@ -251,7 +256,7 @@ export function applyInstall(plan: Plan, { backupName = `update-${stamp()}`, fil
     return result;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT' && !existsSync(join(root, JOURNAL_PATH))) {
-      throw new Error('Another Joycraft run changed this project at the same time and has finished. Check the result with: npx joycraft@latest doctor');
+      throw new Error('Another Joycraft run changed this project at the same time and has finished. Check the result with: npx joycraft@latest doctor .');
     }
     throw new Error(`${(error as Error).message.replace(/\.$/, '')}. Joycraft stopped partway. To put the files back, run: npx joycraft@${plan.to.joycraft} update . --recover`);
   }
@@ -547,7 +552,7 @@ export function formatManagedBlock(result: ManagedBlockResult | null, { planned 
 }
 
 /** Plain-words lines for an unwired project; none when it is wired. */
-export function formatWiring(wiring: WiringResult | null, indent = '', { planned = false } = {}): string[] {
+export function formatWiring(wiring: WiringResult | null, indent = '', { planned = false, dir = '.' } = {}): string[] {
   if (!wiring) return [];
   const advice = wiring.advice.map((item) => `${indent}${item.areas?.length ? `Not mapped yet: ${item.areas.join(', ')}` : item.detail}`);
   if (wiring.wired) return advice;
@@ -557,7 +562,7 @@ export function formatWiring(wiring: WiringResult | null, indent = '', { planned
       : `${indent}Joycraft is installed, but this project's entry files are not wired up yet:`,
     ...wiring.findings.map((finding) => `${indent}  - ${finding.detail}`),
     ...(!planned && wiring.findings.some((finding) => finding.check === 'loose-joycraft-lines')
-      ? [`${indent}Agent that ran this command: replacing those loose lines with the output of \`node .joycraft/runtime/entry-check.mjs block\` is part of the approved update. Do it now, then tell the user.`]
+      ? [`${indent}Agent that ran this command: replacing those loose lines with the output of \`${runtimeCommand(dir, 'entry-check.mjs')} block\` is part of the approved update. Do it now, then tell the user.`]
       : []),
     `${indent}Your agent does this. Give it this sentence:`,
     `${indent}  "${WIRING_SENTENCE}"`,
