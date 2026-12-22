@@ -95,7 +95,20 @@ jobs:
 
       - name: Main's release gates on this tarball
         if: github.event_name == 'pull_request'
-        run: node base/scripts/release-gates.mjs --tarball "$TARBALL"
+        run: |
+          version() { node -p "JSON.parse(require('fs').readFileSync('$1','utf8')).version"; }
+          main="$(version base/package.json)"; branch="$(version package.json)"
+          status=0; node base/scripts/release-gates.mjs --tarball "$TARBALL" > gates.txt || status=$?
+          cat gates.txt
+          if [ "$status" -ne 0 ] && [ "${main%%.*}" = 1 ] && [ "${branch%%.*}" = 2 ]; then
+            # 2.0 removes `rollback`, which main's copy still runs. Only the checks that need it may fail.
+            grep -q 'release gates passed' gates.txt
+            other="$(grep '^FAIL' gates.txt | grep -vE '^FAIL  (0\.7 [^ ]+: dry run, migrate, rollback|every command in the README and guides is one these gates ran)$' || true)"
+            reason="$(grep -E '^      .*(exit [0-9]+, expected|Documented but never run|error:)' gates.txt | grep -v 'rollback' || true)"
+            if [ -z "$other$reason" ]; then echo "Main's checks failed only on the removed rollback command"; exit 0; fi
+            printf '%s\n' "$other" "$reason"
+          fi
+          exit "$status"
 
       - name: Main's package validation on this tarball
         if: github.event_name == 'pull_request'
