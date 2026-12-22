@@ -8,7 +8,6 @@ import { sha256, type Host } from './payload.js';
 import { emptyContainer, withoutHook, withoutRouteHook, type EmptyContainer } from './route-hook.js';
 
 export { MIGRATE_JOURNAL };
-export const MIGRATION_RECORD = 'migration.json';
 export const GUIDE_URL = 'https://github.com/maksutovic/joycraft/blob/main/docs/migrating-from-0.7.md';
 export const STAY_COMMAND = 'npx joycraft@0.7.17 update';
 
@@ -117,11 +116,11 @@ const SETTINGS = '.claude/settings.json';
 export const GATE_HOOK_COMMAND = 'node "$CLAUDE_PROJECT_DIR"/.joycraft/runtime/gate.mjs check --root "$CLAUDE_PROJECT_DIR"';
 
 /** Settings text without the hooks Joycraft adds: the prompt hook and the gate's Stop hook. */
-export const withoutJoycraftHooks = (text: string, path = SETTINGS, keep?: EmptyContainer): string =>
+const withoutJoycraftHooks = (text: string, path = SETTINGS, keep?: EmptyContainer): string =>
   withoutHook(withoutRouteHook(text, path, keep), 'Stop', (hook) => hook?.type === 'command' && hook.command === GATE_HOOK_COMMAND, path);
 
 /** True when `now` differs from the settings before the migration only by what Joycraft changed, so the old file can come back whole. */
-export function onlyJoycraftChanged(now: string, original: string): boolean {
+function onlyJoycraftChanged(now: string, original: string): boolean {
   try {
     const plain = (text: string) => JSON.stringify(JSON.parse(text.replace(/^\uFEFF/, '')));
     const bare = plain(withoutJoycraftHooks(now, SETTINGS, emptyContainer(original)));
@@ -227,21 +226,14 @@ export function migrateLegacy(plan: LegacyPlan, { keep = [] as string[], guardAn
   }
   for (const { from, to } of moves) { move(root, from, to); pruneEmpty(root, from); }
   const fresh = planInstall(root, plan.install.hosts, { locked: plan.install.locked });
-  const hadIgnore = existsSync(join(root, '.gitignore'));
   fresh.guardAnswer = guardAnswer;
-  // The record is written while the install journal exists, so a stop at any point can be undone.
-  const result = applyInstall(fresh, { backupName: `migrate-${stamp}/install`, beforeClose: (done) => writeFile(root, join(backup, MIGRATION_RECORD), `${JSON.stringify({
-    schemaVersion: 1, from: plan.legacy.version, to: fresh.to, moves, settingsBackup, installBackup: done.backup,
-    // Rollback needs every one of these copies, and deletes a .gitignore only when the migration made it.
-    saved: done.backup ? walk(root, `${done.backup.split(sep).join('/')}/files`).map((path) => path.slice(`${done.backup}/files/`.length)) : [],
-    created: [...done.written.filter((path) => !fresh.actions.some((action) => action.path === path && action.kind !== 'add')), ...(hadIgnore ? [] : ['.gitignore'])],
-  }, null, 2)}\n`) });
+  const result = applyInstall(fresh, { backupName: `migrate-${stamp}/install` });
   rmSync(join(root, MIGRATE_JOURNAL));
   return { backup, archived: moves.map((item) => item.from), keptCustom, install: result };
 }
 
 /** Only restore files that the old installer could have archived, from this exact backup. */
-export function checkMigrationPaths(root: string, backup: string, record: {
+function checkMigrationPaths(root: string, backup: string, record: {
   moves: { from: string; to: string }[]; settingsBackup: string | null;
 }): void {
   const invalid = () => new Error('Invalid migration paths. Review the migration backup before restoring files.');
@@ -283,12 +275,8 @@ export function recoverLegacy(dir: string): LegacyRecovery | null {
   if (journal?.schemaVersion !== 1) throw new Error('Invalid migration journal');
   checkMigrationPaths(root, journal.backup, journal);
   const has = (path: string) => existsSync(inside(root, path));
-  const record = join(journal.backup, MIGRATION_RECORD);
   const close = () => { rmSync(join(root, MIGRATE_JOURNAL)); pruneEmpty(root, MIGRATE_JOURNAL, new Set()); };
   if (!has(JOURNAL_PATH) && readManifest(root)) {
-    // The install is complete. An older Joycraft could stop here without its record; rollback needs one.
-    const installBackup = join(journal.backup, 'install');
-    if (!has(record)) writeFile(root, record, `${JSON.stringify({ schemaVersion: 1, from: null, moves: journal.moves, settingsBackup: journal.settingsBackup, installBackup: has(installBackup) ? installBackup : null }, null, 2)}\n`);
     close();
     return { finished: true, kept: [], blocked: [], saved: [], savedTo: null };
   }
@@ -296,10 +284,8 @@ export function recoverLegacy(dir: string): LegacyRecovery | null {
   const lost = journal.moves.filter(({ from, to }: { from: string; to: string }) => !has(to) && !has(from)).map(({ to }: { to: string }) => to);
   if (journal.settingsBackup && !has(journal.settingsBackup) && journal.moves.some(({ to }: { to: string }) => has(to))) lost.push(journal.settingsBackup);
   if (lost.length) throw new Error(`The migration backup is not complete, so nothing was changed. Missing: ${lost.join(', ')}`);
-  removeTemps(root, [SETTINGS, MIGRATE_JOURNAL, record]);
+  removeTemps(root, [SETTINGS, MIGRATE_JOURNAL]);
   const { kept, saved, savedTo } = recoverInstall(root);
-  // Not a migration that rollback can undo any more.
-  rmSync(inside(root, record), { force: true });
   const blocked: string[] = [];
   for (const { from, to } of journal.moves) {
     if (!has(to)) continue;

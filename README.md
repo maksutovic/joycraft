@@ -637,7 +637,6 @@ in [Prompts](docs/prompts.md):
 | Get the follow-up questions | "Run Joycraft's session end and ask me each follow-up question." |
 | Turn the gates on | "Turn on Joycraft's gates." |
 | Turn the gates off | "Turn off Joycraft's gates." |
-| Undo the upgrade from 0.7 | "Undo this project's upgrade from Joycraft 0.7." |
 | Remove Joycraft | "Remove Joycraft from this project." |
 
 The CLI commands behind them are in the [install guide](docs/install.md#cli-reference).

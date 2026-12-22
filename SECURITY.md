@@ -6,7 +6,7 @@ and where to report a problem.
 
 ## What Joycraft executes
 
-The CLI (`npx joycraft init`, `update`, `rollback`, `doctor`) reads and writes
+The CLI (`npx joycraft init`, `update`, `doctor`) reads and writes
 files. It never runs your code: no build, test, lint or install of your project.
 
 - It **reads** your manifest files (`package.json`, `pyproject.toml`,
@@ -22,8 +22,7 @@ files. It never runs your code: no build, test, lint or install of your project.
   does not change the text outside the markers.
 - It **overwrites nothing of yours.** `init` and `update` show a plan first and
   apply only with `--yes`. When `update` replaces a Joycraft file that you
-  edited, it saves your copy under `.joycraft-backups/` first. `rollback` undoes
-  a migration from 0.7 from its backup.
+  edited, it saves your copy under `.joycraft-backups/` first.
 - Its only runtime dependency is
   [commander](https://www.npmjs.com/package/commander). By default its only network
   use is the npm version check, once a day (again after an hour when it fails), which

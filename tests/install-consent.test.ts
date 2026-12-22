@@ -297,18 +297,6 @@ it('[AC:recover-dirs] recover restores a saved file whose folder the interrupted
   expect(existsSync(join(dir, '.joycraft/local/update-journal.json'))).toBe(false);
 });
 
-it('[AC:rollback-1x] rollback on a 2.x install with no 0.7 migration names the way back to 1.x', () => {
-  const dir = project();
-  expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
-  write(dir, '.joycraft-backups/update-2026-12-20T23-10-14-395Z/files/AGENTS.md', 'old\n');
-  for (const args of [['rollback'], ['rollback', 'update-2026-12-20T23-10-14-395Z']]) {
-    const result = run(dir, ...args);
-    expect(result.status, args.join(' ')).toBe(1);
-    expect(result.stderr, args.join(' ')).toContain('npx joycraft@1.14.3 update . --yes');
-    expect(result.stderr, args.join(' ')).toContain('pnpm dlx joycraft@1.14.3 update . --yes');
-  }
-});
-
 describe('a first install beside the project\'s own docs folders', () => {
   it('[AC:fresh-docs] uses joycraft/, makes no move offer and leaves docs/ alone', () => {
     const dir = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
@@ -351,7 +339,7 @@ it('[AC:r3-evidence] the word Joycraft or a joycraft.yaml is no install; its mar
   expect(folders({ 'AGENTS.md': OLD_BLOCK })).toBe('docs/context');
 });
 
-describe('recovery and rollback keep what the user changed later', () => {
+describe('recovery keeps what the user changed later', () => {
   it('[AC:r3-recover-bytes] a payload file changed after the stop is copied and named before recovery replaces it', () => {
     const dir = project();
     expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
@@ -445,41 +433,6 @@ describe('recovery and rollback keep what the user changed later', () => {
     return dir;
   }
 
-  it('[AC:rollback-later] rollback keeps a hook the user added later and an edited joycraft.yaml, and says so', () => {
-    const dir = migrated();
-    const settings = JSON.parse(read(dir, '.claude/settings.json')!);
-    settings.hooks.PostToolUse = [{ hooks: [{ type: 'command', command: 'mine.sh' }] }];
-    write(dir, '.claude/settings.json', JSON.stringify(settings, null, 2));
-    write(dir, 'joycraft.yaml', `${read(dir, 'joycraft.yaml')}# mine\n`);
-    const result = run(dir, 'rollback', '--yes');
-    expect(result.status, result.stderr).toBe(0);
-    const after = read(dir, '.claude/settings.json')!;
-    expect(JSON.parse(after).hooks.PostToolUse[0].hooks[0].command).toBe('mine.sh');
-    expect(after).not.toContain('route-hint.mjs');
-    expect(read(dir, 'joycraft.yaml')).toContain('# mine');
-    expect(result.stdout).toMatch(/\.claude\/settings\.json has your later changes, so it stays/);
-  });
-
-  it('[AC:rollback-later] rollback removes a joycraft.yaml that Joycraft wrote and nobody edited', () => {
-    const dir = migrated();
-    expect(run(dir, 'update', '.', '--yes').status).toBe(0);
-    expect(read(dir, 'joycraft.yaml')).not.toBe(null);
-    expect(run(dir, 'rollback', '--yes').status).toBe(0);
-    expect(read(dir, 'joycraft.yaml')).toBe(null);
-  });
-
-  it('[AC:rollback-links] a linked folder stops rollback before anything is removed', () => {
-    const dir = migrated('remove');
-    // Rollback puts the old guard back under .claude/hooks/, which is now a link.
-    mkdirSync(join(dir, 'elsewhere'));
-    expect(existsSync(join(dir, '.claude/hooks'))).toBe(false);
-    symlinkSync(join(dir, 'elsewhere'), join(dir, '.claude/hooks'));
-    const before = treeHash(dir);
-    const result = run(dir, 'rollback', '--yes');
-    expect(result.status).toBe(1);
-    expect(result.stderr).toMatch(/symbolic link/);
-    expect(treeHash(dir)).toBe(before);
-  });
 });
 
 describe('the plan and the result say what an update touches', () => {

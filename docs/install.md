@@ -109,7 +109,6 @@ Your agent runs these. They are here for reference and for CI:
 | `npx joycraft@latest update . --recover` | Put files back after an interrupted update |
 | `npx joycraft@latest doctor .` | Check the install |
 | `npx joycraft@latest update . --migrate --archive-custom --yes` | Move a 0.7 project to the current version |
-| `npx joycraft@latest rollback --yes` | Undo the move from 0.7 |
 | `node .joycraft/runtime/update-check.mjs policy off` | Turn off update checks |
 | `node .joycraft/runtime/config.mjs` | Show the settings in effect |
 

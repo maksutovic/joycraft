@@ -75,7 +75,7 @@ export async function runGates({ tarball, work = mkdtempSync(join(tmpdir(), 'joy
     });
   }
   for (const version of FIXTURES_07) {
-    check(`0.7 ${version}: dry run, migrate, rollback`, () => {
+    check(`0.7 ${version}: dry run, migrate, update`, () => {
       const dir = join(work, `v${version}`); mkdirSync(dir, { recursive: true });
       execFileSync('tar', ['-xzf', join(root, `tests/fixtures/v07/${version}.tar.gz`), '-C', dir]);
       const before = treeHash(dir);
@@ -83,11 +83,7 @@ export async function runGates({ tarball, work = mkdtempSync(join(tmpdir(), 'joy
       if (treeHash(dir) !== before) throw new Error('the dry run changed files');
       expectStatus(joycraft(dir, 'update', '.', '--migrate', '--archive-custom', '--yes'), 0, 'migrate');
       expectStatus(joycraft(dir, 'doctor', '.'), 0, 'doctor after migrate');
-      const migrated = treeHash(dir);
-      expectStatus(joycraft(dir, 'rollback'), 0, 'rollback preview');
-      if (treeHash(dir) !== migrated) throw new Error('the rollback preview changed files');
-      expectStatus(joycraft(dir, 'rollback', '--yes'), 0, 'rollback');
-      if (treeHash(dir) !== before) throw new Error('rollback did not restore the pre-migration tree');
+      expectStatus(joycraft(dir, 'update', '.', '--yes'), 0, 'update after migrate');
     });
   }
   check('0.7.17 with a customized skill survives', () => {

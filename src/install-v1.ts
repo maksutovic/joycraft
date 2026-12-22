@@ -29,8 +29,6 @@ export interface InstalledManifest {
   routeHooks?: string[];
   /** Empty hook containers that were in those files before; removing the hook leaves them. */
   emptyHooks?: Record<string, EmptyContainer>;
-  /** Hash of the joycraft.yaml that Joycraft created. Rollback removes the file only while it still matches. */
-  joycraftYaml?: string;
 }
 
 export type Action =
@@ -232,11 +230,10 @@ function userWrites(plan: Plan, files: readonly UserWrite[]): (UserWrite | { pat
  * Apply a plan in one recoverable step: every file the plan changes is copied to
  * the backup first and listed in a journal; the manifest is written last; the
  * journal is removed when the install is complete. `recoverInstall` undoes an
- * interrupted apply from that journal. `beforeClose` runs while the journal still exists:
- * a migration writes its own record there. The journal is claimed first, as an empty file, so of two
+ * interrupted apply from that journal. The journal is claimed first, as an empty file, so of two
  * runs at one time the second stops before it writes anything.
  */
-export function applyInstall(plan: Plan, { backupName = `update-${stamp()}`, files = [] as readonly UserWrite[], beforeClose = undefined as ((result: ApplyResult) => void) | undefined } = {}): ApplyResult {
+export function applyInstall(plan: Plan, { backupName = `update-${stamp()}`, files = [] as readonly UserWrite[] } = {}): ApplyResult {
   const { root } = plan;
   const stop = planStop(plan);
   if (stop) throw new Error(stop.message);
@@ -247,10 +244,9 @@ export function applyInstall(plan: Plan, { backupName = `update-${stamp()}`, fil
     if (!samePlan(planInstall(root, plan.hosts, { locked: plan.locked }), plan)) throw new Error(CHANGED);
     start = openJournal(plan, backupName, files);
   } catch (error) { rmSync(join(root, JOURNAL_PATH), { force: true }); pruneFolders(root, JOURNAL_PATH); throw error; }
-  const { backup, saved, writes, edits, byPath, removeGuard, previousManifest } = start;
+  const { backup, saved, writes, byPath, removeGuard, previousManifest } = start;
   try {
-    const result = { backup: saved.length ? backup : null, ...writePlan(plan, writes, edits, byPath, removeGuard, previousManifest) };
-    beforeClose?.(result);
+    const result = { backup: saved.length ? backup : null, ...writePlan(plan, writes, byPath, removeGuard, previousManifest) };
     rmSync(join(root, JOURNAL_PATH));
     return result;
   } catch (error) {
@@ -287,10 +283,10 @@ function openJournal(plan: Plan, backupName: string, files: readonly UserWrite[]
   // What the install writes, so recovery can tell a later change from its own bytes.
   const wrote = Object.fromEntries(plan.actions.filter((action) => byPath.has(action.path) && action.kind !== 'conflict').map((action) => [action.path, sha256(byPath.get(action.path)!.bytes)]));
   writeFile(root, JOURNAL_PATH, `${JSON.stringify({ schemaVersion: 1, backup, saved: saved.filter((path) => !user.has(path)), created: touched.filter((path) => !before.get(path)), edits, wrote }, null, 2)}\n`);
-  return { backup, saved, writes, edits, byPath, removeGuard, previousManifest };
+  return { backup, saved, writes, byPath, removeGuard, previousManifest };
 }
 
-function writePlan(plan: Plan, writes: ReturnType<typeof userWrites>, edits: UserEdit[], byPath: Map<string, ReturnType<typeof filesForHosts>[number]>, removeGuard: LegacyGuard | null, previousManifest: InstalledManifest | null): Omit<ApplyResult, 'backup'> {
+function writePlan(plan: Plan, writes: ReturnType<typeof userWrites>, byPath: Map<string, ReturnType<typeof filesForHosts>[number]>, removeGuard: LegacyGuard | null, previousManifest: InstalledManifest | null): Omit<ApplyResult, 'backup'> {
   const { root } = plan;
   const written: string[] = []; const removed: string[] = [];
   for (const action of plan.actions) {
@@ -308,14 +304,12 @@ function writePlan(plan: Plan, writes: ReturnType<typeof userWrites>, edits: Use
   const files = [...byPath.values()]
     .filter((file) => !plan.actions.some((action) => action.kind === 'conflict' && action.path === file.path))
     .map((file) => ({ path: file.path, sha256: sha256(file.bytes) }));
-  const joycraftYaml = edits.find((edit) => edit.path === 'joycraft.yaml' && edit.before === null)?.after ?? previousManifest?.joycraftYaml;
   const manifest: InstalledManifest = {
     schemaVersion: 1, joycraft: plan.to.joycraft, tag: pin.tag, sourceRevision: pin.commit,
     harness: plan.hosts.includes('claude') ? 'claude' : plan.hosts[0], hosts: plan.hosts, files,
     ...(plan.guardAnswer === 'keep' || (!plan.guard && previousManifest?.legacyGuard === 'kept') ? { legacyGuard: 'kept' as const } : {}),
     ...(plan.hooks.paths.length ? { routeHooks: plan.hooks.paths } : {}),
     ...(plan.hooks.empty ? { emptyHooks: plan.hooks.empty } : {}),
-    ...(joycraftYaml ? { joycraftYaml } : {}),
   };
   writeFile(root, MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
   return { written, removed, conflicts: plan.actions.filter((action) => action.kind === 'conflict').map((action) => action.path) };
@@ -323,7 +317,7 @@ function writePlan(plan: Plan, writes: ReturnType<typeof userWrites>, edits: Use
 
 // Restoring a backup also covers files the installer explicitly saved
 // before editing them, such as the ignore list and an opted-in legacy guard.
-export function restoreTarget(path: string): boolean {
+function restoreTarget(path: string): boolean {
   return payloadEntry({ path, sha256: '' })
     || [MANIFEST_PATH, '.gitignore', GUARD_SETTINGS, ...GUARD_FILES, ...ROUTE_HOOK_PATHS].includes(path);
 }

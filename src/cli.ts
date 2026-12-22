@@ -6,7 +6,6 @@ import { dirname, join, resolve } from 'path';
 import { createInterface } from 'node:readline/promises';
 import { applyInstall, CHANGED, checkWiring, doctor, formatManagedBlock, formatPlan, formatWiring, INTERRUPTED, interrupted, MANIFEST_PATH, oldFileLines, planManagedBlock, WIRING_SENTENCE, planInstall, planStop, readManifest, recordedHosts, recoverInstall, samePlan, staleRecord, type Plan, type PlanStop, type UserWrite } from './install-v1.js';
 import { detectLegacy, formatLegacyPlan, legacyStop, migrateLegacy, planLegacy, recoverLegacy } from './legacy-07.js';
-import { applyRollback, BACK_TO_1X, formatRollback, planRollback } from './rollback.js';
 import { GUARD_FLAG_HINT, guardQuestion, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { detectHost, HOST_LABELS, HOSTS, parseHosts, type Host } from './payload.js';
 import { openQueueLines, openQueues } from './open-queues.js';
@@ -32,6 +31,9 @@ interface InstallOptions {
 const interactive = () => Boolean(process.stdin.isTTY && process.stdout.isTTY);
 // A person answering the prompt at a terminal sees the plan; --yes and --json runs do not.
 const interactiveConsent = (opts: InstallOptions) => !opts.yes && !opts.json && interactive();
+
+/** The way back from 2.x: the last 1.x release updates the install back to itself. */
+const BACK_TO_1X = 'npx joycraft@1.14.3 update . --yes (in a project whose package.json sets devEngines.packageManager, use pnpm dlx joycraft@1.14.3 update . --yes). First take `paths.readOnly` and any `council:` section out of joycraft.yaml, because its scripts stop on them. Finish and archive each open feature with a `deferred` entry in its follow-ups.json, because they stop on that too. Move a 0.7 skill you kept with --keep-custom out of the project, because the update stops on it. An entry that names route-hint.mjs can stay in .claude/settings.json and .codex/hooks.json: it does nothing there, and you can delete it';
 
 /** What a project from the previous major version loses or must decide. Shown before a major update. */
 const MAJOR_CHANGES = [
@@ -138,7 +140,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     if (saved.length) keptLines.push(`${saved.length} file(s) had changed after the interrupted update, or Joycraft cannot tell. The old versions are back, and these copies are in ${copies}/. Compare them and put back what you need:`, ...saved.map((path) => `  ${path}`));
     if (blocked.length) keptLines.push(`Not restored, because another file is there now (the 0.7 file is in the backup's archive/ folder): ${blocked.join(', ')}`);
     out(opts.json, { recovered: migrated?.finished ? null : migrated ? 'migration' : result?.backup ? 'update' : null, ...(migrated?.finished ? { finished: 'migration' } : {}), ...(kept.length ? { kept } : {}), ...(saved.length ? { saved, savedTo: copies } : {}), ...(blocked.length ? { blocked } : {}) },
-      [migrated?.finished ? `The migration was already complete: this project runs Joycraft ${readManifest(root)?.joycraft}, and nothing was put back. To return to 0.7, run: npx joycraft@latest rollback`
+      [migrated?.finished ? `The migration was already complete: this project runs Joycraft ${readManifest(root)?.joycraft}, and nothing was put back.`
         : migrated ? `Recovered the interrupted migration${keptLines.length ? '.' : '; the project is as it was before.'}` : result?.backup
         ? `Recovered the interrupted update (${result.restored} restored, ${result.deleted} removed).` : 'Nothing to recover.', ...keptLines].join('\n'));
     return;
@@ -184,8 +186,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     const guardAnswer = await answerGuard(plan.guard, opts, detail);
     if (guardAnswer === 'stop' || stopped(opts, legacyStop(plan, guardAnswer), detail)) return;
     if (!(await approved(opts, formatLegacyPlan(plan, false), 'Migrate the 0.7 install to this version of Joycraft?', detail))) return;
-    // joycraft.yaml is not written here, so rollback restores the project byte for byte;
-    // the runtime keeps a 0.7 project's docs/ folders because they exist.
+    // joycraft.yaml is not written here, because the runtime keeps a 0.7 project's docs/ folders because they exist.
     const result = migrateLegacy(plan, { keep, guardAnswer });
     const wiring = await checkWiring(root);
     out(opts.json, { status: 'migrated', exitCode: 0, ...result, hooks: plan.install.hooks, wiring }, [
@@ -193,7 +194,6 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
       ...(result.keptCustom.length ? [`Kept in place: ${result.keptCustom.join(', ')}`] : []),
       ...guardDone(guardAnswer),
       ...hookLines(plan.install),
-      `Undo with: npx joycraft@latest rollback`,
       ...formatWiring(wiring),
     ].join('\n'));
     return;
@@ -394,23 +394,6 @@ const installCommand = (name: 'init' | 'update', description: string) => program
 
 installCommand('init', 'Install Joycraft into a project');
 installCommand('update', 'Update Joycraft, or migrate a 0.7 install with --migrate');
-
-program
-  .command('rollback')
-  .description('Restore the backup made during a 0.7 migration')
-  .argument('[backup]', 'Backup folder name or timestamp (default: the latest migration)')
-  .option('--dir <dir>', 'Project directory', '.')
-  .option('--yes', 'Apply the rollback')
-  .option('--force', 'Also remove Joycraft files edited after the migration')
-  .action((backup: string | undefined, opts: { dir: string; yes?: boolean; force?: boolean }) => {
-    try {
-      const plan = planRollback(opts.dir, backup, { force: opts.force });
-      console.log(formatRollback(plan));
-      if (!opts.yes) { console.log('\nNothing changed. Re-run with --yes to roll back.'); return; }
-      applyRollback(plan);
-      console.log('Rolled back.');
-    } catch (error) { console.error(`Error: ${(error as Error).message}`); process.exitCode = 1; }
-  });
 
 program
   .command('doctor')

@@ -132,18 +132,18 @@ archive readiness.
   waits for each subagent's reply.
   A headless `agy` queue needs a long timeout: a 2-spec queue took about
   13 minutes in trials.
-- `rollback` and `update --recover` keep what you changed in a settings file after
+- `update --recover` keeps what you changed in a settings file after
   the install, and take out only Joycraft's part. `--recover` also covers
   `AGENTS.md` and `joycraft.yaml`. It first copies each file that changed in a way
-  it does not recognize, and names the copies. Rollback of a 0.7 migration puts the
-  0.7 hooks back, and refuses an incomplete backup before it changes anything.
+  it does not recognize, and names the copies.
 - `init` and `update` stop before any write when `joycraft.yaml` is not valid or
   cannot be edited, when a file they must change is in a `paths.readOnly` folder, when
   a file of yours is in the place of a Joycraft runtime script, when another run or an
   interrupted one is open, and when the project changed after your yes. The message
   names what to change.
-- Rollback of a 0.7 migration checks that each restored hook has its script. It takes
-  the shell guard from the later backup when a later update removed it.
+- `joycraft rollback` is gone. It only undid the move from 0.7. That move is now one way:
+  the 0.7 files stay in `.joycraft-backups/`, and `update --recover` still puts back a
+  migration that stopped partway.
 - Files that are not UTF-8 are edited without a change to your other bytes, or left
   alone with a message.
 - When a later spec changes a file that an accepted spec declared, the agent finishes

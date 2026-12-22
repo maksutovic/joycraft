@@ -127,11 +127,10 @@ describe.skipIf(!tarball)('upgrade from the last published release to the candid
     }
   });
 
-  it('0.7.17 migrated by the published release, updated by the candidate, rolls back byte for byte', () => {
+  it('0.7.17 migrated by the published release, updated by the candidate, keeps the project text', () => {
     const dir = join(work, 'v07');
     mkdirSync(dir, { recursive: true });
     execFileSync('tar', ['-xzf', join(repo, 'tests/fixtures/v07/0.7.17.tar.gz'), '-C', dir]);
-    const before = treeHash(dir);
     const agents = readFileSync(join(dir, 'AGENTS.md'), 'utf8');
     const claude = readFileSync(join(dir, 'CLAUDE.md'), 'utf8');
     ok(run(previousCli, dir, 'update', '.', '--migrate', '--archive-custom', '--legacy-guard', 'keep', '--yes'), `migrate with ${previous}`);
@@ -139,7 +138,5 @@ describe.skipIf(!tarball)('upgrade from the last published release to the candid
     ok(run(candidateCli, dir, 'doctor', '.'), 'doctor after update');
     expect(readFileSync(join(dir, 'AGENTS.md'), 'utf8')).toBe(agents);
     expect(readFileSync(join(dir, 'CLAUDE.md'), 'utf8')).toBe(claude);
-    ok(run(candidateCli, dir, 'rollback', '--yes'), 'rollback with the candidate');
-    expect(treeHash(dir)).toBe(before);
   });
 });

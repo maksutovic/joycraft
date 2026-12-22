@@ -2,7 +2,8 @@
 
 Joycraft 1.0 and later replace the 0.7 skill set with one entry skill, a spec queue with
 independent review, and a small runtime in `.joycraft/`. Nothing in a 0.7 project
-changes until you run the migration, and you can undo it.
+changes until you run the migration. It is one way: no command goes back to 0.7. It moves the
+old files to a backup folder and deletes none, and `git` still has your last commit.
 
 ## The easy way: paste this into your coding agent
 
@@ -26,7 +27,7 @@ Upgrade this project from Joycraft 0.7 to the current version. Go one step at a 
 6. Run `node .joycraft/runtime/review-tools.mjs plan --root .`. Tell me which tools
    you need to check your own work, which ones I have, and which ones are missing.
    Ask me before you install anything.
-7. Tell me that `npx joycraft@latest rollback --yes` undoes the upgrade.
+7. Tell me where the backup folder is.
 Do not commit, publish, or ask me for API keys.
 ```
 
@@ -62,7 +63,7 @@ The migration is one recoverable step:
   whether to remove it or keep it. 1.x does not maintain it. It matches command
   text, so it is not a security boundary, and it blocks vendor installers that pipe
   a script to a shell (`curl ... | bash`). Remove moves the script, the deny list
-  and its settings entry to the backup; `rollback` puts them back. Keep leaves them
+  and its settings entry to the backup. Keep leaves them
   as your files, and update does not ask again. Without a terminal, answer with
   `--legacy-guard remove` or `--legacy-guard keep`. A 1.x project that still has
   the guard gets the same question on its next `update`.
@@ -87,19 +88,6 @@ These stay exactly as they are:
 After migrating, your `AGENTS.md` may still mention 0.7 skills (for example
 `joycraft-tune`). Ask your agent to update it; the entry skill keeps existing
 guidance and adds only what is missing.
-
-## 3. Roll back
-
-Paste this into your coding agent:
-
-```text
-Undo this project's upgrade from Joycraft 0.7. Run `npx joycraft@latest rollback` and
-show me what it will put back. Wait until I say go, then run it again with `--yes`.
-```
-
-It restores the 0.7 files and your settings byte for byte and removes the new files.
-The backup stays in `.joycraft-backups/`. A new file you edited after the migration is
-kept and reported; ask the agent to remove it too (`--force`).
 
 ## Stay on 0.7
 

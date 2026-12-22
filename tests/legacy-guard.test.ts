@@ -7,7 +7,6 @@ import installInventory from '../src/data/install-inventory.json';
 import { applyInstall, planInstall, readManifest, recoverInstall } from '../src/install-v1.js';
 import { detectGuard, GUARD_LIST, GUARD_SCRIPT, withoutGuard } from '../src/legacy-guard.js';
 import { migrateLegacy, planLegacy } from '../src/legacy-07.js';
-import { applyRollback, planRollback } from '../src/rollback.js';
 import { sha256 } from '../src/payload.js';
 
 // Feature legacy-guard-retire, spec 1: update and migrate ask the owner to
@@ -199,7 +198,7 @@ describe('legacy-guard-retire spec 1', () => {
     expect(detectGuard(dir)).toMatchObject({ settingsEntries: 1 });
   });
 
-  it('[AC:migrate] migration asks the same question; remove is undone by rollback', () => {
+  it('[AC:migrate] migration asks the same question; remove takes the guard out and the backup keeps it', () => {
     const dir = mkdtempSync(join(tmpdir(), 'joycraft-guard-07-'));
     dirs.push(dir);
     execFileSync('tar', ['-xzf', fixture017, '-C', dir]);
@@ -214,12 +213,12 @@ describe('legacy-guard-retire spec 1', () => {
     const plan = planLegacy(dir);
     expect(plan.guard?.files).toEqual([GUARD_SCRIPT, GUARD_LIST]);
     expect(plan.kept).not.toContain(GUARD_SCRIPT);
-    migrateLegacy(plan, { guardAnswer: 'remove' });
+    const { backup } = migrateLegacy(plan, { guardAnswer: 'remove' });
     expect(detectGuard(dir)).toBe(null);
     expect(read(dir, '.claude/settings.json')).not.toContain('block-dangerous');
 
-    applyRollback(planRollback(dir));
-    expect(guardFiles(dir)).toEqual(before);
+    expect([GUARD_SCRIPT, GUARD_LIST].map((path) => read(join(dir, backup, 'install/files'), path))).toEqual([GUARD_SCRIPT, GUARD_LIST].map((path, i) => before[i]));
+    expect(read(join(dir, backup, 'files'), '.claude/settings.json')).toBe(before[2]);
   });
 
   it('[AC:migrate] migration with keep records the answer', () => {

@@ -558,23 +558,6 @@ it('[AC:upgrade] preflights all recovery paths before restoring or removing any 
   expect(bytes(dir, migrated)).toBe(data);
 });
 
-it('[AC:upgrade] keeps an unexpected project entry in a migration backup out of rollback', () => {
-  const backup = '.joycraft-backups/migrate-test';
-  const metadata = { schemaVersion: 1, moves: [], installBackup: backup + '/install', settingsBackup: null };
-  const dir = project({
-    'AGENTS.md': UNWIRED_AGENTS,
-    [backup + '/migration.json']: JSON.stringify(metadata),
-    [backup + '/install/files/AGENTS.md']: 'stale',
-  });
-  applyInstall(planInstall(dir, ['codex']));
-  const before = bytes(dir, '.joycraft/installation.json');
-  const result = run(dir, 'rollback', '--yes');
-  expect(result.status).not.toBe(0);
-  expect(result.stderr).toContain('Unexpected restoration path');
-  expect(bytes(dir, 'AGENTS.md')).toBe(UNWIRED_AGENTS);
-  expect(bytes(dir, '.joycraft/installation.json')).toBe(before);
-});
-
 describe('loose Joycraft lines (trial T-U1 F-25)', () => {
   it('reports loose lines as unwired so doctor and update name entry-check', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'joycraft-loose-'));
@@ -592,6 +575,7 @@ describe('loose Joycraft lines (trial T-U1 F-25)', () => {
 it('[AC:r3-race] the loser of two updates at the same time gets a plain message', () => {
   const dir = project();
   // The other run finished first and closed the shared journal.
-  const beforeClose = () => rmSync(join(dir, '.joycraft/local/update-journal.json'));
-  expect(() => applyInstall(planInstall(dir, ['codex']), { beforeClose })).toThrow(/Another Joycraft run changed this project at the same time/);
+  const journal = join(dir, '.joycraft/local/update-journal.json');
+  const files = [{ path: 'joycraft.yaml' as const, get text() { if (existsSync(journal) && readFileSync(journal).length) rmSync(journal); return 'paths: {}\n'; } }];
+  expect(() => applyInstall(planInstall(dir, ['codex']), { files })).toThrow(/Another Joycraft run changed this project at the same time/);
 });

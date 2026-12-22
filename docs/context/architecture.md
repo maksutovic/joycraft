@@ -9,7 +9,7 @@ last_updated_by: Codex
 
 ## The code
 
-The package ships `dist/cli.js` (`bin`, built from `src/cli.ts`) and `payload/`. It has no library export (`main`). `src/` holds only the CLI: `cli`, `install-v1`, `payload`, `layout` (the work folders in `joycraft.yaml` and the opt-in move offer), `legacy-07`, `legacy-guard`, `route-hook` and `rollback`, plus the release descriptor `joycraft-release.json`. The 0.7 updater, its skill and template trees and their generators were removed; they are in the 0.7 git tags.
+The package ships `dist/cli.js` (`bin`, built from `src/cli.ts`) and `payload/`. It has no library export (`main`). `src/` holds only the CLI: `cli`, `install-v1`, `payload`, `layout` (the work folders in `joycraft.yaml` and the opt-in move offer), `legacy-07`, `legacy-guard` and `route-hook`, plus the release descriptor `joycraft-release.json`. The 0.7 updater, its skill and template trees and their generators were removed; they are in the 0.7 git tags.
 
 ## Install flow
 
@@ -17,7 +17,6 @@ The package ships `dist/cli.js` (`bin`, built from `src/cli.ts`) and `payload/`.
 npx joycraft@latest init|update            (src/cli.ts)
   → a 0.7 install? print the migration plan and exit 1 (src/legacy-07.ts)
       --migrate: archive known 0.7 files, keep knowledge, install the selected release, recoverable
-      rollback: restore the migration backup byte for byte (src/rollback.ts)
   → else choose or reuse hosts; plan per file against .joycraft/installation.json
   → back up edited Joycraft files, never replace foreign ones, write the manifest last (src/install-v1.ts)
 
@@ -53,7 +52,7 @@ changes; `tests/tool-integration-doc.test.ts` checks its status words.
 |------|---------|
 | `src/payload.ts` + `src/install-v1.ts` | The payload, host mapping, install/update plan and apply, doctor |
 | `src/route-hook.ts` | Joycraft's prompt hook entry in `.claude/settings.json` and `.codex/hooks.json`: add, remove, and the manifest's `routeHooks` record. The hook itself is `payload/.joycraft/runtime/route-hint.mjs` |
-| `src/legacy-07.ts` + `src/legacy-guard.ts` + `src/rollback.ts` + `src/data/install-inventory.json` | 0.7 detection, migration, the old shell guard and rollback; known 0.7 bytes from every published release (`scripts/build-install-inventory.mjs`) |
+| `src/legacy-07.ts` + `src/legacy-guard.ts` + `src/data/install-inventory.json` | 0.7 detection, migration, and the old shell guard; known 0.7 bytes from every published release (`scripts/build-install-inventory.mjs`) |
 | `scripts/pin-payload.mjs` + `scripts/release-gates.mjs` | Rewrite `payload/PIN` after a payload edit (`--check` verifies it); G10 gates against the packed tarball |
 | `scripts/automatic-release.mjs` + `scripts/release-preparation.mjs` + `scripts/release-verification.mjs` | Version preparation, retained tarball, and consumer verification (the previous version's `init` runs with `--yes`) |
 | `scripts/verify-publication.mjs` + `scripts/release-report.mjs` | Registry visibility checks and report reuse across publish attempts |

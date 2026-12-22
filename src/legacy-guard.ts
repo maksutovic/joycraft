@@ -107,7 +107,7 @@ export function guardQuestion(guard: LegacyGuard): string {
     'It matches command text. It stops some accidents but is not a security boundary, and it blocks vendor',
     'installers that pipe a script to a shell (curl ... | bash).',
     ...(guard.changed ? ['It has your changes; the backup keeps them.'] : []),
-    'Remove it (backed up, undo with rollback) or keep it as your own file?',
+    'Remove it (the backup keeps a copy) or keep it as your own file?',
   ].join('\n');
 }
 

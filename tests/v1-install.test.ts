@@ -5,8 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { applyInstall, doctor, planInstall, readManifest } from '../src/install-v1.js';
-import { detectLegacy, migrateLegacy, planLegacy, recoverLegacy } from '../src/legacy-07.js';
-import { applyRollback, formatRollback, GATE_HOOK_COMMAND, planRollback } from '../src/rollback.js';
+import { detectLegacy, GATE_HOOK_COMMAND, migrateLegacy, planLegacy, recoverLegacy } from '../src/legacy-07.js';
 import { detectHost, filesForHosts, parseHosts, renderAntigravityAgent, type Host } from '../src/payload.js';
 import { withoutRouteHook } from '../src/route-hook.js';
 
@@ -381,210 +380,7 @@ describe('spec 14: migrate from 0.7', () => {
   });
 });
 
-describe('a stop around the migration record', () => {
-  const outside = /^(\.joycraft-backups|\.joycraft\/local)(\/|$)/;
-
-  it('[AC:r3-record] a failed migration.json write recovers the whole 0.7 project', () => {
-    const dir = fixture07('0.7.17');
-    const before = treeHash(dir, outside);
-    // A folder in its place makes the write of the record fail.
-    const record = join(dir, '.joycraft-backups/migrate-x/migration.json');
-    mkdirSync(record, { recursive: true });
-    expect(() => migrateLegacy(planLegacy(dir), { stamp: 'x', guardAnswer: 'remove' })).toThrow(/--recover/);
-    rmdirSync(record);
-    const result = run(dir, 'update', '.', '--recover');
-    expect(result.stdout, result.stderr).toContain('the project is as it was before');
-    expect(treeHash(dir, outside)).toBe(before);
-    expect(readManifest(dir)).toBe(null);
-    expect(run(dir, 'rollback').stderr).toContain('No migration backup');
-  });
-
-  it('[AC:r3-record] the state an older Joycraft left (installed, no record) is named, and rollback then restores 0.7', () => {
-    const dir = fixture07('0.7.17');
-    const before = treeHash(dir);
-    const { backup } = migrateLegacy(planLegacy(dir));
-    const file = join(dir, backup, 'migration.json');
-    const { moves, settingsBackup } = JSON.parse(readFileSync(file, 'utf8'));
-    rmSync(file);
-    mkdirSync(join(dir, '.joycraft/local'), { recursive: true });
-    writeFileSync(join(dir, '.joycraft/local/migrate-journal.json'), JSON.stringify({ schemaVersion: 1, backup, moves, settingsBackup }));
-    const result = run(dir, 'update', '.', '--recover');
-    expect(result.stdout).toMatch(/already complete.*nothing was put back.*rollback/);
-    expect(existsSync(join(dir, 'docs/.joycraft/manifest.json'))).toBe(false);
-    expect(run(dir, 'rollback', '--yes').status).toBe(0);
-    expect(treeHash(dir)).toBe(before);
-  });
-
-  it('[AC:r3-sources] rollback and recovery with a missing backup source change nothing', () => {
-    for (const lost of ['archive/docs/.joycraft/manifest.json', 'files/.claude/settings.json']) {
-      const dir = fixture07('0.7.17');
-      const { backup } = migrateLegacy(planLegacy(dir));
-      rmSync(join(dir, backup, lost));
-      rmSync(join(dir, '.claude/settings.json'));
-      const before = treeHash(dir, /^$/);
-      const result = run(dir, 'rollback', '--yes');
-      expect([result.status, treeHash(dir, /^$/)]).toEqual([1, before]);
-      expect(result.stderr).toContain(`Missing: ${join(backup, lost)}`);
-    }
-  });
-});
-
-describe('spec 15: rollback', () => {
-  it('[AC:r3-old-hooks] rollback after guard removal and a later edit puts the 0.7 hooks back and says so', () => {
-    const dir = fixture07('0.7.17');
-    const settings = join(dir, '.claude/settings.json');
-    const original = JSON.parse(readFileSync(settings, 'utf8'));
-    migrateLegacy(planLegacy(dir), { guardAnswer: 'remove' });
-    writeFileSync(settings, JSON.stringify({ model: 'mine', ...JSON.parse(readFileSync(settings, 'utf8')) }));
-    const result = run(dir, 'rollback', '--yes');
-    expect(result.stdout, result.stderr).toMatch(/settings\.json has your later changes.*The hooks of Joycraft 0\.7 go back into it/);
-    expect(JSON.parse(readFileSync(settings, 'utf8'))).toEqual({ model: 'mine', ...original });
-  });
-
-  it('[AC:r3-gitignore] rollback removes a .gitignore that the migration made', () => {
-    const dir = fixture07('0.7.17');
-    rmSync(join(dir, '.gitignore'), { force: true });
-    migrateLegacy(planLegacy(dir));
-    expect(existsSync(join(dir, '.gitignore'))).toBe(true);
-    applyRollback(planRollback(dir));
-    expect(existsSync(join(dir, '.gitignore'))).toBe(false);
-  });
-
-  /** A 0.7 project migrated with the guard kept, then updated with --legacy-guard remove. */
-  function guardRemovedLater(change: (dir: string) => void = () => {}) {
-    const dir = fixture07('0.7.17');
-    change(dir);
-    const before = treeHash(dir);
-    const { backup } = migrateLegacy(planLegacy(dir));
-    expect(run(dir, 'update', '.', '--yes', '--legacy-guard', 'remove').status).toBe(0);
-    expect(existsSync(join(dir, GUARD, 'block-dangerous.sh'))).toBe(false);
-    const update = readdirSync(join(dir, '.joycraft-backups')).find((name) => name.startsWith('update-'))!;
-    return { dir, before, record: join(dir, backup, 'migration.json'), later: join(dir, '.joycraft-backups', update, 'files') };
-  }
-  const GUARD = '.claude/hooks/joycraft';
-
-  it('[AC:r4-guard] rollback after a later guard removal restores the script and its list from that update', () => {
-    // As 0.7.17 left it, and with only the guard hook in a form the migration does not touch.
-    const guardOnly = (dir: string) => writeFileSync(join(dir, '.claude/settings.json'), `${JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: `"$CLAUDE_PROJECT_DIR"/${GUARD}/block-dangerous.sh` }] }] } }, null, 2)}\n`);
-    for (const change of [undefined, guardOnly]) {
-      const { dir, before } = guardRemovedLater(change);
-      const result = run(dir, 'rollback', '--yes');
-      expect(result.stdout, result.stderr).toContain('Rolled back.');
-      expect(treeHash(dir)).toBe(before);
-    }
-  });
-
-  it('[AC:r4-guard] with no copy of the script or its list, rollback changes nothing and names the file', () => {
-    for (const lost of ['block-dangerous.sh', 'deny-patterns.txt']) {
-      const { dir, record, later } = guardRemovedLater();
-      // A record from 1.14.3 does not list its copies.
-      const { saved: _, created: __, ...old } = JSON.parse(readFileSync(record, 'utf8'));
-      writeFileSync(record, JSON.stringify(old));
-      rmSync(join(later, GUARD, lost));
-      const before = treeHash(dir, /^$/);
-      const result = run(dir, 'rollback', '--yes');
-      expect([result.status, treeHash(dir, /^$/)]).toEqual([1, before]);
-      expect(result.stderr).toMatch(new RegExp(`Nothing was changed.*${lost}`));
-
-      const direct = fixture07('0.7.17');
-      const { backup } = migrateLegacy(planLegacy(direct), { guardAnswer: 'remove' });
-      rmSync(join(direct, backup, 'install/files', GUARD, lost));
-      const tree = treeHash(direct, /^$/);
-      const refused = run(direct, 'rollback', '--yes');
-      expect([refused.status, treeHash(direct, /^$/)]).toEqual([1, tree]);
-      expect(refused.stderr).toMatch(new RegExp(`not complete, so nothing was changed.*${lost}`));
-    }
-  });
-
-  it('[AC:r4-guard] a hook of the user whose file was never there is named, and rollback goes on', () => {
-    const dir = fixture07('0.7.17');
-    const settings = JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8'));
-    settings.hooks.Stop = [{ hooks: [{ type: 'command', command: 'node scripts/gone.mjs' }] }];
-    writeFileSync(join(dir, '.claude/settings.json'), JSON.stringify(settings));
-    const before = treeHash(dir);
-    migrateLegacy(planLegacy(dir));
-    const result = run(dir, 'rollback', '--yes');
-    expect(result.stdout).toMatch(/runs scripts\/gone\.mjs, which is not in the project[\s\S]*Rolled back\./);
-    expect(treeHash(dir)).toBe(before);
-  });
-
-  it('[AC:r4-gitignore] a .gitignore with just the two lines that was there before stays', () => {
-    const dir = fixture07('0.7.17');
-    writeFileSync(join(dir, '.gitignore'), '.joycraft/local/\n.joycraft-backups/\n');
-    const before = treeHash(dir);
-    const { backup } = migrateLegacy(planLegacy(dir));
-    const plan = planRollback(dir);
-    expect(plan.notes.join()).not.toContain('.gitignore');
-    // An older record cannot tell, so the file stays and the plan says so.
-    const record = join(dir, backup, 'migration.json');
-    const { saved: _, created: __, ...old } = JSON.parse(readFileSync(record, 'utf8'));
-    writeFileSync(record, JSON.stringify(old));
-    expect(planRollback(dir).notes.join()).toContain('.gitignore has only');
-    applyRollback(planRollback(dir));
-    expect(treeHash(dir)).toBe(before);
-  });
-
-  it.each(versions)('AC1: migrate then roll back %s restores the tree byte for byte', (version) => {
-    const dir = fixture07(version);
-    const before = treeHash(dir);
-    migrateLegacy(planLegacy(dir));
-    expect(treeHash(dir)).not.toBe(before);
-    applyRollback(planRollback(dir));
-    expect(treeHash(dir)).toBe(before);
-    expect(readdirSync(join(dir, '.joycraft-backups')).some((name) => name.startsWith('migrate-'))).toBe(true);
-  });
-
-  it('AC2/AC3: without --yes nothing changes; a 1.0 file edited after the migration is kept unless forced', () => {
-    const dir = fixture07('0.7.17');
-    migrateLegacy(planLegacy(dir));
-    const edited = '.joycraft/runtime/scope.mjs';
-    writeFileSync(join(dir, edited), '// my change\n');
-    const before = treeHash(dir);
-    const dry = run(dir, 'rollback');
-    expect(dry.stdout).toContain(`kept, edited after the migration (use --force to remove): ${edited}`);
-    expect(treeHash(dir)).toBe(before);
-    applyRollback(planRollback(dir));
-    expect(readFileSync(join(dir, edited), 'utf8')).toBe('// my change\n');
-  });
-
-  const gate = (dir: string, flag: string) => spawnSync(process.execPath, ['.joycraft/runtime/gate.mjs', 'hook', flag], { cwd: dir, encoding: 'utf8' });
-  const userSettings = '{\n  "model": "opus",\n  "hooks": {\n    "Stop": [\n      { "hooks": [ { "type": "command", "command": "echo my-own-stop" } ] }\n    ]\n  },\n  "permissions": { "allow": ["Bash(ls)"] }\n}\n';
-
-  it('the rollback rule for the gate hook is the one gate.mjs writes', async () => {
-    const mod = await import(join(repo, 'payload/.joycraft/runtime/gate.mjs'));
-    expect(GATE_HOOK_COMMAND).toBe(mod.hookCommand);
-  });
-
-  it('gates on with no settings backup: rollback removes only the gate Stop hook', () => {
-    const dir = fixture07('0.7.17');
-    // Settings without 0.7 hooks: the migration leaves them alone and keeps no backup.
-    writeFileSync(join(dir, '.claude/settings.json'), userSettings);
-    migrateLegacy(planLegacy(dir));
-    expect(gate(dir, '--on').status).toBe(0);
-    const on = readFileSync(join(dir, '.claude/settings.json'), 'utf8');
-    expect(on).toContain(JSON.stringify(GATE_HOOK_COMMAND));
-    const plan = planRollback(dir);
-    expect(formatRollback(plan)).toContain("remove Joycraft's gate Stop hook from .claude/settings.json");
-    applyRollback(plan);
-    const after = readFileSync(join(dir, '.claude/settings.json'), 'utf8');
-    expect(after).not.toContain('gate.mjs');
-    expect(after).toBe(userSettings);
-    expect(JSON.parse(after).hooks.Stop[0].hooks[0].command).toBe('echo my-own-stop');
-    expect(existsSync(join(dir, '.joycraft/runtime/gate.mjs'))).toBe(false);
-  });
-
-  it('gates on with no settings backup and no state record: the hook is cut, other bytes stay', () => {
-    const dir = fixture07('0.7.17');
-    writeFileSync(join(dir, '.claude/settings.json'), userSettings);
-    migrateLegacy(planLegacy(dir));
-    expect(gate(dir, '--on').status).toBe(0);
-    rmSync(join(dir, '.joycraft/local/gate-hook.json'));
-    applyRollback(planRollback(dir));
-    const after = readFileSync(join(dir, '.claude/settings.json'), 'utf8');
-    expect(after).not.toContain('gate.mjs');
-    expect(JSON.parse(after)).toEqual(JSON.parse(userSettings));
-  });
-
+describe('the migration and Joycraft\'s own hooks', () => {
   it('every module gate.mjs loads, directly or not, is in .joycraft/runtime/', () => {
     const runtime = join(repo, 'payload/.joycraft/runtime');
     const seen = new Set<string>(); const queue = ['gate.mjs'];
@@ -600,34 +396,6 @@ describe('spec 15: rollback', () => {
       }
     }
     expect(seen.size).toBeGreaterThan(1);
-  });
-
-  it('gates on, gate.mjs edited and kept: rollback still removes the hook, since its imports go', () => {
-    const dir = fixture07('0.7.17');
-    writeFileSync(join(dir, '.claude/settings.json'), userSettings);
-    migrateLegacy(planLegacy(dir));
-    expect(gate(dir, '--on').status).toBe(0);
-    const gateFile = join(dir, '.joycraft/runtime/gate.mjs');
-    writeFileSync(gateFile, `${readFileSync(gateFile, 'utf8')}\n// my change\n`);
-    const plan = planRollback(dir);
-    expect(plan.edited).toContain('.joycraft/runtime/gate.mjs');
-    expect(plan.remove).toContain('.joycraft/runtime/identity.mjs');
-    expect(formatRollback(plan)).toContain("remove Joycraft's gate Stop hook from .claude/settings.json");
-    applyRollback(plan);
-    expect(readFileSync(join(dir, '.claude/settings.json'), 'utf8')).toBe(userSettings);
-    expect(readFileSync(gateFile, 'utf8')).toContain('// my change');
-  });
-
-  it('gates on with a settings backup: rollback restores the backup as before', () => {
-    const dir = fixture07('0.7.17');
-    const original = readFileSync(join(dir, '.claude/settings.json'), 'utf8');
-    migrateLegacy(planLegacy(dir));
-    expect(gate(dir, '--on').status).toBe(0);
-    const plan = planRollback(dir);
-    expect(plan.gateHook).toBe(false);
-    expect(formatRollback(plan)).not.toContain('gate Stop hook');
-    applyRollback(plan);
-    expect(readFileSync(join(dir, '.claude/settings.json'), 'utf8')).toBe(original);
   });
 
   it('GATE_HOOK_COMMAND is the command gate.mjs writes', () => {
@@ -662,13 +430,4 @@ describe('spec 15: rollback', () => {
     expect(JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8')).env).toEqual({ MINE: '1' });
   });
 
-  it('no settings file: rollback runs without error and writes none', () => {
-    const dir = fixture07('0.7.17');
-    rmSync(join(dir, '.claude/settings.json'));
-    migrateLegacy(planLegacy(dir));
-    const plan = planRollback(dir);
-    expect(plan.gateHook).toBe(false);
-    expect(() => applyRollback(plan)).not.toThrow();
-    expect(existsSync(join(dir, '.claude/settings.json'))).toBe(false);
-  });
 });

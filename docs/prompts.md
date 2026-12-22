@@ -45,7 +45,7 @@ Upgrade this project from Joycraft 0.7 to the latest version. Go one step at a t
 6. Run `node .joycraft/runtime/review-tools.mjs plan --root .`. Tell me which tools
    you need to check your own work, which ones I have, and which ones are missing.
    Ask me before you install anything.
-7. Tell me that `npx joycraft@latest rollback --yes` undoes the upgrade.
+7. Tell me where the backup folder is.
 Do not commit, publish, or ask me for API keys.
 ```
 
@@ -54,14 +54,6 @@ Do not commit, publish, or ask me for API keys.
 ```text
 Keep this project on Joycraft 0.7. Update it to the newest 0.7 release only
 (`npx joycraft@0.7.17 update`), show me what changed, and do not migrate past 0.7.
-Do not commit, publish, or ask me for API keys.
-```
-
-## Undo the upgrade from 0.7
-
-```text
-Undo this project's upgrade from Joycraft 0.7. Run `npx joycraft@latest rollback` and
-show me what it will put back. Wait until I say go, then run it again with `--yes`.
 Do not commit, publish, or ask me for API keys.
 ```
 
