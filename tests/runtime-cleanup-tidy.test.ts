@@ -42,6 +42,15 @@ describe('tidy finds a stateless range', () => {
     expect(tidy(root).json).toMatchObject({ base: fork, head, approximate: false });
   });
 
+  it('[AC:r4-sha256-tidy] a new SHA-256 repository starts from its own empty tree', () => {
+    const root = tempDir();
+    git(root, ['init', '-q', '-b', 'main', '--object-format=sha256']);
+    const head = commit(root, 'README.md', 'init');
+    const result = tidy(root).json;
+    expect(result).toMatchObject({ head, approximate: true });
+    expect(result.base).toHaveLength(64);
+  });
+
   it('[AC:spec-2-1] a trunk-only repo uses the last 7 days, approximate', () => {
     const root = repo();
     let last = '';

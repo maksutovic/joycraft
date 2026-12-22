@@ -537,7 +537,7 @@ function readOnlyMapped(root, paths) {
 }
 
 // tidy: drift that a stateless Git range caused, so session end can clean it.
-const emptyTree = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+const emptyTree = head => (head.length === 64 ? '6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321' : '4b825dc642cb6eb9a060e54bf8d69288fbee4904');
 const tryGit = (root, args) => { try { return git(root, args); } catch { return null; } };
 
 /** The common parent of the work folders: where docs live. */
@@ -573,7 +573,7 @@ export function tidyRange(root, { base, now = Date.now() } = {}) {
   const since = Math.floor((now - 7 * 24 * 3600 * 1000) / 1000);
   const recent = git(root, ['rev-list', '--first-parent', '--max-count=100', `--since=${since}`, 'HEAD']).split('\n').filter(Boolean);
   if (recent.length === 0) return { base: head, head, approximate: true };
-  return { base: tryGit(root, ['rev-parse', '--verify', '--quiet', `${recent.at(-1)}^`]) ?? emptyTree, head, approximate: true };
+  return { base: tryGit(root, ['rev-parse', '--verify', '--quiet', `${recent.at(-1)}^`]) ?? emptyTree(head), head, approximate: true };
 }
 
 // A generic identifier: 3+ word characters with a letter, in any language.
