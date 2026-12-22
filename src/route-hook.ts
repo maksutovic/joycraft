@@ -11,11 +11,12 @@ export const ROUTE_HOOK_EVENT = 'UserPromptSubmit';
 
 /**
  * The hook's command line. It walks up from the project folder to the script, so it works
- * from a subfolder, and stops at the Git root. With no script (an older Joycraft, a clone
- * without .joycraft/) it prints nothing and exits 0. One double-quoted `node -e` with no
+ * from a subfolder, and stops at the Git root and at the first Joycraft install, so an older
+ * install inside a newer one never runs the outer script. With no script (an older Joycraft,
+ * a clone without .joycraft/) it prints nothing and exits 0. One double-quoted `node -e` with no
  * `$`, backtick, `\`, `%` or inner double quote reads the same in sh, cmd and PowerShell.
  */
-const command = (start: string) => `node -e "const f=require('fs'),p=require('path');for(let d=${start};;d=p.dirname(d)){const s=p.join(d,'${ROUTE_HOOK_SCRIPT}');if(f.existsSync(s)){import(require('url').pathToFileURL(s).href).then(m=>m.main()).catch(()=>{});break}if(f.existsSync(p.join(d,'.git'))||p.dirname(d)===d)break}"`;
+const command = (start: string) => `node -e "const f=require('fs'),p=require('path');for(let d=${start};;d=p.dirname(d)){const s=p.join(d,'${ROUTE_HOOK_SCRIPT}');if(f.existsSync(s)||f.existsSync(p.join(d,'.joycraft/installation.json'))){import(require('url').pathToFileURL(s).href).then(m=>m.main()).catch(()=>{});break}if(f.existsSync(p.join(d,'.git'))||p.dirname(d)===d)break}"`;
 
 /** Where each host reads project hooks, and the command Joycraft adds there. */
 export const ROUTE_HOOK_TARGETS: Partial<Record<Host, { path: string; command: string }>> = {
@@ -28,11 +29,14 @@ export const ROUTE_HOOK_PATHS = Object.values(ROUTE_HOOK_TARGETS).map((target) =
 
 const skipReason = (error: Error, path: string) => (/symbolic link/.test(error.message) ? `${path} is a symbolic link or lies behind one` : error.message);
 
-export interface HookChange { path: string; host: Host; kind: 'add' | 'remove' }
-export interface HookPlan { changes: HookChange[]; skipped: { path: string; reason: string }[]; paths: string[] }
+/** An empty container the user's settings held before Joycraft's hook: the event's list, or the hooks object. */
+export type EmptyContainer = 'list' | 'object';
+export interface HookChange { path: string; host: Host; kind: 'add' | 'remove'; keep?: EmptyContainer }
+export interface HookPlan { changes: HookChange[]; skipped: { path: string; reason: string }[]; paths: string[]; empty?: Record<string, EmptyContainer> }
 
 const isObject = (value: unknown): value is Record<string, any> => typeof value === 'object' && value !== null && !Array.isArray(value);
-const OURS = Object.values(ROUTE_HOOK_TARGETS).map((target) => target!.command);
+// 2.0.0-rc.16 and earlier wrote the command without the stop at the first install.
+const OURS = Object.values(ROUTE_HOOK_TARGETS).flatMap(({ command: line }: { command: string }) => [line, line.replace("||f.existsSync(p.join(d,'.joycraft/installation.json'))", '')]);
 /** Joycraft's own entry has exactly its command; a user hook that only names the script is the user's. */
 const isOurs = (hook: any): boolean => isObject(hook) && OURS.includes(hook.command);
 const stripBom = (text: string) => text.replace(/^\uFEFF/, '');
@@ -53,6 +57,15 @@ export function hasRouteHook(text: string | null): boolean {
   try { data = JSON.parse(stripBom(text)); } catch { return false; }
   const groups = data?.hooks?.[ROUTE_HOOK_EVENT];
   return Array.isArray(groups) && groups.some((group: any) => Array.isArray(group?.hooks) && group.hooks.some(isOurs));
+}
+
+/** The empty container Joycraft's hook would go into; removing the hook leaves it there. */
+export function emptyContainer(text: string | null): EmptyContainer | undefined {
+  let hooks: any;
+  try { hooks = JSON.parse(stripBom(text ?? '')).hooks; } catch { return undefined; }
+  if (!isObject(hooks)) return undefined;
+  if (hooks[ROUTE_HOOK_EVENT]?.length === 0) return 'list';
+  return Object.keys(hooks).length ? undefined : 'object';
 }
 
 // Offsets of every value in valid JSON text, so one entry can be added or cut in place.
@@ -138,8 +151,8 @@ export function withRouteHook(text: string | null, command: string, path = 'sett
   return bom + after;
 }
 
-/** The settings text without the hooks of `event` that `match` selects; a list or object it leaves empty goes too. */
-export function withoutHook(text: string, event: string, match: (hook: any) => boolean, path = 'settings'): string {
+/** The settings text without the hooks of `event` that `match` selects; a list or object it leaves empty goes too, except `keep`. */
+export function withoutHook(text: string, event: string, match: (hook: any) => boolean, path = 'settings', keep?: EmptyContainer): string {
   parse(text, path);
   const bom = text.startsWith('\uFEFF') ? '\uFEFF' : '';
   let body = text.slice(bom.length);
@@ -155,15 +168,15 @@ export function withoutHook(text: string, event: string, match: (hook: any) => b
     const inner = member(groups[groupIndex].value, 'hooks')!.value;
     const found = inner.entries.findIndex((entry) => match(read(entry.value)));
     if (inner.entries.length > 1) body = cut(body, inner, found);
-    else if (groups.length > 1) body = cut(body, list.value, groupIndex);
-    else if (hooks.value.entries.length > 1) body = cut(body, hooks.value, hooks.value.entries.indexOf(list));
+    else if (groups.length > 1 || keep === 'list') body = cut(body, list.value, groupIndex);
+    else if (hooks.value.entries.length > 1 || keep === 'object') body = cut(body, hooks.value, hooks.value.entries.indexOf(list));
     else body = cut(body, tree, tree.entries.indexOf(hooks));
   }
   return bom + body;
 }
 
 /** The settings text without Joycraft's prompt hook. */
-export const withoutRouteHook = (text: string, path = 'settings'): string => withoutHook(text, ROUTE_HOOK_EVENT, isOurs, path);
+export const withoutRouteHook = (text: string, path = 'settings', keep?: EmptyContainer): string => withoutHook(text, ROUTE_HOOK_EVENT, isOurs, path, keep);
 
 /** True for a settings text that holds no setting. */
 export function emptySettings(text: string): boolean {
@@ -174,31 +187,51 @@ export function emptySettings(text: string): boolean {
  * What install or update does to the prompt hook. Each chosen host that reads
  * project hooks gains it, unless the user took it out after Joycraft added it
  * (`previous` lists where Joycraft added it; an older install lists nothing).
- * A host the run removes loses it. A linked file, or one that is not plain JSON, is left as it is.
+ * A host the run removes loses it. A linked file, one that is not plain JSON and one in a
+ * read-only folder (`readOnly`) are left as they are. With `foreign`, the project has its own
+ * file at the script's path: Joycraft registers no hook for it.
  */
-export function planRouteHooks(read: (path: string) => string | null, hosts: readonly Host[], removedHosts: readonly Host[], previous?: readonly string[]): HookPlan {
+export function planRouteHooks(read: (path: string) => string | null, hosts: readonly Host[], removedHosts: readonly Host[], previous?: readonly string[],
+  { foreign = false, readOnly = [] as readonly string[], previousEmpty = {} as Record<string, EmptyContainer> } = {}): HookPlan {
   const changes: HookChange[] = []; const skipped: HookPlan['skipped'] = []; const paths: string[] = [];
+  const empty: Record<string, EmptyContainer> = {};
+  const locked = 'it is in a read-only folder (paths.readOnly in joycraft.yaml)';
   for (const host of hosts) {
     const target = ROUTE_HOOK_TARGETS[host];
     if (!target) continue;
+    if (previousEmpty[target.path]) empty[target.path] = previousEmpty[target.path];
     // `read` refuses a linked path. The hook is optional, so it is skipped and the install goes on.
     let text: string | null;
-    try { text = read(target.path); if (text !== null) parse(text, target.path); } catch (error) {
+    try {
+      if (readOnly.includes(target.path)) throw new Error(locked);
+      text = read(target.path);
+      if (text !== null) parse(text, target.path);
+      if (foreign) {
+        if (hasRouteHook(text)) changes.push({ path: target.path, host, kind: 'remove', keep: previousEmpty[target.path] });
+        throw new Error(`the project has its own ${ROUTE_HOOK_SCRIPT}, and Joycraft does not register a script it did not install. To get the hook, rename your file and run update`);
+      }
+    } catch (error) {
       skipped.push({ path: target.path, reason: `Joycraft's optional prompt hook was not added: ${skipReason(error as Error, target.path)}. Everything else works without it` });
       // A hook the user took out stays out, also after the file is fixed.
-      if (previous?.includes(target.path)) paths.push(target.path);
+      if (previous?.includes(target.path) && !changes.some((change) => change.path === target.path)) paths.push(target.path);
       continue;
     }
     paths.push(target.path);
     if (hasRouteHook(text) || previous?.includes(target.path)) continue;
     changes.push({ path: target.path, host, kind: 'add' });
+    const container = emptyContainer(text);
+    if (container) empty[target.path] = container;
   }
   for (const host of removedHosts) {
     const target = ROUTE_HOOK_TARGETS[host];
     if (!target) continue;
-    try { if (hasRouteHook(read(target.path))) changes.push({ path: target.path, host, kind: 'remove' }); } catch (error) {
+    try {
+      if (!hasRouteHook(read(target.path))) continue;
+      if (readOnly.includes(target.path)) throw new Error(locked);
+      changes.push({ path: target.path, host, kind: 'remove', keep: previousEmpty[target.path] });
+    } catch (error) {
       skipped.push({ path: target.path, reason: `not changed: ${skipReason(error as Error, target.path)}. If it holds Joycraft's prompt hook, delete that entry` });
     }
   }
-  return { changes, skipped, paths };
+  return { changes, skipped, paths, ...(Object.keys(empty).length ? { empty } : {}) };
 }

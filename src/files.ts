@@ -1,5 +1,5 @@
-import { chmodSync, lstatSync, mkdirSync, readFileSync, renameSync, rmdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve, sep } from 'node:path';
+import { chmodSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 
 /** The absolute path of a project path; refuses one that leaves the project or passes through a symbolic link. */
 export function inside(root: string, path: string): string {
@@ -33,6 +33,15 @@ export function readBytes(root: string, path: string): Buffer | null {
   }
 }
 
+/** A project file's text, or null when it does not exist. Throws for bytes that are not UTF-8: writing the text back would change them. */
+export function readText(root: string, path: string): string | null {
+  const bytes = readBytes(root, path);
+  if (!bytes) return null;
+  const text = bytes.toString('utf8');
+  if (!Buffer.from(text).equals(bytes)) throw new Error(`${path} is not UTF-8 text`);
+  return text;
+}
+
 /** Write a project file in one step (temporary file, then rename). An existing file keeps its mode. */
 export function writeFile(root: string, path: string, bytes: Buffer | string): void {
   const full = inside(root, path);
@@ -40,9 +49,22 @@ export function writeFile(root: string, path: string, bytes: Buffer | string): v
   const mode = lstatSync(full, { throwIfNoEntry: false })?.mode;
   const temp = `${full}.joycraft-${process.pid}.tmp`;
   writeFileSync(temp, bytes, { flag: 'wx', ...(mode === undefined ? {} : { mode: mode & 0o777 }) });
-  // The umask can narrow the mode given at creation.
-  if (mode !== undefined) chmodSync(temp, mode & 0o777);
-  renameSync(temp, full);
+  try {
+    // The umask can narrow the mode given at creation.
+    if (mode !== undefined) chmodSync(temp, mode & 0o777);
+    renameSync(temp, full);
+  } catch (error) { rmSync(temp, { force: true }); throw error; }
+}
+
+/** Delete the temporary files that a killed `writeFile` left beside these project paths. */
+export function removeTemps(root: string, paths: readonly string[]): void {
+  for (const path of paths) {
+    const full = inside(root, path);
+    const start = `${basename(full)}.joycraft-`;
+    let names: string[];
+    try { names = readdirSync(dirname(full)); } catch { continue; }
+    for (const name of names) if (name.startsWith(start) && /^\d+\.tmp$/.test(name.slice(start.length))) rmSync(join(dirname(full), name), { force: true });
+  }
 }
 
 /** Remove the folders above `path` that are empty now. */

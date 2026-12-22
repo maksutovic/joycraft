@@ -448,7 +448,7 @@ describe('Joycraft 2.0 entry handoff', () => {
 it('[AC:upgrade] stale inventory cannot grant ownership of instructions, settings or project files', () => {
   const owner = {
     'AGENTS.md': UNWIRED_AGENTS, 'CLAUDE.md': UNWIRED_CLAUDE,
-    'joycraft.yaml': 'version: 1\n', '.claude/settings.json': '{}\n', '.claude/settings.local.json': '{}\n',
+    'joycraft.yaml': 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n', '.claude/settings.json': '{}\n', '.claude/settings.local.json': '{}\n',
     '.claude/hooks/joycraft/deny-patterns.txt': 'my rule\n', '.agents/skills/custom/SKILL.md': 'mine\n',
     'docs/context/plan.md': 'our decisions\n', '.joycraft/local/notes.md': 'my work\n', 'src/main.js': 'run();\n',
   };

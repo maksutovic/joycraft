@@ -1,11 +1,12 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { inside, pruneFolders, readBytes, writeFile } from './files.js';
+import { inside, pruneFolders, readBytes, readText, writeFile } from './files.js';
 import { BACKUP_ROOT, MANIFEST_PATH, payloadEntry, readManifest, restoreTarget } from './install-v1.js';
 import { checkMigrationPaths, GATE_HOOK_COMMAND, MIGRATION_RECORD, onlyJoycraftChanged, withoutJoycraftHooks } from './legacy-07.js';
+import { withOldHooks } from './legacy-guard.js';
 import { sha256 } from './payload.js';
-import { emptySettings, hasRouteHook, ROUTE_HOOK_PATHS } from './route-hook.js';
-import { withoutIgnoreLines } from './user-files.js';
+import { emptyContainer, emptySettings, hasRouteHook, ROUTE_HOOK_PATHS } from './route-hook.js';
+import { IGNORE_LINES, withoutIgnoreLines } from './user-files.js';
 
 export { GATE_HOOK_COMMAND };
 interface Record07 { moves: { from: string; to: string }[]; settingsBackup: string | null; installBackup: string | null }
@@ -20,7 +21,7 @@ export interface RollbackPlan {
   /** Joycraft's gate Stop hook goes from .claude/settings.json, and the migration kept no copy of that file. */
   gateHook: boolean;
   /** User files: the old copy comes back (`from`), Joycraft's part goes (`text`), or the file goes (neither). */
-  files: { path: string; from?: string; text?: string }[];
+  files: { path: string; from?: string; text?: string | Buffer }[];
   /** What rollback leaves for the user to know: a file with their later changes. */
   notes: string[];
 }
@@ -28,7 +29,7 @@ export interface RollbackPlan {
 const SETTINGS = '.claude/settings.json';
 const GATE_STATE = '.joycraft/local/gate-hook.json';
 /** The way back from 2.x: the last 1.x release updates the install back to itself. */
-export const BACK_TO_1X = 'npx joycraft@1.14.3 update . --yes (in a project whose package.json sets devEngines.packageManager, use pnpm dlx joycraft@1.14.3 update . --yes). First take `paths.readOnly` and any `council:` section out of joycraft.yaml, because 1.14.3 refuses them';
+export const BACK_TO_1X = 'npx joycraft@1.14.3 update . --yes (in a project whose package.json sets devEngines.packageManager, use pnpm dlx joycraft@1.14.3 update . --yes). First take `paths.readOnly` and any `council:` section out of joycraft.yaml, because its scripts stop on them. An entry that names route-hint.mjs can stay in .claude/settings.json and .codex/hooks.json: it does nothing there, and you can delete it';
 /** Whether the settings text holds the gate Stop hook. */
 function gateHookIn(text: string): boolean {
   let data: any;
@@ -82,33 +83,50 @@ function userFiles(root: string, record: Record07, joycraftYaml?: string): Pick<
     const from = record.installBackup ? join(record.installBackup, 'files', path) : null;
     return from && existsSync(inside(root, from)) ? from : null;
   };
-  const read = (path: string) => readBytes(root, path)?.toString('utf8') ?? null;
-  const keep = (path: string, from: string | null) => notes.push(`${path} has your later changes, so it stays${from ? `; the copy from before is ${from}` : ''}`);
+  const read = (path: string) => readText(root, path);
+  const keep = (path: string, from: string | null, more = '') => notes.push(`${path} has your later changes, so it stays${from ? `; the copy from before is ${from}` : ''}${more}`);
   for (const path of ROUTE_HOOK_PATHS) {
     const from = (path === SETTINGS ? record.settingsBackup : null) ?? copy(path);
     let now: string | null;
     // A linked settings file was never Joycraft's to write.
-    try { now = read(path); } catch { if (from) inside(root, path); notes.push(`${path} is a symbolic link or lies behind one, so it stays as it is`); continue; }
+    try { now = read(path); } catch (error) {
+      if (from) inside(root, path);
+      notes.push(`${/symbolic link/.test((error as Error).message) ? `${path} is a symbolic link or lies behind one` : (error as Error).message}, so it stays as it is`);
+      continue;
+    }
     if (now === null) { if (from) files.push({ path, from }); continue; }
     if (from && onlyJoycraftChanged(now, read(from)!)) {
       gateHook ||= path === SETTINGS && !record.settingsBackup && gateHookIn(now);
       files.push({ path, from });
       continue;
     }
-    let text = now;
-    try { text = withoutJoycraftHooks(now, path); } catch { /* not plain JSON: Joycraft added nothing */ }
+    let text = now; let more = '';
+    try { text = withoutJoycraftHooks(now, path, from ? emptyContainer(read(from)) : undefined); } catch { /* not plain JSON: Joycraft added nothing */ }
+    if (from && path === SETTINGS) {
+      try {
+        const old = withOldHooks(text, read(from)!);
+        if (old !== text) more = '. The hooks of Joycraft 0.7 go back into it';
+        text = old;
+      } catch { more = '. Joycraft cannot put its 0.7 hooks back, because the file is not plain JSON: copy them from there'; }
+    }
     if (text !== now) {
       gateHook ||= path === SETTINGS && gateHookIn(now);
       files.push(!from && hasRouteHook(now) && emptySettings(text) ? { path } : { path, text });
     }
-    if (from) keep(path, from);
+    if (from) keep(path, from, more);
   }
-  const ignore = copy('.gitignore'); const nowIgnore = ignore && read('.gitignore');
-  if (ignore && nowIgnore !== read(ignore)) {
-    const old = read(ignore)!;
+  // As bytes: the file may be in another encoding.
+  const readIgnore = (path: string) => readBytes(root, path)?.toString('latin1') ?? null;
+  const ignore = copy('.gitignore');
+  let nowIgnore: string | null = null;
+  try { nowIgnore = readIgnore('.gitignore'); } catch (error) { if (ignore) throw error; }
+  // The migration made the file: with only Joycraft's lines in it, it goes.
+  if (!ignore && nowIgnore === `${IGNORE_LINES.join('\n')}\n`) files.push({ path: '.gitignore' });
+  if (ignore && nowIgnore !== readIgnore(ignore)) {
+    const old = readIgnore(ignore)!;
     const text = nowIgnore === null ? null : withoutIgnoreLines(nowIgnore, old);
     if (text === null || text === old || text === `${old}\n`) files.push({ path: '.gitignore', from: ignore });
-    else files.push({ path: '.gitignore', text });
+    else files.push({ path: '.gitignore', text: Buffer.from(text, 'latin1') });
   }
   const yaml = joycraftYaml && readBytes(root, 'joycraft.yaml');
   if (yaml) {
@@ -132,6 +150,10 @@ export function planRollback(dir: string, stamp?: string, { force = false } = {}
   }
   const backup = join(BACKUP_ROOT, name);
   const record = migrationRecord(root, backup);
+  // Every source must be there before rollback removes anything.
+  const has = (path: string) => existsSync(inside(root, path));
+  const lost = [...record.moves.map(({ to }) => to), record.settingsBackup, record.installBackup].filter((path): path is string => path !== null && !has(path));
+  if (lost.length) throw new Error(`The backup ${backup} is not complete, so nothing was changed. Missing: ${lost.join(', ')}`);
   const restore: string[] = []; const blocked: string[] = []; const remove: string[] = []; const edited: string[] = [];
   const manifest = readManifest(root);
   for (const file of manifest?.files.filter(payloadEntry) ?? []) {

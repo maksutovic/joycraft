@@ -2,6 +2,7 @@ import { accessSync, constants, existsSync, lstatSync, readdirSync, readFileSync
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { payloadRoot } from './payload.js';
+import { ROUTE_HOOK_PATHS } from './route-hook.js';
 
 // Joycraft 2.0 keeps its work folders in joycraft/ (1.x: docs/). The runtime reads them
 // from joycraft.yaml, and tools outside Joycraft read the same keys with the old docs/
@@ -28,6 +29,8 @@ interface MovePlan { problems: string[]; others: string[] | null }
 interface ConfigModule {
   parseYaml(text: string): Record<string, unknown>;
   readConfig(root: string): { paths: WorkPaths & { readOnly: string[] } };
+  parseConfig(root: string, text: string): { paths: WorkPaths & { readOnly: string[] } };
+  readOnlyRoot(paths: { readOnly: string[] }, file: string, root: string): string | null;
   withPaths(text: string | null, paths: WorkPaths): string;
   defaults: { paths: WorkPaths };
   legacyPaths: WorkPaths;
@@ -46,16 +49,18 @@ function hasQueue(root: string, folder: string): boolean {
 }
 
 /**
- * A project that never had Joycraft: no manifest, no joycraft.yaml, no Joycraft text
- * in its entry files and no spec queue. Its docs/features, docs/archive and
+ * A project that never had Joycraft: no manifest, no marker or runtime command of Joycraft
+ * in its entry files and no spec queue. The word Joycraft, or a joycraft.yaml, is no install. Its docs/features, docs/archive and
  * docs/context are its own, so Joycraft uses joycraft/ and offers no move.
  */
 export function neverHadJoycraft(dir: string, installed: boolean): boolean {
   const root = resolve(dir);
-  if (installed || lstatSync(join(root, CONFIG_FILE), { throwIfNoEntry: false })) return false;
-  const names = (file: string) => { try { return /joycraft/i.test(readFileSync(join(root, file), 'utf8')); } catch { return false; } };
+  if (installed) return false;
+  const names = (file: string) => { try { return /<!--\s*\/?joycraft:managed|\.joycraft\/runtime\//.test(readFileSync(join(root, file), 'utf8')); } catch { return false; } };
   return !names('AGENTS.md') && !names('CLAUDE.md') && !hasQueue(root, 'docs/features') && !hasQueue(root, 'docs/archive');
 }
+
+const reason = (error: unknown) => (error as Error).message.replace(/^joycraft\.yaml:? ?/, '');
 
 const stop = (why: string) => new Error(`${CONFIG_FILE} ${why}. Fix or remove it, then run the command again. Nothing changed.`);
 
@@ -79,26 +84,42 @@ export async function planPaths(dir: string, { fresh = false } = {}): Promise<Pa
   const text = configText(root);
   let plan: PathsPlan;
   try {
-    const current = fresh ? config.defaults.paths : config.readConfig(root).paths;
-    const explicit = (text === null ? {} : (config.parseYaml(text).paths ?? {})) as Record<string, unknown>;
-    if (KEYS.every((key) => typeof explicit[key] === 'string')) return null;
+    const parsed = text === null ? null : config.parseYaml(text).paths;
+    const explicit = (typeof parsed === 'object' && parsed !== null ? parsed : {}) as Record<string, unknown>;
+    if (text !== null && KEYS.every((key) => typeof explicit[key] === 'string')) { config.parseConfig(root, text); return null; }
+    const current = fresh && !KEYS.some((key) => key in explicit) ? config.defaults.paths : config.readConfig(root).paths;
     const paths = { features: current.features, archive: current.archive, context: current.context };
     if (lstatSync(join(root, CONFIG_FILE), { throwIfNoEntry: false })?.isSymbolicLink()) {
       throw new Error(`it is a symbolic link. Add these under "paths:" yourself: ${KEYS.map((key) => `${key}: ${paths[key]}`).join(', ')}`);
     }
+    if (text !== null && !Buffer.from(text).equals(readFileSync(join(root, CONFIG_FILE)))) {
+      throw new Error(`it is not UTF-8 text. Save it as UTF-8, or add these under "paths:" yourself: ${KEYS.map((key) => `${key}: ${paths[key]}`).join(', ')}`);
+    }
     plan = { create: text === null, paths, legacy: same(paths, config.legacyPaths), text: config.withPaths(text, paths) };
-  } catch (error) {
-    const why = (error as Error).message.replace(new RegExp(`^${CONFIG_FILE.replace('.', '\\.')}:? ?`), '');
-    return { error: `${CONFIG_FILE} was not changed: ${why}` };
-  }
+    // The settings must be valid with the new lines too, or every Joycraft command would stop.
+    config.parseConfig(root, plan.text);
+  } catch (error) { return { error: `${CONFIG_FILE} was not changed: ${reason(error)}` }; }
   if (text !== null) try { accessSync(join(root, CONFIG_FILE), constants.W_OK); } catch { throw stop('is write-protected, and it needs the three work folders'); }
   return plan;
+}
+
+/**
+ * The settings an install will run with: `text` is the joycraft.yaml it writes, else the
+ * file there now. `readOnly` lists the host settings files in a read-only folder.
+ */
+export async function checkConfig(dir: string, text?: string): Promise<{ error: string | null; readOnly: string[] }> {
+  const root = resolve(dir);
+  const config = await configModule();
+  try {
+    const { paths } = text === undefined ? config.readConfig(root) : config.parseConfig(root, text);
+    return { error: null, readOnly: paths.readOnly.length ? ROUTE_HOOK_PATHS.filter((path) => config.readOnlyRoot(paths, path, root)) : [] };
+  } catch (error) { return { error: `${CONFIG_FILE} was not changed: ${reason(error)}`, readOnly: [] }; }
 }
 
 /** The plan's lines for joycraft.yaml. */
 export function formatPaths(plan: PathsPlan | { error: string } | null): string[] {
   if (!plan) return [];
-  if ('error' in plan) return [`  ${plan.error}`];
+  if ('error' in plan) return [`  ${plan.error}. Fix this first: install and update stop until then.`.replace(/\.\. /, '. ')];
   const folders = KEYS.map((key) => plan.paths[key]).join(', ');
   const verb = plan.create ? `${CONFIG_FILE} (new) records` : `${CONFIG_FILE} gains paths (backed up); it records`;
   return [plan.legacy || !plan.create
