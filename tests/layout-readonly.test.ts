@@ -95,6 +95,42 @@ describe('paths.readOnly in joycraft.yaml', () => {
   });
 });
 
+describe('default folders with 1.x docs/ present', () => {
+  const load = () => import(join(runtime, 'config.mjs'));
+  it('[AC:layout-context-docs] `context: docs` is a 1.x value, so the other two stay under docs/', async () => {
+    const { readConfig } = await load();
+    const root = project();
+    put(root, 'joycraft.yaml', 'paths:\n  context: docs\n');
+    put(root, 'docs/guide.md', '# Guide\n');
+    expect(readConfig(root).paths).toMatchObject({ features: 'docs/features', archive: 'docs/archive', context: 'docs' });
+  });
+
+  it('[AC:layout-both] with both folder families an open 1.x queue or a 1.x install keeps docs/', async () => {
+    const { readConfig } = await load();
+    const root = project();
+    put(root, 'joycraft/context/a.md', '# A\n');
+    put(root, 'docs/features/billing/notes.md', '# N\n');
+    expect(readConfig(root).paths.features).toBe('joycraft/features');
+    put(root, '.joycraft/installation.json', '{"joycraft":"1.14.3","files":[]}\n');
+    expect(readConfig(root).paths.features).toBe('docs/features');
+    put(root, '.joycraft/installation.json', '{"joycraft":"2.0.0","files":[]}\n');
+    expect(readConfig(root).paths.features).toBe('joycraft/features');
+    put(root, 'docs/features/billing/specs/.joycraft-spec-queue.json', '{}\n');
+    expect(readConfig(root).paths.features).toBe('docs/features');
+    // A path the owner wrote decides before any folder.
+    put(root, 'joycraft.yaml', 'paths:\n  context: joycraft/context\n');
+    expect(readConfig(root).paths.features).toBe('joycraft/features');
+  });
+
+  it('[AC:layout-bom] a byte order mark in joycraft.yaml stays and its paths can be edited', async () => {
+    const { withPaths, parseYaml, legacyPaths, defaults } = await load();
+    const text = '\uFEFFpaths:\r\n  context: docs/context\r\n';
+    const next = withPaths(text, legacyPaths);
+    expect(next.startsWith('\uFEFFpaths:')).toBe(true);
+    expect(parseYaml(withPaths(next, defaults.paths)).paths).toEqual({ features: 'joycraft/features', archive: 'joycraft/archive', context: 'joycraft/context' });
+  });
+});
+
 describe('writers refuse read-only folders', () => {
   /** A branch removes getWidget; a mapped wiki page still names it. */
   function drift() {

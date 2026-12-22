@@ -1,5 +1,5 @@
 import { isMainModule } from './main.mjs';
-import { existsSync, readFileSync, readlinkSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isObject, relativePath, requireValue } from './identity.mjs';
@@ -29,12 +29,29 @@ export const defaults = Object.freeze({
 export const legacyPaths = Object.freeze({ features: 'docs/features', archive: 'docs/archive', context: 'docs/context' });
 export const workKeys = Object.freeze(['features', 'archive', 'context']);
 
-/** The default work folders for `root`: the 1.x docs/ ones when the project has them and no joycraft/ ones. */
+/**
+ * The default work folders for `root`. A path that joycraft.yaml names decides first (`context: docs`
+ * is a 1.x value). Else the folders decide: with both families, docs/ wins while it holds a 1.x spec
+ * queue or a 1.x Joycraft is installed, so an open queue never drops out of sight.
+ */
 export function defaultPaths(root, explicit = {}) {
   const has = folder => existsSync(path.join(root, folder));
-  const current = workKeys.some(key => has(defaults.paths[key]));
-  const legacy = !current && (workKeys.some(key => has(legacyPaths[key])) || Object.values(explicit).some(value => typeof value === 'string' && value.startsWith('docs/')));
-  return { ...(legacy ? legacyPaths : defaults.paths), readOnly: [] };
+  const names = top => Object.values(explicit).some(value => typeof value === 'string' && value.split('/')[0] === top);
+  const choose = () => {
+    if (names('docs')) return true;
+    if (names('joycraft') || !workKeys.some(key => has(legacyPaths[key]))) return false;
+    return !workKeys.some(key => has(defaults.paths[key])) || installedOne(root) || hasQueue(root, legacyPaths.features);
+  };
+  return { ...(choose() ? legacyPaths : defaults.paths), readOnly: [] };
+}
+
+/** True while .joycraft/installation.json records a 1.x version. */
+function installedOne(root) {
+  try { return /^1\./.test(JSON.parse(readFileSync(path.join(root, '.joycraft/installation.json'), 'utf8')).joycraft); } catch { return false; }
+}
+
+function hasQueue(root, features) {
+  try { return readdirSync(path.join(root, features)).some(name => existsSync(path.join(root, features, name, 'specs/.joycraft-spec-queue.json'))); } catch { return false; }
 }
 
 function scalar(text, line) {
@@ -202,7 +219,12 @@ function readTests(parsed) {
 export function readConfig(root = process.cwd()) {
   const file = path.join(root, configFile);
   if (!existsSync(file)) return { source: null, ...structuredClone(defaults), paths: defaultPaths(root) };
-  const parsed = parseYaml(readFileSync(file, 'utf8'));
+  return parseConfig(root, readFileSync(file, 'utf8'));
+}
+
+/** The settings in `text`, a joycraft.yaml for the project at `root`. Throws on the first one that is not valid. */
+export function parseConfig(root, text) {
+  const parsed = parseYaml(text);
   requireValue(isObject(parsed), `${configFile} must be a map of settings`);
   for (const [section, value] of Object.entries(parsed)) {
     requireValue(Object.hasOwn(known, section), `${configFile}: unknown section ${section}; known sections are ${Object.keys(known).join(', ')}`);
@@ -287,6 +309,8 @@ function readOnlyFolders(value, work) {
  * result is parsed again, so a file this cannot edit safely throws instead.
  */
 export function withPaths(text, paths) {
+  // A byte order mark belongs to the file, not to its first key.
+  if (text?.startsWith('\uFEFF')) return `\uFEFF${withPaths(text.slice(1), paths)}`;
   const keys = workKeys.map(key => `${key}: ${paths[key]}`);
   if (text == null || text.trim() === '') {
     return ['# joycraft.yaml: project settings for Joycraft. This file is yours. Every setting',
