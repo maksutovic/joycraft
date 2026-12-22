@@ -8,7 +8,7 @@ import { isObject, parseJson, requireValue } from './identity.mjs';
 import { namesCommand } from './queue-check.mjs';
 import { reviewLoopRange } from './review-tools.mjs';
 import { projectStatus } from './status.mjs';
-import { managedState } from './wiring.mjs';
+import { blockFinding, managedState } from './wiring.mjs';
 import { listWorktrees } from './worktrees.mjs';
 
 // A sweep for stale project knowledge. Every check is deterministic: files,
@@ -279,6 +279,8 @@ export const checkList = [
   ['gate-rule', 'report', 'An entry-file line outside a table that names the recorded tests.gate or tests.full command'],
   ['codex-bytes', 'report', 'AGENTS.md files from the root to one folder over 32,768 bytes, the Codex limit'],
   ['managed-block', 'mechanical', "Joycraft's AGENTS.md block differs from entry-check.mjs block"],
+  ['loose-joycraft-lines', 'mechanical', "Joycraft 1.x's own lines in AGENTS.md with no markers"],
+  ['entry-file-linked', 'report', "AGENTS.md is a symbolic link and Joycraft's lines in it are not current; the owner decides"],
   ['managed-block-ambiguous', 'report', "Joycraft's AGENTS.md markers cannot be edited safely; the owner decides"],
   ['import', 'report', 'An @path line in an entry file (not @AGENTS.md in CLAUDE.md), or AGENTS.override.md'],
   ['orphan', 'report', 'A context page that nothing links to'],
@@ -440,11 +442,8 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
   // managed-block: Joycraft's own lines in AGENTS.md are the block that this version generates.
   // A file with no Joycraft line at all is the wiring check's finding.
   if (parsed.has('AGENTS.md')) {
-    const block = managedState(parsed.get('AGENTS.md').text);
-    const command = '`node .joycraft/runtime/entry-check.mjs block`';
-    if (block.state === 'changed' && block.ambiguous) findings.push({ check: 'managed-block-ambiguous', path: 'AGENTS.md', line: block.line, detail: `Update does not change Joycraft's block: ${block.reason}.`, fix: `Do not edit or replace the markers unattended. Show the owner the block and the output of ${command}, and replace it only on their yes.` });
-    if (block.state === 'changed' && !block.ambiguous) findings.push({ check: 'managed-block', path: 'AGENTS.md', line: block.line, detail: "Joycraft's block differs from the one this version generates.", fix: `Replace the block with the output of ${command}.` });
-    if (block.state === 'loose') findings.push({ check: 'managed-block', path: 'AGENTS.md', line: block.line, detail: "Joycraft's lines are loose text, not the managed block.", fix: `Replace those lines with the output of ${command}.` });
+    const block = blockFinding(root, parsed.get('AGENTS.md').text);
+    if (block && !block.advice) findings.push(block.finding);
   }
   // import: `@path` imports and AGENTS.override.md work in one host only.
   for (const file of entries) {

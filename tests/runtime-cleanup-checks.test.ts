@@ -36,7 +36,9 @@ describe('cleanup lists its own checks', () => {
     const printed = lines.map(line => line.split('\t')[0]);
     expect(new Set(printed).size).toBe(printed.length);
     const source = readFileSync(cleanup, 'utf8');
-    const emitted = new Set([...source.matchAll(/check: '([a-z-]+)'/g)].map(match => match[1]));
+    // The findings about Joycraft's block come from wiring.mjs; its doubt is advice, which cleanup drops.
+    const block = [...readFileSync(join(runtimeDir, 'wiring.mjs'), 'utf8').matchAll(/found\('([a-z-]+)'/g)].filter(match => match[1] !== 'managed-block-doubt');
+    const emitted = new Set([...source.matchAll(/check: '([a-z-]+)'/g), ...block].map(match => match[1]));
     expect([...printed].sort()).toEqual([...emitted].sort());
   });
 
