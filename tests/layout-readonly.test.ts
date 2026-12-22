@@ -1,4 +1,5 @@
 import { execFile, execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { promisify } from 'node:util';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -564,6 +565,79 @@ describe('the move is all or nothing', () => {
     save(other, 'init');
     git(other, 'mv', 'docs/context', 'joycraft/context');
     expect((await node(other, 'layout.mjs', 'move')).stdout).toMatch(/joycraft\/context exists and docs\/context does not: an earlier move may have stopped halfway/);
+    // Both messages, followed as printed, end in a finished move.
+    git(other, 'mv', 'joycraft/context', 'docs/context');
+    const again = await node(other, 'layout.mjs', 'move', '--yes');
+    expect(again.status, again.stderr).toBe(0);
+    save(root, 'init');
+    mkdirSync(join(root, 'joycraft'), { recursive: true });
+    const steps = [...plan.stdout.matchAll(/move (docs\/\w+) to (joycraft\/\w+) with git mv/g)];
+    expect(steps.length).toBeGreaterThan(0);
+    for (const [, from, to] of steps) git(root, 'mv', from, to);
+    expect((await node(root, 'layout.mjs', 'move')).stdout).toContain('Nothing to move');
+  });
+
+  it('[AC:layout-branch] a feature open on another branch stops the move; merged after a move, the gate still sees it and the advice ends clean', async () => {
+    const root = docs({ 'docs/guide.md': '# Guide\n' });
+    save(root, 'init');
+    git(root, 'checkout', '-q', '-b', 'feat');
+    const queue = 'docs/features/y/specs/.joycraft-spec-queue.json';
+    const decision = JSON.stringify({ schemaVersion: 1, kind: 'legacy', queuePath: queue, statement: 'Accept it.', statedAt: '2026-11-21T00:00:00Z', specs: [1], reason: 'Before the gates.' });
+    const write = (more: object) => put(root, queue, JSON.stringify({ schemaVersion: 1, feature: 'y', specs: [{ id: 1, file: '01-a.md', status: 'done', mode: 'batch', depends_on: [], verification: { inputs: [] }, ...more }] }, null, 2));
+    put(root, 'docs/features/y/brief.md', '# Brief\n');
+    put(root, 'docs/features/y/specs/01-a.md', '---\nid: 1\nstatus: done\n---\n# A\n');
+    put(root, 'docs/features/y/specs/legacy.json', decision);
+    write({});
+    save(root, 'feat: y');
+    git(root, 'checkout', '-q', 'main');
+    put(root, 'src/main.js', '1\n');
+    await refuses(root, /These branches have an open spec queue in docs\/features: feat\. Archive each feature on its branch and merge it first/);
+    // The branch of another clone: nobody saw it, so the move ran.
+    git(root, 'branch', '-m', 'feat', 'hidden');
+    const tip = git(root, 'rev-parse', 'hidden');
+    git(root, 'branch', '-D', 'hidden');
+    const moved = await node(root, 'layout.mjs', 'move', '--yes');
+    expect(moved.status, moved.stderr).toBe(0);
+    save(root, 'move');
+    git(root, 'branch', 'feat', tip);
+    git(root, 'merge', '-q', '--no-edit', 'feat');
+    const gate = await node(root, 'gate.mjs', 'check');
+    expect(gate.status).toBe(2);
+    expect(gate.stderr).toContain('docs/features/y/specs/01-a.md) is done with no accepted report');
+    const close = ['--feature', 'y', '--session', 's1', '--context'];
+    const lost = await node(root, 'close.mjs', ...close, 'joycraft/context/a.md');
+    expect(lost.stderr).toContain('docs/features/y was brought back by a branch from before the folder move');
+    const plan = await node(root, 'layout.mjs', 'move');
+    expect(plan.stdout).toContain('It holds a feature with a spec queue: y.');
+    expect(plan.stdout).not.toContain('git mv');
+    // As printed: archive on that branch, then merge again.
+    git(root, 'checkout', '-q', 'feat');
+    write({ ownerAcceptance: { path: 'docs/features/y/specs/legacy.json', sha256: createHash('sha256').update(decision).digest('hex'), legacy: true } });
+    save(root, 'accept');
+    const closed = await node(root, 'close.mjs', ...close, 'docs/context/a.md');
+    expect(closed.status, closed.stderr).toBe(0);
+    git(root, 'checkout', '-q', 'main');
+    git(root, 'merge', '-q', '--no-edit', 'feat');
+    expect(existsSync(join(root, queue))).toBe(false);
+    expect((await node(root, 'gate.mjs', 'check')).status).toBe(0);
+    expect((await node(root, 'layout.mjs', 'move')).stdout).toContain('Nothing to move');
+  });
+
+  it('[AC:layout-lists] the preview lists HTML pages with a relative link the move breaks, and files Git ignores only at the old place', async () => {
+    const root = docs({ 'docs/guide.html': '<img src="context/look.png"><a href="https://x.dev/context/">w</a>\n', 'docs/plain.html': '<a href="guide.html">g</a>\n',
+      'docs/context/page.html': '<a href="../guide.html">g</a>\n', 'docs/context/look.png': 'png\n',
+      '.gitignore': 'docs/context/secret.txt\n*.log\n', 'docs/context/.gitignore': 'local.txt\n' });
+    save(root, 'init');
+    for (const file of ['secret.txt', 'run.log', 'local.txt']) put(root, `docs/context/${file}`, 'x\n');
+    const plan = await node(root, 'layout.mjs', 'move');
+    expect(plan.status, plan.stderr).toBe(0);
+    expect(plan.stdout).toMatch(/^ {4}docs\/guide\.html$/m);
+    expect(plan.stdout).toMatch(/^ {4}joycraft\/context\/page\.html$/m);
+    expect(plan.stdout).not.toContain('plain.html');
+    expect(plan.stdout).toMatch(/Git ignores 1 file\(s\) now, but not at the new place\. .*: joycraft\/context\/secret\.txt$/m);
+    expect((await node(root, 'layout.mjs', 'move', '--yes')).status).toBe(0);
+    expect(git(root, 'status', '--porcelain', '--untracked-files=all')).toContain('?? joycraft/context/secret.txt');
+    expect(git(root, 'status', '--porcelain', '--untracked-files=all')).not.toMatch(/run\.log|local\.txt/);
   });
 
   it('[AC:layout-prefix] files that only share the prefix keep their paths, and links to them from moved pages still work', async () => {

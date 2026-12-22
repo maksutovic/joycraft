@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { configFile, defaults, legacyPaths, parseConfig, readConfig, readOnlyRoot, withPaths, workKeys } from './config.mjs';
+import { ignoredPaths } from './close.mjs';
 import { isObject, parseJson, requireValue } from './identity.mjs';
 import { contextMap, linkDefinitions, readableLines, rowTargets } from './wiring.mjs';
 
@@ -62,6 +63,19 @@ function rewrite(text, moves) {
 /** True when `text` names a moved folder with backslashes (`docs\\context`). The move never rewrites those: it lists the file. */
 const backslashed = (text, moves) => moves.some(({ from, fold }) => new RegExp(`(?<![\\p{L}\\p{N}_-])${from.split('/').map(escape).join('\\\\{1,2}')}(?![\\p{L}\\p{N}_-])${from.includes('/') ? '' : '(?=\\\\)'}`, fold ? 'iu' : 'u').test(text));
 
+/** True when a relative `src` or `href` in a page would lead nowhere after the move. The move never rewrites HTML: it lists the file. */
+function htmlBroken(root, file, text, moves) {
+  if (!/\.(?:md|html?)$/i.test(file)) return false;
+  const folder = path.posix.dirname(movedPath(file, moves));
+  return [...text.matchAll(/\b(?:src|href)\s*=\s*(["'])([^"'#?]+)/gi)].some(([, , link]) => {
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(link)) return false;
+    let name = link;
+    try { name = decodeURI(link); } catch { /* read it as written */ }
+    const target = path.posix.join(path.posix.dirname(file), name);
+    return !target.startsWith('..') && existsSync(path.join(root, target)) && path.posix.join(folder, name) !== movedPath(target, moves);
+  });
+}
+
 /**
  * The project's other files that name a moved folder (code, tests, tool settings, other docs).
  * The move leaves them alone (in a page it does rewrite, a path with backslashes), so the person must see them before the yes. Left out: Joycraft's own
@@ -71,7 +85,7 @@ function references(root, config, moves, handled) {
   const forms = from => [from, ...(from.includes('/') ? [from.replaceAll('/', '\\'), from.replaceAll('/', '\\\\')] : [])];
   const named = git(root, ['grep', '-lIzF', '--untracked', ...(moves.some(move => move.fold) ? ['-i'] : []), ...moves.flatMap(move => forms(move.from)).flatMap(form => ['-e', form]), '--', '.'], [1]);
   // A page can also reach a moved folder by a relative link that does not spell its path.
-  const pages = git(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', '*.md', '*.MD']);
+  const pages = git(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ':(icase)*.md', ':(icase)*.html', ':(icase)*.htm']);
   if (named === null || pages === null) return null;
   const found = [...new Set([...named.split('\0'), ...pages.split('\0')])];
   let installed = {};
@@ -81,7 +95,7 @@ function references(root, config, moves, handled) {
     if (!file || !existsSync(path.join(root, file)) || lstatSync(path.join(root, file)).isSymbolicLink() || own.has(file)
       || /^\.joycraft(?:-backups)?\//.test(file) || file.startsWith(`${config.paths.archive}/`)) return false;
     const text = readFileSync(path.join(root, file), 'utf8');
-    return backslashed(text, moves) || (!handled.has(file) && (/\.md$/i.test(file) ? updated(root, file, text, moves) : rewrite(text, moves)).lines > 0);
+    return backslashed(text, moves) || htmlBroken(root, file, text, moves) || (!handled.has(file) && (/\.md$/i.test(file) ? updated(root, file, text, moves) : rewrite(text, moves)).lines > 0);
   })
     .map(file => readOnlyRoot(config.paths, file, root) ? `${file} (read-only: the owner edits it)` : movedPath(file, moves)).sort();
 }
@@ -173,6 +187,23 @@ function mapTargets(root) {
     .map(target => existsSync(path.join(root, target)) ? target : null);
 }
 
+/** The feature folders under `home` that hold a spec queue. */
+function queuesIn(root, home) {
+  const folder = path.join(root, home);
+  return lstat(folder)?.isDirectory() ? readdirSync(folder).filter(name => existsSync(path.join(folder, name, queueName))) : [];
+}
+
+/** Files that Git ignores by a rule for the old place only: after the move `git add` would take them. A rule inside the folder moves with it. */
+function exposedFiles(root, moves) {
+  return moves.filter(move => move.exists).flatMap(({ from, to }) => {
+    const files = (git(root, ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--', from]) ?? '').split('\0').filter(Boolean);
+    const outside = ignoredPaths(root, files).filter(({ rule }) => !rule.startsWith(`${from}/`)).map(item => item.path);
+    const place = file => to + file.slice(from.length);
+    const kept = new Set(ignoredPaths(root, outside.map(place)).map(item => item.path));
+    return outside.map(place).filter(file => !kept.has(file));
+  });
+}
+
 /** What the move does, and why it cannot run (`problems`). Writes nothing. `edits` holds each file's bytes before and its text after. */
 export function planMove(root) {
   const config = readConfig(root);
@@ -181,7 +212,7 @@ export function planMove(root) {
   const paths = Object.fromEntries(workKeys.map(key => [key, target[key]]));
   // joycraft.yaml names the new folder, but only the old one is there: a move stopped halfway, or the old one is the project's.
   const unfinished = config.source === null ? [] : workKeys.filter(key => config.paths[key] === target[key] && !lstat(path.join(root, target[key])) && existsSync(path.join(root, legacyPaths[key])))
-    .map(key => ({ key, from: legacyPaths[key], to: target[key] }));
+    .map(key => ({ key, from: legacyPaths[key], to: target[key], queued: key === 'features' ? queuesIn(root, legacyPaths[key]) : [] }));
   if (!moves.length) return { moves, files: [], others: [], problems: [], paths, edits: [], unfinished };
   const problems = [];
   const real = place => { try { return realpathSync.native(path.join(root, place)); } catch { return null; } };
@@ -190,15 +221,19 @@ export function planMove(root) {
     if (taken) problems.push(taken);
     else if (lstat(path.join(root, move.to))) {
       problems.push(move.exists ? `${move.to} already exists; move or merge it by hand first.`
-        : `${move.to} exists and ${move.from} does not: an earlier move may have stopped halfway. Check git status, then set paths.${move.key} in ${configFile} to the folder that holds your files.`);
+        : `${move.to} exists and ${move.from} does not: an earlier move may have stopped halfway. Check git status, move ${move.to} back to ${move.from}, then run this again.`);
     }
     const source = notPlain(root, move.from);
     if (source) problems.push(source);
     if (readOnlyRoot(config.paths, move.to, root)) problems.push(`${move.to} is in a read-only folder (paths.readOnly).`);
   }
-  const features = path.join(root, config.paths.features);
-  const queued = lstat(features)?.isDirectory() ? readdirSync(features).filter(name => existsSync(path.join(features, name, queueName))) : [];
+  const queued = queuesIn(root, config.paths.features);
   if (queued.length) problems.push(`These features have a spec queue, which records file paths: ${queued.join(', ')}. Archive them at session end first.`);
+  // A merge after the move would bring such a queue back in the old folder, with the old paths in it.
+  const branches = (git(root, ['for-each-ref', '--no-merged=HEAD', '--format=%(refname:short)%09%(symref)', 'refs/heads', 'refs/remotes']) ?? '').split('\n')
+    .filter(line => line.endsWith('\t')).map(line => line.trim())
+    .filter(ref => (git(root, ['ls-tree', '-r', '--name-only', ref, '--', config.paths.features]) ?? '').split('\n').some(file => file.endsWith(`/${queueName}`)));
+  if (branches.length) problems.push(`These branches have an open spec queue in ${config.paths.features}: ${branches.join(', ')}. Archive each feature on its branch and merge it first. If nobody needs a branch any more, ask the user what to do with it.`);
   const moved = moves.map(({ from, to, fold }) => ({ from, to, fold }));
   const broken = brokenLinks(root, moved);
   if (broken.length) problems.push(`The move would break ${broken.length === 1 ? 'this symbolic link' : 'these symbolic links'}: ${broken.slice(0, 5).join(', ')}${broken.length > 5 ? ', …' : ''}. Change or remove ${broken.length === 1 ? 'it' : 'them'} first.`);
@@ -232,7 +267,7 @@ export function planMove(root) {
     if (lines) files.push({ path: movedPath(file, moved), lines });
   }
   const others = references(root, config, moved, new Set([...entryFiles, configFile, ...pages]));
-  return { moves, files, others, problems: [...new Set(problems)], paths, edits, unfinished };
+  return { moves, files, others, exposed: exposedFiles(root, moves), problems: [...new Set(problems)], paths, edits, unfinished };
 }
 
 const listLimit = 40;
@@ -256,9 +291,10 @@ function otherLines(others, features) {
 
 /** The plan as lines a person reads. */
 export function formatMove(plan) {
-  const unfinished = (plan.unfinished ?? []).flatMap(({ key, from, to }) => [
+  const unfinished = (plan.unfinished ?? []).flatMap(({ from, to, queued }) => [
     `${configFile} says ${to}, which does not exist, but ${from} does.`,
-    `  If ${from} is Joycraft's, an earlier move stopped halfway: set paths.${key} to ${from} in ${configFile}, then run this again. If it is your own folder, leave it.`,
+    queued.length ? `  It holds a feature with a spec queue: ${queued.join(', ')}. A branch from before the move brought it back. Do not move it, because the queue records its paths. Archive it on that branch as it was before the merge, then merge again.`
+      : `  If an earlier move stopped halfway, move ${from} to ${to} with git mv (make the folder ${path.posix.dirname(to)} first), then run this again. If ${from} is your own folder, leave it.`,
   ]);
   if (!plan.moves.length) return unfinished.length ? unfinished : ['Joycraft\'s folders are already in joycraft/. Nothing to move.'];
   return [
@@ -272,6 +308,7 @@ export function formatMove(plan) {
       `  Not changed: ${plan.others.length} other file(s) also name the old folders. Show the user this list, and edit them only on their yes:`,
       ...otherLines(plan.others, plan.paths.features).map(file => `    ${file}`),
     ] : []),
+    ...(plan.exposed?.length ? [`  Git ignores ${plan.exposed.length} file(s) now, but not at the new place. Add an ignore rule for them before you commit: ${plan.exposed.slice(0, 10).join(', ')}${plan.exposed.length > 10 ? ', …' : ''}`] : []),
     '  Archived features keep their old paths: they are history. Nothing is committed.',
     ...plan.problems.map(problem => `  Cannot move: ${problem}`),
   ];
