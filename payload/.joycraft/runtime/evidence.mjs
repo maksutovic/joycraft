@@ -194,7 +194,7 @@ export function revision(root) {
   let commit;
   try { commit = read(['rev-parse', '--verify', '-q', 'HEAD^{commit}']).trim(); } catch { return { commit: null, dirty: false }; }
   let dirty = null;
-  try { dirty = read(['status', '--porcelain']).trim() !== ''; } catch { /* git cannot say: null, never a claimed clean tree */ }
+  try { dirty = read(['status', '--porcelain', '--untracked-files=normal']).trim() !== ''; } catch { /* git cannot say: null, never a claimed clean tree */ }
   return { commit: /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(commit) ? commit : null, dirty };
 }
 
@@ -377,7 +377,7 @@ function preparePatch(root, patch) {
   refuse(relativePath(patch) && existsSync(path.join(root, patch)), `--patch needs an existing project-relative patch file: ${patch}`);
   const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   let status;
-  try { status = git(['status', '--porcelain']); } catch { throw refusal('--patch needs a Git working tree'); }
+  try { status = git(['status', '--porcelain', '--untracked-files=normal']); } catch { throw refusal('--patch needs a Git working tree'); }
   refuse(status.trim() === '', `--patch refuses a dirty tree; commit or remove these changes first:\n${status.trimEnd()}`);
   // A project in a repository subfolder: Git paths are from the repository top, and
   // git apply run here skips paths outside the subfolder without a word, so list them from the top.

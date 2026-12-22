@@ -153,6 +153,10 @@ archive readiness.
 - In a read-only folder, `status.mjs --fix` reports the drift and writes nothing.
 - Closing a feature prints each deferred reviewer finding in full, and
   counts them in its first line. It names specs accepted without a PASS review.
+  A finding you accepted with a spec, or one from before a reopen, prints as
+  `Open at review`, because Joycraft does not record whether a later spec fixed it.
+- The push check no longer refuses a line of `=` signs, or comments in `tsconfig.json`,
+  `jsconfig.json` and `.vscode/` files.
 - A changed review report in another feature is a note at close, not a stop. A report
   whose only change is Windows line endings still counts as accepted.
 - A `seen:` line counts only for an image, PDF or HTML file. Close names new files it
