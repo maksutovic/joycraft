@@ -254,6 +254,40 @@ describe('install and update write the folders; the move is opt-in', () => {
     expect((await jc(other, 'update', '.', '--plan')).stdout).not.toContain('Optional move');
   });
 
+  it('[AC:layout-move-links] the move finds `../` paths and keeps relative links working in both directions', async () => {
+    const root = project();
+    put(root, 'AGENTS.md', '# App\n\n[a](./docs/context/a.md)\n');
+    put(root, 'joycraft.yaml', 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n');
+    put(root, 'docs/context/a.md', '# A\n\n[guide](../guides/g.md#top) [b](b.md) [root](../../README.md) [brief](../features/x/brief.md) [gone](../nope.md) [web](https://x.dev/docs/a.md)\n');
+    put(root, 'docs/context/b.md', '# B\n');
+    put(root, 'docs/features/x/brief.md', '# X\n\n[guide](../../guides/g.md)\n');
+    put(root, 'docs/guides/g.md', '# G\n\n[a](../context/a.md)\n');
+    put(root, 'README.md', '# R\n\n[guide](docs/guides/g.md)\n');
+    put(root, 'tests/a.test.ts', "read(new URL('../docs/context/a.md', import.meta.url));\n");
+    put(root, 'src/vendor.ts', "read('vendor/docs/context/a.md');\n");
+    save(root, 'init');
+    const moved = await node(root, 'layout.mjs', 'move', '--yes');
+    expect(moved.status, moved.stderr).toBe(0);
+    expect(read(root, 'AGENTS.md')).toContain('[a](joycraft/context/a.md)');
+    expect(read(root, 'joycraft/context/a.md')).toContain('[guide](../../docs/guides/g.md#top) [b](b.md) [root](../../README.md) [brief](../features/x/brief.md) [gone](../nope.md) [web](https://x.dev/docs/a.md)');
+    expect(moved.stdout).toContain('Not changed: 3 other file(s)');
+    expect(moved.stdout).toContain('    docs/guides/g.md\n    tests/a.test.ts\n    joycraft/features/x/brief.md\n');
+  });
+
+  it('[AC:layout-move-long] a long list of other files is shown as folders with counts', async () => {
+    const root = project();
+    put(root, 'joycraft.yaml', 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n');
+    put(root, 'docs/context/a.md', '# A\n');
+    for (let index = 0; index < 45; index += 1) put(root, `docs/notes/old/${index}.md`, 'See docs/context/a.md\n');
+    for (let index = 0; index < 6; index += 1) put(root, `docs/features/x/${index}.md`, 'See docs/context/a.md\n');
+    put(root, 'README.md', 'See docs/context/a.md\n');
+    save(root, 'init');
+    const plan = await node(root, 'layout.mjs', 'move');
+    expect(plan.status, plan.stderr).toBe(0);
+    expect(plan.stdout).toContain('Not changed: 52 other file(s)');
+    expect(plan.stdout).toContain('    README.md\n    docs/notes/ (45 file(s))\n    joycraft/features/ (6 file(s) of feature records)\n');
+  });
+
   it('[AC:layout-move-queue] the move refuses while a feature has a spec queue', async () => {
     const root = project();
     put(root, 'docs/features/x/specs/.joycraft-spec-queue.json', '{}\n');

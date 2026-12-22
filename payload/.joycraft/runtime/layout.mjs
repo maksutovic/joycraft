@@ -41,7 +41,7 @@ function rewrite(text, moves) {
   let lines = 0;
   const next = text.split('\n').map(line => {
     let changed = line;
-    for (const { from, to } of moves) changed = changed.replace(new RegExp(`(?<![\\w./-])${escape(from)}(?![\\w-])`, 'g'), to);
+    for (const { from, to } of moves) changed = changed.replace(new RegExp(`(?<![\\w./-])((?:\\.{1,2}/)*)${escape(from)}(?![\\w-])`, 'g'), (_, up) => up + to);
     if (changed !== line) lines += 1;
     return changed;
   }).join('\n');
@@ -54,15 +54,48 @@ function rewrite(text, moves) {
  * installed files, archived history and Git-ignored files. Null without Git: not checked.
  */
 function references(root, config, moves, handled) {
-  const found = git(root, ['grep', '-lIzF', '--untracked', ...moves.flatMap(move => ['-e', move.from]), '--', '.'], [1]);
-  if (found === null) return null;
+  const named = git(root, ['grep', '-lIzF', '--untracked', ...moves.flatMap(move => ['-e', move.from]), '--', '.'], [1]);
+  // A page can also reach a moved folder by a relative link that does not spell its path.
+  const pages = git(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', '*.md', '*.MD']);
+  if (named === null || pages === null) return null;
+  const found = [...new Set([...named.split('\0'), ...pages.split('\0')])];
   let installed = {};
   try { installed = JSON.parse(readFileSync(path.join(root, '.joycraft/installation.json'), 'utf8')).files ?? {}; } catch { /* not installed by the CLI */ }
   const own = new Set(Array.isArray(installed) ? installed.map(file => file.path ?? file) : Object.keys(installed));
-  return found.split('\0').filter(file => file && !handled.has(file) && !own.has(file)
+  return found.filter(file => file && existsSync(path.join(root, file)) && !lstatSync(path.join(root, file)).isSymbolicLink() && !handled.has(file) && !own.has(file)
     && !/^\.joycraft(?:-backups)?\//.test(file) && !file.startsWith(`${config.paths.archive}/`)
-    && rewrite(readFileSync(path.join(root, file), 'utf8'), moves).lines).sort()
-    .map(file => readOnlyRoot(config.paths, file) ? `${file} (read-only: the owner edits it)` : file);
+    && (/\.md$/i.test(file) ? updated(root, file, readFileSync(path.join(root, file), 'utf8'), moves) : rewrite(readFileSync(path.join(root, file), 'utf8'), moves)).lines)
+    .map(file => readOnlyRoot(config.paths, file) ? `${file} (read-only: the owner edits it)` : movedPath(file, moves)).sort();
+}
+
+/** Where a project path sits after the move. */
+function movedPath(file, moves) {
+  const move = moves.find(({ from }) => file === from || file.startsWith(`${from}/`));
+  return move ? move.to + file.slice(move.from.length) : file;
+}
+
+/**
+ * A page's text with each relative Markdown link that the move would break pointed at its target's
+ * new place: `../guides/a.md` in a page that moves, or `context/a.md` in a page that stays.
+ */
+function relink(root, page, text, moves) {
+  const folder = path.posix.dirname(movedPath(page, moves));
+  return text.replace(/(\]\(<?)([^)\s#<>]+)/g, (whole, open, link) => {
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(link)) return whole;
+    const target = path.posix.join(path.posix.dirname(page), link);
+    if (target.startsWith('..') || !existsSync(path.join(root, target))) return whole;
+    const wanted = movedPath(target, moves);
+    if (path.posix.join(folder, link) === wanted) return whole;
+    return open + (path.posix.relative(folder, wanted) || '.');
+  });
+}
+
+const changedLines = (before, after) => { const next = after.split('\n'); return before.split('\n').filter((line, index) => line !== next[index]).length; };
+
+/** The text a page has after the move, and the number of its lines that change. */
+function updated(root, page, text, moves) {
+  const next = rewrite(relink(root, page, text, moves), moves).text;
+  return { text: next, lines: changedLines(text, next) };
 }
 
 /** What the move does, and why it cannot run (`problems`). Writes nothing. */
@@ -84,17 +117,36 @@ export function planMove(root) {
   for (const file of ['AGENTS.md', 'CLAUDE.md', configFile]) {
     const text = existsSync(path.join(root, file)) ? readFileSync(path.join(root, file), 'utf8') : null;
     if (text === null) continue;
-    const { lines } = rewrite(text, moved);
+    const { lines } = file === configFile ? rewrite(text, moved) : updated(root, file, text, moved);
     if (lines) files.push({ path: file, lines });
   }
   const context = moves.find(move => move.key === 'context');
   for (const page of markdown(root, config.paths.context)) {
-    const { lines } = rewrite(readFileSync(path.join(root, page), 'utf8'), moved);
+    const { lines } = updated(root, page, readFileSync(path.join(root, page), 'utf8'), moved);
     if (lines) files.push({ path: context ? `${context.to}${page.slice(context.from.length)}` : page, lines });
   }
   const handled = new Set(['AGENTS.md', 'CLAUDE.md', configFile, ...markdown(root, config.paths.context)]);
   const others = moves.length ? references(root, config, moved, handled) : [];
   return { moves, files, others, problems, paths: { ...Object.fromEntries(workKeys.map(key => [key, target[key]])) } };
+}
+
+const listLimit = 40;
+
+/** The other files, one per line; a long list becomes folders with counts, so a person can read it. */
+function otherLines(others, features) {
+  const records = others.filter(file => file.startsWith(`${features}/`));
+  const rest = others.filter(file => !records.includes(file));
+  const folders = new Map();
+  for (const file of rest) {
+    const key = file.includes('/') ? `${file.split('/').slice(0, -1).slice(0, 2).join('/')}/` : file;
+    folders.set(key, (folders.get(key) ?? 0) + 1);
+  }
+  return [
+    ...(rest.length > listLimit
+      ? [...folders].map(([folder, count]) => folder.endsWith('/') ? `${folder} (${count} file(s))` : folder)
+      : rest),
+    ...(records.length > 5 ? [`${features}/ (${records.length} file(s) of feature records)`] : records),
+  ];
 }
 
 /** The plan as lines a person reads. */
@@ -108,7 +160,7 @@ export function formatMove(plan) {
     ...(plan.others === null ? ['  Not checked (no Git repository): other files that name the old folders.'] : []),
     ...(plan.others?.length ? [
       `  Not changed: ${plan.others.length} other file(s) also name the old folders. Show the user this list, and edit them only on their yes:`,
-      ...plan.others.map(file => `    ${file}`),
+      ...otherLines(plan.others, plan.paths.features).map(file => `    ${file}`),
     ] : []),
     '  Archived features keep their old paths: they are history. Nothing is committed.',
     ...plan.problems.map(problem => `  Cannot move: ${problem}`),
@@ -128,7 +180,7 @@ export function applyMove(root) {
     const local = path.join(root, file);
     if (!existsSync(local)) continue;
     const before = readFileSync(local, 'utf8');
-    const { text, lines } = rewrite(before, moved);
+    const { text, lines } = updated(root, file, before, moved);
     if (lines) writeFileSync(local, text);
   }
   const yaml = existsSync(path.join(root, configFile)) ? readFileSync(path.join(root, configFile), 'utf8') : null;

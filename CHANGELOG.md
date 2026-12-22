@@ -137,7 +137,8 @@ archive readiness.
   `layout.mjs move --decline` stops the offer. The move refuses while a feature
   has a spec queue, and update does not offer it then. The preview also lists
   the other files that name the old folders, for example tests and tool
-  settings. The move does not change those files.
+  settings. The move does not change those files. In the context pages that move,
+  relative links to pages that stay are updated.
 - `paths.readOnly` in `joycraft.yaml` lists folders that people keep by hand,
   for example `[Wiki]`. Joycraft reads and maps their pages. It never edits,
   moves or deletes them: tidy and cleanup report a stale page there for the
