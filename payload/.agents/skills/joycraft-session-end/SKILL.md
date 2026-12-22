@@ -48,10 +48,10 @@ frontmatter, lists features ready to archive) and
 `node .joycraft/runtime/gate.mjs check`. Do each gate message's step; tell
 the user any you could not clear. Ask the user only open decisions and status
 `questions` (findings rule: `$joycraft-verify`); report its `deferred`
-entries as follow-ups for later, with no question. Record each answer with
+entries as follow-ups, with no question. Record each answer with
 `node .joycraft/runtime/follow-ups.mjs`: a decision in the brief, then
 `--decided`; a requested change in a new spec or the held spec, then
-`--fixed` once done; a "no" as `--dismissed` with the user's words. Never
+`--fixed` once done; a "no" as `--dismissed` with the user's words and `--risk`. Never
 archive a feature whose question the user asked to wait.
 
 When an `UNVERIFIED` review names only an environment condition, record it and

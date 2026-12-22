@@ -12,6 +12,8 @@ import { briefDecisionRecords, featureFolderMatches, isObject, localPath, parseJ
 // is not done: an archived queue cites paths that have since moved.
 
 const nextStep = 'Add it to the brief as an open decision and ask the user now.';
+// The decision is in the brief already: often the user has answered, and only the brief does not say so yet.
+const openStep = "If the user has answered it, save the answer in the brief in the user's words, also when it fits none of the options, and set the status to clarified. If not, ask the user now.";
 // A gate in a spec is the decomposer's to fix, not a question for the user.
 const gateNextStep = "Use the spec's own test command instead.";
 
@@ -343,7 +345,7 @@ export function checkQueue({ root = process.cwd(), queuePath }) {
       message: `Joycraft queue check: skipped ${queuePath}; ${queue.schemaVersion == null ? 'it has no schemaVersion' : `its schemaVersion ${JSON.stringify(queue.schemaVersion)} predates 1`}.` };
   }
   const gaps = [];
-  const gap = (kind, specId, item, text) => gaps.push({ kind, specId, item, message: `Joycraft queue check: ${queuePath} ${text} ${kind === 'gate-in-spec' ? gateNextStep : nextStep}` });
+  const gap = (kind, specId, item, text) => gaps.push({ kind, specId, item, message: `Joycraft queue check: ${queuePath} ${text} ${kind === 'gate-in-spec' ? gateNextStep : kind === 'open-decision' ? openStep : nextStep}` });
 
   // Unknown and circular dependencies are gaps, not a broken queue: report them
   // and validate the rest of the queue without them.

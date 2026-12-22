@@ -13,7 +13,7 @@ import { briefDecisionRecords, isObject, localPath, nonempty, parseJson, readLoc
 // lists the deferred ones.
 export const ledgerName = 'follow-ups.json';
 const outcomes = ['fixed', 'decided', 'dismissed', 'deferred'];
-// The agent names the risk of each finding it puts off. Only a harmless one can wait.
+// The agent names the risk of each finding it puts off or dismisses. Only a harmless one can go.
 const risks = ['none', 'security', 'data-loss'];
 const refusal = message => Object.assign(new Error(message), { refusal: true });
 
@@ -118,7 +118,6 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
   const reported = findings.find(item => item.id === finding);
   if (!reported) throw refusal(`The accepted report of spec ${spec.id} has no follow-up ${finding}.`);
   const [outcome, value] = given[0];
-  if (outcome === 'dismissed' && risk !== undefined && risk !== 'none') throw refusal(`A ${risk} finding is not dismissed, wherever it came from. Append a fix spec to this queue, complete it, then record --fixed <spec>, or ask the user with an open brief decision.`);
   // What was found stays with the answer, so the close can tell the user both.
   const entry = { spec: spec.id, finding, outcome, report: spec.acceptedReport.sha256, ...(nonempty(reported.summary) ? { summary: reported.summary.trim() } : {}) };
   if (outcome === 'fixed') {
@@ -139,6 +138,9 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
     entry.assumption = value.trim();
   } else {
     if (!nonempty(value)) throw refusal('--dismissed needs a nonempty reason.');
+    if (!risks.includes(risk)) throw refusal(`--dismissed needs --risk ${risks.join('|')}: what the finding says can go wrong for a user.`);
+    if (risk !== 'none') throw refusal(`A ${risk} finding is not dismissed, wherever it came from. Append a fix spec to this queue, complete it, then record --fixed <spec>. When you believe that no fix is needed, that is the user's choice: ask with an open brief decision, then record --decided <decision>.`);
+    entry.risk = risk;
     entry.reason = value.trim();
   }
   const current = readLedger(root, queuePath);
@@ -156,7 +158,7 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
   return { path: current.path, entry, ...(entry.waiting ? { next: `Commit the brief with only this decision added; other new text there needs an amendment record. After the answer: a fix spec and --fixed when it asks for a change, or --decided ${entry.by} again when it asks for none.` } : {}) };
 }
 
-const usage = 'Usage: follow-ups.mjs --queue <queue> --spec <id> --finding <id> (--fixed <spec> | --decided <decision> | --dismissed <reason> | --deferred <assumption> --risk <none|security|data-loss>) [--root <project>]';
+const usage = 'Usage: follow-ups.mjs --queue <queue> --spec <id> --finding <id> (--fixed <spec> | --decided <decision> | (--dismissed <reason> | --deferred <assumption>) --risk <none|security|data-loss>) [--root <project>]';
 
 export function main(argv = process.argv.slice(2)) {
   const flags = {};

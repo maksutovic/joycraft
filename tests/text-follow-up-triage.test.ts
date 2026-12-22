@@ -90,10 +90,8 @@ describe('follow-up triage', () => {
     expect(step).toContain('A gap inside the brief\'s intent: a fix spec too.');
     // (b) a security or data-loss problem is fixed, whatever its origin; only one with no safe fix is asked.
     expect(step).toContain('A security or data-loss problem, old or new: append a fix spec to this queue, then `--fixed <new spec>`; with no safe fix, an open brief decision, then `--decided <id>`.');
-    // (c) any other: deferred, no brief edit.
-    expect(step).toContain('Any other: `--deferred <assumption> --risk none`, no brief edit.');
-    // (d) not a defect: dismissed with a reason.
-    expect(step).toMatch(/Not a defect: `--dismissed <reason>`\./);
+    // (c) not a defect: dismissed with a reason; (d) any other: deferred. Both name the risk and edit no brief.
+    expect(step).toContain('No brief edit, `--risk none`: `--dismissed <reason>` for no defect, else `--deferred <assumption>`.');
     // The skill's own cap (tests/text-wave-gate.test.ts) still holds.
     expect(readFileSync(IMPLEMENT, 'utf8').split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(1309);
   });

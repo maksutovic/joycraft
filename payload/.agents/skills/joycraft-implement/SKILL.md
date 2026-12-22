@@ -116,7 +116,7 @@ the next wave, record each `follow-up` finding of the accepted reports with
 and one outcome, without asking. A security or data-loss problem, old or new:
 append a fix spec to this queue, then `--fixed <new spec>`; with no safe
 fix, an open brief decision, then `--decided <id>`. A gap inside the brief's intent: a fix spec too.
-Any other: `--deferred <assumption> --risk none`, no brief edit. Not a defect: `--dismissed <reason>`.
+No brief edit, `--risk none`: `--dismissed <reason>` for no defect, else `--deferred <assumption>`.
 Tell the user each security problem's danger, also when fixed; end by asking each open decision with its options.
 
 After review and completion, continue with the next ready authorized spec.

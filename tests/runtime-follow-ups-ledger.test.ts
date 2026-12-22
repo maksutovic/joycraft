@@ -125,7 +125,7 @@ describe('follow-ups ledger', () => {
 
   it('[AC:r6-open-decision-holds] an open decision, or a brief that cannot be read, stops the close on its own', () => {
     const root = fixture({ open: true });
-    for (const finding of ['f1', 'f2']) record(root, '--spec', '1', '--finding', finding, '--dismissed', 'Not a defect.');
+    for (const finding of ['f1', 'f2']) record(root, '--spec', '1', '--finding', finding, '--dismissed', 'Not a defect.', '--risk', 'none');
     commit(root);
     const held = runClose(root);
     expect(held.status).toBe(2);
@@ -142,7 +142,7 @@ describe('follow-ups ledger', () => {
 
   it('[AC:r6-answer-asks-again] an answer that comes after --decided is a new question, until the change is built or the agent records that none is needed', async () => {
     const root = fixture({ open: true });
-    record(root, '--spec', '1', '--finding', 'f2', '--dismissed', 'Not a defect.');
+    record(root, '--spec', '1', '--finding', 'f2', '--dismissed', 'Not a defect.', '--risk', 'none');
     const asked = record(root, '--spec', '1', '--finding', 'f1', '--decided', 'd-open');
     expect(JSON.parse(asked.stdout).next).toContain('Commit the brief with only this decision added');
     commit(root);
@@ -180,11 +180,14 @@ describe('follow-ups ledger', () => {
     const own = record(root, '--spec', '1', '--finding', 'f1', '--fixed', '1');
     expect(own.status).toBe(2);
     expect(own.stderr).toContain('so spec 1 did not fix it');
+    const silent = record(root, '--spec', '1', '--finding', 'f1', '--dismissed', 'Was there before.');
+    expect(silent.status).toBe(2);
+    expect(silent.stderr).toContain('--dismissed needs --risk none|security|data-loss');
     const risky = record(root, '--spec', '1', '--finding', 'f1', '--dismissed', 'Was there before.', '--risk', 'security');
     expect(risky.status).toBe(2);
     expect(risky.stderr).toContain('A security finding is not dismissed');
     expect(existsSync(join(root, ledgerPath))).toBe(false);
-    record(root, '--spec', '1', '--finding', 'f1', '--dismissed', 'Was there before.');
+    record(root, '--spec', '1', '--finding', 'f1', '--dismissed', 'Was there before.', '--risk', 'none');
     record(root, '--spec', '1', '--finding', 'f2', '--fixed', '2');
     commit(root);
     const closed = runClose(root);
@@ -206,7 +209,7 @@ describe('follow-ups ledger', () => {
     expect(String(entries[0].by)).toBe('2');
     expect(entries[1]).toMatchObject({ spec: 1, finding: 'f2', outcome: 'decided', by: 'd-answered' });
     // A second answer for the same finding replaces the first.
-    const dismissed = record(root, '--spec', '1', '--finding', 'f1', '--dismissed', 'Not a defect: the list is never empty.');
+    const dismissed = record(root, '--spec', '1', '--finding', 'f1', '--dismissed', 'Not a defect: the list is never empty.', '--risk', 'none');
     expect(dismissed.status, dismissed.stderr).toBe(0);
     entries = ledger(root).entries;
     expect(entries).toHaveLength(2);
@@ -214,14 +217,14 @@ describe('follow-ups ledger', () => {
 
     const before = readFileSync(join(root, ledgerPath), 'utf8');
     const refusals: [string[], RegExp][] = [
-      [['--spec', '9', '--finding', 'f1', '--dismissed', 'x'], /spec 9/i],
-      [['--spec', '2', '--finding', 'f1', '--dismissed', 'x'], /accepted report/i],
-      [['--spec', '1', '--finding', 'f9', '--dismissed', 'x'], /f9/],
+      [['--spec', '9', '--finding', 'f1', '--dismissed', 'x', '--risk', 'none'], /spec 9/i],
+      [['--spec', '2', '--finding', 'f1', '--dismissed', 'x', '--risk', 'none'], /accepted report/i],
+      [['--spec', '1', '--finding', 'f9', '--dismissed', 'x', '--risk', 'none'], /f9/],
       [['--spec', '1', '--finding', 'f1', '--fixed', '9'], /9/],
       [['--spec', '1', '--finding', 'f1', '--decided', 'd-missing'], /d-missing/],
-      [['--spec', '1', '--finding', 'f1', '--dismissed', '  '], /reason/i],
+      [['--spec', '1', '--finding', 'f1', '--dismissed', '  ', '--risk', 'none'], /reason/i],
       [['--spec', '1', '--finding', 'f1'], /--fixed|--decided|--dismissed/],
-      [['--spec', '1', '--finding', 'f1', '--fixed', '2', '--dismissed', 'x'], /one of/i],
+      [['--spec', '1', '--finding', 'f1', '--fixed', '2', '--dismissed', 'x', '--risk', 'none'], /one of/i],
     ];
     for (const [args, message] of refusals) {
       const refused = record(root, ...args);
@@ -314,7 +317,7 @@ describe('follow-ups ledger', () => {
     const reportBytes = readFileSync(join(root, reportPath));
     expect(runClose(root).status).toBe(2);
     for (const finding of ['f1', 'f2']) {
-      const dismissed = record(root, '--spec', '1', '--finding', finding, '--dismissed', 'Bookkeeping from 1.10.0, not a defect.');
+      const dismissed = record(root, '--spec', '1', '--finding', finding, '--dismissed', 'Bookkeeping from 1.10.0, not a defect.', '--risk', 'none');
       expect(dismissed.status, dismissed.stderr).toBe(0);
     }
     expect(readFileSync(join(root, reportPath)).equals(reportBytes)).toBe(true);

@@ -103,8 +103,8 @@ archive readiness.
 - Recording a question or its answer in the brief needs no amendment record. A changed
   answer or other changed text still does. Answer before you squash-merge the branch: a
   squash drops the reviewed brief from the history.
-- **A security or data-loss finding is fixed, not put off.** `--deferred` needs
-  `--risk`, and refuses `security` and `data-loss`, also for a problem that was there
+- **A security or data-loss finding is fixed, not put off.** `--deferred` and
+  `--dismissed` need `--risk`, and refuse `security` and `data-loss`, also for a problem that was there
   before the feature. The agent adds a fix spec to the queue. When no fix is safe
   without you, it asks, and the feature stays open until you answer. `close` names each
   finding with what became of it: fixed, decided, dismissed or not fixed.

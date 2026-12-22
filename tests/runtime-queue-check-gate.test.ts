@@ -46,6 +46,19 @@ describe('queue-check gate-in-spec', () => {
     }
   });
 
+  it('[AC:r6-answered-not-saved] an open decision that a spec cites says to save an answer the user already gave, then to ask', () => {
+    const root = fixture({ acceptance: '- It works. Check: `pnpm test tests/x.test.ts` passes.' });
+    put(join(root, folder, 'brief.md'), `---\ndecisions: ${JSON.stringify([{ id: 'links', question: 'Which links?', status: 'open' }])}\n---\n# Brief\n\n## Goal\n\nText.\n`);
+    const queue = JSON.parse(readFileSync(join(root, queuePath), 'utf8'));
+    queue.specs[0].verification.inputs.push({ path: `${folder}/brief.md`, kind: 'requirement' });
+    put(join(root, queuePath), JSON.stringify(queue));
+    const result = check(root);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain("has open decision links. If the user has answered it, save the answer in the brief in the user's words, also when it fits none of the options");
+    expect(result.stderr).toContain('If not, ask the user now.');
+    expect(result.stderr).not.toContain('Add it to the brief');
+  });
+
   it('[gate-base-2] a command with more arguments is not the gate; the full command matches the same way', () => {
     const focused = check(fixture({ tests: { gate: 'pnpm test && pnpm typecheck' }, acceptance: '- It works. Check: `pnpm test tests/x.test.ts` passes.' }));
     expect(focused.gates).toHaveLength(0);

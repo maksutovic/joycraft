@@ -523,7 +523,7 @@ function featureProblems(root, options, paths, git) {
     const answer = item.decision ? item.decision.answer === null ? `It waits for the user's answer to ${item.decision.id}.`
       : `The user answered ${item.decision.id}: ${item.decision.answer}. When that asks for a change, append a fix spec, complete it and record it with node .joycraft/runtime/follow-ups.mjs --queue ${queuePath} --spec ${item.specId} --finding ${item.id} --fixed <spec>. When it asks for none, record --decided ${item.decision.id} again.`
       : item.class === 'follow-up'
-      ? `Record it with node .joycraft/runtime/follow-ups.mjs --queue ${queuePath} --spec ${item.specId} --finding ${item.id} and one of: --fixed <spec> after a fix spec, always for a security or data-loss problem; --deferred <assumption> --risk none when it is outside the spec or its recommended answer keeps the user's request (no question); --dismissed <reason> when it is not a defect; or, only for a security or data-loss problem with no safe fix, ask the user and give --decided <decision>.`
+      ? `Record it with node .joycraft/runtime/follow-ups.mjs --queue ${queuePath} --spec ${item.specId} --finding ${item.id} and one of: --fixed <spec> after a fix spec, always for a security or data-loss problem; --deferred <assumption> --risk none when it is outside the spec or its recommended answer keeps the user's request (no question); --dismissed <reason> --risk none when it is not a defect; or, only for a security or data-loss problem with no safe fix, ask the user and give --decided <decision>.`
       : 'Ask the user, then follow the session-end steps.';
     found.push(`Status question on spec ${item.specId} (${item.class} ${item.id}): ${item.summary} ${answer}`);
   }
