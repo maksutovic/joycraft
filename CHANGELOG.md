@@ -141,6 +141,12 @@ archive readiness.
   cannot be edited. The message names what to change.
 - Files that are not UTF-8 are edited without a change to your other bytes, or left
   alone with a message.
+- Closing a feature prints each reviewer finding that was not fixed, in full, and
+  counts them in its first line. It names specs accepted without a PASS review.
+- A changed review report in another feature is a note at close, not a stop. A report
+  whose only change is Windows line endings still counts as accepted.
+- A `seen:` line counts only for an image, PDF or HTML file. Close names new files it
+  left out and files you had already staged.
 - `doctor` fails when `joycraft.yaml` is not valid. On an older major version it
   checks the files and names `update`. It no longer calls files edited when only
   their line endings changed.
@@ -163,7 +169,7 @@ archive readiness.
   pages. After an applied update, the output ends with one question about the
   move, for the agent to ask word for word. `layout.mjs move --yes` moves;
   `layout.mjs move --decline` stops the offer. The move refuses while a feature
-  has a spec queue, and update does not offer it then. The preview also lists
+  has a spec queue, here or on an unmerged branch, and update does not offer it then. The preview also lists
   the other files that name the old folders, for example tests and tool
   settings. The move does not change those files. In the context pages that move,
   relative links to pages that stay are updated.
