@@ -47,7 +47,7 @@ Use the version that the line or `latest` names:
    changes and a pinned `--major` command: run it if the user already said yes to this
    major update (a yes to its notice counts), else show the changes and ask.
    Only 0.7 needs a separate migration plan and approval.
-3. Run `npx joycraft@<latest> doctor .`, then `node .joycraft/runtime/entry-check.mjs`.
+3. Run `npx joycraft@<latest> doctor .`, then `wiring.mjs` and `entry-check.mjs` in `.joycraft/runtime/`.
    Update backs up and rewrites one intact marked block in `AGENTS.md`.
    If `managed-block` remains, inspect it. For `managed-block-ambiguous` or
    `entry-file-linked`, edit nothing unattended: show the owner the block and

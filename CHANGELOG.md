@@ -44,7 +44,7 @@ archive readiness.
   from outside, and only on macOS. Elsewhere, subagents of the agent you are in
   stand in, and Joycraft says why. Before anything is sent, Joycraft prints each
   member's CLI, model, effort and vendor, and asks once per project for each vendor.
-  It names the files it sends and new files Git does not track. Each member
+  A yes covers only the vendors that question named. It names the files it sends and new files Git does not track. Each member
   works on a copy with a temporary home folder and no MCP servers or connectors.
   Files that look like secrets are left out. [Security](SECURITY.md#the-council)
   says what a member can still reach.
@@ -138,7 +138,12 @@ archive readiness.
   it does not recognize, and names the copies. Rollback of a 0.7 migration puts the
   0.7 hooks back, and refuses an incomplete backup before it changes anything.
 - `init` and `update` stop before any write when `joycraft.yaml` is not valid or
-  cannot be edited. The message names what to change.
+  cannot be edited, when a file they must change is in a `paths.readOnly` folder, when
+  a file of yours is in the place of a Joycraft runtime script, when another run or an
+  interrupted one is open, and when the project changed after your yes. The message
+  names what to change.
+- Rollback of a 0.7 migration checks that each restored hook has its script. It takes
+  the shell guard from the later backup when a later update removed it.
 - Files that are not UTF-8 are edited without a change to your other bytes, or left
   alone with a message.
 - Closing a feature prints each deferred reviewer finding in full, and
