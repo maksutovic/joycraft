@@ -177,7 +177,13 @@ export function references(file, text) {
   }
   // Single-backtick spans on one line; fenced blocks are already blank.
   const spans = [];
-  for (const match of text.matchAll(/(?<!`)`([^`\n]+)`(?!`)/g)) spans.push({ span: match[1], line: lineOf(match.index) });
+  for (const match of text.matchAll(/(?<!`)`([^`\n]+)`(?!`)/g)) {
+    const line = lineOf(match.index);
+    // `before` is the text that leads to the span, from the line above when a sentence wraps.
+    const own = text.slice(starts[line - 1], match.index);
+    const above = line > 1 && !/^\s*(?:[-*+>|#]|\d+[.)])/.test(own) ? text.slice(starts[line - 2], starts[line - 1]).trimEnd() : '';
+    spans.push({ span: match[1], line, before: above ? `${above} ${own.trimStart()}` : own });
+  }
   return { links, mentions, nearby, imports, importLines, spans };
 }
 
@@ -194,6 +200,28 @@ function historyPage(file, text) {
   const type = frontmatter(text)?.type;
   return type === 'log' || type === 'history';
 }
+
+// A section headed Proposed, Deferred, Accepted or Open (`## Open / Proposed`, `## Deferred: billing`)
+// holds plans, not claims about the code. `## Open the app` is not one.
+const planLabel = '(?:proposed|deferred|accepted|open)';
+const planHeading = new RegExp(`^${planLabel}(?:\\s*(?:/|,|&|\\band\\b|\\bor\\b)\\s*${planLabel})*(?:\\s+(?:questions?|items?|work|changes?|decisions?|ideas?|issues?|paths?|plans?|proposals?|features?|designs?))?(?:\\s*[:(].*|\\s+[–—-]\\s.*)?\\s*$`, 'i');
+
+/** For each line of `text`, the heading of the plan section it sits in, or null. Subsections count. */
+function planSections(text) {
+  let label = null, level = 0;
+  return blankFences(text).split('\n').map(line => {
+    const heading = /^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
+    if (!heading) return label;
+    if (label === null || heading[1].length <= level) {
+      const title = heading[2].replace(/[*_`]/g, '').trim();
+      [label, level] = planHeading.test(title) ? [title, heading[1].length] : [null, 0];
+    }
+    return label;
+  });
+}
+
+/** True when the words before a path on its line forbid making it: ``Do not create `docs/x/` ``. A new clause ends that. */
+const forbidsMaking = before => /\b(?:do not|don['’]t|never|must not|may not|cannot|no longer)\s+(?:\w+\s+)?(?:re-?)?(?:create|make|add|restore|reintroduce)\b(?:(?!\b(?:to|in|into|use|see|read|put|but|instead)\b)[^.;:])*$/i.test(before.replace(/`[^`]*`/g, ''));
 
 const inside = (file, folder) => file === folder || file.startsWith(`${folder}/`);
 /** A backlog file, by its path under the docs root: a `backlog` folder on the way, or a name that starts with `backlog` in any case. */
@@ -272,7 +300,7 @@ export const checkList = [
   ['deprecated-link', 'report', 'A link to a page marked status: deprecated'],
   ['broken-link', 'report', 'A Markdown link to a file that does not exist'],
   ['missing-path', 'mechanical', 'A backticked project path that does not exist and Git does not ignore (fixed when Git shows one rename)'],
-  ['unmapped', 'report', 'A context page that only other context pages mention'],
+  ['unmapped', 'report', 'A context page that other context pages mention but no link reaches from an entry file'],
   ['entry-size', 'report', "An entry file whose own text (not Joycraft's block or review-loop section) is over cleanup.entryWords words (default 1000)"],
   ['temporal', 'report', 'A date (YYYY-MM-DD) or a link to a dated file in an entry file, outside code spans'],
   ['script-name', 'report', 'A package script that an entry file names and no package.json defines'],
@@ -350,8 +378,10 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
     const range = file === 'AGENTS.md' && managedState(text).range;
     const managed = line => range && line > range.open + 1 && line < range.close + 1;
     const seen = new Set();
-    for (const { span, line } of spans) {
-      if (managed(line)) continue;
+    // A plan or a "do not create" rule rightly names a path that is not there. An Accepted section may be built, so it is read.
+    const plans = planSections(text);
+    for (const { span, line, before } of spans) {
+      if (managed(line) || (plans[line - 1] && !/^accepted\b/i.test(plans[line - 1])) || forbidsMaking(before)) continue;
       const target = projectPath(span, exists);
       if (!target || seen.has(target)) continue;
       seen.add(target);
@@ -372,10 +402,16 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
     const { links, mentions, imports } = parsed.get(file);
     for (const ref of [...links, ...mentions, ...imports]) mapped.add(ref.target);
   }
+  // Follow Markdown links on from a mapped page: a hub page maps the pages it links.
+  for (const file of mapped) {
+    if (!file.endsWith('.md') || inside(file, features) || inside(file, archive)) continue;
+    const text = parsed.has(file) ? null : readText(root, file);
+    for (const ref of (parsed.get(file) ?? (text === null ? { links: [] } : references(file, text))).links) mapped.add(ref.target);
+  }
   // History is kept for lookup and needs no row. A log has a row in the records part of the map.
   const record = page => frontmatter(parsed.get(page).text)?.type === 'history';
   for (const page of pages) {
-    if (referenced.has(page) && !mapped.has(page) && !record(page)) findings.push({ check: 'unmapped', path: page, detail: `Only other ${context}/ pages mention this page; ${entryFiles.join(' and ')} do not, so agents may not know when to read it.`, fix: 'Add a context-map row with a "read when", or merge it into a mapped page.' });
+    if (referenced.has(page) && !mapped.has(page) && !record(page)) findings.push({ check: 'unmapped', path: page, detail: `Only other ${context}/ pages mention this page, and no link leads to it from ${entryFiles.join(' or ')}, so agents may not know when to read it.`, fix: 'Add a context-map row with a "read when", link it from a mapped page, or merge it into one.' });
   }
   // entry-size: entry files load into every session; keep them within budget.
   const entries = authorities.filter(file => entryFiles.includes(file));
@@ -458,7 +494,7 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
     findings.push({ check: 'import', path: file, detail: 'AGENTS.override.md replaces AGENTS.md in Codex only, so hosts get different instructions.', fix: 'Move its text into AGENTS.md and remove the file.' });
   }
   for (const page of pages) {
-    if (!referenced.has(page) && !record(page)) findings.push({ check: 'orphan', path: page, detail: `Nothing in ${entryFiles.join(', ')} or ${context}/ links to this page, so agents may never read it.`, fix: 'Add it to the context map with a "read when", or merge it into a linked page.' });
+    if (!referenced.has(page) && !mapped.has(page) && !record(page)) findings.push({ check: 'orphan', path: page, detail: `Nothing in ${entryFiles.join(', ')} or ${context}/ links to this page, so agents may never read it.`, fix: 'Add it to the context map with a "read when", or merge it into a linked page.' });
   }
 
   impactDrift(root, config.cleanup.impact, findings, skipped);
@@ -573,9 +609,10 @@ function goneSymbols(root, config, range, read) {
   for (const file of mappedPages(root, config.paths)) {
     const text = read(file);
     if (text == null || historyPage(file, text)) continue;
+    const plans = planSections(text);
     for (const { span, line } of references(file, text).spans) {
       if (/[\s/]/.test(span.trim())) continue;
-      for (const symbol of new Set(identifiers(span))) if (removed.has(symbol) && codeShaped(symbol, span)) named.push({ file, line, symbol });
+      for (const symbol of new Set(identifiers(span))) if (removed.has(symbol) && codeShaped(symbol, span)) named.push({ file, line, symbol, plan: plans[line - 1] });
     }
   }
   if (named.length === 0) return [];
@@ -583,10 +620,10 @@ function goneSymbols(root, config, range, read) {
   const hits = spawnSync('git', gitArgs(['grep', '-F', '-w', '-o', '-h', '-I', '-f', '-', range.head, ...notMarkdown]), { cwd: root, input: `${symbols.join('\n')}\n`, ...gitOptions });
   requireValue(hits.status === 0 || hits.status === 1, `git grep failed: ${hits.stderr}`);
   const alive = new Set(hits.stdout.split('\n'));
-  return markReadOnly(named.filter(item => !alive.has(item.symbol)).map(({ file, line, symbol }) => ({
-    check: 'gone-symbol', path: file, line, symbol, fixable: !isEntry(file),
+  return markReadOnly(named.filter(item => !alive.has(item.symbol)).map(({ file, line, symbol, plan }) => ({
+    check: 'gone-symbol', path: file, line, symbol, fixable: !isEntry(file) && !plan,
     detail: `Names ${symbol}, which this range removed from the code; no code at ${range.head.slice(0, 7)} has it.`,
-    fix: isEntry(file) ? 'Report it: tidy never edits an entry file.' : 'Fix this line to name the current code, or remove it.',
+    fix: isEntry(file) ? 'Report it: tidy never edits an entry file.' : plan ? `Report it: this line is in the section "${plan}", a plan that the owner keeps.` : 'Fix this line to name the current code, or remove it.',
   })), config.paths);
 }
 
@@ -765,7 +802,7 @@ export function promiseChecks(root, context, skipped, { timeout = 120 } = {}) {
 export function tidyReport({ root = process.cwd(), base, now = Date.now(), limit = 10, quick = false, promiseTimeout = 120 } = {}) {
   const config = readConfig(root);
   const range = tidyRange(root, { base, now });
-  const out = { base: range.base ?? null, head: range.head ?? null, approximate: range.approximate ?? false, findings: [], more: 0, standing: 0, skipped: [] };
+  const out = { base: range.base ?? null, head: range.head ?? null, approximate: range.approximate ?? false, findings: [], more: 0, moreByCheck: {}, standing: 0, skipped: [] };
   const all = quick ? [] : [...customChecks(root, config.checks, out.skipped), ...promiseChecks(root, config.paths.context, out.skipped, { timeout: promiseTimeout })];
   if (range.skipped) out.skipped.push({ check: 'tidy', reason: range.skipped });
   else all.push(...rangeFindings(root, config, range));
@@ -774,6 +811,10 @@ export function tidyReport({ root = process.cwd(), base, now = Date.now(), limit
   all.sort((a, b) => rank(a) - rank(b) || a.path.localeCompare(b.path) || (a.line ?? 0) - (b.line ?? 0));
   out.findings = all.slice(0, limit);
   out.more = all.length - out.findings.length;
+  // Per check, so one noisy check does not hide another.
+  const count = {};
+  for (const item of all.slice(limit)) count[item.check] = (count[item.check] ?? 0) + 1;
+  out.moreByCheck = count;
   out.all = all;
   if (range.skipped || quick) return out;
   // Findings that the range did not cause fold into one count.

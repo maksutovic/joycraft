@@ -56,6 +56,12 @@ describe('owner gate lines', () => {
     for (const file of ['joycraft-cleanup/SKILL.md', 'references/update.md', 'references/cleanup.md']) expect(block).not.toContain(file);
   });
 
+  it('[AC:recover-checked] update.md has the agent check a recovery before it reports one', () => {
+    const update = read('.joycraft', 'references', 'update.md');
+    expect(update).not.toContain('tell the user that the files are back as they were');
+    expect(update).toContain('Check its output and `git status`, then tell the user what is back or not.');
+  });
+
   it('[AC:sl3-02-update-text] update.md allows only intact markers or identified loose lines and defers ambiguous repairs', () => {
     expect(update).toContain('Update backs up and rewrites one intact marked block in `AGENTS.md`.');
     expect(update).toContain('For `managed-block-ambiguous` or `entry-file-linked`, edit nothing unattended');

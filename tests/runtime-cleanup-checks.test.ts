@@ -184,3 +184,57 @@ describe('entry-size counts only the project\'s own text', () => {
     expect(readFileSync(reference, 'utf8').replace(/\s+/g, ' ')).toMatch(/`entry-size` counts only own text/);
   });
 });
+
+// Rules a long-time user had to write for his agents, so that these findings did no harm.
+describe('findings that needed a workaround rule', () => {
+  const of = (root: string, check: string) => JSON.parse(run(root, []).stdout).findings.filter((item: { check: string }) => item.check === check);
+
+  it('[AC:hub-links] a page that a mapped hub reaches by links is mapped; one it only names is not', () => {
+    const root = repo();
+    put(join(root, 'AGENTS.md'), '# A\n\n[billing](docs/context/billing/index.md) [guides](handbook/index.md)\n');
+    put(join(root, 'docs/context/billing/index.md'), '# Billing\n\n[tax](tax.md) and `docs/context/billing/named.md`\n');
+    put(join(root, 'docs/context/billing/tax.md'), '# Tax\n\n[rates](deep/rates.md)\n');
+    put(join(root, 'docs/context/billing/deep/rates.md'), '# Rates\n');
+    put(join(root, 'docs/context/billing/named.md'), '# Named\n\n[island](island.md)\n');
+    put(join(root, 'docs/context/billing/island.md'), '# Island\n');
+    put(join(root, 'handbook/index.md'), '# H\n\n[ops](../docs/context/ops.md)\n');
+    put(join(root, 'docs/context/ops.md'), '# Ops\n');
+    expect(of(root, 'unmapped').map((item: { path: string }) => item.path).sort()).toEqual(['docs/context/billing/island.md', 'docs/context/billing/named.md']);
+    expect(of(root, 'orphan')).toEqual([]);
+  });
+
+  it('[AC:planned-paths] missing-path skips a path a rule says not to create and paths in plan sections, and nothing else', () => {
+    const root = repo();
+    put(join(root, 'AGENTS.md'), ['# A', '', '[p](docs/context/p.md)', '',
+      '- Do not create `docs/no-one/` or `docs/no-two/`.', '- Never create a root', '  `docs/no-three/a.md`.', "- Don't make `docs/no-four/`; use `docs/yes-one/`.",
+      '- Do not create files in `docs/yes-two/`.', '- Never edit `docs/yes-three/`.', '- Do not create copies. Read `docs/yes-four/a.md`.', ''].join('\n'));
+    put(join(root, 'docs/context/p.md'), ['# P', '', '`src/yes-five.ts`', '', '## Open / Proposed', '', '`src/no-five.ts`', '', '### Detail', '', '`src/no-six.ts`', '',
+      '## Accepted', '', '`src/yes-six.ts`', '', '## Deferred: billing', '', '`src/no-seven.ts`', '', '## Open the app', '', '`src/yes-seven.ts`', '', '## Open-source parts', '', '`src/yes-eight.ts`', '',
+      '## Open questions', '', '`src/no-eight.ts`', ''].join('\n'));
+    const names = of(root, 'missing-path').map((item: { detail: string }) => /Names (\S+?),/.exec(item.detail)?.[1]).sort();
+    expect(names).toEqual(['docs/yes-four/a.md', 'docs/yes-one/', 'docs/yes-three/', 'docs/yes-two/', 'src/yes-eight.ts', 'src/yes-five.ts', 'src/yes-seven.ts', 'src/yes-six.ts']);
+  });
+
+  it('[AC:plan-sections] tidy never offers to edit a line in a Proposed, Deferred or Accepted section', () => {
+    const root = repo();
+    put(join(root, 'src/a.ts'), 'export const getWidget = 1;\n');
+    put(join(root, 'AGENTS.md'), '# A\n\n[p](docs/context/p.md)\n');
+    put(join(root, 'docs/context/p.md'), '# P\n\n`getWidget`\n\n## Accepted\n\n`getWidget`\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'docs');
+    git(root, 'checkout', '-q', '-b', 'work');
+    put(join(root, 'src/a.ts'), 'export const other = 1;\n');
+    git(root, 'commit', '-qam', 'remove');
+    const gone = JSON.parse(run(root, ['tidy']).stdout).findings.filter((item: { check: string }) => item.check === 'gone-symbol');
+    expect(gone.map((item: { line: number; fixable: boolean }) => [item.line, item.fixable])).toEqual([[3, true], [7, false]]);
+    put(join(root, 'docs/context/p.md'), '# P\n\n`other`\n\n## Accepted\n\n');
+    expect(JSON.parse(run(root, ['tidy', '--verify']).stdout).status).toBe('refused');
+  });
+
+  it('[AC:more-by-check] tidy counts the findings it leaves out for each check', () => {
+    const root = repo();
+    put(join(root, 'joycraft.yaml'), "checks:\n  - name: noisy\n    run: for i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo \"a.md:$i: x\"; done\n  - name: quiet\n    run: 'echo \"z.md:1: x\"'\n");
+    const out = JSON.parse(run(root, ['tidy']).stdout);
+    expect(out.findings).toHaveLength(10);
+    expect(out).toMatchObject({ more: 3, moreByCheck: { noisy: 2, quiet: 1 } });
+  });
+});

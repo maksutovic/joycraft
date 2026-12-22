@@ -1,15 +1,16 @@
 import { isMainModule } from './main.mjs';
 import { execFileSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { configFile, defaults, readConfig, readOnlyRoot, withPaths, workKeys } from './config.mjs';
+import { configFile, defaults, legacyPaths, parseConfig, readConfig, readOnlyRoot, withPaths, workKeys } from './config.mjs';
 import { isObject, parseJson, requireValue } from './identity.mjs';
 
 // The opt-in move of Joycraft's work folders (paths.features, paths.archive,
 // paths.context) to the joycraft/ defaults, so a docs/ folder holds only the
 // project's own pages. The plan is the default; --yes moves; --decline records
 // the no so update stops offering it. It never commits, never edits a
-// read-only folder (paths.readOnly) and leaves archived history as it is.
+// read-only folder (paths.readOnly) and leaves archived history as it is. It is all
+// or nothing: every check runs before the first write, and a failure is undone.
 
 const queueName = path.posix.join('specs', '.joycraft-spec-queue.json');
 const preferencesFile = '.joycraft/preferences.json';
@@ -20,28 +21,35 @@ function git(root, args, empty = []) {
   catch (error) { return empty.includes(error.status) ? '' : null; }
 }
 
-/** Markdown files under a folder, project-relative, no symlinks followed. */
-function markdown(root, folder) {
+/** Files and links under a folder, project-relative, no links followed. `skip` names folders left out. */
+function entriesUnder(root, folder, skip = []) {
   const out = [];
   const walk = dir => {
+    if (skip.includes(dir)) return;
     let entries = [];
     try { entries = readdirSync(path.join(root, dir), { withFileTypes: true }); } catch { return; }
     for (const entry of entries) {
       const child = `${dir}/${entry.name}`;
       if (entry.isDirectory()) walk(child);
-      else if (entry.isFile() && /\.md$/i.test(entry.name)) out.push(child);
+      else out.push({ file: child, link: entry.isSymbolicLink(), plain: entry.isFile() });
     }
   };
   walk(folder);
-  return out.sort();
+  return out.sort((a, b) => a.file < b.file ? -1 : 1);
 }
+
+/** The context pages the move rewrites. Feature and archive folders inside the context home are records: they keep their text. */
+const contextPages = (root, { context, features, archive }) => entriesUnder(root, context, [features, archive]).filter(entry => entry.plain && /\.md$/i.test(entry.file)).map(entry => entry.file);
 
 /** `text` with each moved folder prefix replaced, and the number of lines that changed. */
 function rewrite(text, moves) {
   let lines = 0;
+  // `docs/context.md` is another file, so a dot and a letter end the match. A folder of one word
+  // (`docs`) counts only with its slash: the bare word is prose.
+  const patterns = moves.map(({ from, to }) => ({ to, pattern: new RegExp(`(?<![\\p{L}\\p{N}_./-])((?:\\.{1,2}/)*)${escape(from)}(?![\\p{L}\\p{N}_-]|\\.[\\p{L}\\p{N}_])${from.includes('/') ? '' : '(?=/)'}`, 'gu') }));
   const next = text.split('\n').map(line => {
     let changed = line;
-    for (const { from, to } of moves) changed = changed.replace(new RegExp(`(?<![\\w./-])((?:\\.{1,2}/)*)${escape(from)}(?![\\w-])`, 'g'), (_, up) => up + to);
+    for (const { pattern, to } of patterns) changed = changed.replace(pattern, (_, up) => up + to);
     if (changed !== line) lines += 1;
     return changed;
   }).join('\n');
@@ -80,13 +88,18 @@ function movedPath(file, moves) {
  */
 function relink(root, page, text, moves) {
   const folder = path.posix.dirname(movedPath(page, moves));
-  return text.replace(/(\]\(<?)([^)\s#<>]+)/g, (whole, open, link) => {
-    if (/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(link)) return whole;
-    const target = path.posix.join(path.posix.dirname(page), link);
+  return text.replace(/(\]\(|^ {0,3}\[[^\]\n]+\]:[ \t]+)(?:<([^<>\n]+)>|([^)\s<>]+))/gm, (whole, open, angled, bare) => {
+    const [, link, anchor] = /^([^#]*)(.*)$/.exec(angled ?? bare);
+    if (!link || /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(link)) return whole;
+    let name = link;
+    try { name = decodeURI(link); } catch { /* read it as written */ }
+    const target = path.posix.join(path.posix.dirname(page), name);
     if (target.startsWith('..') || !existsSync(path.join(root, target))) return whole;
     const wanted = movedPath(target, moves);
-    if (path.posix.join(folder, link) === wanted) return whole;
-    return open + (path.posix.relative(folder, wanted) || '.');
+    if (path.posix.join(folder, name) === wanted) return whole;
+    const next = path.posix.relative(folder, wanted) || '.';
+    const written = `${name === link ? next : encodeURI(next)}${link.endsWith('/') ? '/' : ''}${anchor}`;
+    return open + (angled === undefined ? written : `<${written}>`);
   });
 }
 
@@ -98,36 +111,97 @@ function updated(root, page, text, moves) {
   return { text: next, lines: changedLines(text, next) };
 }
 
-/** What the move does, and why it cannot run (`problems`). Writes nothing. */
+const lstat = file => { try { return lstatSync(file); } catch { return null; } };
+
+/** Why `folder` or a folder above it is not a plain folder of this project, or null. A missing part ends the walk. */
+function notPlain(root, folder) {
+  const parts = folder.split('/');
+  for (let at = 1; at <= parts.length; at += 1) {
+    const place = parts.slice(0, at).join('/');
+    const stat = lstat(path.join(root, place));
+    if (!stat) return null;
+    if (stat.isSymbolicLink()) return `${place} is a symbolic link; move it by hand.`;
+    if (!stat.isDirectory()) return `${place} is a file, not a folder; rename it first.`;
+    if (lstat(path.join(root, place, '.git'))) return `${place} is its own Git repository; move it by hand.`;
+  }
+  return null;
+}
+
+/** Links inside a moved folder that would lead nowhere after the move. */
+function brokenLinks(root, moves) {
+  const there = place => movedPath(path.relative(root, place).split(path.sep).join('/'), moves);
+  const links = moves.flatMap(move => entriesUnder(root, move.from)).filter(entry => entry.link).map(entry => entry.file);
+  return [...new Set(links)].filter(file => {
+    const to = readlinkSync(path.join(root, file));
+    const target = path.resolve(root, path.dirname(file), to);
+    if (!existsSync(target)) return false;
+    return path.resolve(root, path.dirname(movedPath(file, moves)), to) !== path.resolve(root, there(target));
+  });
+}
+
+/** What the move does, and why it cannot run (`problems`). Writes nothing. `edits` holds each file's bytes before and its text after. */
 export function planMove(root) {
   const config = readConfig(root);
   const target = defaults.paths;
   const moves = workKeys.filter(key => config.paths[key] !== target[key]).map(key => ({ key, from: config.paths[key], to: target[key], exists: existsSync(path.join(root, config.paths[key])) }));
+  const paths = Object.fromEntries(workKeys.map(key => [key, target[key]]));
+  // joycraft.yaml names the new folder, but only the old one is there: a move stopped halfway, or the old one is the project's.
+  const unfinished = config.source === null ? [] : workKeys.filter(key => config.paths[key] === target[key] && !lstat(path.join(root, target[key])) && existsSync(path.join(root, legacyPaths[key])))
+    .map(key => ({ key, from: legacyPaths[key], to: target[key] }));
+  if (!moves.length) return { moves, files: [], others: [], problems: [], paths, edits: [], unfinished };
   const problems = [];
+  const real = place => { try { return realpathSync.native(path.join(root, place)); } catch { return null; } };
   for (const move of moves) {
-    if (existsSync(path.join(root, move.to))) problems.push(`${move.to} already exists; move or merge it by hand first.`);
-    if (move.exists && lstatSync(path.join(root, move.from)).isSymbolicLink()) problems.push(`${move.from} is a symbolic link; move it by hand.`);
-    if (readOnlyRoot(config.paths, move.to)) problems.push(`${move.to} is in a read-only folder (paths.readOnly).`);
+    const taken = notPlain(root, path.posix.dirname(move.to));
+    if (taken) problems.push(taken);
+    else if (lstat(path.join(root, move.to))) {
+      problems.push(move.exists ? `${move.to} already exists; move or merge it by hand first.`
+        : `${move.to} exists and ${move.from} does not: an earlier move may have stopped halfway. Check git status, then set paths.${move.key} in ${configFile} to the folder that holds your files.`);
+    }
+    const source = notPlain(root, move.from);
+    if (source) problems.push(source);
+    if (readOnlyRoot(config.paths, move.to, root)) problems.push(`${move.to} is in a read-only folder (paths.readOnly).`);
+    const held = config.paths.readOnly.find(folder => readOnlyRoot({ readOnly: [move.from] }, folder, root)) ?? readOnlyRoot(config.paths, move.from, root);
+    if (held && real(held)) problems.push(`${move.from} and the read-only folder ${held} (paths.readOnly) overlap; move it by hand.`);
   }
   const features = path.join(root, config.paths.features);
-  const queued = existsSync(features) ? readdirSync(features).filter(name => existsSync(path.join(features, name, queueName))) : [];
+  const queued = lstat(features)?.isDirectory() ? readdirSync(features).filter(name => existsSync(path.join(features, name, queueName))) : [];
   if (queued.length) problems.push(`These features have a spec queue, which records file paths: ${queued.join(', ')}. Archive them at session end first.`);
-  const files = [];
   const moved = moves.map(({ from, to }) => ({ from, to }));
-  for (const file of ['AGENTS.md', 'CLAUDE.md', configFile]) {
-    const text = existsSync(path.join(root, file)) ? readFileSync(path.join(root, file), 'utf8') : null;
-    if (text === null) continue;
-    const { lines } = file === configFile ? rewrite(text, moved) : updated(root, file, text, moved);
-    if (lines) files.push({ path: file, lines });
+  const broken = brokenLinks(root, moved);
+  if (broken.length) problems.push(`The move would break ${broken.length === 1 ? 'this symbolic link' : 'these symbolic links'}: ${broken.slice(0, 5).join(', ')}${broken.length > 5 ? ', …' : ''}. Change or remove ${broken.length === 1 ? 'it' : 'them'} first.`);
+
+  const files = [], edits = [];
+  const pages = contextPages(root, config.paths);
+  const entries = ['AGENTS.md', 'CLAUDE.md'];
+  const plain = entries.filter(file => lstat(path.join(root, file))?.isFile()).map(real);
+  for (const file of [...entries, ...pages, configFile]) {
+    const stat = lstat(path.join(root, file));
+    if (!stat && file !== configFile) continue;
+    const link = stat?.isSymbolicLink();
+    // CLAUDE.md linked to AGENTS.md (or the reverse) gets its edit through the plain one.
+    if (link && file !== configFile && plain.includes(real(file))) continue;
+    let before = null;
+    if (stat) { try { before = readFileSync(path.join(root, file)); } catch { problems.push(`${file} cannot be read.`); continue; } }
+    const text = before?.toString('utf8') ?? null;
+    const { text: after, lines } = text === null ? { text: null, lines: 0 } : file === configFile ? rewrite(text, moved) : updated(root, file, text, moved);
+    if (!lines && file !== configFile) continue;
+    if (link) problems.push(`${file} is a symbolic link and the move must edit it; make it a plain file, or move by hand.`);
+    if (before && !Buffer.from(text, 'utf8').equals(before)) { problems.push(`${file} is not UTF-8 text, so an edit would damage it; save it as UTF-8 first.`); continue; }
+    const folder = readOnlyRoot(config.paths, file, root);
+    if (folder) problems.push(`${file} is in the read-only folder ${folder} (paths.readOnly) and the move must edit it.`);
+    let next = after;
+    if (file === configFile) {
+      try {
+        next = withPaths(after, paths);
+        parseConfig(root, next);
+      } catch (error) { problems.push(`${configFile} would not be valid after the move: ${error.message}`); }
+    }
+    edits.push({ file, before, text: next });
+    if (lines) files.push({ path: movedPath(file, moved), lines });
   }
-  const context = moves.find(move => move.key === 'context');
-  for (const page of markdown(root, config.paths.context)) {
-    const { lines } = updated(root, page, readFileSync(path.join(root, page), 'utf8'), moved);
-    if (lines) files.push({ path: context ? `${context.to}${page.slice(context.from.length)}` : page, lines });
-  }
-  const handled = new Set(['AGENTS.md', 'CLAUDE.md', configFile, ...markdown(root, config.paths.context)]);
-  const others = moves.length ? references(root, config, moved, handled) : [];
-  return { moves, files, others, problems, paths: { ...Object.fromEntries(workKeys.map(key => [key, target[key]])) } };
+  const others = references(root, config, moved, new Set([...entries, configFile, ...pages]));
+  return { moves, files, others, problems: [...new Set(problems)], paths, edits, unfinished };
 }
 
 const listLimit = 40;
@@ -151,8 +225,13 @@ function otherLines(others, features) {
 
 /** The plan as lines a person reads. */
 export function formatMove(plan) {
-  if (!plan.moves.length) return ['Joycraft\'s folders are already in joycraft/. Nothing to move.'];
+  const unfinished = (plan.unfinished ?? []).flatMap(({ key, from, to }) => [
+    `${configFile} says ${to}, which does not exist, but ${from} does.`,
+    `  If ${from} is Joycraft's, an earlier move stopped halfway: set paths.${key} to ${from} in ${configFile}, then run this again. If it is your own folder, leave it.`,
+  ]);
+  if (!plan.moves.length) return unfinished.length ? unfinished : ['Joycraft\'s folders are already in joycraft/. Nothing to move.'];
   return [
+    ...unfinished,
     'Move Joycraft\'s folders into joycraft/:',
     ...plan.moves.map(move => move.exists ? `  git mv ${move.from} ${move.to}` : `  ${move.from} does not exist; only its path changes`),
     `  ${configFile}: paths become ${workKeys.map(key => plan.paths[key]).join(', ')}`,
@@ -167,28 +246,43 @@ export function formatMove(plan) {
   ];
 }
 
-/** Move the folders and rewrite the lines the plan lists. Refuses when the plan has a problem. */
+/** Move the folders and rewrite the lines the plan lists. Refuses when the plan has a problem; a failure on the way is undone. */
 export function applyMove(root) {
   const plan = planMove(root);
   requireValue(plan.problems.length === 0, `layout.mjs move stopped; nothing moved.\n${plan.problems.map(problem => `- ${problem}`).join('\n')}`);
   if (!plan.moves.length) return plan;
-  const moved = plan.moves.map(({ from, to }) => ({ from, to }));
-  // Rewrite the lines first in the old places, then move: the plan's files are read once.
-  const config = readConfig(root);
-  const pages = ['AGENTS.md', 'CLAUDE.md', ...markdown(root, config.paths.context)];
-  for (const file of pages) {
-    const local = path.join(root, file);
-    if (!existsSync(local)) continue;
-    const before = readFileSync(local, 'utf8');
-    const { text, lines } = updated(root, file, before, moved);
-    if (lines) writeFileSync(local, text);
-  }
-  const yaml = existsSync(path.join(root, configFile)) ? readFileSync(path.join(root, configFile), 'utf8') : null;
-  writeFileSync(path.join(root, configFile), withPaths(yaml === null ? null : rewrite(yaml, moved).text, plan.paths));
-  for (const move of plan.moves.filter(item => item.exists)) {
-    mkdirSync(path.dirname(path.join(root, move.to)), { recursive: true });
-    const tracked = git(root, ['ls-files', '--', move.from]);
-    if (!(tracked && git(root, ['mv', '--', move.from, move.to]) !== null)) renameSync(path.join(root, move.from), path.join(root, move.to));
+  const at = file => path.join(root, file);
+  const moveFolder = (from, to) => {
+    const tracked = git(root, ['ls-files', '--', from]);
+    if (!(tracked && git(root, ['mv', '--', from, to]) !== null)) renameSync(at(from), at(to));
+  };
+  // A write that never started leaves nothing to put back.
+  const restore = (file, before) => {
+    if (before === null) rmSync(at(file), { force: true });
+    else if (!readFileSync(at(file)).equals(before)) writeFileSync(at(file), before);
+  };
+  const undo = [];
+  try {
+    // joycraft.yaml goes last: until then it names the folders that a stopped move left behind.
+    for (const { file, before, text } of plan.edits.filter(edit => edit.file !== configFile)) {
+      undo.push([file, () => restore(file, before)]);
+      writeFileSync(at(file), text);
+    }
+    for (const { from, to } of plan.moves.filter(item => item.exists)) {
+      const parent = path.posix.dirname(to);
+      if (!existsSync(at(parent))) { undo.push([parent, () => { if (existsSync(at(parent))) rmdirSync(at(parent)); }]); mkdirSync(at(parent)); }
+      undo.push([to, () => { if (!existsSync(at(from)) && existsSync(at(to))) moveFolder(to, from); }]);
+      moveFolder(from, to);
+    }
+    const { before, text } = plan.edits.find(edit => edit.file === configFile);
+    undo.push([configFile, () => restore(configFile, before)]);
+    writeFileSync(at(configFile), text);
+  } catch (error) {
+    const left = [];
+    for (const [file, back] of undo.reverse()) { try { back(); } catch (failure) { left.push(`- ${file}: ${failure.message}`); } }
+    throw new Error(left.length
+      ? `layout.mjs move failed (${error.message}), and part of it could not be undone:\n${left.join('\n')}\nRun git status and put these back before you try again.`
+      : `layout.mjs move failed and was undone; the files and folders are as they were. ${error.message}`);
   }
   return { ...plan, applied: true };
 }
@@ -196,6 +290,7 @@ export function applyMove(root) {
 /** Record the no: update stops offering the move. Other preferences stay. */
 export function declineMove(root) {
   const file = path.join(realpathSync(root), preferencesFile);
+  for (const place of [path.dirname(file), file]) requireValue(!lstat(place)?.isSymbolicLink(), `${path.basename(place)} is a symbolic link; Joycraft does not write through it. Make it plain, then run this again.`);
   const preferences = existsSync(file) ? parseJson(readFileSync(file, 'utf8'), preferencesFile) : { schemaVersion: 1 };
   requireValue(isObject(preferences), `${preferencesFile} must contain an object`);
   mkdirSync(path.dirname(file), { recursive: true });
@@ -214,11 +309,12 @@ export async function main(argv = process.argv.slice(2)) {
   if (args[1] === '--yes') {
     const result = applyMove(root);
     process.stdout.write(`${formatMove(result).join('\n')}\n${result.applied ? 'Moved. Review with git status, run node .joycraft/runtime/wiring.mjs, then commit.\n' : ''}`);
+    if (result.unfinished.length) process.exitCode = 1;
     return result;
   }
   const plan = planMove(root);
   process.stdout.write(`${formatMove(plan).join('\n')}\n${plan.moves.length && !plan.problems.length ? 'Run with --yes to move, or --decline to keep the folders where they are.\n' : ''}`);
-  if (plan.problems.length) process.exitCode = 1;
+  if (plan.problems.length || plan.unfinished.length) process.exitCode = 1;
   return plan;
 }
 
