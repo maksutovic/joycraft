@@ -4,7 +4,7 @@ import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { globToRegExp, readConfig, readOnlyRoot } from './config.mjs';
+import { globToRegExp, readConfig, readOnlyChange, requireWritable } from './config.mjs';
 
 // The wave path is Antigravity's optional fast loop. Every write it makes is
 // bounded: init refuses a slug that already has a feature folder, archive or
@@ -156,11 +156,11 @@ function waveTree(cwd, baseSha, preexisting = {}) {
 }
 
 /** The wave's own tree and, apart from it, the paths in a read-only folder: a wave never reviews or commits those. */
-function splitReadOnly(paths, all) {
+function splitReadOnly(cwd, paths, all) {
   const tree = Object.create(null);
   const readOnly = [];
   for (const [name, hash] of Object.entries(all)) {
-    if (readOnlyRoot(paths, name)) readOnly.push(name); else tree[name] = hash;
+    if (readOnlyChange(paths, name, cwd)) readOnly.push(name); else tree[name] = hash;
   }
   return { tree, readOnly };
 }
@@ -231,6 +231,7 @@ function ensureLocalGitignore(cwd) {
   const giPath = join(cwd, '.gitignore');
   const existing = safeRead(giPath) ?? '';
   if (!existing.includes('.joycraft/local')) {
+    requireWritable(cwd, '.gitignore', 'Ask the owner to add .joycraft/local/ to .gitignore. ');
     const next = existing ? `${existing.trimEnd()}\n.joycraft/local/\n` : '.joycraft/local/\n';
     writeFileSync(giPath, next);
   }
@@ -450,7 +451,7 @@ function handleVerify(cwd, flags) {
   const testRes = runShell(testCmd, cwd, 600_000);
 
   // The reviewed tree: the wave's paths and their bytes after the checks ran.
-  const { tree, readOnly } = splitReadOnly(where.paths, waveTree(cwd, baseSha, state?.preexisting));
+  const { tree, readOnly } = splitReadOnly(cwd, where.paths, waveTree(cwd, baseSha, state?.preexisting));
   const files = Object.keys(tree);
   const tracked = new Set(files.length ? git(cwd, ['ls-files', '-z', '--', ...files]).split('\0').filter(Boolean) : []);
   const statusShort = execFileSync('git', ['status', '--porcelain', '-uall', '--', '.'], { cwd, encoding: 'utf8' }).trim();
@@ -555,7 +556,7 @@ function handleReviewTier(cwd, flags) {
 
   const reviewConfig = readConfig(cwd).review;
   const baseSha = String(flags.base || state?.baseSha || git(cwd, ['rev-parse', 'HEAD']));
-  const files = Object.keys(splitReadOnly(where.paths, waveTree(cwd, baseSha, state?.preexisting)).tree);
+  const files = Object.keys(splitReadOnly(cwd, where.paths, waveTree(cwd, baseSha, state?.preexisting)).tree);
   const tierInfo = selectReviewTier({
     reviewConfig,
     changedFiles: files,
@@ -597,7 +598,7 @@ function handleFinalize(cwd, flags) {
   if (existsSync(join(cwd, where.archive))) throw new Error(`wave-ctl finalize refused: ${where.archive}/ already exists. Nothing was moved or committed.`);
 
   // The tree now must be the tree that was reviewed: same paths, same bytes.
-  const { tree: now, readOnly } = splitReadOnly(where.paths, waveTree(cwd, state.baseSha, state.preexisting));
+  const { tree: now, readOnly } = splitReadOnly(cwd, where.paths, waveTree(cwd, state.baseSha, state.preexisting));
   const drift = [...new Set([...Object.keys(now), ...Object.keys(core.tree)])].filter((rel) => now[rel] !== core.tree[rel]).sort();
   if (drift.length) {
     throw new Error(`wave-ctl finalize refused: nothing was moved or committed. These files changed after verify: ${drift.join(', ')}. Run verify again and get a new review.`);

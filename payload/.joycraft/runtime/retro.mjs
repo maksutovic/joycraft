@@ -3,6 +3,8 @@ import { readFile, lstat, mkdir, writeFile, rename, chmod, rm } from 'node:fs/pr
 import { dirname, resolve } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { TextDecoder } from 'node:util';
+import { projectRoot } from './cleanup.mjs';
+import { requireWritable } from './config.mjs';
 import { redact } from './redact.mjs';
 
 const PREVIEW_BYTES = 1_024;
@@ -129,6 +131,7 @@ export async function prepareRetro({ source, out, fromLine = 1, toLine } = {}) {
   if (typeof source !== 'string' || typeof out !== 'string' || !source || !out) throw new Error('source-and-out-required');
   const sourcePath = resolve(source); const outPath = resolve(out); if (sourcePath === outPath) throw new Error('output-must-not-be-source');
   const stat = await lstat(sourcePath); if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('invalid-source');
+  requireWritable(projectRoot(), outPath, 'Use another --out path. ');
   await refusePath(outPath, 'output');
   const parent = dirname(outPath); const parentStat = await lstat(parent); if (!parentStat.isDirectory() || parentStat.isSymbolicLink()) throw new Error('invalid-output-parent');
   const sourceBytes = await readFile(sourcePath); let sourceText;

@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { commandArgv, ignoreRule, measuredCount, receiptFooter } from './evidence.mjs';
-import { readConfig, readOnlyRefusal, readOnlyRoot, workPaths } from './config.mjs';
+import { readConfig, requireWritable, workPaths } from './config.mjs';
 import { changedSinceBase, nextCommand } from './coordinator.mjs';
 import { gitState, noGitCommit } from './kickoff.mjs';
 import { briefDecisionRecords, canonical, isObject, isSha256, localPath, nonempty, parseJson, readLocal, readQueue, relativePath, requireValue, sha256, snapshot, subjectIdentity, validateIndependentReview, validateNativeActor } from './identity.mjs';
@@ -947,8 +947,7 @@ export async function main(argv = process.argv.slice(2)) {
     assertNoJournal(root, queuePath);
     result = snapshot({ root, queuePath, specId: Number(flags['--spec']) });
     const outPath = relativePath(flags['--out']);
-    const folder = readOnlyRoot(workPaths(root), outPath, root);
-    requireValue(!folder, `Use another --out path. ${readOnlyRefusal(outPath, folder)}`);
+    requireWritable(root, outPath, 'Use another --out path. ');
     requireValue(!result.inputs.some(input => input.path === outPath), 'Snapshot output cannot replace a verification input');
     const out = localPath(root, outPath, true);
     mkdirSync(path.dirname(out), { recursive: true });

@@ -5,7 +5,7 @@ import { dirname, extname, join, resolve, sep } from 'node:path';
 import { questionsFromBrief, saveAnswers } from './decisions.mjs';
 import { artifactTheme, checkedTheme, artifactColors } from './preferences.mjs';
 import { renderDocument } from './document.mjs';
-import { readOnlyRefusal, readOnlyRoot, workPaths } from '../config.mjs';
+import { requireWritable } from '../config.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const string = value => typeof value === 'string' && value.trim().length > 0;
@@ -156,6 +156,7 @@ export function validateEnvelope(envelope, model) {
 /** Cooperative lock + compare before atomic replacement; no silent stale write. */
 export async function replaceBrief(root, path, before, after) {
   if (before === after) return;
+  requireWritable(root, path, 'The answers were not saved. ');
   const absolute = await checkedPath(root, path);
   const lock = `${absolute}.joycraft-answer-lock`;
   let handle;
@@ -202,8 +203,7 @@ export async function saveLocal({ root = process.cwd(), brief, view, docs, theme
 }
 
 export async function writeArtifact({ root = process.cwd(), path, html }) {
-  const folder = readOnlyRoot(workPaths(root), projectPath(path), root);
-  if (folder) throw new Error(`Use another --out path. ${readOnlyRefusal(path, folder)}`);
+  requireWritable(root, projectPath(path), 'Use another --out path. ');
   const target = await checkedPath(root, path, { output: true });
   await mkdir(dirname(target), { recursive: true });
   await checkedPath(root, path, { output: true });

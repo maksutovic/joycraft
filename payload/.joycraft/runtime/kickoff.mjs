@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { defaults, workPaths } from './config.mjs';
+import { defaults, requireWritable, workPaths } from './config.mjs';
 
 // The kickoff captures a founder's context in a bare project. The agent runs the
 // conversation; this helper keeps the parts that must not drift: detection, the
@@ -82,6 +82,7 @@ export function startKickoff(root) {
 
 /** Append one user message verbatim; summarizing happens elsewhere, at the end. */
 export function appendNote(root, text) {
+  requireWritable(root, notesPath(root), 'The note was not saved. ');
   const file = path.join(root, notesPath(root));
   if (!existsSync(file)) {
     mkdirSync(path.dirname(file), { recursive: true });
