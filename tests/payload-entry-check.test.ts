@@ -85,7 +85,7 @@ describe('shipped entry check', () => {
     expect(lines[3]).toContain('Add no Joycraft brief, agent, commit or close unless asked or project rules require it.');
     expect(lines[4]).toContain('check an ordinary variation or intermediate state');
     // Routing is an explicit list (OpenSpec-style); trials saw risky requests asked about in chat instead.
-    expect(lines[5]).toContain('any auth, payment, deployment, data-migration or external-API change. Unsure and risky: use it. Never ask about those in chat instead.');
+    expect(lines[5]).toContain('any auth, payment, deployment, data-migration, data-deletion or external-API change. Unsure and risky: use it. Never ask about those in chat instead.');
     expect(lines[5]).toContain('queues');
     // Trial T-R1/T-R2: agents ran migrations and SQL against databases they found. One plain line asks first.
     // The project's own rules (for example, hosted migrations without asking) win over this default.

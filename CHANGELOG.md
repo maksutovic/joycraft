@@ -164,7 +164,9 @@ archive readiness.
 - The move checks everything before it writes. It refuses, and says why, when a
   destination is taken, a folder on the path is linked or is its own Git
   repository, a file it must edit is linked or is not UTF-8, or a read-only
-  folder overlaps. A failure on the way is undone.
+  folder overlaps, or a link such as `AGENTS.md` points into a folder that moves. A
+  failure on the way is undone, and so is a move after which a Context Map link no
+  longer resolves. Paths with backslashes are listed for you, not rewritten.
 - Cleanup has fewer false alarms. A page that a mapped page links to counts as
   mapped. `missing-path` skips a "do not create" rule and sections headed Proposed,
   Deferred or Open. Tidy reports a finding in a section headed Proposed, Deferred
@@ -179,6 +181,7 @@ archive readiness.
   names a queue commit that has one, no Joycraft script writes its output there, age-out and archive
   links skip them, and the context helper marks their results and writes no
   report there. `config.mjs --writable <path>` tells an agent if it may edit a page.
+  Links and letter case are followed. A hard link to such a page is not detected.
 - Decision pages show paragraphs, lists, `code` and bold text in a question's
   context. A page with a long document keeps a link to its questions in view.
 - `wave-ctl verify` runs the project's recorded test command, and stops when there

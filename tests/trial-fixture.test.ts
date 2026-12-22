@@ -29,11 +29,12 @@ const stubs = (lines: string[]) => ({
   build: false,
   pack: async (folder: string) => join(folder, `joycraft-${version}.tgz`),
   branchCli,
-  // A stand-in release that differs from the branch: an older version and one stale file.
+  // A stand-in 1.x release: an older version, no joycraft.yaml (1.x writes none) and one stale file.
   publishedInstall: async (cwd: string) => {
     branchCli(['init', '.', '--harness', 'claude', '--yes'], cwd);
     const manifest = join(cwd, '.joycraft/installation.json');
-    writeFileSync(manifest, JSON.stringify({ ...JSON.parse(readFileSync(manifest, 'utf8')), joycraft: '0.0.1' }, null, 2));
+    writeFileSync(manifest, JSON.stringify({ ...JSON.parse(readFileSync(manifest, 'utf8')), joycraft: '1.14.3' }, null, 2));
+    rmSync(join(cwd, 'joycraft.yaml'));
     writeFileSync(join(cwd, '.joycraft/references/update.md'), 'released text\n');
   },
   log: (line: string) => lines.push(line),
@@ -59,7 +60,7 @@ describe('fixture project for the branch build', () => {
     expect(readFileSync(join(result.folder, 'fresh', 'joycraft.yaml'), 'utf8')).toContain('  context: joycraft/context\n');
     expect(readFileSync(join(upgrade, 'joycraft.yaml'), 'utf8')).toContain('  context: docs/context\n');
     expect(existsSync(join(upgrade, 'docs/context/app.md'))).toBe(true);
-    expect(execFileSync('git', ['show', 'HEAD:.joycraft/installation.json'], { cwd: upgrade, encoding: 'utf8' })).toContain('"joycraft": "0.0.1"');
+    expect(execFileSync('git', ['show', 'HEAD:.joycraft/installation.json'], { cwd: upgrade, encoding: 'utf8' })).toContain('"joycraft": "1.14.3"');
     expect(readFileSync(join(upgrade, '.joycraft/references/update.md'), 'utf8')).not.toBe('released text\n');
   }, 60000);
 

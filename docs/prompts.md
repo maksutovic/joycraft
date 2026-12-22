@@ -92,7 +92,7 @@ Joycraft works with no settings. Say what you want and the agent edits
 
 ```text
 Change these Joycraft settings, and show me the change before you write it:
-- Keep Joycraft's briefs and specs in working/features, and finished features in working/archive.
+- Keep Joycraft's briefs and specs in joycraft/working/features, and finished features in joycraft/working/archive.
 - Whenever a feature is archived, run our wiki sync script.
 - The page joycraft/context/auction-rules.md describes src/auction. Flag it when that code changes.
 - On Antigravity, escalate reviews on src/payments/** to deep review (or always use deep reviews).
