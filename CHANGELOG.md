@@ -60,14 +60,17 @@ archive readiness.
   as a linked `.claude` or `.agents` folder, and name the link.
 - `update --yes` across a major version prints the plan and these changes and
   stops. Rerun with `--major` after the user agrees. `--recover` refuses `--plan`.
-- Update rewrites the marked block in `AGENTS.md` after a backup. It leaves a
+- Update rewrites the marked block in `AGENTS.md` after a backup. The plan names
+  each line in it that is not in the installed version's block. It leaves a
   block it cannot place safely, says why, and the agent asks before replacing it.
 - Install and update add a prompt hook for Claude Code (`.claude/settings.json`)
   and Codex (`.codex/hooks.json`). It runs `.joycraft/runtime/route-hint.mjs`.
   When a request names auth, payments, deployment, data migration, data deletion
-  or an external API, the agent gets one line: use `joycraft-entry`. It never
-  blocks a prompt, sends nothing and writes nothing. The plan shows the change
-  before the yes. Update adds only Joycraft's entry and keeps your other hooks.
+  or an external API, the agent gets one line: if the request changes that, use
+  `joycraft-entry`. It is silent for a plain question. It never blocks a prompt,
+  sends nothing and writes nothing. The plan shows the change before the yes.
+  Update adds only Joycraft's entry and keeps your other hooks. A settings file
+  that is a link or has comments is left alone, and the output says so.
   A hook you take out stays out. Removing a host removes only its entry.
 - Codex runs a project hook only after you trust it. Open `/hooks` in Codex once
   and trust Joycraft's prompt hook.
@@ -128,6 +131,11 @@ archive readiness.
   waits for each subagent's reply.
   A headless `agy` queue needs a long timeout: a 2-spec queue took about
   13 minutes in trials.
+- `rollback` and `update --recover` keep what you changed in a settings file after
+  the install, and take out only Joycraft's part. `--recover` also covers
+  `AGENTS.md` and `joycraft.yaml`.
+- With `--json`, `init` and `update` print one JSON object for every stop, with
+  `status` and `exitCode`.
 - A new install keeps Joycraft's working files in `joycraft/features`,
   `joycraft/archive` and `joycraft/context`, not in `docs/`. Install writes
   these three paths in `joycraft.yaml`, so other tools that read the file find them.
@@ -170,7 +178,9 @@ archive readiness.
 - Setup asks once whether the project has a folder of hand-kept docs and records
   it in `paths.readOnly`. Setup creates `project.md` only when `AGENTS.md` or a
   read-only page does not already state the project's purpose.
-- To go back: `npx joycraft@1.14.3 update . --yes`. 1.x receives no more releases.
+- To go back, take `paths.readOnly` and any `council:` section out of
+  `joycraft.yaml`, because 1.14.3 refuses them. Then run
+  `npx joycraft@1.14.3 update . --yes`. 1.x receives no more releases.
   In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
   `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.
 
