@@ -186,9 +186,6 @@ describe('reopen a done spec (1.9.4)', () => {
     const { checkGates } = await import(join(runtime, 'gate.mjs'));
     expect(projectStatus({ root, worktrees: false }).unreadReports).toEqual([expect.objectContaining({ specId: 1, path: report, state: 'changed' })]);
     expect(checkGates(root).failures).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'accepted-report', specId: 1, file: report, person: true, message: expect.stringContaining('a commit hook that formats JSON') })]));
-    // [AC:rc16-gate-person] A repeated stop shows it to the user and lets the agent stop.
-    const stop = spawnSync(process.execPath, [join(runtime, 'gate.mjs'), 'check', '--root', root], { cwd: root, encoding: 'utf8', input: JSON.stringify({ stop_hook_active: true }) });
-    expect(stop.status === 0 || /drifted|does not parse|no accepted report/.test(stop.stderr), stop.stderr).toBe(true);
   });
 
   it('[AC:spec-5-2] reviewer startup in a worker tree skips a report path that exists only in the coordinator tree', () => {

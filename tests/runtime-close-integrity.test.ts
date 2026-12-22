@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -167,6 +167,9 @@ describe("close.mjs leaves the owner's work alone (2.0 rc16)", () => {
     expect(staged.stderr).toContain("A change you did not make is the owner's");
     expect(staged.stderr).not.toMatch(/--worktree|delete a new file/);
     git(root, 'restore', '--staged', '--', page);
+    // A new link to a page there is not an edit of the page.
+    symlinkSync(page, join(root, 'guide.md'));
+    git(root, 'add', 'guide.md');
     const result = runClose(root, 'trim', '-m', 'fix: x', '--accept');
     expect(result.status, result.stderr).toBe(0);
     expect(readFileSync(join(root, page), 'utf8')).toBe('the owner is still typing\n');

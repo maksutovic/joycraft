@@ -148,6 +148,11 @@ describe('writers refuse read-only folders', () => {
     const found = (await node(root, 'context/cli.mjs', '--query', 'billing invoices'));
     expect(found.status, found.stderr).toBe(0);
     expect(JSON.parse(found.stdout).references.find((item: { path: string }) => item.path === 'Wiki/billing.md')).toMatchObject({ readOnly: true });
+    if (existsSync(join(root, 'wiki'))) {
+      const other = (await node(root, 'context/cli.mjs', '--query', 'billing', '--out', 'wiki/rank.json'));
+      expect(other.status).not.toBe(0);
+      expect(other.stderr).toContain('read-only folder');
+    }
     const out = (await node(root, 'context/cli.mjs', '--query', 'billing', '--out', 'Wiki/rank.json'));
     expect(out.status).toBe(1);
     expect(out.stderr).toMatch(/read-only folder/);
