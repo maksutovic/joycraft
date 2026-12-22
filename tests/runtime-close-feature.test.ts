@@ -141,6 +141,20 @@ describe('close.mjs --feature', () => {
     expect(state()).toEqual(before);
   });
 
+  it('[AC:rc16-readonly-commit] a commit of the queue that changed a read-only folder is named at close', () => {
+    const root = fixture();
+    put(join(root, 'joycraft.yaml'), 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n  readOnly: [Wiki]\n');
+    put(join(root, 'Wiki/pricing.md'), 'agent text\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'feat: spec 1');
+    const hash = git(root, 'rev-parse', '--short', 'HEAD');
+    put(join(root, 'src/a.js'), '1\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'feat: spec 2');
+    const result = runClose(root, '--context', context);
+    expect(result.status, result.stderr).toBe(0);
+    const notes = result.stdout.split('\n').filter(line => line.includes('read-only folder'));
+    expect(notes).toEqual([expect.stringContaining(`commit ${hash} changed Wiki/pricing.md`)]);
+  });
+
   it('[AC:sl3-05-refuse] another session\'s lease stops the close', () => {
     const root = fixture();
     const result = spawnSync(process.execPath, [closeScript, '--feature', 'x', '--session', 's2', '--context', context, '--root', root], { cwd: root, env, encoding: 'utf8' });

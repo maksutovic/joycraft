@@ -121,7 +121,7 @@ describe('close.mjs tests what it commits (2.0 S1)', () => {
     git(root, 'commit', '-q', '-m', 'tally');
     put(join(root, 'tally.js'), 'export const t = 2;\n');
     put(join(root, 'docs/features/trim/brief.md'), brief('## Done when\n\n- Labels are trimmed. test: tests/ok.test.mjs'));
-    const refused = runClose(root, 'trim', '-m', 'fix: x', '--accept');
+    const refused = runClose(root, 'trim', '-m', 'fix: x');
     expect(refused.status).toBe(2);
     expect(refused.stderr).toContain('tally.js');
     expect(refused.stderr).toContain('not staged');
@@ -144,6 +144,90 @@ describe('close.mjs tests what it commits (2.0 S1)', () => {
     const result = runClose(root, 'trim', '-m', 'fix: x');
     expect(result.status, result.stderr).toBe(0);
     expect(git(root, 'ls-tree', '-r', '--name-only', 'HEAD')).toContain('tests/new.test.mjs');
+  });
+});
+
+describe("close.mjs leaves the owner's work alone (2.0 rc16)", () => {
+  const readOnly = 'tests:\n  focused: node --test {files}\npaths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n  readOnly: [Wiki]\n';
+  const line = '## Done when\n\n- Labels are trimmed. test: tests/ok.test.mjs';
+
+  it('[AC:rc16-owner-text] unsaved owner text in a read-only folder survives a close, and no message prints a command that destroys it', () => {
+    const root = project();
+    const page = "Wiki/owner's page.md";
+    put(join(root, 'joycraft.yaml'), readOnly);
+    put(join(root, page), 'v1\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'wiki');
+    put(join(root, 'docs/features/trim/brief.md'), brief(line));
+    put(join(root, page), 'the owner is still typing\n');
+    put(join(root, 'Wiki/new.md'), 'a new page\n');
+    git(root, 'add', page);
+    const staged = runClose(root, 'trim', '-m', 'fix: x', '--accept');
+    expect(staged.status).toBe(2);
+    expect(staged.stderr).toContain(String.raw`git restore --staged -- 'Wiki/owner'\''s page.md'`);
+    expect(staged.stderr).toContain("A change you did not make is the owner's");
+    expect(staged.stderr).not.toMatch(/--worktree|delete a new file/);
+    git(root, 'restore', '--staged', '--', page);
+    const result = runClose(root, 'trim', '-m', 'fix: x', '--accept');
+    expect(result.status, result.stderr).toBe(0);
+    expect(readFileSync(join(root, page), 'utf8')).toBe('the owner is still typing\n');
+    expect(existsSync(join(root, 'Wiki/new.md'))).toBe(true);
+    expect(git(root, 'show', '--name-only', '--format=', 'HEAD')).not.toContain('Wiki');
+  });
+
+  it('[AC:rc16-owner-work] unstaged work of the user stops once with no stage, stash or undo step, and --accept closes with a note', () => {
+    const root = project();
+    put(join(root, 'notes.txt'), 'v1\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'notes');
+    put(join(root, 'notes.txt'), 'v2\n');
+    put(join(root, 'docs/features/trim/brief.md'), brief(line));
+    const refused = runClose(root, 'trim', '-m', 'fix: x');
+    expect(refused.status).toBe(2);
+    expect(refused.stderr).toContain("the user's work: do not stage, stash or undo it");
+    const result = runClose(root, 'trim', '-m', 'fix: x', '--accept');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('Note: the checks ran with changes that are not in this commit: notes.txt.');
+    expect(readFileSync(join(root, 'notes.txt'), 'utf8')).toBe('v2\n');
+    expect(git(root, 'show', 'HEAD:notes.txt')).toBe('v1');
+  });
+
+  it('[AC:rc16-subfolder] a project in a subfolder refuses a staged read-only move and ignores a sibling package', () => {
+    const top = project();
+    const root = join(top, 'packages/app');
+    put(join(root, 'joycraft.yaml'), readOnly);
+    put(join(root, 'tests/ok.test.mjs'), pass);
+    put(join(root, 'AGENTS.md'), '# App\n');
+    put(join(root, 'Wiki/pricing.md'), 'v1\n');
+    put(join(root, 'docs/features/trim/brief.md'), brief('draft'));
+    put(join(top, 'packages/other/a.txt'), 'v1\n');
+    git(top, 'add', '.'); git(top, 'commit', '-q', '-m', 'app');
+    put(join(root, 'docs/features/trim/brief.md'), brief(line));
+    put(join(top, 'packages/other/a.txt'), 'v2\n');
+    git(root, 'mv', 'Wiki/pricing.md', 'pricing.md');
+    const refused = runClose(root, 'trim', '-m', 'fix: x', '--accept');
+    expect(refused.status).toBe(2);
+    expect(refused.stderr).toMatch(/Wiki\/pricing\.md is in Wiki\/, a read-only folder/);
+    git(root, 'mv', 'pricing.md', 'Wiki/pricing.md');
+    const result = runClose(root, 'trim', '-m', 'fix: x');
+    expect(result.status, result.stderr).toBe(0);
+    expect(readFileSync(join(top, 'packages/other/a.txt'), 'utf8')).toBe('v2\n');
+  });
+
+  it('[AC:rc16-seen-prose] a seen: line that names no render and no test is not counted as checked', () => {
+    const root = project();
+    put(join(root, 'docs/features/trim/brief.md'), brief('## Done when\n\n- One. seen: checked by eye\n- Two. seen: ok\n- Three. seen: looks/shot.png'));
+    const result = runClose(root, 'trim', '-m', 'fix: x');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('1 of 3 lines checked (not checked: 1, 2)');
+  });
+
+  it('[AC:rc16-ds-store] an ignored .DS_Store in the brief folder does not stop the close', () => {
+    const root = project();
+    put(join(root, '.gitignore'), '.DS_Store\n.joycraft/local/\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'ignore');
+    put(join(root, 'docs/features/trim/brief.md'), brief(line));
+    put(join(root, 'docs/features/trim/.DS_Store'), 'x');
+    const result = runClose(root, 'trim', '-m', 'fix: x');
+    expect(result.status, result.stderr).toBe(0);
   });
 });
 

@@ -76,9 +76,9 @@ export function checkGates(root = process.cwd()) {
   // An accepted report that is missing or changed no longer proves the acceptance it records.
   for (const item of status.unreadReports) {
     const step = item.state === 'changed'
-      ? `Compare it with Git (git diff HEAD -- ${item.path}); restore the accepted bytes if the edit was not meant, else stop and tell the user.`
+      ? `Compare it with Git (git diff HEAD -- ${item.path}); restore the accepted bytes if the edit was not meant, else stop and tell the user. If the diff is empty, the changed bytes are committed: a commit hook that formats JSON (Prettier, lint-staged) is a likely cause. Then tell the user, and ask to keep Joycraft's work folders out of that hook.`
       : `Restore it from Git (git checkout HEAD -- ${item.path}); if you cannot, stop and tell the user.`;
-    failures.push({ kind: 'accepted-report', feature: item.feature, specId: item.specId, file: item.path,
+    failures.push({ kind: 'accepted-report', feature: item.feature, specId: item.specId, file: item.path, person: true,
       message: `Joycraft gate: ${item.feature} spec ${item.specId}'s accepted report ${item.path} is ${item.state === 'changed' ? 'changed since its acceptance' : 'missing or unreadable'}. ${step}` });
   }
   const owner = new Map(status.features.flatMap(feature => feature.specs.map(row => [row.file, feature])));
