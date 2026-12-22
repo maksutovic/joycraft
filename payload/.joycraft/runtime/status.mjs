@@ -1,14 +1,14 @@
 import { isMainModule } from './main.mjs';
-import { existsSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { journalPath, readAcceptedReport, validateOwnerAcceptance, visibleReports } from './completion.mjs';
-import { legacyPaths, workPaths } from './config.mjs';
+import { legacyPaths, readConfig, readOnlyRoot, workPaths } from './config.mjs';
 import { nextCommand } from './coordinator.mjs';
 import { readFooter } from './evidence.mjs';
 import { deferredFollowUps, handledBy, readLedger } from './follow-ups.mjs';
 import { reviewRoundKey } from './dispatch-start.mjs';
-import { briefDecisionRecords, inputDigest, isObject, isSha256, localPath, nonempty, parseJson, readLocal, sha256, snapshot, specStatus, subjectIdentity, validateQueue } from './identity.mjs';
+import { briefDecisionRecords, isObject, isSha256, localPath, nonempty, parseJson, readLocal, sameInput, sha256, snapshot, specStatus, subjectIdentity, validateQueue } from './identity.mjs';
 import { decide, listWorktrees } from './worktrees.mjs';
 
 // The queue is the status authority; spec frontmatter mirrors it. This report
@@ -16,12 +16,15 @@ import { decide, listWorktrees } from './worktrees.mjs';
 // close them before they read as current knowledge.
 const queueName = 'specs/.joycraft-spec-queue.json';
 
+/** A plain file at that name is the project's own business. */
+export const isFolder = place => statSync(place, { throwIfNoEntry: false })?.isDirectory() === true;
+
 function queuePaths(root) {
   // A branch cut before the folder move brings its feature back to docs/features: a queue there still counts.
   const homes = new Map();
   for (const featuresHome of [workPaths(root).features, legacyPaths.features]) {
     const home = path.join(root, featuresHome);
-    if (existsSync(home) && !homes.has(realpathSync.native(home))) homes.set(realpathSync.native(home), featuresHome);
+    if (isFolder(home) && !homes.has(realpathSync.native(home))) homes.set(realpathSync.native(home), featuresHome);
   }
   return [...homes].flatMap(([home, featuresHome]) => readdirSync(home, { withFileTypes: true })
     .filter(entry => entry.isDirectory() && existsSync(path.join(home, entry.name, queueName)))
@@ -32,7 +35,7 @@ function queuePaths(root) {
 function openBriefs(root) {
   const featuresHome = workPaths(root).features;
   const home = path.join(root, featuresHome);
-  if (!existsSync(home)) return [];
+  if (!isFolder(home)) return [];
   return readdirSync(home, { withFileTypes: true })
     .filter(entry => entry.isDirectory() && !existsSync(path.join(home, entry.name, queueName)))
     .map(entry => ({ folder: `${featuresHome}/${entry.name}`, brief: `${featuresHome}/${entry.name}/brief.md` }))
@@ -93,7 +96,7 @@ function acceptedEvidence({ root, queue, queuePath, spec, unread, handled, reche
     for (const input of subject.inputs) {
       try {
         if (input.normalization === 'absent' && existsSync(localPath(root, input.path, true))) paths.push(input.path);
-        else if (inputDigest({ root, queue, specId: spec.id, input }) !== input.sha256) paths.push(input.path);
+        else if (!sameInput({ root, queue, specId: spec.id, input })) paths.push(input.path);
       } catch { unavailable.push(input.path); }
     }
   }
@@ -203,15 +206,17 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
       catch (error) { problems.push({ specPath, problem: error.message }); }
       const row = { id: spec.id, file: specPath, queue: spec.status, frontmatter };
       if (frontmatter !== null && frontmatter !== spec.status) {
-        const fixable = accepted(spec) && !pendingJournal;
+        const readOnly = readOnlyRoot(readConfig(root).paths, specPath, root);
+        const fixable = accepted(spec) && !pendingJournal && !readOnly;
         const reason = pendingJournal ? `A completion journal is pending; run node .joycraft/runtime/completion.mjs recover --queue ${queuePath}`
+          : readOnly ? `The spec is in ${readOnly}/, a read-only folder (paths.readOnly): only the owner edits it.`
           : fixable ? 'The queue records an accepted completion; the frontmatter lags.'
             : 'Only an accepted done spec is repaired automatically; reconcile this one by hand.';
         if (fix && fixable) {
           writeFileSync(localPath(root, specPath), mirror.replace(spec.status));
           fixed.push({ feature: queue.feature, specId: spec.id, file: specPath, from: frontmatter, to: spec.status });
           row.frontmatter = spec.status;
-        } else drift.push({ feature: queue.feature, specId: spec.id, file: specPath, queue: spec.status, frontmatter, fixable, reason });
+        } else drift.push({ feature: queue.feature, specId: spec.id, file: specPath, queue: spec.status, frontmatter, fixable, ...(readOnly ? { readOnly } : {}), reason });
       }
       if (spec.status === 'done' && isObject(spec.acceptedReport)) questions.push(...acceptedEvidence({ root, queue, queuePath, spec, unread: unreadReports, handled, recheck }));
       if (spec.status === 'done' && spec.ownerAcceptance?.legacy === true && !legacyIntact(root, queuePath, spec)) {
@@ -222,7 +227,9 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
     });
     const load = loadLine(root, receiptPaths(root, folder, queuePath, queue.specs));
     let next = null;
-    try { next = nextCommand({ root, queuePath }); } catch { /* an unreadable lease leaves next empty */ }
+    // Work on a queue that a branch brought back to the old folder stops later on; the move explains the way out.
+    if (workPaths(root).features !== legacyPaths.features && queuePath.startsWith(`${legacyPaths.features}/`)) next = 'node .joycraft/runtime/layout.mjs move';
+    else try { next = nextCommand({ root, queuePath }); } catch { /* an unreadable lease leaves next empty */ }
     features.push({ feature: queue.feature, queuePath, pendingJournal, specs, next, ...(load ? { load } : {}) });
     if (queue.specs.every(spec => spec.status === 'done')) {
       const brief = `${folder}/brief.md`;

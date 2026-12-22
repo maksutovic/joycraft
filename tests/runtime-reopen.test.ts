@@ -109,6 +109,8 @@ describe('reopen a done spec (1.9.4)', () => {
     expect(submit.status, submit.stderr).toBe(0);
     expect(JSON.parse(submit.stdout).acceptedInputsChanged).toEqual([{ specId: 1, paths: ['tests/a.test.ts'], next: `node .joycraft/runtime/completion.mjs reopen --queue ${queuePath} --spec 1 --reason <why it changed>` }]);
     expect(submit.stderr).toContain("Warning: done spec 1's accepted input changed: tests/a.test.ts");
+    // The queue goes on; each reopen waits for its end, else every later spec would send spec 1 back again.
+    expect(JSON.parse(submit.stdout).next).not.toContain('reopen');
     // No warning when nothing changed.
     const clean = fixture();
     passReport(clean, `${folder}/specs/review-1.report.json`);

@@ -90,6 +90,32 @@ describe('close.mjs --feature', () => {
     expect(git(root, 'log', '-1', '--format=%s')).toBe('docs: archive x');
   });
 
+  it('[AC:r4-race] a file written while the checks run is not taken into the archive commit', () => {
+    const root = fixture();
+    put(join(root, 'docs/context/promises.md'), '# Promises\n\n| Promise | Check | Why |\n|---|---|---|\n| It holds | `echo idea > secret-idea.js` | Writes |\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'promises');
+    const result = runClose(root, '--context', context);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('nothing was moved. These files changed while the checks ran: secret-idea.js');
+    expect(existsSync(join(root, folder, 'brief.md'))).toBe(true);
+    expect(git(root, 'status', '--porcelain')).toBe('?? secret-idea.js');
+  });
+
+  it('[AC:r4-plain-docs] a plain file at docs/features does not crash status, gate, cleanup or close', () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-close-plain-')));
+    dirs.push(root);
+    git(root, 'init', '-q', '-b', 'main');
+    put(join(root, 'joycraft.yaml'), 'paths:\n  features: joycraft/features\n  archive: joycraft/archive\n  context: joycraft/context\n');
+    put(join(root, 'docs/features'), 'mine\n');
+    git(root, 'add', '.'); git(root, '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '-m', 'init');
+    for (const [script, ...args] of [['status.mjs'], ['gate.mjs', 'check'], ['cleanup.mjs'], ['close.mjs', '--feature', 'x', '--session', 's', '--context', 'a.md']]) {
+      const result = spawnSync(process.execPath, [join(runtime, script), ...args], { cwd: root, env, encoding: 'utf8' });
+      expect(result.stderr, script).not.toMatch(/ENOTDIR/);
+      if (script !== 'close.mjs') expect(result.status, `${script} ${result.stderr}`).toBe(0);
+      else expect(result.stderr).toContain('There is no queue at joycraft/features/x');
+    }
+  });
+
   it('[AC:spec-2-3] a passing promise closes as today with exit 0', () => {
     const root = fixture();
     put(join(root, 'docs/context/promises.md'), '# Promises\n\n| Promise | Check | Why |\n|---|---|---|\n| It holds | `true` | Passes |\n');

@@ -13,7 +13,7 @@ import { checkGates } from './gate.mjs';
 import { parseJson, readLocal } from './identity.mjs';
 import { gitState } from './kickoff.mjs';
 import { reviewLoopRange } from './review-tools.mjs';
-import { projectStatus } from './status.mjs';
+import { isFolder, projectStatus } from './status.mjs';
 import { pruneWorktrees } from './worktrees.mjs';
 import { managedClose, managedOpen, proseLines } from './wiring.mjs';
 
@@ -55,9 +55,11 @@ const itemStart = /^\s*(?:[-*+]|\d+[.)])\s+/;
 const doneWhenText = /^(?:\*\*)?done when\b/i;
 const lookLine = /^\s*(?:[-*+]\s+|#{1,6}\s+)?(?:\*\*)?Look\b(?:\s*\([^)\n]*\))?(?:\*\*)?\s*:\s*(?:\*\*)?\s*(.*)$/i;
 
-/** For each `<mark>:` in a line, the comma-separated paths after it. */
-const markedPaths = (text, mark) => [...text.matchAll(new RegExp(`\\b${mark}:\\s*(\`?[^\\s\`;,]+\`?(?:\\s*,\\s*\`?[^\\s\`;,]+\`?)*)`, 'gi'))]
-  .map(match => match[1].split(',').map(token => token.trim().replace(/^`|`$/g, '').replace(/[.)]+$/, '')));
+/** For each `<mark>:` in a line, the paths after it, joined by commas or `and`. */
+const markedPaths = (text, mark) => [...text.matchAll(new RegExp(`\\b${mark}:\\s*(\`?[^\\s\`;,]+\`?(?:(?:\\s*,\\s*(?:and\\s+)?|\\s+and\\s+)\`?[^\\s\`;,]+\`?)*)`, 'gi'))]
+  .map(match => match[1].split(/\s*,\s*(?:and\s+)?|\s+and\s+/).map(token => token.trim().replace(/^`|`$/g, '').replace(/[.)]+$/, '')));
+
+const isPath = token => token.includes('/') || /\.[A-Za-z0-9]{2,5}$/.test(token);
 
 /** What a person can look at: an image, a PDF or an HTML page. A log or a source file is no look. */
 const isRender = file => /\.(?:png|jpe?g|gif|webp|avif|svg|bmp|tiff?|heic|pdf|html?)$/i.test(file);
@@ -96,9 +98,9 @@ export function doneWhenLines(brief) {
   return lines.map(({ text }, index) => {
     const number = index + 1;
     const mark = /\bnot checked:/i.test(text) ? 'not checked' : /\b(?:test|seen):/i.test(text) ? 'checked' : 'unmarked';
-    const tests = markedPaths(text, 'test').flatMap(([first, ...more]) => [first, ...more.filter(file => path.extname(file) === path.extname(first))]);
+    const tests = markedPaths(text, 'test').flatMap(([first, ...more]) => [first, ...more.filter(file => isPath(file) && (path.extname(file) === path.extname(first) || /(?:^|[._/-])(?:tests?|specs?)(?:[._/-]|$)/i.test(file)))]);
     // A render named by a file path must exist; `seen: the page in Safari` names no file.
-    const renders = markedPaths(text, 'seen').flat().filter(token => token.includes('/') || /\.[A-Za-z0-9]{2,5}$/.test(token));
+    const renders = markedPaths(text, 'seen').flat().filter(isPath);
     return { number, text, mark, tests, renders };
   });
 }
@@ -187,7 +189,7 @@ export function uncommittedArchive(root, folder) {
   return held ? status : [folder, ...status];
 }
 
-const run = (root, args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+const run = (root, args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }).trim();
 const tryRun = (root, args) => { try { return run(root, args); } catch { return null; } };
 
 /** Git refuses to guess an identity here, so a commit by the runtime never carries a made-up author. */
@@ -202,7 +204,7 @@ function briefCreated(root, briefPath, git) {
 
 function otherOpenBriefs(root, featuresHome, slug) {
   const home = path.join(root, featuresHome);
-  if (!existsSync(home)) return [];
+  if (!isFolder(home)) return [];
   return readdirSync(home, { withFileTypes: true })
     .filter(entry => entry.isDirectory() && entry.name !== slug && existsSync(path.join(home, entry.name, 'brief.md')) && !existsSync(path.join(home, entry.name, queueName)))
     .map(entry => `${featuresHome}/${entry.name}/brief.md`).sort();
@@ -445,7 +447,7 @@ export function parseFeatureArgs(argv) {
 function featureFolder(root, features, slug) {
   if (existsSync(path.join(root, features, slug, queueName))) return `${features}/${slug}`;
   const home = path.join(root, features);
-  const dated = existsSync(home) ? readdirSync(home).filter(name => new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${slug.replace(/[.]/g, '\\.')}$`).test(name) && existsSync(path.join(home, name, queueName))) : [];
+  const dated = isFolder(home) ? readdirSync(home).filter(name => new RegExp(`^\\d{4}-\\d{2}-\\d{2}-${slug.replace(/[.]/g, '\\.')}$`).test(name) && existsSync(path.join(home, name, queueName))) : [];
   return dated.length === 1 ? `${features}/${dated[0]}` : null;
 }
 
@@ -510,7 +512,7 @@ function featureProblems(root, options, paths, git) {
       if (!repaired) found.push(`The archive preview stopped: ${error.message}`);
       // git checkout skips a file it thinks is current, so the command removes them first; git rm refuses a file with an edit.
       const eol = !repaired && clean ? run(root, ['ls-files', '--eol', '--', folder]).split('\n').some(line => /^i\/lf\s+w\/crlf/.test(line)) : false;
-      if (eol) found.push(`Git checked ${folder} out with Windows line endings, so its bytes differ from the accepted ones. Run git rm -r -q -- ${shellQuote(folder)} && git -c core.autocrlf=false checkout HEAD -- ${shellQuote(folder)}, then close again.`);
+      if (eol) found.push(`Git checked ${folder} out with Windows line endings, so its bytes differ from the accepted ones. Run git rm -r -q -- ${shellQuote(folder)} && git -c core.autocrlf=false -c core.eol=lf checkout HEAD -- ${shellQuote(folder)}, then close again.`);
     }
   }
   // Before any change: Git must keep every archived path, or the archive commit would hold only deletions.
@@ -521,6 +523,16 @@ function featureProblems(root, options, paths, git) {
   const ignored = git ? ignoreProblem(root, archived) : null;
   if (ignored) found.push(ignored);
   return { problems: found, elsewhere, attestation, folder, queuePath, queue, specs, recheck: status.recheck ?? [], deferred: status.deferred ?? [], namedTests: (preview?.namedFiles ?? []).filter(file => file.test) };
+}
+
+/** The findings of a review that did not pass, for a spec that the user accepted anyway. */
+function acceptedFindings(root, spec) {
+  try {
+    const read = file => parseJson(readLocal(root, file), file);
+    const review = spec.waiver?.review ?? (spec.ownerAcceptance && !spec.ownerAcceptance.legacy ? read(spec.ownerAcceptance.path).review : null);
+    return (review ? read(review.path).findings ?? [] : []).filter(item => item?.class !== 'note' && item?.summary)
+      .map(item => `Not fixed: spec ${spec.id} ${item.id}: ${item.summary} | accepted by the user with the spec`);
+  } catch { return []; }
 }
 
 /** Commit everything changed in the tree, when anything is. Returns the short hash or null. */
@@ -549,6 +561,7 @@ export function closeFeature(argv) {
   notes.push(...found.elsewhere);
   // A deferred follow-up never stops the close, so it comes first and says what was found, not only what was assumed.
   const open = found.deferred.map(item => `Not fixed: spec ${item.specId} ${item.finding}: ${item.summary ?? 'its accepted report says what was found'} | ${item.assumption}`);
+  open.push(...specs.flatMap(spec => acceptedFindings(root, spec)));
   if (open.length) notes.unshift(...open, 'Tell the user each "Not fixed" line. Ask before the push if one is a security or data-loss risk.');
   const step = (name, action) => {
     try { return action(); } catch (error) {
@@ -577,9 +590,12 @@ export function closeFeature(argv) {
   });
   const gaps = [[specs.filter(spec => spec.ownerAcceptance), 'accepted by the user without a PASS review'], [specs.filter(spec => spec.waiver), 'done under the user\'s waiver without a PASS review']]
     .filter(([list]) => list.length).map(([list, how]) => `spec ${list.map(spec => spec.id).join(', ')} ${how}`);
-  if (open.length) gaps.push(`${open.length} ${open.length === 1 ? 'follow-up' : 'follow-ups'} not fixed`);
+  if (found.deferred.length) gaps.push(`${found.deferred.length} ${found.deferred.length === 1 ? 'follow-up' : 'follow-ups'} not fixed`);
   const count = `${specs.length} of ${specs.length} specs done${gaps.length ? ` (${gaps.join('; ')})` : ''}.`;
   if (held.length) throw new Hold([`Path: feature. ${count} Commits: ${commits.join(', ') || 'none'}. Held: nothing archived.`, ...held, ...notes].join('\n'));
+  // The checks can take minutes: a file saved or written meanwhile is not Joycraft's, so the archive commit must not take it.
+  const meanwhile = run(root, ['status', '--porcelain', '--untracked-files=all', '--', '.']).split('\n').filter(Boolean);
+  if (meanwhile.length) throw new Refusal(`Close stopped before the archive: nothing was moved. These files changed while the checks ran: ${shortList(meanwhile.map(line => line.slice(3)))}. A check wrote them, or the user did: do not commit, stash or undo the user's work. Tell the user, and close again on a clean tree.`);
   // The archive plan after the records step: copied evidence (receipts) is known only now. Refuse before the move.
   const late = step('archive check', () => ignoreProblem(root, archivedPaths(archiveFeature({ root, feature: path.posix.basename(folder), phase: 'session-end', attestation }).plan)));
   if (late) throw new Refusal(`Close stopped before the archive: nothing was moved${commits.length ? ` (commits ${commits.join(', ')} hold only the session-end records)` : ''}.\n- ${late}`);

@@ -2,6 +2,7 @@ import { isMainModule } from './main.mjs';
 import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { requireWritable } from './config.mjs';
 import { briefDecisionRecords, isObject, localPath, nonempty, parseJson, readLocal, sameDigest } from './identity.mjs';
 
 // A feature's follow-ups.json records how each follow-up of an accepted report
@@ -58,16 +59,22 @@ export function handledBy(root, queuePath, queue, entries) {
     const decision = decisions.find(record => record.id === entry.by);
     return Boolean(decision) && nonempty(decision.status) && !['open', 'assigned'].includes(decision.status);
   };
-  const latest = new Map(entries.map(entry => [`${entry.spec}\u0000${entry.finding}`, entry]));
+  const latest = new Map(entries.filter(entry => answersReport(queue, entry)).map(entry => [`${entry.spec}\u0000${entry.finding}`, entry]));
   return (specId, findingId) => {
     const entry = latest.get(`${specId}\u0000${findingId}`);
     return Boolean(entry) && ok(entry);
   };
 }
 
+/** An entry answers a finding of one report. An entry that names no report counts until its spec is reopened. */
+function answersReport(queue, entry) {
+  const spec = queue.specs.find(item => String(item.id) === String(entry.spec));
+  return entry.report === undefined ? !spec?.reopened?.length : entry.report === spec?.acceptedReport?.sha256;
+}
+
 /** The deferred follow-ups of a ledger, latest entry per finding: { specId, finding, summary, assumption }. An entry from before 2.0 has no summary. */
 export function deferredFollowUps(entries) {
-  const latest = new Map(entries.map(entry => [`${entry.spec}\u0000${entry.finding}`, entry]));
+  const latest = new Map(entries.map(entry => [`${entry.spec}\u0000${entry.finding}\u0000${entry.report ?? ''}`, entry]));
   return [...latest.values()].filter(entry => entry.outcome === 'deferred' && nonempty(entry.assumption))
     .map(entry => ({ specId: entry.spec, finding: entry.finding, ...(nonempty(entry.summary) ? { summary: entry.summary.trim() } : {}), assumption: entry.assumption.trim() }));
 }
@@ -95,7 +102,7 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
   const reported = findings.find(item => item.id === finding);
   if (!reported) throw refusal(`The accepted report of spec ${spec.id} has no follow-up ${finding}.`);
   const [outcome, value] = given[0];
-  const entry = { spec: spec.id, finding, outcome };
+  const entry = { spec: spec.id, finding, outcome, report: spec.acceptedReport.sha256 };
   if (outcome === 'fixed') {
     const by = queue.specs.find(item => String(item.id) === String(value));
     if (!by) throw refusal(`--fixed ${value}: no spec ${value} in ${queuePath}.`);
@@ -113,7 +120,11 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
   }
   const current = readLedger(root, queuePath);
   if (current.problem) throw refusal(current.problem);
-  const entries = [...current.entries.filter(item => !(String(item.spec) === String(entry.spec) && item.finding === entry.finding)), entry];
+  // A second review can use the same ID for another finding: replace only the entry of this report, or of the same finding.
+  const same = item => String(item.spec) === String(entry.spec) && item.finding === entry.finding
+    && (answersReport(queue, item) || (nonempty(item.summary) && item.summary === reported.summary?.trim()));
+  const entries = [...current.entries.filter(item => !same(item)), entry];
+  requireWritable(root, current.path);
   const target = localPath(root, current.path, true);
   mkdirSync(path.dirname(target), { recursive: true });
   const temporary = `${target}.${process.pid}.tmp`;

@@ -59,11 +59,11 @@ At the review boundary, invoke `$joycraft-verify`; its
 `dispatch-start.mjs --role reviewer` snapshots the subject, checks delivery and
 binds the packet. Supply only observed host capabilities and raw current
 sources, coupled ones included; never a desired verdict. It needs
-the actual host session identity
+the host session identity
 ([dispatch guidance](../../../.joycraft/references/dispatch.md)); keep packets
 and subjects under `.joycraft/local/packets/`, not among reviewed sources.
-When `submit` warns that a done spec's accepted input changed, run the printed
-`completion.mjs reopen` for that spec and review it again.
+When `submit` warns of a done spec's changed input, finish the queue, then run
+its printed `completion.mjs reopen` once and review it again.
 Without a separate review context, leave the spec `in-review`; invent no ID.
 
 When a recorded tool breaks mid-run, repair and record it as

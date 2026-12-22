@@ -496,7 +496,10 @@ function criterionCoveredByScope(scope, anchor) {
 
 // Hash just the declared input. Handoff checks use the accepted normalization
 // without replaying Git history or reading unrelated files in a change scope.
-export function inputDigest({ root, queue, specId, input, queueBinding }) {
+/** True when an accepted input is as it was, also after Git checked the file out with Windows line endings. */
+export const sameInput = options => inputDigest(options) === options.input.sha256 || inputDigest({ ...options, lf: true }) === options.input.sha256;
+
+export function inputDigest({ root, queue, specId, input, queueBinding, lf = false }) {
   const { path, normalization = 'none' } = input;
   if (normalization === 'absent') {
     requireAbsent(root, path);
@@ -504,7 +507,8 @@ export function inputDigest({ root, queue, specId, input, queueBinding }) {
   }
   if (normalization === 'queue-scope') return sha256((queueBinding ?? boundQueueForSubject(queue, specId)).value);
   if (normalization === 'queue-status') return sha256(normalizedQueueForSubject(queue));
-  const bytes = readLocal(root, path);
+  const read = readLocal(root, path);
+  const bytes = lf ? Buffer.from(read.toString('utf8').replace(/\r\n/g, '\n'), 'utf8') : read;
   if (normalization === 'spec-status') return sha256(specStatus(bytes).replace('__review_status__'));
   if (normalization === 'requirement-scope') return sha256(scopedRequirementForSubject(bytes, input.scope, path));
   requireValue(normalization === 'none', 'Unknown input normalization');
