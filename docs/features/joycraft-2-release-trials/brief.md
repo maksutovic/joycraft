@@ -310,7 +310,70 @@ decisions: [
   "affected": [
     "folder-layout"
   ]
-}
+},
+  {
+    "id": "prompt-hook",
+    "status": "open",
+    "answer": null,
+    "question": "What should 2.0 do with the prompt hook?",
+    "context": "You chose a hook and a written list. The hook adds one line when a prompt names a risky area such as auth, payments or a migration. The list in AGENTS.md says the same thing for every coding agent.\n\nWith the hook turned off, Claude on Opus 5.6 still sent 12 of 12 risky requests to joycraft-entry. We have no run without the hook on Codex.\n\nThe word matching brought new false alarms in the last two rounds. Three of the eight reviewers do not want it on by default.",
+    "options": [
+      {
+        "value": "remove",
+        "label": "Take it out",
+        "recommended": true,
+        "description": "The written list does the routing on every coding agent. Install and update stop editing your settings files.",
+        "example": "\"Add Stripe refunds\" still opens joycraft-entry, because the list names payments.",
+        "tradeoff": "A weaker or older model may miss the list more often. I would run Codex without the hook before the release to check."
+      },
+      {
+        "value": "opt-in",
+        "label": "Off unless the user asks",
+        "description": "Keep the code, but install the hook only when someone turns it on.",
+        "example": "\"Turn on Joycraft's prompt hook.\"",
+        "tradeoff": "We keep all of the code and its tests for a feature few people will turn on."
+      },
+      {
+        "value": "keep",
+        "label": "Keep it on",
+        "description": "Ship it as it is now, on Claude Code and Codex.",
+        "example": "\"Deploy to production\" gets one extra line of context.",
+        "tradeoff": "Every prompt starts a small Node process, and some everyday prompts still get a needless line."
+      }
+    ],
+    "recommendation": "It adds nothing we can measure on Opus 5.6, and it edits shared settings files.",
+    "affected": [
+      "prompt-hook"
+    ]
+  },
+  {
+    "id": "security-findings",
+    "status": "open",
+    "answer": null,
+    "question": "When a reviewer reports a security problem that was not fixed, should Joycraft ask you before it closes the feature?",
+    "context": "Today an unattended queue can put off any finding that does not block the work. It prints a \"Not fixed\" line in the final message and closes. That line is then your only notice, for a security problem too.",
+    "options": [
+      {
+        "value": "ask",
+        "label": "Ask about security only",
+        "recommended": true,
+        "description": "The queue finishes all its specs. The close then waits for your answer on each unfixed security finding.",
+        "example": "\"Any visitor can read another customer's orders. Fix now, or accept?\"",
+        "tradeoff": "A feature with such a finding stays open until you answer."
+      },
+      {
+        "value": "print",
+        "label": "Print it and close",
+        "description": "Keep the current behaviour for every finding.",
+        "example": "\"Not fixed: any visitor can read another customer's orders.\"",
+        "tradeoff": "A line in a long message is easy to miss."
+      }
+    ],
+    "recommendation": "The queue still runs to the end while you are away, and only the last step waits.",
+    "affected": [
+      "security-findings"
+    ]
+  }
 ]
 ---
 # Feature intent
@@ -336,6 +399,8 @@ The cross-model panel verdict and the trial plan are in `.joycraft/local/panel-2
 ## lean-review
 ## wiki-root
 ## folder-layout
+## prompt-hook
+## security-findings
 
 ## Scope and limits
 
