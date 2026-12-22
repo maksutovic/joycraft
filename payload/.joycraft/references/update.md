@@ -80,5 +80,5 @@ Use the version that the line or `latest` names:
    When it reports `recorded with v1; re-record to keep it`, confirm the table with the
    user and run record again, repeating any `--choose` or `--skip` the table shows.
 
-If the update fails, run `npx joycraft@<latest> update . --recover`, tell the user
-that the files are back as they were, and continue your work.
+If the update fails, run `npx joycraft@<latest> update . --recover`. Check its
+output and `git status`, then tell the user what is back or not.

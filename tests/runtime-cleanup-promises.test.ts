@@ -104,7 +104,7 @@ describe('tidy runs the promises page', () => {
     const withHistory = node(root, ['tidy']).stdout;
     expect(withHistory).not.toContain('promise');
     expect(before).not.toContain('promise');
-    expect(Object.keys(JSON.parse(before))).toEqual(['base', 'head', 'approximate', 'findings', 'more', 'standing', 'skipped']);
+    expect(Object.keys(JSON.parse(before))).toEqual(['base', 'head', 'approximate', 'findings', 'more', 'moreByCheck', 'standing', 'skipped']);
     // The same project with the page does change: the check reads only that page.
     put(root, PAGE, page(['| Never | `exit 1` | x |']));
     git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'page');

@@ -1,5 +1,5 @@
 import { isMainModule } from './main.mjs';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isObject, relativePath, requireValue } from './identity.mjs';
@@ -29,12 +29,29 @@ export const defaults = Object.freeze({
 export const legacyPaths = Object.freeze({ features: 'docs/features', archive: 'docs/archive', context: 'docs/context' });
 export const workKeys = Object.freeze(['features', 'archive', 'context']);
 
-/** The default work folders for `root`: the 1.x docs/ ones when the project has them and no joycraft/ ones. */
+/**
+ * The default work folders for `root`. A path that joycraft.yaml names decides first (`context: docs`
+ * is a 1.x value). Else the folders decide: with both families, docs/ wins while it holds a 1.x spec
+ * queue or a 1.x Joycraft is installed, so an open queue never drops out of sight.
+ */
 export function defaultPaths(root, explicit = {}) {
   const has = folder => existsSync(path.join(root, folder));
-  const current = workKeys.some(key => has(defaults.paths[key]));
-  const legacy = !current && (workKeys.some(key => has(legacyPaths[key])) || Object.values(explicit).some(value => typeof value === 'string' && value.startsWith('docs/')));
-  return { ...(legacy ? legacyPaths : defaults.paths), readOnly: [] };
+  const names = top => Object.values(explicit).some(value => typeof value === 'string' && value.split('/')[0] === top);
+  const choose = () => {
+    if (names('docs')) return true;
+    if (names('joycraft') || !workKeys.some(key => has(legacyPaths[key]))) return false;
+    return !workKeys.some(key => has(defaults.paths[key])) || installedOne(root) || hasQueue(root, legacyPaths.features);
+  };
+  return { ...(choose() ? legacyPaths : defaults.paths), readOnly: [] };
+}
+
+/** True while .joycraft/installation.json records a 1.x version. */
+function installedOne(root) {
+  try { return /^1\./.test(JSON.parse(readFileSync(path.join(root, '.joycraft/installation.json'), 'utf8')).joycraft); } catch { return false; }
+}
+
+function hasQueue(root, features) {
+  try { return readdirSync(path.join(root, features)).some(name => existsSync(path.join(root, features, name, 'specs/.joycraft-spec-queue.json'))); } catch { return false; }
 }
 
 function scalar(text, line) {
@@ -202,7 +219,12 @@ function readTests(parsed) {
 export function readConfig(root = process.cwd()) {
   const file = path.join(root, configFile);
   if (!existsSync(file)) return { source: null, ...structuredClone(defaults), paths: defaultPaths(root) };
-  const parsed = parseYaml(readFileSync(file, 'utf8'));
+  return parseConfig(root, readFileSync(file, 'utf8'));
+}
+
+/** The settings in `text`, a joycraft.yaml for the project at `root`. Throws on the first one that is not valid. */
+export function parseConfig(root, text) {
+  const parsed = parseYaml(text);
   requireValue(isObject(parsed), `${configFile} must be a map of settings`);
   for (const [section, value] of Object.entries(parsed)) {
     requireValue(Object.hasOwn(known, section), `${configFile}: unknown section ${section}; known sections are ${Object.keys(known).join(', ')}`);
@@ -287,6 +309,8 @@ function readOnlyFolders(value, work) {
  * result is parsed again, so a file this cannot edit safely throws instead.
  */
 export function withPaths(text, paths) {
+  // A byte order mark belongs to the file, not to its first key.
+  if (text?.startsWith('\uFEFF')) return `\uFEFF${withPaths(text.slice(1), paths)}`;
   const keys = workKeys.map(key => `${key}: ${paths[key]}`);
   if (text == null || text.trim() === '') {
     return ['# joycraft.yaml: project settings for Joycraft. This file is yours. Every setting',
@@ -322,10 +346,37 @@ export function withPaths(text, paths) {
   return result;
 }
 
-/** The read-only folder that holds `file` (project-relative), or null. */
-export function readOnlyRoot(paths, file) {
+/**
+ * The read-only folder that holds `file` (project-relative), or null. Without `root` the
+ * names decide. With `root` (the project folder) the disk decides too, so a link or another
+ * letter case that leads into the folder also counts.
+ */
+export function readOnlyRoot(paths, file, root) {
+  const folders = paths?.readOnly ?? [];
   const target = path.posix.normalize(String(file).replace(/^\.\//, ''));
-  return (paths?.readOnly ?? []).find(folder => target === folder || target.startsWith(`${folder}/`)) ?? null;
+  const named = folders.find(folder => target === folder || target.startsWith(`${folder}/`));
+  if (named || root === undefined || !folders.length) return named ?? null;
+  const same = (a, b) => a !== null && b !== null && a.ino === b.ino && a.dev === b.dev;
+  const stat = place => { try { return statSync(place, { bigint: true }); } catch { return null; } };
+  const homes = folders.map(folder => ({ folder, info: stat(path.join(root, folder)) }));
+  for (let place = realPlace(path.resolve(root, String(file))); ; place = path.dirname(place)) {
+    const info = stat(place);
+    const home = homes.find(item => same(item.info, info));
+    if (home) return home.folder;
+    if (path.dirname(place) === place) return null;
+  }
+}
+
+/** The real path of the deepest part of `place` that exists. A link to nothing leads to where a write would land. */
+function realPlace(place) {
+  for (let current = place, links = 0; ;) {
+    try { return realpathSync.native(current); } catch { /* missing, or a link to nothing */ }
+    let link = null;
+    if (links < 40) { try { link = readlinkSync(current); links += 1; } catch { /* not a link */ } }
+    const next = link === null ? path.dirname(current) : path.resolve(path.dirname(current), link);
+    if (next === current) return current;
+    current = next;
+  }
 }
 
 /** The sentence for a refused write into a read-only folder. */
@@ -360,7 +411,7 @@ export async function main(argv = process.argv.slice(2)) {
   requireValue(args.length === 0 || (args.length === 2 && writable === 0), 'Usage: config.mjs [--writable <path>] [--root <project>]');
   // --writable <path>: exit 0 when Joycraft may edit the path, 2 with the reason when it is read-only.
   if (writable === 0) {
-    const folder = readOnlyRoot(readConfig(root).paths, relativePath(args[1]));
+    const folder = readOnlyRoot(readConfig(root).paths, relativePath(args[1]), root);
     if (folder) { process.stdout.write(`${readOnlyRefusal(args[1], folder)}\n`); process.exitCode = 2; return { writable: false, folder }; }
     process.stdout.write('writable\n');
     return { writable: true };

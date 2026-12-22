@@ -1,6 +1,6 @@
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -66,6 +66,23 @@ describe('paths.readOnly in joycraft.yaml', () => {
     expect((await node(root, 'config.mjs', '--writable', 'joycraft/context/a.md')).status).toBe(0);
   });
 
+  it('[AC:readonly-real] with the project root, a link or another letter case into the folder also counts', async () => {
+    const { readOnlyRoot } = await import(join(runtime, 'config.mjs'));
+    const root = project();
+    put(root, 'joycraft.yaml', wiki);
+    put(root, 'Wiki/guide.md', '# Guide\n');
+    put(root, 'src/a.ts', '');
+    symlinkSync('Wiki/guide.md', join(root, 'AGENTS.md'));
+    symlinkSync('Wiki', join(root, 'notes'));
+    symlinkSync('Wiki/new.md', join(root, 'later.md'));
+    const paths = { readOnly: ['Wiki', 'missing'] };
+    expect(readOnlyRoot(paths, 'AGENTS.md')).toBeNull();
+    for (const file of ['AGENTS.md', 'notes/deep/new.md', 'later.md', 'Wiki/x.md']) expect(readOnlyRoot(paths, file, root), file).toBe('Wiki');
+    for (const file of ['src/a.ts', 'src/new/b.ts', 'Wikipedia.md', 'joycraft.yaml']) expect(readOnlyRoot(paths, file, root), file).toBeNull();
+    if (existsSync(join(root, 'wiki'))) expect(readOnlyRoot(paths, 'wiki/new.md', root)).toBe('Wiki');
+    expect((await node(root, 'config.mjs', '--writable', 'AGENTS.md')).status).toBe(2);
+  });
+
   it('[AC:layout-defaults] a new project defaults to joycraft/; a project with the 1.x docs/ folders keeps them', async () => {
     const { readConfig } = await import(join(runtime, 'config.mjs'));
     const fresh = project();
@@ -75,6 +92,42 @@ describe('paths.readOnly in joycraft.yaml', () => {
     expect(readConfig(old).paths).toMatchObject({ features: 'docs/features', archive: 'docs/archive', context: 'docs/context' });
     put(old, 'joycraft.yaml', 'paths:\n  features: docs/features\n');
     expect(readConfig(old).paths.archive).toBe('docs/archive');
+  });
+});
+
+describe('default folders with 1.x docs/ present', () => {
+  const load = () => import(join(runtime, 'config.mjs'));
+  it('[AC:layout-context-docs] `context: docs` is a 1.x value, so the other two stay under docs/', async () => {
+    const { readConfig } = await load();
+    const root = project();
+    put(root, 'joycraft.yaml', 'paths:\n  context: docs\n');
+    put(root, 'docs/guide.md', '# Guide\n');
+    expect(readConfig(root).paths).toMatchObject({ features: 'docs/features', archive: 'docs/archive', context: 'docs' });
+  });
+
+  it('[AC:layout-both] with both folder families an open 1.x queue or a 1.x install keeps docs/', async () => {
+    const { readConfig } = await load();
+    const root = project();
+    put(root, 'joycraft/context/a.md', '# A\n');
+    put(root, 'docs/features/billing/notes.md', '# N\n');
+    expect(readConfig(root).paths.features).toBe('joycraft/features');
+    put(root, '.joycraft/installation.json', '{"joycraft":"1.14.3","files":[]}\n');
+    expect(readConfig(root).paths.features).toBe('docs/features');
+    put(root, '.joycraft/installation.json', '{"joycraft":"2.0.0","files":[]}\n');
+    expect(readConfig(root).paths.features).toBe('joycraft/features');
+    put(root, 'docs/features/billing/specs/.joycraft-spec-queue.json', '{}\n');
+    expect(readConfig(root).paths.features).toBe('docs/features');
+    // A path the owner wrote decides before any folder.
+    put(root, 'joycraft.yaml', 'paths:\n  context: joycraft/context\n');
+    expect(readConfig(root).paths.features).toBe('joycraft/features');
+  });
+
+  it('[AC:layout-bom] a byte order mark in joycraft.yaml stays and its paths can be edited', async () => {
+    const { withPaths, parseYaml, legacyPaths, defaults } = await load();
+    const text = '\uFEFFpaths:\r\n  context: docs/context\r\n';
+    const next = withPaths(text, legacyPaths);
+    expect(next.startsWith('\uFEFFpaths:')).toBe(true);
+    expect(parseYaml(withPaths(next, defaults.paths)).paths).toEqual({ features: 'joycraft/features', archive: 'joycraft/archive', context: 'joycraft/context' });
   });
 });
 
@@ -303,5 +356,146 @@ describe('install and update write the folders; the move is opt-in', () => {
     expect(update.status, update.stdout + update.stderr).toBe(0);
     expect(update.stdout).not.toContain('Optional move');
     expect(update.stdout).not.toContain('Do you want me to move them?');
+  });
+});
+
+describe('the move is all or nothing', () => {
+  const yaml = 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n';
+  /** A docs/ project whose map row, page and joycraft.yaml all need an edit. */
+  function docs(extra: Record<string, string> = {}) {
+    const root = project();
+    const files = { 'AGENTS.md': '# App\n\n[a](docs/context/a.md)\n', 'joycraft.yaml': yaml, 'docs/context/a.md': '# A\n\nSee `docs/archive/x/brief.md`.\n', 'docs/archive/x/brief.md': '# X\n', ...extra };
+    for (const [file, body] of Object.entries(files)) put(root, file, body);
+    return root;
+  }
+  const refuses = async (root: string, why: RegExp) => {
+    save(root, 'init');
+    const plan = await node(root, 'layout.mjs', 'move');
+    expect(plan.status).toBe(1);
+    expect(plan.stdout).toMatch(why);
+    const result = await node(root, 'layout.mjs', 'move', '--yes');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(why);
+    expect(git(root, 'status', '--porcelain')).toBe('');
+  };
+
+  it('[AC:layout-refuse] refuses before any write: a file named joycraft, linked folders, a nested repository, non-UTF-8 text, an invalid result', async () => {
+    await refuses(docs({ joycraft: 'mine\n' }), /joycraft is a file, not a folder/);
+
+    const linked = docs();
+    renameSync(join(linked, 'docs'), join(linked, 'handbook'));
+    symlinkSync('handbook', join(linked, 'docs'));
+    await refuses(linked, /docs is a symbolic link/);
+
+    const latin = docs();
+    writeFileSync(join(latin, 'docs/context/a.md'), Buffer.concat([Buffer.from('docs/context/a.md caf'), Buffer.from([0xe9, 0x0a])]));
+    await refuses(latin, /docs\/context\/a\.md is not UTF-8/);
+
+    await refuses(docs({ 'joycraft.yaml': `${yaml}  readOnly: [joycraft/context/drafts]\n` }), /joycraft\.yaml would not be valid after the move: .*overlaps the work folder/);
+
+    const inner = docs({ 'docs/context/see.md': '# S\n', 'src/a.md': '# A\n' });
+    symlinkSync('../../joycraft-notes.md', join(inner, 'docs/context/fine.md'));
+    symlinkSync('../features', join(inner, 'docs/context/gone'));
+    symlinkSync('../guide.md', join(inner, 'docs/context/guide.md'));
+    put(inner, 'docs/guide.md', '# G\n');
+    await refuses(inner, /would break this symbolic link: docs\/context\/guide\.md/);
+
+    const nested = docs();
+    save(nested, 'init');
+    git(join(nested, 'docs'), 'init', '-q');
+    expect((await node(nested, 'layout.mjs', 'move', '--yes')).stderr).toMatch(/docs is its own Git repository/);
+  });
+
+  it('[AC:layout-refuse-readonly] refuses when a link or another letter case leads into a read-only folder', async () => {
+    const readOnly = `${yaml}  readOnly: [Wiki]\n`;
+    const entry = docs({ 'joycraft.yaml': readOnly, 'Wiki/rules.md': 'See docs/context/a.md\n' });
+    rmSync(join(entry, 'AGENTS.md'));
+    symlinkSync('Wiki/rules.md', join(entry, 'AGENTS.md'));
+    await refuses(entry, /AGENTS\.md is in the read-only folder Wiki/);
+    expect(read(entry, 'Wiki/rules.md')).toBe('See docs/context/a.md\n');
+
+    const target = docs({ 'joycraft.yaml': readOnly, 'Wiki/a.md': '# W\n' });
+    symlinkSync('Wiki', join(target, 'joycraft'));
+    await refuses(target, /joycraft\/context is in a read-only folder/);
+
+    const cased = docs({ 'joycraft.yaml': `${yaml}  readOnly: [Docs/Context/keep]\n`, 'docs/context/keep/k.md': '# K\n' });
+    if (existsSync(join(cased, 'DOCS'))) await refuses(cased, /docs\/context and the read-only folder Docs\/Context\/keep/);
+  });
+
+  it('[AC:layout-decline-link] --decline never writes through a linked preferences file', async () => {
+    const root = docs({ 'mine.json': '{}\n' });
+    mkdirSync(join(root, '.joycraft'));
+    symlinkSync('../mine.json', join(root, '.joycraft/preferences.json'));
+    expect((await node(root, 'layout.mjs', 'move', '--decline')).stderr).toMatch(/preferences\.json is a symbolic link/);
+    expect(read(root, 'mine.json')).toBe('{}\n');
+  });
+
+  it('[AC:layout-linked-claude] a CLAUDE.md linked to AGENTS.md is edited once, through AGENTS.md', async () => {
+    const root = docs();
+    symlinkSync('AGENTS.md', join(root, 'CLAUDE.md'));
+    save(root, 'init');
+    const moved = await node(root, 'layout.mjs', 'move', '--yes');
+    expect(moved.status, moved.stderr).toBe(0);
+    expect(read(root, 'CLAUDE.md')).toContain('[a](joycraft/context/a.md)');
+  });
+
+  it.skipIf(process.getuid?.() === 0)('[AC:layout-undo] a failure on the way undoes every step', async () => {
+    const root = docs({ 'docs/context/untracked.md': '# U\n' });
+    git(root, 'add', 'AGENTS.md', 'joycraft.yaml', 'docs/context/a.md', 'docs/archive');
+    git(root, 'commit', '-q', '-m', 'init');
+    chmodSync(join(root, 'joycraft.yaml'), 0o444);
+    const before = git(root, 'status', '--porcelain');
+    const result = await node(root, 'layout.mjs', 'move', '--yes');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/failed and was undone; the files and folders are as they were/);
+    expect(git(root, 'status', '--porcelain')).toBe(before);
+    expect(read(root, 'docs/context/untracked.md')).toBe('# U\n');
+    expect(existsSync(join(root, 'joycraft'))).toBe(false);
+    chmodSync(join(root, 'joycraft.yaml'), 0o644);
+    expect((await node(root, 'layout.mjs', 'move', '--yes')).status).toBe(0);
+  });
+
+  it('[AC:layout-half] a half-finished state is reported, never "Nothing to move"', async () => {
+    const root = docs({ 'joycraft.yaml': yaml.replaceAll('docs/', 'joycraft/') });
+    const plan = await node(root, 'layout.mjs', 'move');
+    expect(plan.status).toBe(1);
+    expect(plan.stdout).toContain('joycraft.yaml says joycraft/context, which does not exist, but docs/context does.');
+    expect(plan.stdout).not.toContain('Nothing to move');
+    const other = docs();
+    git(other, 'init', '-q');
+    mkdirSync(join(other, 'joycraft'));
+    save(other, 'init');
+    git(other, 'mv', 'docs/context', 'joycraft/context');
+    expect((await node(other, 'layout.mjs', 'move')).stdout).toMatch(/joycraft\/context exists and docs\/context does not: an earlier move may have stopped halfway/);
+  });
+
+  it('[AC:layout-prefix] files that only share the prefix keep their paths, and links to them from moved pages still work', async () => {
+    const root = docs({
+      'AGENTS.md': '# App\n\n[a](docs/context/a.md) [c](docs/context.md) `docs/features.md` in docs/context.\n',
+      'docs/context/a.md': '# A\n\n[c](../context.md) [f](<../my features.md>) [g][g] [d](../my%20features.md#x)\n\n[g]: ../context.md\n',
+      'docs/context.md': '# C\n', 'docs/features.md': '# F\n', 'docs/my features.md': '# M\n',
+    });
+    save(root, 'init');
+    const moved = await node(root, 'layout.mjs', 'move', '--yes');
+    expect(moved.status, moved.stderr).toBe(0);
+    expect(read(root, 'AGENTS.md')).toContain('[a](joycraft/context/a.md) [c](docs/context.md) `docs/features.md` in joycraft/context.');
+    expect(read(root, 'joycraft/context/a.md')).toBe('# A\n\n[c](../../docs/context.md) [f](<../../docs/my features.md>) [g][g] [d](../../docs/my%20features.md#x)\n\n[g]: ../../docs/context.md\n');
+  });
+
+  it('[AC:layout-docs-home] with `context: docs` the word docs stays, and archived and feature records keep their text', async () => {
+    const root = project();
+    put(root, 'joycraft.yaml', 'paths:\n  context: docs\n');
+    put(root, 'AGENTS.md', '# App\n\nRead the docs. [g](docs/guide.md) [f](docs/features.md)\n');
+    put(root, 'docs/guide.md', '# G\n\nSee `docs/features/x/brief.md`.\n');
+    put(root, 'docs/features.md', '# F\n');
+    put(root, 'docs/features/x/brief.md', 'At docs/guide.md\n');
+    put(root, 'docs/archive/y/brief.md', 'At docs/guide.md\n');
+    save(root, 'init');
+    const moved = await node(root, 'layout.mjs', 'move', '--yes');
+    expect(moved.status, moved.stderr).toBe(0);
+    expect(read(root, 'AGENTS.md')).toBe('# App\n\nRead the docs. [g](joycraft/context/guide.md) [f](joycraft/context/features.md)\n');
+    expect(read(root, 'joycraft/context/guide.md')).toContain('`joycraft/features/x/brief.md`');
+    expect(read(root, 'joycraft/features/x/brief.md')).toBe('At docs/guide.md\n');
+    expect(read(root, 'joycraft/archive/y/brief.md')).toBe('At docs/guide.md\n');
   });
 });
