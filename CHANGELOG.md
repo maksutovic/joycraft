@@ -98,7 +98,8 @@ archive readiness.
   queue.
 - **A question recorded in the brief no longer blocks the close.** A commit that only
   adds decisions or answers open ones needs no amendment record. A changed answer or
-  changed text still does. The agent asks each open decision in its final message.
+  changed text still does. When `close` stops on an open
+  decision, it prints the question and its options for the agent's final message.
 - **A security or data-loss finding is fixed, not put off.** `--deferred` needs
   `--risk`, and refuses `security` and `data-loss`, also for a problem that was there
   before the feature. The agent adds a fix spec to the queue. When no fix is safe

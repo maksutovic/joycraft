@@ -10,7 +10,7 @@ import { readLease, release, shellQuote } from './coordinator.mjs';
 import { templateArgv } from './dispatch-start.mjs';
 import { commandSpawn, evidenceEnv } from './evidence.mjs';
 import { checkGates } from './gate.mjs';
-import { parseJson, readLocal } from './identity.mjs';
+import { briefDecisionRecords, parseJson, readLocal } from './identity.mjs';
 import { gitState } from './kickoff.mjs';
 import { reviewLoopRange } from './review-tools.mjs';
 import { isFolder, projectStatus } from './status.mjs';
@@ -459,6 +459,17 @@ function featureFolder(root, features, slug) {
   return dated.length === 1 ? `${features}/${dated[0]}` : null;
 }
 
+/** What only the user can answer: the brief's open decisions, and findings that wait for one. */
+function openQuestions(root, folder, questions) {
+  let records = [];
+  try { records = briefDecisionRecords(readLocal(root, `${folder}/brief.md`), `${folder}/brief.md`); } catch { /* the archive check names an unreadable brief */ }
+  const lines = records.filter(record => record?.status === 'open').map(record => {
+    const options = (Array.isArray(record.options) ? record.options : []).map(option => option?.label ?? option?.value ?? option).filter(option => typeof option === 'string');
+    return `- ${record.question ?? record.id}${record.context ? ` ${record.context}` : ''}${options.length ? ` Options: ${options.join('; ')}.` : ''}`;
+  });
+  return [...lines, ...questions.map(item => `- ${item.summary} (${item.class} ${item.id} on spec ${item.specId}: ${item.class === 'follow-up' ? 'fix or record it first; ask only if no fix is safe' : 'give the options'})`)];
+}
+
 /** Every reason to stop a feature close, found before any change. */
 function featureProblems(root, options, paths, git) {
   const found = [];
@@ -506,6 +517,7 @@ function featureProblems(root, options, paths, git) {
       : 'Ask the user, then follow the session-end steps.';
     found.push(`Status question on spec ${item.specId} (${item.class} ${item.id}): ${item.summary} ${answer}`);
   }
+  const ask = openQuestions(root, folder, status.questions);
   try {
     const lease = readLease(root, queue.feature);
     if (lease && lease.sessionId !== options.session) found.push(`Queue ${queue.feature} is coordinated by session ${lease.sessionId}, not ${options.session}.`);
@@ -530,7 +542,7 @@ function featureProblems(root, options, paths, git) {
     : [...filesUnder(root, folder).map(file => `${destination}/feature${file.slice(folder.length)}`), `${destination}/archive-replay.json`, `${destination}/archive-recovery.json`];
   const ignored = git ? ignoreProblem(root, archived) : null;
   if (ignored) found.push(ignored);
-  return { problems: found, elsewhere, attestation, folder, queuePath, queue, specs, recheck: status.recheck ?? [], deferred: status.deferred ?? [], namedTests: (preview?.namedFiles ?? []).filter(file => file.test) };
+  return { problems: found, ask, elsewhere, attestation, folder, queuePath, queue, specs, recheck: status.recheck ?? [], deferred: status.deferred ?? [], namedTests: (preview?.namedFiles ?? []).filter(file => file.test) };
 }
 
 /** The findings of a review that did not pass, for a spec that the user accepted anyway. Nothing records whether a later spec fixed one. */
@@ -560,7 +572,7 @@ export function closeFeature(argv) {
   const root = realpathSync(path.resolve(options.root));
   const paths = workPaths(root);
   const found = featureProblems(root, options, paths, gitState(root).git);
-  if (found.problems.length) throw new Refusal(`Close stopped: nothing was changed.\n${found.problems.map(problem => `- ${problem}`).join('\n')}\nFix these, or use the session-end steps.`);
+  if (found.problems.length) throw new Refusal(`Close stopped: nothing was changed.\n${found.problems.map(problem => `- ${problem}`).join('\n')}\nFix these, or use the session-end steps.${found.ask?.length ? `\n\nOnly the user can answer the following. When you stop here, end your final message with each question and its options, in plain words, also when you asked it earlier:\n${found.ask.join('\n')}` : ''}`);
   const { folder, queuePath, queue, specs, attestation, namedTests } = found;
   const commits = [];
   const notes = found.recheck.map(item => {

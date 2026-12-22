@@ -106,6 +106,20 @@ const runClose = (root: string) => spawnSync(process.execPath, [join(runtime, 'c
 const commit = (root: string) => { git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'docs: record follow-ups'); };
 
 describe('follow-ups ledger', () => {
+  it('[AC:close-prints-question] a refused close prints each open decision with its options, for the final message', () => {
+    const root = fixture();
+    const brief = join(root, folder, 'brief.md');
+    writeFileSync(brief, readFileSync(brief, 'utf8').replace(/"id": "d-open",\s+"status": "open",\s+"question": "Which\?"/, '"id": "d-open", "status": "open", "question": "What happens to old links?", "context": "Anyone can guess them.", "options": [{"value": "keep", "label": "Keep them"}, {"value": "off", "label": "Switch them off"}]'));
+    writeLedger(root, [{ spec: 1, finding: 'f1', outcome: 'decided', by: 'd-open' }]);
+    commit(root);
+    const result = runClose(root);
+    expect(result.status).toBe(2);
+    const ask = result.stderr.split('end your final message with each question and its options')[1] ?? '';
+    expect(ask).toContain('- What happens to old links? Anyone can guess them. Options: Keep them; Switch them off.');
+    expect(ask).toContain('(follow-up f2 on spec 1: fix or record it first; ask only if no fix is safe)');
+    expect(ask).not.toContain('Which?');
+  });
+
   it('[AC:spec-3-1] follow-ups.mjs records fixed, decided and dismissed entries and refuses what the accepted report or queue lacks', () => {
     const root = fixture();
     expect(record(root, '--spec', '1', '--finding', 'f1', '--fixed', '2').status).toBe(0);
