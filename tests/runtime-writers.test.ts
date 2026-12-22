@@ -39,7 +39,7 @@ const writers: Record<string, [number, string]> = {
   'completion.mjs': [8, 'checked'],
   'context/cli.mjs': [1, 'checked'],
   'coordinator.mjs': [12, own],
-  'council.mjs': [40, 'checked'],
+  'council.mjs': [42, 'checked'],
   'delivery.mjs': [7, 'writes only its lock, in the Git folder'],
   'dispatch-preflight.mjs': [1, 'checked'],
   'dispatch-start.mjs': [2, own],
