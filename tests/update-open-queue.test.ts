@@ -34,7 +34,7 @@ const installed = () => {
 const stale = (dir: string) => write(dir, '.joycraft/references/update.md', 'old text\n');
 
 describe('update names unfinished feature queues', () => {
-  it('[AC:open-queue-detect] counts specs not done per feature, skips done and broken queues, and reads paths.features', async () => {
+  it('[AC:open-queue-detect] counts specs not done per feature, skips done and broken queues, and reads paths.features and docs/features', async () => {
     const dir = project();
     write(dir, 'docs/features/search/specs/.joycraft-spec-queue.json', queue('search', ['done', 'in-review', 'todo']));
     write(dir, 'docs/features/finished/specs/.joycraft-spec-queue.json', queue('finished', ['done', 'done']));
@@ -44,8 +44,12 @@ describe('update names unfinished feature queues', () => {
     const moved = project();
     write(moved, 'joycraft.yaml', 'paths:\n  features: work/features\n  archive: work/archive\n  context: work/context\n');
     write(moved, 'work/features/login/specs/.joycraft-spec-queue.json', queue('login', ['todo']));
-    write(moved, 'docs/features/ignored/specs/.joycraft-spec-queue.json', queue('ignored', ['todo']));
-    expect(await openQueues(moved)).toEqual([{ feature: 'login', notDone: 1 }]);
+    write(moved, 'docs/features/old-branch/specs/.joycraft-spec-queue.json', queue('old-branch', ['todo']));
+    // A branch from before the folders changed can bring its queue back to docs/features; status.mjs lists it too.
+    expect(await openQueues(moved)).toEqual([{ feature: 'login', notDone: 1 }, { feature: 'old-branch', notDone: 1 }]);
+    const file = project();
+    write(file, 'docs/features', 'a file, not a folder\n');
+    expect(await openQueues(file)).toEqual([]);
     expect(await openQueues(project())).toEqual([]);
   });
 

@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { payloadRoot } from './payload.js';
@@ -8,6 +8,8 @@ export interface OpenQueue { feature: string; notDone: number }
 
 const QUEUE = join('specs', '.joycraft-spec-queue.json');
 
+const LEGACY_FEATURES = 'docs/features';
+
 /** The project's features folder: joycraft.yaml `paths.features`, read by this package's own config reader. With a mistake elsewhere in the file, the folder it names still counts. */
 async function featuresFolder(root: string): Promise<string> {
   const config = await import(pathToFileURL(join(payloadRoot(), '.joycraft', 'runtime', 'config.mjs')).href);
@@ -16,20 +18,22 @@ async function featuresFolder(root: string): Promise<string> {
     const named = config.parseYaml(readFileSync(join(root, 'joycraft.yaml'), 'utf8')).paths?.features;
     if (typeof named === 'string' && !named.split('/').includes('..')) return posix.normalize(named);
   } catch { /* the 1.x default */ }
-  return 'docs/features';
+  return LEGACY_FEATURES;
 }
 
 /**
  * Features whose queue has a spec not `done` (`todo` or `in-review`). Read only;
  * an unreadable queue is skipped. Updating now would make the rest of such a
- * queue follow the new rules.
+ * queue follow the new rules. status.mjs also reads the 1.x folder docs/features, so a queue there counts too.
  */
 export async function openQueues(root: string): Promise<OpenQueue[]> {
-  const home = join(root, await featuresFolder(root));
-  if (!existsSync(home)) return [];
+  // Two names can lead to one folder.
+  const homes = new Set([await featuresFolder(root), LEGACY_FEATURES].map((folder) => join(root, folder))
+    .filter((home) => statSync(home, { throwIfNoEntry: false })?.isDirectory()).map((home) => realpathSync.native(home)));
   const open: OpenQueue[] = [];
-  for (const entry of readdirSync(home, { withFileTypes: true }).filter((item) => item.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
-    const file = join(home, entry.name, QUEUE);
+  const entries = [...homes].flatMap((home) => readdirSync(home, { withFileTypes: true }).filter((item) => item.isDirectory()).map(({ name }) => ({ home, name })));
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const file = join(entry.home, entry.name, QUEUE);
     if (!existsSync(file)) continue;
     try {
       const queue = JSON.parse(readFileSync(file, 'utf8'));
