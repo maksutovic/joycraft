@@ -63,6 +63,7 @@ export async function runGates({ tarball, work = mkdtempSync(join(tmpdir(), 'joy
       const dir = join(work, `stack-${stack}`); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, file), text);
       const before = treeHash(dir);
       expectStatus(joycraft(dir, 'init', '.', '--plan', '--json'), 0, 'plan');
+      expectStatus(joycraft(dir, 'init', '.', '--harness', 'claude,codex', '--plan', '--json'), 0, 'plan for chosen hosts');
       if (treeHash(dir) !== before) throw new Error('--plan changed files');
       expectStatus(joycraft(dir, 'init', '.', '--harness', 'claude,codex', '--yes'), 0, 'init');
       expectStatus(joycraft(dir, 'doctor', '.'), 0, 'doctor');
