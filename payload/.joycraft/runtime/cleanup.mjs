@@ -926,7 +926,7 @@ export function tidyVerify({ root = process.cwd(), base, now = Date.now() } = {}
   let lines = 0;
   for (const file of changed) {
     if (isEntry(file)) { out.refused.push({ path: file, reason: 'An entry file: tidy never edits one.' }); continue; }
-    const folder = readOnlyRoot(config.paths, file);
+    const folder = readOnlyRoot(config.paths, file, root);
     if (folder) { out.refused.push({ path: file, reason: readOnlyRefusal(file, folder) }); continue; }
     if (!named.has(file)) { out.refused.push({ path: file, reason: 'No fixable tidy finding names this file.' }); continue; }
     // Nothing staged, or all of it: then git commit -a and a staged commit hold the verified working tree.

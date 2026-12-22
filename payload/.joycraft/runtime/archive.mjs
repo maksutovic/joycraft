@@ -770,7 +770,7 @@ function relinkLive(root, plan) {
       continue;
     }
     // A read-only folder (paths.readOnly) is the owner's: its links are listed, never rewritten.
-    const editable = under(file, docs) && !under(file, features) && !evidence.has(file) && !entryFile(file) && !readOnlyRoot(paths, file);
+    const editable = under(file, docs) && !under(file, features) && !evidence.has(file) && !entryFile(file) && !readOnlyRoot(paths, file, root);
     let changed = false, links = false;
     const lines = markdownLines(text).map(({ line, code }, index) => {
       if (code) return line;

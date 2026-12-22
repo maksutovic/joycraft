@@ -139,6 +139,17 @@ archive readiness.
   the other files that name the old folders, for example tests and tool
   settings. The move does not change those files. In the context pages that move,
   relative links to pages that stay are updated.
+- The move checks everything before it writes. It refuses, and says why, when a
+  destination is taken, a folder on the path is linked or is its own Git
+  repository, a file it must edit is linked or is not UTF-8, or a read-only
+  folder overlaps. A failure on the way is undone.
+- Cleanup has fewer false alarms. A page that a mapped page links to counts as
+  mapped. `missing-path` skips a "do not create" rule and sections headed Proposed,
+  Deferred or Open. Tidy reports a finding in a section headed Proposed, Deferred
+  or Accepted and does not edit it. Tidy shows how many findings it left out, for
+  each check.
+- For scripts that read finding ids: a linked `AGENTS.md` is `entry-file-linked`,
+  and loose 1.x lines are `loose-joycraft-lines`. Both were `managed-block`.
 - `paths.readOnly` in `joycraft.yaml` lists folders that people keep by hand,
   for example `[Wiki]`. Joycraft reads and maps their pages. It never edits,
   moves or deletes them: tidy and cleanup report a stale page there for the
