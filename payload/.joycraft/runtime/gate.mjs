@@ -194,7 +194,9 @@ function cut(text, container, index) {
 
 function readSettings(root) {
   const file = localPath(root, settingsFile, true);
-  const before = existsSync(file) ? readFileSync(file, 'utf8') : null;
+  const bytes = existsSync(file) ? readFileSync(file) : null;
+  const before = bytes?.toString('utf8') ?? null;
+  if (bytes && !Buffer.from(before).equals(bytes)) throw new Error(`${settingsFile} is not UTF-8 text, so an edit would damage it. Save it as UTF-8 first; nothing was written`);
   const text = before ?? '{}\n';
   let data;
   try { data = JSON.parse(text.replace(/^﻿/, '')); } catch (error) { throw new Error(`${settingsFile} is not valid JSON (${error.message}); nothing was written`); }
