@@ -1,6 +1,6 @@
 import { execFile, execFileSync, spawn } from 'node:child_process';
 import { promisify } from 'node:util';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -64,6 +64,23 @@ describe('paths.readOnly in joycraft.yaml', () => {
     expect(refused.status).toBe(2);
     expect(refused.stdout).toMatch(/read-only folder \(paths\.readOnly/);
     expect((await node(root, 'config.mjs', '--writable', 'joycraft/context/a.md')).status).toBe(0);
+  });
+
+  it('[AC:readonly-real] with the project root, a link or another letter case into the folder also counts', async () => {
+    const { readOnlyRoot } = await import(join(runtime, 'config.mjs'));
+    const root = project();
+    put(root, 'joycraft.yaml', wiki);
+    put(root, 'Wiki/guide.md', '# Guide\n');
+    put(root, 'src/a.ts', '');
+    symlinkSync('Wiki/guide.md', join(root, 'AGENTS.md'));
+    symlinkSync('Wiki', join(root, 'notes'));
+    symlinkSync('Wiki/new.md', join(root, 'later.md'));
+    const paths = { readOnly: ['Wiki', 'missing'] };
+    expect(readOnlyRoot(paths, 'AGENTS.md')).toBeNull();
+    for (const file of ['AGENTS.md', 'notes/deep/new.md', 'later.md', 'Wiki/x.md']) expect(readOnlyRoot(paths, file, root), file).toBe('Wiki');
+    for (const file of ['src/a.ts', 'src/new/b.ts', 'Wikipedia.md', 'joycraft.yaml']) expect(readOnlyRoot(paths, file, root), file).toBeNull();
+    if (existsSync(join(root, 'wiki'))) expect(readOnlyRoot(paths, 'wiki/new.md', root)).toBe('Wiki');
+    expect((await node(root, 'config.mjs', '--writable', 'AGENTS.md')).status).toBe(2);
   });
 
   it('[AC:layout-defaults] a new project defaults to joycraft/; a project with the 1.x docs/ folders keeps them', async () => {

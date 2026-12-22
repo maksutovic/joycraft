@@ -1,5 +1,5 @@
 import { isMainModule } from './main.mjs';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readlinkSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isObject, relativePath, requireValue } from './identity.mjs';
@@ -322,10 +322,37 @@ export function withPaths(text, paths) {
   return result;
 }
 
-/** The read-only folder that holds `file` (project-relative), or null. */
-export function readOnlyRoot(paths, file) {
+/**
+ * The read-only folder that holds `file` (project-relative), or null. Without `root` the
+ * names decide. With `root` (the project folder) the disk decides too, so a link or another
+ * letter case that leads into the folder also counts.
+ */
+export function readOnlyRoot(paths, file, root) {
+  const folders = paths?.readOnly ?? [];
   const target = path.posix.normalize(String(file).replace(/^\.\//, ''));
-  return (paths?.readOnly ?? []).find(folder => target === folder || target.startsWith(`${folder}/`)) ?? null;
+  const named = folders.find(folder => target === folder || target.startsWith(`${folder}/`));
+  if (named || root === undefined || !folders.length) return named ?? null;
+  const same = (a, b) => a !== null && b !== null && a.ino === b.ino && a.dev === b.dev;
+  const stat = place => { try { return statSync(place, { bigint: true }); } catch { return null; } };
+  const homes = folders.map(folder => ({ folder, info: stat(path.join(root, folder)) }));
+  for (let place = realPlace(path.resolve(root, String(file))); ; place = path.dirname(place)) {
+    const info = stat(place);
+    const home = homes.find(item => same(item.info, info));
+    if (home) return home.folder;
+    if (path.dirname(place) === place) return null;
+  }
+}
+
+/** The real path of the deepest part of `place` that exists. A link to nothing leads to where a write would land. */
+function realPlace(place) {
+  for (let current = place, links = 0; ;) {
+    try { return realpathSync.native(current); } catch { /* missing, or a link to nothing */ }
+    let link = null;
+    if (links < 40) { try { link = readlinkSync(current); links += 1; } catch { /* not a link */ } }
+    const next = link === null ? path.dirname(current) : path.resolve(path.dirname(current), link);
+    if (next === current) return current;
+    current = next;
+  }
 }
 
 /** The sentence for a refused write into a read-only folder. */
@@ -360,7 +387,7 @@ export async function main(argv = process.argv.slice(2)) {
   requireValue(args.length === 0 || (args.length === 2 && writable === 0), 'Usage: config.mjs [--writable <path>] [--root <project>]');
   // --writable <path>: exit 0 when Joycraft may edit the path, 2 with the reason when it is read-only.
   if (writable === 0) {
-    const folder = readOnlyRoot(readConfig(root).paths, relativePath(args[1]));
+    const folder = readOnlyRoot(readConfig(root).paths, relativePath(args[1]), root);
     if (folder) { process.stdout.write(`${readOnlyRefusal(args[1], folder)}\n`); process.exitCode = 2; return { writable: false, folder }; }
     process.stdout.write('writable\n');
     return { writable: true };
