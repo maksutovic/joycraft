@@ -408,7 +408,10 @@ const installCommand = (name: 'init' | 'update', description: string) => program
     try { await install(dir, opts, name); }
     catch (error) {
       // A recovery command names the folder this run was given.
-      const message = forTarget((error as Error).message, dir);
+      // Only the reads before the first write give a bare ENOENT: another run moved a file while this one planned.
+      const { code, path = '' } = error as NodeJS.ErrnoException;
+      const moved = code === 'ENOENT' && !opts.recover && existsSync(resolve(dir)) && path.startsWith(resolve(dir));
+      const message = moved ? CHANGED : forTarget((error as Error).message, dir);
       if (opts.json) console.log(JSON.stringify({ status: 'error', exitCode: 1, error: message }, null, 2));
       console.error(`Error: ${message}`);
       process.exitCode = 1;
