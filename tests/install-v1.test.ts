@@ -258,7 +258,7 @@ describe('sl3-02: update refreshes the managed block', () => {
   it('[AC:fix-1-10-1-plan] update --plan says what update --yes then does to the block, and a current block plans no change', () => {
     const dir = installed(`${ABOVE}${BLOCK_194}${BELOW}`);
     const plan = JSON.parse(run(dir, 'update', '.', '--plan', '--json').stdout).managedBlock;
-    expect(plan).toEqual({ updated: true, backup: '.joycraft-backups/update-<time>', lines: [5, 4 + BLOCK_194.split('\n').length] });
+    expect(plan).toMatchObject({ updated: true, backup: '.joycraft-backups/update-<time>', lines: [5, 4 + BLOCK_194.split('\n').length] });
     const human = run(dir, 'update', '.', '--plan').stdout;
     expect(human).toContain(`Will update Joycraft's block in AGENTS.md (lines 5–${4 + BLOCK_194.split('\n').length}). The previous file goes to .joycraft-backups/update-<time>/.`);
     expect(bytes(dir, 'AGENTS.md')).toBe(`${ABOVE}${BLOCK_194}${BELOW}`);

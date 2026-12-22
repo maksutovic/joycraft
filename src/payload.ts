@@ -182,13 +182,16 @@ export function filesForHosts(hosts: readonly Host[], root = payloadRoot(), pin 
   return out.sort((a, b) => a.path.localeCompare(b.path));
 }
 
+// OpenMP's own variables (OMP_NUM_THREADS and the like) are common in shells and say nothing about Oh My Pi.
+const OPENMP = /^OMP_(?:NUM_THREADS|THREAD_LIMIT|SCHEDULE|DYNAMIC|NESTED|MAX_ACTIVE_LEVELS|PROC_BIND|PLACES|STACKSIZE|WAIT_POLICY|CANCELLATION|DISPLAY_ENV|DISPLAY_AFFINITY|AFFINITY_FORMAT|DEFAULT_DEVICE|MAX_TASK_PRIORITY|TARGET_OFFLOAD|TOOL|TOOL_LIBRARIES|TOOL_VERBOSE_INIT|DEBUG|ALLOCATOR|NUM_TEAMS|TEAMS_THREAD_LIMIT|AVAILABLE_DEVICES)$/;
+
 /** The host this CLI is running inside, from variables each host sets for its tools. */
 export function detectHost(env: NodeJS.ProcessEnv = process.env): Host | null {
   if (env.CLAUDECODE || env.CLAUDE_CODE_ENTRYPOINT) return 'claude';
   if (Object.keys(env).some((name) => name.startsWith('CODEX_'))) return 'codex';
   if (env.OPENCODE || Object.keys(env).some((name) => name.startsWith('OPENCODE_'))) return 'opencode';
   if (Object.keys(env).some((name) => name.startsWith('COPILOT_'))) return 'copilot';
-  if (env.OMP_CODING_AGENT || Object.keys(env).some((name) => name.startsWith('OMP_'))) return 'omp';
+  if (env.OMP_CODING_AGENT || Object.keys(env).some((name) => name.startsWith('OMP_') && !OPENMP.test(name))) return 'omp';
   if (env.PI_CODING_AGENT) return 'pi';
   if (env.ANTIGRAVITY_AGENT || Object.keys(env).some((name) => name.startsWith('ANTIGRAVITY_'))) return 'antigravity';
   return null;

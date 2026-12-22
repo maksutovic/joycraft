@@ -1,9 +1,11 @@
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import installInventory from './data/install-inventory.json';
-import { applyInstall, BACKUP_ROOT, inside, formatPlan, planInstall, recoverInstall, type ApplyResult, type Plan } from './install-v1.js';
-import { type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
+import { inside, writeFile } from './files.js';
+import { applyInstall, BACKUP_ROOT, formatPlan, planInstall, recoverInstall, type ApplyResult, type Plan } from './install-v1.js';
+import { withoutGuard, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { sha256, type Host } from './payload.js';
+import { withoutHook, withoutRouteHook } from './route-hook.js';
 
 export const MIGRATE_JOURNAL = '.joycraft/local/migrate-journal.json';
 export const MIGRATION_RECORD = 'migration.json';
@@ -110,6 +112,24 @@ function migratedSettings(text: string): { text: string; versionHookRemoved: num
   return { text: `${JSON.stringify(settings, null, 2)}\n`, versionHookRemoved, safeguardResolved };
 }
 
+const SETTINGS = '.claude/settings.json';
+/** The command gate.mjs writes for its Stop hook (its `hookCommand`; a test keeps the two equal). */
+export const GATE_HOOK_COMMAND = 'node "$CLAUDE_PROJECT_DIR"/.joycraft/runtime/gate.mjs check --root "$CLAUDE_PROJECT_DIR"';
+
+/** Settings text without the hooks Joycraft adds: the prompt hook and the gate's Stop hook. */
+export const withoutJoycraftHooks = (text: string, path = SETTINGS): string =>
+  withoutHook(withoutRouteHook(text, path), 'Stop', (hook) => hook?.type === 'command' && hook.command === GATE_HOOK_COMMAND, path);
+
+/** True when `now` differs from the settings before the migration only by what Joycraft changed, so the old file can come back whole. */
+export function onlyJoycraftChanged(now: string, original: string): boolean {
+  try {
+    const plain = (text: string) => JSON.stringify(JSON.parse(text.replace(/^\uFEFF/, '')));
+    const bare = plain(withoutJoycraftHooks(now));
+    const migrated = migratedSettings(original).text;
+    return [original, migrated, withoutGuard(original), withoutGuard(migrated)].some((text) => plain(text) === bare);
+  } catch { return false; }
+}
+
 /** What a migration would do. Reads only. */
 export function planLegacy(dir: string, hosts?: readonly Host[]): LegacyPlan {
   const root = resolve(dir);
@@ -128,6 +148,8 @@ export function planLegacy(dir: string, hosts?: readonly Host[]): LegacyPlan {
   if (settingsText) {
     try { const next = migratedSettings(settingsText); if (next.versionHookRemoved || next.safeguardResolved) settings = { versionHookRemoved: next.versionHookRemoved, safeguardResolved: next.safeguardResolved }; }
     catch { throw new Error('.claude/settings.json is not valid JSON; fix it before migrating'); }
+    // The migration edits this file, so a linked one is refused now, not after files moved.
+    if (settings) inside(root, SETTINGS);
   }
   // Plan the 1.0 install as if the 0.7 files were already archived.
   const install = planInstall(root, hosts?.length ? hosts : legacy.hosts);
@@ -185,15 +207,16 @@ export function migrateLegacy(plan: LegacyPlan, { keep = [] as string[], guardAn
     .map((path) => ({ from: path, to: join(BACKUP_ROOT, `migrate-${stamp}`, 'archive', path) }));
   const backup = join(BACKUP_ROOT, `migrate-${stamp}`);
   const settingsBackup = plan.settings ? join(backup, 'files', '.claude/settings.json') : null;
-  mkdirSync(inside(root, backup), { recursive: true });
-  writeFileSync(join(root, backup, '.gitignore'), '*\n');
-  mkdirSync(dirname(join(root, MIGRATE_JOURNAL)), { recursive: true });
-  writeFileSync(join(root, MIGRATE_JOURNAL), `${JSON.stringify({ schemaVersion: 1, backup, moves, settingsBackup }, null, 2)}\n`);
+  // Check every path before the first write: a linked folder stops here, with nothing moved.
+  for (const path of [MIGRATE_JOURNAL, backup, ...moves.flatMap(({ from, to }) => [from, to]),
+    ...(settingsBackup || (guardAnswer === 'remove' && plan.guard?.settingsEntries) ? [SETTINGS] : [])]) inside(root, path);
+  writeFile(root, join(backup, '.gitignore'), '*\n');
+  writeFile(root, MIGRATE_JOURNAL, `${JSON.stringify({ schemaVersion: 1, backup, moves, settingsBackup }, null, 2)}\n`);
   if (settingsBackup) {
-    const original = readFileSync(join(root, '.claude/settings.json'), 'utf8');
+    const original = readFileSync(join(root, SETTINGS), 'utf8');
     mkdirSync(dirname(join(root, settingsBackup)), { recursive: true });
-    writeFileSync(join(root, settingsBackup), original);
-    writeFileSync(join(root, '.claude/settings.json'), migratedSettings(original).text);
+    copyFileSync(join(root, SETTINGS), join(root, settingsBackup));
+    writeFile(root, SETTINGS, migratedSettings(original).text);
   }
   for (const { from, to } of moves) { move(root, from, to); pruneEmpty(root, from); }
   const fresh = planInstall(root, plan.install.hosts);
@@ -230,17 +253,21 @@ export function checkMigrationPaths(root: string, backup: string, record: {
   }
 }
 
-/** Put an interrupted migration back to the tree it started from. */
-export function recoverLegacy(dir: string): boolean {
+/** Put an interrupted migration back to the tree it started from. `kept` gets each user file with later changes. */
+export function recoverLegacy(dir: string, kept: string[] = []): boolean {
   const root = resolve(dir);
   const file = inside(root, MIGRATE_JOURNAL);
   if (!existsSync(file)) return false;
   const journal = JSON.parse(readFileSync(file, 'utf8'));
   if (journal?.schemaVersion !== 1) throw new Error('Invalid migration journal');
   checkMigrationPaths(root, journal.backup, journal);
-  recoverInstall(root);
+  kept.push(...recoverInstall(root).kept);
   for (const { from, to } of journal.moves) if (existsSync(inside(root, to)) && !existsSync(inside(root, from))) move(root, to, from);
-  if (journal.settingsBackup && existsSync(inside(root, journal.settingsBackup))) copyFileSync(inside(root, journal.settingsBackup), join(root, '.claude/settings.json'));
+  if (journal.settingsBackup && existsSync(inside(root, journal.settingsBackup))) {
+    const settings = inside(root, SETTINGS);
+    if (!existsSync(settings) || onlyJoycraftChanged(readFileSync(settings, 'utf8'), readFileSync(inside(root, journal.settingsBackup), 'utf8'))) copyFileSync(inside(root, journal.settingsBackup), settings);
+    else if (!kept.includes(SETTINGS)) kept.push(SETTINGS);
+  }
   rmSync(join(root, MIGRATE_JOURNAL));
   pruneEmpty(root, MIGRATE_JOURNAL, new Set());
   return true;

@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, wr
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { withoutRouteHook } from '../src/route-hook.js';
 
 // Holdout check: the path every live 1.x user takes next. Install the last
 // published Joycraft from npm, then update to the candidate tarball.
@@ -108,7 +109,11 @@ describe.skipIf(!tarball)('upgrade from the last published release to the candid
 
     updateAcrossMajor(dir);
     ok(run(candidateCli, dir, 'doctor', '.'), 'doctor after update');
-    for (const [path, bytes] of Object.entries(USER_FILES)) expect(readFileSync(join(dir, path), 'utf8'), path).toBe(bytes);
+    // Joycraft adds its prompt hook to the settings file; every other byte is the user's.
+    for (const [path, bytes] of Object.entries(USER_FILES)) {
+      const text = readFileSync(join(dir, path), 'utf8');
+      expect(path === '.claude/settings.json' ? withoutRouteHook(text) : text, path).toBe(bytes);
+    }
     expect(readFileSync(join(dir, file), 'utf8')).toBe(text);
     const manifest = JSON.parse(readFileSync(join(dir, '.joycraft/installation.json'), 'utf8'));
     expect(manifest.joycraft).toBe(candidate);
