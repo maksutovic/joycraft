@@ -586,3 +586,10 @@ describe('loose Joycraft lines (trial T-U1 F-25)', () => {
   });
 });
 
+
+it('[AC:r3-race] the loser of two updates at the same time gets a plain message', () => {
+  const dir = project();
+  // The other run finished first and closed the shared journal.
+  const beforeClose = () => rmSync(join(dir, '.joycraft/local/update-journal.json'));
+  expect(() => applyInstall(planInstall(dir, ['codex']), { beforeClose })).toThrow(/Another Joycraft run changed this project at the same time/);
+});
