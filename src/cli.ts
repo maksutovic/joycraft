@@ -4,8 +4,8 @@ import { homedir } from 'os';
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve } from 'path';
 import { createInterface } from 'node:readline/promises';
-import { applyInstall, CHANGED, checkWiring, doctor, formatManagedBlock, formatPlan, formatWiring, forTarget, INTERRUPTED, interrupted, MANIFEST_PATH, oldFileLines, planManagedBlock, WIRING_SENTENCE, planInstall, planStop, readManifest, recordedHosts, recoverInstall, samePlan, staleRecord, type Plan, type PlanStop, type UserWrite } from './install-v1.js';
-import { detectLegacy, formatLegacyPlan, legacyStop, migrateLegacy, planLegacy, recoverLegacy } from './legacy-07.js';
+import { applyInstall, CHANGED, checkWiring, doctor, formatManagedBlock, formatPlan, formatWiring, forTarget, heldStop, INTERRUPTED, interrupted, MANIFEST_PATH, oldFileLines, planManagedBlock, WIRING_SENTENCE, planInstall, planStop, readManifest, recordedHosts, recoverInstall, samePlan, staleRecord, type Plan, type PlanStop, type UserWrite } from './install-v1.js';
+import { detectLegacy, formatLegacyPlan, legacyStop, migrateLegacy, planLegacy, recoverLegacy, recoveryPaths } from './legacy-07.js';
 import { GUARD_FLAG_HINT, guardQuestion, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { detectHost, HOST_LABELS, HOSTS, parseHosts, type Host } from './payload.js';
 import { openQueueLines, openQueues } from './open-queues.js';
@@ -136,9 +136,10 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   const root = resolve(dir);
   if (opts.plan && opts.recover) throw new Error('--plan cannot be combined with --recover. Recovery changes files.');
   if (opts.recover) {
+    if (stopped(opts, heldStop((await checkConfig(root)).locked, recoveryPaths(root)), {})) return;
     const migrated = recoverLegacy(root);
     const result = migrated ? null : recoverInstall(root);
-    const { kept, saved, savedTo } = (migrated ?? result)!;
+    const { kept, saved, copied, savedTo } = (migrated ?? result)!;
     const blocked = migrated?.blocked ?? [];
     const copies = savedTo && join(savedTo, 'files');
     const keptLines = kept.map((path) => {
@@ -146,8 +147,9 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
       return `${path} changed after the update, so it ${path === 'joycraft.yaml' ? 'stays as it is now' : 'keeps your later changes; Joycraft undid only its own part, where it could still find it'}.${copy && existsSync(join(root, copy)) ? ` The copy from before the update is ${copy}.` : ''}`;
     });
     if (saved.length) keptLines.push(`${saved.length} file(s) had changed after the interrupted update, or Joycraft cannot tell. The old versions are back, and these copies are in ${copies}/. Compare them and put back what you need:`, ...saved.map((path) => `  ${path}`));
+    if (copied.length) keptLines.push(`Copied to ${copies}/ before recovery edited it: ${copied.join(', ')}. Compare it with the file now.`);
     if (blocked.length) keptLines.push(`Not restored, because another file is there now (the 0.7 file is in the backup's archive/ folder): ${blocked.join(', ')}`);
-    out(opts.json, { recovered: migrated?.finished ? null : migrated ? 'migration' : result?.backup ? 'update' : null, ...(migrated?.finished ? { finished: 'migration' } : {}), ...(kept.length ? { kept } : {}), ...(saved.length ? { saved, savedTo: copies } : {}), ...(blocked.length ? { blocked } : {}) },
+    out(opts.json, { recovered: migrated?.finished ? null : migrated ? 'migration' : result?.backup ? 'update' : null, ...(migrated?.finished ? { finished: 'migration' } : {}), ...(kept.length ? { kept } : {}), ...(copied.length ? { copied } : {}), ...(savedTo ? { saved, savedTo: copies } : {}), ...(blocked.length ? { blocked } : {}) },
       [migrated?.finished ? `The migration was already complete: this project runs Joycraft ${readManifest(root)?.joycraft}, and nothing was put back.`
         : migrated ? `Recovered the interrupted migration${keptLines.length ? '.' : '; the project is as it was before.'}` : result?.backup
         ? `Recovered the interrupted update (${result.restored} restored, ${result.deleted} removed).` : 'Nothing to recover.', ...keptLines].join('\n'));
@@ -176,7 +178,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
       const config = await checkConfig(root);
       const plan = planLegacy(root, hosts, { locked: config.locked });
       // Every change the migration makes, for --json: `hooks` and `settings` are the settings files.
-      const detail = { legacy: plan.legacy, archive: plan.archive, customized: plan.customized, kept: plan.kept, settings: plan.settings, hooks: plan.install.hooks, gitignore: plan.install.gitignore, guard: plan.guard, install: plan.install.actions };
+      const detail = { legacy: plan.legacy, archive: plan.archive, customized: plan.customized, replaced: plan.replaced, kept: plan.kept, settings: plan.settings, hooks: plan.install.hooks, gitignore: plan.install.gitignore, guard: plan.guard, install: plan.install.actions };
       return { config, plan, detail };
     };
     const { config, plan, detail } = await look();
@@ -211,6 +213,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     const wiring = await checkWiring(root);
     out(opts.json, { status: 'migrated', exitCode: 0, ...result, hooks: plan.install.hooks, wiring }, [
       `Migrated to Joycraft ${plan.install.to.joycraft}. ${result.archived.length} 0.7 file(s) archived in ${result.backup}/.`,
+      ...(plan.replaced.length ? [`Archived with your changes, because this version has its own file there: ${plan.replaced.join(', ')}`] : []),
       ...(result.keptCustom.length ? [`Kept in place: ${result.keptCustom.join(', ')}`] : []),
       ...guardDone(guardAnswer),
       ...hookLines(plan.install),
@@ -240,7 +243,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     // The update rewrites the block between Joycraft's markers; every plan and question says so first.
     const block = upgrade ? await planManagedBlock(root) : null;
     const blockLines = [...formatManagedBlock(block?.result ?? null, { planned: true }), ...formatPaths(pathsPlan)];
-    const files: UserWrite[] = [...(block?.write ? [block.write] : []), ...(pathsWrite ? [{ path: 'joycraft.yaml' as const, text: pathsWrite.text }] : [])];
+    const files: UserWrite[] = [...(block?.write ? [block.write] : []), ...(pathsWrite ? [{ path: 'joycraft.yaml' as const, text: pathsWrite.text, from: pathsWrite.from }] : [])];
     return { fresh, pathsPlan, pathsWrite, plan, open, openLines, block, blockLines, files, text: [formatPlan(plan), ...blockLines, ...openLines].join('\n') };
   };
   const seen = await look();
@@ -399,7 +402,7 @@ const installCommand = (name: 'init' | 'update', description: string) => program
   .option('--plan', 'Show what would change and exit; writes nothing')
   .option('--json', 'Print machine-readable output')
   .option('--migrate', 'Migrate a Joycraft 0.7 install to this version')
-  .option('--keep-custom', 'Migration: keep customized 0.7 files in place')
+  .option('--keep-custom', 'Migration: keep customized 0.7 files in place, except where this version installs its own file')
   .option('--archive-custom', 'Migration: archive customized 0.7 files with the rest')
   .option('--recover', 'Undo an interrupted update or migration')
   .option('--major', 'Apply an update to a new major version without asking (after the user agreed)')
@@ -407,6 +410,8 @@ const installCommand = (name: 'init' | 'update', description: string) => program
   .option('--prompt-hook', 'Also add the optional prompt hook for Claude Code and Codex (off by default)')
   .option('--legacy-guard <answer>', 'The old 0.7 shell guard: remove (backed up) or keep')
   .action(async (dir: string, opts: InstallOptions) => {
+    // `--harness --json` takes the flag as its value.
+    if (opts.harness === '--json') opts.json = true;
     try { await install(dir, opts, name); }
     catch (error) {
       // A recovery command names the folder this run was given.
@@ -440,16 +445,17 @@ program
     // An older major version passed its own checks: this version's rules apply only after an update.
     const older = version && Number.parseInt(version, 10) < Number.parseInt(pkg.version, 10) ? version : null;
     const ahead = version && newer(version, pkg.version) ? version : null;
+    const aheadLine = `This project runs Joycraft ${ahead}, and this command is the older Joycraft ${pkg.version}. For a full check, run: npx joycraft@latest doctor ${quoted(dir)}`;
     const wiring = result.installed && !older && !ahead ? await checkWiring(dir) : null;
     const configError = result.installed && !older && !ahead ? (await checkConfig(dir)).error : null;
     if (configError) result.ok = false;
     const pendingLines = result.interrupted ? [`  ${forTarget(INTERRUPTED, dir)}`] : [];
-    out(opts.json, { ...result, wiring, ...(configError ? { config: configError } : {}), ...(older ? { update: { from: older, to: pkg.version } } : {}) }, !result.installed ? ['Joycraft is not installed here.', ...pendingLines].join('\n')
+    out(opts.json, { ...result, wiring, ...(configError ? { config: configError } : {}), ...(older ? { update: { from: older, to: pkg.version } } : {}), ...(ahead ? { newer: { installed: ahead, command: pkg.version, message: aheadLine } } : {}) }, !result.installed ? ['Joycraft is not installed here.', ...pendingLines].join('\n')
       : [`Joycraft ${result.tag}: ${!result.ok ? 'needs attention' : wiring?.findings.length ? 'files ok, entry files not wired up' : 'ok'}`, ...(configError ? [`  ${configError}`] : []), ...pendingLines, ...result.missing.map((path) => `  missing: ${path}`),
         ...result.notInstalled.map((path) => `  not installed, because the project has its own file there: ${path}. Move that file, then run update`),
         ...result.edited.map((path) => `  edited: ${path}`),
         ...(older ? [`  This project runs Joycraft ${older}, and this command is Joycraft ${pkg.version}. To see what an update changes, run: npx joycraft@latest update ${quoted(dir)} --plan`] : []),
-        ...(ahead ? [`  This project runs Joycraft ${ahead}, and this command is the older Joycraft ${pkg.version}. For a full check, run: npx joycraft@latest doctor ${quoted(dir)}`] : []),
+        ...(ahead ? [`  ${aheadLine}`] : []),
         ...(wiring?.findings ?? []).map((finding) => `  advice (${finding.path}): ${finding.detail}`),
         ...(wiring?.findings.length ? [`  To wire it up, tell your agent: "${WIRING_SENTENCE}"`, `  An agent runs \`${runtimeCommand(dir, 'wiring.mjs')} --root ${quoted(dir)}\` and follows its output.`] : [])].join('\n'));
     if (!result.ok) process.exitCode = 1;

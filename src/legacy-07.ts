@@ -2,10 +2,11 @@ import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSy
 import { dirname, join, resolve, sep } from 'node:path';
 import installInventory from './data/install-inventory.json';
 import { claimFile, inside, readText, removeTemps, writeFile, type Locked } from './files.js';
-import { applyInstall, BACKUP_ROOT, CHANGED, formatPlan, INTERRUPTED, JOURNAL_PATH, MIGRATE_JOURNAL, planInstall, planStop, readManifest, recoverInstall, type ApplyResult, type Plan, type PlanStop } from './install-v1.js';
+import { applyInstall, BACKUP_ROOT, CHANGED, formatPlan, INTERRUPTED, JOURNAL_PATH, MIGRATE_JOURNAL, planInstall, planStop, readManifest, recoverInstall, recoveryCopies, type ApplyResult, type Plan, type PlanStop } from './install-v1.js';
 import { withoutGuard, withOldHooks, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { quoted } from './layout.js';
 import { sha256, type Host } from './payload.js';
+import { saveCopy } from './user-files.js';
 import { emptyContainer, withoutHook, withoutRouteHook, type EmptyContainer } from './route-hook.js';
 
 export { MIGRATE_JOURNAL };
@@ -71,7 +72,10 @@ export function detectLegacy(dir: string): Legacy | null {
 export interface LegacyPlan {
   legacy: Legacy;
   archive: string[];
+  /** Changed 0.7 files the owner keeps in place or archives. */
   customized: string[];
+  /** Changed 0.7 files where this version installs its own file: always archived. */
+  replaced: string[];
   kept: string[];
   install: Plan;
   settings: { versionHookRemoved: number; safeguardResolved: number } | null;
@@ -156,12 +160,13 @@ export function planLegacy(dir: string, hosts?: readonly Host[], { locked = (() 
   const install = planInstall(root, hosts?.length ? hosts : legacy.hosts, { locked });
   const moving = new Set(archive.concat(customized));
   install.actions = install.actions.map((action) => (action.kind === 'conflict' && moving.has(action.path) ? { kind: 'add', path: action.path } : action));
-  return { legacy, archive, customized, kept, install, settings, guard: install.guard };
+  const taken = new Set(install.actions.map((action) => action.path));
+  return { legacy, archive, customized: customized.filter((path) => !taken.has(path)), replaced: customized.filter((path) => taken.has(path)), kept, install, settings, guard: install.guard };
 }
 
 /** Why this migration cannot run; null when it can. It moves the 0.7 files, so they may not be in a read-only folder either. */
 export const legacyStop = (plan: LegacyPlan, guardAnswer?: GuardAnswer): PlanStop | null =>
-  planStop({ ...plan.install, guardAnswer }, [...plan.archive, ...plan.customized]);
+  planStop({ ...plan.install, guardAnswer }, [...plan.archive, ...plan.replaced, ...plan.customized]);
 
 export function formatLegacyPlan(plan: LegacyPlan, nextStep = true, dir = '.'): string {
   const target = dir === '.' ? '' : ` ${quoted(dir)}`;
@@ -169,12 +174,14 @@ export function formatLegacyPlan(plan: LegacyPlan, nextStep = true, dir = '.'): 
     `Joycraft ${plan.legacy.version ?? '0.7'} found (${plan.legacy.signals.join(', ')}). Nothing has changed.`,
     '',
     `Archive to ${BACKUP_ROOT}/ (untouched 0.7 files): ${plan.archive.length}`,
+    ...(plan.replaced.length ? [`Archive there with your changes, because this version installs its own file in the same place: ${plan.replaced.length}`, ...plan.replaced.map((path) => `  ${path}`)] : []),
     `Customized 0.7 files (you choose keep or archive; never lost): ${plan.customized.length}`,
     ...plan.customized.map((path) => `  ${path}`),
     `Kept as they are: ${plan.kept.length} (AGENTS.md, CLAUDE.md, docs/context/, docs/features/, your settings)`,
     ...(plan.guard ? [`Old 0.7 shell guard (.claude/hooks/joycraft/): you choose remove (backed up) or keep${plan.guard.changed ? '; it has your changes' : ''}`] : []),
     ...(plan.settings ? [`.claude/settings.json: remove ${plan.settings.versionHookRemoved} 0.7 version-check hook(s); resolve ${plan.settings.safeguardResolved} safeguard path(s) from the project root`] : []),
     `Install Joycraft: ${formatPlan(plan.install).split('\n').slice(1).filter((line) => !line.includes('shell guard')).join(' ').trim()}`,
+    `This move is one way: no command goes back to 0.7. The old files stay in ${BACKUP_ROOT}/.`,
   ];
   if (nextStep) {
     lines.push('', 'Choose one:',
@@ -211,10 +218,8 @@ export function migrateLegacy(plan: LegacyPlan, { keep = [] as string[], guardAn
   const root = plan.install.root;
   const stop = legacyStop(plan, guardAnswer);
   if (stop) throw new Error(stop.message);
-  const install = new Set(plan.install.actions.map((action) => action.path));
-  // A customized file at a path 1.0 installs is archived: keeping it would block the 1.0 skill.
-  const keptCustom = plan.customized.filter((path) => keep.includes(path) && !install.has(path));
-  const moves = [...plan.archive, ...plan.customized.filter((path) => !keptCustom.includes(path))]
+  const keptCustom = plan.customized.filter((path) => keep.includes(path));
+  const moves = [...plan.archive, ...plan.replaced, ...plan.customized.filter((path) => !keptCustom.includes(path))]
     .map((path) => ({ from: path, to: join(BACKUP_ROOT, `migrate-${stamp}`, 'archive', path) }));
   const backup = join(BACKUP_ROOT, `migrate-${stamp}`);
   const settingsBackup = plan.settings ? join(backup, 'files', '.claude/settings.json') : null;
@@ -279,7 +284,19 @@ export interface LegacyRecovery {
   kept: string[];
   /** Archived 0.7 files that did not come back, because another file is in their place. */
   blocked: string[];
-  saved: string[]; savedTo: string | null;
+  saved: string[]; copied: string[]; savedTo: string | null;
+}
+
+/** The paths that `--recover` would write, move or delete, from both journals. */
+export function recoveryPaths(dir: string): string[] {
+  const root = resolve(dir);
+  const update = readJson(root, JOURNAL_PATH);
+  // With the install record written, only the migration journal is left to delete.
+  if (!update && readManifest(root)) return [];
+  const migration = readJson(root, MIGRATE_JOURNAL);
+  const list = (value: unknown): any[] => (Array.isArray(value) ? value : []);
+  return [...new Set([...list(update?.saved), ...list(update?.created), ...list(update?.edits).map((edit) => edit?.path), ...list(migration?.moves).map((item) => item?.from),
+    ...(migration?.settingsBackup ? [SETTINGS] : [])])].filter((path) => typeof path === 'string');
 }
 
 /** Put an interrupted migration back to the tree it started from; null when none is pending. */
@@ -300,14 +317,17 @@ export function recoverLegacy(dir: string): LegacyRecovery | null {
   const close = () => { rmSync(join(root, MIGRATE_JOURNAL)); pruneEmpty(root, MIGRATE_JOURNAL, new Set()); };
   if (!has(JOURNAL_PATH) && readManifest(root)) {
     close();
-    return { finished: true, kept: [], blocked: [], saved: [], savedTo: null };
+    return { finished: true, kept: [], blocked: [], saved: [], copied: [], savedTo: null };
   }
-  // Every source must be there before anything changes.
-  const lost = journal.moves.filter(({ from, to }: { from: string; to: string }) => !has(to) && !has(from)).map(({ to }: { to: string }) => to);
+  // Every source must be there before anything changes. The install starts after the last move, so with its journal a file at the old place is not the 0.7 one.
+  const moved = has(JOURNAL_PATH);
+  const lost = journal.moves.filter(({ from, to }: { from: string; to: string }) => !has(to) && (moved || !has(from))).map(({ to }: { to: string }) => to);
   if (journal.settingsBackup && !has(journal.settingsBackup) && journal.moves.some(({ to }: { to: string }) => has(to))) lost.push(journal.settingsBackup);
   if (lost.length) throw new Error(`The migration backup is not complete, so nothing was changed. Missing: ${lost.join(', ')}`);
   removeTemps(root, [SETTINGS, MIGRATE_JOURNAL]);
-  const { kept, saved, savedTo } = recoverInstall(root);
+  const undone = recoverInstall(root);
+  const { kept, saved, copied } = undone;
+  let { savedTo } = undone;
   const blocked: string[] = [];
   for (const { from, to } of journal.moves) {
     if (!has(to)) continue;
@@ -317,12 +337,20 @@ export function recoverLegacy(dir: string): LegacyRecovery | null {
   if (journal.settingsBackup && has(journal.settingsBackup)) {
     const settings = inside(root, SETTINGS);
     const original = readFileSync(inside(root, journal.settingsBackup), 'utf8');
-    if (!existsSync(settings) || onlyJoycraftChanged(readFileSync(settings, 'utf8'), original)) copyFileSync(inside(root, journal.settingsBackup), settings);
-    else {
-      try { const now = readText(root, SETTINGS)!; const next = withOldHooks(now, original); if (next !== now) writeFile(root, SETTINGS, next); } catch { /* not plain JSON: it stays, and the copy is named */ }
+    const keepCopy = () => {
+      if ([...saved, ...copied].includes(SETTINGS) || [original, migratedSettings(original).text].includes(readFileSync(settings, 'utf8'))) return;
+      savedTo ??= recoveryCopies(journal.backup);
+      saveCopy(root, savedTo, SETTINGS);
+      copied.push(SETTINGS);
+    };
+    if (!existsSync(settings) || onlyJoycraftChanged(readFileSync(settings, 'utf8'), original)) {
+      if (existsSync(settings)) keepCopy();
+      copyFileSync(inside(root, journal.settingsBackup), settings);
+    } else {
+      try { const now = readText(root, SETTINGS)!; const next = withOldHooks(now, original); if (next !== now) { keepCopy(); writeFile(root, SETTINGS, next); } } catch { /* not plain JSON: it stays, and the copy is named */ }
       if (!kept.includes(SETTINGS)) kept.push(SETTINGS);
     }
   }
   close();
-  return { finished: false, kept, blocked, saved, savedTo };
+  return { finished: false, kept, blocked, saved, copied, savedTo };
 }

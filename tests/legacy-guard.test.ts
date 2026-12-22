@@ -156,6 +156,14 @@ describe('legacy-guard-retire spec 1', () => {
     expect(JSON.parse(withoutGuard(text)).hooks.PreToolUse).toEqual([{ matcher: 'Bash', hooks: [OTHER_HOOK] }]);
   });
 
+  it('[AC:r6-guard-path] only the guard\'s complete script path counts: a script whose name goes on is the user\'s', () => {
+    const mine = ['bash ".\\.claude\\hooks\\joycraft\\block-dangerous.sh.local"', `bash ${GUARD_SCRIPT}.local`, `bash my${GUARD_SCRIPT}`].map((command) => ({ type: 'command', command }));
+    const guards = [GUARD_SCRIPT, `"$CLAUDE_PROJECT_DIR"/${GUARD_SCRIPT}`, `sh -c "\\"${GUARD_SCRIPT}\\""`, `${GUARD_SCRIPT}; true`].map((command) => ({ type: 'command', command }));
+    const text = JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [...mine, ...guards] }] } });
+    expect(guardEntries(text)).toBe(guards.length);
+    expect(JSON.parse(withoutGuard(text)).hooks.PreToolUse).toEqual([{ matcher: 'Bash', hooks: mine }]);
+  });
+
   it('[AC:r4-bom] remove also works on settings with a byte order mark, and keeps the mark', () => {
     const dir = installedWithGuard();
     write(dir, '.claude/settings.json', `\uFEFF${SETTINGS}`);

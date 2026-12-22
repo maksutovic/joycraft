@@ -22,6 +22,13 @@ export interface UserEdit {
   block?: { before: string; after: string };
 }
 
+/** Copy a user's file into `folder`, which Git ignores, before recovery changes it. */
+export function saveCopy(root: string, folder: string, path: string): void {
+  writeFile(root, join(folder, '.gitignore'), '*\n');
+  mkdirSync(dirname(inside(root, join(folder, 'files', path))), { recursive: true });
+  copyFileSync(inside(root, path), inside(root, join(folder, 'files', path)));
+}
+
 /** `.gitignore` without the lines Joycraft added (`before` lacked them). */
 export function withoutIgnoreLines(now: string, before: string): string {
   const had = new Set(before.split('\n').map((line) => line.trim()));
@@ -45,8 +52,8 @@ function takeOut(edit: UserEdit, now: string, before: string | null): string {
   return now;
 }
 
-/** Undo one edit. True when the user changed the file after it, so the rest of the file stays as it is. */
-export function undoEdit(root: string, backup: string, edit: UserEdit): boolean {
+/** Undo one edit. True when the user changed the file after it, so the rest of the file stays as it is. `copy` runs before such a file is written. */
+export function undoEdit(root: string, backup: string, edit: UserEdit, copy: () => void): boolean {
   const saved = join(backup, 'files', edit.path);
   const now = readBytes(root, edit.path);
   const hash = now && sha256(now);
@@ -58,6 +65,7 @@ export function undoEdit(root: string, backup: string, edit: UserEdit): boolean 
     if (!Buffer.from(text, encoding).equals(now)) return true;
     const next = takeOut(edit, text, edit.before === null ? null : readBytes(root, saved)!.toString(encoding));
     if (next !== text) {
+      copy();
       if (edit.before === null && ROUTE_HOOK_PATHS.includes(edit.path) && emptySettings(next)) { rmSync(inside(root, edit.path)); pruneFolders(root, edit.path); }
       else writeFile(root, edit.path, Buffer.from(next, encoding));
     }

@@ -348,7 +348,7 @@ describe('spec 14: migrate from 0.7', () => {
     const overlapping = '.claude/skills/joycraft-implement/SKILL.md'; // 1.0 installs here
     for (const path of [kept, overlapping]) writeFileSync(join(dir, path), 'customized\n');
     const plan = planLegacy(dir);
-    expect(plan.customized.sort()).toEqual([overlapping, kept].sort());
+    expect([plan.customized, plan.replaced]).toEqual([[kept], [overlapping]]);
     const result = migrateLegacy(plan, { keep: [kept, overlapping] });
     expect(readFileSync(join(dir, kept), 'utf8')).toBe('customized\n');
     expect(readFileSync(join(dir, result.backup, 'archive', overlapping), 'utf8')).toBe('customized\n');
