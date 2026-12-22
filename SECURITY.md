@@ -51,7 +51,8 @@ agent's own permission model.
   each spec. A spec is done only with an accepted review or your explicit
   acceptance.
 - **The gate hook.** On Claude Code you can turn on one Stop hook that stops
-  the agent while a spec is not accepted.
+  the agent while a spec is marked done with no accepted review. A spec that waits for
+  review, or for a person's answer, does not stop it.
 - **The prompt hook.** On Claude Code and Codex, a local script reads each prompt and
   adds one line for the agent when the prompt names a sensitive area. It blocks
   nothing, sends nothing and writes nothing. Delete the entry that names

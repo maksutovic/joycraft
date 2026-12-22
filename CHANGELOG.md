@@ -67,7 +67,7 @@ archive readiness.
   and Codex (`.codex/hooks.json`). It runs `.joycraft/runtime/route-hint.mjs`.
   When a request names auth, payments, deployment, data migration, data deletion
   or an external API, the agent gets one line: if the request changes that, use
-  `joycraft-entry`. It is silent for a plain question. It never blocks a prompt,
+  `joycraft-entry`. Most plain questions get no line. It never blocks a prompt,
   sends nothing and writes nothing. The plan shows the change before the yes.
   Update adds only Joycraft's entry and keeps your other hooks. A settings file
   that is a link or has comments is left alone, and the output says so.
@@ -76,8 +76,8 @@ archive readiness.
   and trust Joycraft's prompt hook.
 - The `AGENTS.md` block now routes by an explicit list. Do directly: questions,
   local reversible edits, bug fixes, config tweaks. Use `joycraft-entry`:
-  setup, features, queues and any auth, payment, deployment, data-migration or
-  external-API change. Do not ask about such a change in chat instead.
+  setup, features, queues and any auth, payment, deployment, data-migration,
+  data-deletion or external-API change. Do not ask about such a change in chat instead.
 - The rule to ask before a live database, deploy or external API change now
   yields to the project's own rules in `AGENTS.md`.
 - `init` on an installed project works as `update`, with the same stop. No

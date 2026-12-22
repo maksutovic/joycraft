@@ -6,11 +6,11 @@
 
 Joycraft runs the life of your project's work, so your coding agent does not have to
 remember it. The agent does the thinking. Small scripts in your repository keep the
-state, and refuse a step that has no proof.
+state, and refuse to call work done without proof or your own acceptance.
 
 - **Everyday work stays native.** The agent reads the project's context and works.
 - **Larger changes go through a queue.** A script marks a spec done only with a check
-  run at that commit and a second agent's review, not on the agent's word.
+  run at that commit and a second agent's review, or on your explicit acceptance.
 - **Finished work leaves the way.** It is archived; its decisions stay in the context.
 
 **Upgrading from 1.x?** Read [what changes](CHANGELOG.md#what-changes-for-1x-projects)
@@ -58,12 +58,14 @@ Once your agent sets up the context map, talk to it as usual.
   multi-session delivery, consequential uncertainty, repeated failures and sensitive
   changes such as payments to this workflow. Existing queues stay on it.
 - **The agent asks first** before it changes a live database, deploy or external
-  API that it did not create for the task.
+  API that it did not create for the task, unless your project's rules say otherwise.
 
-We measured these routes with strong models. With Claude Opus 5.6, 36 of 36 sensitive
-requests went to the full workflow, and with Codex Astra 12 of 12. Smaller models are
-less reliable. The route is guidance: in 15 of the 36 Opus runs the agent edited a local
-file before it asked. None of those edits was committed or deployed.
+We measured the first step of that route: does a sensitive request open Joycraft's entry
+skill? With Claude Opus 5.6 it did in 18 of 18 runs, and with Codex Astra in 12 of 12.
+Smaller models are less reliable. The route is guidance, not a lock: 7 of the 18 Opus runs
+and 4 of the 12 Codex runs also left a local edit, and one committed to a local branch
+before it asked. No run changed a live system. We have not shown that the results are
+better than those of the same model alone.
 
 Joycraft costs tokens. In paired tests on an earlier 2.0 build, everyday tasks used
 about 31% more tokens than Claude Code alone (95% CI: 8% to 38%) and about 9% more than
@@ -82,7 +84,8 @@ For a feature the steps are as follows.
    suite runs one time on the PR (or locally, when you have no CI). Session end
    opens one PR when the queue is done.
 4. **A second agent checks each spec.** It did not write the code. It reads the spec,
-   runs the checks, and says PASS or FAIL. Only a PASS completes the spec. For a
+   runs the checks, and says PASS or FAIL. Only a PASS, or your
+   explicit acceptance, completes the spec. For a
    screen or page, it looks at the real result with the package's review tool
    (see [The review loop](#the-review-loop)).
 5. **The agent wraps up.** It records what it learned for the next session.
@@ -567,9 +570,10 @@ before replacing it. Your rules and map remain. Resolve ambiguous markers by
 hand. No legacy migration flag is needed for 1.x.
 
 At the start of a session, your agent checks for a newer Joycraft. It asks npm at most
-once a day. The check sends no project data. For a new patch or minor release, the agent
+once a day, and tries again after an hour when the request fails. The check sends no
+project data. For a new patch or minor release, the agent
 ends its reply with one line that says so, and does not repeat it for 7 days. For a
-migration, it lists each release since yours and asks: update now, not now, or
+major release, it shows the latest releases since yours and asks: update now, not now, or
 turn off. Automatic updates apply only
 patches. On a yes, it does the update
 for you, checks the result, and tells you what is different. After a minor release
@@ -594,11 +598,12 @@ Do not commit, publish, or ask me for API keys.
 | Pi | `.agents/skills/` | Yes |
 | Oh My Pi | `.agents/skills/` | Yes |
 | GitHub Copilot CLI | `.agents/skills/` | Installs; full run not tested yet |
-| OpenCode | `.agents/skills/` | Installs; full run not tested yet |
+| OpenCode | `.agents/skills/` | Yes |
 | Antigravity | `.agents/skills/`, `.agents/agents/` | Yes |
 
 "Tested" means: we installed Joycraft in a test project, one agent built a spec, and
-a second, separate agent checked it and passed it.
+a second, separate agent checked it and passed it. The final 2.0 build was run on Claude
+Code, Codex and Antigravity; the other hosts were last run on earlier 2.0 builds.
 
 Building a tool or an editor plugin that reads a Joycraft project? Use the stable
 files and JSON commands in [For tool and plugin authors](docs/guides/tool-integration.md).

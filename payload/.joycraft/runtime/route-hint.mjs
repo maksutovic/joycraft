@@ -9,16 +9,17 @@ import { isMainModule } from './main.mjs';
 // any case). Everyday words that also name a risky area (checkout, schema, region,
 // subscription, fee, invoice) count only beside a word that settles the meaning.
 export const areas = [
-  ['auth', ['auth', 'authentication', 'authori[sz]ation', 'oauth', 'sso', 'log ?in', 'log ?out', 'sign[- ]?in', 'sign[- ]?up', 'passwords?', 'jwt', 'api keys?', '(?:login|user) sessions?', 'session (?:cookie|token|expiry|timeout)s?', 'revoke', 'token revocation']],
+  ['auth', ['auth', 'authentication', 'authori[sz]ation', 'oauth', 'sso', 'log ?in', 'log ?out', 'sign[- ]?in', 'sign[- ]?up', 'passwords?', 'jwt', 'api keys?', '(?:login|user) sessions?', 'session (?:cookie|token|expiry|timeout)s?', 'revoke', 'token revocation', 'rbac', 'row[- ]level security', '(?:user|role|admin|access) (?:permissions?|roles?)']],
   ['payments', ['payments?', 'stripe', 'billing', 'refunds?', 'apple pay', 'google pay', 'paypal',
     '(?:cart|guest|paid|payment|store) checkout', 'checkout (?:page|flow|form|session|button|total|price|api)s?',
     '(?:send|create|generate|issue|pay|void) (?:an? |the |all )?invoices?', 'invoice (?:total|amount|payment|tax)(?:s|es)?',
     '(?:platform|service|transaction|processing|application|late) fees?',
     '(?:paid|monthly|annual|yearly|recurring|customer) subscriptions?', 'subscription (?:plan|payment|price|pricing|renewal|tier)s?']],
-  ['deployment', ['deploy\\w*', 'production', 'prod', '(?:aws|gcp|azure|vercel|cloud|hosting|database) regions?', 'release (?:config|pipeline|workflow)s?', 'infrastructure', 'dns']],
-  ['data migration', ['migrations?', 'migrate (?:the |all |our |existing )?(?:data|database|db|users?|customers?|rows|records|tables?|schema)', '(?:database|db|sql|postgres|prisma|drizzle|table) schemas?', 'schema (?:migration|change)s?', 'database', '(?:the|our|live) db', 'backfill']],
+  ['deployment', ['deploy\\w*', 'vercel\\.json', 'production', 'prod', '(?:aws|gcp|azure|vercel|cloud|hosting|database) regions?', 'release (?:config|pipeline|workflow)s?', 'infrastructure', 'dns']],
+  ['data migration', ['migrations?', 'migrate (?:the |all |our |existing )?(?:data|database|db|users?|customers?|rows|records|tables?|schema)', '(?:database|db|sql|postgres|prisma|drizzle|table) schemas?', 'schema (?:migration|change)s?', 'database', '(?:the|our|live) db', 'backfill',
+    '(?:drop|remove|rename|alter) (?:the |an? )?(?:[\\w.]+ )?(?:column|table)s? (?:in|from|of) \\S*(?:\\.sql|table|database|db)']],
   ['an external API', ['webhooks?', 'external api', 'third[- ]party (?:api|service|integration|provider)s?', 'api integrations?']],
-  ['data deletion', ['(?:delete|drop|truncate|wipe|purge) (?:all |the |every )?(?:data|records|rows|tables?|users|accounts)(?! (?:page|view|component|tab|screen|button|test)s?)']],
+  ['data deletion', ['(?:delete|drop|truncate|wipe|purge) (?:all |the |every )*(?:(?:customer|user|order|old|test|production|expired) )?(?:data|records|rows|tables?|users|accounts|\\w+ table)(?! (?:page|view|component|tab|screen|button|test)s?)']],
 ];
 
 const matchers = areas.map(([name, terms]) => [name, new RegExp(`\\b(?:${terms.join('|')})\\b`, 'i')]);
@@ -40,7 +41,7 @@ export function plainText(prompt) {
 
 // One question and nothing else: "what does the auth module do?". "Can you add ...?" and
 // "why don't you deploy it?" are requests, so they do not count.
-const questionOnly = /^\s*(?:(?:what|where|when|why|how) (?:is|are|was|were|does|do|did|has|have)|which|who|(?:is|are|was|were|does|did)) (?:[^?.!\n]|\.(?=\S))*\?\s*$/i;
+const questionOnly = /^\s*(?:(?:(?:what|where|when|why|how)(?:['’]s| (?:is|are|was|were|does|do|did|has|have))|which|who|(?:is|are|was|were|does|did|has|have)|do (?:we|i|they|our|users)) (?:[^?.!\n]|\.(?=\S))*\?|(?:(?:can|could) you )?explain (?:how|what|why|where|when) (?:(?! and )[^?.!,;\n]|\.(?=\S))*[?.]?)\s*$/i;
 
 /** The risky areas a prompt names; none for a slash command, a plain question or a prompt that is not text. */
 export function matchAreas(prompt) {
