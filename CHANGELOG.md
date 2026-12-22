@@ -26,7 +26,7 @@ archive readiness.
 
 ### What's new
 
-- **Council.** A panel of model CLIs (for example claude, codex and agy) can
+- **Council (experimental).** A panel of model CLIs (for example claude, codex and agy) can
   review specs before implementation, review a spec's change, and judge UI
   tournaments. Set it in `joycraft.yaml` under `council:`: members, each stage
   `off`, `high-risk` or `always`, and the number of failed reviews after which

@@ -28,7 +28,7 @@ files. It never runs your code: no build, test, lint or install of your project.
   use is the npm version check, once a day (again after an hour when it fails), which
   sends no project data.
   A decision page with a diagram loads one Mermaid script from cdnjs in your browser.
-- **The council is off by default.** If you turn it on, it starts the model CLIs you
+- **The council is experimental and off by default.** If you turn it on, it starts the model CLIs you
   chose (Claude Code, Codex or Antigravity). They send the review material, which
   includes project files, to their vendors under your own accounts. See
   [The council](#the-council).
