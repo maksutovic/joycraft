@@ -661,3 +661,85 @@ it('[AC:r3-back] the way back to 1.x says its scripts stop, and that a left hook
   expect(changes).toContain('because its scripts stop on them');
   expect(changes).toMatch(/route-hint\.mjs .*you can delete it/);
 });
+
+describe('doctor and the smaller messages', () => {
+  const git = (cwd: string, ...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd, stdio: 'ignore' });
+
+  it('[AC:r3-doctor] doctor is not ok with a joycraft.yaml that is not valid, and names update for a 1.x project', () => {
+    const dir = project();
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    write(dir, 'joycraft.yaml', 'nonsense: 1\n');
+    const bad = run(dir, 'doctor', '--json');
+    expect([bad.status, JSON.parse(bad.stdout).ok]).toEqual([1, false]);
+    expect(run(dir, 'doctor').stdout).toMatch(/needs attention\n  joycraft\.yaml is not valid: .*nonsense/);
+    rmSync(join(dir, 'joycraft.yaml'));
+    setVersion(dir, '1.14.3');
+    const old = run(dir, 'doctor');
+    expect(old.status).toBe(0);
+    expect(old.stdout).toMatch(/: ok\n.*runs Joycraft 1\.14\.3.*update \. --plan/);
+    expect(old.stdout).not.toContain("Set up Joycraft's context map");
+  });
+
+  it('[AC:r3-hint] the recovery command names the target folder', () => {
+    const dir = project();
+    write(dir, 'apps/web/package.json', '{}\n');
+    write(dir, 'apps/web/.joycraft/local/update-journal.json', '{}');
+    expect(run(dir, 'init', 'apps/web', '--harness', 'codex', '--yes').stderr).toContain('update apps/web --recover');
+  });
+
+  it('[AC:r3-first] a first install ends with one sentence for the agent', () => {
+    const lines = run(project(), 'init', '.', '--harness', 'codex', '--yes').stdout.trim().split('\n');
+    expect(lines.slice(-2)).toEqual(['Your agent does this. Give it this sentence:', '  "Set up Joycraft\'s context map"']);
+  });
+
+  it('[AC:r3-home] init stops in the home folder', () => {
+    const dir = project();
+    const before = treeHash(dir);
+    const result = spawnSync(process.execPath, [cli, 'init', '.', '--harness', 'claude', '--yes'], { cwd: dir, encoding: 'utf8', input: '', env: { ...process.env, HOME: dir, USERPROFILE: dir } });
+    expect([result.status, treeHash(dir)]).toEqual([1, before]);
+    expect(result.stderr).toContain('This is your home folder, not a project');
+  });
+
+  it('[AC:r3-record-lost] skills of another version with no install record are named, and a broken record names its file', () => {
+    const dir = project();
+    write(dir, '.agents/skills/joycraft-entry/SKILL.md', 'old skill\n');
+    const result = run(dir, 'init', '.', '--harness', 'codex', '--yes');
+    expect(result.stdout).toMatch(/1 Joycraft skill and agent file\(s\) from another version are here.*move them out of the project, then run update/);
+    expect(read(dir, '.agents/skills/joycraft-entry/SKILL.md')).toBe('old skill\n');
+    write(dir, '.joycraft/installation.json', '<<<<<<< HEAD\n');
+    expect(run(dir, 'update', '.', '--yes').stderr).toMatch(/\.joycraft\/installation\.json is not valid JSON \(Git merge markers/);
+  });
+
+  it('[AC:r3-agents-bytes] an AGENTS.md that is not UTF-8 is left alone, with the reason', () => {
+    const dir = wired1x();
+    const bytes = Buffer.concat([Buffer.from('# caf\xe9\n', 'latin1'), Buffer.from(OLD_BLOCK)]);
+    writeFileSync(join(dir, 'AGENTS.md'), bytes);
+    const result = run(dir, 'update', '.', '--yes', '--major');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain("AGENTS.md is not UTF-8 text, so Joycraft's block in it was left alone");
+    expect(readFileSync(join(dir, 'AGENTS.md')).equals(bytes)).toBe(true);
+  });
+
+  it('[AC:r3-crlf] on a CRLF checkout doctor and update call no untouched file edited', () => {
+    const dir = project();
+    expect(run(dir, 'init', '.', '--harness', 'claude', '--yes').status).toBe(0);
+    git(dir, 'init', '-q'); git(dir, 'add', '-A'); git(dir, 'commit', '-qm', 'app');
+    const clone = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
+    dirs.push(clone);
+    git(clone, 'clone', '-q', '-c', 'core.autocrlf=true', dir, 'app');
+    const app = join(clone, 'app');
+    expect(read(app, '.joycraft/runtime/scope.mjs')).toContain('\r\n');
+    expect(JSON.parse(run(app, 'doctor', '--json').stdout).edited).toEqual([]);
+    expect(JSON.parse(run(app, 'update', '.', '--plan', '--json').stdout).actions).toEqual([]);
+    write(app, '.joycraft/runtime/scope.mjs', '// mine\r\n');
+    expect(JSON.parse(run(app, 'doctor', '--json').stdout).edited).toEqual(['.joycraft/runtime/scope.mjs']);
+  });
+
+  it('[AC:r3-yaml-line] recovery says an edited joycraft.yaml stays, and names no copy that does not exist', () => {
+    const dir = project();
+    const hash = (text: string) => createHash('sha256').update(text).digest('hex');
+    write(dir, 'joycraft.yaml', 'mine: 1\n');
+    write(dir, '.joycraft/local/update-journal.json', JSON.stringify({ schemaVersion: 1, backup: '.joycraft-backups/update-x', saved: [], created: [], edits: [{ path: 'joycraft.yaml', before: null, after: hash('theirs') }] }));
+    expect(run(dir, 'update', '.', '--recover').stdout.trim().split('\n').at(-1)).toBe('joycraft.yaml changed after the update, so it stays as it is now.');
+  });
+});

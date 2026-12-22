@@ -113,7 +113,7 @@ export async function checkConfig(dir: string, text?: string): Promise<{ error: 
   try {
     const { paths } = text === undefined ? config.readConfig(root) : config.parseConfig(root, text);
     return { error: null, readOnly: paths.readOnly.length ? ROUTE_HOOK_PATHS.filter((path) => config.readOnlyRoot(paths, path, root)) : [] };
-  } catch (error) { return { error: `${CONFIG_FILE} was not changed: ${reason(error)}`, readOnly: [] }; }
+  } catch (error) { return { error: `${CONFIG_FILE} is not valid: ${reason(error)}`, readOnly: [] }; }
 }
 
 /** The plan's lines for joycraft.yaml. */

@@ -1,6 +1,6 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
-import { inside, pruneFolders, readBytes, readText, writeFile } from './files.js';
+import { inside, matches, pruneFolders, readBytes, readText, writeFile } from './files.js';
 import { BACKUP_ROOT, MANIFEST_PATH, payloadEntry, readManifest, restoreTarget } from './install-v1.js';
 import { checkMigrationPaths, GATE_HOOK_COMMAND, MIGRATION_RECORD, onlyJoycraftChanged, withoutJoycraftHooks } from './legacy-07.js';
 import { withOldHooks } from './legacy-guard.js';
@@ -159,7 +159,7 @@ export function planRollback(dir: string, stamp?: string, { force = false } = {}
   for (const file of manifest?.files.filter(payloadEntry) ?? []) {
     const full = inside(root, file.path);
     if (!existsSync(full)) continue;
-    if (sha256(readFileSync(full)) === file.sha256 || force) remove.push(file.path);
+    if (matches(readFileSync(full), file.sha256) || force) remove.push(file.path);
     else edited.push(file.path);
   }
   if (manifest) remove.push(MANIFEST_PATH);

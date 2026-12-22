@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { inside, readBytes, readText, removeTemps, writeFile } from './files.js';
+import { inside, matches, readBytes, readText, removeTemps, writeFile } from './files.js';
 import { GUARD_FILES, detectGuard, withoutGuard, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { filesForHosts, HOST_LABELS, HOSTS, payloadRoot, readPin, sha256, type Host } from './payload.js';
 import { planRouteHooks, ROUTE_HOOK_PATHS, ROUTE_HOOK_SCRIPT, ROUTE_HOOK_TARGETS, withoutRouteHook, withRouteHook, type EmptyContainer, type HookPlan } from './route-hook.js';
@@ -72,7 +72,8 @@ export function payloadEntry(file: InstalledManifest['files'][number]): boolean 
 export function readManifest(root: string): InstalledManifest | null {
   const bytes = readBytes(root, MANIFEST_PATH);
   if (!bytes) return null;
-  const manifest = JSON.parse(bytes.toString('utf8'));
+  let manifest: any;
+  try { manifest = JSON.parse(bytes.toString('utf8')); } catch { throw new Error(`${MANIFEST_PATH} is not valid JSON (Git merge markers, perhaps). Restore it from Git or fix it, then run the command again`); }
   if (manifest?.schemaVersion !== 1 || !Array.isArray(manifest.files)) throw new Error(`Unsupported ${MANIFEST_PATH}; review it before updating`);
   return manifest as InstalledManifest;
 }
@@ -113,8 +114,8 @@ export function planInstall(dir: string, hosts: readonly Host[], { readOnly = []
   for (const file of wanted) {
     const current = readBytes(root, file.path);
     if (!current) actions.push({ kind: 'add', path: file.path });
-    else if (current.equals(file.bytes)) unchanged += 1;
-    else if (previous.get(file.path) === sha256(current)) actions.push({ kind: 'replace', path: file.path });
+    else if (matches(current, sha256(file.bytes))) unchanged += 1;
+    else if (matches(current, previous.get(file.path))) actions.push({ kind: 'replace', path: file.path });
     else if (previous.has(file.path)) actions.push({ kind: 'replace-edited', path: file.path });
     else actions.push({ kind: 'conflict', path: file.path });
   }
@@ -122,7 +123,7 @@ export function planInstall(dir: string, hosts: readonly Host[], { readOnly = []
   for (const [path, hash] of previous) {
     if (keep.has(path)) continue;
     const current = readBytes(root, path);
-    if (current) actions.push({ kind: 'remove', path, edited: sha256(current) !== hash });
+    if (current) actions.push({ kind: 'remove', path, edited: !matches(current, hash) });
   }
   const ignore = readBytes(root, '.gitignore')?.toString('utf8') ?? '';
   const present = new Set(ignore.split('\n').map((line) => line.trim()));
@@ -150,6 +151,7 @@ export function formatPlan(plan: Plan): string {
   for (const action of plan.actions.filter((item) => item.kind === 'replace-edited' || item.kind === 'conflict' || (item.kind === 'remove' && item.edited))) {
     lines.push(`  ${action.kind === 'conflict' ? 'CONFLICT (not Joycraft\'s, kept)' : action.kind === 'remove' ? 'remove edited (backed up)' : 'edited, backed up then replaced'}: ${action.path}`);
   }
+  lines.push(...oldFileLines(plan).map((line) => `  ${line}`));
   if (plan.gitignore.length) lines.push(`  .gitignore gains: ${plan.gitignore.join(' ')}`);
   if (plan.guard) lines.push(`  old 0.7 shell guard (.claude/hooks/joycraft/): you choose remove or keep`);
   for (const change of plan.hooks.changes) lines.push(change.kind === 'add'
@@ -158,6 +160,13 @@ export function formatPlan(plan: Plan): string {
   for (const item of plan.hooks.skipped) lines.push(`  ${item.path}: ${item.reason}`);
   for (const host of plan.removedHosts) lines.push(`  removes ${HOST_LABELS[host]} (${host}): --harness leaves it out, so its Joycraft files go`);
   return lines.join('\n');
+}
+
+/** With no install record, Joycraft files of an earlier version count as the project's own and stay. */
+export function oldFileLines(plan: Plan): string[] {
+  const old = plan.from ? [] : plan.actions.filter((action) => action.kind === 'conflict' && payloadEntry({ path: action.path, sha256: '' }) && /\/joycraft-/.test(action.path));
+  if (!old.length) return [];
+  return [`${old.length} Joycraft skill and agent file(s) from another version are here, but ${MANIFEST_PATH} is not, so they stay as they are and this version's do not replace them. To replace them, move them out of the project, then run update.`];
 }
 
 function stamp(): string {
@@ -227,6 +236,9 @@ export function applyInstall(plan: Plan, { backupName = `update-${stamp()}`, fil
     rmSync(join(root, JOURNAL_PATH));
     return result;
   } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT' && !existsSync(join(root, JOURNAL_PATH))) {
+      throw new Error('Another Joycraft run changed this project at the same time and has finished. Check the result with: npx joycraft@latest doctor');
+    }
     throw new Error(`${(error as Error).message.replace(/\.$/, '')}. Joycraft stopped partway. To put the files back, run: npx joycraft@${plan.to.joycraft} update . --recover`);
   }
 }
@@ -351,7 +363,7 @@ export function doctor(dir: string): DoctorResult {
   for (const file of manifest.files) {
     const bytes = readBytes(root, file.path);
     if (!bytes) missing.push(file.path);
-    else if (sha256(bytes) !== file.sha256) edited.push(file.path);
+    else if (!matches(bytes, file.sha256)) edited.push(file.path);
   }
   const pending = existsSync(join(root, JOURNAL_PATH));
   return { ok: !missing.length && !pending, installed: true, tag: manifest.tag, missing, edited };
@@ -398,7 +410,7 @@ export async function checkWiring(dir: string, { hosts }: { hosts?: readonly Hos
  * block names that the project lacks. `ownerLines` lists the lines between the markers
  * that the installed version's block does not have and the update removes. Both are there only when not empty.
  */
-export interface ManagedBlockResult { updated: boolean; backup: string | null; lines: [number, number] | null; missing?: string[]; ownerLines?: string[] }
+export interface ManagedBlockResult { updated: boolean; backup: string | null; lines: [number, number] | null; missing?: string[]; ownerLines?: string[]; /** Why an old block was left alone. */ note?: string }
 
 /** The plan's name for the backup folder: `update` names it by the time it runs. */
 export const PLANNED_BACKUP = join(BACKUP_ROOT, 'update-<time>');
@@ -440,9 +452,11 @@ export async function planManagedBlock(dir: string): Promise<{ result: ManagedBl
   const { managedState, managedBlock } = wiring;
   if (!managedState || !managedBlock) return none;
   const text = bytes.toString('utf8');
-  if (!Buffer.from(text).equals(bytes)) return none;
   const blockState = managedState(text);
   if (blockState.state !== 'changed' || !blockState.range) return none;
+  if (!Buffer.from(text).equals(bytes)) {
+    return { ...none, result: { ...none.result, note: "AGENTS.md is not UTF-8 text, so Joycraft's block in it was left alone. Save the file as UTF-8, then run update again." } };
+  }
   const { open, close } = blockState.range;
   const raw = text.split('\n');
   // The BOM belongs to the file, even when the block starts on line one.
@@ -464,8 +478,9 @@ export async function planManagedBlock(dir: string): Promise<{ result: ManagedBl
 
 /** The line `update` prints for a rewritten block; none when nothing changed. */
 export function formatManagedBlock(result: ManagedBlockResult | null, { planned = false } = {}): string[] {
-  if (!result?.lines || !result.updated) return [];
   const indent = planned ? '  ' : '';
+  if (result?.note) return [`${indent}${result.note}`];
+  if (!result?.lines || !result.updated) return [];
   const pages = (result.missing ?? []).map((page) => `${indent}The new block names ${page}, which this project does not have: map that kind of page to the project's own page, or make it with a map row.`);
   const owner = result.ownerLines?.length ? [
     `${indent}${planned ? 'This removes' : 'This removed'} ${result.ownerLines.length} line(s) between Joycraft's markers that are not in the installed version's block:`,
@@ -489,7 +504,7 @@ export function formatWiring(wiring: WiringResult | null, indent = '', { planned
     ...(!planned && wiring.findings.some((finding) => finding.check === 'loose-joycraft-lines')
       ? [`${indent}Agent that ran this command: replacing those loose lines with the output of \`node .joycraft/runtime/entry-check.mjs block\` is part of the approved update. Do it now, then tell the user.`]
       : []),
-    `${indent}Only update refreshes a single marked block in AGENTS.md. Your agent handles other wiring. Give your agent this sentence:`,
+    `${indent}Your agent does this. Give it this sentence:`,
     `${indent}  "${WIRING_SENTENCE}"`,
   ];
 }

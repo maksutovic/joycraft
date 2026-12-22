@@ -1,5 +1,6 @@
 import { chmodSync, lstatSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve, sep } from 'node:path';
+import { sha256 } from './payload.js';
 
 /** The absolute path of a project path; refuses one that leaves the project or passes through a symbolic link. */
 export function inside(root: string, path: string): string {
@@ -40,6 +41,11 @@ export function readText(root: string, path: string): string | null {
   const text = bytes.toString('utf8');
   if (!Buffer.from(text).equals(bytes)) throw new Error(`${path} is not UTF-8 text`);
   return text;
+}
+
+/** True when `bytes` are the ones `hash` names, also after a Git checkout turned their line ends into CRLF. */
+export function matches(bytes: Buffer, hash: string | undefined): boolean {
+  return sha256(bytes) === hash || (bytes.includes('\r\n') && sha256(Buffer.from(bytes.toString('latin1').replaceAll('\r\n', '\n'), 'latin1')) === hash);
 }
 
 /** Write a project file in one step (temporary file, then rename). An existing file keeps its mode. */

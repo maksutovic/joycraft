@@ -1,9 +1,10 @@
 import { Command } from 'commander';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync, realpathSync } from 'fs';
+import { homedir } from 'os';
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve } from 'path';
 import { createInterface } from 'node:readline/promises';
-import { applyInstall, checkWiring, doctor, formatManagedBlock, formatPlan, formatWiring, MANIFEST_PATH, planManagedBlock, WIRING_SENTENCE, planInstall, readManifest, recordedHosts, recoverInstall, staleRecord, type Plan, type UserWrite } from './install-v1.js';
+import { applyInstall, checkWiring, doctor, formatManagedBlock, formatPlan, formatWiring, MANIFEST_PATH, oldFileLines, planManagedBlock, WIRING_SENTENCE, planInstall, readManifest, recordedHosts, recoverInstall, staleRecord, type Plan, type UserWrite } from './install-v1.js';
 import { detectLegacy, formatLegacyPlan, migrateLegacy, planLegacy, recoverLegacy } from './legacy-07.js';
 import { applyRollback, BACK_TO_1X, formatRollback, planRollback } from './rollback.js';
 import { GUARD_FLAG_HINT, guardQuestion, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
@@ -124,7 +125,10 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     const { kept, saved, savedTo } = (migrated ?? result)!;
     const blocked = migrated?.blocked ?? [];
     const copies = savedTo && join(savedTo, 'files');
-    const keptLines = kept.map((path) => `${path} changed after the update, so it keeps your later changes; Joycraft undid only its own part, where it could still find it.${result?.backup ? ` The copy from before the update is ${join(result.backup, 'files', path)}, when the file existed then.` : ''}`);
+    const keptLines = kept.map((path) => {
+      const copy = result?.backup ? join(result.backup, 'files', path) : null;
+      return `${path} changed after the update, so it ${path === 'joycraft.yaml' ? 'stays as it is now' : 'keeps your later changes; Joycraft undid only its own part, where it could still find it'}.${copy && existsSync(join(root, copy)) ? ` The copy from before the update is ${copy}.` : ''}`;
+    });
     if (saved.length) keptLines.push(`${saved.length} file(s) had changed after the interrupted update, or Joycraft cannot tell. The old versions are back, and these copies are in ${copies}/. Compare them and put back what you need:`, ...saved.map((path) => `  ${path}`));
     if (blocked.length) keptLines.push(`Not restored, because another file is there now (the 0.7 file is in the backup's archive/ folder): ${blocked.join(', ')}`);
     out(opts.json, { recovered: migrated?.finished ? null : migrated ? 'migration' : result?.backup ? 'update' : null, ...(migrated?.finished ? { finished: 'migration' } : {}), ...(kept.length ? { kept } : {}), ...(saved.length ? { saved, savedTo: copies } : {}), ...(blocked.length ? { blocked } : {}) },
@@ -136,6 +140,10 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
 
   // A project with an install record is updated, also when it still holds 0.7 skills its owner kept.
   const installed = readManifest(root);
+  // Here the prompt hook would run in every project of this user.
+  if (!installed && existsSync(root) && realpathSync(root) === realpathSync(homedir())) {
+    throw new Error('This is your home folder, not a project. Go to the project folder and run the command there. Nothing changed');
+  }
   const legacy = installed ? null : detectLegacy(root);
   if (legacy) {
     const hosts = opts.harness ? parseHosts(opts.harness) : legacy.hosts;
@@ -292,6 +300,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     ...formatManagedBlock(managedBlock),
     ...guardDone(guardAnswer),
     ...result.conflicts.map((path) => `Kept your file (not installed): ${path}`),
+    ...oldFileLines(plan),
     ...hookLines(plan),
     ...pathsDone(pathsWrite),
     ...(installed || wiring?.findings.length ? [] : ['Next: open your coding agent here and say what you want to build. Joycraft sets up the rest.']),
@@ -356,7 +365,8 @@ const installCommand = (name: 'init' | 'update', description: string) => program
   .action(async (dir: string, opts: InstallOptions) => {
     try { await install(dir, opts, name); }
     catch (error) {
-      const { message } = error as Error;
+      // A recovery command names the folder this run was given.
+      const message = (error as Error).message.replace(/update \. --recover/g, () => `update ${quoted(dir)} --recover`);
       if (opts.json) console.log(JSON.stringify({ status: 'error', exitCode: 1, error: message }, null, 2));
       console.error(`Error: ${message}`);
       process.exitCode = 1;
@@ -396,10 +406,16 @@ program
       return;
     }
     // Wiring is advice: it is listed, but only install problems set the exit code.
-    const wiring = result.installed ? await checkWiring(dir) : null;
-    out(opts.json, { ...result, wiring }, !result.installed ? 'Joycraft is not installed here.'
-      : [`Joycraft ${result.tag}: ${!result.ok ? 'needs attention' : wiring?.findings.length ? 'files ok, entry files not wired up' : 'ok'}`, ...result.missing.map((path) => `  missing: ${path}`),
+    const version = readManifest(resolve(dir))?.joycraft;
+    // An older major version passed its own checks: this version's rules apply only after an update.
+    const older = version && Number.parseInt(version, 10) < Number.parseInt(pkg.version, 10) ? version : null;
+    const wiring = result.installed && !older ? await checkWiring(dir) : null;
+    const configError = result.installed && !older ? (await checkConfig(dir)).error : null;
+    if (configError) result.ok = false;
+    out(opts.json, { ...result, wiring, ...(configError ? { config: configError } : {}), ...(older ? { update: { from: older, to: pkg.version } } : {}) }, !result.installed ? 'Joycraft is not installed here.'
+      : [`Joycraft ${result.tag}: ${!result.ok ? 'needs attention' : wiring?.findings.length ? 'files ok, entry files not wired up' : 'ok'}`, ...(configError ? [`  ${configError}`] : []), ...result.missing.map((path) => `  missing: ${path}`),
         ...result.edited.map((path) => `  edited: ${path}`),
+        ...(older ? [`  This project runs Joycraft ${older}, and this command is Joycraft ${pkg.version}. To see what an update changes, run: npx joycraft@latest update ${quoted(dir)} --plan`] : []),
         ...(wiring?.findings ?? []).map((finding) => `  advice (${finding.path}): ${finding.detail}`),
         ...(wiring?.findings.length ? [`  To wire it up, tell your agent: "${WIRING_SENTENCE}"`, '  An agent runs `node .joycraft/runtime/entry-check.mjs` and follows its output.'] : [])].join('\n'));
     if (!result.ok) process.exitCode = 1;

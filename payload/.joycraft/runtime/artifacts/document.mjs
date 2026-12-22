@@ -37,7 +37,10 @@ function renderer(images) {
 
   function inline(source) {
     const kept = [];
-    const keep = html => `\u0000${kept.push(html) - 1}\u0000`;
+    const raw = [];
+    const keep = (html, text) => { raw.push(text); return `\u0000${kept.push(html) - 1}\u0000`; };
+    // A URL is built from its source text: finished HTML inside an attribute would end it early.
+    const sourceOf = value => value.replace(/\u0000(\d+)\u0000/g, (_, index) => sourceOf(raw[Number(index)]));
     // Escape and mark emphasis in plain text; kept spans (code, links) stay as placeholders.
     const balanced = fragment => {
       const stack = [];
@@ -63,11 +66,11 @@ function renderer(images) {
       return `<span class="jca-doc-ref" title="${escape(url)}">${label}</span>`;
     };
     const text = source.replaceAll('\u0000', '')
-      .replace(/(`+)(?!`)([\s\S]*?[^`])\1(?!`)/g, (_, _ticks, code) => keep(`<code>${escape(code.replace(/\n/g, ' ').replace(/^ (.*\S.*) $/, '$1'))}</code>`))
-      .replace(/\\([!-/:-@[-`{-~])/g, (_, character) => keep(escape(character)))
-      .replace(/!\[([^\]]*)\]\(\s*(?:<([^<>\n]*)>|((?:[^()\s<>]|\([^()\s]*\))*))(?:\s+"[^"]*")?\s*\)/g, (_, alt, bracketed, bare) => keep(image(alt, bracketed ?? bare)))
-      .replace(/\[((?:[^[\]]|\[[^[\]]*\])*)\]\(\s*<?((?:[^()\s<>]|\([^()\s]*\))*)>?(?:\s+"[^"]*")?\s*\)/g, (_, label, url) => keep(anchor(url, plain(label))))
-      .replace(/<((?:https?:\/\/|mailto:)[^\s<>]+)>/g, (_, url) => keep(anchor(url, escape(url))));
+      .replace(/(`+)(?!`)([\s\S]*?[^`])\1(?!`)/g, (full, _ticks, code) => keep(`<code>${escape(code.replace(/\n/g, ' ').replace(/^ (.*\S.*) $/, '$1'))}</code>`, full))
+      .replace(/\\([!-/:-@[-`{-~])/g, (_, character) => keep(escape(character), character))
+      .replace(/!\[([^\]]*)\]\(\s*(?:<([^<>\n]*)>|((?:[^()\s<>]|\([^()\s]*\))*))(?:\s+"[^"]*")?\s*\)/g, (full, alt, bracketed, bare) => keep(image(sourceOf(alt), sourceOf(bracketed ?? bare)), full))
+      .replace(/\[((?:[^[\]]|\[[^[\]]*\])*)\]\(\s*<?((?:[^()\s<>]|\([^()\s]*\))*)>?(?:\s+"[^"]*")?\s*\)/g, (full, label, url) => keep(anchor(sourceOf(url), plain(label)), full))
+      .replace(/<((?:https?:\/\/|mailto:)[^\s<>]+)>/g, (full, url) => keep(anchor(sourceOf(url), escape(sourceOf(url))), full));
     const restore = html => html.replace(/\u0000(\d+)\u0000/g, (_, index) => restore(kept[Number(index)]));
     return restore(plain(text));
   }
