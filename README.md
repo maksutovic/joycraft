@@ -567,7 +567,7 @@ Joycraft adds nothing to your agent's settings by default. You can ask for two h
 - **The prompt hook** (Claude Code and Codex). When a prompt names a sensitive area, such
   as payments or a data migration, a local script adds one line for the agent that points
   to the full workflow. It blocks nothing, sends nothing and writes nothing. In our
-  trials, Claude chose the full workflow just as often without it. Say "Turn on
+  trials, Claude and Codex chose the full workflow just as often without it. Say "Turn on
   Joycraft's prompt hook". In Codex, open `/hooks` once and trust it. To remove it,
   delete the entry that names `route-hint.mjs`.
 - **The gate hook** (Claude Code). See
