@@ -69,7 +69,7 @@ agent's own permission model.
 
 The council asks other model CLIs to review work. It is off until you add members.
 Joycraft prints each member's CLI, model, effort and vendor before anything is sent,
-and asks for your consent once per project.
+and asks for your consent once per project for each vendor. A new vendor is asked again.
 
 What limits an outside member:
 
@@ -85,7 +85,7 @@ What limits an outside member:
 - Codex runs in its own sandbox, not Joycraft's. The commands its model runs have no
   network and cannot write during a review.
 - Files that look like secrets are refused by name and left out of the diff. Joycraft
-  does not search file contents for secrets.
+  does not search file contents for secrets, so a key in an ordinary source file is sent.
 
 What it can still reach:
 

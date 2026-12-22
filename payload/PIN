@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "source": "joycraft",
-  "tag": "payload-5a7a11d87e0a",
-  "commit": "5a7a11d87e0ae81e1c64b5e98549b6febdaef42bd4b65d303d33d2df7a12ea01",
+  "tag": "payload-f7e3c593f650",
+  "commit": "f7e3c593f650fe7a27077026695997ef01048bed2b16520de57f8c58deddf5e8",
   "files": {
     ".agents/skills/joycraft-cleanup/SKILL.md": "5b237ce03cd993a193441aacf23836cc806777a38a11dabeb03d1e9255a513be",
     ".agents/skills/joycraft-context/SKILL.md": "20adddbf353b7dfbfa95aa3e1c92a5c20b17e0e56bd59f9c05d0bbf1c72b15f5",
@@ -50,7 +50,7 @@
     ".joycraft/runtime/archive.mjs": "11cec7c894ffce307805627321ffbc7b5bb3563a1a6d3a1f0954e02240e09046",
     ".joycraft/runtime/artifacts/cli.mjs": "3ac9ad2bd31c30302da2fdd15e947eaf237b09a075caa9bd54b78aecd268d6fe",
     ".joycraft/runtime/artifacts/decisions.mjs": "8d701cea7ab3189ed02bcd43845c291a59c028c52c7861679989e319edf4afca",
-    ".joycraft/runtime/artifacts/document.mjs": "d5859b5510960723bc580a511550786e00ae81368f8f932bc77b1531d06d020a",
+    ".joycraft/runtime/artifacts/document.mjs": "5fb51c5e667e01ec6010c920dbc72a8a110e26b3bcc6f24b7104640d09374882",
     ".joycraft/runtime/artifacts/model.mjs": "8f203bdaf93b4110483893ac0d70535a384d2ca8dd7351ed7c4a83d352ee9911",
     ".joycraft/runtime/artifacts/preferences.mjs": "b9c6bcbd796c31096085d96dcfb9ac63c62f5d7c13670aa7fec6f1f7189bbe8c",
     ".joycraft/runtime/artifacts/render.mjs": "0a6d2592af199f365abbc1619d5e68c413c0ae16839ee4742adab4ab8d7c1950",
@@ -64,7 +64,7 @@
     ".joycraft/runtime/context/search.mjs": "0082a7ed0ad95cab986ef709ed3c66ad3cc312eff555efb808667702ee8fa70a",
     ".joycraft/runtime/coordinator.mjs": "ce3a38713fb58158a0446a33d50de7d179580846134a618810899a17b1ef61fa",
     ".joycraft/runtime/council-config.mjs": "4612c23b019958b7aedd70af4c8d13f5d457ab641dd98729f790e101dbcaa041",
-    ".joycraft/runtime/council.mjs": "cb693af762dcec4ac51f8ec11e6f7b92aadfec2976684054897031500879f14b",
+    ".joycraft/runtime/council.mjs": "c7480fd974e0afd8452cf51f6e96c4c8b2d6cb5c2c03d127574bf681d907aa21",
     ".joycraft/runtime/delivery.mjs": "4e319dc0ba93af55c77b4d06f6a7bd65ef47400e54708065a0ba9cece22f1686",
     ".joycraft/runtime/dispatch-preflight.mjs": "ddc60bedc3aa2bb69779b2accdc4fa2271426dcc3e1bc88dd7cfe9e157240579",
     ".joycraft/runtime/dispatch-start.mjs": "311f9a7a526cf57f52f230d969cd0ca0059fc12b39259ea61faaefe0c060f099",

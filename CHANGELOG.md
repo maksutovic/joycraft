@@ -43,7 +43,8 @@ archive readiness.
 - **Isolated outside members.** Only Claude Code, Codex and Antigravity can join
   from outside, and only on macOS. Elsewhere, subagents of the agent you are in
   stand in, and Joycraft says why. Before anything is sent, Joycraft prints each
-  member's CLI, model, effort and vendor, and asks once per project. Each member
+  member's CLI, model, effort and vendor, and asks once per project for each vendor.
+  It names the files it sends and new files Git does not track. Each member
   works on a copy with a temporary home folder and no MCP servers or connectors.
   Files that look like secrets are left out. [Security](SECURITY.md#the-council)
   says what a member can still reach.
@@ -140,6 +141,11 @@ archive readiness.
   cannot be edited. The message names what to change.
 - Files that are not UTF-8 are edited without a change to your other bytes, or left
   alone with a message.
+- `doctor` fails when `joycraft.yaml` is not valid. On an older major version it
+  checks the files and names `update`. It no longer calls files edited when only
+  their line endings changed.
+- `init` and `update` stop in your home folder, unless Joycraft is installed there.
+- A crafted link in Markdown can no longer run a script in a page Joycraft builds.
 - A project with its own `.joycraft/runtime/route-hint.mjs` gets no prompt hook. The
   output says so.
 - With `--json`, `init` and `update` print one JSON object for every stop, with
