@@ -133,8 +133,7 @@ Do not commit, publish, or ask me for API keys.
 The agent asks its questions before the queue starts. While you are away, work
 stops only for an answer that must come from you or for a broken project. A broken
 tool that the agent cannot repair holds its spec, not the queue. A case
-that a spec does not decide becomes a follow-up question with the assumption the
-reviewer made. See
+that a spec does not decide becomes a follow-up with the assumption the reviewer made. See
 [Running a queue while you are away](../README.md#running-a-queue-while-you-are-away).
 
 ```text

@@ -235,7 +235,8 @@ The first stdout line is one JSON object:
 {"url":"http://127.0.0.1:53211","port":53211}
 ```
 
-The server runs until you stop the process. Answers on a brief page save to
+The page refuses to load inside an iframe (`frame-ancestors 'none'`): open the URL in
+its own window or tab. The server runs until you stop the process. Answers on a brief page save to
 the brief.
 
 Without `--force-serve`, `serve` does not start a server when the environment

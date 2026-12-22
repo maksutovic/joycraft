@@ -9,8 +9,9 @@ remember it. The agent does the thinking. Small scripts in your repository keep 
 state, and refuse to call work done without proof or your own acceptance.
 
 - **Everyday work stays native.** The agent reads the project's context and works.
-- **Larger changes go through a queue.** A script marks a spec done only with a check
-  run at that commit and a second agent's review, or on your explicit acceptance.
+- **Larger changes go through a queue.** A script marks a spec done only when a
+  review by a second agent passes its checks, or you accept the spec yourself. It
+  checks the record against the code, not who wrote it.
 - **Finished work leaves the way.** It is archived; its decisions stay in the context.
 
 **Upgrading from 1.x?** Read [what changes](CHANGELOG.md#what-changes-for-1x-projects)
@@ -192,7 +193,8 @@ anything:
   each with one check, session end runs every check before the PR. A broken one holds
   the PR: the agent asks you to fix it, change or remove the promise, or open the PR
   anyway. Ask the agent to add a promise when a guarantee has no check in your tests.
-- **Questions.** It asks you each follow-up question that the reviews left. See
+- **Follow-ups.** It lists each finding that the reviews left, and asks you what only
+  you can decide. See
   [Running a queue while you are away](#running-a-queue-while-you-are-away).
 - **Worktrees.** It removes its worker worktrees once their spec is done and merged.
   It keeps anything unfinished, unmerged or not made by Joycraft, and says why.
@@ -349,16 +351,17 @@ Specs that do not depend on it go on.
 queue. The reviewer takes the reading closest to your brief and writes down that
 assumption, and the spec can complete. A follow-up that the agent fixed, decided
 or dismissed is recorded in the feature's `follow-ups.json` and is not asked again.
-At session end, the agent asks you each follow-up question that is left, with its spec. For a case the spec did not decide, the question
-gives the assumption the reviewer made. The agent also asks each mandatory question
+At session end, the agent lists each follow-up that is left, with its spec and the
+assumption the reviewer made. It asks you only what needs your decision, such as a risk
+in this change. The agent also asks each mandatory question
 that holds a spec. A spec that a broken tool, a refused fourth review or a second
 FAIL holds is not in this list of questions. Session end reports it with its
 status, `in-review`. For a refused review or a second FAIL, the spec has a note
 under `## Decision needed`.
 
 **Why you want it.** The questions come while you are there, so a queue does not
-wait hours for a small answer. A guess is not hidden: each one comes back to you as
-a question.
+wait hours for a small answer. A guess is not hidden: each one is listed for you at
+session end.
 
 **Start a queue and leave.** Say:
 
@@ -415,12 +418,13 @@ Joycraft's rule is that only an accepted review completes a spec. Without the
 gates, this rule is an instruction in a skill. An agent can forget the rule or skip
 it, for example late in a long session. The gates make the rule a check.
 
-**What the gate stops.** The gate check finds four problems:
+**What the gate stops.** The gate check finds five problems:
 
 - A spec is marked done with no accepted review, no acceptance from you and no waiver.
 - A spec has one status in the queue and a different status in the spec file.
 - Joycraft cannot read a queue file or a spec file.
 - You accepted old specs as they are, and the file with your words is missing or changed.
+- An accepted review report was changed after its acceptance.
 
 It sends the agent back with the spec or file name and the next step. A spec that waits at
 `in-review` is not a problem.
@@ -428,7 +432,8 @@ It sends the agent back with the spec or file name and the next step. A spec tha
 **Why you want it.** Use the gates for long sessions and for sessions that you do
 not watch. A prompt tells the agent what to do, but a prompt is not a guarantee.
 With the gates on, Claude Code runs the check each time the agent tries to stop. The
-agent cannot stop until the problem is gone. The hook can stop the agent at a spec
+agent is sent back to fix the problem. When only you can fix it, the agent tells you and
+stops. The hook can stop the agent at a spec
 marked done with no accepted review. Then the agent sets the spec back to `in-review`
 without asking you.
 
@@ -555,8 +560,9 @@ after an archive runs only if you asked for one.
 On Claude Code and Codex, install and update add one prompt hook. It runs a local
 script on each prompt. When the prompt names a sensitive area, such as payments or a
 data migration, the script adds one line for the agent that points to the full
-workflow. It blocks nothing, sends nothing and writes nothing. The plan shows this
-change before your yes. Codex runs it only after you trust it in `/hooks`.
+workflow. It blocks nothing, sends nothing and writes nothing. It needs `node` on the
+PATH of everyone who shares these settings files. The plan shows this change before
+your yes. Codex runs it only after you trust it in `/hooks`.
 
 To remove it, delete the entry that names `route-hint.mjs`. An update does not put it
 back. The gate hook is separate, and is off until you turn it on

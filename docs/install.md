@@ -69,8 +69,8 @@ During setup the agent runs the review-loop plan
 (`node .joycraft/runtime/review-tools.mjs plan --root .`). It detects the project type (web, iOS, Android, Flutter, React Native, Expo, Electron,
 API, CLI or library) and shows each verification tool the review loop needs as present,
 missing or not needed. It asks one question before installing anything. It installs
-only project-local tools (for example Playwright with your package manager) and only
-after your yes. Xcode, simulators and the Android SDK are steps for you. The choice is
+tools only after your yes, and says what it runs. Most are local to the project (for
+example Playwright with your package manager); some need a global `npm` or `brew` install. Xcode, simulators and the Android SDK are steps for you. The choice is
 recorded in the `Review loop` section of `AGENTS.md`. If you skip a UI tool, UI claims
 stay unverified in reviews.
 
@@ -80,8 +80,9 @@ Ask your agent; each has a prompt in [Prompts](prompts.md):
 
 - **Update.** "Check for a Joycraft update." A Joycraft file you did not edit is
   replaced. An edited one is copied to `.joycraft-backups/update-<time>/` first. A file
-  outside the install stays yours. The one exception is Joycraft's marked block
-  in `AGENTS.md`. An update backs up that file before rewriting a single intact
+  outside the install stays yours, except what the plan lists: Joycraft's marked block
+  in `AGENTS.md`, its one prompt hook in `.claude/settings.json` and `.codex/hooks.json`,
+  the folder names in `joycraft.yaml`, and its lines in `.gitignore`. An update backs up that file before rewriting a single intact
   block. Resolve ambiguous markers by hand. Review the plan before moving from
   1.x to 2.0, which uses the normal update command. If an update is interrupted, the agent
   puts the files back.
