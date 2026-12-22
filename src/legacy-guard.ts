@@ -31,7 +31,10 @@ const plainFile = (path: string): boolean => {
 
 const parse = (text: string): any => JSON.parse(text.replace(/^\uFEFF/, ''));
 
-const runsGuard = (hook: any): boolean => typeof hook?.command === 'string' && hook.command.includes(GUARD_SCRIPT);
+/** Whether a hook runs a script, also when the command writes the path with backslashes (Windows). */
+const runs = (hook: any, script: string): boolean => typeof hook?.command === 'string'
+  && hook.command.replace(/\\+/g, '/').replace(/\/(?:\.\/)+/g, '/').includes(script);
+const runsGuard = (hook: any): boolean => runs(hook, GUARD_SCRIPT);
 
 /** Hook commands that run the guard, in any event. Invalid JSON counts none. */
 export function guardEntries(settingsText: string | null): number {
@@ -71,13 +74,12 @@ export function withOldHooks(now: string, before: string): string {
   const bom = now.startsWith('\uFEFF') ? '\uFEFF' : '';
   const settings = parse(now);
   const had = (groups: any, matcher: unknown, script: string) => Array.isArray(groups) && groups.some((group: any) => group?.matcher === matcher
-    && Array.isArray(group?.hooks) && group.hooks.some((hook: any) => typeof hook?.command === 'string' && hook.command.includes(script)));
+    && Array.isArray(group?.hooks) && group.hooks.some((hook: any) => runs(hook, script)));
   const missing: [string, any][] = [];
   for (const [event, groups] of Object.entries<any>(parse(before).hooks ?? {})) {
     if (!Array.isArray(groups)) continue;
     for (const group of groups) {
-      const hooks = (Array.isArray(group?.hooks) ? group.hooks : []).filter((hook: any) => typeof hook?.command === 'string'
-        && OLD_HOOKS.some((script) => hook.command.includes(script) && !had(settings.hooks?.[event], group.matcher, script)));
+      const hooks = (Array.isArray(group?.hooks) ? group.hooks : []).filter((hook: any) => OLD_HOOKS.some((script) => runs(hook, script) && !had(settings.hooks?.[event], group.matcher, script)));
       if (hooks.length) missing.push([event, { ...group, hooks }]);
     }
   }
