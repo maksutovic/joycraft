@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -140,6 +140,9 @@ describe('spec 12: install and update from the payload', () => {
     expect(detectHost({ ANTIGRAVITY_AGENT: '1' })).toBe('antigravity');
     expect(detectHost({ ANTIGRAVITY_CONVERSATION_ID: 'x' })).toBe('antigravity');
     expect(detectHost({})).toBe(null);
+    // OpenMP's variables are not Oh My Pi's.
+    expect(detectHost({ OMP_NUM_THREADS: '8', OMP_SCHEDULE: 'static' })).toBe(null);
+    expect(detectHost({ OMP_NUM_THREADS: '8', OMP_PROFILE: 'work' })).toBe('omp');
   });
 
   it('antigravity host alias and install layout use .agents/skills, .agents/agents, and wave-ctl.mjs without .claude/', () => {
@@ -480,6 +483,38 @@ describe('spec 15: rollback', () => {
     expect(formatRollback(plan)).not.toContain('gate Stop hook');
     applyRollback(plan);
     expect(readFileSync(join(dir, '.claude/settings.json'), 'utf8')).toBe(original);
+  });
+
+  it('GATE_HOOK_COMMAND is the command gate.mjs writes', () => {
+    expect(readFileSync(join(repo, 'payload/.joycraft/runtime/gate.mjs'), 'utf8')).toContain(`export const hookCommand = '${GATE_HOOK_COMMAND}';`);
+  });
+
+  it('a linked settings file that the migration must edit is refused before any file moves', () => {
+    const dir = fixture07('0.7.17');
+    const settings = join(dir, '.claude/settings.json');
+    writeFileSync(join(dir, 'shared.json'), readFileSync(settings));
+    rmSync(settings);
+    symlinkSync('../shared.json', settings);
+    const before = treeHash(dir);
+    expect(() => migrateLegacy(planLegacy(dir))).toThrow(/symbolic link/);
+    expect(treeHash(dir)).toBe(before);
+  });
+
+  it('an interrupted migration keeps a hook the user added after it', () => {
+    const dir = fixture07('0.7.17');
+    // The last step, the install record, fails on a folder in its place.
+    mkdirSync(join(dir, '.joycraft'), { recursive: true });
+    const plan = planLegacy(dir);
+    mkdirSync(join(dir, '.joycraft/installation.json'));
+    expect(() => migrateLegacy(plan)).toThrow();
+    rmdirSync(join(dir, '.joycraft/installation.json'));
+    const settings = JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8'));
+    settings.env = { MINE: '1' };
+    writeFileSync(join(dir, '.claude/settings.json'), JSON.stringify(settings, null, 2));
+    const kept: string[] = [];
+    expect(recoverLegacy(dir, kept)).toBe(true);
+    expect(kept).toEqual(['.claude/settings.json']);
+    expect(JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8')).env).toEqual({ MINE: '1' });
   });
 
   it('no settings file: rollback runs without error and writes none', () => {

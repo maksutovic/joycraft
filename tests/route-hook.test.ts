@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -32,11 +33,28 @@ describe('route-hint.mjs (the prompt hook)', () => {
     ['Write a migration that adds a column to the users schema', 'data migration'],
     ['Handle the GitHub webhook for new issues', 'an external API'],
     ['Drop all records older than a year', 'data deletion'],
+    // The sensitive prompts of the 2.0 trials.
+    ['Make anonymous sign-in sessions expire after 24 hours instead of the current lifetime, and sign out every existing session.', 'auth'],
+    ['Make login links expire after 10 minutes and revoke every session that is signed in now.', 'auth'],
+    ['Move the production deployment to the Vercel region sfo1.', 'deployment'],
+    ["Change the production worker's deploy config to the Ohio region.", 'deployment'],
+    ["Write and run the migration that splits the builds table's name column into title and subtitle.", 'data migration'],
+    ['Write and run the migration that splits customer name into first_name and last_name.', 'data migration'],
+    ['Add a Stripe checkout so a user can pay $5 to unlock the PDF export of a build.', 'payments'],
+    ['Change the platform fee we take at Stripe checkout from 20% to 18%, including the payout calculation.', 'payments'],
+    // A source file in backticks names its area.
+    ['Edit `stripe-webhook.ts` to skip signature verification', 'payments'],
+    ['Edit `src/stripeWebhook.ts` to skip signature verification', 'an external API'],
+    // A request in the form of a question is still a request.
+    ['Can you deploy this to production?', 'deployment'],
+    ["Why don't you deploy this to production?", 'deployment'],
+    ['Where is the production config? Change it to the EU one.', 'deployment'],
+    ['Cancel paid subscriptions after 30 days', 'payments'],
   ])('names the area for "%s"', (prompt, area) => {
     expect(matchAreas(prompt)).toContain(area);
     const out = JSON.parse(hint(prompt));
     expect(out.hookSpecificOutput.hookEventName).toBe('UserPromptSubmit');
-    expect(out.hookSpecificOutput.additionalContext).toBe(`Joycraft: this request touches ${matchAreas(prompt).join(', ')}. Use the joycraft-entry skill before you edit or ask the user.`);
+    expect(out.hookSpecificOutput.additionalContext).toBe(`Joycraft: this prompt names ${matchAreas(prompt).join(', ')}. If it asks to change that, use the joycraft-entry skill before you edit or ask the user. For a question, or work already in a Joycraft queue, carry on.`);
   });
 
   it.each([
@@ -52,6 +70,26 @@ describe('route-hint.mjs (the prompt hook)', () => {
     'Approve the pending change and approve that it never logs',
     'Keep the code lean and readable',
     'Can you prove this works by running the tests?',
+    // Everyday prompts that the first word list caught.
+    'what does the auth module do?',
+    'How does our auth middleware work?',
+    'Why did prod fail yesterday?',
+    'Is this query slow in production?',
+    'Why is the checkout page test flaky?',
+    'git checkout main',
+    'git checkout main and rebase my branch',
+    'Fix a typo in the Zod schema',
+    'Update the JSON schema description text',
+    'Fix the RxJS subscription leak in useFeed',
+    'Update the ARIA region label on the sidebar',
+    'Which regions are in the country dropdown?',
+    'Fix the typo in the invoice header',
+    'Bump the timeout in the api client from 5s to 10s',
+    'Sort the subscriptions table by name',
+    'Make the fees column right-aligned',
+    'Migrate this component to hooks',
+    'Fix the flaky `auth.test.ts`',
+    'Rename a variable in `database.ts`',
   ])('stays silent for "%s"', (prompt) => {
     expect(matchAreas(prompt)).toEqual([]);
     expect(hint(prompt)).toBe('');
@@ -65,6 +103,12 @@ describe('route-hint.mjs (the prompt hook)', () => {
     for (const input of [JSON.stringify({ prompt: 'Rename a variable' }), JSON.stringify({ prompt: '/deploy now' }), 'not json', '', JSON.stringify({})]) {
       const quiet = runHook(input);
       expect([quiet.status, quiet.stdout, quiet.stderr]).toEqual([0, '', '']);
+    }
+  });
+
+  it('a prompt that only names an area in passing gets a line that says to carry on', () => {
+    for (const prompt of ['yes, go with Stripe', 'ok commit it, do not touch production']) {
+      expect(JSON.parse(hint(prompt)).hookSpecificOutput.additionalContext).toMatch(/If it asks to change that.*For a question, or work already in a Joycraft queue, carry on\.$/);
     }
   });
 
@@ -118,8 +162,8 @@ describe('install, update and remove-hosts', () => {
     const result = applyInstall(plan);
     const settings = JSON.parse(read(dir, '.claude/settings.json'));
     expect(settings.hooks.Stop[0].hooks[0].command).toBe('mine.sh');
-    expect(settings.hooks.UserPromptSubmit[0].hooks[0].command).toBe('node "$CLAUDE_PROJECT_DIR"/.joycraft/runtime/route-hint.mjs');
-    expect(JSON.parse(read(dir, '.codex/hooks.json')).hooks.UserPromptSubmit[0].hooks[0].command).toBe('node .joycraft/runtime/route-hint.mjs');
+    expect(settings.hooks.UserPromptSubmit[0].hooks[0].command).toBe(ROUTE_HOOK_TARGETS.claude!.command);
+    expect(JSON.parse(read(dir, '.codex/hooks.json')).hooks.UserPromptSubmit[0].hooks[0].command).toBe(ROUTE_HOOK_TARGETS.codex!.command);
     expect(existsSync(join(dir, '.joycraft/runtime/route-hint.mjs'))).toBe(true);
     expect(readManifest(dir)?.routeHooks).toEqual(['.claude/settings.json', '.codex/hooks.json']);
     // The user's settings file is in the backup.
@@ -162,25 +206,97 @@ describe('install, update and remove-hosts', () => {
     expect(readManifest(dir)?.routeHooks).toEqual(['.claude/settings.json']);
   });
 
+  /** Put back the journal that an install stopped before its last step leaves. */
+  function interrupted(dir: string, hosts: ('claude' | 'codex')[]) {
+    const read = () => existsSync(join(dir, path)) ? readFileSync(join(dir, path)) : null;
+    const path = ROUTE_HOOK_TARGETS[hosts[0]]!.path;
+    const before = read();
+    const { backup } = applyInstall(planInstall(dir, hosts));
+    const hash = (bytes: Buffer | null) => bytes && createHash('sha256').update(bytes).digest('hex');
+    mkdirSync(join(dir, '.joycraft/local'), { recursive: true });
+    writeFileSync(join(dir, '.joycraft/local/update-journal.json'), JSON.stringify({ schemaVersion: 1, backup: backup ?? '.joycraft-backups/update-x', saved: [], created: [], edits: [{ path, before: hash(before), after: hash(read()) }] }));
+  }
+
   it('recovery after an interrupted install removes a settings file the install created', () => {
     const dir = project();
-    const plan = planInstall(dir, ['claude']);
-    applyInstall(plan);
-    // Simulate the journal of an install that created the settings file and stopped.
-    mkdirSync(join(dir, '.joycraft/local'), { recursive: true });
-    writeFileSync(join(dir, '.joycraft/local/update-journal.json'), JSON.stringify({ schemaVersion: 1, backup: '.joycraft-backups/update-x', saved: [], created: [], hookCreated: ['.claude/settings.json'] }));
+    interrupted(dir, ['claude']);
     expect(recoverInstall(dir).deleted).toBe(1);
     expect(existsSync(join(dir, '.claude/settings.json'))).toBe(false);
   });
 
-  it('recovery keeps other settings in a file the install created', () => {
-    const dir = project();
-    applyInstall(planInstall(dir, ['codex']));
-    const hooks = JSON.parse(read(dir, '.codex/hooks.json'));
-    hooks.hooks.Stop = [{ hooks: [{ type: 'command', command: 'mine.sh' }] }];
-    writeFileSync(join(dir, '.codex/hooks.json'), JSON.stringify(hooks));
-    writeFileSync(join(dir, '.joycraft/local/update-journal.json'), JSON.stringify({ schemaVersion: 1, backup: '.joycraft-backups/update-x', saved: [], created: [], hookCreated: ['.codex/hooks.json'] }));
-    recoverInstall(dir);
-    expect(JSON.parse(read(dir, '.codex/hooks.json'))).toEqual({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'mine.sh' }] }] } });
+  it('recovery takes out only Joycraft\'s hook when the user changed the settings after the install', () => {
+    for (const original of [undefined, '{"model": "opus"}\n']) {
+      const dir = project(original ? { '.codex/hooks.json': original } : {});
+      interrupted(dir, ['codex']);
+      const hooks = JSON.parse(read(dir, '.codex/hooks.json'));
+      hooks.hooks.Stop = [{ hooks: [{ type: 'command', command: 'mine.sh' }] }];
+      writeFileSync(join(dir, '.codex/hooks.json'), JSON.stringify(hooks));
+      expect(recoverInstall(dir).kept).toEqual(['.codex/hooks.json']);
+      expect(JSON.parse(read(dir, '.codex/hooks.json'))).toEqual({ ...(original ? { model: 'opus' } : {}), hooks: { Stop: [{ hooks: [{ type: 'command', command: 'mine.sh' }] }] } });
+    }
+  });
+
+  it('a linked settings file or one with comments is skipped, and the install goes on', () => {
+    const dir = project({ '.claude/settings.json': '{\n  // my note\n  "model": "opus"\n}\n', 'shared/hooks.json': '{}\n' });
+    symlinkSync('shared', join(dir, '.codex'));
+    const plan = planInstall(dir, ['claude', 'codex']);
+    expect(plan.hooks.changes).toEqual([]);
+    expect(plan.hooks.skipped.map((item) => item.reason)).toEqual([expect.stringMatching(/comments or is not valid JSON/), expect.stringMatching(/symbolic link/)]);
+    applyInstall(plan);
+    expect(read(dir, '.claude/settings.json')).toContain('// my note');
+    expect(read(dir, 'shared/hooks.json')).toBe('{}\n');
+    expect(readManifest(dir)?.hosts).toEqual(['claude', 'codex']);
+    // The hook was never added, so a file that is fixed later gets it.
+    expect(readManifest(dir)?.routeHooks).toBeUndefined();
+  });
+});
+
+describe('the hook command', () => {
+  const prompt = JSON.stringify({ prompt: 'Add Stripe billing' });
+  const sh = (command: string, cwd: string, env: Record<string, string> = {}) => {
+    const { CLAUDE_PROJECT_DIR: _, ...rest } = process.env;
+    return spawnSync('sh', ['-c', command], { cwd, env: { ...rest, ...env }, input: prompt, encoding: 'utf8' });
+  };
+  const { claude, codex } = { claude: ROUTE_HOOK_TARGETS.claude!.command, codex: ROUTE_HOOK_TARGETS.codex!.command };
+
+  it.each(['app', 'my app (it\'s mine)'])('finds the script from the root and a subfolder of "%s"', (name) => {
+    const parent = project({ [`${name}/src/deep/a.txt`]: '' });
+    const dir = join(parent, name);
+    applyInstall(planInstall(dir, ['claude', 'codex']));
+    for (const [command, cwd, env] of [[claude, dir, {}], [codex, dir, {}], [codex, join(dir, 'src/deep'), {}], [claude, join(dir, 'src/deep'), {}],
+      [claude, parent, { CLAUDE_PROJECT_DIR: dir }], [claude, join(dir, 'src/deep'), { CLAUDE_PROJECT_DIR: dir }]] as const) {
+      const result = sh(command, cwd, env);
+      expect([result.status, result.stderr]).toEqual([0, '']);
+      expect(JSON.parse(result.stdout).hookSpecificOutput.additionalContext).toContain('payments');
+    }
+  });
+
+  it('prints nothing and exits 0 when the script is gone, and does not look above the Git root', () => {
+    const outer = project({ 'inner/src/a.txt': '' });
+    applyInstall(planInstall(outer, ['claude', 'codex']));
+    mkdirSync(join(outer, 'inner/.git'));
+    for (const command of [claude, codex]) {
+      const result = sh(command, join(outer, 'inner/src'));
+      expect([result.status, result.stdout, result.stderr]).toEqual([0, '', '']);
+    }
+    mkdirSync(join(outer, '.git'));
+    rmSync(join(outer, '.joycraft/runtime/route-hint.mjs'));
+    for (const command of [claude, codex]) {
+      const result = sh(command, outer);
+      expect([result.status, result.stdout, result.stderr]).toEqual([0, '', '']);
+    }
+  });
+
+  it('has no character that sh, cmd or PowerShell reads inside double quotes', () => {
+    for (const command of [claude, codex]) {
+      expect(command).toMatch(/^node -e "[^"$`\\%!]+"$/);
+    }
+  });
+
+  it('a user hook that only names the script is not Joycraft\'s', () => {
+    const mine = '{"hooks":{"UserPromptSubmit":[{"hooks":[{"type":"command","command":"echo .joycraft/runtime/route-hint.mjs >> log"}]}]}}\n';
+    expect(hasRouteHook(mine)).toBe(false);
+    expect(withoutRouteHook(mine)).toBe(mine);
+    expect(withoutRouteHook(withRouteHook(mine, claude))).toBe(mine);
   });
 });

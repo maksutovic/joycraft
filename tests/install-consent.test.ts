@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -307,4 +307,241 @@ it('[AC:rollback-1x] rollback on a 2.x install with no 0.7 migration names the w
     expect(result.stderr, args.join(' ')).toContain('npx joycraft@1.14.3 update . --yes');
     expect(result.stderr, args.join(' ')).toContain('pnpm dlx joycraft@1.14.3 update . --yes');
   }
+});
+
+describe('a first install beside the project\'s own docs folders', () => {
+  it('[AC:fresh-docs] uses joycraft/, makes no move offer and leaves docs/ alone', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
+    dirs.push(dir);
+    write(dir, 'docs/features/login.md', '# Login\n');
+    write(dir, 'docs/archive/2024.md', '# Old\n');
+    write(dir, 'docs/context/team.md', '# Team\n');
+    const result = run(dir, 'init', '.', '--harness', 'codex', '--yes');
+    expect(result.status, result.stderr).toBe(0);
+    expect(read(dir, 'joycraft.yaml')).toMatch(/features: joycraft\/features/);
+    expect(result.stdout).not.toContain('Do you want me to move them?');
+    expect(read(dir, 'docs/features/login.md')).toBe('# Login\n');
+  });
+
+  it('[AC:fresh-docs] Joycraft text or a spec queue there means 1.x wrote them: they stay in use and the offer names them', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
+    dirs.push(dir);
+    write(dir, 'docs/archive/search/specs/.joycraft-spec-queue.json', queue);
+    write(dir, 'AGENTS.md', '# App\n');
+    const git = (...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: dir, stdio: 'ignore' });
+    git('init', '-q'); git('add', '-A'); git('commit', '-qm', 'app');
+    const result = run(dir, 'init', '.', '--harness', 'codex', '--yes');
+    expect(read(dir, 'joycraft.yaml')).toMatch(/features: docs\/features/);
+    expect(result.stdout).toMatch(/Joycraft keeps its work in docs\/archive\. It can keep these folders in joycraft\/ instead.*Do you want me to move them\?/);
+  });
+});
+
+describe('recovery and rollback keep what the user changed later', () => {
+  /** An update whose last step fails: a write-protected .joycraft/ stops the manifest write. */
+  function interrupted(change?: (dir: string) => void) {
+    const dir = project();
+    write(dir, '.claude/settings.json', '{\n  "model": "opus"\n}\n');
+    chmodSync(join(dir, '.claude/settings.json'), 0o600);
+    expect(run(dir, 'init', '.', '--harness', 'claude', '--yes').status).toBe(0);
+    // Back to an older install: no prompt hook, no joycraft.yaml, the old block.
+    write(dir, '.claude/settings.json', '{\n  "model": "opus"\n}\n');
+    write(dir, 'AGENTS.md', `${ABOVE}${OLD_BLOCK}${BELOW}`);
+    rmSync(join(dir, 'joycraft.yaml'));
+    const path = join(dir, '.joycraft/installation.json');
+    const { routeHooks: _, joycraftYaml: __, ...manifest } = JSON.parse(readFileSync(path, 'utf8'));
+    writeFileSync(path, JSON.stringify(manifest));
+    mkdirSync(join(dir, '.joycraft/local'), { recursive: true });
+    chmodSync(join(dir, '.joycraft'), 0o500);
+    let failed;
+    try { failed = run(dir, 'update', '.', '--yes'); } finally { chmodSync(join(dir, '.joycraft'), 0o755); }
+    expect(failed.status).toBe(1);
+    expect(failed.stderr).toMatch(/stopped partway.*update \. --recover/);
+    expect(read(dir, 'joycraft.yaml')).not.toBe(null);
+    expect(read(dir, 'AGENTS.md')).toContain(currentBlock());
+    change?.(dir);
+    const recovered = run(dir, 'update', '.', '--recover');
+    expect(recovered.status, recovered.stderr).toBe(0);
+    return { dir, recovered };
+  }
+
+  it('[AC:recover-all] --recover puts back AGENTS.md, the settings with their mode, and removes a new joycraft.yaml', () => {
+    const { dir } = interrupted();
+    expect(read(dir, 'AGENTS.md')).toBe(`${ABOVE}${OLD_BLOCK}${BELOW}`);
+    expect(read(dir, '.claude/settings.json')).toBe('{\n  "model": "opus"\n}\n');
+    expect(statSync(join(dir, '.claude/settings.json')).mode & 0o777).toBe(0o600);
+    expect(read(dir, 'joycraft.yaml')).toBe(null);
+  });
+
+  it('[AC:recover-all] a file changed after the update keeps the change; only Joycraft\'s part goes', () => {
+    const { dir, recovered } = interrupted((root) => {
+      write(root, 'AGENTS.md', `${read(root, 'AGENTS.md')}\n- A later rule.\n`);
+      const settings = JSON.parse(read(root, '.claude/settings.json')!);
+      settings.hooks.Stop = [{ hooks: [{ type: 'command', command: 'mine.sh' }] }];
+      write(root, '.claude/settings.json', JSON.stringify(settings, null, 2));
+    });
+    expect(read(dir, 'AGENTS.md')).toBe(`${ABOVE}${OLD_BLOCK}${BELOW}\n- A later rule.\n`);
+    expect(JSON.parse(read(dir, '.claude/settings.json')!)).toEqual({ model: 'opus', hooks: { Stop: [{ hooks: [{ type: 'command', command: 'mine.sh' }] }] } });
+    expect(recovered.stdout).toMatch(/AGENTS\.md changed after the update, so it keeps your later changes/);
+  });
+
+  /** A real 0.7.17 project, migrated by this CLI. */
+  function migrated(guard = 'keep') {
+    const dir = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
+    dirs.push(dir);
+    execFileSync('tar', ['-xzf', join(repo, 'tests/fixtures/v07/0.7.17.tar.gz'), '-C', dir]);
+    const result = run(dir, 'update', '.', '--migrate', '--archive-custom', '--legacy-guard', guard, '--yes');
+    expect(result.status, result.stderr).toBe(0);
+    return dir;
+  }
+
+  it('[AC:rollback-later] rollback keeps a hook the user added later and an edited joycraft.yaml, and says so', () => {
+    const dir = migrated();
+    const settings = JSON.parse(read(dir, '.claude/settings.json')!);
+    settings.hooks.PostToolUse = [{ hooks: [{ type: 'command', command: 'mine.sh' }] }];
+    write(dir, '.claude/settings.json', JSON.stringify(settings, null, 2));
+    write(dir, 'joycraft.yaml', `${read(dir, 'joycraft.yaml')}# mine\n`);
+    const result = run(dir, 'rollback', '--yes');
+    expect(result.status, result.stderr).toBe(0);
+    const after = read(dir, '.claude/settings.json')!;
+    expect(JSON.parse(after).hooks.PostToolUse[0].hooks[0].command).toBe('mine.sh');
+    expect(after).not.toContain('route-hint.mjs');
+    expect(read(dir, 'joycraft.yaml')).toContain('# mine');
+    expect(result.stdout).toMatch(/\.claude\/settings\.json has your later changes, so it stays/);
+  });
+
+  it('[AC:rollback-later] rollback removes a joycraft.yaml that Joycraft wrote and nobody edited', () => {
+    const dir = migrated();
+    expect(run(dir, 'update', '.', '--yes').status).toBe(0);
+    expect(read(dir, 'joycraft.yaml')).not.toBe(null);
+    expect(run(dir, 'rollback', '--yes').status).toBe(0);
+    expect(read(dir, 'joycraft.yaml')).toBe(null);
+  });
+
+  it('[AC:rollback-links] a linked folder stops rollback before anything is removed', () => {
+    const dir = migrated('remove');
+    // Rollback puts the old guard back under .claude/hooks/, which is now a link.
+    mkdirSync(join(dir, 'elsewhere'));
+    expect(existsSync(join(dir, '.claude/hooks'))).toBe(false);
+    symlinkSync(join(dir, 'elsewhere'), join(dir, '.claude/hooks'));
+    const before = treeHash(dir);
+    const result = run(dir, 'rollback', '--yes');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/symbolic link/);
+    expect(treeHash(dir)).toBe(before);
+  });
+});
+
+describe('the plan and the result say what an update touches', () => {
+  it('[AC:owner-lines] owner lines inside the markers are named in the plan, the result and --json; lines of the installed block are not', () => {
+    const dir = project();
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    const wiring = join(dir, '.joycraft/runtime/wiring.mjs');
+    // The installed version's block, as its own wiring.mjs holds it.
+    writeFileSync(wiring, `${readFileSync(wiring, 'utf8')}\nconst old = ['Old Joycraft\\'s rule.'];\n`);
+    write(dir, 'AGENTS.md', `<!-- joycraft:managed -->\n- Old Joycraft's rule.\n- Never deploy on Friday.\n<!-- /joycraft:managed -->\n`);
+    const plan = run(dir, 'update', '.', '--plan').stdout;
+    expect(plan).toMatch(/removes 1 line\(s\).*\n\s+- Never deploy on Friday\.\n.*stay in \.joycraft-backups\/update-<time>\/files\/AGENTS\.md/);
+    expect(JSON.parse(run(dir, 'update', '.', '--plan', '--json').stdout).managedBlock.ownerLines).toEqual(['- Never deploy on Friday.']);
+    const result = JSON.parse(run(dir, 'update', '.', '--yes', '--json').stdout).managedBlock;
+    expect(result.ownerLines).toEqual(['- Never deploy on Friday.']);
+    expect(read(dir, join(result.backup, 'files/AGENTS.md'))).toContain('Never deploy on Friday');
+  });
+
+  it('[AC:skipped-hook] a linked or commented settings file does not stop init --yes, and the result says the hook was skipped', () => {
+    const dir = project();
+    write(dir, '.claude/settings.json', '{\n  // note\n}\n');
+    write(dir, 'shared/hooks.json', '{}\n');
+    symlinkSync('shared', join(dir, '.codex'));
+    const result = run(dir, 'init', '.', '--harness', 'claude,codex', '--yes');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toMatch(/\.claude\/settings\.json: Joycraft's optional prompt hook was not added: .*comments/);
+    expect(result.stdout).toMatch(/\.codex\/hooks\.json: .*symbolic link/);
+    expect(read(dir, 'shared/hooks.json')).toBe('{}\n');
+    expect(JSON.parse(run(dir, 'update', '.', '--yes', '--json').stdout).skippedHooks).toHaveLength(2);
+  });
+
+  it('[AC:yaml-refused] a dangling, unreadable or write-protected joycraft.yaml stops init before any write', () => {
+    for (const make of [
+      (dir: string) => symlinkSync('missing.yaml', join(dir, 'joycraft.yaml')),
+      (dir: string) => mkdirSync(join(dir, 'joycraft.yaml')),
+      (dir: string) => { write(dir, 'joycraft.yaml', '# my settings\n'); chmodSync(join(dir, 'joycraft.yaml'), 0o444); },
+    ]) {
+      const dir = project();
+      make(dir);
+      const result = run(dir, 'init', '.', '--harness', 'codex', '--yes');
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/joycraft\.yaml .*Nothing changed/);
+      expect(existsSync(join(dir, '.joycraft'))).toBe(false);
+      expect(existsSync(join(dir, '.agents'))).toBe(false);
+      expect(lstatSync(join(dir, 'joycraft.yaml'))).toBeTruthy();
+    }
+  });
+
+  it('[AC:yaml-error] an update names an error in joycraft.yaml', () => {
+    const dir = project();
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    write(dir, 'joycraft.yaml', `${read(dir, 'joycraft.yaml')}nonsense: 1\n`);
+    const result = run(dir, 'update', '.', '--yes');
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toMatch(/joycraft\.yaml .*nonsense/);
+    expect(JSON.parse(run(dir, 'update', '.', '--yes', '--json').stdout).joycraftYaml.error).toMatch(/nonsense/);
+  });
+
+  it('[AC:json-errors] every failure under --json is one JSON object on stdout', () => {
+    const dir = project();
+    const missing = run(dir, 'update', '.', '--json');
+    expect([missing.status, JSON.parse(missing.stdout).status]).toEqual([1, 'not-installed']);
+    symlinkSync('missing.yaml', join(dir, 'joycraft.yaml'));
+    const refused = run(dir, 'init', '.', '--harness', 'codex', '--yes', '--json');
+    expect(refused.status).toBe(1);
+    expect(JSON.parse(refused.stdout)).toMatchObject({ status: 'error', exitCode: 1, error: expect.stringContaining('joycraft.yaml') });
+    rmSync(join(dir, 'joycraft.yaml'));
+    const unasked = run(dir, 'init', '.', '--harness', 'codex', '--json');
+    expect([unasked.status, JSON.parse(unasked.stdout).status]).toEqual([1, 'needs-yes']);
+  });
+});
+
+describe('smaller update fixes', () => {
+  it('[AC:consent-dir] the consent command keeps the folder it was given, quoted', () => {
+    const dir = wired1x();
+    const parent = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
+    dirs.push(parent);
+    symlinkSync(dir, join(parent, 'my app'));
+    expect(run(parent, 'update', 'my app', '--yes').stdout).toContain(`npx joycraft@${version} update 'my app' --yes --major`);
+  });
+
+  it('[AC:hosts-only] a changed host list is recorded even when no file changes', () => {
+    const dir = project();
+    expect(run(dir, 'init', '.', '--harness', 'codex,pi', '--yes').status).toBe(0);
+    const path = join(dir, '.joycraft/installation.json');
+    // The same files, recorded for one host only.
+    writeFileSync(path, JSON.stringify({ ...JSON.parse(readFileSync(path, 'utf8')), hosts: ['codex'] }));
+    write(dir, 'AGENTS.md', `${ABOVE}${currentBlock()}${BELOW}`);
+    const result = run(dir, 'update', '.', '--harness', 'codex,pi', '--yes');
+    expect(result.status, result.stderr).toBe(0);
+    expect(JSON.parse(readFileSync(path, 'utf8')).hosts).toEqual(['codex', 'pi']);
+  });
+
+  it('[AC:kept-07] old 0.7 skills kept beside a 1.x install do not bypass the major stop', () => {
+    const dir = wired1x('claude');
+    const old = mkdtempSync(join(tmpdir(), 'joycraft-consent-'));
+    dirs.push(old);
+    execFileSync('tar', ['-xzf', join(repo, 'tests/fixtures/v07/0.7.17.tar.gz'), '-C', old]);
+    const skills = join(old, '.claude/skills');
+    for (const name of readdirSync(skills)) {
+      if (existsSync(join(dir, '.claude/skills', name))) continue;
+      write(dir, `.claude/skills/${name}/SKILL.md`, readFileSync(join(skills, name, 'SKILL.md'), 'utf8'));
+    }
+    const before = treeHash(dir);
+    const result = run(dir, 'update', '.', '--migrate', '--archive-custom', '--yes', '--json');
+    expect([result.status, JSON.parse(result.stdout).status]).toEqual([1, 'major']);
+    expect(treeHash(dir)).toBe(before);
+  });
+
+  it('[AC:major-list] the major changes name the prompt hook, the joycraft/ folders and what to remove before going back', () => {
+    const changes = JSON.parse(run(wired1x(), 'update', '.', '--plan', '--json').stdout).major.changes.join('\n');
+    expect(changes).toMatch(/prompt hook in \.claude\/settings\.json and \.codex\/hooks\.json/);
+    expect(changes).toMatch(/New projects keep Joycraft's work in joycraft\//);
+    expect(changes).toMatch(/take `paths\.readOnly` and any `council:` section out of joycraft\.yaml/);
+  });
 });

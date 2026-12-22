@@ -1,7 +1,6 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { accessSync, constants, existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { BACKUP_ROOT, inside } from './install-v1.js';
 import { payloadRoot } from './payload.js';
 
 // Joycraft 2.0 keeps its work folders in joycraft/ (1.x: docs/). The runtime reads them
@@ -41,25 +40,59 @@ async function configModule(): Promise<ConfigModule> {
 
 const same = (a: WorkPaths, b: WorkPaths) => KEYS.every((key) => a[key] === b[key]);
 
+/** True for a spec queue under `folder`: Joycraft 1.x wrote these, so the folder is its own. */
+function hasQueue(root: string, folder: string): boolean {
+  try { return readdirSync(join(root, folder), { recursive: true }).some((name) => /(^|[\\/])\.joycraft-spec-queue\.json$/.test(String(name))); } catch { return false; }
+}
+
+/**
+ * A project that never had Joycraft: no manifest, no joycraft.yaml, no Joycraft text
+ * in its entry files and no spec queue. Its docs/features, docs/archive and
+ * docs/context are its own, so Joycraft uses joycraft/ and offers no move.
+ */
+export function neverHadJoycraft(dir: string, installed: boolean): boolean {
+  const root = resolve(dir);
+  if (installed || lstatSync(join(root, CONFIG_FILE), { throwIfNoEntry: false })) return false;
+  const names = (file: string) => { try { return /joycraft/i.test(readFileSync(join(root, file), 'utf8')); } catch { return false; } };
+  return !names('AGENTS.md') && !names('CLAUDE.md') && !hasQueue(root, 'docs/features') && !hasQueue(root, 'docs/archive');
+}
+
+const stop = (why: string) => new Error(`${CONFIG_FILE} ${why}. Fix or remove it, then run the command again. Nothing changed.`);
+
+/** The text of joycraft.yaml, or null for none. Throws, before any write, for one that cannot be read. */
+function configText(root: string): string | null {
+  const file = join(root, CONFIG_FILE);
+  if (!lstatSync(file, { throwIfNoEntry: false })) return null;
+  if (!existsSync(file)) throw stop('is a symbolic link to a file that does not exist');
+  try { return readFileSync(file, 'utf8'); } catch (error) { throw stop(`cannot be read (${(error as NodeJS.ErrnoException).code})`); }
+}
+
 /**
  * What install or update writes to joycraft.yaml: null when it already names the
- * three folders, `{ error }` when it cannot be read or edited safely (nothing is
- * written then). The folders are the ones the runtime uses now.
+ * three folders, `{ error }` when it has a mistake or cannot be edited safely
+ * (nothing is written then). The folders are the ones the runtime uses now; `fresh`
+ * is a project that never had Joycraft.
  */
-export async function planPaths(dir: string): Promise<PathsPlan | { error: string } | null> {
+export async function planPaths(dir: string, { fresh = false } = {}): Promise<PathsPlan | { error: string } | null> {
   const root = resolve(dir);
   const config = await configModule();
-  const file = join(root, CONFIG_FILE);
-  const text = existsSync(file) ? readFileSync(inside(root, CONFIG_FILE), 'utf8') : null;
+  const text = configText(root);
+  let plan: PathsPlan;
   try {
+    const current = fresh ? config.defaults.paths : config.readConfig(root).paths;
     const explicit = (text === null ? {} : (config.parseYaml(text).paths ?? {})) as Record<string, unknown>;
     if (KEYS.every((key) => typeof explicit[key] === 'string')) return null;
-    const current = config.readConfig(root).paths;
     const paths = { features: current.features, archive: current.archive, context: current.context };
-    return { create: text === null, paths, legacy: same(paths, config.legacyPaths), text: config.withPaths(text, paths) };
+    if (lstatSync(join(root, CONFIG_FILE), { throwIfNoEntry: false })?.isSymbolicLink()) {
+      throw new Error(`it is a symbolic link. Add these under "paths:" yourself: ${KEYS.map((key) => `${key}: ${paths[key]}`).join(', ')}`);
+    }
+    plan = { create: text === null, paths, legacy: same(paths, config.legacyPaths), text: config.withPaths(text, paths) };
   } catch (error) {
-    return { error: `${CONFIG_FILE} was not changed: ${(error as Error).message}` };
+    const why = (error as Error).message.replace(new RegExp(`^${CONFIG_FILE.replace('.', '\\.')}:? ?`), '');
+    return { error: `${CONFIG_FILE} was not changed: ${why}` };
   }
+  if (text !== null) try { accessSync(join(root, CONFIG_FILE), constants.W_OK); } catch { throw stop('is write-protected, and it needs the three work folders'); }
+  return plan;
 }
 
 /** The plan's lines for joycraft.yaml. */
@@ -71,25 +104,6 @@ export function formatPaths(plan: PathsPlan | { error: string } | null): string[
   return [plan.legacy || !plan.create
     ? `  ${verb} the folders this project uses now: ${folders}. Nothing moves.`
     : `  ${verb} Joycraft's folders: ${folders}.`];
-}
-
-/** Write the planned joycraft.yaml; an existing file is copied to `backup` first. */
-export function applyPaths(dir: string, plan: PathsPlan, backup?: string | null): string | null {
-  const root = resolve(dir);
-  let folder: string | null = null;
-  if (!plan.create) {
-    folder = backup ?? join(BACKUP_ROOT, `update-${new Date().toISOString().replace(/[:.]/g, '-')}`);
-    const target = inside(root, join(folder, 'files', CONFIG_FILE));
-    mkdirSync(dirname(target), { recursive: true });
-    copyFileSync(inside(root, CONFIG_FILE), target);
-    const ignore = inside(root, join(folder, '.gitignore'));
-    if (!existsSync(ignore)) writeFileSync(ignore, '*\n');
-  }
-  const full = inside(root, CONFIG_FILE);
-  const temp = `${full}.joycraft-${process.pid}.tmp`;
-  writeFileSync(temp, plan.text, { flag: 'wx' });
-  renameSync(temp, full);
-  return folder;
 }
 
 /** The project's answer to the move offer, kept in `.joycraft/preferences.json`. */
@@ -136,10 +150,11 @@ export async function moveOffer(dir: string, paths?: WorkPaths): Promise<string[
  */
 export function askMove(offer: string[]): string[] {
   if (!offer.length) return [];
+  const folders = offer.map((line) => /^ {2}git mv (\S+) /.exec(line)?.[1]).filter(Boolean).join(', ');
   return [
     ...offer,
     'Agent that ran this command: the update is done and one question is open. End your final message to the user with it, word for word:',
-    '  "Joycraft can keep its own folders in joycraft/, apart from your docs/. Do you want me to move them? Nothing moves without your yes."',
+    `  "Joycraft keeps its work in ${folders}. It can keep these folders in joycraft/ instead, apart from your docs/. Do you want me to move them? Nothing moves without your yes."`,
     'On a yes, run node .joycraft/runtime/layout.mjs move --yes, show the result, and ask before you edit any other file it lists. On a no, run node .joycraft/runtime/layout.mjs move --decline, which stops this offer.',
   ];
 }

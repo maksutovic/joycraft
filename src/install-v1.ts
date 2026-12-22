@@ -1,14 +1,17 @@
-import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmdirSync, rmSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { inside, readBytes, writeFile } from './files.js';
 import { GUARD_FILES, detectGuard, withoutGuard, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { filesForHosts, HOST_LABELS, HOSTS, payloadRoot, readPin, sha256, type Host } from './payload.js';
-import { dropCreatedRouteHook, planRouteHooks, ROUTE_HOOK_PATHS, ROUTE_HOOK_TARGETS, withoutRouteHook, withRouteHook, type HookPlan } from './route-hook.js';
+import { planRouteHooks, ROUTE_HOOK_PATHS, ROUTE_HOOK_TARGETS, withoutRouteHook, withRouteHook, type HookPlan } from './route-hook.js';
+import { IGNORE_LINES, undoEdit, USER_FILES, type UserEdit } from './user-files.js';
+
+export { inside };
 
 export const MANIFEST_PATH = '.joycraft/installation.json';
 export const JOURNAL_PATH = '.joycraft/local/update-journal.json';
 export const BACKUP_ROOT = '.joycraft-backups';
-const IGNORE_LINES = ['.joycraft/local/', '.joycraft-backups/'];
 const GUARD_SETTINGS = '.claude/settings.json';
 
 export interface InstalledManifest {
@@ -23,6 +26,8 @@ export interface InstalledManifest {
   legacyGuard?: 'kept';
   /** Settings files where Joycraft added its prompt hook. A hook the user took out stays out. */
   routeHooks?: string[];
+  /** Hash of the joycraft.yaml that Joycraft created. Rollback removes the file only while it still matches. */
+  joycraftYaml?: string;
 }
 
 export type Action =
@@ -50,34 +55,6 @@ export interface Plan {
   hooks: HookPlan;
 }
 
-export function inside(root: string, path: string): string {
-  const base = resolve(root);
-  const full = resolve(base, path);
-  if (full === base || !full.startsWith(base + sep)) throw new Error(`Path escapes the project: ${path}`);
-  // A lexical prefix cannot tell whether a payload directory points back
-  // into owner files. Check again on apply, including parents of new files.
-  let current = base;
-  for (const part of full.slice(base.length + 1).split(sep)) {
-    current = join(current, part);
-    const entry = lstatSync(current, { throwIfNoEntry: false });
-    if (!entry) break;
-    if (entry.isSymbolicLink()) throw new Error(`Refusing symbolic link in install path: ${current.slice(base.length + 1)} (needed for ${path}). Replace the link with a real folder, or keep Joycraft 1.x with npx joycraft@1.14.3 update . --yes.`);
-  }
-  return full;
-}
-
-function readBytes(root: string, path: string): Buffer | null {
-  const full = inside(root, path);
-  try {
-    const stat = lstatSync(full);
-    if (stat.isSymbolicLink() || !stat.isFile()) throw new Error(`Not a plain file: ${path}`);
-    return readFileSync(full);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
-    throw error;
-  }
-}
-
 // A stale inventory is evidence of an old install, not authority over an arbitrary
 // project file. Only consider paths the payload writer can own, even for removals.
 export function payloadEntry(file: InstalledManifest['files'][number]): boolean {
@@ -97,21 +74,15 @@ export function readManifest(root: string): InstalledManifest | null {
 }
 
 /**
- * Record the running version in the manifest when an update changed no file.
- * The session-start update check reads this field; without it, a release that
- * changed no installed file leaves the old version there and the check keeps
- * offering an update that is already installed. `dryRun` only says whether it would write.
+ * What the manifest records differently when an update changes no file: an older
+ * version (the session-start update check reads it and would keep offering an
+ * update that is installed), other hosts, or paths Joycraft does not own.
  */
-export function recordVersion(root: string, version: string, { dryRun = false } = {}): boolean {
-  const bytes = readBytes(root, MANIFEST_PATH);
-  if (!bytes) return false;
-  const manifest = JSON.parse(bytes.toString('utf8'));
-  const files = manifest.files.filter(payloadEntry);
-  if (manifest.joycraft === version && files.length === manifest.files.length) return false;
-  if (dryRun) return true;
-  manifest.files = files;
-  writeFile(root, MANIFEST_PATH, `${JSON.stringify({ ...manifest, joycraft: version }, null, 2)}\n`);
-  return true;
+export function staleRecord(root: string, version: string, hosts: readonly Host[]): string | null {
+  const manifest = readManifest(root);
+  if (!manifest) return null;
+  if (manifest.joycraft !== version || !manifest.files.every(payloadEntry)) return version;
+  return JSON.stringify([...(manifest.hosts ?? [])].sort()) === JSON.stringify([...hosts].sort()) ? null : `${version} for ${hosts.join(', ')}`;
 }
 
 function packageVersion(): string {
@@ -127,6 +98,8 @@ function packageVersion(): string {
 export function planInstall(dir: string, hosts: readonly Host[]): Plan {
   const root = resolve(dir);
   if (!hosts.length) throw new Error('Choose at least one host');
+  // The journal and the backups are written first, so a linked folder there is refused in the plan.
+  for (const path of [JOURNAL_PATH, join(BACKUP_ROOT, 'update')]) inside(root, path);
   const pin = readPin();
   const installed = readManifest(root);
   const previous = new Map((installed?.files ?? []).filter(payloadEntry).map((file) => [file.path, file.sha256]));
@@ -181,19 +154,33 @@ export function formatPlan(plan: Plan): string {
   return lines.join('\n');
 }
 
-function writeFile(root: string, path: string, bytes: Buffer | string): void {
-  const full = inside(root, path);
-  mkdirSync(dirname(full), { recursive: true });
-  const temp = `${full}.joycraft-${process.pid}.tmp`;
-  writeFileSync(temp, bytes, { flag: 'wx' });
-  renameSync(temp, full);
-}
-
 function stamp(): string {
   return new Date().toISOString().replace(/[:.]/g, '-');
 }
 
 export interface ApplyResult { backup: string | null; written: string[]; removed: string[]; conflicts: string[] }
+
+/** A user file the update writes with the install: Joycraft's block in AGENTS.md, or joycraft.yaml. */
+export interface UserWrite { path: 'AGENTS.md' | 'joycraft.yaml'; text: string; block?: UserEdit['block'] }
+
+/** The new text of every user file the plan changes. Reads the files now: they belong to the user. */
+function userWrites(plan: Plan, files: readonly UserWrite[]): (UserWrite | { path: string; text: string; block?: undefined })[] {
+  const { root } = plan;
+  const settings = new Map<string, string | null>();
+  const current = (path: string) => (settings.has(path) ? settings.get(path)! : readBytes(root, path)?.toString('utf8') ?? null);
+  if (plan.guardAnswer === 'remove' && plan.guard?.settingsEntries) settings.set(GUARD_SETTINGS, withoutGuard(current(GUARD_SETTINGS)!));
+  for (const change of plan.hooks.changes) {
+    const text = current(change.path);
+    if (change.kind === 'add') settings.set(change.path, withRouteHook(text, ROUTE_HOOK_TARGETS[change.host]!.command, change.path));
+    else if (text !== null) settings.set(change.path, withoutRouteHook(text, change.path));
+  }
+  const out: ReturnType<typeof userWrites> = [...settings].map(([path, text]) => ({ path, text: text! }));
+  if (plan.gitignore.length) {
+    const ignore = readBytes(root, '.gitignore')?.toString('utf8') ?? '';
+    out.push({ path: '.gitignore', text: `${ignore}${ignore && !ignore.endsWith('\n') ? '\n' : ''}${plan.gitignore.join('\n')}\n` });
+  }
+  return [...out, ...files];
+}
 
 /**
  * Apply a plan in one recoverable step: every file the plan changes is copied to
@@ -201,31 +188,39 @@ export interface ApplyResult { backup: string | null; written: string[]; removed
  * journal is removed when the install is complete. `recoverInstall` undoes an
  * interrupted apply from that journal.
  */
-export function applyInstall(plan: Plan, { backupName = `update-${stamp()}` } = {}): ApplyResult {
+export function applyInstall(plan: Plan, { backupName = `update-${stamp()}`, files = [] as readonly UserWrite[] } = {}): ApplyResult {
   const { root } = plan;
-  if (existsSync(join(root, JOURNAL_PATH))) throw new Error('An interrupted Joycraft update is pending; run `joycraft update --recover` first');
+  if (existsSync(join(root, JOURNAL_PATH))) throw new Error('An interrupted Joycraft update is pending; run `npx joycraft@latest update . --recover` first');
   const byPath = new Map(filesForHosts(plan.hosts).map((file) => [file.path, file]));
   const previousManifest = readManifest(root);
   const backup = join(BACKUP_ROOT, backupName);
   const touched = plan.actions.filter((action) => action.kind !== 'conflict').map((action) => action.path);
   const removeGuard = plan.guardAnswer === 'remove' && plan.guard ? plan.guard : null;
-  if (removeGuard) touched.push(...removeGuard.files, ...(removeGuard.settingsEntries ? [GUARD_SETTINGS] : []));
-  for (const change of plan.hooks.changes) if (!touched.includes(change.path)) touched.push(change.path);
-  const saved: string[] = [];
-  for (const path of [...touched, MANIFEST_PATH, '.gitignore']) {
-    const bytes = readBytes(root, path);
-    if (bytes) {
-      // copyFileSync keeps the file mode, so a restored script stays executable.
-      mkdirSync(dirname(inside(root, join(backup, 'files', path))), { recursive: true });
-      copyFileSync(inside(root, path), inside(root, join(backup, 'files', path)));
-      saved.push(path);
-    }
+  if (removeGuard) touched.push(...removeGuard.files);
+  // Read every file first: a linked or unreadable one stops the run before any write.
+  const writes = userWrites(plan, files);
+  const before = new Map([...touched, MANIFEST_PATH, ...writes.map((item) => item.path)].map((path) => [path, readBytes(root, path)]));
+  const saved = [...before].filter(([, bytes]) => bytes).map(([path]) => path);
+  for (const path of saved) {
+    // copyFileSync keeps the file mode, so a restored script stays executable.
+    mkdirSync(dirname(inside(root, join(backup, 'files', path))), { recursive: true });
+    copyFileSync(inside(root, path), inside(root, join(backup, 'files', path)));
   }
   if (saved.length) writeFile(root, join(backup, '.gitignore'), '*\n');
-  // A settings file the prompt hook creates is listed apart: recovery takes out only Joycraft's entry.
-  const created = touched.filter((path) => !saved.includes(path));
-  const hookCreated = created.filter((path) => ROUTE_HOOK_PATHS.includes(path));
-  writeFile(root, JOURNAL_PATH, `${JSON.stringify({ schemaVersion: 1, backup, saved, created: created.filter((path) => !hookCreated.includes(path)), ...(hookCreated.length ? { hookCreated } : {}) }, null, 2)}\n`);
+  const edits: UserEdit[] = writes.map(({ path, text, block }) => ({ path, before: before.get(path) ? sha256(before.get(path)!) : null, after: sha256(text), ...(block ? { block } : {}) }));
+  const user = new Set(edits.map((edit) => edit.path));
+  writeFile(root, JOURNAL_PATH, `${JSON.stringify({ schemaVersion: 1, backup, saved: saved.filter((path) => !user.has(path)), created: touched.filter((path) => !before.get(path)), edits }, null, 2)}\n`);
+  try {
+    const result = writePlan(plan, writes, edits, byPath, removeGuard, previousManifest);
+    rmSync(join(root, JOURNAL_PATH));
+    return { backup: saved.length ? backup : null, ...result };
+  } catch (error) {
+    throw new Error(`${(error as Error).message.replace(/\.$/, '')}. Joycraft stopped partway. To put the files back, run: npx joycraft@${plan.to.joycraft} update . --recover`);
+  }
+}
+
+function writePlan(plan: Plan, writes: ReturnType<typeof userWrites>, edits: UserEdit[], byPath: Map<string, ReturnType<typeof filesForHosts>[number]>, removeGuard: LegacyGuard | null, previousManifest: InstalledManifest | null): Omit<ApplyResult, 'backup'> {
+  const { root } = plan;
   const written: string[] = []; const removed: string[] = [];
   for (const action of plan.actions) {
     if (action.kind === 'conflict') continue;
@@ -235,32 +230,23 @@ export function applyInstall(plan: Plan, { backupName = `update-${stamp()}` } = 
   }
   if (removeGuard) {
     for (const path of removeGuard.files) { rmSync(inside(root, path)); removed.push(path); }
-    if (removeGuard.settingsEntries) writeFile(root, GUARD_SETTINGS, withoutGuard(readBytes(root, GUARD_SETTINGS)!.toString('utf8')));
     for (const dir of ['.claude/hooks/joycraft', '.claude/hooks']) { try { rmdirSync(inside(root, dir)); } catch { break; } }
   }
-  // The settings file is the user's: read it now and change only Joycraft's entry.
-  for (const change of plan.hooks.changes) {
-    const text = readBytes(root, change.path)?.toString('utf8') ?? null;
-    if (change.kind === 'add') writeFile(root, change.path, withRouteHook(text, ROUTE_HOOK_TARGETS[change.host]!.command, change.path));
-    else if (text !== null) writeFile(root, change.path, withoutRouteHook(text, change.path));
-  }
-  if (plan.gitignore.length) {
-    const ignore = readBytes(root, '.gitignore')?.toString('utf8') ?? '';
-    writeFile(root, '.gitignore', `${ignore}${ignore && !ignore.endsWith('\n') ? '\n' : ''}${plan.gitignore.join('\n')}\n`);
-  }
+  for (const { path, text } of writes) writeFile(root, path, text);
   const pin = readPin();
   const files = [...byPath.values()]
     .filter((file) => !plan.actions.some((action) => action.kind === 'conflict' && action.path === file.path))
     .map((file) => ({ path: file.path, sha256: sha256(file.bytes) }));
+  const joycraftYaml = edits.find((edit) => edit.path === 'joycraft.yaml' && edit.before === null)?.after ?? previousManifest?.joycraftYaml;
   const manifest: InstalledManifest = {
     schemaVersion: 1, joycraft: plan.to.joycraft, tag: pin.tag, sourceRevision: pin.commit,
     harness: plan.hosts.includes('claude') ? 'claude' : plan.hosts[0], hosts: plan.hosts, files,
     ...(plan.guardAnswer === 'keep' || (!plan.guard && previousManifest?.legacyGuard === 'kept') ? { legacyGuard: 'kept' as const } : {}),
     ...(plan.hooks.paths.length ? { routeHooks: plan.hooks.paths } : {}),
+    ...(joycraftYaml ? { joycraftYaml } : {}),
   };
   writeFile(root, MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
-  rmSync(join(root, JOURNAL_PATH));
-  return { backup: saved.length ? backup : null, written, removed, conflicts: plan.actions.filter((action) => action.kind === 'conflict').map((action) => action.path) };
+  return { written, removed, conflicts: plan.actions.filter((action) => action.kind === 'conflict').map((action) => action.path) };
 }
 
 // Restoring a backup also covers files the installer explicitly saved
@@ -270,16 +256,20 @@ export function restoreTarget(path: string): boolean {
     || [MANIFEST_PATH, '.gitignore', GUARD_SETTINGS, ...GUARD_FILES, ...ROUTE_HOOK_PATHS].includes(path);
 }
 
-function checkRecovery(root: string, value: unknown): asserts value is {
-  schemaVersion: 1; backup: string; saved: string[]; created: string[]; hookCreated?: string[];
-} {
-  const journal = value as Partial<{ schemaVersion: number; backup: string; saved: string[]; created: string[]; hookCreated: string[] }>;
+interface Journal { schemaVersion: 1; backup: string; saved: string[]; created: string[]; edits?: UserEdit[] }
+
+function checkRecovery(root: string, value: unknown): asserts value is Journal {
+  const journal = value as Partial<Journal>;
   const invalid = () => new Error('Invalid update journal or backup. Review the interrupted update before recovery.');
+  const hash = (item: unknown) => typeof item === 'string' && /^[0-9a-f]{64}$/.test(item);
   if (journal?.schemaVersion !== 1 || typeof journal.backup !== 'string'
     || !/^\.joycraft-backups\/(?:update-[\w.-]+|migrate-[\w.-]+\/install)$/.test(journal.backup.split(sep).join('/'))
     || !Array.isArray(journal.saved) || !Array.isArray(journal.created)
-    || (journal.hookCreated !== undefined && (!Array.isArray(journal.hookCreated) || journal.hookCreated.some((path) => !ROUTE_HOOK_PATHS.includes(path))))) throw invalid();
-  const paths = [...journal.saved, ...journal.created, ...(journal.hookCreated ?? [])];
+    // 1.x journals have no edits.
+    || (journal.edits !== undefined && (!Array.isArray(journal.edits)
+      || !journal.edits.every((edit) => USER_FILES.includes(edit?.path) && hash(edit.after) && (edit.before === null || hash(edit.before)))))) throw invalid();
+  const edits = journal.edits ?? [];
+  const paths = [...journal.saved, ...journal.created, ...edits.map((edit) => edit.path)];
   if (new Set(paths).size !== paths.length) throw invalid();
   // Evaluate every destination, including the last removal, before writing anything.
   for (const path of journal.saved) {
@@ -290,26 +280,36 @@ function checkRecovery(root: string, value: unknown): asserts value is {
     if (!payloadEntry({ path, sha256: '' })) throw invalid();
     readBytes(root, path);
   }
+  for (const edit of edits) {
+    readBytes(root, edit.path);
+    if (edit.before === null) continue;
+    const copy = readBytes(root, join(journal.backup, 'files', edit.path));
+    if (!copy || sha256(copy) !== edit.before) throw invalid();
+  }
   readBytes(root, MANIFEST_PATH);
 }
 
-/** Undo an interrupted apply: restore every saved file and delete files it created. */
-export function recoverInstall(dir: string): { restored: number; deleted: number } {
+export interface RecoverResult { restored: number; deleted: number; /** User files changed after the update: only Joycraft's part was taken out. */ kept: string[]; backup: string | null }
+
+/** Undo an interrupted apply: restore every saved file, delete files it created and undo each edit of a user file. */
+export function recoverInstall(dir: string): RecoverResult {
   const root = resolve(dir);
   const bytes = readBytes(root, JOURNAL_PATH);
-  if (!bytes) return { restored: 0, deleted: 0 };
+  if (!bytes) return { restored: 0, deleted: 0, kept: [], backup: null };
   const journal: unknown = JSON.parse(bytes.toString('utf8'));
   checkRecovery(root, journal);
+  const edits = journal.edits ?? [];
   for (const path of journal.saved) {
     // The interrupted update may have removed the folder too (the 0.7 guard's .claude/hooks/joycraft/).
     mkdirSync(dirname(inside(root, path)), { recursive: true });
     copyFileSync(inside(root, join(journal.backup, 'files', path)), inside(root, path));
   }
   for (const path of journal.created) rmSync(inside(root, path), { force: true });
-  for (const path of journal.hookCreated ?? []) dropCreatedRouteHook(inside(root, path), path);
+  const kept = edits.filter((edit) => undoEdit(root, journal.backup, edit)).map((edit) => edit.path);
   if (!journal.saved.includes(MANIFEST_PATH)) rmSync(inside(root, MANIFEST_PATH), { force: true });
   rmSync(join(root, JOURNAL_PATH));
-  return { restored: journal.saved.length, deleted: journal.created.length + (journal.hookCreated?.length ?? 0) };
+  const restored = edits.filter((edit) => edit.before !== null).length;
+  return { restored: journal.saved.length + restored, deleted: journal.created.length + edits.length - restored, kept, backup: journal.backup };
 }
 
 export interface DoctorResult { ok: boolean; installed: boolean; tag: string | null; missing: string[]; edited: string[] }
@@ -366,26 +366,38 @@ export async function checkWiring(dir: string, { hosts }: { hosts?: readonly Hos
 
 /**
  * What `update` did (or, for a plan, will do) to Joycraft's block in AGENTS.md;
- * `lines` is the block's new range. `missing` lists the pages the new block names
- * that the project lacks; it is there only when there are some.
+ * `lines` is the block's range before the update. `missing` lists the pages the new
+ * block names that the project lacks. `ownerLines` lists the lines between the markers
+ * that the installed version's block does not have and the update removes. Both are there only when not empty.
  */
-export interface ManagedBlockResult { updated: boolean; backup: string | null; lines: [number, number] | null; missing?: string[] }
+export interface ManagedBlockResult { updated: boolean; backup: string | null; lines: [number, number] | null; missing?: string[]; ownerLines?: string[] }
 
 /** The plan's name for the backup folder: `update` names it by the time it runs. */
 export const PLANNED_BACKUP = join(BACKUP_ROOT, 'update-<time>');
 
 /**
- * Rewrite the text between Joycraft's two markers in AGENTS.md when it is not
- * the package's block. Only that range changes; every other byte stays, the
- * line ending style included. Nothing happens with no AGENTS.md, no markers, one
- * marker, a marker in a code fence or a current block; loose older lines stay
- * for the agent. The previous file goes to `backup` (a new update folder when
- * none is given). `dryRun` reports what the update will do (`updated` and the
- * backup folder, `PLANNED_BACKUP` when none is given) and writes nothing. It
- * compares the project's block with the package's block, the one `update` writes.
+ * Lines of the old block that are neither in the new block nor in the block of the
+ * installed version. The project's own wiring.mjs holds that block as string literals;
+ * it is read as text and never run. Without it, every line that goes is named.
  */
-export async function refreshManagedBlock(dir: string, { backup, dryRun = false }: { backup?: string | null; dryRun?: boolean } = {}): Promise<ManagedBlockResult> {
-  const none: ManagedBlockResult = { updated: false, backup: null, lines: null };
+function ownerLinesOf(root: string, old: readonly string[], block: readonly string[]): string[] {
+  let source = '';
+  try { source = (readBytes(root, WIRING_MODULE)?.toString('utf8') ?? '').replace(/\\(['"`\\])/g, '$1'); } catch { /* name every line */ }
+  const kept = new Set(block.map((line) => line.trim()));
+  const written = (text: string) => ['\'', '"', '`'].some((quote) => source.includes(`${quote}${text}${quote}`) || source.includes(`- ${text}${quote}`));
+  return old.map((line) => line.trim()).filter((line) => line && !kept.has(line) && !written(line.replace(/^- /, '')));
+}
+
+/**
+ * The rewrite of the text between Joycraft's two markers in AGENTS.md when it is not
+ * the package's block; `write` is null when there is nothing to do. Reads only: the
+ * install writes the file with its other changes. Only that range changes; every other
+ * byte stays, the line ending style included. Nothing happens with no AGENTS.md, no
+ * markers, one marker, a marker in a code fence or a current block; loose older lines
+ * stay for the agent.
+ */
+export async function planManagedBlock(dir: string): Promise<{ result: ManagedBlockResult; write: UserWrite | null }> {
+  const none = { result: { updated: false, backup: null, lines: null }, write: null };
   const root = resolve(dir);
   let bytes: Buffer | null;
   try { bytes = readBytes(root, 'AGENTS.md'); } catch { return none; }
@@ -409,21 +421,17 @@ export async function refreshManagedBlock(dir: string, { backup, dryRun = false 
   const start = open === 0 && text.startsWith('\uFEFF') ? 1 : raw.slice(0, open).reduce((sum, line) => sum + line.length + 1, 0);
   const closeStart = raw.slice(0, close).reduce((sum, line) => sum + line.length + 1, 0);
   const end = closeStart + raw[close].replace(/\r$/, '').length;
-  const eol = raw[open].endsWith('\r') ? '\r\n' : '\n';
   const block = managedBlock.split('\n');
-  // The lines replaced now, not the new block's length: an older block can be longer.
-  const lines: [number, number] = [open + 1, close + 1];
+  const after = block.join(raw[open].endsWith('\r') ? '\r\n' : '\n');
   // Pages the new block names that the project lacks; Joycraft's own folder may not be there before a plan.
   let missing: string[] = [];
   try { missing = (wiring.missingBlockPages?.(root, managedBlock) ?? []).map((item) => item.page); } catch { /* no page check */ }
-  const extra = missing.length ? { missing } : {};
-  if (dryRun) return { updated: true, backup: backup ?? PLANNED_BACKUP, lines, ...extra };
-  const folder = backup ?? join(BACKUP_ROOT, `update-${stamp()}`);
-  mkdirSync(inside(root, join(folder, 'files')), { recursive: true });
-  copyFileSync(inside(root, 'AGENTS.md'), inside(root, join(folder, 'files', 'AGENTS.md')));
-  if (!existsSync(inside(root, join(folder, '.gitignore')))) writeFile(root, join(folder, '.gitignore'), '*\n');
-  writeFile(root, 'AGENTS.md', `${text.slice(0, start)}${block.join(eol)}${text.slice(end)}`);
-  return { updated: true, backup: folder, lines, ...extra };
+  const ownerLines = ownerLinesOf(root, raw.slice(open + 1, close), block);
+  return {
+    // The lines replaced now, not the new block's length: an older block can be longer.
+    result: { updated: true, backup: PLANNED_BACKUP, lines: [open + 1, close + 1], ...(missing.length ? { missing } : {}), ...(ownerLines.length ? { ownerLines } : {}) },
+    write: { path: 'AGENTS.md', text: `${text.slice(0, start)}${after}${text.slice(end)}`, block: { before: text.slice(start, end), after } },
+  };
 }
 
 /** The line `update` prints for a rewritten block; none when nothing changed. */
@@ -431,14 +439,19 @@ export function formatManagedBlock(result: ManagedBlockResult | null, { planned 
   if (!result?.lines || !result.updated) return [];
   const indent = planned ? '  ' : '';
   const pages = (result.missing ?? []).map((page) => `${indent}The new block names ${page}, which this project does not have: map that kind of page to the project's own page, or make it with a map row.`);
-  if (planned) return [`  Will update Joycraft's block in AGENTS.md (lines ${result.lines[0]}–${result.lines[1]}). The previous file goes to ${result.backup}/.`, ...pages];
-  return [`Updated Joycraft's block in AGENTS.md (lines ${result.lines[0]}–${result.lines[1]}). The previous file is in ${result.backup}/.`, ...pages];
+  const owner = result.ownerLines?.length ? [
+    `${indent}${planned ? 'This removes' : 'This removed'} ${result.ownerLines.length} line(s) between Joycraft's markers that are not in the installed version's block:`,
+    ...result.ownerLines.map((line) => `${indent}  ${line}`),
+    `${indent}They stay in ${join(result.backup!, 'files', 'AGENTS.md')}. To keep a rule, put it in AGENTS.md outside the markers.`,
+  ] : [];
+  if (planned) return [`  Will update Joycraft's block in AGENTS.md (lines ${result.lines[0]}–${result.lines[1]}). The previous file goes to ${result.backup}/.`, ...owner, ...pages];
+  return [`Updated Joycraft's block in AGENTS.md (lines ${result.lines[0]}–${result.lines[1]}). The previous file is in ${result.backup}/.`, ...owner, ...pages];
 }
 
 /** Plain-words lines for an unwired project; none when it is wired. */
 export function formatWiring(wiring: WiringResult | null, indent = '', { planned = false } = {}): string[] {
   if (!wiring) return [];
-  const advice = wiring.advice.map((item) => `${indent}Not mapped yet: ${item.areas?.length ? item.areas.join(', ') : item.detail}`);
+  const advice = wiring.advice.map((item) => `${indent}${item.areas?.length ? `Not mapped yet: ${item.areas.join(', ')}` : item.detail}`);
   if (wiring.wired) return advice;
   return [
     planned

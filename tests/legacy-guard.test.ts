@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -154,10 +154,10 @@ describe('legacy-guard-retire spec 1', () => {
     const dir = installedWithGuard();
     const plan = planInstall(dir, ['claude']);
     plan.guardAnswer = 'remove';
-    // Settings that stop being JSON after the plan make the settings step fail mid-apply.
-    write(dir, '.claude/settings.json', '{ not json');
     const before = guardFiles(dir);
-    expect(() => applyInstall(plan)).toThrow();
+    // A write-protected .joycraft/ makes the last step, the manifest, fail.
+    chmodSync(join(dir, '.joycraft'), 0o500);
+    try { expect(() => applyInstall(plan)).toThrow(/update \. --recover/); } finally { chmodSync(join(dir, '.joycraft'), 0o755); }
     expect(existsSync(join(dir, GUARD_SCRIPT))).toBe(false);
     recoverInstall(dir);
     expect(guardFiles(dir)).toEqual(before);
