@@ -251,6 +251,56 @@ describe('wave-ctl.mjs', () => {
     expect(existsSync(join(dir, '.joycraft/local/wave-shortage.json'))).toBe(false);
   });
 
+  it('[AC:rc16-wave-readonly] a read-only folder is never reviewed or committed, in a subfolder project too; an owner edit there stays', () => {
+    const dir = makeProject();
+    const app = join(dir, 'packages/app');
+    cpSync(join(repo, 'payload/.joycraft'), join(app, '.joycraft'), { recursive: true });
+    mkdirSync(join(app, 'Wiki'), { recursive: true });
+    mkdirSync(join(app, 'src'), { recursive: true });
+    writeFileSync(join(app, 'joycraft.yaml'), 'tests:\n  gate: node -e 0\npaths:\n  readOnly: [Wiki]\n');
+    writeFileSync(join(app, 'Wiki/pricing.md'), 'v1\n');
+    writeFileSync(join(app, 'src/a.mjs'), '1\n');
+    execFileSync('git', ['add', '-A'], { cwd: dir });
+    execFileSync('git', ['commit', '-q', '-m', 'chore: app'], { cwd: dir });
+    const run = ctl(app);
+    expect(run(['init', '--slug', 'stock', '--mode', 'direct']).status).toBe(0);
+    writeFileSync(join(app, 'src/a.mjs'), '2\n');
+    writeFileSync(join(app, 'src/new.mjs'), '3\n');
+    writeFileSync(join(app, 'src/pic.bin'), Buffer.from([1, 0, 2]));
+    writeFileSync(join(app, 'Wiki/pricing.md'), 'the owner is still typing\n');
+    writeFileSync(join(app, 'Wiki/new.md'), 'new\n');
+    const verified = run(['verify', '--slug', 'stock', '--delta']);
+    expect(verified.status, verified.stderr).toBe(0);
+    const receipt = JSON.parse(verified.stdout);
+    expect(receipt).toMatchObject({ ok: true, testCommand: 'node -e 0', readOnly: ['Wiki/new.md', 'Wiki/pricing.md'] });
+    expect(receipt.changedFiles).toEqual(['joycraft/features/stock/brief.md', 'src/a.mjs', 'src/new.mjs', 'src/pic.bin']);
+    const patch = readFileSync(join(app, receipt.diffPath), 'utf8');
+    expect(patch).toContain('+++ b/src/a.mjs');
+    expect(patch).toContain('=== NEW FILE: src/new.mjs ===\n3');
+    expect(patch).toContain('(binary file, not shown)');
+    expect(patch).not.toContain('typing');
+    const done = run(['finalize', '--slug', 'stock', '--verdict', 'PASS', '--receipt', receipt.receiptSha256]);
+    expect(done.status, done.stderr).toBe(0);
+    expect(JSON.parse(done.stdout).readOnlyNote).toContain('Tell the user');
+    expect(committed(dir)).toEqual(['joycraft/archive/stock/brief.md', 'src/a.mjs', 'src/new.mjs', 'src/pic.bin'].map(name => `packages/app/${name}`));
+    expect(readFileSync(join(app, 'Wiki/pricing.md'), 'utf8')).toBe('the owner is still typing\n');
+  });
+
+  it('[AC:rc16-wave-tests] verify runs the recorded test command, and with none it stops in words instead of guessing a test runner', () => {
+    const dir = makeProject();
+    const run = ctl(dir);
+    writeFileSync(join(dir, 'package.json'), '{"name":"x","private":true}\n');
+    expect(run(['init', '--slug', 'stock', '--mode', 'direct']).status).toBe(0);
+    const none = run(['verify', '--slug', 'stock', '--delta']);
+    expect(none.status).not.toBe(0);
+    expect(none.stderr).toContain('no test command is recorded');
+    const command = () => JSON.parse(run(['verify', '--slug', 'stock', '--delta']).stdout).testCommand;
+    writeFileSync(join(dir, 'joycraft.yaml'), 'tests:\n  focused: node --version {files}\n  full: node --version\n');
+    expect(command()).toBe('node --version');
+    writeFileSync(join(dir, 'joycraft.yaml'), 'tests:\n  full: node --version\n  gate: node -e 0\n');
+    expect(command()).toBe('node -e 0');
+  });
+
   it('refuses a slug that is not a plain lowercase name', () => {
     const dir = makeProject();
     const run = ctl(dir);

@@ -4,7 +4,7 @@ import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { globToRegExp, readConfig } from './config.mjs';
+import { globToRegExp, readConfig, readOnlyRoot } from './config.mjs';
 
 // The wave path is Antigravity's optional fast loop. Every write it makes is
 // bounded: init refuses a slug that already has a feature folder, archive or
@@ -91,6 +91,7 @@ function runShell(command, cwd, timeoutMs = 120_000) {
     return {
       ok: false,
       status: err.status ?? 1,
+      timedOut: err.code === 'ETIMEDOUT',
       output: `${err.stdout ?? ''}\n${err.stderr ?? ''}`.trim(),
     };
   }
@@ -140,7 +141,7 @@ export function skipInCopy(rel) {
 function waveTree(cwd, baseSha, preexisting = {}) {
   const names = new Set();
   const list = (args) => git(cwd, args).split('\0').filter(Boolean);
-  for (const name of list(['diff', '--name-only', '--no-renames', '-z', baseSha])) names.add(name);
+  for (const name of list(['diff', '--relative', '--name-only', '--no-renames', '-z', baseSha])) names.add(name);
   for (const name of list(['ls-files', '--others', '--exclude-standard', '-z'])) names.add(name);
   const tree = Object.create(null);
   for (const name of [...names].sort()) {
@@ -152,6 +153,27 @@ function waveTree(cwd, baseSha, preexisting = {}) {
     tree[name] = hash;
   }
   return tree;
+}
+
+/** The wave's own tree and, apart from it, the paths in a read-only folder: a wave never reviews or commits those. */
+function splitReadOnly(cwd, paths, all) {
+  const tree = Object.create(null);
+  const readOnly = [];
+  for (const [name, hash] of Object.entries(all)) {
+    if (readOnlyRoot(paths, name, cwd)) readOnly.push(name); else tree[name] = hash;
+  }
+  return { tree, readOnly };
+}
+
+const readOnlyNote = (readOnly) => (readOnly.length ? { readOnly, readOnlyNote: `Not in this wave: these files are in a read-only folder and stay as they are. Tell the user. An edit you made there is yours to take back; a change you did not make is the owner's.` } : {});
+
+/** The project's recorded test command. Never a guess: a test runner the project does not use proves nothing. */
+function testCommand(flags, tests, scripts) {
+  if (typeof flags['test-cmd'] === 'string') return flags['test-cmd'];
+  const recorded = tests.gate ?? tests.full ?? (tests.focused?.includes('{files}') ? undefined : tests.focused);
+  if (recorded) return recorded;
+  if (scripts.test) return 'npm test';
+  throw new Error('wave-ctl verify stopped: no test command is recorded, so nothing was checked. Record the command that runs the project\'s tests as tests.gate in joycraft.yaml, or pass --test-cmd "<command>", then run verify again.');
 }
 
 function safeRead(filePath) {
@@ -382,7 +404,10 @@ function runFastMutationProbes(cwd, files, testCmd) {
         }
         writeFileSync(join(tmp, rel), mutated);
         const res = runShell(testCmd, tmp, 45_000);
-        if (!res.ok) {
+        if (res.timedOut) {
+          // A slow suite says nothing about the mutant.
+          details.push({ id: rule.id, file: rel, status: 'timed-out' });
+        } else if (!res.ok) {
           caught += 1;
           details.push({ id: rule.id, file: rel, status: 'caught' });
         } else {
@@ -418,24 +443,24 @@ function handleVerify(cwd, flags) {
   const baseSha = String(flags.base || state?.baseSha || git(cwd, ['rev-parse', 'HEAD']));
 
   const scripts = readPackageScripts(cwd);
-  const testCmd = String(flags['test-cmd'] || (scripts.test ? 'npm test' : 'npx vitest run'));
+  const testCmd = testCommand(flags, readConfig(cwd).tests, scripts);
 
   const typecheckRes = scripts.typecheck ? runShell('npm run typecheck', cwd) : { ok: true, output: 'no typecheck script' };
   const buildRes = scripts.build ? runShell('npm run build', cwd) : { ok: true, output: 'no build script' };
-  const testRes = runShell(testCmd, cwd);
+  const testRes = runShell(testCmd, cwd, 600_000);
 
   // The reviewed tree: the wave's paths and their bytes after the checks ran.
-  const tree = waveTree(cwd, baseSha, state?.preexisting);
+  const { tree, readOnly } = splitReadOnly(cwd, where.paths, waveTree(cwd, baseSha, state?.preexisting));
   const files = Object.keys(tree);
   const tracked = new Set(files.length ? git(cwd, ['ls-files', '-z', '--', ...files]).split('\0').filter(Boolean) : []);
-  const statusShort = execFileSync('git', ['status', '--porcelain', '-uall'], { cwd, encoding: 'utf8' }).trim();
+  const statusShort = execFileSync('git', ['status', '--porcelain', '-uall', '--', '.'], { cwd, encoding: 'utf8' }).trim();
   let diffStat = '';
   let diffBody = '';
   const inBase = files.filter((rel) => tracked.has(rel) || tree[rel] === null);
   if (inBase.length) {
     try {
-      diffStat = git(cwd, ['diff', '--stat', '--no-renames', baseSha, '--', ...inBase]);
-      diffBody = git(cwd, ['diff', '--no-renames', baseSha, '--', ...inBase]);
+      diffStat = git(cwd, ['diff', '--relative', '--stat', '--no-renames', baseSha, '--', ...inBase]);
+      diffBody = git(cwd, ['diff', '--relative', '--no-renames', baseSha, '--', ...inBase]);
     } catch {}
   }
 
@@ -444,7 +469,7 @@ function handleVerify(cwd, flags) {
     if (!tracked.has(rel) && tree[rel] !== null) {
       const content = safeRead(join(cwd, rel));
       if (content !== null) {
-        untrackedPreviews.push(`=== NEW FILE: ${rel} ===\n${content}`);
+        untrackedPreviews.push(`=== NEW FILE: ${rel} ===\n${content.includes('\0') ? '(binary file, not shown)' : content}`);
       }
     }
   }
@@ -486,6 +511,7 @@ function handleVerify(cwd, flags) {
     ok,
     typecheckOk: typecheckRes.ok,
     buildOk: buildRes.ok,
+    testCommand: testCmd,
     testsOk: testRes.ok,
     testSummary,
     typecheckError: typecheckRes.ok ? null : typecheckRes.output.slice(-600),
@@ -495,6 +521,7 @@ function handleVerify(cwd, flags) {
     mutationProbes,
     reviewTier,
     changedFiles: files,
+    ...readOnlyNote(readOnly),
     tree,
     gitStatusShort: statusShort,
     diffStat,
@@ -528,7 +555,7 @@ function handleReviewTier(cwd, flags) {
 
   const reviewConfig = readConfig(cwd).review;
   const baseSha = String(flags.base || state?.baseSha || git(cwd, ['rev-parse', 'HEAD']));
-  const files = Object.keys(waveTree(cwd, baseSha, state?.preexisting));
+  const files = Object.keys(splitReadOnly(cwd, where.paths, waveTree(cwd, baseSha, state?.preexisting)).tree);
   const tierInfo = selectReviewTier({
     reviewConfig,
     changedFiles: files,
@@ -570,7 +597,7 @@ function handleFinalize(cwd, flags) {
   if (existsSync(join(cwd, where.archive))) throw new Error(`wave-ctl finalize refused: ${where.archive}/ already exists. Nothing was moved or committed.`);
 
   // The tree now must be the tree that was reviewed: same paths, same bytes.
-  const now = waveTree(cwd, state.baseSha, state.preexisting);
+  const { tree: now, readOnly } = splitReadOnly(cwd, where.paths, waveTree(cwd, state.baseSha, state.preexisting));
   const drift = [...new Set([...Object.keys(now), ...Object.keys(core.tree)])].filter((rel) => now[rel] !== core.tree[rel]).sort();
   if (drift.length) {
     throw new Error(`wave-ctl finalize refused: nothing was moved or committed. These files changed after verify: ${drift.join(', ')}. Run verify again and get a new review.`);
@@ -620,6 +647,7 @@ function handleFinalize(cwd, flags) {
     commitSha,
     receiptSha256,
     archivedBrief: `${where.archive}/brief.md`,
+    ...readOnlyNote(readOnly),
   }, null, 2));
 }
 
