@@ -70,6 +70,7 @@ describe('gate.mjs check as the Stop hook', () => {
     const first = check(root);
     expect(first.status).toBe(2);
     expect(first.stderr).toContain('a commit hook that formats JSON (Prettier, lint-staged) is a likely cause');
+    expect(first.stderr).toMatch(/An earlier commit can hold the accepted bytes \(git log -- \S+review\.json\)\. If none does, .* --as-is --owner-instruction/);
     const again = check(root, { stop_hook_active: true });
     expect(again.status, again.stderr).toBe(0);
     expect(JSON.parse(again.stdout).systemMessage).toContain('changed since its acceptance');

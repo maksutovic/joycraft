@@ -1,9 +1,9 @@
 import { isMainModule } from './main.mjs';
-import { existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { journalPath, readAcceptedReport, validateOwnerAcceptance, visibleReports } from './completion.mjs';
-import { workPaths } from './config.mjs';
+import { legacyPaths, workPaths } from './config.mjs';
 import { nextCommand } from './coordinator.mjs';
 import { readFooter } from './evidence.mjs';
 import { deferredFollowUps, handledBy, readLedger } from './follow-ups.mjs';
@@ -17,12 +17,15 @@ import { decide, listWorktrees } from './worktrees.mjs';
 const queueName = 'specs/.joycraft-spec-queue.json';
 
 function queuePaths(root) {
-  const featuresHome = workPaths(root).features;
-  const home = path.join(root, featuresHome);
-  if (!existsSync(home)) return [];
-  return readdirSync(home, { withFileTypes: true })
+  // A branch cut before the folder move brings its feature back to docs/features: a queue there still counts.
+  const homes = new Map();
+  for (const featuresHome of [workPaths(root).features, legacyPaths.features]) {
+    const home = path.join(root, featuresHome);
+    if (existsSync(home) && !homes.has(realpathSync.native(home))) homes.set(realpathSync.native(home), featuresHome);
+  }
+  return [...homes].flatMap(([home, featuresHome]) => readdirSync(home, { withFileTypes: true })
     .filter(entry => entry.isDirectory() && existsSync(path.join(home, entry.name, queueName)))
-    .map(entry => `${featuresHome}/${entry.name}/${queueName}`).sort();
+    .map(entry => `${featuresHome}/${entry.name}/${queueName}`)).sort();
 }
 
 /** Briefs under the features folder with no queue: small jobs not yet closed. Report only; they never change the exit code. */
@@ -164,7 +167,7 @@ function loadLine(root, receipts) {
   return `${loaded.length} of ${footers.length} test runs started above the core count${counts.length ? ` (${list} cores)` : ''}. An overloaded machine makes slow, flaky runs that agents rerun. Cap workers per run with the runner's own flag; see setup.`;
 }
 
-/** Report every queue's specs (in paths.features, or only `queue` when given), drift between queue and frontmatter, features ready to archive,
+/** Report every queue's specs (in paths.features and the 1.x docs/features, or only `queue` when given), drift between queue and frontmatter, features ready to archive,
  * a feature's `load` line when its test runs started loaded, and the questions for the user: follow-ups of accepted reports that follow-ups.json
  * does not record as handled, and decision-needed findings of current reports. `deferred` lists the follow-ups kept for later, each with
  * the assumption the queue took: they are reported, never asked or held. `worktrees: false` skips the worktree listing. */

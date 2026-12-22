@@ -172,7 +172,7 @@ describe('close.mjs', () => {
     const result = runClose(root, 'title', '-m', 'feat: x');
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout.trim().split('\n').slice(1)).toEqual([
-      'Note: 2 files are not staged and not in this commit.',
+      'Note: 2 files are not staged and not in this commit. New: docs/features/other/brief.md, scratch.txt. If this job made one, commit it too.',
       'Note: other open briefs: docs/features/other/brief.md.',
     ]);
   });

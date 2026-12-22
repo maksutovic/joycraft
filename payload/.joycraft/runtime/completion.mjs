@@ -8,7 +8,7 @@ import { commandArgv, ignoreRule, measuredCount, receiptFooter } from './evidenc
 import { readConfig, requireWritable, workPaths } from './config.mjs';
 import { changedSinceBase, nextCommand } from './coordinator.mjs';
 import { gitState, noGitCommit } from './kickoff.mjs';
-import { briefDecisionRecords, canonical, isObject, isSha256, localPath, nonempty, parseJson, readLocal, readQueue, relativePath, requireValue, sha256, snapshot, subjectIdentity, validateIndependentReview, validateNativeActor } from './identity.mjs';
+import { briefDecisionRecords, canonical, isObject, isSha256, localPath, nonempty, parseJson, readLocal, readQueue, relativePath, requireValue, sameDigest, sha256, snapshot, subjectIdentity, validateIndependentReview, validateNativeActor } from './identity.mjs';
 
 export { snapshot } from './identity.mjs';
 
@@ -515,7 +515,7 @@ export function readAcceptedReport({ root, spec }) {
   const file = spec.acceptedReport.path;
   let bytes, report;
   try { bytes = readLocal(root, relativePath(file)); report = parseJson(bytes, file); } catch { return { state: 'missing', path: file }; }
-  if (isSha256(spec.acceptedReport.sha256) && sha256(bytes) !== spec.acceptedReport.sha256) return { state: 'changed', path: file };
+  if (isSha256(spec.acceptedReport.sha256) && !sameDigest(bytes, spec.acceptedReport.sha256)) return { state: 'changed', path: file };
   return { state: 'ok', path: file, report };
 }
 

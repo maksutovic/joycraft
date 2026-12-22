@@ -195,7 +195,7 @@ export function revision(root) {
   try { commit = read(['rev-parse', '--verify', '-q', 'HEAD^{commit}']).trim(); } catch { return { commit: null, dirty: false }; }
   let dirty = null;
   try { dirty = read(['status', '--porcelain']).trim() !== ''; } catch { /* git cannot say: null, never a claimed clean tree */ }
-  return { commit: /^[0-9a-f]{40}$/.test(commit) ? commit : null, dirty };
+  return { commit: /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(commit) ? commit : null, dirty };
 }
 
 /** SHA-256 of the uncommitted changes to tracked files, so two runs at one commit can be told apart; null when Git cannot say. */

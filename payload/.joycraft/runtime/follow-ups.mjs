@@ -2,7 +2,7 @@ import { isMainModule } from './main.mjs';
 import { existsSync, mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { briefDecisionRecords, isObject, localPath, nonempty, parseJson, readLocal, sha256 } from './identity.mjs';
+import { briefDecisionRecords, isObject, localPath, nonempty, parseJson, readLocal, sameDigest } from './identity.mjs';
 
 // A feature's follow-ups.json records how each follow-up of an accepted report
 // was handled: fixed by a spec of the same queue, decided by a brief decision,
@@ -65,11 +65,11 @@ export function handledBy(root, queuePath, queue, entries) {
   };
 }
 
-/** The deferred follow-ups of a ledger, latest entry per finding: { specId, finding, assumption }. */
+/** The deferred follow-ups of a ledger, latest entry per finding: { specId, finding, summary, assumption }. An entry from before 2.0 has no summary. */
 export function deferredFollowUps(entries) {
   const latest = new Map(entries.map(entry => [`${entry.spec}\u0000${entry.finding}`, entry]));
   return [...latest.values()].filter(entry => entry.outcome === 'deferred' && nonempty(entry.assumption))
-    .map(entry => ({ specId: entry.spec, finding: entry.finding, assumption: entry.assumption.trim() }));
+    .map(entry => ({ specId: entry.spec, finding: entry.finding, ...(nonempty(entry.summary) ? { summary: entry.summary.trim() } : {}), assumption: entry.assumption.trim() }));
 }
 
 /** The follow-up findings of a done spec's accepted report. */
@@ -77,7 +77,7 @@ function acceptedFollowUps(root, spec) {
   if (spec.status !== 'done' || !isObject(spec.acceptedReport)) throw refusal(`Spec ${spec.id} has no accepted report; only follow-ups of an accepted report are recorded here.`);
   const receipt = spec.acceptedReport;
   const bytes = readLocal(root, receipt.path);
-  if (sha256(bytes) !== receipt.sha256) throw refusal(`The accepted report of spec ${spec.id} (${receipt.path}) changed; nothing was recorded.`);
+  if (!sameDigest(bytes, receipt.sha256)) throw refusal(`The accepted report of spec ${spec.id} (${receipt.path}) changed; nothing was recorded.`);
   const report = parseJson(bytes, receipt.path);
   return (Array.isArray(report?.findings) ? report.findings : []).filter(finding => isObject(finding) && finding.class === 'follow-up');
 }
@@ -92,7 +92,8 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
   const spec = queue.specs.find(item => String(item.id) === String(specId));
   if (!spec) throw refusal(`Spec ${specId} is not in ${queuePath}.`);
   const findings = acceptedFollowUps(root, spec);
-  if (!findings.some(item => item.id === finding)) throw refusal(`The accepted report of spec ${spec.id} has no follow-up ${finding}.`);
+  const reported = findings.find(item => item.id === finding);
+  if (!reported) throw refusal(`The accepted report of spec ${spec.id} has no follow-up ${finding}.`);
   const [outcome, value] = given[0];
   const entry = { spec: spec.id, finding, outcome };
   if (outcome === 'fixed') {
@@ -104,6 +105,7 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
     entry.by = value;
   } else if (outcome === 'deferred') {
     if (!nonempty(value)) throw refusal('--deferred needs the assumption the queue took, such as "Assumed: keep the requested output".');
+    if (nonempty(reported.summary)) entry.summary = reported.summary.trim();
     entry.assumption = value.trim();
   } else {
     if (!nonempty(value)) throw refusal('--dismissed needs a nonempty reason.');
