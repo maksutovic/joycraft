@@ -270,8 +270,22 @@ describe('follow-ups ledger', () => {
     expect(lines[0]).toContain('2 of 2 specs done (spec 2 accepted by the user without a PASS review; 2 follow-ups not fixed).');
     expect(lines.slice(1, 4)).toEqual(['Not fixed: spec 1 f1: The empty list case is not decided. | Assumed: an empty list prints only the header, as asked.',
       'Not fixed: spec 1 f2: The error text names no file. | Assumed: keep the error text the user asked for.',
-      'Tell the user each "Not fixed" line. Ask before the push if one is a security or data-loss risk.']);
+      'Tell the user each "Not fixed" line, and each "Open at review" line that no later spec fixed. Ask before the push if one is a security or data-loss risk.']);
     expect(existsSync(join(root, folder))).toBe(false);
+  });
+
+  it('[AC:r5-notes-on-refusal] a refused archive commit still prints each finding that is not fixed', () => {
+    const root = fixture();
+    for (const finding of ['f1', 'f2']) expect(record(root, '--spec', '1', '--finding', finding, '--deferred', 'Assumed: as asked.').status).toBe(0);
+    commit(root);
+    const hook = join(root, '.git/hooks/commit-msg');
+    mkdirSync(join(root, '.git/hooks'), { recursive: true });
+    writeFileSync(hook, '#!/bin/sh\necho "add a ticket number" >&2\nexit 1\n', { mode: 0o755 });
+    const closed = runClose(root);
+    expect(closed.status).toBe(1);
+    expect(closed.stderr).toContain('do not close again');
+    expect(closed.stderr).toContain('Not fixed: spec 1 f1: The empty list case is not decided.');
+    expect(closed.stderr).toContain('Tell the user each "Not fixed" line');
   });
 
   it('[AC:r4-reopen-ledger] after a reopen the same ID is a new finding: it is asked, and close prints both', async () => {
@@ -291,16 +305,19 @@ describe('follow-ups ledger', () => {
     commit(root);
     const closed = runClose(root);
     expect(closed.status, closed.stderr).toBe(0);
-    expect(closed.stdout).toContain('f1: The empty list case is not decided.');
-    expect(closed.stdout).toContain('f1: Any visitor can read another customer\'s orders.');
+    // The first review is from before the reopen: a fix since then is possible, so the line does not claim "Not fixed".
+    expect(closed.stdout).toContain('Open at review: spec 1 f1: The empty list case is not decided.');
+    expect(closed.stdout).toContain('1 follow-up not fixed');
+    expect(closed.stdout).toContain('Not fixed: spec 1 f1: Any visitor can read another customer\'s orders.');
   });
 
   it('[AC:r4-owner-findings] close prints the findings of a FAIL review that the user accepted', () => {
     const root = fixture({ owner: true });
     const closed = runClose(root);
     expect(closed.status, closed.stderr).toBe(0);
-    expect(closed.stdout).toContain('Not fixed: spec 1 b1: The total is always 0. | accepted by the user with the spec');
-    expect(closed.stdout).toContain('Not fixed: spec 1 f1: The log prints customer passwords.');
+    expect(closed.stdout).toContain('Open at review: spec 1 b1: The total is always 0. | accepted by the user with the spec');
+    expect(closed.stdout).toContain('Open at review: spec 1 f1: The log prints customer passwords.');
+    expect(closed.stdout).not.toContain('Not fixed: ');
   });
 
   it('[AC:r4-crlf-text-auto] with `* text=auto` and Windows defaults no input counts as changed, and the printed repair still works', async () => {

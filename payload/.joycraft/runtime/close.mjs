@@ -184,12 +184,14 @@ function filesUnder(root, folder) {
 
 /** After a commit: the archive's files on disk that HEAD does not hold as they are (ignored, untracked or changed). */
 export function uncommittedArchive(root, folder) {
-  const status = run(root, ['status', '--porcelain', '-z', '--ignored', '--untracked-files=all', '--', folder]).split('\0').filter(Boolean).map(entry => entry.slice(3)).filter(file => !systemFile(file));
+  // Not trimmed: the first status letter can be a space.
+  const status = output(root, ['status', '--porcelain', '-z', '--ignored', '--untracked-files=all', '--', folder]).split('\0').filter(Boolean).map(entry => entry.slice(3)).filter(file => !systemFile(file));
   const held = run(root, ['ls-tree', '-r', '--name-only', 'HEAD', '--', folder]);
   return held ? status : [folder, ...status];
 }
 
-const run = (root, args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }).trim();
+const output = (root, args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
+const run = (root, args) => output(root, args).trim();
 const tryRun = (root, args) => { try { return run(root, args); } catch { return null; } };
 
 /** Git refuses to guess an identity here, so a commit by the runtime never carries a made-up author. */
@@ -264,7 +266,7 @@ function hasQueue(root, file, git, born) {
 }
 
 /** File names from a Git command with -z, relative to the project also when it is a subfolder of the repository. */
-const names = (root, args) => run(root, args).split('\0').filter(Boolean);
+const names = (root, args) => output(root, args).split('\0').filter(Boolean);
 const shortList = list => `${list.slice(0, 10).join(', ')}${list.length > 10 ? ` and ${list.length - 10} more` : ''}`;
 
 /**
@@ -372,9 +374,9 @@ export function close(argv) {
 
   const created = briefCreated(root, found.briefPath, git);
   const source = `${paths.features}/${options.slug}`;
-  // The index as it was, so a failed commit puts the brief and the staging back and the close can run again.
-  const indexFile = git ? path.resolve(root, run(root, ['rev-parse', '--git-path', 'index'])) : null;
-  const index = indexFile && existsSync(indexFile) ? readFileSync(indexFile) : null;
+  // The brief's own staged entries, so a failed commit puts them back and the close can run again.
+  // Every other entry stays: another session or the user may have staged or committed while the hooks ran.
+  const staged = git ? run(root, ['ls-files', '-s', '-z', '--full-name', '--', source]) : '';
   mkdirSync(path.dirname(path.join(root, found.target)), { recursive: true });
   renameSync(path.join(root, source), path.join(root, found.target));
   if (existsSync(path.join(root, source)) || !existsSync(path.join(root, found.target, 'brief.md'))) {
@@ -389,9 +391,15 @@ export function close(argv) {
       run(root, ['add', '-A', '--', found.target]);
       run(root, ['commit', '-q', '-m', options.message]);
     } catch (error) {
-      let back = true;
-      try { renameSync(path.join(root, found.target), path.join(root, source)); if (index) writeFileSync(indexFile, index); } catch { back = false; }
-      const where = back ? `Nothing was committed: the brief is back in ${source}/ and the staging is as it was. Fix the cause, then close again.`
+      let back = false, unstaged = false;
+      try { renameSync(path.join(root, found.target), path.join(root, source)); back = true; } catch { /* named below */ }
+      if (back) {
+        try {
+          run(root, ['rm', '-r', '-q', '--cached', '--ignore-unmatch', '--', found.target]);
+          if (staged) execFileSync('git', ['update-index', '-z', '--index-info'], { cwd: root, input: staged, stdio: ['pipe', 'ignore', 'pipe'] });
+        } catch { unstaged = true; }
+      }
+      const where = back ? `Nothing was committed: the brief is back in ${source}/${unstaged ? ', but Git could not put its staging back: check git status' : ' and its staging is as it was'}. Fix the cause, then close again.`
         : `The brief is in ${found.target}/ and could not be moved back. Move it to ${source}/, check git status, then close again.`;
       throw new Error(`git commit failed. ${where}\n${String(error.stderr ?? error.message).trim()}`);
     }
@@ -525,22 +533,25 @@ function featureProblems(root, options, paths, git) {
   return { problems: found, elsewhere, attestation, folder, queuePath, queue, specs, recheck: status.recheck ?? [], deferred: status.deferred ?? [], namedTests: (preview?.namedFiles ?? []).filter(file => file.test) };
 }
 
-/** The findings of a review that did not pass, for a spec that the user accepted anyway. */
+/** The findings of a review that did not pass, for a spec that the user accepted anyway. Nothing records whether a later spec fixed one. */
 function acceptedFindings(root, spec) {
   try {
     const read = file => parseJson(readLocal(root, file), file);
     const review = spec.waiver?.review ?? (spec.ownerAcceptance && !spec.ownerAcceptance.legacy ? read(spec.ownerAcceptance.path).review : null);
     return (review ? read(review.path).findings ?? [] : []).filter(item => item?.class !== 'note' && item?.summary)
-      .map(item => `Not fixed: spec ${spec.id} ${item.id}: ${item.summary} | accepted by the user with the spec`);
+      .map(item => `Open at review: spec ${spec.id} ${item.id}: ${item.summary} | accepted by the user with the spec`);
   } catch { return []; }
 }
 
 /** Commit everything changed in the tree, when anything is. Returns the short hash or null. */
 function commitAll(root, message, refused) {
   if (!run(root, ['status', '--porcelain', '--untracked-files=all', '--', '.'])) return null;
-  run(root, ['add', '-A', '--', '.']);
-  try { run(root, ['commit', '-q', '-m', message]); }
-  catch (error) { throw new Error(`${String(error.stderr ?? error.message).trim()}\n${refused} Fix what the commit reports, stage any file you change, then run git commit -m ${shellQuote(message)}`); }
+  let added = false;
+  try { run(root, ['add', '-A', '--', '.']); added = true; run(root, ['commit', '-q', '-m', message]); }
+  catch (error) {
+    // Git can refuse before anything is staged too: another Git process holds the index, or the agent's sandbox keeps .git read-only.
+    throw new Error(`${String(error.stderr ?? error.message).trim()}\n${added ? refused : refused.replace(/ and staged|, and the records are staged/, '')} Fix what ${added ? 'the commit reports, stage any file you change' : 'Git reports, stage the changes (git add -A)'}, then run git commit -m ${shellQuote(message)}`);
+  }
   return run(root, ['rev-parse', '--short', 'HEAD']);
 }
 
@@ -560,9 +571,10 @@ export function closeFeature(argv) {
   notes.push(...readOnlyCommits(root, paths, queuePath));
   notes.push(...found.elsewhere);
   // A deferred follow-up never stops the close, so it comes first and says what was found, not only what was assumed.
-  const open = found.deferred.map(item => `Not fixed: spec ${item.specId} ${item.finding}: ${item.summary ?? 'its accepted report says what was found'} | ${item.assumption}`);
+  // The ledger cannot say that a finding from before a reopen was fixed since, so that line claims only the review.
+  const open = found.deferred.map(item => `${item.reopened ? 'Open at review' : 'Not fixed'}: spec ${item.specId} ${item.finding}: ${item.summary ?? 'its accepted report says what was found'} | ${item.assumption}`);
   open.push(...specs.flatMap(spec => acceptedFindings(root, spec)));
-  if (open.length) notes.unshift(...open, 'Tell the user each "Not fixed" line. Ask before the push if one is a security or data-loss risk.');
+  if (open.length) notes.unshift(...open, 'Tell the user each "Not fixed" line, and each "Open at review" line that no later spec fixed. Ask before the push if one is a security or data-loss risk.');
   const step = (name, action) => {
     try { return action(); } catch (error) {
       throw new Error(`the ${name} step failed after ${commits.length ? `commits ${commits.join(', ')}` : 'no commit'}: ${String(error.stderr ?? error.message).trim()}`);
@@ -590,12 +602,13 @@ export function closeFeature(argv) {
   });
   const gaps = [[specs.filter(spec => spec.ownerAcceptance), 'accepted by the user without a PASS review'], [specs.filter(spec => spec.waiver), 'done under the user\'s waiver without a PASS review']]
     .filter(([list]) => list.length).map(([list, how]) => `spec ${list.map(spec => spec.id).join(', ')} ${how}`);
-  if (found.deferred.length) gaps.push(`${found.deferred.length} ${found.deferred.length === 1 ? 'follow-up' : 'follow-ups'} not fixed`);
+  const kept = found.deferred.filter(item => !item.reopened).length;
+  if (kept) gaps.push(`${kept} ${kept === 1 ? 'follow-up' : 'follow-ups'} not fixed`);
   const count = `${specs.length} of ${specs.length} specs done${gaps.length ? ` (${gaps.join('; ')})` : ''}.`;
   if (held.length) throw new Hold([`Path: feature. ${count} Commits: ${commits.join(', ') || 'none'}. Held: nothing archived.`, ...held, ...notes].join('\n'));
   // The checks can take minutes: a file saved or written meanwhile is not Joycraft's, so the archive commit must not take it.
-  const meanwhile = run(root, ['status', '--porcelain', '--untracked-files=all', '--', '.']).split('\n').filter(Boolean);
-  if (meanwhile.length) throw new Refusal(`Close stopped before the archive: nothing was moved. These files changed while the checks ran: ${shortList(meanwhile.map(line => line.slice(3)))}. A check wrote them, or the user did: do not commit, stash or undo the user's work. Tell the user, and close again on a clean tree.`);
+  const meanwhile = [...new Set([...names(root, ['diff', 'HEAD', '--relative', '--no-renames', '--name-only', '-z']), ...names(root, ['ls-files', '-z', '--others', '--exclude-standard'])])];
+  if (meanwhile.length) throw new Refusal(`Close stopped before the archive: nothing was moved. These files changed while the checks ran: ${shortList(meanwhile)}. A check wrote them, or the user did: do not commit, stash or undo the user's work. Tell the user, and close again on a clean tree. If a promise's check writes a file on each run, let Git ignore that file or change the check.`);
   // The archive plan after the records step: copied evidence (receipts) is known only now. Refuse before the move.
   const late = step('archive check', () => ignoreProblem(root, archivedPaths(archiveFeature({ root, feature: path.posix.basename(folder), phase: 'session-end', attestation }).plan)));
   if (late) throw new Refusal(`Close stopped before the archive: nothing was moved${commits.length ? ` (commits ${commits.join(', ')} hold only the session-end records)` : ''}.\n- ${late}`);
@@ -604,13 +617,13 @@ export function closeFeature(argv) {
   });
   step('lease', () => { if (readLease(root, queue.feature)) release({ root, queuePath, session: options.session }); });
   const archived = step('archive', () => archiveFeature({ root, feature: path.posix.basename(folder), phase: 'session-end', attestation, apply: true }));
-  step('archive commit', () => {
+  try { step('archive commit', () => {
     const hash = commitAll(root, `docs: archive ${path.posix.basename(folder)}`, `The feature is already moved to ${archived.destination} and staged: do not close again.`);
     if (hash) commits.push(hash);
     // The commit must hold the archive's bytes, not only the deletion of the feature folder.
     const missing = uncommittedArchive(root, archived.destination);
     if (missing.length) throw new Error(`commit ${hash ?? 'HEAD'} does not hold the archive as it is on disk: ${missing.slice(0, 10).join(', ')}${missing.length > 10 ? ` and ${missing.length - 10} more` : ''}. Commit them in a new commit before anyone pulls`);
-  });
+  }); } catch (error) { throw new Error([error.message, ...notes].join('\n')); }
   for (const file of namedTests) notes.push(`Note: ${file.path}:${file.line} names ${folder}; if the test reads the folder, change the path to ${archived.destination}/feature, run it, and commit.`);
   if (archived.afterArchive && !archived.afterArchive.ok) notes.push(`Note: the after-archive hook failed (exit ${archived.afterArchive.exitCode}): ${archived.afterArchive.command}`);
   return [`Path: feature. ${count} Commits: ${commits.join(', ')}. Archive: ${archived.destination}.`, ...notes].join('\n');

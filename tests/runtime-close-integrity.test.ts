@@ -323,4 +323,48 @@ describe('close.mjs never commits an archive Git ignores (2.0 B3)', () => {
     expect(result.status, result.stderr).toBe(0);
     expect(git(root, 'ls-tree', '-r', '--name-only', 'HEAD')).toContain('docs/archive/trim/brief.md');
   });
+
+  it('[AC:r5-foreign-commit] a failed commit keeps what another session committed while the hook ran', () => {
+    const root = project();
+    const hook = join(root, '.git/hooks/pre-commit');
+    // The hook stands in for a second session in this checkout: once, it commits a file of its own, then refuses this commit.
+    put(hook, '#!/bin/sh\n[ -e .git/once ] && exit 0\ntouch .git/once\necho "export const b = 1;" > src/b.js\ngit add src/b.js\ngit commit -q --no-verify -m "feat: b" -- src/b.js\nexit 1\n');
+    execFileSync('chmod', ['+x', hook]);
+    put(join(root, 'docs/features/trim/brief.md'), brief('## Done when\n\n- Labels are trimmed. test: tests/ok.test.mjs'));
+    put(join(root, 'src/trim.js'), 'export {};\n');
+    git(root, 'add', 'src/trim.js', 'docs/features/trim/brief.md');
+    const failed = runClose(root, 'trim', '-m', 'fix: x');
+    expect(failed.status).toBe(1);
+    expect(git(root, 'log', '-1', '--format=%s')).toBe('feat: b');
+    expect(git(root, 'diff', '--cached', '--name-only').split('\n').sort()).toEqual(['docs/features/trim/brief.md', 'src/trim.js']);
+    const result = runClose(root, 'trim', '-m', 'fix: x');
+    expect(result.status, result.stderr).toBe(0);
+    expect(git(root, 'ls-tree', '-r', '--name-only', 'HEAD').split('\n')).toEqual(expect.arrayContaining(['src/b.js', 'src/trim.js', 'docs/archive/trim/brief.md']));
+    expect(git(root, 'status', '--porcelain')).toBe('');
+  });
+
+  it('[AC:r5-archive-names] uncommittedArchive names a changed file in full', async () => {
+    const root = project();
+    put(join(root, 'docs/archive/x/a.md'), 'old\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'archive');
+    put(join(root, 'docs/archive/x/a.md'), 'new\n');
+    const { uncommittedArchive } = await import(join(runtime, 'close.mjs'));
+    expect(uncommittedArchive(root, 'docs/archive/x')).toEqual(['docs/archive/x/a.md']);
+  });
+
+  it('[AC:r5-foreign-commit] in a subfolder project a failed commit puts the brief\'s own staging back, partly staged text too', () => {
+    const top = project();
+    const root = join(top, 'apps/web');
+    put(join(root, 'joycraft.yaml'), 'tests:\n  focused: node --test {files}\n');
+    put(join(root, 'tests/ok.test.mjs'), pass);
+    put(join(root, 'docs/features/trim/brief.md'), 'first draft\n');
+    git(top, 'add', '.');
+    put(join(root, 'docs/features/trim/brief.md'), brief('## Done when\n\n- Labels are trimmed. test: tests/ok.test.mjs'));
+    put(join(top, '.git/hooks/pre-commit'), '#!/bin/sh\nexit 1\n');
+    execFileSync('chmod', ['+x', join(top, '.git/hooks/pre-commit')]);
+    const before = git(top, 'ls-files', '-s');
+    const failed = runClose(root, 'trim', '-m', 'fix: x');
+    expect(failed.stderr).toContain('its staging is as it was');
+    expect(git(top, 'ls-files', '-s')).toBe(before);
+  });
 });

@@ -72,11 +72,11 @@ function answersReport(queue, entry) {
   return entry.report === undefined ? !spec?.reopened?.length : entry.report === spec?.acceptedReport?.sha256;
 }
 
-/** The deferred follow-ups of a ledger, latest entry per finding: { specId, finding, summary, assumption }. An entry from before 2.0 has no summary. */
-export function deferredFollowUps(entries) {
+/** The deferred follow-ups of a ledger, latest entry per finding: { specId, finding, summary, assumption }, with `reopened` for a finding of a report from before a reopen. An entry from before 2.0 has no summary. */
+export function deferredFollowUps(entries, queue) {
   const latest = new Map(entries.map(entry => [`${entry.spec}\u0000${entry.finding}\u0000${entry.report ?? ''}`, entry]));
   return [...latest.values()].filter(entry => entry.outcome === 'deferred' && nonempty(entry.assumption))
-    .map(entry => ({ specId: entry.spec, finding: entry.finding, ...(nonempty(entry.summary) ? { summary: entry.summary.trim() } : {}), assumption: entry.assumption.trim() }));
+    .map(entry => ({ specId: entry.spec, finding: entry.finding, ...(nonempty(entry.summary) ? { summary: entry.summary.trim() } : {}), assumption: entry.assumption.trim(), ...(answersReport(queue, entry) ? {} : { reopened: true }) }));
 }
 
 /** The follow-up findings of a done spec's accepted report. */
