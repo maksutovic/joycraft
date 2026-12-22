@@ -5,16 +5,18 @@ steps below for you; you never run them yourself. This page explains each step.
 
 ## 1. See the plan
 
-The agent runs `npx joycraft@latest init . --plan --json`. This changes nothing. It lists the files Joycraft would add and the lines it would add
-to `.gitignore` (`.joycraft/local/` and `.joycraft-backups/`).
+The agent asks which coding agents you use, then runs
+`npx joycraft@latest init . --harness claude,codex --plan --json` with your answer.
+This changes nothing. It lists the files Joycraft would add, the prompt hook it would
+add to your settings, and the lines it would add to `.gitignore` (`.joycraft/local/`
+and `.joycraft-backups/`).
 
 If the project has Joycraft 0.7, `init` and `update` print the migration plan and exit 1
 instead. See [Migrating from 0.7](migrating-from-0.7.md).
 
 ## 2. Install for your hosts
 
-The agent asks which coding agents you use, then runs
-`npx joycraft@latest init . --harness claude,codex --yes` with your answer.
+On your yes, the agent runs `npx joycraft@latest init . --harness claude,codex --yes`.
 `--harness` takes any of `claude`, `codex`, `pi`, `omp`, `copilot`, `opencode`, `antigravity`, comma
 separated. Without it, Joycraft reuses the hosts it recorded last time, or asks, with
 the host you are running inside as the default. `--harness` names every host to
@@ -29,8 +31,11 @@ asks for the same consent.
 | Codex, Pi, Oh My Pi, GitHub Copilot CLI, OpenCode | `.agents/skills/joycraft-*` | Trust the folder when the host asks |
 | All | The runtime in `.joycraft/` and `.joycraft/installation.json` | Commit them with your project |
 
-Joycraft installs no hooks and changes no host settings. Later, you can ask for
-one Claude Code hook, the gate hook: see
+On Claude Code and Codex, Joycraft adds one prompt hook, to `.claude/settings.json`
+or `.codex/hooks.json`. Your other settings stay. See
+[What Joycraft adds to your settings](../README.md#what-joycraft-adds-to-your-settings).
+In Codex, open `/hooks` once and trust it. Later, you can ask for a second Claude Code
+hook, the gate hook: see
 [The gates](../README.md#the-gates-no-spec-is-done-without-an-accepted-review).
 
 ### Antigravity review tiers
@@ -55,7 +60,7 @@ Ask your agent to set up the project with `joycraft-entry`. It writes a concise 
 
 On a **new or empty project**, it offers a **kickoff** first: you talk freely about what
 you want to build, it asks a few short rounds of questions, and it writes
-`docs/context/project.md` and a decision log. During kickoff it leaves the
+`joycraft/context/project.md` and a decision log. During kickoff it leaves the
 stack and files alone. The first outcome follows the rules in `AGENTS.md`.
 
 ## 4. The review loop's tools
@@ -80,14 +85,15 @@ Ask your agent; each has a prompt in [Prompts](prompts.md):
   block. Resolve ambiguous markers by hand. Review the plan before moving from
   1.x to 2.0, which uses the normal update command. If an update is interrupted, the agent
   puts the files back.
-- **Update checks.** Your agent checks for a new version during setup or feature entry,
-  at most once a day. It reads the version from npm, sends no project data, and asks
+- **Update checks.** Your agent checks for a new version at the start of a session. It
+  asks npm at most once a day. It reads the version from npm, sends no project data, and asks
   before it updates. Say "Turn off Joycraft update checks" to stop it.
 - **Check the install.** "Check my Joycraft install."
 - **Remove Joycraft.** "Remove Joycraft from this project." The agent removes the
   files listed in `.joycraft/installation.json` and then `.joycraft/`, after you see
-  the list. If the gates are on, it first removes Joycraft's gate hook from
-  `.claude/settings.json`. Your `AGENTS.md`, `CLAUDE.md`, `docs/` and `joycraft.yaml` stay.
+  the list. It first removes the prompt hook (the entry that names `route-hint.mjs`)
+  from `.claude/settings.json` and `.codex/hooks.json`, and the gate hook if it is on.
+  Your `AGENTS.md`, `CLAUDE.md`, project pages and `joycraft.yaml` stay.
 
 ## CLI reference
 
@@ -96,7 +102,8 @@ Your agent runs these. They are here for reference and for CI:
 | Command | Does |
 |---|---|
 | `npx joycraft@latest init . --harness claude,codex --yes` | Install |
-| `npx joycraft@latest update . --yes` | Update; backs up files you edited first |
+| `npx joycraft@latest update . --yes` | Update; backs up files you edited first. A new major version prints its plan and stops |
+| `npx joycraft@<version> update . --yes --major` | Update to a new major version, after you agreed to its plan |
 | `npx joycraft@latest update . --recover` | Put files back after an interrupted update |
 | `npx joycraft@latest doctor .` | Check the install |
 | `npx joycraft@latest update . --migrate --archive-custom --yes` | Move a 0.7 project to the current version |

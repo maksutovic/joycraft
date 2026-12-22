@@ -139,7 +139,8 @@ replace those consumer tests with another package installation.
 
 The update check installs the current npm `latest` into an empty consumer project
 with plain `init . --yes`, then runs the candidate's
-`update . --migrate --archive-custom --yes` on it. The consumer holds only files the
+`update . --migrate --archive-custom --yes --major` on it: the fixture gives the yes that
+a major version needs. The consumer holds only files the
 previous package generated, so archiving custom files changes nothing a user wrote.
 Real projects keep the default ownership-conflict check and need a person's review
 before an edited Joycraft file is replaced.

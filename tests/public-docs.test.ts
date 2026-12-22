@@ -30,7 +30,8 @@ describe('README.md — 1.0 prompt-first structure', () => {
 
   it('opens with a paste-into-your-agent install prompt that plans first', () => {
     expect(firstScreen).toMatch(/##\s+Install: paste this into your coding agent/);
-    expect(firstScreen).toContain('npx joycraft@latest init . --plan --json');
+    // The plan is for the hosts the user picked, so the agent asks for them first.
+    expect(firstScreen).toContain('npx joycraft@latest init . --harness <agents> --plan --json');
     expect(firstScreen.indexOf('--plan --json')).toBeLessThan(firstScreen.indexOf('--yes'));
   });
 
@@ -64,7 +65,8 @@ describe('1.0 guides', () => {
       expect(block).toMatch(/Do not (commit|post)/);
       expect(block).toMatch(/API keys/);
     }
-    expect(prompts.indexOf('--plan --json')).toBeLessThan(prompts.indexOf('init . --harness'));
+    expect(prompts.indexOf('--plan --json')).toBeGreaterThan(-1);
+    expect(prompts.indexOf('--plan --json')).toBeLessThan(prompts.indexOf('--yes'));
   });
 
   it("the migration guide's kept list matches the migration code", async () => {

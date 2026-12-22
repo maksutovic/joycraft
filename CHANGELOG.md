@@ -30,7 +30,7 @@ archive readiness.
   review specs before implementation, review a spec's change, and judge UI
   tournaments. Set it in `joycraft.yaml` under `council:`: members, each stage
   `off`, `high-risk` or `always`, and the number of failed reviews after which
-  the council runs (default 3). It is off until you add members. Setup offers
+  the council runs (default 2). It is off until you add members. Setup offers
   it once, with the CLIs it found.
 - **Spec review against your own rules.** The council checks a spec against the
   design rules your project states, not against general practice, so an

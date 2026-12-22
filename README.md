@@ -4,12 +4,16 @@
   <img src="docs/joycraft-banner.png" alt="Joycraft, the craft of AI development" width="700" />
 </p>
 
-Joycraft keeps project knowledge available to your coding agent across sessions.
-For everyday work, the agent uses that context and its normal tools. For larger
-changes, Joycraft tracks a queue and asks a second agent to check each step.
+Joycraft runs the life of your project's work, so your coding agent does not have to
+remember it. The agent does the thinking. Small scripts in your repository keep the
+state, and refuse a step that has no proof.
 
-**Upgrading from 1.x?** Joycraft 2.0 changes how everyday work runs. Read
-[what changes for 1.x projects](CHANGELOG.md#what-changes-for-1x-projects)
+- **Everyday work stays native.** The agent reads the project's context and works.
+- **Larger changes go through a queue.** A script marks a spec done only with a check
+  run at that commit and a second agent's review, not on the agent's word.
+- **Finished work leaves the way.** It is archived; its decisions stay in the context.
+
+**Upgrading from 1.x?** Read [what changes](CHANGELOG.md#what-changes-for-1x-projects)
 before you agree to the update; it shows its plan and waits for your yes.
 
 ## Install: paste this into your coding agent
@@ -19,10 +23,11 @@ Copilot CLI, OpenCode or Antigravity) and paste:
 
 ```text
 Install Joycraft in this project.
-1. Run `npx joycraft@latest init . --plan --json`. Show me the files it will add in a short table. Do not change anything yet.
-2. Ask me which coding agents I use in this project (default: you). Then run
-   `npx joycraft@latest init . --harness <agents> --yes`.
+1. Ask me which coding agents I use in this project (default: you). Then run
+   `npx joycraft@latest init . --harness <agents> --plan --json`. Show me the files and
+   settings it will add in a short table. Do not change anything yet.
    If it finds Joycraft 0.7, stop and show me its migration plan.
+2. On my yes, run the same command with `--yes` in place of `--plan --json`.
 3. Use the joycraft-entry skill to set up Joycraft's context map. Read the project's
    docs, interview me about what the repo cannot tell you, then show me the
    AGENTS.md and CLAUDE.md changes on a page before you write them. If the project
@@ -35,10 +40,8 @@ Do not commit, publish, or ask me for API keys.
 ```
 
 **Upgrading from 0.7?** Nothing changes until you choose. Paste the
-[upgrade prompt](docs/prompts.md#upgrade-from-07): your agent shows you the migration
-plan and waits for your yes. To stay on 0.7, paste the
-[stay on 0.7 prompt](docs/prompts.md#stay-on-07). More:
-[Migrating from 0.7](docs/migrating-from-0.7.md).
+[upgrade prompt](docs/prompts.md#upgrade-from-07) to see the plan, or the
+[stay on 0.7 prompt](docs/prompts.md#stay-on-07). See [Migrating from 0.7](docs/migrating-from-0.7.md).
 
 ## How to use it
 
@@ -46,8 +49,8 @@ Once your agent sets up the context map, talk to it as usual.
 
 - **Ask a question or request a local, reversible edit.** The agent reads the relevant
   pages and uses its usual tools. It runs a focused check for changes. Unless your
-  rules say otherwise, there is no Joycraft brief, commit or close. The daily update
-  check still runs at session start.
+  rules say otherwise, there is no Joycraft brief, commit or close. The agent still
+  runs the update check at session start.
 - **Ask for a recorded small job** to keep a brief, checks and a close record for an
   eligible one-session change. This also covers an existing small-job brief.
   Closing commits the work, so the agent needs permission.
@@ -57,11 +60,15 @@ Once your agent sets up the context map, talk to it as usual.
 - **The agent asks first** before it changes a live database, deploy or external
   API that it did not create for the task.
 
-These routes were measured with strong models: Opus 5.5, Fable 5.2 and Codex Astra.
-Smaller models, such as Sonnet, send sensitive changes to the full workflow less
-reliably. On the same real tasks, 2.0 used fewer tokens than 1.14.3 on all three
-hosts measured (Claude Code, Codex and Antigravity). On Codex it used 34% fewer
-(95% CI: 27% to 39% fewer).
+We measured these routes with strong models. With Claude Opus 5.6, 36 of 36 sensitive
+requests went to the full workflow, and with Codex Astra 12 of 12. Smaller models are
+less reliable. The route is guidance: in 15 of the 36 Opus runs the agent edited a local
+file before it asked. None of those edits was committed or deployed.
+
+Joycraft costs tokens. In paired tests on an earlier 2.0 build, everyday tasks used
+about 31% more tokens than Claude Code alone (95% CI: 8% to 38%) and about 9% more than
+Codex alone (3% to 17%). That is less than 1.14.3 used on the same tasks: 17% less on
+Claude Code and 34% less on Codex.
 
 For a feature the steps are as follows.
 
@@ -84,13 +91,13 @@ You do not need to call the Joycraft skills by name. Describe the work and the a
 picks the right step.
 
 On a new, empty project, the agent first asks what you want to build. It writes your
-answers to `docs/context/project.md`. It does not choose a stack or write app code at
+answers to `joycraft/context/project.md`. It does not choose a stack or write app code at
 this step.
 
 ## The context map: your project's memory
 
 `AGENTS.md` holds a short context map. Each line links one project document and
-says when to read it. The documents live in `docs/context/`: what the project is,
+says when to read it. The documents live in `joycraft/context/`: what the project is,
 who it is for, the decisions you made and why. Before each piece of work, the agent
 uses the map to find the documents and the code that apply.
 
@@ -110,7 +117,7 @@ The map grows with the project:
 - **The map says what is true now.** A changed fact is rewritten in place. The
   reason goes to the decision log and old versions stay in Git and the archive, so
   a fresh session reads the current state instead of replaying history.
-- **Finished work becomes history.** A completed feature moves to `docs/archive/`.
+- **Finished work becomes history.** A completed feature moves to `joycraft/archive/`.
   The agent can check it later to catch a regression.
 - **Mistakes become lessons.** When the checking agent fails a spec, the cause can
   become a short note for the next agent.
@@ -123,19 +130,23 @@ a whiteboard or a screenshot. It puts each fact in its home, keeps the map right
 shows you the change first. This gives the
 agent both views: the whole project and the detail of the current step.
 
-### What in `docs/` is current
+### Which pages are current
 
-- **`docs/context/` is current.** It holds what the project is and the decisions you
+New projects keep Joycraft's pages in `joycraft/`. A project set up with 1.x keeps them
+in `docs/` until you agree to move them. `joycraft.yaml` names the folders in use.
+
+- **`joycraft/context/` is current.** It holds what the project is and the decisions you
   made. The agent keeps it up to date.
-- **`docs/features/` is working material.** Briefs and specs record the plan for one
+- **`joycraft/features/` is working material.** Briefs and specs record the plan for one
   piece of work. They can be out of date while the work runs. The spec queue
   (`.joycraft-spec-queue.json`) is the status of record, not the text.
-- **`docs/archive/` is history.** Finished features move there.
+- **`joycraft/archive/` is history.** Finished features move there.
 
 **Your wiki.** Joycraft works with the wiki you already keep. Tell your agent where
 it is: the agent links it from the context map and can update it each time a
-feature is archived. In doc audits, `docs/features/` and `docs/archive/` are
-working material and history, not current knowledge. A built-in wiki is under
+feature is archived. In doc audits, the features and archive folders are
+working material and history, not current knowledge. If people write the wiki by hand,
+say so: Joycraft records it as read-only, and then reads it and never edits it. A built-in wiki is under
 consideration ([decision D6](docs/context/decision-log.md)).
 
 ```text
@@ -152,7 +163,7 @@ Joycraft works with no settings. To change one, say what you want:
 Change these Joycraft settings, and show me the change before you write it:
 - Keep Joycraft's briefs and specs in working/features, and finished features in working/archive.
 - Whenever a feature is archived, run our wiki sync script.
-- The page docs/context/auction-rules.md describes src/auction. Flag it when that code changes.
+- The page joycraft/context/auction-rules.md describes src/auction. Flag it when that code changes.
 - On Antigravity, escalate reviews on src/payments/** to deep review (or always use deep reviews).
 Do not commit, publish, or ask me for API keys.
 ```
@@ -174,7 +185,7 @@ anything:
   session removed, and new working docs piling up. It fixes only the lines a finding
   names, checks the fix, and commits it as one tidy commit. Say "tidy now" to run it
   mid-session.
-- **Promises.** When `docs/context/promises.md` lists guarantees your project keeps,
+- **Promises.** When `joycraft/context/promises.md` lists guarantees your project keeps,
   each with one check, session end runs every check before the PR. A broken one holds
   the PR: the agent asks you to fix it, change or remove the promise, or open the PR
   anyway. Ask the agent to add a promise when a guarantee has no check in your tests.
@@ -301,8 +312,9 @@ You can start a queue and leave. The agent asks its questions before the queue
 starts. Work stops only for an answer that must come from you or for a broken
 project. A broken tool that the agent cannot repair holds its spec, not the queue.
 After each review, the agent fixes each follow-up that is inside your brief's
-intent with a new spec in the same queue, without asking. Only a follow-up that
-changes scope or has no safe default waits for you as a question at session end.
+intent with a new spec in the same queue, without asking. It records one outside the
+spec, with its assumption, and tells you at session end. Only a security or data-loss
+risk with no safe default waits for you as a question.
 You do not run a command at any step.
 
 **Before the queue starts.** The agent checks each spec for gaps that a program can
@@ -524,14 +536,28 @@ project:
 
 - Skills in `.claude/skills/` (Claude Code) or `.agents/skills/` (all other agents)
 - Scripts and templates in `.joycraft/`
-- Project notes in `AGENTS.md`, `CLAUDE.md` and `docs/`. These are yours: Joycraft
-  adds to them and never removes them.
+- Project notes in `AGENTS.md`, `CLAUDE.md` and `joycraft/`. These are yours. In
+  `AGENTS.md`, only the text between Joycraft's two markers is Joycraft's: an update
+  rewrites it, after a backup.
+- One prompt hook in `.claude/settings.json` (Claude Code) and `.codex/hooks.json`
+  (Codex). See [What Joycraft adds to your settings](#what-joycraft-adds-to-your-settings).
 
-All of it lives in your repository. Joycraft collects no data and does not call an AI
-model itself. Its only network use is the version check below. Joycraft adds no
-agent hooks and changes no agent settings, except the gate hook that you turn on
-([The gates](#the-gates-no-spec-is-done-without-an-accepted-review)). A command
+All of it lives in your repository. Joycraft collects no data. By default its only
+network use is the version check below. If you turn on the council, Joycraft starts the
+model CLIs that you chose, and they send the review material to their vendors. A command
 after an archive runs only if you asked for one.
+
+### What Joycraft adds to your settings
+
+On Claude Code and Codex, install and update add one prompt hook. It runs a local
+script on each prompt. When the prompt names a sensitive area, such as payments or a
+data migration, the script adds one line for the agent that points to the full
+workflow. It blocks nothing, sends nothing and writes nothing. The plan shows this
+change before your yes. Codex runs it only after you trust it in `/hooks`.
+
+To remove it, delete the entry that names `route-hint.mjs`. An update does not put it
+back. The gate hook is separate, and is off until you turn it on
+([The gates](#the-gates-no-spec-is-done-without-an-accepted-review)).
 
 ## Updates
 
@@ -540,7 +566,7 @@ An approved update backs up a changed, marked Joycraft block in `AGENTS.md`
 before replacing it. Your rules and map remain. Resolve ambiguous markers by
 hand. No legacy migration flag is needed for 1.x.
 
-At setup or feature entry, your agent checks npm for a newer Joycraft at most
+At the start of a session, your agent checks for a newer Joycraft. It asks npm at most
 once a day. The check sends no project data. For a new patch or minor release, the agent
 ends its reply with one line that says so, and does not repeat it for 7 days. For a
 migration, it lists each release since yours and asks: update now, not now, or

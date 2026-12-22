@@ -35,9 +35,9 @@ code.
 
 ```yaml
 paths:
-  features: docs/features   # one folder per feature: <features>/<slug>/
-  archive: docs/archive     # archived features: <archive>/<slug>/
-  context: docs/context     # current project knowledge
+  features: joycraft/features   # one folder per feature: <features>/<slug>/
+  archive: joycraft/archive     # archived features: <archive>/<slug>/
+  context: joycraft/context     # current project knowledge
 ```
 
 The three folders are project-relative and different from each other.
@@ -93,13 +93,16 @@ internal.
 Spec statuses: `todo`, `in-review`, `done`.
 
 `in-review` means the work is built and waits for independent review. `done`
-means review accepted it.
+means a review accepted it, or the owner accepted or waived it. The acceptance record
+in the spec entry says which.
 
 ### Archive: `<paths.archive>/<slug>/`
 
-When a feature closes, its whole folder moves from `<paths.features>/<slug>/`
-to `<paths.archive>/<slug>/`, with the same files. A feature that the full
-workflow archived also has `archive-replay.json` there. A feature folder never
+When a small job closes, its folder moves from `<paths.features>/<slug>/` to
+`<paths.archive>/<slug>/`, with the same files. When the full workflow archives a
+feature, its files are in `<paths.archive>/<slug>/feature/`, and
+`archive-replay.json` is beside that folder. The archive folder name can start with a
+date. A feature folder never
 exists in both places.
 
 ### `.joycraft/installation.json`

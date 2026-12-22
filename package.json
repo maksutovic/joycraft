@@ -12,7 +12,7 @@
   ],
   "joycraft": {
     "release": "2.0.0",
-    "summary": "Keep context for everyday edits without a required brief. Ask for a recorded job or use a reviewed queue with live execution checks and handoff warnings.",
+    "summary": "Everyday edits need no brief; sensitive and larger work goes to a reviewed queue. Adds a prompt hook on Claude Code and Codex, a joycraft/ folder for new projects (yours stay), read-only folders, an optional council, and a yes before any major update.",
     "autoSafeEligible": false
   },
   "scripts": {

@@ -10,10 +10,11 @@ yourself. Your agent runs them.
 
 ```text
 Install Joycraft in this project.
-1. Run `npx joycraft@latest init . --plan --json`. Show me the files it will add in a short table. Do not change anything yet.
-2. Ask me which coding agents I use in this project (default: you). Then run
-   `npx joycraft@latest init . --harness <agents> --yes`.
+1. Ask me which coding agents I use in this project (default: you). Then run
+   `npx joycraft@latest init . --harness <agents> --plan --json`. Show me the files and
+   settings it will add in a short table. Do not change anything yet.
    If it finds Joycraft 0.7, stop and show me its migration plan.
+2. On my yes, run the same command with `--yes` in place of `--plan --json`.
 3. Use the joycraft-entry skill to set up Joycraft's context map. Read the project's
    docs, interview me about what the repo cannot tell you, then show me the
    AGENTS.md and CLAUDE.md changes on a page before you write them. If the project
@@ -93,7 +94,7 @@ Joycraft works with no settings. Say what you want and the agent edits
 Change these Joycraft settings, and show me the change before you write it:
 - Keep Joycraft's briefs and specs in working/features, and finished features in working/archive.
 - Whenever a feature is archived, run our wiki sync script.
-- The page docs/context/auction-rules.md describes src/auction. Flag it when that code changes.
+- The page joycraft/context/auction-rules.md describes src/auction. Flag it when that code changes.
 - On Antigravity, escalate reviews on src/payments/** to deep review (or always use deep reviews).
 Do not commit, publish, or ask me for API keys.
 ```

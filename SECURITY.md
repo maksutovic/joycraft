@@ -13,15 +13,25 @@ files. It never runs your code: no build, test, lint or install of your project.
   `Cargo.toml`, `go.mod` and others), your `AGENTS.md` and `CLAUDE.md`, and its
   own install manifest.
 - It **writes** skills to `.claude/skills/` or `.agents/skills/`, scripts and
-  templates to `.joycraft/`, and adds lines to `AGENTS.md`, `CLAUDE.md`,
-  `.gitignore` and `.gitattributes`. It never removes your lines from those files.
+  templates to `.joycraft/`, the folder names to `joycraft.yaml`, and lines to
+  `.gitignore`. On Claude Code and Codex it adds one prompt hook to
+  `.claude/settings.json` or `.codex/hooks.json`. Your agent, not the CLI, adds the
+  context map to `AGENTS.md` and `CLAUDE.md`, after your yes.
+- In `AGENTS.md`, the text between Joycraft's two markers is Joycraft's. An update
+  rewrites it after a backup, and names each line of yours that it removes there. It
+  does not change the text outside the markers.
 - It **overwrites nothing of yours.** `init` and `update` show a plan first and
   apply only with `--yes`. When `update` replaces a Joycraft file that you
   edited, it saves your copy under `.joycraft-backups/` first. `rollback` undoes
-  a 0.7 → 1.0 migration from its backup.
+  a migration from 0.7 from its backup.
 - Its only runtime dependency is
-  [commander](https://www.npmjs.com/package/commander). Its only network use is
-  the npm version check, at most once a day, which sends no project data.
+  [commander](https://www.npmjs.com/package/commander). By default its only network
+  use is the npm version check, at most once a day, which sends no project data.
+  A decision page with a diagram loads one Mermaid script from cdnjs in your browser.
+- **The council is off by default.** If you turn it on, it starts the model CLIs you
+  chose (Claude Code, Codex or Antigravity). They send the review material, which
+  includes project files, to their vendors under your own accounts.
+@@COUNCIL@@
 
 The installed scripts in `.joycraft/runtime/` run when your agent calls them.
 They run the commands the agent passes (for example your test command through
@@ -41,8 +51,11 @@ agent's own permission model.
   each spec. A spec is done only with an accepted review or your explicit
   acceptance.
 - **The gate hook.** On Claude Code you can turn on one Stop hook that stops
-  the agent while a spec is not accepted. Joycraft adds no other hook and
-  changes no agent setting.
+  the agent while a spec is not accepted.
+- **The prompt hook.** On Claude Code and Codex, a local script reads each prompt and
+  adds one line for the agent when the prompt names a sensitive area. It blocks
+  nothing, sends nothing and writes nothing. Delete the entry that names
+  `route-hint.mjs` to turn it off; an update does not put it back.
 - **Git authority is yours.** The agent pushes only where your project permits
   it, and Joycraft never merges for you.
 - **Permission modes.** You do not need `--dangerously-skip-permissions` to run
@@ -53,8 +66,8 @@ agent's own permission model.
 
 ## Your AI tool's own safety model
 
-Joycraft runs inside Claude Code, Codex, Pi, Oh My Pi, GitHub Copilot CLI or
-OpenCode. Each has its own permission and sandbox model, and that model is the
+Joycraft runs inside Claude Code, Codex, Pi, Oh My Pi, GitHub Copilot CLI, OpenCode or
+Antigravity. Each has its own permission and sandbox model, and that model is the
 layer that enforces. Read your tool's documentation for what it blocks:
 
 - Claude Code — https://code.claude.com/docs
