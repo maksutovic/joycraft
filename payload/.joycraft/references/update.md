@@ -1,8 +1,8 @@
 # Updates
 
 `node .joycraft/runtime/update-check.mjs check` tells you if a newer Joycraft
-exists. It reads npm once a day at most, sends no project data, and stops after
-two seconds. If it prints nothing, say nothing and continue.
+exists. It reads npm daily (hourly after a failure), sends no project data, and stops
+after two seconds. If it prints nothing, say nothing and continue.
 
 If it prints one line, end your next reply with that line, however short or
 off-topic. Do not ask anything. It stays quiet about that version for seven days.

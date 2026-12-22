@@ -82,19 +82,20 @@ Ask your agent; each has a prompt in [Prompts](prompts.md):
   replaced. An edited one is copied to `.joycraft-backups/update-<time>/` first. A file
   outside the install stays yours, except what the plan lists: Joycraft's marked block
   in `AGENTS.md`, its one prompt hook in `.claude/settings.json` and `.codex/hooks.json`,
-  the folder names in `joycraft.yaml`, and its lines in `.gitignore`. An update backs up that file before rewriting a single intact
-  block. Resolve ambiguous markers by hand. Review the plan before moving from
+  the folder names in `joycraft.yaml`, and its lines in `.gitignore`. An update backs up `AGENTS.md` before rewriting a single
+  intact block. Resolve ambiguous markers by hand. Review the plan before moving from
   1.x to 2.0, which uses the normal update command. If an update is interrupted, the agent
   puts the files back.
 - **Update checks.** Your agent checks for a new version at the start of a session. It
-  asks npm at most once a day. It reads the version from npm, sends no project data, and asks
+  asks npm once a day, and again after an hour when the request fails. It reads the version from npm, sends no project data, and asks
   before it updates. Say "Turn off Joycraft update checks" to stop it.
 - **Check the install.** "Check my Joycraft install."
 - **Remove Joycraft.** "Remove Joycraft from this project." The agent removes the
   files listed in `.joycraft/installation.json` and then `.joycraft/`, after you see
   the list. It first removes the prompt hook (the entry that names `route-hint.mjs`)
   from `.claude/settings.json` and `.codex/hooks.json`, and the gate hook if it is on.
-  Your `AGENTS.md`, `CLAUDE.md`, project pages and `joycraft.yaml` stay.
+  Your `AGENTS.md`, `CLAUDE.md`, project pages, `joycraft.yaml`, `.gitignore` lines and
+  `.joycraft-backups/` stay.
 
 ## CLI reference
 

@@ -118,17 +118,17 @@ archive readiness.
   commit or later. Every other log the observation cites needs a footer at that
   commit or later too; the refusal names the receipt. Receipts captured without
   a footer must be run again. For a spec that is not done, each footer needs a
-  `revision`. A failed and a passed run of one command on the same code are
+  `revision`. A report that cites both a failed and a passed run of one command on the same code is
   refused, unless the failed run is the deliberate one (`--patch`).
 - An open-queue line and the major stop say that a user who already said to
   update now is not asked again. `doctor` says when the entry files are not
-  wired up instead of a plain `ok`, and names `entry-check.mjs`.
+  wired up instead of a plain `ok`, and names `wiring.mjs`.
 - The `AGENTS.md` block adds one line: get the user's yes before changing a live
   database, deploy or external API the agent did not create. Update, init and
   doctor report loose 1.x Joycraft lines as not wired up, and the agent that ran
   the update replaces them with the block as part of the approved update.
-- GitHub Copilot CLI can start Joycraft's subagents: with Copilot installed, the
-  agent files leave out `model: inherit`. On Antigravity, the queue coordinator
+- GitHub Copilot CLI can start Joycraft's subagents when Claude Code is installed too: the
+  agent files then leave out `model: inherit`. On Antigravity, the queue coordinator
   waits for each subagent's reply.
   A headless `agy` queue needs a long timeout: a 2-spec queue took about
   13 minutes in trials.
@@ -141,7 +141,7 @@ archive readiness.
   cannot be edited. The message names what to change.
 - Files that are not UTF-8 are edited without a change to your other bytes, or left
   alone with a message.
-- Closing a feature prints each reviewer finding that was not fixed, in full, and
+- Closing a feature prints each deferred reviewer finding in full, and
   counts them in its first line. It names specs accepted without a PASS review.
 - A changed review report in another feature is a note at close, not a stop. A report
   whose only change is Windows line endings still counts as accepted.
@@ -205,7 +205,9 @@ archive readiness.
   it in `paths.readOnly`. Setup creates `project.md` only when `AGENTS.md` or a
   read-only page does not already state the project's purpose.
 - To go back, take `paths.readOnly` and any `council:` section out of
-  `joycraft.yaml`, because the 1.14.3 scripts stop on them. Then run
+  `joycraft.yaml`, because the 1.14.3 scripts stop on them. They also stop on a `deferred` entry in the
+  `follow-ups.json` of an open feature: close the feature first. With a customized 0.7
+  skill kept by `--keep-custom`, move that skill away first. Then run
   `npx joycraft@1.14.3 update . --yes`. The entry that names `route-hint.mjs` in your
   settings does nothing after that; you can delete it. 1.x receives no more releases.
   In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses

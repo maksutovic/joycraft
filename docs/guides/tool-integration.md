@@ -17,8 +17,8 @@ code.
 
 - **Read folder paths from `joycraft.yaml`.** Never assume `docs/features`.
   New installs write `paths.features`, `paths.archive` and `paths.context`
-  explicitly. When the file or a key is missing, the fallback is
-  `defaults.paths` in `.joycraft/runtime/config.mjs`.
+  explicitly. When the file or a key is missing, the folders depend on
+  the project (a 1.x project keeps `docs/`), so ask the runtime:
   `node .joycraft/runtime/config.mjs` prints the active settings as JSON.
 - **Start each script with an absolute path to Node** (for example the output
   of `which node`, or `process.execPath` when your host is Node). Some hosts

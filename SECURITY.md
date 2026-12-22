@@ -26,7 +26,8 @@ files. It never runs your code: no build, test, lint or install of your project.
   a migration from 0.7 from its backup.
 - Its only runtime dependency is
   [commander](https://www.npmjs.com/package/commander). By default its only network
-  use is the npm version check, at most once a day, which sends no project data.
+  use is the npm version check, once a day (again after an hour when it fails), which
+  sends no project data.
   A decision page with a diagram loads one Mermaid script from cdnjs in your browser.
 - **The council is off by default.** If you turn it on, it starts the model CLIs you
   chose (Claude Code, Codex or Antigravity). They send the review material, which

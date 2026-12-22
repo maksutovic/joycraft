@@ -61,7 +61,7 @@ Once your agent sets up the context map, talk to it as usual.
 - **The agent asks first** before it changes a live database, deploy or external
   API that it did not create for the task, unless your project's rules say otherwise.
 
-We measured the first step of that route: does a sensitive request open Joycraft's entry
+We measured the first step of that route on a 2.0 release candidate: does a sensitive request open Joycraft's entry
 skill? With Claude Opus 5.6 it did in 18 of 18 runs, and with Codex Astra in 12 of 12.
 Smaller models are less reliable. The route is guidance, not a lock: 7 of the 18 Opus runs
 and 4 of the 12 Codex runs also left a local edit, and one committed to a local branch
@@ -71,7 +71,12 @@ better than those of the same model alone.
 Joycraft costs tokens. In paired tests on an earlier 2.0 build, everyday tasks used
 about 31% more tokens than Claude Code alone (95% CI: 8% to 38%) and about 9% more than
 Codex alone (3% to 17%). That is less than 1.14.3 used on the same tasks: 17% less on
-Claude Code and 34% less on Codex.
+Claude Code and 34% less on Codex. Cached input is not counted.
+
+Work that keeps decisions or runs a queue costs more. In small trials on a later build,
+short sessions that state a project rule cost $0.58 on Claude Code against $0.40 without
+Joycraft, and a three-part job $2.83 against $1.03. On Codex they used about 3 and 6 times
+the new tokens.
 
 For a feature the steps are as follows.
 
@@ -130,9 +135,9 @@ The map grows with the project:
 
 You can feed it too. Say "add this to the project context", "remove that rule" or
 "what does the map say about billing", or give your agent meeting notes, a photo of
-a whiteboard or a screenshot. It puts each fact in its home, keeps the map right, and
-shows you the change first. This gives the
-agent both views: the whole project and the detail of the current step.
+a whiteboard or a screenshot. It puts each fact in its home and
+keeps the map right. It writes a decision or rule you state at once and says where. For
+notes, photos and screenshots it shows you the change first. This gives the agent both views: the whole project and the detail of the current step.
 
 ### Which pages are current
 
@@ -174,7 +179,8 @@ Do not commit, publish, or ask me for API keys.
 
 The agent writes the change to `joycraft.yaml` at the project root, shows it to you
 first, and checks it. Ask "What are my Joycraft settings?" to see what is in effect.
-The file is yours: Joycraft changes it only when you ask. If a command run after an
+The file is yours: Joycraft changes it only when you ask, or when an update you approved
+adds its folder names. If a command run after an
 archive fails, the archive still counts as done.
 
 ### Keeping the workspace clean
@@ -414,7 +420,7 @@ intact and does not prevent archiving.
 
 ### The gates: no spec is done without an accepted review
 
-Joycraft's rule is that only an accepted review completes a spec. Without the
+Joycraft's rule is that only an accepted review, or your own acceptance, completes a spec. Without the
 gates, this rule is an instruction in a skill. An agent can forget the rule or skip
 it, for example late in a long session. The gates make the rule a check.
 
@@ -603,13 +609,13 @@ Do not commit, publish, or ask me for API keys.
 | Codex | `.agents/skills/` | Yes |
 | Pi | `.agents/skills/` | Yes |
 | Oh My Pi | `.agents/skills/` | Yes |
-| GitHub Copilot CLI | `.agents/skills/` | Installs; full run not tested yet |
+| GitHub Copilot CLI | `.agents/skills/` | Installs; the one full run, on an early 2.0 build, did not pass |
 | OpenCode | `.agents/skills/` | Yes |
 | Antigravity | `.agents/skills/`, `.agents/agents/` | Yes |
 
 "Tested" means: we installed Joycraft in a test project, one agent built a spec, and
-a second, separate agent checked it and passed it. The final 2.0 build was run on Claude
-Code, Codex and Antigravity; the other hosts were last run on earlier 2.0 builds.
+a second, separate agent checked it and passed it. Those runs used 2.0 release
+candidates, not the final build. Pi, Oh My Pi and OpenCode were last run on an early one.
 
 Building a tool or an editor plugin that reads a Joycraft project? Use the stable
 files and JSON commands in [For tool and plugin authors](docs/guides/tool-integration.md).
