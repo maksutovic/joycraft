@@ -263,6 +263,8 @@ describe('council isolation per host', () => {
 // Real sandbox-exec canaries. Skipped where macOS cannot start a sandbox (Linux, or a sandboxed host).
 const canStart = process.platform === 'darwin' && spawnSync('/usr/bin/sandbox-exec', ['-p', '(version 1)(allow default)', '/usr/bin/true']).status === 0;
 
+it.runIf(process.env.JOYCRAFT_REQUIRE_SANDBOX)('the sandbox starts on the machine that must test it', () => { expect(canStart).toBe(true); });
+
 describe.runIf(canStart)('the member sandbox, for real', () => {
   async function jail(options: Record<string, unknown> = {}) {
     const { sandboxProfile } = await import(councilPath);
@@ -354,6 +356,48 @@ describe('council secrets', () => {
     expect(diff).not.toContain('LEAK');
     expect(result.leftOut).toEqual(['.dev.vars', '.env.production', 'old.tfvars', 'settings.txt']);
     expect(readFileSync(join(tmp, 'work/codex/TASK.md'), 'utf8')).toContain('Left out of changes.diff because they may hold secrets: .dev.vars');
+  });
+
+  it('[AC:r3-secrets] knows the other common secret names, and lets ordinary files through', async () => {
+    const { isSecret } = await import(councilPath);
+    for (const file of ['deploy/prod.env', 'app.env', 'docker/db.env', '.env-prod', '.env_local', 'env.production', '.flaskenv', '.cursor/mcp.json', '.vscode/mcp.json', '.codex/config.toml', 'secrets/stripe.txt', 'config/secrets/db.yml',
+      'kubeconfig', 'prod.kubeconfig', 'local.settings.json', '.claude/settings.local.json', 'gcp-service-account-prod.json', 'firebase-adminsdk-x1.json', 'app-firebase-adminsdk-x1.json', 'team.kdbx', '_netrc', '.vault-token', '.vault_pass']) expect(isSecret(file), file).toBe(true);
+    for (const file of ['tokens.json', 'design/tokens.json', 'src/env.ts', 'src/env.d.ts', 'src/secrets/index.ts', 'docs/secrets.md', '.claude/settings.json', 'src/environment.json', 'config.toml', 'src/mcp.ts', 'deploy/prod.env.example']) expect(isSecret(file), file).toBe(false);
+  });
+
+  it('[AC:r3-diff] a submodule diff stays short, and new untracked files are named in the plan and the task', async () => {
+    const { prepare, safeDiff } = await import(councilPath);
+    const root = project();
+    const git = (cwd: string, ...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t.t', '-c', 'protocol.file.allow=always', ...args], { cwd, stdio: 'pipe' });
+    const lib = temp('jc-council-lib-');
+    git(lib, 'init', '-q'); put(join(lib, '.env'), 'A=1\n'); git(lib, 'add', '-Af'); git(lib, 'commit', '-qm', 'one');
+    git(root, 'submodule', '--quiet', 'add', lib, 'lib'); git(root, 'add', '-A'); git(root, 'commit', '-qm', 'base');
+    git(root, 'config', 'diff.submodule', 'diff');
+    put(join(root, 'lib/.env'), 'A=LEAK\n'); git(join(root, 'lib'), 'commit', '-qam', 'two');
+    put(join(root, 'src/new.ts'), 'x\n'); put(join(root, 'src/given.ts'), 'x\n');
+    expect(safeDiff(root, 'HEAD').diff.toString()).toMatch(/Subproject commit/);
+    expect(safeDiff(root, 'HEAD').diff.toString()).not.toContain('LEAK');
+    const result = prepare({ root, stage: 'code', files: ['src/given.ts'], diffBase: 'HEAD', host: 'claude', env: { PATH: `${fakeBin()}:${process.env.PATH}` }, ...darwin });
+    const { tmp } = JSON.parse(readFileSync(join(root, result.runDir, 'run.json'), 'utf8'));
+    dirs.push(tmp);
+    expect(result.plan.at(-1)).toMatch(/Not in the packet: 1 new file\(s\) that Git does not track yet: src\/new\.ts/);
+    expect(readFileSync(join(tmp, 'packet/TASK.md'), 'utf8')).toContain('New files you do not have, because Git does not track them yet: src/new.ts.');
+  });
+
+  it('[AC:r3-folder] a folder in --files gives no ignored file, the result lists the packet, and its folder is private', async () => {
+    const { prepare } = await import(councilPath);
+    const root = project();
+    put(join(root, '.gitignore'), '*.csv\n');
+    put(join(root, 'src/dump.csv'), 'people\n');
+    const options = { root, stage: 'code', host: 'claude', env: { PATH: fakeBin() }, ...darwin };
+    const result = prepare({ ...options, files: ['src'] });
+    const { tmp } = JSON.parse(readFileSync(join(root, result.runDir, 'run.json'), 'utf8'));
+    dirs.push(tmp);
+    expect(result.files).toEqual(['INPUTS/src/store.ts', 'RULES/AGENTS.md']);
+    expect(existsSync(join(tmp, 'work/codex/INPUTS/src/dump.csv'))).toBe(false);
+    if (process.platform !== 'win32') expect(lstatSync(tmp).mode & 0o777).toBe(0o700);
+    put(join(root, 'raw/a.csv'), 'x\n');
+    expect(() => prepare({ ...options, files: ['raw'] })).toThrow(/raw holds no file that Git tracks/);
   });
 
   it('refuses a --diff value that git would read as an option', async () => {
@@ -523,6 +567,28 @@ describe('council run, collect and escalation', () => {
     expect(report.disagreements.join('\n')).toMatch(/Verdicts differ/);
     expect(report.disagreements.join('\n')).toMatch(/codex sees a blocker \(01-a.md: adds a cache\) that agy passed/);
     expect(readFileSync(join(root, result.report), 'utf8')).toContain('rule: Layers are brute-forced');
+  });
+
+  it('[AC:r3-consent] a yes counts for the vendors it named; a member of a new vendor is asked again', async () => {
+    const { prepare, runCouncil, recordConsent, hasConsent } = await import(councilPath);
+    const root = project('council:\n  members:\n    - claude\n');
+    expect(recordConsent(root)).toEqual(['Anthropic']);
+    expect(hasConsent(root)).toBe(true);
+    put(join(root, 'joycraft.yaml'), 'council:\n  members:\n    - claude\n    - codex\n');
+    expect(hasConsent(root)).toBe(false);
+    const env = { PATH: fakeBin() };
+    const { run: id, runDir } = prepare({ root, stage: 'code', files: ['src/store.ts'], env, ...darwin });
+    dirs.push(JSON.parse(readFileSync(join(root, runDir, 'run.json'), 'utf8')).tmp);
+    const started: string[] = [];
+    const options = { root, id, env, home: temp('jc-council-realhome-'), launcher: async (plan: { cwd: string; out: string }) => { started.push(plan.cwd); writeFileSync(plan.out, ''); return { code: 0, seconds: 1 }; } };
+    await expect(runCouncil(options)).rejects.toMatchObject({ exitCode: 3, message: expect.stringContaining('OpenAI') });
+    expect(started).toEqual([]);
+    expect(recordConsent(root)).toEqual(['Anthropic', 'OpenAI']);
+    await runCouncil(options);
+    expect(started).toHaveLength(2);
+    // A yes from before vendors were stored names nobody.
+    put(join(root, '.joycraft/local/council-consent.json'), '{"outsideRuns":true}');
+    expect(hasConsent(root)).toBe(false);
   });
 
   it('escalates after council.escalateAfterFailures failed review rounds, and only with members', async () => {
