@@ -571,7 +571,7 @@ describe('the move is all or nothing', () => {
     mkdirSync(join(other, 'joycraft'));
     save(other, 'init');
     git(other, 'mv', 'docs/context', 'joycraft/context');
-    expect((await node(other, 'layout.mjs', 'move')).stdout).toMatch(/joycraft\/context exists and docs\/context does not: an earlier move may have stopped halfway/);
+    expect((await node(other, 'layout.mjs', 'move')).stdout).toMatch(/joycraft\/context exists and docs\/context does not: an earlier move may have stopped halfway\. Check git status, move joycraft\/context back to docs\/context with git mv /);
     // Both messages, followed as printed, end in a finished move.
     git(other, 'mv', 'joycraft/context', 'docs/context');
     const again = await node(other, 'layout.mjs', 'move', '--yes');
@@ -639,6 +639,96 @@ describe('the move is all or nothing', () => {
     expect(existsSync(join(root, queue))).toBe(false);
     expect((await node(root, 'gate.mjs', 'check')).status).toBe(0);
     expect((await node(root, 'layout.mjs', 'move')).stdout).toContain('Nothing to move');
+  });
+
+  /** Runs the move with a changed environment; never rejects. */
+  const moveWith = async (root: string, more: Record<string, string>, ...args: string[]) => {
+    const run = await promisify(execFile)(process.execPath, [join(runtime, 'layout.mjs'), 'move', ...args], { cwd: root, env: { ...env, ...more } }).catch(error => error);
+    return { status: (run.code ?? 0) as number, stdout: run.stdout as string, stderr: run.stderr as string };
+  };
+  const openQueue = '{"specs":[{"status":"todo"}]}\n';
+  const queueAt = (name: string, home = 'docs/features') => `${home}/${name}/specs/.joycraft-spec-queue.json`;
+
+  it('[AC:r5-old-git] with a Git that takes no option on stdin (before 2.42) an open branch still stops the move, and a failing Git stops it with a reason', async () => {
+    const root = docs();
+    save(root, 'init');
+    git(root, 'checkout', '-q', '-b', 'feat');
+    put(root, queueAt('y'), openQueue);
+    save(root, 'y');
+    git(root, 'checkout', '-q', 'main');
+    const bin = realpathSync(mkdtempSync(join(tmpdir(), 'jc-old-git-')));
+    dirs.push(bin);
+    const real = execFileSync('which', ['git'], { encoding: 'utf8' }).trim();
+    const wrap = (refused: string) => { put(bin, 'git', `#!/bin/sh\nif [ "$1" = rev-list ]; then\n  input=$(cat)\n  if printf '%s\\n' "$input" | grep -q '${refused}'; then echo "fatal: options not supported in --stdin mode" >&2; exit 128; fi\n  printf '%s\\n' "$input" | exec "${real}" "$@"\nfi\nexec "${real}" "$@"\n`); chmodSync(join(bin, 'git'), 0o755); };
+    const PATH = `${bin}:${process.env.PATH}`;
+    wrap('^--[a-z]');
+    const old = await moveWith(root, { PATH }, '--yes');
+    expect(old.status).toBe(1);
+    expect(old.stderr).toContain('These branches have an open spec queue in docs/features: feat.');
+    wrap('.');
+    const broken = await moveWith(root, { PATH }, '--yes');
+    expect(broken.status).toBe(1);
+    expect(broken.stderr).toContain('Git could not list the work on other branches. Run git status to see why. Nothing moved.');
+    expect(git(root, 'status', '--porcelain')).toBe('');
+  });
+
+  it('[AC:r5-branch-bytes] a queue with bytes that are not UTF-8, or in another letter case on a disk that ignores case, hides no open branch', async () => {
+    const root = docs({ '.joycraft/preferences.json': '{}\n' });
+    save(root, 'init');
+    for (const [branch, folder, body] of [['a-bytes', 'docs/features', Buffer.from([0x80, 0x81, 0xff, 0xfe, 0x0a, 0x80])], ['b-open', 'docs/features', openQueue], ['c-case', 'Docs/features', openQueue.replace('todo', 'in-review')]] as const) {
+      git(root, 'checkout', '-q', '-b', branch, 'main');
+      // Straight into the index: the disk cannot hold both letter cases.
+      put(root, 'blob.tmp', '');
+      writeFileSync(join(root, 'blob.tmp'), body);
+      const id = git(root, 'hash-object', '-w', 'blob.tmp');
+      rmSync(join(root, 'blob.tmp'));
+      git(root, 'update-index', '--add', '--cacheinfo', `100644,${id},${queueAt(branch, folder)}`);
+      git(root, 'commit', '-q', '-m', branch);
+      git(root, 'update-index', '--force-remove', queueAt(branch, folder));
+      git(root, 'reset', '-q');
+      git(root, 'symbolic-ref', 'HEAD', 'refs/heads/main');
+      git(root, 'reset', '-q');
+    }
+    const result = await node(root, 'layout.mjs', 'move');
+    expect(result.stdout).toContain('b-open');
+    expect(result.stdout.includes('c-case')).toBe(existsSync(join(root, 'DOCS')));
+  });
+
+  it('[AC:r5-branch-ancestor] a branch that still holds a queue HEAD has archived does not stop the move: its merge brings nothing back', async () => {
+    const root = docs({ [queueAt('y')]: openQueue });
+    save(root, 'init');
+    git(root, 'checkout', '-q', '-b', 'side');
+    put(root, 'src/a.js', '1\n');
+    save(root, 'side');
+    git(root, 'checkout', '-q', 'main');
+    mkdirSync(join(root, 'docs/archive/y'), { recursive: true });
+    git(root, 'mv', 'docs/features/y', 'docs/archive/y/feature');
+    save(root, 'archive y');
+    const moved = await node(root, 'layout.mjs', 'move', '--yes');
+    expect(moved.status, moved.stderr).toBe(0);
+    save(root, 'move');
+    git(root, 'merge', '-q', '--no-edit', 'side');
+    expect(existsSync(join(root, 'src/a.js'))).toBe(true);
+    expect(existsSync(join(root, queueAt('y')))).toBe(false);
+  });
+
+  it('[AC:r5-custom-legacy-queue] with custom folders, status never sends a docs/features queue to the move, and the move refuses while it is there', async () => {
+    const root = docs({ 'joycraft.yaml': yaml.replace('docs/features', 'docs/current'), 'docs/current/n/brief.md': '# N\n', 'docs/features/old/specs/01-a.md': '---\nid: 1\nstatus: todo\n---\n# A\n',
+      [queueAt('old')]: JSON.stringify({ schemaVersion: 1, feature: 'old', specs: [{ id: 1, file: '01-a.md', status: 'todo', mode: 'batch', depends_on: [], verification: { inputs: [] } }] }) });
+    const status = JSON.parse((await node(root, 'status.mjs')).stdout);
+    expect(status.features[0].queuePath).toBe(queueAt('old'));
+    expect(status.features[0].next).not.toContain('layout.mjs');
+    await refuses(root, /docs\/features holds a feature with a spec queue, but joycraft\.yaml says docs\/current: old\./);
+  });
+
+  it('[AC:r5-other-files] the list of other files survives personal Git settings, and names each /docs/ line in prose that stays', async () => {
+    const root = docs({ 'AGENTS.md': '# App\n\n[a](docs/context/a.md)\n\nSpecs live in `/docs/features/<slug>/specs`.\n', 'src/a.js': "read('docs/context/a.md');\n" });
+    save(root, 'init');
+    for (const [key, value] of [['submodule.recurse', 'true'], ['color.ui', 'always'], ['color.grep', 'always']]) {
+      const plan = await moveWith(root, { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: key, GIT_CONFIG_VALUE_0: value });
+      expect(plan.stdout, key).toContain('    src/a.js');
+      expect(plan.stdout).toContain('1 line(s) name an old folder with a leading /, which can be a website address. Show the user: AGENTS.md:5');
+    }
   });
 
   it('[AC:r4-branch-cost] the branch check starts the same few Git processes for 2 branches and for 40', async () => {

@@ -17,10 +17,11 @@ import { checkWiring, contextMap, linkDefinitions, readableLines, rowTargets } f
 const queueName = path.posix.join('specs', '.joycraft-spec-queue.json');
 const preferencesFile = '.joycraft/preferences.json';
 const entryFiles = ['AGENTS.md', 'CLAUDE.md'];
+const strayAdvice = 'A branch from before the paths changed brought it back. Do not move it, because the queue records its paths. Archive it on that branch as it was before the merge, then merge again.';
 const escape = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-function git(root, args, empty = [], input = '') {
-  try { return execFileSync('git', args, { cwd: root, encoding: 'utf8', input, stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }); }
+function git(root, args, empty = [], input = '', encoding = 'utf8') {
+  try { return execFileSync('git', args, { cwd: root, encoding, input: Buffer.from(input), stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 }); }
   catch (error) { return empty.includes(error.status) ? '' : null; }
 }
 
@@ -87,7 +88,7 @@ function htmlBroken(root, file, text, moves) {
  */
 function references(root, config, moves, handled) {
   const forms = from => [from, ...(from.includes('/') ? [from.replaceAll('/', '\\'), from.replaceAll('/', '\\\\')] : [])];
-  const named = git(root, ['grep', '-lIzF', '--untracked', ...(moves.some(move => move.fold) ? ['-i'] : []), ...moves.flatMap(move => forms(move.from)).flatMap(form => ['-e', form]), '--', '.'], [1]);
+  const named = git(root, ['-c', 'submodule.recurse=false', 'grep', '--no-color', '-lIzF', '--untracked', ...(moves.some(move => move.fold) ? ['-i'] : []), ...moves.flatMap(move => forms(move.from)).flatMap(form => ['-e', form]), '--', '.'], [1]);
   // A page can also reach a moved folder by a relative link that does not spell its path.
   const pages = git(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ':(icase)*.md', ':(icase)*.html', ':(icase)*.htm']);
   if (named === null || pages === null) return null;
@@ -229,11 +230,18 @@ function openBranches(root, features) {
   const refs = (git(root, ['for-each-ref', '--no-merged=HEAD', '--format=%(refname) %(symref)', 'refs/heads', 'refs/remotes']) ?? '').split('\n')
     .filter(line => line.endsWith(' ')).map(line => line.trim());
   if (!refs.length) return [];
-  const objects = git(root, ['rev-list', '--objects', '--stdin'], [], [...refs, '--not', 'HEAD', '--', features, ''].join('\n')) ?? '';
+  // `^HEAD`, not `--not`: Git before 2.42 takes no option here. A branch that never changed a queue HEAD has archived is left out: a merge drops that queue.
+  const fold = ['.joycraft', features].some(folder => foldsCase(root, folder));
+  const listed = (args, lines, encoding) => {
+    const result = git(root, args, [], lines.map(line => `${line}\n`).join(''), encoding);
+    requireValue(result !== null, 'Git could not list the work on other branches. Run git status to see why. Nothing moved.');
+    return result;
+  };
+  const objects = listed(['rev-list', '--objects', '--stdin'], [...refs, '^HEAD', '--', `:(literal${fold ? ',icase' : ''})${features}`]);
   const queues = objects.split('\n').filter(line => line.endsWith(`/${queueName}`)).map(line => [line.slice(0, line.indexOf(' ')), line.slice(line.indexOf(' ') + 1)]);
   const finished = text => { try { const { specs } = JSON.parse(text); return specs.length > 0 && specs.every(spec => spec.status === 'done'); } catch { return false; } };
   // Each entry is `<id> blob <size>`, the bytes, a line end. Every distinct queue is read once.
-  const bytes = Buffer.from(git(root, ['cat-file', '--batch'], [], queues.map(([id]) => `${id}\n`).join('')) ?? '', 'utf8');
+  const bytes = listed(['cat-file', '--batch'], queues.map(([id]) => id), 'buffer');
   const open = new Set();
   for (let at = 0; at < bytes.length;) {
     const end = bytes.indexOf(10, at);
@@ -242,7 +250,7 @@ function openBranches(root, features) {
     at = end + 2 + Number(size);
   }
   const wanted = refs.flatMap(ref => [...new Set(queues.filter(([id]) => open.has(id)).map(([, file]) => file))].map(file => [ref, file]));
-  const found = (git(root, ['cat-file', '--batch-check=%(objectname)'], [], wanted.map(([ref, file]) => `${ref}:${file}\n`).join('')) ?? '').split('\n');
+  const found = listed(['cat-file', '--batch-check=%(objectname)'], wanted.map(([ref, file]) => `${ref}:${file}`)).split('\n');
   return [...new Set(wanted.filter((_, index) => open.has(found[index])).map(([ref]) => ref.replace(/^refs\/(?:heads|remotes)\//, '')))];
 }
 
@@ -275,7 +283,7 @@ export function planMove(root, { branches = false } = {}) {
     if (taken) problems.push(taken);
     else if (lstat(path.join(root, move.to))) {
       problems.push(move.exists ? `${move.to} already exists; move or merge it by hand first.`
-        : `${move.to} exists and ${move.from} does not: an earlier move may have stopped halfway. Check git status, move ${move.to} back to ${move.from}, then run this again.`);
+        : `${move.to} exists and ${move.from} does not: an earlier move may have stopped halfway. Check git status, move ${move.to} back to ${move.from} with git mv (make the folder ${path.posix.dirname(move.from)} first), then run this again.`);
     } else {
       // The index can hold a file that is not on the disk, as its only copy: a move would replace it.
       const parent = path.posix.dirname(move.to);
@@ -289,6 +297,9 @@ export function planMove(root, { branches = false } = {}) {
   }
   const queued = queuesIn(root, config.paths.features);
   if (queued.length) problems.push(`These features have a spec queue, which records file paths: ${queued.join(', ')}. Archive them at session end first.`);
+  // A branch from before the paths changed can bring a queue back to docs/features. No close here can archive it.
+  const stray = real(config.paths.features) === real(legacyPaths.features) ? [] : queuesIn(root, legacyPaths.features);
+  if (stray.length) problems.push(`${legacyPaths.features} holds a feature with a spec queue, but ${configFile} says ${config.paths.features}: ${stray.join(', ')}. ${strayAdvice}`);
   // A merge after the move would bring such a queue back in the old folder, with the old paths in it.
   const held = branches ? openBranches(root, config.paths.features) : [];
   if (held.length) problems.push(`These branches have an open spec queue in ${config.paths.features}: ${held.join(', ')}. Archive each feature on its branch and merge it first. If nobody needs a branch any more, ask the user what to do with it.`);
@@ -296,7 +307,7 @@ export function planMove(root, { branches = false } = {}) {
   const broken = brokenLinks(root, moved.filter((_, index) => moves[index].exists));
   if (broken.length) problems.push(`The move would break ${broken.length === 1 ? 'this symbolic link' : 'these symbolic links'}: ${broken.slice(0, 5).join(', ')}${broken.length > 5 ? ', …' : ''}. Change or remove ${broken.length === 1 ? 'it' : 'them'} first.`);
 
-  const files = [], edits = [];
+  const files = [], edits = [], prose = [];
   const pages = contextPages(root, config.paths);
   const plain = entryFiles.filter(file => lstat(path.join(root, file))?.isFile()).map(real);
   for (const file of [...entryFiles, ...pages, configFile]) {
@@ -309,6 +320,8 @@ export function planMove(root, { branches = false } = {}) {
     if (stat) { try { before = readFileSync(path.join(root, file)); } catch { problems.push(`${file} cannot be read.`); continue; } }
     const text = before?.toString('utf8') ?? null;
     const { text: after, lines } = text === null ? { text: null, lines: 0 } : file === configFile ? rewrite(text, moved) : updated(root, file, text, moved);
+    // The lines keep their numbers. One that still names an old folder has `/docs/...` in prose, which can be a website address.
+    if (text !== null && file !== configFile) after.split('\n').forEach((line, index) => { if (rewrite(line, moved).lines) prose.push(`${movedPath(file, moved)}:${index + 1}`); });
     if (!lines && file !== configFile) continue;
     if (link) problems.push(`${file} is a symbolic link and the move must edit it; make it a plain file, or move by hand.`);
     if (before && !Buffer.from(text, 'utf8').equals(before)) { problems.push(`${file} is not UTF-8 text, so an edit would damage it; save it as UTF-8 first.`); continue; }
@@ -325,7 +338,7 @@ export function planMove(root, { branches = false } = {}) {
     if (lines) files.push({ path: movedPath(file, moved), lines });
   }
   const others = references(root, config, moved, new Set([...entryFiles, configFile, ...pages]));
-  return { moves, files, others, exposed: exposedFiles(root, moves), hidden: hiddenFiles(root, moves), problems: [...new Set(problems)], paths, edits, unfinished };
+  return { moves, files, others, prose, exposed: exposedFiles(root, moves), hidden: hiddenFiles(root, moves), problems: [...new Set(problems)], paths, edits, unfinished: unfinished.filter(item => !item.queued.length) };
 }
 
 const listLimit = 40;
@@ -351,7 +364,7 @@ function otherLines(others, features) {
 export function formatMove(plan) {
   const unfinished = (plan.unfinished ?? []).flatMap(({ from, to, there, queued }) => [
     there ? `${configFile} says ${to}, but ${from} has a feature too.` : `${configFile} says ${to}, which does not exist, but ${from} does.`,
-    queued.length ? `  It holds a feature with a spec queue: ${queued.join(', ')}. A branch from before the move brought it back. Do not move it, because the queue records its paths. Archive it on that branch as it was before the merge, then merge again.`
+    queued.length ? `  It holds a feature with a spec queue: ${queued.join(', ')}. ${strayAdvice}`
       : `  If an earlier move stopped halfway, move ${from} to ${to} with git mv (make the folder ${path.posix.dirname(to)} first), then run this again. If ${from} is your own folder, leave it.`,
   ]);
   if (!plan.moves.length) return unfinished.length ? unfinished : ['Joycraft\'s folders are already in joycraft/. Nothing to move.'];
@@ -366,6 +379,7 @@ export function formatMove(plan) {
       `  Not changed: ${plan.others.length} other file(s) also name the old folders. Show the user this list, and edit them only on their yes:`,
       ...otherLines(plan.others, plan.paths.features).map(file => `    ${file}`),
     ] : []),
+    ...(plan.prose?.length ? [`  Not changed: ${plan.prose.length} line(s) name an old folder with a leading /, which can be a website address. Show the user: ${plan.prose.slice(0, 10).join(', ')}${plan.prose.length > 10 ? ', …' : ''}`] : []),
     ...(plan.exposed?.length ? [`  Git ignores ${plan.exposed.length} file(s) now, but not at the new place. Add an ignore rule for them before you commit: ${plan.exposed.slice(0, 10).join(', ')}${plan.exposed.length > 10 ? ', …' : ''}`] : []),
     ...(plan.hidden?.length ? [`  Git would ignore ${plan.hidden.length} file(s) at the new place, so git status would not show them. Change the ignore rule, or add them to Git first: ${plan.hidden.slice(0, 10).join(', ')}${plan.hidden.length > 10 ? ', …' : ''}`] : []),
     '  Archived features keep their old paths: they are history. Nothing is committed.',
