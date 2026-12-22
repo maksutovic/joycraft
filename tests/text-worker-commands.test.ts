@@ -95,7 +95,7 @@ describe('field follow-up text (1.9.4)', () => {
   it('[AC:spec-3-1] the implement skill names the agent-type frontmatter, the focused rerun after an integration edit, and reopen', () => {
     expect(implement).toContain('an agent type without `isolation` frontmatter');
     expect(implement).toContain('In `checkpoint`, commit each finished spec, integrate it, rerun its focused tests after any integration edit, and review the integrated bytes before continuing.');
-    expect(implement).toContain("When `submit` warns that a done spec's accepted input changed, run the printed `completion.mjs reopen` for that spec and review it again.");
+    expect(implement).toContain("When `submit` warns of a done spec's changed input, finish the queue, then run its printed `completion.mjs reopen` once and review it again.");
   });
 
   it('[AC:spec-3-2] completion, dispatch and update references describe reopen, the report path and when to update', () => {

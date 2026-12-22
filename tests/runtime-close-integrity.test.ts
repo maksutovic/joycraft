@@ -242,6 +242,18 @@ describe("close.mjs leaves the owner's work alone (2.0 rc16)", () => {
     expect(result.stdout).toContain('Tests: 2 files passed.');
   });
 
+  it('[AC:r4-test-list] test: a and b, and a second test file with another extension, both run', () => {
+    for (const marks of ['tests/ok.test.mjs and tests/red.test.mjs', 'tests/ok.test.mjs, and tests/red.test.mjs', 'tests/ok.test.mjs, tests/red.test.js', 'tests/ok.test.mjs and it prints src/none.txt']) {
+      const root = project();
+      for (const name of ['tests/red.test.mjs', 'tests/red.test.js']) put(join(root, name), "throw new Error('second file ran');\n");
+      git(root, 'add', '.');
+      put(join(root, 'docs/features/trim/brief.md'), brief(`## Done when\n\n- One. test: ${marks}`));
+      const result = runClose(root, 'trim', '-m', 'fix: x');
+      if (marks.includes('prints')) expect(result.status, result.stderr).toBe(0);
+      else expect(result.stderr, marks).toMatch(/The tests failed .*node --test tests\/ok\.test\.mjs tests\/red\.test\.m?js/);
+    }
+  });
+
   it('[AC:r3-close-names] close names each staged file it commits and each new file it leaves out', () => {
     const root = project();
     put(join(root, 'docs/features/trim/brief.md'), brief(line));

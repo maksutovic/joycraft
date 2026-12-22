@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -74,6 +75,19 @@ describe('gate.mjs check as the Stop hook', () => {
     const again = check(root, { stop_hook_active: true });
     expect(again.status, again.stderr).toBe(0);
     expect(JSON.parse(again.stdout).systemMessage).toContain('changed since its acceptance');
+  });
+
+  it('[AC:r4-gate-verdict] a hand-marked done whose report says FAIL, or nothing, is found', () => {
+    for (const [body, says] of [['{ "verdict": "FAIL" }\n', 'FAIL'], ['{}\n', 'nothing']]) {
+      const root = fixture(['report']);
+      put(join(root, folder, 'specs/review.json'), body);
+      const queue = JSON.parse(readFileSync(join(root, queuePath), 'utf8'));
+      for (const spec of queue.specs) if (spec.acceptedReport) spec.acceptedReport.sha256 = createHash('sha256').update(body).digest('hex');
+      put(join(root, queuePath), JSON.stringify(queue));
+      const result = check(root);
+      expect(result.status).toBe(2);
+      expect(result.stderr).toContain(`says ${says}, not PASS`);
+    }
   });
 
   it('[AC:spec-4-2] a repeated stop with an agent-fixable failure still exits 2', () => {

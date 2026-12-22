@@ -4,7 +4,14 @@ import { promisify } from 'node:util';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+
+// A finding the move itself would cause, for in-process calls only.
+const extra = vi.hoisted(() => ({ when: () => false }));
+vi.mock('../payload/.joycraft/runtime/wiring.mjs', async original => {
+  const actual = await original<{ checkWiring: (...args: unknown[]) => { findings: object[] } }>();
+  return { ...actual, checkWiring: (...args: unknown[]) => { const result = actual.checkWiring(...args); return extra.when() ? { ...result, findings: [...result.findings, { check: 'no-claude-import' }] } : result; } };
+});
 
 // rc11 owner decisions: folder-layout = move-default (new installs keep Joycraft's
 // working files in joycraft/, existing projects keep docs/ until the user moves
@@ -587,23 +594,34 @@ describe('the move is all or nothing', () => {
     put(root, 'docs/features/y/brief.md', '# Brief\n');
     put(root, 'docs/features/y/specs/01-a.md', '---\nid: 1\nstatus: done\n---\n# A\n');
     put(root, 'docs/features/y/specs/legacy.json', decision);
-    write({});
+    write({ status: 'in-review' });
     save(root, 'feat: y');
     git(root, 'checkout', '-q', 'main');
     put(root, 'src/main.js', '1\n');
     await refuses(root, /These branches have an open spec queue in docs\/features: feat\. Archive each feature on its branch and merge it first/);
-    // The branch of another clone: nobody saw it, so the move ran.
-    git(root, 'branch', '-m', 'feat', 'hidden');
-    const tip = git(root, 'rev-parse', 'hidden');
-    git(root, 'branch', '-D', 'hidden');
+    // The offer of an update does not look at branches, so it costs no time.
+    const { planMove } = await import(join(runtime, 'layout.mjs'));
+    expect(planMove(root).problems).toEqual([]);
+    // A remote branch counts too. A queue with every spec done does not block, though nobody archived it.
+    git(root, 'update-ref', 'refs/remotes/origin/old', 'feat');
+    git(root, 'checkout', '-q', 'feat');
+    write({});
+    save(root, 'done');
+    git(root, 'checkout', '-q', 'main');
+    expect((await node(root, 'layout.mjs', 'move')).stdout).toMatch(/open spec queue in docs\/features: origin\/old\./);
+    git(root, 'update-ref', '-d', 'refs/remotes/origin/old');
     const moved = await node(root, 'layout.mjs', 'move', '--yes');
     expect(moved.status, moved.stderr).toBe(0);
     save(root, 'move');
-    git(root, 'branch', 'feat', tip);
     git(root, 'merge', '-q', '--no-edit', 'feat');
     const gate = await node(root, 'gate.mjs', 'check');
     expect(gate.status).toBe(2);
     expect(gate.stderr).toContain('docs/features/y/specs/01-a.md) is done with no accepted report');
+    // The next step explains the way out, also when joycraft/features exists.
+    expect(JSON.parse((await node(root, 'status.mjs')).stdout).features[0].next).toBe('node .joycraft/runtime/layout.mjs move');
+    put(root, 'joycraft/features/new/brief.md', '# New\n');
+    expect((await node(root, 'layout.mjs', 'move')).stdout).toContain('It holds a feature with a spec queue: y.');
+    rmSync(join(root, 'joycraft/features'), { recursive: true });
     const close = ['--feature', 'y', '--session', 's1', '--context'];
     const lost = await node(root, 'close.mjs', ...close, 'joycraft/context/a.md');
     expect(lost.stderr).toContain('docs/features/y was brought back by a branch from before the folder move');
@@ -621,6 +639,105 @@ describe('the move is all or nothing', () => {
     expect(existsSync(join(root, queue))).toBe(false);
     expect((await node(root, 'gate.mjs', 'check')).status).toBe(0);
     expect((await node(root, 'layout.mjs', 'move')).stdout).toContain('Nothing to move');
+  });
+
+  it('[AC:r4-branch-cost] the branch check starts the same few Git processes for 2 branches and for 40', async () => {
+    const root = docs({ 'docs/features/z/specs/.joycraft-spec-queue.json': '{"specs":[{"status":"todo"}]}\n' });
+    git(root, 'init', '-q', '-b', 'main');
+    save(root, 'init');
+    const old = git(root, 'rev-parse', 'HEAD');
+    rmSync(join(root, 'docs/features'), { recursive: true });
+    git(root, 'checkout', '-q', '--orphan', 'fresh'); save(root, 'fresh');
+    const trace = async () => {
+      const file = join(root, '.git/trace.txt');
+      rmSync(file, { force: true });
+      const run = await promisify(execFile)(process.execPath, [join(runtime, 'layout.mjs'), 'move'], { cwd: root, env: { ...env, GIT_TRACE: file } }).catch(error => error);
+      return { stdout: run.stdout as string, count: read(root, '.git/trace.txt').split('\n').filter(line => line.includes('trace: built-in: git')).length };
+    };
+    const two = await trace();
+    expect(two.stdout).toMatch(/open spec queue in docs\/features: main\./);
+    for (let at = 0; at < 40; at += 1) git(root, 'branch', `b${at}`, old);
+    const many = await trace();
+    expect(many.stdout).toContain('b39');
+    expect(many.count).toBe(two.count);
+  });
+
+  it('[AC:r4-staged-target] refuses a target that Git holds only in its index, unresolved entries too, and changes nothing', async () => {
+    const root = docs();
+    save(root, 'init');
+    put(root, 'joycraft/context/team.md', 'Owner staged draft\n');
+    git(root, 'add', '-A');
+    rmSync(join(root, 'joycraft'), { recursive: true });
+    const index = git(root, 'ls-files', '-s');
+    const result = await node(root, 'layout.mjs', 'move', '--yes');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/Git already tracks files where joycraft\/context would go, but they are not on the disk: joycraft\/context\/team\.md/);
+    expect(git(root, 'ls-files', '-s')).toBe(index);
+    expect(git(root, 'show', ':joycraft/context/team.md')).toBe('Owner staged draft');
+    expect(existsSync(join(root, 'docs/context/a.md'))).toBe(true);
+    // An unresolved merge entry, and a staged file named joycraft.
+    const blob = git(root, 'rev-parse', ':joycraft/context/team.md');
+    git(root, 'rm', '-q', '--cached', 'joycraft/context/team.md');
+    for (const entry of [`100644 ${blob} 2\tjoycraft/context/team.md`, `100644 ${blob} 0\tjoycraft`]) {
+      execFileSync('git', ['update-index', '--index-info'], { cwd: root, env, input: `${entry}\n` });
+      expect((await node(root, 'layout.mjs', 'move', '--yes')).stderr).toMatch(/Git already tracks files where/);
+      execFileSync('git', ['rm', '-q', '--cached', '-f', entry.split('\t')[1]], { cwd: root, env, stdio: 'ignore' });
+    }
+  });
+
+  it('[AC:r4-link-chain] a link that reaches a moved folder through another link is refused; a chain that still works is not', async () => {
+    const root = docs({ 'docs/context/claude.md': '@AGENTS.md\n', 'shared/x.md': '# X\n' });
+    symlinkSync('docs', join(root, 'manual'));
+    symlinkSync('manual/context/claude.md', join(root, 'CLAUDE.md'));
+    symlinkSync('shared', join(root, 'one'));
+    symlinkSync('one/x.md', join(root, 'two.md'));
+    await refuses(root, /would break this symbolic link: CLAUDE\.md/);
+  });
+
+  it('[AC:r4-move-wiring] a move after which the wiring check finds more is undone', async () => {
+    const root = docs();
+    save(root, 'init');
+    const { applyMove } = await import(join(runtime, 'layout.mjs'));
+    extra.when = () => existsSync(join(root, 'joycraft/context'));
+    try { expect(() => applyMove(root)).toThrow(/failed and was undone.*would no longer lead agents to the rules \(no-claude-import\)/); }
+    finally { extra.when = () => false; }
+    expect(git(root, 'status', '--porcelain')).toBe('');
+    expect(existsSync(join(root, 'joycraft'))).toBe(false);
+  });
+
+  it('[AC:r4-docs-case] moves folders that Git tracks as Docs/, and undoes to that name', async () => {
+    const root = docs();
+    renameSync(join(root, 'docs'), join(root, 'tmp')); renameSync(join(root, 'tmp'), join(root, 'Docs'));
+    if (!existsSync(join(root, 'docs'))) return;
+    save(root, 'init');
+    expect(git(root, 'ls-files')).toContain('Docs/context/a.md');
+    chmodSync(join(root, 'joycraft.yaml'), 0o444);
+    expect((await node(root, 'layout.mjs', 'move', '--yes')).status).toBe(1);
+    expect(git(root, 'status', '--porcelain')).toBe('');
+    chmodSync(join(root, 'joycraft.yaml'), 0o644);
+    const moved = await node(root, 'layout.mjs', 'move', '--yes');
+    expect(moved.status, moved.stderr).toBe(0);
+    expect(git(root, 'ls-files')).toContain('joycraft/context/a.md');
+  });
+
+  it('[AC:r4-move-text] keeps a website address in prose, fixes links with a query or parentheses, and names files the new place hides', async () => {
+    const root = docs({ 'AGENTS.md': '# App\n\nThe site serves /docs/features and [a](/docs/context/a.md).\n\n## Context Map\n\n| When | Page |\n|---|---|\n| A | `/docs/context/a.md` |\n',
+      'docs/api.md': '# API\n', 'docs/Ref_(English).md': '# R\n', 'docs/context/a.md': '# A\n\n[q](../api.md?plain=1) [p](../Ref_(English).md)\n', '.gitignore': 'joycraft/\n' });
+    git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
+    put(root, 'docs/context/new.md', '# New\n');
+    const moved = await node(root, 'layout.mjs', 'move', '--yes');
+    expect(moved.status, moved.stderr).toBe(0);
+    expect(read(root, 'AGENTS.md')).toContain('The site serves /docs/features and [a](/joycraft/context/a.md).');
+    expect(read(root, 'AGENTS.md')).toContain('| A | `/joycraft/context/a.md` |');
+    expect(read(root, 'joycraft/context/a.md')).toContain('[q](../../docs/api.md?plain=1) [p](../../docs/Ref_(English).md)');
+    expect(moved.stdout).toMatch(/Git would ignore 1 file\(s\) at the new place.*: joycraft\/context\/new\.md$/m);
+  });
+
+  it('[AC:r4-decline] --decline says so only after it is recorded', async () => {
+    const root = docs({ '.joycraft/preferences.json': '{' });
+    const result = await node(root, 'layout.mjs', 'move', '--decline');
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe('');
   });
 
   it('[AC:layout-lists] the preview lists HTML pages with a relative link the move breaks, and files Git ignores only at the old place', async () => {

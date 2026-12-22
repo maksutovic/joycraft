@@ -30,6 +30,7 @@ function saveExclusive(file, bytes) {
 }
 
 function replaceFile(root, relative, bytes) {
+  requireWritable(root, relative);
   const file = localPath(root, relative);
   const temporary = `${file}.joycraft-${randomUUID()}.tmp`;
   try {
@@ -348,6 +349,8 @@ async function writeCompletion({ root, queuePath, specId, state, status = 'done'
       { path: queuePath, before: state.queueBytes, after: Buffer.from(`${JSON.stringify(updatedQueue, null, 2)}\n`) },
     ].map(file => ({ path: file.path, before: { sha256: sha256(file.before), base64: file.before.toString('base64') }, after: { sha256: sha256(file.after), base64: file.after.toString('base64') } })),
   };
+  // An explicit --queue can name any folder.
+  for (const file of journal.files) requireWritable(root, file.path, 'Nothing was changed. ');
   const pendingFile = localPath(root, journalPath(queuePath), true);
   try { saveExclusive(pendingFile, `${JSON.stringify(journal, null, 2)}\n`); } catch (error) {
     throw new Error(`${error.message}. ${recoveryHint(queuePath)}`);
@@ -536,7 +539,7 @@ export function changedAcceptedInputs({ root, spec }) {
     const file = localPath(root, relativePath(input.path), true);
     if (input.normalization === 'absent') return existsSync(file);
     if (input.normalization !== undefined && input.normalization !== 'none') return false;
-    return !existsSync(file) || sha256(readFileSync(file)) !== input.sha256;
+    return !existsSync(file) || !sameDigest(readFileSync(file), input.sha256);
   }).map(input => input.path);
 }
 
@@ -975,7 +978,7 @@ export async function main(argv = process.argv.slice(2)) {
   // submit, complete and finalize-review print the short form with the next command; --json prints all of it.
   if (['submit', 'complete', 'finalize-review'].includes(command)) {
     // An accepted spec that needs repair comes before new work.
-    const repair = (result.acceptedInputsChanged ?? [])[0]?.next;
+    const repair = (result.acceptedInputsChanged ?? []).find(item => item.reportMissing || item.reportChanged)?.next;
     const next = repair ?? nextCommand({ root, queuePath, prefer: Number(flags['--spec']) });
     result = { ...result, ready: true, next };
     if (!json) {

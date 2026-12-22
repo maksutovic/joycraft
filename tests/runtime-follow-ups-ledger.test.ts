@@ -30,9 +30,42 @@ const decisions = [
 ];
 const followUp = (id: string, summary: string) => ({ id, class: 'follow-up', origin: 'new', summary });
 
+const firstFindings: object[] = [followUp('f1', 'The empty list case is not decided.'), followUp('f2', 'The error text names no file.'), { id: 'n1', class: 'note', origin: 'new', summary: 'Class 1 test change.' }];
+
+/** A report on spec 1's current subject at `file`. */
+function writeReport(root: string, file: string, findings: object[], verdict = 'PASS') {
+  const name = file.split('/').at(-1)!.replace('.report.json', '');
+  const subjectFile = `.joycraft/local/${name}.json`, receipt_ = `${folder}/receipts/${name}.log`;
+  execFileSync(process.execPath, [join(runtime, 'completion.mjs'), 'snapshot', '--queue', queuePath, '--spec', '1', '--out', subjectFile], { cwd: root, env, stdio: 'ignore' });
+  const subject = JSON.parse(readFileSync(join(root, subjectFile), 'utf8'));
+  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
+  put(join(root, receipt_), receipt);
+  const report = { schemaVersion: 1, subject, implementerSessionId: 'impl-1', reviewer: { sessionId: 'review-1', independent: true, scopeReviewed: true },
+    verdict, unresolved: [], createdAt: new Date().toISOString(),
+    flows: [{ id: 'flow-1', subjectIdentity: subject.identity, representativeInput: 'the fixture', expected: 'the test passes', limits: ['fixture only'], criteria: ['spec-1-1'],
+      observations: [{ kind: 'runtime', method: 'test', result: verdict, actual: 'it passed', receipts: [{ path: receipt_, sha256: hash(receipt) }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }],
+    findings: findings };
+  put(join(root, file), JSON.stringify(report, null, 2));
+  return subject;
+}
+function review(root: string, file: string, findings = firstFindings) {
+  writeReport(root, file, findings);
+  const final = spawnSync(process.execPath, [join(runtime, 'completion.mjs'), 'finalize-review', '--queue', queuePath, '--spec', '1', '--report', file], { cwd: root, env, encoding: 'utf8' });
+  expect(final.status, final.stderr).toBe(0);
+}
+/** The user accepts spec 1 on a review that said FAIL. */
+function acceptFail(root: string) {
+  const subject = writeReport(root, reportPath, [{ id: 'b1', class: 'blocking', origin: 'new', at: 'src/a.js:1', summary: 'The total is always 0.' }, followUp('f1', 'The log prints customer passwords.')], 'FAIL');
+  const decision = `${folder}/specs/owner-1.json`;
+  put(join(root, decision), JSON.stringify({ schemaVersion: 1, kind: 'owner-acceptance', queuePath, specId: 1, subjectIdentity: subject.identity, review: { path: reportPath, sha256: hash(readFileSync(join(root, reportPath))) },
+    instruction: 'Ship it.', limitations: ['The total is 0.'], createdAt: new Date().toISOString() }));
+  const accepted = spawnSync(process.execPath, [join(runtime, 'completion.mjs'), 'accept-owner', '--queue', queuePath, '--spec', '1', '--decision', decision], { cwd: root, env, encoding: 'utf8' });
+  expect(accepted.status, accepted.stderr).toBe(0);
+}
+
 /** Feature `x`: spec 1 accepted by a PASS report with follow-ups f1 and f2; spec 2 legacy-done
  * (or in-review); the brief holds an answered, an open and an assigned decision. Committed, lease claimed. */
-function fixture({ spec2Done = true } = {}) {
+function fixture({ spec2Done = true, owner = false } = {}) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-follow-ups-')));
   dirs.push(root);
   git(root, 'init', '-q', '-b', 'main');
@@ -54,18 +87,7 @@ function fixture({ spec2Done = true } = {}) {
     verification: { inputs: [{ path: `${folder}/brief.md`, kind: 'requirement' }, { path: spec1, kind: 'requirement' }, { path: 'tests/a.test.ts', kind: 'check' }],
       criteria: [{ id: 'spec-1-1', requirement: { path: spec1, anchor: 'acceptance' }, requiredKinds: ['runtime'] }] } }, spec2] }, null, 2));
   git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
-  execFileSync(process.execPath, [join(runtime, 'completion.mjs'), 'snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json'], { cwd: root, env, stdio: 'ignore' });
-  const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
-  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
-  put(join(root, receiptPath), receipt);
-  const report = { schemaVersion: 1, subject, implementerSessionId: 'impl-1', reviewer: { sessionId: 'review-1', independent: true, scopeReviewed: true },
-    verdict: 'PASS', unresolved: [], createdAt: new Date().toISOString(),
-    flows: [{ id: 'flow-1', subjectIdentity: subject.identity, representativeInput: 'the fixture', expected: 'the test passes', limits: ['fixture only'], criteria: ['spec-1-1'],
-      observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'it passed', receipts: [{ path: receiptPath, sha256: hash(receipt) }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }],
-    findings: [followUp('f1', 'The empty list case is not decided.'), followUp('f2', 'The error text names no file.'), { id: 'n1', class: 'note', origin: 'new', summary: 'Class 1 test change.' }] };
-  put(join(root, reportPath), JSON.stringify(report, null, 2));
-  const final = spawnSync(process.execPath, [join(runtime, 'completion.mjs'), 'finalize-review', '--queue', queuePath, '--spec', '1', '--report', reportPath], { cwd: root, env, encoding: 'utf8' });
-  expect(final.status, final.stderr).toBe(0);
+  if (owner) acceptFail(root); else review(root, reportPath);
   git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'review');
   const claim = spawnSync(process.execPath, [join(runtime, 'coordinator.mjs'), 'claim', '--queue', queuePath, '--session', 's1'], { cwd: root, env, encoding: 'utf8' });
   expect(claim.status, claim.stderr).toBe(0);
@@ -230,7 +252,7 @@ describe('follow-ups ledger', () => {
       const deferred = record(root, '--spec', '1', '--finding', finding, '--deferred', assumption);
       expect(deferred.status, deferred.stderr).toBe(0);
     }
-    expect(ledger(root).entries[0]).toEqual({ spec: 1, finding: 'f1', outcome: 'deferred', summary: 'The empty list case is not decided.', assumption: 'Assumed: an empty list prints only the header, as asked.' });
+    expect(ledger(root).entries[0]).toEqual({ spec: 1, finding: 'f1', outcome: 'deferred', report: hash(readFileSync(join(root, reportPath))), summary: 'The empty list case is not decided.', assumption: 'Assumed: an empty list prints only the header, as asked.' });
     const refused = record(root, '--spec', '1', '--finding', 'f1', '--deferred', '  ');
     expect(refused.status).toBe(2);
     expect(refused.stderr).toMatch(/assumption/);
@@ -250,6 +272,56 @@ describe('follow-ups ledger', () => {
       'Not fixed: spec 1 f2: The error text names no file. | Assumed: keep the error text the user asked for.',
       'Tell the user each "Not fixed" line. Ask before the push if one is a security or data-loss risk.']);
     expect(existsSync(join(root, folder))).toBe(false);
+  });
+
+  it('[AC:r4-reopen-ledger] after a reopen the same ID is a new finding: it is asked, and close prints both', async () => {
+    const root = fixture();
+    for (const id of ['f1', 'f2']) record(root, '--spec', '1', '--finding', id, '--deferred', 'Assumed: later.');
+    put(join(root, 'tests/a.test.ts'), 'changed\n');
+    commit(root);
+    const reopened = spawnSync(process.execPath, [join(runtime, 'completion.mjs'), 'reopen', '--queue', queuePath, '--spec', '1', '--reason', 'the test changed'], { cwd: root, env, encoding: 'utf8' });
+    expect(reopened.status, reopened.stderr).toBe(0);
+    commit(root);
+    review(root, `${folder}/specs/review-2.report.json`, [followUp('f1', 'Any visitor can read another customer\'s orders.')]);
+    commit(root);
+    expect((await questionIds(root)).ids).toEqual(['f1']);
+    expect(runClose(root).status).toBe(2);
+    record(root, '--spec', '1', '--finding', 'f1', '--deferred', 'Assumed: known.');
+    expect((await questionIds(root)).ids).toEqual([]);
+    commit(root);
+    const closed = runClose(root);
+    expect(closed.status, closed.stderr).toBe(0);
+    expect(closed.stdout).toContain('f1: The empty list case is not decided.');
+    expect(closed.stdout).toContain('f1: Any visitor can read another customer\'s orders.');
+  });
+
+  it('[AC:r4-owner-findings] close prints the findings of a FAIL review that the user accepted', () => {
+    const root = fixture({ owner: true });
+    const closed = runClose(root);
+    expect(closed.status, closed.stderr).toBe(0);
+    expect(closed.stdout).toContain('Not fixed: spec 1 b1: The total is always 0. | accepted by the user with the spec');
+    expect(closed.stdout).toContain('Not fixed: spec 1 f1: The log prints customer passwords.');
+  });
+
+  it('[AC:r4-crlf-text-auto] with `* text=auto` and Windows defaults no input counts as changed, and the printed repair still works', async () => {
+    const root = fixture();
+    for (const id of ['f1', 'f2']) record(root, '--spec', '1', '--finding', id, '--deferred', 'Assumed: later.');
+    put(join(root, '.gitattributes'), '* text=auto\n');
+    commit(root);
+    git(root, 'config', 'core.autocrlf', 'true'); git(root, 'config', 'core.eol', 'crlf');
+    for (const place of [folder, 'tests']) { rmSync(join(root, place), { recursive: true }); git(root, 'checkout', '-q', '--', place); }
+    await new Promise(done => setTimeout(done, 1100));
+    git(root, 'status');
+    expect(readFileSync(join(root, 'tests/a.test.ts'), 'utf8')).toBe('test\r\n');
+    const { projectStatus } = await import(join(runtime, 'status.mjs'));
+    expect(projectStatus({ root }).recheck).toBeUndefined();
+    const { acceptedInputsChanged } = await import(join(runtime, 'completion.mjs'));
+    expect(acceptedInputsChanged({ root, queuePath, queue: JSON.parse(readFileSync(join(root, queuePath), 'utf8')) })).toEqual([]);
+    const stopped = runClose(root);
+    expect(stopped.status).toBe(2);
+    execFileSync('sh', ['-c', /Run (git rm .*), then close again/.exec(stopped.stderr)![1]], { cwd: root, env, stdio: 'ignore' });
+    const closed = runClose(root);
+    expect(closed.status, closed.stderr).toBe(0);
   });
 
   it('[AC:r3-report-crlf] a Windows line-ending checkout is no change to a report, and the printed repair lets the feature close', async () => {

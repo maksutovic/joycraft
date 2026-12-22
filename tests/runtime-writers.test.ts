@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -26,31 +27,31 @@ const wikiFiles = (root: string) => readdirSync(join(root, 'Wiki'), { recursive:
  * Every write call in the runtime, by file. `checked`: the target can be any project file, so the
  * file calls requireWritable. Else the reason that no read-only folder can hold the target:
  * joycraft.yaml cannot make .joycraft/ read-only, and readConfig refuses a read-only folder that
- * overlaps a work folder, by name, link or letter case.
+ * overlaps a work folder, by name, link or letter case. A script that takes --queue or --out, or that
+ * reads the 1.x docs/features, can reach other folders: it is `checked`.
  */
 const own = 'writes only in .joycraft/';
-const work = 'writes only in a work folder or .joycraft/';
 const writers: Record<string, [number, string]> = {
-  'archive.mjs': [18, 'work folders and .joycraft/; relinkLive skips read-only pages; .ignore is a plain root file'],
+  'archive.mjs': [18, 'the feature comes from paths.features and goes to paths.archive; relinkLive skips read-only pages; .ignore must be a plain root file'],
   'artifacts/model.mjs': [9, 'checked'],
   'artifacts/preferences.mjs': [5, own],
   'cleanup.mjs': [6, 'age-out moves to the archive and skips read-only pages; preferences are in .joycraft/'],
-  'close.mjs': [13, 'work folders and .joycraft/; a staged read-only change stops the commit'],
+  'close.mjs': [13, 'moves only from paths.features to paths.archive; a staged read-only change stops the commit, and a feature close needs a clean tree'],
   'completion.mjs': [8, 'checked'],
   'context/cli.mjs': [1, 'checked'],
   'coordinator.mjs': [12, own],
   'council.mjs': [42, 'checked'],
   'delivery.mjs': [7, 'writes only its lock, in the Git folder'],
   'dispatch-preflight.mjs': [1, 'checked'],
-  'dispatch-start.mjs': [2, own],
+  'dispatch-start.mjs': [2, 'makes only a folder in .joycraft/local/; dispatch-preflight.mjs checks and writes --out'],
   'evidence.mjs': [5, 'checked'],
-  'follow-ups.mjs': [3, work],
+  'follow-ups.mjs': [3, 'checked'],
   'gate.mjs': [11, 'checked'],
   'kickoff.mjs': [6, 'checked'],
   'layout.mjs': [10, 'planMove refuses a read-only target or edit; preferences are in .joycraft/'],
   'retro.mjs': [6, 'checked'],
   'review-tools.mjs': [6, 'checked'],
-  'status.mjs': [1, work],
+  'status.mjs': [1, 'checked by readOnlyRoot: it reports the drift and does not write'],
   'update-check.mjs': [6, own],
   'wave-ctl.mjs': [19, 'checked'],
   'worktrees.mjs': [3, own],
@@ -100,6 +101,31 @@ describe('every runtime writer respects paths.readOnly', () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toMatch(/paths\.readOnly Wiki overlaps the work folder joycraft\/context/);
     expect(wikiFiles(root)).toEqual(['guide.md']);
+  });
+
+  it('[AC:r4-readonly-queue] status --fix, follow-ups and completion write no old or named queue in the folder, and say so', () => {
+    for (const [folder, readOnly] of [['docs/features/old', '[docs, Wiki]'], ['Wiki/old', '[docs, Wiki]']]) {
+      const root = project(`paths:\n  features: joycraft/features\n  archive: joycraft/archive\n  context: joycraft/context\n  readOnly: ${readOnly}\n`);
+      const queue = `${folder}/specs/.joycraft-spec-queue.json`;
+      const report = JSON.stringify({ verdict: 'PASS', findings: [{ id: 'F1', class: 'follow-up', summary: 'S' }] });
+      put(root, `${folder}/specs/r.json`, report);
+      put(root, `${folder}/specs/01.md`, '---\nid: 1\nstatus: todo\n---\n# A\n');
+      put(root, `${folder}/specs/02.md`, '---\nid: 2\nstatus: todo\n---\n# B\n\n## acceptance\n\n- It works.\n');
+      const spec = (id: number, more: object) => ({ id, file: `0${id}.md`, mode: 'batch', depends_on: [], verification: { inputs: [], criteria: [] }, ...more });
+      put(root, queue, JSON.stringify({ schemaVersion: 1, feature: 'old', specs: [spec(1, { status: 'done', acceptedReport: { path: `${folder}/specs/r.json`, sha256: createHash('sha256').update(report).digest('hex') } }), spec(2, { status: 'todo', verification: { inputs: [{ path: `${folder}/specs/02.md`, kind: 'requirement' }], criteria: [{ id: 'c', requirement: { path: `${folder}/specs/02.md`, anchor: 'acceptance' }, requiredKinds: ['runtime'] }] } })] }));
+      git(root, 'init', '-q', '-b', 'main'); git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
+      const status = run(root, 'status.mjs', ['--fix', ...(folder.startsWith('docs') ? [] : ['--queue', queue])]);
+      expect(status.status, status.stderr).toBe(2);
+      expect(JSON.parse(status.stdout)).toMatchObject({ fixed: [], drift: [{ specId: 1, fixable: false, readOnly: folder.split('/')[0] }] });
+      const later = run(root, 'follow-ups.mjs', ['--queue', queue, '--spec', '1', '--finding', 'F1', '--deferred', 'later']);
+      expect(later.status).toBe(1);
+      expect(later.stderr).toMatch(/Follow-up not recorded: .*read-only folder/);
+      const submit = run(root, 'completion.mjs', ['submit', '--queue', queue, '--spec', '2']);
+      expect(submit.status, submit.stderr).toBe(2);
+      expect(submit.stderr).toMatch(/Nothing was changed\. .*read-only folder/);
+      if (folder.startsWith('docs')) expect(run(root, 'gate.mjs', ['check']).stderr).toMatch(/do not edit it\. Stop and tell the user/);
+      expect(git(root, 'status', '--porcelain')).toBe('');
+    }
   });
 
   it('[AC:readonly-gate-hook] the Stop hook is not added to a read-only .claude folder', () => {

@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -49,6 +49,20 @@ describe('delivery lock holder', () => {
     expect(git(remote, 'rev-parse', 'refs/heads/feature').trim()).toBe(result.pushedSha);
     expect(existsSync(lock)).toBe(false);
     expect(existsSync(`${lock}.takeover`)).toBe(false);
+  });
+
+  it('[AC:r4-delivery-links] a tracked link to a folder or to nothing, and a submodule, do not stop a push', async () => {
+    const { root, first, lock } = fixture();
+    rmSync(lock, { recursive: true });
+    mkdirSync(join(root, 'lib'));
+    writeFileSync(join(root, 'lib/x.txt'), 'x\n');
+    symlinkSync('lib', join(root, 'folder-link'));
+    symlinkSync('nowhere', join(root, 'dangling'));
+    git(root, 'init', '-q', 'sub');
+    git(join(root, 'sub'), 'commit', '-q', '--allow-empty', '-m', 'sub');
+    git(root, '-c', 'advice.addEmbeddedRepo=false', 'add', '.');
+    git(root, 'commit', '-q', '-m', 'links');
+    expect((await push(root, first)).ok).toBe(true);
   });
 
   it('[AC:lock-dead-takeover-taken] takes over a takeover directory that a dead taker left behind', async () => {
