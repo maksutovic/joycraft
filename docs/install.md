@@ -26,7 +26,7 @@ asks for the same consent.
 
 | Host | What Joycraft adds | Your step |
 |---|---|---|
-| Claude Code | `.claude/skills/joycraft-*`, `.claude/agents/joycraft-implementer.md` and `joycraft-reviewer.md` | Trust the folder when Claude Code asks |
+| Claude Code | `.claude/skills/joycraft-*` and `.claude/agents/joycraft-implementer.md`, `joycraft-reviewer.md` and `joycraft-look.md` | Trust the folder when Claude Code asks |
 | Antigravity | `.agents/skills/joycraft-*`, `.agents/agents/joycraft-*.md` (the queue's `joycraft-implementer` and `joycraft-reviewer`, plus `joycraft-wave-implementer`, `joycraft-wave-reviewer` and `joycraft-wave-reviewer-deep` for the optional `joycraft-wave` skill), and `.joycraft/runtime/wave-ctl.mjs` | Trust the folder when Antigravity asks (tune wave reviewer model/paths via `joycraft.yaml` `review:`) |
 | Codex, Pi, Oh My Pi, GitHub Copilot CLI, OpenCode | `.agents/skills/joycraft-*` | Trust the folder when the host asks |
 | All | The runtime in `.joycraft/` and `.joycraft/installation.json` | Commit them with your project |
@@ -111,6 +111,9 @@ Your agent runs these. They are here for reference and for CI:
 | `npx joycraft@latest update . --migrate --archive-custom --yes` | Move a 0.7 project to the current version |
 | `node .joycraft/runtime/update-check.mjs policy off` | Turn off update checks |
 | `node .joycraft/runtime/config.mjs` | Show the settings in effect |
+
+In a project whose `package.json` sets `devEngines.packageManager` to pnpm, npm refuses
+`npx`. Use `pnpm dlx` in place of `npx` in each command.
 
 Use `--plan --json` with `init` or `update` to preview the install. Run
 `--recover` separately. It restores an interrupted operation and refuses

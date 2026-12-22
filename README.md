@@ -420,7 +420,7 @@ intact and does not prevent archiving.
 
 ### The gates: no spec is done without an accepted review
 
-Joycraft's rule is that only an accepted review, or your own acceptance, completes a spec. Without the
+Joycraft's rule is that only an accepted review, or your own acceptance or waiver, completes a spec. Without the
 gates, this rule is an instruction in a skill. An agent can forget the rule or skip
 it, for example late in a long session. The gates make the rule a check.
 
@@ -581,8 +581,8 @@ An approved update backs up a changed, marked Joycraft block in `AGENTS.md`
 before replacing it. Your rules and map remain. Resolve ambiguous markers by
 hand. No legacy migration flag is needed for 1.x.
 
-At the start of a session, your agent checks for a newer Joycraft. It asks npm at most
-once a day, and tries again after an hour when the request fails. The check sends no
+At the start of a session, your agent checks for a newer Joycraft. It asks npm
+once a day, or again after an hour when the request fails. The check sends no
 project data. For a new patch or minor release, the agent
 ends its reply with one line that says so, and does not repeat it for 7 days. For a
 major release, it shows the latest releases since yours and asks: update now, not now, or

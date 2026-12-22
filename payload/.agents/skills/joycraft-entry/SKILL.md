@@ -101,7 +101,7 @@ English. Save every answer to the brief. Follow
 Plain chat with no decision is only for one quick yes/no or an open question
 with no options.
 
-**Use the project's folders.** If `joycraft.yaml` exists, run
+**Use the project's folders.** Run
 `node .joycraft/runtime/config.mjs` and use its `paths` wherever Joycraft guidance
 says `joycraft/features`, `joycraft/archive` or `joycraft/context`.
 

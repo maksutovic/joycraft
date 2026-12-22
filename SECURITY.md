@@ -21,7 +21,7 @@ files. It never runs your code: no build, test, lint or install of your project.
   rewrites it after a backup, and names each line of yours that it removes there. It
   does not change the text outside the markers.
 - It **overwrites nothing of yours.** `init` and `update` show a plan first and
-  apply only with `--yes`. When `update` replaces a Joycraft file that you
+  apply it only after a yes in the terminal or with `--yes`. When `update` replaces a Joycraft file that you
   edited, it saves your copy under `.joycraft-backups/` first.
 - Its only runtime dependency is
   [commander](https://www.npmjs.com/package/commander). By default its only network
