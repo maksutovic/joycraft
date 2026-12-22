@@ -6,7 +6,7 @@ import { GUARD_FILES, detectGuard, guardLocked, withoutGuard, type GuardAnswer, 
 import { filesForHosts, HOST_LABELS, HOSTS, payloadRoot, readPin, sha256, type Host } from './payload.js';
 import { planRouteHooks, ROUTE_HOOK_PATHS, ROUTE_HOOK_SCRIPT, ROUTE_HOOK_TARGETS, withoutRouteHook, withRouteHook, type EmptyContainer, type HookPlan } from './route-hook.js';
 import { quoted, runtimeCommand } from './layout.js';
-import { IGNORE_LINES, undoEdit, USER_FILES, type UserEdit } from './user-files.js';
+import { IGNORE_LINES, saveCopy, undoEdit, USER_FILES, type UserEdit } from './user-files.js';
 
 export { inside };
 
@@ -68,14 +68,19 @@ const some = (paths: readonly string[]): string => `${paths.slice(0, 5).join(', 
 
 export interface PlanStop { status: 'read-only' | 'conflict' | 'legacy-guard'; message: string }
 
+/** The stop for a run that would change a file in a read-only folder; null when it changes none. */
+export function heldStop(locked: Locked, paths: readonly string[]): PlanStop | null {
+  const held = paths.filter((path) => locked(path));
+  if (!held.length) return null;
+  const folders = [...new Set(held.map((path) => locked(path)))].join(', ');
+  return { status: 'read-only', message: `This run must change ${held.length} file(s) in read-only folders (paths.readOnly in joycraft.yaml: ${folders}): ${some(held)}. Nothing changed. Take ${folders} out of paths.readOnly, then run the command again` };
+}
+
 /** Why this plan cannot be applied whole; null when it can. Nothing is written then. `moves` are more paths the run changes. */
 export function planStop(plan: Plan, moves: readonly string[] = []): PlanStop | null {
   if (plan.locked(BACKUP_ROOT)) return { status: 'read-only', message: `paths.readOnly in joycraft.yaml names ${plan.locked(BACKUP_ROOT)}, but every install and update saves its backups there. Nothing changed. Take it out of paths.readOnly, then run the command again` };
-  const held = [...moves, ...(plan.gitignore.length ? ['.gitignore'] : []), ...plan.actions.filter((action) => action.kind !== 'conflict').map((action) => action.path)].filter((path) => plan.locked(path));
-  if (held.length) {
-    const folders = [...new Set(held.map((path) => plan.locked(path)))].join(', ');
-    return { status: 'read-only', message: `This run must change ${held.length} file(s) in read-only folders (paths.readOnly in joycraft.yaml: ${folders}): ${some(held)}. Nothing changed. Take ${folders} out of paths.readOnly, then run the command again` };
-  }
+  const held = heldStop(plan.locked, [...moves, ...(plan.gitignore.length ? ['.gitignore'] : []), ...plan.actions.filter((action) => action.kind !== 'conflict').map((action) => action.path)]);
+  if (held) return held;
   const foreign = plan.actions.filter((action) => action.kind === 'conflict' && required(action.path)).map((action) => action.path);
   if (foreign.length) return { status: 'conflict', message: `Joycraft needs its own file(s) at ${some(foreign)}, and other files are there that it did not install. Nothing changed. Move them out of ${RUNTIME}, then run the command again` };
   const guard = plan.guardAnswer === 'remove' && plan.guard ? guardLocked(plan.guard, plan.locked) : null;
@@ -212,27 +217,40 @@ function stamp(): string {
 export interface ApplyResult { backup: string | null; written: string[]; removed: string[]; conflicts: string[] }
 
 /** A user file the update writes with the install: Joycraft's block in AGENTS.md, or joycraft.yaml. */
-export interface UserWrite { path: 'AGENTS.md' | 'joycraft.yaml'; text: string; block?: UserEdit['block'] }
+export interface UserWrite { path: 'AGENTS.md' | 'joycraft.yaml'; text: string; block?: UserEdit['block'];
+  /** The file the new text was made from; null when there was none. */
+  from: string | null }
 
 /** The new text of every user file the plan changes. Reads the files now: they belong to the user. */
-function userWrites(plan: Plan, files: readonly UserWrite[]): (UserWrite | { path: string; text: string | Buffer; block?: undefined })[] {
+function userWrites(plan: Plan, files: readonly UserWrite[]): (UserWrite | { path: string; text: string | Buffer; block?: undefined; from: string | Buffer | null })[] {
   const { root } = plan;
-  const settings = new Map<string, string | null>();
-  const current = (path: string) => (settings.has(path) ? settings.get(path)! : readText(root, path));
+  const settings = new Map<string, string | null>(); const from = new Map<string, string | null>();
+  const current = (path: string) => {
+    if (settings.has(path)) return settings.get(path)!;
+    from.set(path, readText(root, path));
+    return from.get(path)!;
+  };
   if (plan.guardAnswer === 'remove' && plan.guard?.settingsEntries) settings.set(GUARD_SETTINGS, withoutGuard(current(GUARD_SETTINGS)!));
   for (const change of plan.hooks.changes) {
     const text = current(change.path);
     if (change.kind === 'add') settings.set(change.path, withRouteHook(text, ROUTE_HOOK_TARGETS[change.host]!.command, change.path));
     else if (text !== null) settings.set(change.path, withoutRouteHook(text, change.path, change.keep));
   }
-  const out: ReturnType<typeof userWrites> = [...settings].map(([path, text]) => ({ path, text: text! }));
+  const out: ReturnType<typeof userWrites> = [...settings].map(([path, text]) => ({ path, text: text!, from: from.get(path)! }));
   if (plan.gitignore.length) {
     // Appended as bytes, so a file in another encoding keeps every one of its own.
-    const ignore = readBytes(root, '.gitignore') ?? Buffer.alloc(0);
-    out.push({ path: '.gitignore', text: Buffer.concat([ignore, Buffer.from(`${ignore.length && ignore.at(-1) !== 10 ? '\n' : ''}${plan.gitignore.join('\n')}\n`)]) });
+    const before = readBytes(root, '.gitignore');
+    const ignore = before ?? Buffer.alloc(0);
+    out.push({ path: '.gitignore', from: before, text: Buffer.concat([ignore, Buffer.from(`${ignore.length && ignore.at(-1) !== 10 ? '\n' : ''}${plan.gitignore.join('\n')}\n`)]) });
   }
   return [...out, ...files];
 }
+
+/** True when the user saved this file after the run read it. The new text was made from the old one, so writing it would lose that save. */
+const savedSince = (root: string, { path, from }: { path: string; from: string | Buffer | null }): boolean => {
+  const now = readBytes(root, path);
+  return now === null || from === null ? now !== from : !now.equals(Buffer.from(from as string));
+};
 
 /**
  * Apply a plan in one recoverable step: every file the plan changes is copied to
@@ -278,19 +296,21 @@ function openJournal(plan: Plan, backupName: string, files: readonly UserWrite[]
   const writes = userWrites(plan, files);
   const held = writes.find((item) => plan.locked(item.path));
   if (held) throw new Error(`${held.path} is read-only (paths.readOnly in joycraft.yaml), and this run must change it. Nothing changed. Take ${plan.locked(held.path)} out of paths.readOnly, then run the command again`);
-  const before = new Map([...touched, MANIFEST_PATH, ...writes.map((item) => item.path)].map((path) => [path, readBytes(root, path)]));
-  const saved = [...before].filter(([, bytes]) => bytes).map(([path]) => path);
+  const before = new Map<string, string | Buffer | null>([...[...touched, MANIFEST_PATH].map((path) => [path, readBytes(root, path)] as const), ...writes.map(({ path, from }) => [path, from] as const)]);
+  const saved = [...before].filter(([, bytes]) => bytes !== null).map(([path]) => path);
   for (const path of saved) {
     // copyFileSync keeps the file mode, so a restored script stays executable.
     mkdirSync(dirname(inside(root, join(backup, 'files', path))), { recursive: true });
     copyFileSync(inside(root, path), inside(root, join(backup, 'files', path)));
   }
   if (saved.length) writeFile(root, join(backup, '.gitignore'), '*\n');
-  const edits: UserEdit[] = writes.map(({ path, text, block }) => ({ path, before: before.get(path) ? sha256(before.get(path)!) : null, after: sha256(text), ...(block ? { block } : {}) }));
+  // After the copies, so each copy has the bytes the plan read.
+  if (writes.some((item) => savedSince(root, item))) throw new Error(CHANGED);
+  const edits: UserEdit[] = writes.map(({ path, text, block, from }) => ({ path, before: from === null ? null : sha256(from), after: sha256(text), ...(block ? { block } : {}) }));
   const user = new Set(edits.map((edit) => edit.path));
   // What the install writes, so recovery can tell a later change from its own bytes.
   const wrote = Object.fromEntries(plan.actions.filter((action) => byPath.has(action.path) && action.kind !== 'conflict').map((action) => [action.path, sha256(byPath.get(action.path)!.bytes)]));
-  writeFile(root, JOURNAL_PATH, `${JSON.stringify({ schemaVersion: 1, backup, saved: saved.filter((path) => !user.has(path)), created: touched.filter((path) => !before.get(path)), edits, wrote }, null, 2)}\n`);
+  writeFile(root, JOURNAL_PATH, `${JSON.stringify({ schemaVersion: 1, backup, saved: saved.filter((path) => !user.has(path)), created: touched.filter((path) => before.get(path) === null), edits, wrote }, null, 2)}\n`);
   return { backup, saved, writes, byPath, removeGuard, previousManifest };
 }
 
@@ -307,7 +327,10 @@ function writePlan(plan: Plan, writes: ReturnType<typeof userWrites>, byPath: Ma
     for (const path of removeGuard.files) { rmSync(inside(root, path)); removed.push(path); }
     for (const dir of ['.claude/hooks/joycraft', '.claude/hooks']) { try { rmdirSync(inside(root, dir)); } catch { break; } }
   }
-  for (const { path, text } of writes) writeFile(root, path, text);
+  for (const item of writes) {
+    if (savedSince(root, item)) throw new Error(`${item.path} was saved while Joycraft was working, so Joycraft did not write it: your version is still there`);
+    writeFile(root, item.path, item.text);
+  }
   const pin = readPin();
   const files = [...byPath.values()]
     .filter((file) => !plan.actions.some((action) => action.kind === 'conflict' && action.path === file.path))
@@ -365,18 +388,23 @@ function checkRecovery(root: string, value: unknown): asserts value is Journal {
 
 export interface RecoverResult { restored: number; deleted: number; /** User files changed after the update: only Joycraft's part was taken out. */ kept: string[]; backup: string | null;
   /** Files whose bytes were neither the old ones nor known to be the update's: copied to `savedTo` before the old ones came back. */
-  saved: string[]; savedTo: string | null }
+  saved: string[];
+  /** User files that recovery edited after a later change: `savedTo` has them as they were before that edit. */
+  copied: string[]; savedTo: string | null }
+
+/** Where recovery copies files before it changes them. */
+export const recoveryCopies = (backup: string): string => join(backup, `before-recovery-${stamp()}`);
 
 /** Undo an interrupted apply: restore every saved file, delete files it created and undo each edit of a user file. */
 export function recoverInstall(dir: string): RecoverResult {
   const root = resolve(dir);
   const bytes = readBytes(root, JOURNAL_PATH);
-  if (!bytes) return { restored: 0, deleted: 0, kept: [], backup: null, saved: [], savedTo: null };
+  if (!bytes) return { restored: 0, deleted: 0, kept: [], backup: null, saved: [], copied: [], savedTo: null };
   if (!bytes.length) {
     // The run stopped before its first change: only the claim is there.
     rmSync(join(root, JOURNAL_PATH));
     pruneFolders(root, JOURNAL_PATH);
-    return { restored: 0, deleted: 0, kept: [], backup: null, saved: [], savedTo: null };
+    return { restored: 0, deleted: 0, kept: [], backup: null, saved: [], copied: [], savedTo: null };
   }
   const journal: unknown = JSON.parse(bytes.toString('utf8'));
   checkRecovery(root, journal);
@@ -388,23 +416,20 @@ export function recoverInstall(dir: string): RecoverResult {
     if (!now || journal.wrote?.[path] === sha256(now)) return false;
     return !journal.saved.includes(path) || !now.equals(readBytes(root, join(journal.backup, 'files', path))!);
   }).sort((a, b) => Number(payloadEntry({ path: a, sha256: '' })) - Number(payloadEntry({ path: b, sha256: '' })));
-  const savedTo = saved.length ? join(journal.backup, `before-recovery-${stamp()}`) : null;
-  if (savedTo) writeFile(root, join(savedTo, '.gitignore'), '*\n');
-  for (const path of saved) {
-    mkdirSync(dirname(inside(root, join(savedTo!, 'files', path))), { recursive: true });
-    copyFileSync(inside(root, path), inside(root, join(savedTo!, 'files', path)));
-  }
+  const folder = recoveryCopies(journal.backup);
+  for (const path of saved) saveCopy(root, folder, path);
   for (const path of journal.saved) {
     // The interrupted update may have removed the folder too (the 0.7 guard's .claude/hooks/joycraft/).
     mkdirSync(dirname(inside(root, path)), { recursive: true });
     copyFileSync(inside(root, join(journal.backup, 'files', path)), inside(root, path));
   }
   for (const path of journal.created) rmSync(inside(root, path), { force: true });
-  const kept = edits.filter((edit) => undoEdit(root, journal.backup, edit)).map((edit) => edit.path);
+  const copied: string[] = [];
+  const kept = edits.filter((edit) => undoEdit(root, journal.backup, edit, () => { saveCopy(root, folder, edit.path); copied.push(edit.path); })).map((edit) => edit.path);
   if (!journal.saved.includes(MANIFEST_PATH)) rmSync(inside(root, MANIFEST_PATH), { force: true });
   rmSync(join(root, JOURNAL_PATH));
   const restored = edits.filter((edit) => edit.before !== null).length;
-  return { restored: journal.saved.length + restored, deleted: journal.created.length + edits.length - restored, kept, backup: journal.backup, saved, savedTo };
+  return { restored: journal.saved.length + restored, deleted: journal.created.length + edits.length - restored, kept, backup: journal.backup, saved, copied, savedTo: saved.length || copied.length ? folder : null };
 }
 
 export interface DoctorResult { ok: boolean; installed: boolean; tag: string | null; missing: string[]; edited: string[];
@@ -535,7 +560,7 @@ export async function planManagedBlock(dir: string): Promise<{ result: ManagedBl
   return {
     // The lines replaced now, not the new block's length: an older block can be longer.
     result: { updated: true, backup: PLANNED_BACKUP, lines: [open + 1, close + 1], ...(missing.length ? { missing } : {}), ...(ownerLines.length ? { ownerLines } : {}) },
-    write: { path: 'AGENTS.md', text: `${text.slice(0, start)}${after}${text.slice(end)}`, block: { before: text.slice(start, end), after } },
+    write: { path: 'AGENTS.md', from: text, text: `${text.slice(0, start)}${after}${text.slice(end)}`, block: { before: text.slice(start, end), after } },
   };
 }
 

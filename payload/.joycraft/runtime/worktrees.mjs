@@ -133,7 +133,7 @@ function queueSpec(roots, entry, queues) {
 // Ignored files are not "uncommitted changes", so git removes them with the tree.
 // List them, and name accepted evidence that exists only in this tree.
 function ignoredEntries(tree) {
-  return git(tree, ['status', '--ignored', '--porcelain']).split('\n').filter(line => line.startsWith('!! ')).map(line => line.slice(3));
+  return git(tree, ['status', '--ignored', '--porcelain', '--untracked-files=normal']).split('\n').filter(line => line.startsWith('!! ')).map(line => line.slice(3));
 }
 
 // Receipts the accepted report cites; git deletes ignored ones with the tree.

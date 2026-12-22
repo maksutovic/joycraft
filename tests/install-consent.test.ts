@@ -540,6 +540,15 @@ describe('the plan and the result say what an update touches', () => {
     expect(result.stdout.match(/prompt hook was not added: it is in a read-only folder/g)).toHaveLength(1);
   });
 
+  it('[AC:r6-hook-there] --prompt-hook says nothing about a hook that is already in a read-only .codex', () => {
+    const dir = project();
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--prompt-hook', '--yes').status).toBe(0);
+    write(dir, 'joycraft.yaml', `${read(dir, 'joycraft.yaml')}  readOnly: [.codex]\n`);
+    const result = run(dir, 'update', '.', '--prompt-hook', '--yes');
+    expect(result.status, result.stdout + result.stderr).toBe(0);
+    expect(result.stdout).not.toContain('was not added');
+  });
+
   it('[AC:r4-readonly] a file to install, replace, remove or move in a read-only folder stops the run before any write', () => {
     const first = project();
     write(first, 'joycraft.yaml', 'paths:\n  readOnly: [.claude, .agents]\n');
@@ -960,5 +969,83 @@ describe('doctor and the smaller messages', () => {
     write(dir, 'joycraft.yaml', 'mine: 1\n');
     write(dir, '.joycraft/local/update-journal.json', JSON.stringify({ schemaVersion: 1, backup: '.joycraft-backups/update-x', saved: [], created: [], edits: [{ path: 'joycraft.yaml', before: null, after: hash('theirs') }] }));
     expect(run(dir, 'update', '.', '--recover').stdout.trim().split('\n').at(-1)).toBe('joycraft.yaml changed after the update, so it stays as it is now.');
+  });
+});
+
+describe('round 6: recovery and the 0.7 plan', () => {
+  const settings = '.claude/settings.json';
+  /** A 0.7.17 migration that stopped at its last step, the install record. */
+  function stoppedMigration(...args: string[]) {
+    const dir = legacy07();
+    const stop = join(out, 'stop.mjs');
+    writeFileSync(stop, `import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module';\nconst rename = fs.renameSync; fs.renameSync = (from, to) => { if (String(to).endsWith('installation.json')) throw new Error('stopped'); return rename(from, to); }; syncBuiltinESMExports();\n`);
+    const result = spawnSync(process.execPath, ['--import', pathToFileURL(stop).href, cli, 'update', '.', '--migrate', '--archive-custom', '--yes', ...args], { cwd: dir, encoding: 'utf8', input: '' });
+    expect([result.status, result.stderr]).toEqual([1, expect.stringContaining('--recover')]);
+    return dir;
+  }
+  const journals = (dir: string) => ['update', 'migrate'].map((name) => existsSync(join(dir, `.joycraft/local/${name}-journal.json`)));
+
+  it.each([[[]], [['--legacy-guard', 'remove']]])('[AC:r6-recover-copy] recovery copies and names later settings before it rewrites them (%j)', (args) => {
+    const dir = stoppedMigration(...args);
+    const later = read(dir, settings)!.replace('{', '{\n  "exampleId": 112233445566778899,');
+    write(dir, settings, later);
+    const result = run(dir, 'update', '.', '--recover');
+    expect(result.status, result.stderr).toBe(0);
+    const folder = /Copied to (\S+)\/ before recovery edited it: \.claude\/settings\.json\./.exec(result.stdout)![1];
+    expect(folder).toMatch(/^\.joycraft-backups\//);
+    expect(read(dir, join(folder, settings))).toBe(later);
+    expect(read(dir, settings)).toContain('joycraft-version-check.mjs');
+  });
+
+  it('[AC:r6-recover-missing] a missing archived file stops recovery before it changes anything, and names the file', () => {
+    const dir = stoppedMigration();
+    const { moves } = JSON.parse(read(dir, '.joycraft/local/migrate-journal.json')!);
+    const { from, to } = moves.find((item: { from: string }) => item.from === '.claude/skills/joycraft-implement/SKILL.md');
+    expect(existsSync(join(dir, from))).toBe(true);
+    rmSync(join(dir, to));
+    const before = treeHash(dir);
+    const result = run(dir, 'update', '.', '--recover');
+    expect([result.status, treeHash(dir), journals(dir)]).toEqual([1, before, [true, true]]);
+    expect(result.stderr).toContain(`nothing was changed. Missing: ${to}`);
+  });
+
+  it('[AC:r6-recover-readonly] recovery stops on a folder that is read-only now, and names it', () => {
+    const dir = stoppedMigration();
+    write(dir, 'joycraft.yaml', 'paths:\n  readOnly: [.claude]\n');
+    const before = treeHash(dir);
+    const result = run(dir, 'update', '.', '--recover');
+    expect([result.status, treeHash(dir), journals(dir)]).toEqual([1, before, [true, true]]);
+    expect(result.stdout).toContain('Nothing changed. Take .claude out of paths.readOnly, then run the command again');
+    expect(JSON.parse(run(dir, 'update', '.', '--recover', '--json').stdout)).toMatchObject({ status: 'read-only', exitCode: 1 });
+    rmSync(join(dir, 'joycraft.yaml'));
+    expect(run(dir, 'update', '.', '--recover').stdout).toContain('the project is as it was before.');
+  });
+
+  it('[AC:r6-replaced] a changed 0.7 skill that this version replaces is listed as archived, with no choice; the plan says the move is one way', () => {
+    const dir = legacy07();
+    const skill = '.claude/skills/joycraft-implement/SKILL.md';
+    write(dir, skill, 'my implement\n');
+    const plan = run(dir, 'update', '.').stdout;
+    expect(plan).toContain(`Archive there with your changes, because this version installs its own file in the same place: 1\n  ${skill}\n`);
+    expect(plan).toContain('Customized 0.7 files (you choose keep or archive; never lost): 0\n');
+    expect(plan.split('\n')).toContain('This move is one way: no command goes back to 0.7. The old files stay in .joycraft-backups/.');
+    expect(JSON.parse(run(dir, 'update', '.', '--json').stdout)).toMatchObject({ customized: [], replaced: [skill] });
+    const asked = answer(dir, 'k\nn\n', 'update', '.', '--migrate').stdout;
+    expect(asked).not.toContain('keep it in place or archive it?');
+    expect(asked).toContain('This move is one way:');
+    const done = run(dir, 'update', '.', '--migrate', '--keep-custom', '--yes');
+    expect(done.status, done.stderr).toBe(0);
+    expect(done.stdout).toContain(`Archived with your changes, because this version has its own file there: ${skill}`);
+    expect(read(dir, join(/archived in (\S+)\/\./.exec(done.stdout)![1], 'archive', skill))).toBe('my implement\n');
+  });
+
+  it('[AC:r6-doctor-newer] doctor --json names a newer install; init --harness --json is one JSON object', () => {
+    const dir = project();
+    expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
+    expect(JSON.parse(run(dir, 'doctor', '.', '--json').stdout).newer).toBeUndefined();
+    const swallowed = run(dir, 'init', '.', '--harness', '--json');
+    expect([swallowed.status, JSON.parse(swallowed.stdout)]).toEqual([1, { status: 'error', exitCode: 1, error: expect.stringContaining('--json') }]);
+    setVersion(dir, '99.0.0');
+    expect(JSON.parse(run(dir, 'doctor', '.', '--json').stdout).newer).toEqual({ installed: '99.0.0', command: version, message: expect.stringContaining('npx joycraft@latest doctor .') });
   });
 });

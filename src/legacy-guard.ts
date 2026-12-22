@@ -33,7 +33,8 @@ const parse = (text: string): any => JSON.parse(text.replace(/^\uFEFF/, ''));
 
 /** Whether a hook runs a script, also when the command writes the path with backslashes (Windows). */
 const runs = (hook: any, script: string): boolean => typeof hook?.command === 'string'
-  && hook.command.replace(/\\+/g, '/').replace(/\/(?:\.\/)+/g, '/').includes(script);
+  // The whole path: `block-dangerous.sh.local` is another script.
+  && new RegExp(`(?<![\\w.-])${script.replaceAll('.', '\\.')}(?![\\w.~-])`).test(hook.command.replace(/\\+/g, '/').replace(/\/(?:\.\/)+/g, '/'));
 const runsGuard = (hook: any): boolean => runs(hook, GUARD_SCRIPT);
 
 /** Hook commands that run the guard, in any event. Invalid JSON counts none. */

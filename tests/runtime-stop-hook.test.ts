@@ -134,3 +134,20 @@ describe('gate.mjs check as the Stop hook', () => {
     expect(status).toHaveProperty('worktrees');
   });
 });
+
+it('[AC:r6-hook-bytes] hook --on, --off and --plan refuse settings that are not UTF-8, and change no byte', () => {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-stop-hook-')));
+  dirs.push(root);
+  const file = join(root, '.claude/settings.json');
+  put(join(root, '.joycraft/installation.json'), JSON.stringify({ schemaVersion: 1, hosts: ['claude'], files: [] }));
+  const hook = { hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR"/.joycraft/runtime/gate.mjs check --root "$CLAUDE_PROJECT_DIR"' }] };
+  for (const [action, hooks] of [['--on', {}], ['--plan', {}], ['--off', { Stop: [hook] }]] as const) {
+    const bytes = Buffer.from(JSON.stringify({ env: { CITY: 'Montr\u00e9al' }, hooks }), 'latin1');
+    put(file, '');
+    writeFileSync(file, bytes);
+    const result = spawnSync(process.execPath, [join(runtime, 'gate.mjs'), 'hook', action, '--root', root], { cwd: root, encoding: 'utf8' });
+    expect(result.status, action).not.toBe(0);
+    expect(result.stderr).toContain('.claude/settings.json is not UTF-8 text');
+    expect(readFileSync(file).equals(bytes)).toBe(true);
+  }
+});

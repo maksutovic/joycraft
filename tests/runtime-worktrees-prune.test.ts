@@ -58,6 +58,13 @@ describe('worktrees prune and cited receipts', () => {
     expect(readFileSync(join(tree, 'notes/new.txt'), 'utf8')).toBe('only here\n');
   });
 
+  it('[AC:r6-prune-ignored] names the ignored files it deletes also when the user hides untracked files from git status', async () => {
+    const { root, tree, pruneWorktrees } = await fixture();
+    git(root, 'config', 'status.showUntrackedFiles', 'no');
+    put(join(tree, 'other.log'), 'x\n');
+    expect(pruneWorktrees({ root }).plan[0]).toMatchObject({ action: 'remove', deletesIgnored: ['other.log'] });
+  });
+
   it('[AC:prune-receipt-copied] prunes once the cited receipt also exists in the main checkout', async () => {
     const { root, tree, pruneWorktrees } = await fixture();
     put(join(tree, receipt), 'PASS\n');

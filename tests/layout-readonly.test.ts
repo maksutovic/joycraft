@@ -721,6 +721,52 @@ describe('the move is all or nothing', () => {
     await refuses(root, /docs\/features holds a feature with a spec queue, but joycraft\.yaml says docs\/current: old\./);
   });
 
+  it('[AC:r6-fullname] grep.fullName does not hide other files when the project is a folder of the repository', async () => {
+    const root = project();
+    for (const [file, body] of Object.entries({ 'AGENTS.md': '# App\n', 'joycraft.yaml': yaml, 'docs/context/a.md': '# A\n', 'src/a.js': "read('docs/context/a.md');\n" })) put(root, `app/${file}`, body);
+    save(root, 'init');
+    const plan = await moveWith(join(root, 'app'), { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'grep.fullName', GIT_CONFIG_VALUE_0: 'true' });
+    expect(plan.stdout).toContain('    src/a.js');
+  });
+
+  it('[AC:r6-sparse] a queue that a sparse checkout leaves off the disk stops the move, with the command that brings it back', async () => {
+    const root = docs({ [queueAt('y')]: openQueue });
+    save(root, 'init');
+    git(root, 'sparse-checkout', 'set', '--cone', 'docs/context');
+    expect(existsSync(join(root, 'docs/features'))).toBe(false);
+    const stopped = await node(root, 'layout.mjs', 'move', '--yes');
+    expect([stopped.status, git(root, 'status', '--porcelain')]).toEqual([1, '']);
+    expect(stopped.stderr).toContain('sparse checkout, and files in docs/features, docs/archive are not on the disk. Bring them back first: git sparse-checkout add docs/features docs/archive');
+    git(root, 'sparse-checkout', 'add', 'docs/features', 'docs/archive');
+    expect((await node(root, 'layout.mjs', 'move')).stdout).toContain('These features have a spec queue');
+  });
+
+  it('[AC:r6-branch-homes] an open docs/features queue on another branch stops the move of a custom folder too', async () => {
+    const root = docs();
+    save(root, 'init');
+    git(root, 'checkout', '-q', '-b', 'feat');
+    put(root, queueAt('y'), openQueue);
+    save(root, 'y');
+    git(root, 'checkout', '-q', 'main');
+    put(root, 'joycraft.yaml', yaml.replace('docs/features', 'docs/new'));
+    put(root, 'docs/new/n/brief.md', '# N\n');
+    await refuses(root, /These branches have an open spec queue in docs\/new or docs\/features: feat\./);
+  });
+
+  it('[AC:r6-branch-refs] a Git that cannot list the branches stops the move; a repository with no commit has none', async () => {
+    const root = docs();
+    save(root, 'init');
+    const bin = realpathSync(mkdtempSync(join(tmpdir(), 'jc-refs-git-')));
+    dirs.push(bin);
+    const real = execFileSync('which', ['git'], { encoding: 'utf8' }).trim();
+    put(bin, 'git', `#!/bin/sh\n[ "$1" = for-each-ref ] && exit 128\nexec "${real}" "$@"\n`);
+    chmodSync(join(bin, 'git'), 0o755);
+    const failed = await moveWith(root, { PATH: `${bin}:${process.env.PATH}` }, '--yes');
+    expect([failed.status, failed.stderr]).toEqual([1, expect.stringContaining('Git could not list the work on other branches.')]);
+    expect(existsSync(join(root, 'docs/context/a.md'))).toBe(true);
+    expect((await node(docs(), 'layout.mjs', 'move')).status).toBe(0);
+  });
+
   it('[AC:r5-other-files] the list of other files survives personal Git settings, and names each /docs/ line in prose that stays', async () => {
     const root = docs({ 'AGENTS.md': '# App\n\n[a](docs/context/a.md)\n\nSpecs live in `/docs/features/<slug>/specs`.\n', 'src/a.js': "read('docs/context/a.md');\n" });
     save(root, 'init');

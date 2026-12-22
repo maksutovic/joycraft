@@ -2,10 +2,18 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { applyInstall, checkWiring, formatWiring, planInstall, WIRING_SENTENCE } from '../src/install-v1.js';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { applyInstall, checkWiring, formatWiring, planInstall, planManagedBlock, recoverInstall, WIRING_SENTENCE } from '../src/install-v1.js';
+import { planPaths, type PathsPlan } from '../src/layout.js';
 // @ts-expect-error -- plain JavaScript runtime module
 import { managedBlock } from '../payload/.joycraft/runtime/wiring.mjs';
+
+// Runs after each file that an in-process install writes, as another program could.
+const onWrite = vi.hoisted(() => ({ run: null as ((path: string) => void) | null }));
+vi.mock('../src/files.js', async (original) => {
+  const actual = await original<typeof import('../src/files.js')>();
+  return { ...actual, writeFile: (...args: Parameters<typeof actual.writeFile>) => { actual.writeFile(...args); onWrite.run?.(args[1]); } };
+});
 
 // Spec 10 (install-entry-files): init, update and doctor report an unwired
 // project and never write AGENTS.md or CLAUDE.md. Spec sl3-02: the one exception,
@@ -576,6 +584,34 @@ it('[AC:r3-race] the loser of two updates at the same time gets a plain message'
   const dir = project();
   // The other run finished first and closed the shared journal.
   const journal = join(dir, '.joycraft/local/update-journal.json');
-  const files = [{ path: 'joycraft.yaml' as const, get text() { if (existsSync(journal) && readFileSync(journal).length) rmSync(journal); return 'paths: {}\n'; } }];
+  const files = [{ path: 'joycraft.yaml' as const, from: null, get text() { if (existsSync(journal) && readFileSync(journal).length) rmSync(journal); return 'paths: {}\n'; } }];
   expect(() => applyInstall(planInstall(dir, ['codex']), { files })).toThrow(/Another Joycraft run changed this project at the same time/);
+});
+
+describe('a save while the update runs', () => {
+  it.each([
+    ['AGENTS.md', `${ABOVE}${BLOCK_194}${BELOW}\n- A rule saved now.\n`],
+    ['joycraft.yaml', '# mine\ncommands:\n  gate: npm run all\n'],
+    ['.claude/settings.json', '{ "model": "saved-now" }\n'],
+    ['.gitignore', 'saved-now/\n'],
+  ])('[AC:r6-save] %s keeps a save made between the plan and the write', async (path, mine) => {
+    const dir = project({ 'AGENTS.md': `${ABOVE}${BLOCK_194}${BELOW}`, 'joycraft.yaml': '# mine\n', '.claude/settings.json': '{ "model": "old" }\n', '.gitignore': 'old/\n' });
+    const block = await planManagedBlock(dir);
+    const paths = await planPaths(dir) as PathsPlan;
+    const files = [block.write!, { path: 'joycraft.yaml' as const, text: paths.text, from: paths.from }];
+    const plan = planInstall(dir, ['claude'], { promptHook: true });
+    // During the payload writes.
+    onWrite.run = (written) => { if (written === '.joycraft/runtime/gate.mjs') writeFileSync(join(dir, path), mine); };
+    try { expect(() => applyInstall(plan, { files })).toThrow(`${path} was saved while Joycraft was working, so Joycraft did not write it: your version is still there. Joycraft stopped partway. To put the files back, run:`); }
+    finally { onWrite.run = null; }
+    expect(bytes(dir, path)).toBe(mine);
+    recoverInstall(dir);
+    expect(bytes(dir, path)).toBe(mine);
+    // Before the first write: nothing is written at all.
+    const second = project({ 'AGENTS.md': `${ABOVE}${BLOCK_194}${BELOW}` });
+    const { write } = await planManagedBlock(second);
+    writeFileSync(join(second, 'AGENTS.md'), 'saved now\n');
+    expect(() => applyInstall(planInstall(second, ['claude']), { files: [write!] })).toThrow(/changed after this plan was made, so nothing was written/);
+    expect([bytes(second, 'AGENTS.md'), existsSync(join(second, '.joycraft/runtime'))]).toEqual(['saved now\n', false]);
+  });
 });

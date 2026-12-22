@@ -88,7 +88,7 @@ function htmlBroken(root, file, text, moves) {
  */
 function references(root, config, moves, handled) {
   const forms = from => [from, ...(from.includes('/') ? [from.replaceAll('/', '\\'), from.replaceAll('/', '\\\\')] : [])];
-  const named = git(root, ['-c', 'submodule.recurse=false', 'grep', '--no-color', '-lIzF', '--untracked', ...(moves.some(move => move.fold) ? ['-i'] : []), ...moves.flatMap(move => forms(move.from)).flatMap(form => ['-e', form]), '--', '.'], [1]);
+  const named = git(root, ['-c', 'submodule.recurse=false', '-c', 'grep.fullName=false', 'grep', '--no-color', '-lIzF', '--untracked', ...(moves.some(move => move.fold) ? ['-i'] : []), ...moves.flatMap(move => forms(move.from)).flatMap(form => ['-e', form]), '--', '.'], [1]);
   // A page can also reach a moved folder by a relative link that does not spell its path.
   const pages = git(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ':(icase)*.md', ':(icase)*.html', ':(icase)*.htm']);
   if (named === null || pages === null) return null;
@@ -225,19 +225,22 @@ function hiddenFiles(root, moves) {
     .split('\0').filter(Boolean).map(file => to + file.slice(from.length))).map(item => item.path));
 }
 
-/** The branches that hold an unfinished spec queue in `features`, with a fixed number of Git processes however many branches there are. */
-function openBranches(root, features) {
-  const refs = (git(root, ['for-each-ref', '--no-merged=HEAD', '--format=%(refname) %(symref)', 'refs/heads', 'refs/remotes']) ?? '').split('\n')
+/** The branches that hold an unfinished spec queue in one of the `homes`, with a fixed number of Git processes however many branches there are. */
+function openBranches(root, homes) {
+  const all = git(root, ['for-each-ref', '--no-merged=HEAD', '--format=%(refname) %(symref)', 'refs/heads', 'refs/remotes']);
+  const failed = 'Git could not list the work on other branches. Run git status to see why. Nothing moved.';
+  requireValue(all !== null || git(root, ['rev-parse', '--verify', '-q', 'HEAD']) === null, failed);
+  const refs = (all ?? '').split('\n')
     .filter(line => line.endsWith(' ')).map(line => line.trim());
   if (!refs.length) return [];
   // `^HEAD`, not `--not`: Git before 2.42 takes no option here. A branch that never changed a queue HEAD has archived is left out: a merge drops that queue.
-  const fold = ['.joycraft', features].some(folder => foldsCase(root, folder));
+  const fold = ['.joycraft', ...homes].some(folder => foldsCase(root, folder));
   const listed = (args, lines, encoding) => {
     const result = git(root, args, [], lines.map(line => `${line}\n`).join(''), encoding);
-    requireValue(result !== null, 'Git could not list the work on other branches. Run git status to see why. Nothing moved.');
+    requireValue(result !== null, failed);
     return result;
   };
-  const objects = listed(['rev-list', '--objects', '--stdin'], [...refs, '^HEAD', '--', `:(literal${fold ? ',icase' : ''})${features}`]);
+  const objects = listed(['rev-list', '--objects', '--stdin'], [...refs, '^HEAD', '--', ...homes.map(home => `:(literal${fold ? ',icase' : ''})${home}`)]);
   const queues = objects.split('\n').filter(line => line.endsWith(`/${queueName}`)).map(line => [line.slice(0, line.indexOf(' ')), line.slice(line.indexOf(' ') + 1)]);
   const finished = text => { try { const { specs } = JSON.parse(text); return specs.length > 0 && specs.every(spec => spec.status === 'done'); } catch { return false; } };
   // Each entry is `<id> blob <size>`, the bytes, a line end. Every distinct queue is read once.
@@ -301,8 +304,13 @@ export function planMove(root, { branches = false } = {}) {
   const stray = real(config.paths.features) === real(legacyPaths.features) ? [] : queuesIn(root, legacyPaths.features);
   if (stray.length) problems.push(`${legacyPaths.features} holds a feature with a spec queue, but ${configFile} says ${config.paths.features}: ${stray.join(', ')}. ${strayAdvice}`);
   // A merge after the move would bring such a queue back in the old folder, with the old paths in it.
-  const held = branches ? openBranches(root, config.paths.features) : [];
-  if (held.length) problems.push(`These branches have an open spec queue in ${config.paths.features}: ${held.join(', ')}. Archive each feature on its branch and merge it first. If nobody needs a branch any more, ask the user what to do with it.`);
+  const homes = [...new Set([config.paths.features, legacyPaths.features])];
+  const held = branches ? openBranches(root, homes) : [];
+  if (held.length) problems.push(`These branches have an open spec queue in ${homes.join(' or ')}: ${held.join(', ')}. Archive each feature on its branch and merge it first. If nobody needs a branch any more, ask the user what to do with it.`);
+  // Git lists a file that a sparse checkout leaves off the disk with S. The checks above cannot see it, and the move would leave it behind.
+  const sparse = [...new Set([...moves.map(move => move.from), ...homes])].filter(home => (git(root, ['ls-files', '-t', '-z', '--', `:(literal)${home}`]) ?? '').split('\0')
+    .some(line => line.startsWith('S ') && !lstat(path.join(root, line.slice(2)))));
+  if (sparse.length) problems.push(`This is a sparse checkout, and files in ${sparse.join(', ')} are not on the disk. Bring them back first: git sparse-checkout add ${sparse.join(' ')}`);
   const moved = moves.map(({ from, to, fold }) => ({ from, to, fold }));
   const broken = brokenLinks(root, moved.filter((_, index) => moves[index].exists));
   if (broken.length) problems.push(`The move would break ${broken.length === 1 ? 'this symbolic link' : 'these symbolic links'}: ${broken.slice(0, 5).join(', ')}${broken.length > 5 ? ', …' : ''}. Change or remove ${broken.length === 1 ? 'it' : 'them'} first.`);

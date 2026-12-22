@@ -20,8 +20,9 @@ export interface PathsPlan {
   paths: WorkPaths;
   /** The project keeps the 1.x docs/ folders. */
   legacy: boolean;
-  /** The whole new joycraft.yaml. */
+  /** The whole new joycraft.yaml, and the file it was made from (null for none). */
   text: string;
+  from: string | null;
 }
 
 interface MovePlan { problems: string[]; others: string[] | null }
@@ -95,7 +96,7 @@ export async function planPaths(dir: string, { fresh = false } = {}): Promise<Pa
     if (text !== null && !Buffer.from(text).equals(readFileSync(join(root, CONFIG_FILE)))) {
       throw new Error(`it is not UTF-8 text. Save it as UTF-8, or add these under "paths:" yourself: ${KEYS.map((key) => `${key}: ${paths[key]}`).join(', ')}`);
     }
-    plan = { create: text === null, paths, legacy: same(paths, config.legacyPaths), text: config.withPaths(text, paths) };
+    plan = { create: text === null, paths, legacy: same(paths, config.legacyPaths), text: config.withPaths(text, paths), from: text };
     // The settings must be valid with the new lines too, or every Joycraft command would stop.
     config.parseConfig(root, plan.text);
   } catch (error) { return { error: `${CONFIG_FILE} was not changed: ${reason(error)}` }; }

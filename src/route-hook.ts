@@ -203,8 +203,8 @@ export function planRouteHooks(read: (path: string) => string | null, hosts: rea
     try {
       if (!wanted) { try { text = read(target.path); } catch { continue; } if (!hasRouteHook(text)) continue; }
       const own = foreign(host);
-      if (readOnly.includes(target.path) && (wanted || own)) throw new Error(locked);
       text = read(target.path);
+      if (readOnly.includes(target.path) && (own || !hasRouteHook(text))) throw new Error(locked);
       if (text !== null) parse(text, target.path);
       if (own) {
         if (hasRouteHook(text)) changes.push({ path: target.path, host, kind: 'remove', keep: previousEmpty[target.path] });

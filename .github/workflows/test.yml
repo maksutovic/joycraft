@@ -103,10 +103,15 @@ jobs:
           if [ "$status" -ne 0 ] && [ "${main%%.*}" = 1 ] && [ "${branch%%.*}" = 2 ]; then
             # 2.0 removes `rollback`, which main's copy still runs. Only the checks that need it may fail.
             grep -q 'release gates passed' gates.txt
-            other="$(grep '^FAIL' gates.txt | grep -vE '^FAIL  (0\.7 [^ ]+: dry run, migrate, rollback|every command in the README and guides is one these gates ran)$' || true)"
-            reason="$(grep -E '^      .*(exit [0-9]+, expected|Documented but never run|error:)' gates.txt | grep -v 'rollback' || true)"
-            if [ -z "$other$reason" ]; then echo "Main's checks failed only on the removed rollback command"; exit 0; fi
-            printf '%s\n' "$other" "$reason"
+            # A check stops at its first problem, so the line below its name says why it failed.
+            other="$(awk '
+              function flush() { if (name != "" && !((name ~ /^FAIL  0\.7 [^ ]+: dry run, migrate, rollback$/ && why == "      rollback preview: exit 1, expected 0" && gone) || (name == "FAIL  every command in the README and guides is one these gates ran" && why ~ /^      Documented but never run: [^ ;]+: rollback( --yes)?(; [^ ;]+: rollback( --yes)?)*$/))) print name "\n" why; name = "" }
+              /^(PASS|FAIL)  / { flush(); why = ""; gone = 0; if (/^FAIL/) name = $0; next }
+              name != "" && why == "" { why = $0 }
+              $0 == "      error: unknown command \047rollback\047" { gone = 1 }
+              END { flush() }' gates.txt)"
+            if [ -z "$other" ]; then echo "Main's checks failed only on the removed rollback command"; exit 0; fi
+            printf '%s\n' "$other"
           fi
           exit "$status"
 
