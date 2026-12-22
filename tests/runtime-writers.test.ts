@@ -117,7 +117,7 @@ describe('every runtime writer respects paths.readOnly', () => {
       const status = run(root, 'status.mjs', ['--fix', ...(folder.startsWith('docs') ? [] : ['--queue', queue])]);
       expect(status.status, status.stderr).toBe(2);
       expect(JSON.parse(status.stdout)).toMatchObject({ fixed: [], drift: [{ specId: 1, fixable: false, readOnly: folder.split('/')[0] }] });
-      const later = run(root, 'follow-ups.mjs', ['--queue', queue, '--spec', '1', '--finding', 'F1', '--deferred', 'later']);
+      const later = run(root, 'follow-ups.mjs', ['--queue', queue, '--spec', '1', '--finding', 'F1', '--deferred', 'later', '--risk', 'none']);
       expect(later.status).toBe(1);
       expect(later.stderr).toMatch(/Follow-up not recorded: .*read-only folder/);
       const submit = run(root, 'completion.mjs', ['submit', '--queue', queue, '--spec', '2']);

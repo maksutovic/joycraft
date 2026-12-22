@@ -164,3 +164,6 @@ last_updated_by: Maximilian Maksutovic
 - Templates and skills are the product — treat changes to them like API changes
 - Append over modify when touching user files — never destroy existing content
 - Eat your own dogfood — Joycraft's own repo uses Joycraft's harness
+| 2026-12-22 | The prompt hook is off by default and added with `--prompt-hook` (`prompt-hook` = `opt-in`; changes the default of 2026-12-21) | Opus 5.6 routed 12 of 12 risky requests with and without it; its word rules gave false alarms in each panel round | Remove it; keep it on | A host or model misses the written list |
+| 2026-12-22 | A security or data-loss finding is fixed with a spec, whatever its origin, and cannot be deferred; the user is asked only when no fix is safe (`security-findings` = `ask`, with the owner's note that the agent should fix it) | A queue could put such a finding off, and one line in the final message was the only notice | Ask about each one; print and close | The extra specs cost more than the problems they fix |
+| 2026-12-22 | `joycraft rollback` is removed: moving from 0.7 is one way. `update --recover` still undoes a move that stopped partway | Nobody asked to go back to 0.7, and the command caused most blockers of three panel rounds | Harden it | |

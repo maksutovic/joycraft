@@ -87,13 +87,13 @@ describe('follow-up triage', () => {
     expect(step).toContain('`node .joycraft/runtime/follow-ups.mjs --queue <queue> --spec <id> --finding <id>`');
     // (a) inside the brief's intent: a fix spec in the same queue, no question.
     expect(step).toContain('and one outcome, with no question to the user.');
-    expect(step).toMatch(/A defect or gap inside the brief's intent: append a fix spec to this queue, then `--fixed <new spec>`\./);
-    // (b) 2.0 queue stops: outside the spec, or the recommended answer keeps the request: deferred, no brief edit.
-    expect(step).toContain('One outside the spec, or whose recommended answer keeps the user\'s request: `--deferred <assumption>`, with no brief edit.');
-    // (c) only a security or data-loss risk with no safe default becomes an open brief decision.
-    expect(step).toMatch(/Only a security or data-loss risk in this change with no safe default gets an open brief decision, then `--decided <id>`\./);
-    // (c) not a defect: dismissed with a reason.
-    expect(step).toMatch(/One that is not a defect: `--dismissed <reason>`\./);
+    expect(step).toContain('A gap inside the brief\'s intent: a fix spec too.');
+    // (b) a security or data-loss problem is fixed, whatever its origin; only one with no safe fix is asked.
+    expect(step).toContain('A security or data-loss problem, old or new: append a fix spec to this queue, then `--fixed <new spec>`; with no safe fix, an open brief decision, then `--decided <id>`.');
+    // (c) any other: deferred, no brief edit.
+    expect(step).toContain('Any other: `--deferred <assumption> --risk none`, no brief edit.');
+    // (d) not a defect: dismissed with a reason.
+    expect(step).toMatch(/Not a defect: `--dismissed <reason>`\./);
     // The skill's own cap (tests/text-wave-gate.test.ts) still holds.
     expect(readFileSync(IMPLEMENT, 'utf8').split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(1309);
   });

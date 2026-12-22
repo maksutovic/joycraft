@@ -323,9 +323,10 @@ You can start a queue and leave. The agent asks its questions before the queue
 starts. Work stops only for an answer that must come from you or for a broken
 project. A broken tool that the agent cannot repair holds its spec, not the queue.
 After each review, the agent fixes each follow-up that is inside your brief's
-intent with a new spec in the same queue, without asking. It records one outside the
-spec, with its assumption, and tells you at session end. Only a security or data-loss
-risk with no safe default waits for you as a question.
+intent with a new spec in the same queue, without asking. It also fixes a security or
+data-loss problem that a reviewer finds, even one that was there before, and does not put
+it off. It asks you only when no fix is safe without you. It records any other finding
+outside the spec, with its assumption, and tells you at session end.
 You do not run a command at any step.
 
 **Before the queue starts.** The agent checks each spec for gaps that a program can
@@ -553,26 +554,24 @@ project:
 - Project notes in `AGENTS.md`, `CLAUDE.md` and `joycraft/`. These are yours. In
   `AGENTS.md`, only the text between Joycraft's two markers is Joycraft's: an update
   rewrites it, after a backup.
-- One prompt hook in `.claude/settings.json` (Claude Code) and `.codex/hooks.json`
-  (Codex). See [What Joycraft adds to your settings](#what-joycraft-adds-to-your-settings).
 
 All of it lives in your repository. Joycraft collects no data. By default its only
 network use is the version check below. If you turn on the council, Joycraft starts the
 model CLIs that you chose, and they send the review material to their vendors. A command
 after an archive runs only if you asked for one.
 
-### What Joycraft adds to your settings
+### Optional hooks
 
-On Claude Code and Codex, install and update add one prompt hook. It runs a local
-script on each prompt. When the prompt names a sensitive area, such as payments or a
-data migration, the script adds one line for the agent that points to the full
-workflow. It blocks nothing, sends nothing and writes nothing. It needs `node` on the
-PATH of everyone who shares these settings files. The plan shows this change before
-your yes. Codex runs it only after you trust it in `/hooks`.
+Joycraft adds nothing to your agent's settings by default. You can ask for two hooks:
 
-To remove it, delete the entry that names `route-hint.mjs`. An update does not put it
-back. The gate hook is separate, and is off until you turn it on
-([The gates](#the-gates-no-spec-is-done-without-an-accepted-review)).
+- **The prompt hook** (Claude Code and Codex). When a prompt names a sensitive area, such
+  as payments or a data migration, a local script adds one line for the agent that points
+  to the full workflow. It blocks nothing, sends nothing and writes nothing. In our
+  trials, Claude chose the full workflow just as often without it. Say "Turn on
+  Joycraft's prompt hook". In Codex, open `/hooks` once and trust it. To remove it,
+  delete the entry that names `route-hint.mjs`.
+- **The gate hook** (Claude Code). See
+  [The gates](#the-gates-no-spec-is-done-without-an-accepted-review).
 
 ## Updates
 
@@ -635,6 +634,7 @@ in [Prompts](docs/prompts.md):
 | Clean up | "Clean up the docs and the workspace." |
 | Start a queue and leave | "Build <what you want> with Joycraft. I will be away while the queue runs." |
 | Get the follow-up questions | "Run Joycraft's session end and ask me each follow-up question." |
+| Turn the prompt hook on | "Turn on Joycraft's prompt hook." |
 | Turn the gates on | "Turn on Joycraft's gates." |
 | Turn the gates off | "Turn off Joycraft's gates." |
 | Remove Joycraft | "Remove Joycraft from this project." |

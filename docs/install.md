@@ -7,8 +7,7 @@ steps below for you; you never run them yourself. This page explains each step.
 
 The agent asks which coding agents you use, then runs
 `npx joycraft@latest init . --harness claude,codex --plan --json` with your answer.
-This changes nothing. It lists the files Joycraft would add, the prompt hook it would
-add to your settings, and the lines it would add to `.gitignore` (`.joycraft/local/`
+This changes nothing. It lists the files Joycraft would add and the lines it would add to `.gitignore` (`.joycraft/local/`
 and `.joycraft-backups/`).
 
 If the project has Joycraft 0.7, `init` and `update` print the migration plan and exit 1
@@ -31,12 +30,8 @@ asks for the same consent.
 | Codex, Pi, Oh My Pi, GitHub Copilot CLI, OpenCode | `.agents/skills/joycraft-*` | Trust the folder when the host asks |
 | All | The runtime in `.joycraft/` and `.joycraft/installation.json` | Commit them with your project |
 
-On Claude Code and Codex, Joycraft adds one prompt hook, to `.claude/settings.json`
-or `.codex/hooks.json`. Your other settings stay. See
-[What Joycraft adds to your settings](../README.md#what-joycraft-adds-to-your-settings).
-In Codex, open `/hooks` once and trust it. Later, you can ask for a second Claude Code
-hook, the gate hook: see
-[The gates](../README.md#the-gates-no-spec-is-done-without-an-accepted-review).
+Joycraft changes no agent settings by default. You can ask for two hooks later: see
+[Optional hooks](../README.md#optional-hooks).
 
 ### Antigravity review tiers
 
@@ -81,8 +76,7 @@ Ask your agent; each has a prompt in [Prompts](prompts.md):
 - **Update.** "Check for a Joycraft update." A Joycraft file you did not edit is
   replaced. An edited one is copied to `.joycraft-backups/update-<time>/` first. A file
   outside the install stays yours, except what the plan lists: Joycraft's marked block
-  in `AGENTS.md`, its one prompt hook in `.claude/settings.json` and `.codex/hooks.json`,
-  the folder names in `joycraft.yaml`, and its lines in `.gitignore`. An update backs up `AGENTS.md` before rewriting a single
+  in `AGENTS.md`, the folder names in `joycraft.yaml`, and its lines in `.gitignore`. An update backs up `AGENTS.md` before rewriting a single
   intact block. Resolve ambiguous markers by hand. Review the plan before moving from
   1.x to 2.0, which uses the normal update command. If an update is interrupted, the agent
   puts the files back.
@@ -92,8 +86,8 @@ Ask your agent; each has a prompt in [Prompts](prompts.md):
 - **Check the install.** "Check my Joycraft install."
 - **Remove Joycraft.** "Remove Joycraft from this project." The agent removes the
   files listed in `.joycraft/installation.json` and then `.joycraft/`, after you see
-  the list. It first removes the prompt hook (the entry that names `route-hint.mjs`)
-  from `.claude/settings.json` and `.codex/hooks.json`, and the gate hook if it is on.
+  the list. It first removes Joycraft's hooks from `.claude/settings.json` and
+  `.codex/hooks.json`, if you turned them on.
   Your `AGENTS.md`, `CLAUDE.md`, project pages, `joycraft.yaml`, `.gitignore` lines and
   `.joycraft-backups/` stay.
 

@@ -26,6 +26,7 @@ interface InstallOptions {
   major?: boolean;
   legacyGuard?: string;
   removeHosts?: boolean;
+  promptHook?: boolean;
 }
 
 const interactive = () => Boolean(process.stdin.isTTY && process.stdout.isTTY);
@@ -33,14 +34,13 @@ const interactive = () => Boolean(process.stdin.isTTY && process.stdout.isTTY);
 const interactiveConsent = (opts: InstallOptions) => !opts.yes && !opts.json && interactive();
 
 /** The way back from 2.x: the last 1.x release updates the install back to itself. */
-const backTo1x = (dir: string): string => `npx joycraft@1.14.3 update ${quoted(dir)} --yes (in a project whose package.json sets devEngines.packageManager, use pnpm dlx joycraft@1.14.3 update ${quoted(dir)} --yes). First take \`paths.readOnly\` and any \`council:\` section out of joycraft.yaml, because its scripts stop on them. Finish and archive each open feature with a \`deferred\` entry in its follow-ups.json, because they stop on that too. Move a 0.7 skill you kept with --keep-custom out of the project, because the update stops on it. An entry that names route-hint.mjs can stay in .claude/settings.json and .codex/hooks.json: it does nothing there, and you can delete it`;
+const backTo1x = (dir: string): string => `npx joycraft@1.14.3 update ${quoted(dir)} --yes (in a project whose package.json sets devEngines.packageManager, use pnpm dlx joycraft@1.14.3 update ${quoted(dir)} --yes). First take \`paths.readOnly\` and any \`council:\` section out of joycraft.yaml, because its scripts stop on them. Finish and archive each open feature with a \`deferred\` entry in its follow-ups.json, because they stop on that too. Move a 0.7 skill you kept with --keep-custom out of the project, because the update stops on it.`;
 
 /** What a project from the previous major version loses or must decide. Shown before a major update. */
 const majorChanges = (dir: string): string[] => [
   'Everyday questions and reversible edits no longer need a brief, a reviewer or a close. Say "recorded job" for the old small-job record.',
   'The decision-page rule applies inside features and recorded jobs only; everyday questions go to chat.',
   'Antigravity no longer prefers `joycraft-wave` by default; `joycraft-wave` now installs only for Antigravity.',
-  'Claude Code and Codex get a prompt hook in .claude/settings.json and .codex/hooks.json. When a prompt names auth, payments, deployment, a data migration, an external API or data deletion, it adds one line that names the joycraft-entry skill. It sends nothing and writes no file. Delete the entry and it stays out.',
   'New projects keep Joycraft\'s work in joycraft/, not docs/. Yours stays where it is: joycraft.yaml records the folders you use now, and nothing moves without your yes.',
   'Update and doctor refuse install paths that pass through a symbolic link (for example a linked .claude or .agents folder).',
   `To go back: ${backTo1x(dir)}.`,
@@ -170,6 +170,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   }
   const legacy = installed ? null : detectLegacy(root);
   if (legacy) {
+    if (opts.promptHook) { stop(opts, 'usage', `--prompt-hook does not go with a migration. Migrate first, then run: npx joycraft@latest update ${quoted(dir)} --prompt-hook`); return; }
     const hosts = opts.harness ? parseHosts(opts.harness) : legacy.hosts;
     const look = async () => {
       const config = await checkConfig(root);
@@ -232,7 +233,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     const fresh = neverHadJoycraft(root, upgrade);
     const pathsPlan = await planPaths(root, { fresh });
     const pathsWrite = pathsPlan && !('error' in pathsPlan) ? pathsPlan : null;
-    const plan = planInstall(root, hosts, { locked: (await checkConfig(root, pathsWrite?.text)).locked });
+    const plan = planInstall(root, hosts, { locked: (await checkConfig(root, pathsWrite?.text)).locked, promptHook: opts.promptHook });
     // An unfinished queue would follow the new rules for its remaining specs.
     const open = upgrade ? await openQueues(root) : [];
     const openLines = openQueueLines(open, plan.to.joycraft);
@@ -255,7 +256,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     ? { from: installed.joycraft, to: plan.to.joycraft, changes: majorChanges(dir) } : null;
   const majorLines = major ? [`Joycraft ${major.to} is a major update from ${major.from}.`, 'What changes:', ...major.changes.map((line) => `  - ${line}`)] : [];
   // The user's yes is for the version in this plan, so the command names it, not @latest.
-  const consent = `npx joycraft@${plan.to.joycraft} update ${quoted(dir)} --yes --major${opts.legacyGuard ? ` --legacy-guard ${opts.legacyGuard}` : ''}${opts.harness ? ` --harness ${hosts.join(',')}` : ''}${opts.removeHosts ? ' --remove-hosts' : ''}`;
+  const consent = `npx joycraft@${plan.to.joycraft} update ${quoted(dir)} --yes --major${opts.legacyGuard ? ` --legacy-guard ${opts.legacyGuard}` : ''}${opts.harness ? ` --harness ${hosts.join(',')}` : ''}${opts.removeHosts ? ' --remove-hosts' : ''}${opts.promptHook ? ' --prompt-hook' : ''}`;
   if (opts.plan) {
     // Nothing records the hosts yet, so the check is told which ones were chosen.
     let wiring = await checkWiring(root, { hosts });
@@ -403,6 +404,7 @@ const installCommand = (name: 'init' | 'update', description: string) => program
   .option('--recover', 'Undo an interrupted update or migration')
   .option('--major', 'Apply an update to a new major version without asking (after the user agreed)')
   .option('--remove-hosts', 'With --yes: let --harness remove installed hosts it leaves out (their Joycraft files go)')
+  .option('--prompt-hook', 'Also add the optional prompt hook for Claude Code and Codex (off by default)')
   .option('--legacy-guard <answer>', 'The old 0.7 shell guard: remove (backed up) or keep')
   .action(async (dir: string, opts: InstallOptions) => {
     try { await install(dir, opts, name); }

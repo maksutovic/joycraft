@@ -190,7 +190,7 @@ describe('the prompt hook in project settings', () => {
   it('leaves a file that is not valid JSON alone', () => {
     expect(() => withRouteHook('{ broken', command)).toThrow(/not valid JSON/);
     const dir = project({ '.claude/settings.json': '{ broken' });
-    const plan = planRouteHooks((path) => existsSync(join(dir, path)) ? read(dir, path) : null, ['claude'], []);
+    const plan = planRouteHooks((path) => existsSync(join(dir, path)) ? read(dir, path) : null, ['claude'], [], { wanted: true });
     expect(plan.changes).toEqual([]);
     expect(plan.skipped[0].path).toBe('.claude/settings.json');
   });
@@ -200,7 +200,7 @@ describe('install, update and remove-hosts', () => {
   it('init adds the hook for Claude Code and Codex, merged into user settings, and records where', () => {
     const userSettings = '{\n  "hooks": {\n    "Stop": [{ "hooks": [{ "type": "command", "command": "mine.sh" }] }]\n  }\n}\n';
     const dir = project({ '.claude/settings.json': userSettings });
-    const plan = planInstall(dir, ['claude', 'codex']);
+    const plan = planInstall(dir, ['claude', 'codex'], { promptHook: true });
     expect(plan.hooks.changes.map((change) => [change.path, change.kind])).toEqual([['.claude/settings.json', 'add'], ['.codex/hooks.json', 'add']]);
     expect(formatPlan(plan)).toContain(".claude/settings.json gains Joycraft's prompt hook");
     const result = applyInstall(plan);
@@ -213,36 +213,36 @@ describe('install, update and remove-hosts', () => {
     // The user's settings file is in the backup.
     expect(readFileSync(join(dir, result.backup!, 'files/.claude/settings.json'), 'utf8')).toBe(userSettings);
     // A second run changes nothing.
-    expect(planInstall(dir, ['claude', 'codex']).hooks.changes).toEqual([]);
+    expect(planInstall(dir, ['claude', 'codex'], { promptHook: true }).hooks.changes).toEqual([]);
   });
 
   it('a host with no project hooks gets none', () => {
     const dir = project();
-    applyInstall(planInstall(dir, ['pi']));
+    applyInstall(planInstall(dir, ['pi'], { promptHook: true }));
     expect(existsSync(join(dir, '.claude/settings.json'))).toBe(false);
     expect(existsSync(join(dir, '.codex/hooks.json'))).toBe(false);
   });
 
-  it('an update from an install with no record adds the hook; a hook the user took out stays out', () => {
-    const dir = project();
-    applyInstall(planInstall(dir, ['claude']));
-    // An older install: no routeHooks record and no hook.
-    const manifest = JSON.parse(read(dir, '.joycraft/installation.json'));
-    delete manifest.routeHooks;
-    writeFileSync(join(dir, '.joycraft/installation.json'), JSON.stringify(manifest));
-    writeFileSync(join(dir, '.claude/settings.json'), '{}\n');
-    expect(planInstall(dir, ['claude']).hooks.changes.map((change) => change.kind)).toEqual(['add']);
-    applyInstall(planInstall(dir, ['claude']));
+  it('[AC:hook-opt-in] install and update add no hook unless asked, and keep one that is there', () => {
+    const dir = project({ '.claude/settings.json': '{ "model": "opus" }\n' });
+    applyInstall(planInstall(dir, ['claude', 'codex']));
+    expect(read(dir, '.claude/settings.json')).toBe('{ "model": "opus" }\n');
+    expect(existsSync(join(dir, '.codex/hooks.json'))).toBe(false);
+    expect(readManifest(dir)?.routeHooks).toBeUndefined();
+    applyInstall(planInstall(dir, ['claude', 'codex'], { promptHook: true }));
     expect(hasRouteHook(read(dir, '.claude/settings.json'))).toBe(true);
-    // The user removes it: the next update does not add it again.
+    // A plain update leaves it, and does not put back one that the user took out.
+    expect(planInstall(dir, ['claude', 'codex']).hooks).toMatchObject({ changes: [], skipped: [], paths: ['.claude/settings.json', '.codex/hooks.json'] });
     writeFileSync(join(dir, '.claude/settings.json'), '{}\n');
-    expect(planInstall(dir, ['claude']).hooks.changes).toEqual([]);
+    expect(planInstall(dir, ['claude', 'codex']).hooks).toMatchObject({ changes: [], paths: ['.codex/hooks.json'] });
+    // Asked for with a host that cannot run it: the plan says so.
+    expect(formatPlan(planInstall(project(), ['pi'], { promptHook: true }))).toContain('Prompt hook: not added: only Claude Code and Codex can run it');
   });
 
   it('removing a host removes only its hook entry', () => {
     const dir = project({ '.codex/hooks.json': '{"hooks":{"UserPromptSubmit":[{"hooks":[{"type":"command","command":"mine.sh"}]}]}}\n' });
-    applyInstall(planInstall(dir, ['claude', 'codex']));
-    const plan = planInstall(dir, ['claude']);
+    applyInstall(planInstall(dir, ['claude', 'codex'], { promptHook: true }));
+    const plan = planInstall(dir, ['claude'], { promptHook: true });
     expect(plan.hooks.changes).toEqual([{ path: '.codex/hooks.json', host: 'codex', kind: 'remove' }]);
     applyInstall(plan);
     expect(JSON.parse(read(dir, '.codex/hooks.json'))).toEqual({ hooks: { UserPromptSubmit: [{ hooks: [{ type: 'command', command: 'mine.sh' }] }] } });
@@ -255,7 +255,7 @@ describe('install, update and remove-hosts', () => {
     const read = () => existsSync(join(dir, path)) ? readFileSync(join(dir, path)) : null;
     const path = ROUTE_HOOK_TARGETS[hosts[0]]!.path;
     const before = read();
-    const { backup } = applyInstall(planInstall(dir, hosts));
+    const { backup } = applyInstall(planInstall(dir, hosts, { promptHook: true }));
     const hash = (bytes: Buffer | null) => bytes && createHash('sha256').update(bytes).digest('hex');
     mkdirSync(join(dir, '.joycraft/local'), { recursive: true });
     writeFileSync(join(dir, '.joycraft/local/update-journal.json'), JSON.stringify({ schemaVersion: 1, backup: backup ?? '.joycraft-backups/update-x', saved: [], created: [], edits: [{ path, before: hash(before), after: hash(read()) }] }));
@@ -282,22 +282,22 @@ describe('install, update and remove-hosts', () => {
 
   it('[AC:r3-foreign] a project file at the script\'s path gets no hook, and one registered before goes', () => {
     const dir = project({ '.joycraft/runtime/route-hint.mjs': '// mine\n', '.codex/hooks.json': withRouteHook(null, ROUTE_HOOK_TARGETS.codex!.command) });
-    const plan = planInstall(dir, ['claude', 'codex']);
+    const plan = planInstall(dir, ['claude', 'codex'], { promptHook: true });
     expect(plan.hooks.changes.map((change) => [change.path, change.kind])).toEqual([['.codex/hooks.json', 'remove']]);
     expect(formatPlan(plan)).toMatch(/\.claude\/settings\.json: Joycraft's optional prompt hook was not added: the project has its own \.joycraft\/runtime\/route-hint\.mjs/);
     applyInstall(plan);
     expect(existsSync(join(dir, '.claude/settings.json'))).toBe(false);
     expect(read(dir, '.joycraft/runtime/route-hint.mjs')).toBe('// mine\n');
     rmSync(join(dir, '.joycraft/runtime/route-hint.mjs'));
-    expect(planInstall(dir, ['claude', 'codex']).hooks.changes.map((change) => change.kind)).toEqual(['add', 'add']);
+    expect(planInstall(dir, ['claude', 'codex'], { promptHook: true }).hooks.changes.map((change) => change.kind)).toEqual(['add', 'add']);
   });
 
   it('[AC:r3-empty] an owner\'s empty hook containers stay when the host is removed', () => {
     for (const mine of ['{"hooks":{"UserPromptSubmit":[],"Stop":[]}}\n', '{"hooks":{"UserPromptSubmit":[]}}\n', '{"hooks":{}}\n', '{"a":1}\n']) {
       const dir = project({ '.codex/hooks.json': mine });
-      applyInstall(planInstall(dir, ['claude', 'codex']));
+      applyInstall(planInstall(dir, ['claude', 'codex'], { promptHook: true }));
       expect(hasRouteHook(read(dir, '.codex/hooks.json'))).toBe(true);
-      applyInstall(planInstall(dir, ['claude']));
+      applyInstall(planInstall(dir, ['claude'], { promptHook: true }));
       expect(read(dir, '.codex/hooks.json')).toBe(mine);
     }
   });
@@ -307,7 +307,7 @@ describe('install, update and remove-hosts', () => {
     const dir = project({ '.codex/hooks.json': '', '.gitignore': '' });
     writeFileSync(join(dir, '.codex/hooks.json'), latin);
     writeFileSync(join(dir, '.gitignore'), ignore);
-    const plan = planInstall(dir, ['codex']);
+    const plan = planInstall(dir, ['codex'], { promptHook: true });
     expect(plan.hooks.skipped[0].reason).toContain('.codex/hooks.json is not UTF-8 text');
     applyInstall(plan);
     expect(readFileSync(join(dir, '.codex/hooks.json')).equals(latin)).toBe(true);
@@ -317,7 +317,7 @@ describe('install, update and remove-hosts', () => {
   it('a linked settings file or one with comments is skipped, and the install goes on', () => {
     const dir = project({ '.claude/settings.json': '{\n  // my note\n  "model": "opus"\n}\n', 'shared/hooks.json': '{}\n' });
     symlinkSync('shared', join(dir, '.codex'));
-    const plan = planInstall(dir, ['claude', 'codex']);
+    const plan = planInstall(dir, ['claude', 'codex'], { promptHook: true });
     expect(plan.hooks.changes).toEqual([]);
     expect(plan.hooks.skipped.map((item) => item.reason)).toEqual([expect.stringMatching(/comments or is not valid JSON/), expect.stringMatching(/symbolic link/)]);
     applyInstall(plan);

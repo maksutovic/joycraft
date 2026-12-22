@@ -64,17 +64,13 @@ archive readiness.
 - Update rewrites the marked block in `AGENTS.md` after a backup. The plan names
   each line in it that is not in the installed version's block. It leaves a
   block it cannot place safely, says why, and the agent asks before replacing it.
-- Install and update add a prompt hook for Claude Code (`.claude/settings.json`)
-  and Codex (`.codex/hooks.json`). It runs `.joycraft/runtime/route-hint.mjs`.
-  When a request names auth, payments, deployment, data migration, data deletion
-  or an external API, the agent gets one line: if the request changes that, use
-  `joycraft-entry`. Most plain questions get no line. It never blocks a prompt,
-  sends nothing and writes nothing. The plan shows the change before the yes.
-  Update adds only Joycraft's entry and keeps your other hooks. A settings file
-  that is a link or has comments is left alone, and the output says so.
-  A hook you take out stays out. Removing a host removes only its entry.
-- Codex runs a project hook only after you trust it. Open `/hooks` in Codex once
-  and trust Joycraft's prompt hook.
+- A prompt hook for Claude Code and Codex is available, off by default. When a request
+  names auth, payments, deployment, data migration, data deletion or an external API,
+  the agent gets one line that names `joycraft-entry`. It never blocks a prompt, sends
+  nothing and writes nothing. Say "Turn on Joycraft's prompt hook", or run
+  `npx joycraft@latest update . --prompt-hook`. It adds one entry to
+  `.claude/settings.json` or `.codex/hooks.json` and keeps your other hooks. Codex runs
+  it after you trust it in `/hooks`. To turn it off, delete the entry.
 - The `AGENTS.md` block now routes by an explicit list. Do directly: questions,
   local reversible edits, bug fixes, config tweaks. Use `joycraft-entry`:
   setup, features, queues and any auth, payment, deployment, data-migration,
@@ -99,7 +95,11 @@ archive readiness.
 - An approved queue commits its own files on the feature branch without asking.
   A reviewer follow-up outside the spec, or whose recommended answer keeps the
   request, is recorded with `follow-ups.mjs --deferred` and does not hold the
-  queue. Only a security or data-loss risk with no safe default becomes a decision.
+  queue.
+- **A security or data-loss finding is fixed, not put off.** `--deferred` needs
+  `--risk`, and refuses `security` and `data-loss`, also for a problem that was there
+  before the feature. The agent adds a fix spec to the queue. When no fix is safe
+  without you, it asks, and the feature stays open until you answer.
 - In a headless run (`CI`, `CODEX_CI=1`, `CLAUDE_CODE_SESSION_ATTENDED=0` or
   `JOYCRAFT_HEADLESS=1`), `artifacts serve` writes the page file and prints its path.
   A tool that shows the page itself, such as an editor panel, adds `--force-serve`
@@ -166,8 +166,6 @@ archive readiness.
   their line endings changed.
 - `init` and `update` stop in your home folder, unless Joycraft is installed there.
 - A crafted link in Markdown can no longer run a script in a page Joycraft builds.
-- A project with its own `.joycraft/runtime/route-hint.mjs` or `joycraft-entry` skill
-  gets no prompt hook. The output says so.
 - With `--json`, `init` and `update` print one JSON object for every stop, with
   `status` and `exitCode`.
 - A new install keeps Joycraft's working files in `joycraft/features`,
@@ -222,8 +220,7 @@ archive readiness.
   `joycraft.yaml`, because the 1.14.3 scripts stop on them. They also stop on a `deferred` entry in the
   `follow-ups.json` of an open feature: close the feature first. With a customized 0.7
   skill kept by `--keep-custom`, move that skill away first. Then run
-  `npx joycraft@1.14.3 update . --yes`. The entry that names `route-hint.mjs` in your
-  settings does nothing after that; you can delete it. 1.x receives no more releases.
+  `npx joycraft@1.14.3 update . --yes`. If you turned on the prompt hook, delete the entry that names `route-hint.mjs`. 1.x receives no more releases.
   In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
   `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.
 

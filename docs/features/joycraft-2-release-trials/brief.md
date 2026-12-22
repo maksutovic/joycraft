@@ -313,8 +313,8 @@ decisions: [
 },
   {
     "id": "prompt-hook",
-    "status": "open",
-    "answer": null,
+    "status": "clarified",
+    "answer": "opt-in",
     "question": "What should 2.0 do with the prompt hook?",
     "context": "You chose a hook and a written list. The hook adds one line when a prompt names a risky area such as auth, payments or a migration. The list in AGENTS.md says the same thing for every coding agent.\n\nWith the hook turned off, Claude on Opus 5.6 still sent 12 of 12 risky requests to joycraft-entry. We have no run without the hook on Codex.\n\nThe word matching brought new false alarms in the last two rounds. Three of the eight reviewers do not want it on by default.",
     "options": [
@@ -348,8 +348,9 @@ decisions: [
   },
   {
     "id": "security-findings",
-    "status": "open",
-    "answer": null,
+    "status": "clarified",
+    "answer": "ask",
+    "note": "ask about security only, but actually this feels terrible why would the agent not fix this? This feels like a failure joycraft should be able to catch and prevent a user for getting into trouble",
     "question": "When a reviewer reports a security problem that was not fixed, should Joycraft ask you before it closes the feature?",
     "context": "Today an unattended queue can put off any finding that does not block the work. It prints a \"Not fixed\" line in the final message and closes. That line is then your only notice, for a security problem too.",
     "options": [

@@ -249,11 +249,11 @@ describe('follow-ups ledger', () => {
     const root = fixture();
     const brief = readFileSync(join(root, folder, 'brief.md'));
     for (const [finding, assumption] of [['f1', 'Assumed: an empty list prints only the header, as asked.'], ['f2', 'Assumed: keep the error text the user asked for.']]) {
-      const deferred = record(root, '--spec', '1', '--finding', finding, '--deferred', assumption);
+      const deferred = record(root, '--spec', '1', '--finding', finding, '--deferred', assumption, '--risk', 'none');
       expect(deferred.status, deferred.stderr).toBe(0);
     }
-    expect(ledger(root).entries[0]).toEqual({ spec: 1, finding: 'f1', outcome: 'deferred', report: hash(readFileSync(join(root, reportPath))), summary: 'The empty list case is not decided.', assumption: 'Assumed: an empty list prints only the header, as asked.' });
-    const refused = record(root, '--spec', '1', '--finding', 'f1', '--deferred', '  ');
+    expect(ledger(root).entries[0]).toEqual({ spec: 1, finding: 'f1', outcome: 'deferred', report: hash(readFileSync(join(root, reportPath))), summary: 'The empty list case is not decided.', assumption: 'Assumed: an empty list prints only the header, as asked.', risk: 'none' });
+    const refused = record(root, '--spec', '1', '--finding', 'f1', '--deferred', '  ', '--risk', 'none');
     expect(refused.status).toBe(2);
     expect(refused.stderr).toMatch(/assumption/);
     expect((await questionIds(root)).ids).toEqual([]);
@@ -276,7 +276,7 @@ describe('follow-ups ledger', () => {
 
   it('[AC:r5-notes-on-refusal] a refused archive commit still prints each finding that is not fixed', () => {
     const root = fixture();
-    for (const finding of ['f1', 'f2']) expect(record(root, '--spec', '1', '--finding', finding, '--deferred', 'Assumed: as asked.').status).toBe(0);
+    for (const finding of ['f1', 'f2']) expect(record(root, '--spec', '1', '--finding', finding, '--deferred', 'Assumed: as asked.', '--risk', 'none').status).toBe(0);
     commit(root);
     const hook = join(root, '.git/hooks/commit-msg');
     mkdirSync(join(root, '.git/hooks'), { recursive: true });
@@ -290,7 +290,7 @@ describe('follow-ups ledger', () => {
 
   it('[AC:r4-reopen-ledger] after a reopen the same ID is a new finding: it is asked, and close prints both', async () => {
     const root = fixture();
-    for (const id of ['f1', 'f2']) record(root, '--spec', '1', '--finding', id, '--deferred', 'Assumed: later.');
+    for (const id of ['f1', 'f2']) record(root, '--spec', '1', '--finding', id, '--deferred', 'Assumed: later.', '--risk', 'none');
     put(join(root, 'tests/a.test.ts'), 'changed\n');
     commit(root);
     const reopened = spawnSync(process.execPath, [join(runtime, 'completion.mjs'), 'reopen', '--queue', queuePath, '--spec', '1', '--reason', 'the test changed'], { cwd: root, env, encoding: 'utf8' });
@@ -300,7 +300,7 @@ describe('follow-ups ledger', () => {
     commit(root);
     expect((await questionIds(root)).ids).toEqual(['f1']);
     expect(runClose(root).status).toBe(2);
-    record(root, '--spec', '1', '--finding', 'f1', '--deferred', 'Assumed: known.');
+    record(root, '--spec', '1', '--finding', 'f1', '--deferred', 'Assumed: known.', '--risk', 'none');
     expect((await questionIds(root)).ids).toEqual([]);
     commit(root);
     const closed = runClose(root);
@@ -322,7 +322,7 @@ describe('follow-ups ledger', () => {
 
   it('[AC:r4-crlf-text-auto] with `* text=auto` and Windows defaults no input counts as changed, and the printed repair still works', async () => {
     const root = fixture();
-    for (const id of ['f1', 'f2']) record(root, '--spec', '1', '--finding', id, '--deferred', 'Assumed: later.');
+    for (const id of ['f1', 'f2']) record(root, '--spec', '1', '--finding', id, '--deferred', 'Assumed: later.', '--risk', 'none');
     put(join(root, '.gitattributes'), '* text=auto\n');
     commit(root);
     git(root, 'config', 'core.autocrlf', 'true'); git(root, 'config', 'core.eol', 'crlf');
@@ -343,7 +343,7 @@ describe('follow-ups ledger', () => {
 
   it('[AC:r3-report-crlf] a Windows line-ending checkout is no change to a report, and the printed repair lets the feature close', async () => {
     const root = fixture();
-    for (const id of ['f1', 'f2']) record(root, '--spec', '1', '--finding', id, '--deferred', 'Assumed: later.');
+    for (const id of ['f1', 'f2']) record(root, '--spec', '1', '--finding', id, '--deferred', 'Assumed: later.', '--risk', 'none');
     commit(root);
     rmSync(join(root, folder), { recursive: true });
     git(root, 'config', 'core.autocrlf', 'true');
@@ -363,7 +363,7 @@ describe('follow-ups ledger', () => {
 
   it('[AC:r3-other-report] a changed report of another feature is a note at close; the feature\'s own still stops it', () => {
     const root = fixture();
-    for (const id of ['f1', 'f2']) record(root, '--spec', '1', '--finding', id, '--deferred', 'Assumed: later.');
+    for (const id of ['f1', 'f2']) record(root, '--spec', '1', '--finding', id, '--deferred', 'Assumed: later.', '--risk', 'none');
     const other = 'docs/features/y/specs';
     put(join(root, other, '01-a.md'), '---\nid: 1\nstatus: done\n---\n# A\n');
     put(join(root, other, 'r.json'), '{ "verdict": "PASS" }\n');
@@ -388,11 +388,29 @@ describe('follow-ups ledger', () => {
     expect(closed.stdout).toMatch(/Note: another feature needs a look\. Joycraft gate: y spec 1's accepted report/);
   });
 
-  it('[AC:2.0-deferred-follow-up] close names --deferred first for an unhandled follow-up, and a dirty tree says the queue covers its own local commits', () => {
+  it('[AC:security-not-deferred] a security or data-loss finding cannot be put off, and a risk must be named', () => {
+    const root = fixture();
+    const defer = (...risk: string[]) => record(root, '--spec', '1', '--finding', 'f1', '--deferred', 'Assumed: later.', ...risk);
+    for (const risk of ['security', 'data-loss']) {
+      const refused = defer('--risk', risk);
+      expect(refused.status).toBe(2);
+      expect(refused.stderr).toMatch(/is not put off, wherever it came from\. Append a fix spec to this queue.*--fixed <spec>.*open brief decision/);
+    }
+    for (const risk of [[], ['--risk', 'low']]) {
+      const refused = defer(...risk);
+      expect(refused.status).toBe(2);
+      expect(refused.stderr).toContain('--deferred needs --risk none|security|data-loss');
+    }
+    expect(existsSync(join(root, ledgerPath))).toBe(false);
+    // Nothing recorded, so the close still stops on the finding.
+    expect(runClose(root).stderr).toContain('--fixed <spec> after a fix spec, always for a security or data-loss problem');
+  });
+
+  it('[AC:2.0-deferred-follow-up] close names the answers for an unhandled follow-up, and a dirty tree says the queue covers its own local commits', () => {
     const root = fixture();
     const refused = runClose(root);
     expect(refused.status).toBe(2);
-    expect(refused.stderr).toContain('--deferred <assumption> when it is outside the spec or its recommended answer keeps the user\'s request (no question)');
+    expect(refused.stderr).toContain('--deferred <assumption> --risk none when it is outside the spec or its recommended answer keeps the user\'s request (no question)');
     put(join(root, 'src/new.js'), 'x\n');
     const dirty = runClose(root);
     expect(dirty.stderr).toContain('The approved queue covers local commits of its own files: commit them by file name on the feature branch, with no question.');

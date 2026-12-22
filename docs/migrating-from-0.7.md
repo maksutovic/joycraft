@@ -42,8 +42,7 @@ and exits 1:
   version-check hook and the 0.7 bookkeeping in `docs/.joycraft/`.
 - **Customized**: 0.7 files you changed, listed by path. You choose for each one.
 - **Kept**: your project knowledge and settings (the list below).
-- **Install**: the files of the current version, and the prompt hook for Claude Code
-  and Codex ([what it does](../README.md#what-joycraft-adds-to-your-settings)).
+- **Install**: the files of the current version.
 
 ## 2. Migrate
 
@@ -80,7 +79,7 @@ These stay exactly as they are:
 - `docs/features/` (briefs, specs and queues)
 - `docs/.joycraft/local/` (including `replaced/`, the copies of files 0.7 replaced)
 - The 0.7 shell guard, if you answer keep (see above)
-- `.claude/settings.json` (only the two hook changes above and the new prompt hook)
+- `.claude/settings.json` (only the two hook changes above)
 
 **0.7 spec queues are read-only history.** The new version does not convert them. Finish or close
 0.7 work on 0.7, or start the next piece of work as a new brief.

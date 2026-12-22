@@ -113,11 +113,11 @@ end's push. After a second red CI run, stop and report.
 After each review wave (in `checkpoint`, after each accepted spec) and before
 the next wave, record each `follow-up` finding of the accepted reports with
 `node .joycraft/runtime/follow-ups.mjs --queue <queue> --spec <id> --finding <id>`
-and one outcome, with no question to the user. A defect or gap inside the brief's intent: append a fix spec to
-this queue, then `--fixed <new spec>`. One outside the spec, or whose
-recommended answer keeps the user's request: `--deferred <assumption>`, with no
-brief edit. Only a security or data-loss risk in this change with no safe
-default gets an open brief decision, then `--decided <id>`. One that is not a defect: `--dismissed <reason>`.
+and one outcome, with no question to the user. A security or data-loss problem, old or new:
+append a fix spec to this queue, then `--fixed <new spec>`; with no safe
+fix, an open brief decision, then `--decided <id>`. A gap inside the brief's intent: a fix spec too.
+Any other: `--deferred <assumption> --risk none`, no brief edit. Not a defect: `--dismissed <reason>`.
+Tell the user each security problem's danger, also when fixed.
 
 After review and completion, continue with the next ready authorized spec.
 When no spec can start (each one held or waiting on a held spec), run `$joycraft-session-end` without waiting for the user.

@@ -13,6 +13,8 @@ import { briefDecisionRecords, isObject, localPath, nonempty, parseJson, readLoc
 // lists the deferred ones.
 export const ledgerName = 'follow-ups.json';
 const outcomes = ['fixed', 'decided', 'dismissed', 'deferred'];
+// The agent names the risk of each finding it puts off. Only a harmless one can wait.
+const risks = ['none', 'security', 'data-loss'];
 const refusal = message => Object.assign(new Error(message), { refusal: true });
 
 /** The feature folder of a queue at <folder>/specs/.joycraft-spec-queue.json. */
@@ -90,7 +92,7 @@ function acceptedFollowUps(root, spec) {
 }
 
 /** Add (or replace) one entry. Returns the entry written. */
-export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, finding, fixed, decided, dismissed, deferred }) {
+export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, finding, fixed, decided, dismissed, deferred, risk }) {
   const given = [['fixed', fixed], ['decided', decided], ['dismissed', dismissed], ['deferred', deferred]].filter(([, value]) => value !== undefined);
   if (given.length !== 1) throw refusal('Give exactly one of --fixed <spec>, --decided <decision>, --dismissed <reason> or --deferred <assumption>.');
   if (!nonempty(queuePath) || !nonempty(String(specId ?? '')) || !nonempty(finding)) throw refusal('Give --queue, --spec and --finding.');
@@ -112,6 +114,9 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
     entry.by = value;
   } else if (outcome === 'deferred') {
     if (!nonempty(value)) throw refusal('--deferred needs the assumption the queue took, such as "Assumed: keep the requested output".');
+    if (!risks.includes(risk)) throw refusal(`--deferred needs --risk ${risks.join('|')}: what can go wrong for a user while this finding stays.`);
+    if (risk !== 'none') throw refusal(`A ${risk} finding is not put off, wherever it came from. Append a fix spec to this queue, complete it, then record --fixed <spec>. If no fix is safe without the user, ask with an open brief decision, then record --decided <decision>.`);
+    entry.risk = risk;
     if (nonempty(reported.summary)) entry.summary = reported.summary.trim();
     entry.assumption = value.trim();
   } else {
@@ -133,13 +138,13 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
   return { path: current.path, entry };
 }
 
-const usage = 'Usage: follow-ups.mjs --queue <queue> --spec <id> --finding <id> (--fixed <spec> | --decided <decision> | --dismissed <reason> | --deferred <assumption>) [--root <project>]';
+const usage = 'Usage: follow-ups.mjs --queue <queue> --spec <id> --finding <id> (--fixed <spec> | --decided <decision> | --dismissed <reason> | --deferred <assumption> --risk <none|security|data-loss>) [--root <project>]';
 
 export function main(argv = process.argv.slice(2)) {
   const flags = {};
   for (let index = 0; index < argv.length; index += 2) {
     const name = argv[index];
-    if (!['--queue', '--spec', '--finding', '--fixed', '--decided', '--dismissed', '--deferred', '--root'].includes(name) || argv[index + 1] === undefined) {
+    if (!['--queue', '--spec', '--finding', '--fixed', '--decided', '--dismissed', '--deferred', '--risk', '--root'].includes(name) || argv[index + 1] === undefined) {
       process.stderr.write(`${usage}\n`); process.exitCode = 2; return null;
     }
     if (flags[name] !== undefined) { process.stderr.write(`${name} is given twice. ${usage}\n`); process.exitCode = 2; return null; }
@@ -147,7 +152,7 @@ export function main(argv = process.argv.slice(2)) {
   }
   try {
     const result = recordFollowUp({ root: path.resolve(flags['--root'] ?? '.'), queuePath: flags['--queue'], spec: flags['--spec'], finding: flags['--finding'],
-      fixed: flags['--fixed'], decided: flags['--decided'], dismissed: flags['--dismissed'], deferred: flags['--deferred'] });
+      fixed: flags['--fixed'], decided: flags['--decided'], dismissed: flags['--dismissed'], deferred: flags['--deferred'], risk: flags['--risk'] });
     process.stdout.write(`${JSON.stringify(result)}\n`);
     return result;
   } catch (error) {
