@@ -54,6 +54,18 @@ describe('session start advice from the tidy range', () => {
     expect(git(stale, ['status', '--porcelain'])).toBe('');
   });
 
+  it('[AC:r6-waiting-question] session start names each open question of a feature in work, and none once it is answered', () => {
+    const root = project({ removeSymbol: false });
+    const brief = (status: string) => `---\ndecisions: ${JSON.stringify([{ id: 'old-links', question: 'What happens to old links?', status }, { id: 'done', question: 'Which file?', status: 'clarified', answer: 'csv' }])}\n---\n# Export\n`;
+    put(join(root, 'docs/features/export/brief.md'), brief('open'));
+    put(join(root, 'docs/features/broken/brief.md'), '---\ndecisions: [\n# Broken\n');
+    const waiting = () => run(root).json.advice.filter(item => item.check === 'waiting-question');
+    expect(waiting()).toMatchObject([{ detail: "A question waits for the user's answer.", questions: [{ brief: 'docs/features/export/brief.md', id: 'old-links', question: 'What happens to old links?' }] }]);
+    expect((waiting()[0] as unknown as { fix: string }).fix).toContain('Do not start a new feature for it');
+    put(join(root, 'docs/features/export/brief.md'), brief('clarified'));
+    expect(waiting()).toEqual([]);
+  });
+
   it('[AC:spec-11-3] a depth-1 clone gives no tidy advice and no error', () => {
     const source = project({ removeSymbol: true });
     const clone = join(tempDir(), 'clone');

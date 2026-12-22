@@ -1,5 +1,5 @@
 import { isMainModule } from './main.mjs';
-import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { workPaths } from './config.mjs';
@@ -9,7 +9,7 @@ import { workPaths } from './config.mjs';
 // Claude Code is installed) a CLAUDE.md that imports AGENTS.md, unless AGENTS.md
 // itself imports CLAUDE.md. It never edits a file; the agent writes the missing
 // pieces after talking with the person. `findings` decide the exit code;
-// `advice` (areas setup has not mapped yet; at session start, tidy and no-git) never does.
+// `advice` (areas setup has not mapped yet; at session start, tidy, waiting-question and no-git) never does.
 const read = (root, file) => { try { return readFileSync(path.join(root, file), 'utf8'); } catch { return null; } };
 
 // Joycraft's own lines in AGENTS.md: one block between markers, the same for
@@ -379,6 +379,15 @@ export function checkWiring(root, { hosts } = {}) {
 
 const noGitRule = /^\s*[-*] No Git\b/m;
 
+/** The open brief decisions of features in work, so a new session sees that the user's message can answer one. */
+function waitingQuestions(root, { briefDecisionRecords, readLocal }) {
+  const { features } = workPaths(root);
+  return readdirSync(path.join(root, features), { withFileTypes: true }).filter(entry => entry.isDirectory()).flatMap(entry => {
+    const brief = `${features}/${entry.name}/brief.md`;
+    try { return briefDecisionRecords(readLocal(root, brief), brief).filter(record => record?.status === 'open').map(({ id, question }) => ({ brief, id, question })); } catch { return []; }
+  });
+}
+
 export async function main(argv = process.argv.slice(2)) {
   const index = argv.indexOf('--root');
   if (!(argv.length === 0 || (argv.length === 2 && index === 0))) throw new Error('Usage: wiring.mjs [--root <project>]');
@@ -391,6 +400,11 @@ export async function main(argv = process.argv.slice(2)) {
     const tidy = tidyAdvice({ root });
     if (tidy) result.advice.push(tidy);
   } catch { /* no tidy advice */ }
+  try {
+    const questions = waitingQuestions(root, await import('./identity.mjs'));
+    if (questions.length) result.advice.unshift({ check: 'waiting-question', path: questions[0].brief, questions, detail: `${questions.length === 1 ? 'A question waits' : `${questions.length} questions wait`} for the user's answer.`,
+      fix: "When the user's message answers one, also in other words or outside its options: save the answer in that brief, set the status to clarified and continue that feature with joycraft-implement. Do not start a new feature for it or ask again. When it answers none, go on with the request." });
+  } catch { /* no feature folder */ }
   // Git advice: submit and the small-job close need a commit. Advice only, never a finding.
   // A `- No Git` line in AGENTS.md records the user's no, so the advice stops.
   try {

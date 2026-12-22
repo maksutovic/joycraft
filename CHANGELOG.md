@@ -100,6 +100,8 @@ archive readiness.
   brief has an open decision, and `close` prints the question and its options for the
   agent's final message. An answer that comes later asks the agent to build the change, or
   to record that none is needed.
+- A new session sees each question that still waits for you. When your message answers one,
+  the agent continues that feature and does not start a new one.
 - Recording a question or its answer in the brief needs no amendment record. A changed
   answer or other changed text still does. Answer before you squash-merge the branch: a
   squash drops the reviewed brief from the history.
