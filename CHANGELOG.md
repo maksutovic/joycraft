@@ -179,7 +179,7 @@ archive readiness.
   it in `paths.readOnly`. Setup creates `project.md` only when `AGENTS.md` or a
   read-only page does not already state the project's purpose.
 - To go back, take `paths.readOnly` and any `council:` section out of
-  `joycraft.yaml`, because 1.14.3 refuses them. Then run
+  `joycraft.yaml`, because the 1.14.3 scripts stop on them. Then run
   `npx joycraft@1.14.3 update . --yes`. 1.x receives no more releases.
   In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
   `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.
