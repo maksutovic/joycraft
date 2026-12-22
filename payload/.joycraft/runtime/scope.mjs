@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-const fullCommit = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
+const fullCommit = value => typeof value === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(value);
 
 function required(condition, message) {
   if (!condition) throw new Error(message);
@@ -76,7 +76,7 @@ function untrackedChanges(root) {
 export function validateChangeScope(value, relativePath) {
   required(value !== null && typeof value === 'object' && !Array.isArray(value), 'verification.changeScope must be an object');
   required(Object.keys(value).every(key => key === 'baseRevision' || key === 'exclusions'), 'verification.changeScope has an unknown field');
-  required(fullCommit(value.baseRevision), 'verification.changeScope.baseRevision must be an explicit full 40-character Git commit SHA; origin/main and inferred bases are not accepted');
+  required(fullCommit(value.baseRevision), 'verification.changeScope.baseRevision must be an explicit full Git commit SHA; origin/main and inferred bases are not accepted');
   const exclusions = value.exclusions ?? [];
   required(Array.isArray(exclusions), 'verification.changeScope.exclusions must be an array when supplied');
   const names = new Set();
