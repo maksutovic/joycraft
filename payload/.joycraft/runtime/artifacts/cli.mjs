@@ -110,8 +110,13 @@ export async function main(argv, root = process.cwd(), env = process.env) {
     const signal = values['--force-serve'] ? null : headlessSignal(env);
     if (signal) {
       const { model } = await loadArtifact({ ...options, mode: 'portable' });
-      const out = headlessPagePath(root, options);
-      const path = await writeArtifact({ root, path: out, html: await renderArtifact(model) });
+      const html = await renderArtifact(model);
+      let out, path;
+      // Another run can take the free name first: then use the next one.
+      while (!path) {
+        out = headlessPagePath(root, options);
+        try { path = await writeArtifact({ root, path: out, html }); } catch (error) { if (error.code !== 'EEXIST') throw error; }
+      }
       if (json) console.log(JSON.stringify({ file: out }));
       else console.log(`No person can open a local page in this run (${signal}), so nothing was served. Page file: ${out}\nGive this path in your final message, never a localhost link.${options.brief ? ` Answers come back with: import --brief ${options.brief} --responses <file>.` : ''}`);
       return { headless: signal, path, out };

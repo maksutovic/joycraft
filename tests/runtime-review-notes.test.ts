@@ -34,7 +34,7 @@ function fixture(findings?: unknown[]) {
   git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
   execFileSync(process.execPath, [join(runtime, 'completion.mjs'), 'snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json'], { cwd: root, stdio: 'ignore' });
   const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
-  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false }) + '\n';
+  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
   put(join(root, '.joycraft/local/receipt.log'), receipt);
   const report = { schemaVersion: 1, subject, implementerSessionId: 'impl-1', reviewer: { sessionId: 'review-1', independent: true, scopeReviewed: true },
     verdict: 'PASS', unresolved: [], createdAt: new Date().toISOString(),

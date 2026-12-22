@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -82,7 +82,7 @@ describe('MC-12 receipt binding', () => {
   });
 
   it('case 1b: accepts a matching green footer', () => {
-    expectDone(fixture(() => 'ok 1\n' + footer({})));
+    expectDone(fixture(head => 'ok 1\n' + footer({ revision: head })));
   });
 
   it('case 1b: accepts a green footer at the reviewed revision', () => {
@@ -90,7 +90,7 @@ describe('MC-12 receipt binding', () => {
   });
 
   it('case 1c: refuses a red footer behind a PASS claim', () => {
-    expectRefused(fixture(() => 'not ok 1\n' + footer({ exitCode: 1 })), 'successful unpatched receipt');
+    expectRefused(fixture(head => 'not ok 1\n' + footer({ exitCode: 1, revision: head })), 'successful unpatched receipt');
   });
 
   it('case 4: accepts a valid footer when a test title mentions joycraft-evidence:', () => {
@@ -102,12 +102,12 @@ describe('MC-12 receipt binding', () => {
   });
 
   it('case 2a: refuses a green receipt beside a current FAIL', () => {
-    const root = fixture(() => 'ok 1\n' + footer({}), [{ receipt: 'not ok 1\n' + footer({ exitCode: 1 }), result: 'FAIL', exitCode: 1 }]);
+    const root = fixture(head => 'ok 1\n' + footer({ revision: head }), [{ receipt: 'not ok 1\n' + footer({ exitCode: 1 }), result: 'FAIL', exitCode: 1 }]);
     expectRefused(root, 'remains FAIL');
   });
 
   it('case 5: refuses a PASS observation that cites a second receipt with no footer, and names it', () => {
-    const root = fixture(() => 'ok 1\n' + footer({}));
+    const root = fixture(head => 'ok 1\n' + footer({ revision: head }));
     const report = JSON.parse(readFileSync(join(root, reportPath), 'utf8'));
     const extra = `${folder}/receipts/notes.log`;
     put(join(root, extra), 'ok 2 - typed by hand\n');
@@ -120,5 +120,94 @@ describe('MC-12 receipt binding', () => {
     expectRefused(fixture(() => 'ok 1\n' + footer({ revision: '0123456789abcdef0123456789abcdef01234567', dirty: false })), 'reviewed revision');
     expectRefused(fixture((_head, older) => 'ok 1\n' + footer({ revision: older, dirty: false })), 'reviewed revision');
     expectRefused(fixture(() => 'ok 1\n' + footer({ revision: null, dirty: false })), 'reviewed revision');
+  });
+
+  it('[AC:rc16-revision] a new PASS needs a footer with a revision; a report accepted before without one stays valid', () => {
+    const root = fixture(() => 'ok 1\n' + footer({}));
+    expectRefused(root, 'names no revision');
+    // The same report, accepted by a version that did not ask for the revision.
+    const queue = JSON.parse(readFileSync(join(root, queuePath), 'utf8'));
+    Object.assign(queue.specs[0], { status: 'done', acceptedReport: { path: reportPath, sha256: hash(readFileSync(join(root, reportPath), 'utf8')) } });
+    put(join(root, queuePath), JSON.stringify(queue, null, 2));
+    const spec = join(root, folder, 'specs/01-a.md');
+    put(spec, readFileSync(spec, 'utf8').replace('status: in-review', 'status: done'));
+    const again = finalize(root);
+    expect(again.status, again.stderr).toBe(0);
+    expect(JSON.parse(again.stdout)).toMatchObject({ status: 'done', unchanged: true });
+  });
+
+  it('[AC:rc16-contradiction] a failing and a passing run of one command on the same code are refused; an honest red run is not', () => {
+    const withRed = (red: Record<string, unknown>, green: Record<string, unknown> = {}) => {
+      const root = fixture(head => 'ok 1\n' + footer({ revision: head, ...green }));
+      const report = JSON.parse(readFileSync(join(root, reportPath), 'utf8'));
+      const path = `${folder}/receipts/red.log`;
+      const body = 'not ok 1\n' + footer({ exitCode: 1, revision: report.subject.implementationRevision, ...red });
+      put(join(root, path), body);
+      report.flows[0].observations[0].receipts.push({ path, sha256: hash(body) });
+      put(join(root, reportPath), JSON.stringify(report, null, 2));
+      return root;
+    };
+    const message = `cites a failing run (${folder}/receipts/red.log) and a passing run (${folder}/receipts/r1.log)`;
+    expectRefused(withRed({}), message);
+    expectRefused(withRed({ changes: 'a', dirty: true }, { changes: 'a', dirty: true }), message);
+    // A saved fault, a scratch copy with the change reverted, a timeout run once more, another command.
+    for (const red of [{ patch: { path: 'fault.diff', restored: true } }, { dirty: true }, { exitCode: null, timedOut: true }, { argv: ['node', 'other.mjs'] }]) expectDone(withRed(red));
+    expectDone(withRed({ changes: 'b', dirty: true }, { changes: 'a', dirty: true }));
+  });
+
+  it('[AC:rc16-changes] evidence.mjs records the uncommitted changes, so two runs at one commit can be told apart', () => {
+    const root = fixture(head => 'ok 1\n' + footer({ revision: head }));
+    const changes = (name: string) => {
+      const path = `${folder}/receipts/${name}.log`;
+      expect(run(root, [join(runtime, 'evidence.mjs'), 'run', '--receipt', path, '--', process.execPath, '-e', '0']).status).toBe(0);
+      return JSON.parse(readFileSync(join(root, path), 'utf8').trimEnd().split('\n').at(-1)!.replace('joycraft-evidence: ', '')).changes;
+    };
+    const first = changes('one');
+    expect(first).toMatch(/^[a-f0-9]{64}$/);
+    // The new receipt is untracked: it does not change the code.
+    expect(changes('two')).toBe(first);
+    put(join(root, 'README.md'), 'edited\n');
+    expect(changes('three')).not.toBe(first);
+  });
+
+  it('[AC:rc16-readonly-receipt] evidence.mjs refuses a receipt in a read-only folder, also in another letter case', () => {
+    const root = fixture(head => 'ok 1\n' + footer({ revision: head }));
+    put(join(root, 'joycraft.yaml'), 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n  readOnly: [Wiki]\n');
+    put(join(root, 'Wiki/a.md'), 'x\n');
+    put(join(root, '.gitignore'), '*.log\n');
+    // On a file system that knows letter case, `wiki` is another folder.
+    for (const target of ['Wiki', ...(existsSync(join(root, 'wiki')) ? ['wiki'] : [])]) {
+      const result = run(root, [join(runtime, 'evidence.mjs'), 'run', '--receipt', `${target}/r.log`, '--', process.execPath, '-e', '0']);
+      expect(result.status, target).toBe(2);
+      expect(result.stderr).toContain('read-only folder');
+      expect(existsSync(join(root, 'Wiki/r.log'))).toBe(false);
+      const snap = run(root, [join(runtime, 'completion.mjs'), 'snapshot', '--queue', queuePath, '--spec', '1', '--out', `${target}/s.json`]);
+      expect(snap.status, target).toBe(1);
+      expect(snap.stderr).toContain('read-only folder');
+    }
+  });
+
+  it('[AC:rc16-ignored-logs] submit names the ignore rule that drops the receipts and the two lines that keep them', () => {
+    const root = fixture(head => 'ok 1\n' + footer({ revision: head }));
+    const queue = JSON.parse(readFileSync(join(root, queuePath), 'utf8'));
+    queue.specs[0].status = 'todo';
+    put(join(root, queuePath), JSON.stringify(queue, null, 2));
+    const spec = join(root, folder, 'specs/01-a.md');
+    const body = readFileSync(spec, 'utf8').replace('status: in-review', 'status: todo');
+    put(spec, body);
+    put(join(root, '.gitignore'), '.joycraft/local/\n*.log\n');
+    const submit = () => run(root, [join(runtime, 'completion.mjs'), 'submit', '--queue', queuePath, '--spec', '1']);
+    const warned = submit();
+    expect(warned.status, warned.stderr).toBe(0);
+    expect(warned.stderr).toContain('.gitignore:2: *.log');
+    const lines = warned.stderr.split('\n').filter(line => line.startsWith('!'));
+    expect(lines).toEqual(['!docs/features/**/*.log', '!docs/archive/**/*.log']);
+    // The printed lines work: Git keeps the receipts, and the warning is gone.
+    put(join(root, '.gitignore'), `.joycraft/local/\n*.log\n${lines.join('\n')}\n`);
+    expect(git(root, 'status', '--porcelain', '--untracked-files=all')).toContain('receipts/r1.log');
+    put(join(root, queuePath), JSON.stringify(queue, null, 2)); put(spec, body);
+    const quiet = submit();
+    expect(quiet.status, quiet.stderr).toBe(0);
+    expect(quiet.stderr).not.toContain('Git ignores');
   });
 });

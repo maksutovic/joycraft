@@ -4,8 +4,8 @@ import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { commandArgv, measuredCount, receiptFooter } from './evidence.mjs';
-import { readConfig } from './config.mjs';
+import { commandArgv, ignoreRule, measuredCount, receiptFooter } from './evidence.mjs';
+import { readConfig, readOnlyRefusal, readOnlyRoot, workPaths } from './config.mjs';
 import { changedSinceBase, nextCommand } from './coordinator.mjs';
 import { gitState, noGitCommit } from './kickoff.mjs';
 import { briefDecisionRecords, canonical, isObject, isSha256, localPath, nonempty, parseJson, readLocal, readQueue, relativePath, requireValue, sha256, snapshot, subjectIdentity, validateIndependentReview, validateNativeActor } from './identity.mjs';
@@ -63,6 +63,9 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
   const current = snapshot({ root, queuePath: state.queuePath, specId: state.spec.id, implementationRevision: subject.implementationRevision, bindingVersion: subject.binding === undefined ? 0 : 1, artifactPaths: [reportPath, journalPath(state.queuePath), ...artifactPaths, ...receiptPaths] });
   requireValue(canonical(subject) === canonical(current), 'Stale report: current code, requirements, checks, fixtures or verification scope differ from the reviewed subject');
   requireValue(!subject.inputs.some(input => input.path === reportPath), 'Report cannot be a bound verification input');
+  // A report accepted before stays valid as it was accepted; a new claim follows today's rules.
+  const fresh = state.spec.status !== 'done';
+  const cited = [];
   for (const flow of report.flows) {
     requireValue(isObject(flow) && flow.subjectIdentity === subject.identity && Array.isArray(flow.observations), 'Flow evidence must match the reviewed subject');
     for (const observation of flow.observations) {
@@ -92,6 +95,8 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
         if (/\.(png|jpe?g|webp|gif)$/i.test(receiptPath)) continue;
         const run = footers.find(item => item.receiptPath === receiptPath)?.run;
         if (!run) throw refused(new Error(`Flow ${flow.id} cites ${receiptPath}, which does not end with a joycraft-evidence footer. Capture it with node .joycraft/runtime/evidence.mjs run --receipt <path>.log -- <command>, or take it out of the observation.`));
+        if (run.revision === undefined && fresh) throw refused(new Error(`Flow ${flow.id} cites ${receiptPath}, whose footer names no revision, so it cannot show which code ran. Capture the run again with node .joycraft/runtime/evidence.mjs run --receipt <path>.log -- <command>.`));
+        cited.push({ run, receiptPath });
         if (run.revision !== undefined && !reviewedRevision(root, subject.implementationRevision, run.revision)) {
           throw refused(new Error(`Flow ${flow.id} cites ${receiptPath}, which was run before the reviewed revision ${subject.implementationRevision}; rerun the command.`));
         }
@@ -114,6 +119,19 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
         }
       }
     }
+  }
+  if (fresh && report.verdict === 'PASS') refuseContradiction(cited);
+}
+
+/** One command that failed and passed on the same code proves nothing. A timeout is not a failure (it is run once more). */
+function refuseContradiction(cited) {
+  const plain = cited.filter(({ run }) => run.patch === undefined && run.timedOut !== true);
+  const sameRun = (red, green) => canonical(red.argv) === canonical(green.argv) && red.revision === green.revision
+    // A reverted line in a scratch copy is other code: `changes` differs. A footer without it (1.x) can say only `dirty`.
+    && (red.changes && green.changes ? red.changes === green.changes : red.dirty !== true);
+  for (const red of plain.filter(({ run }) => run.exitCode !== 0)) {
+    const green = plain.find(({ run }) => run.exitCode === 0 && sameRun(red.run, run));
+    if (green) throw refused(new Error(`The report cites a failing run (${red.receiptPath}) and a passing run (${green.receiptPath}) of the same command on the same code: ${red.run.argv.join(' ')}. A pass after a failure is FLAKY, not PASS: find the cause, or report the check as UNVERIFIED. If the failure was a deliberate fault, capture that run again with evidence.mjs run --patch <fault>.diff.`));
   }
 }
 
@@ -473,6 +491,18 @@ export async function submit({ root = process.cwd(), queuePath, specId }) {
     return { status: 'in-review', unchanged: false, untraced, acceptedInputsChanged: acceptedInputsChanged({ root, queuePath, queue: state.queue, except: specId }),
       ...(changed ? { changed: changed.filter(file => !owned.has(file)) } : {}) };
   } catch (error) { throw refused(error); }
+}
+
+/** What to tell the user when Git ignores this feature's test receipts (a common `*.log` rule), or null. */
+function ignoredReceipts(root, queuePath) {
+  const folder = path.posix.dirname(path.posix.dirname(relativePath(queuePath)));
+  const found = ignoreRule(root, `${folder}/receipts/spec.log`);
+  if (!found) return null;
+  const start = `Git ignores this feature's test receipts (${found.rule}), so a commit leaves them out and the close stops later.`;
+  // A rule for the whole folder cannot be undone file by file.
+  if (ignoreRule(root, `${folder}/receipts/spec`)) return `${start} Change that rule so Git keeps ${folder}/.`;
+  const { features, archive } = workPaths(root);
+  return `${start} Add these two lines at the end of the project's .gitignore, then commit the receipts with the spec:\n!${features}/**/*.log\n!${archive}/**/*.log`;
 }
 
 /**
@@ -917,6 +947,8 @@ export async function main(argv = process.argv.slice(2)) {
     assertNoJournal(root, queuePath);
     result = snapshot({ root, queuePath, specId: Number(flags['--spec']) });
     const outPath = relativePath(flags['--out']);
+    const folder = readOnlyRoot(workPaths(root), outPath, root);
+    requireValue(!folder, `Use another --out path. ${readOnlyRefusal(outPath, folder)}`);
     requireValue(!result.inputs.some(input => input.path === outPath), 'Snapshot output cannot replace a verification input');
     const out = localPath(root, outPath, true);
     mkdirSync(path.dirname(out), { recursive: true });
@@ -927,6 +959,8 @@ export async function main(argv = process.argv.slice(2)) {
     result = { queuePath: current.queuePath, specId: current.specId, changeScope: current.binding?.changeScope ?? null };
   } else if (command === 'submit') {
     result = await submit({ root, queuePath, specId: Number(flags['--spec']) });
+    const receipts = ignoredReceipts(root, queuePath);
+    if (receipts) process.stderr.write(`Warning: ${receipts}\n`);
     for (const id of result.untraced) process.stderr.write(`Warning: criterion ${id} has no [AC:${id}] test in the spec's check inputs\n`);
     for (const item of result.acceptedInputsChanged ?? []) if (item.reportMissing) process.stderr.write(`Warning: done spec ${item.specId}'s accepted report ${item.reportMissing} is missing or unreadable; restore it from Git: ${item.next}\n`);
     else if (item.reportChanged) process.stderr.write(`Warning: done spec ${item.specId}'s accepted report ${item.reportChanged} changed since its acceptance; compare it with Git (${item.next}), restore the accepted bytes if the edit was not meant, or stop and tell the user. Do this before any other step.\n`);

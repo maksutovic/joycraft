@@ -420,7 +420,7 @@ describe('reviewer agent ID bound at finish (sl2-06c)', () => {
     const out = node(root, 'completion.mjs', ['snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json']);
     expect(out.status, out.stderr).toBe(0);
     const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
-    const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false }) + '\n';
+    const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
     put(join(root, '.joycraft/local/receipt.log'), receipt);
     const report = { schemaVersion: 1, subject, implementerSessionId: 'lead-1', implementerActor: { host: 'claude', sessionId: 'lead-1', ...(implementerAgent ? { agentId: implementerAgent } : {}) },
       reviewer: { sessionId: 'lead-1', actor: { host: 'claude', sessionId: 'lead-1', ...(reviewerAgent ? { agentId: reviewerAgent } : {}) }, independent: true, scopeReviewed: true },
@@ -647,7 +647,7 @@ describe('the runtime prints the next command (sl3-04)', () => {
     // A PASS report from the same session, finalized with the launch-result agent ID.
     expect(node(root, 'completion.mjs', ['snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json']).status).toBe(0);
     const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
-    const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['node', 'tests/a.mjs'], exitCode: 0, timedOut: false }) + '\n';
+    const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['node', 'tests/a.mjs'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
     put(join(root, '.joycraft/local/receipt.log'), receipt);
     put(join(root, reportPath), JSON.stringify({ schemaVersion: 1, subject, implementerSessionId: 'lead-1', implementerActor: { host: 'claude', sessionId: 'lead-1' },
       reviewer: { sessionId: 'lead-1', actor: { host: 'claude', sessionId: 'lead-1' }, independent: true, scopeReviewed: true },

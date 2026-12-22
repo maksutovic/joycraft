@@ -180,6 +180,14 @@ export function gitIgnored(root, relative) {
   } catch { return false; } // 1: not ignored; anything else: git cannot say, so not ignored.
 }
 
+/** The ignore rule that keeps `relative` out of Git, as `{ rule, pattern }` (rule: `.gitignore:3: *.log`), or null. */
+export function ignoreRule(root, relative) {
+  try {
+    const [source, line, pattern] = execFileSync('git', ['check-ignore', '-v', '-z', '--stdin'], { cwd: root, input: relative, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }).split('\0');
+    return pattern && !pattern.startsWith('!') ? { rule: `${source}:${line}: ${pattern}`, pattern } : null;
+  } catch { return null; }
+}
+
 /** The HEAD commit (null outside Git or before the first commit) and whether the tree has changes (null when Git cannot say). */
 export function revision(root) {
   const read = args => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
@@ -188,6 +196,13 @@ export function revision(root) {
   let dirty = null;
   try { dirty = read(['status', '--porcelain']).trim() !== ''; } catch { /* git cannot say: null, never a claimed clean tree */ }
   return { commit: /^[0-9a-f]{40}$/.test(commit) ? commit : null, dirty };
+}
+
+/** SHA-256 of the uncommitted changes to tracked files, so two runs at one commit can be told apart; null when Git cannot say. */
+function changesHash(root) {
+  try {
+    return createHash('sha256').update(execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', '--binary', 'HEAD', '--'], { cwd: root, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] })).digest('hex');
+  } catch { return null; }
 }
 
 /** Signal the process group led by pid; false once the group is gone. */
@@ -217,9 +232,12 @@ async function receiptFile(root, receipt) {
   catch (error) { throw refusal(`Receipt must be a new project-relative path inside the project: ${error.message}`); }
   refuse(!/\.jsonl?$/i.test(relative), `A raw receipt is not JSON; use a .log path: ${relative}`);
   refuse(!existsSync(file), `Receipt already exists: ${relative}; use a fresh receipt path`);
-  const { workPaths } = await import('./config.mjs');
-  let features;
-  try { features = workPaths(root).features.split('/'); } catch (error) { throw refusal(error.message); }
+  const { readOnlyRefusal, readOnlyRoot, workPaths } = await import('./config.mjs');
+  let paths;
+  try { paths = workPaths(root); } catch (error) { throw refusal(error.message); }
+  const folder = readOnlyRoot(paths, relative, root);
+  refuse(!folder, `Use another receipt path. ${readOnlyRefusal(relative, folder)}`);
+  const features = paths.features.split('/');
   const parts = relative.split('/');
   const featureFolder = parts.length > features.length + 1 && features.every((part, index) => parts[index] === part)
     && existsSync(path.join(root, ...parts.slice(0, features.length + 1)));
@@ -440,7 +458,7 @@ export function evidenceEnv(root, base = process.env) {
  * limit. The child's stdout and stderr both go straight to one new receipt
  * file, in the order the child wrote them, as `cmd > receipt 2>&1` would.
  * The child also sees JOYCRAFT_EVIDENCE=1. After it exits, one footer line
- * `joycraft-evidence: <JSON>` (run facts, argv, exitCode, revision, dirty)
+ * `joycraft-evidence: <JSON>` (run facts, argv, exitCode, revision, dirty, changes)
  * is appended, and the hash covers it.
  * Returns the observation's `command` and `receipts`, plus `timedOut`,
  * `timeoutMs`, the `revision` it ran on, the run `facts`, the failing `tail`
@@ -503,6 +521,7 @@ export async function runEvidence({ root = process.cwd(), receipt, timeoutMs = d
   const fault = patch === undefined ? null : preparePatch(root, patch);
   const { relative, file } = await receiptFile(root, receipt);
   const commit = revision(root);
+  const changes = changesHash(root);
   let fd;
   try { fd = openSync(file, 'wx', 0o644); }
   catch (error) { throw refusal(error.code === 'EEXIST' ? `Receipt already exists: ${relative}; use a fresh receipt path` : `Cannot create receipt ${relative}: ${error.message}`); }
@@ -558,7 +577,7 @@ export async function runEvidence({ root = process.cwd(), receipt, timeoutMs = d
       : { wallMs, load: [loadStart, loadEnd], cores, loaded: loadStart > cores };
     const output = readEnd(file);
     const tail = exitCode === 0 ? undefined : output.replace(/\n$/, '').split('\n').slice(-tailLines).join('\n');
-    const footer = { ...facts, argv: [...argv], exitCode, timedOut, revision: commit.commit, dirty: commit.dirty, ...(applied ? { env: applied } : {}), ...(patchFacts ? { patch: patchFacts } : {}) };
+    const footer = { ...facts, argv: [...argv], exitCode, timedOut, revision: commit.commit, dirty: commit.dirty, ...(changes ? { changes } : {}), ...(applied ? { env: applied } : {}), ...(patchFacts ? { patch: patchFacts } : {}) };
     appendFileSync(file, `${endsAtLineEnd(file) ? '' : '\n'}${footerTag}${JSON.stringify(footer)}\n`);
     const digest = createHash('sha256');
     for await (const chunk of createReadStream(file)) digest.update(chunk);

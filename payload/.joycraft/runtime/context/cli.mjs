@@ -9,7 +9,7 @@ import { readOnlyRefusal, readOnlyRoot, workPaths } from '../config.mjs';
 
 async function saveReport(report, path, root) {
   if (!safeRelativePath(path)) throw new Error('invalid-output-path: use a project-relative new file');
-  const folder = readOnlyRoot(workPaths(root), path);
+  const folder = readOnlyRoot(workPaths(root), path, root);
   if (folder) throw new Error(`invalid-output-path: ${readOnlyRefusal(path, folder)}`);
   const project = await realpath(root);
   const parts = path.split('/');

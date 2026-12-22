@@ -20,13 +20,48 @@
 
   function text(value) { return document.createTextNode(value == null ? '' : String(value)); }
 
-  // Detail text is plain text. A fenced `mermaid` block in it is a diagram: the page's
-  // diagram script draws the figure, and the source shows when it cannot.
-  function detailNodes(value) {
-    return String(value).split(/^```mermaid[ \t]*\n([\s\S]*?)\n```[ \t]*$/m).map(function (part, index) {
-      if (index % 2) return node('figure', { class: 'jca-diagram' }, [node('pre', {}, [node('code', { text: part })])]);
-      return part.trim() ? node('p', { text: part.trim() }) : null;
+  // `code` and **bold** become elements. All else is a text node, so HTML in the source shows as text.
+  function inline(value) {
+    return String(value == null ? '' : value).split(/(`[^`\n]+`|\*\*(?=\S)[^\n]*?\S\*\*)/).map(function (part, index) {
+      if (index % 2 === 0) return part ? text(part) : null;
+      return part[0] === '`' ? node('code', { text: part.slice(1, -1) }) : node('b', {}, inline(part.slice(2, -2)));
     });
+  }
+
+  // Paragraphs (split at a blank line), flat bullet and numbered lists, and the inline marks above.
+  function richText(value) {
+    var blocks = []; var block = null; var blank = false;
+    String(value == null ? '' : value).split(/\r?\n/).forEach(function (line) {
+      if (!line.trim()) { blank = true; return; }
+      var item = /^\s*(?:[-*+]|(\d{1,3})[.)])\s+(.*)$/.exec(line);
+      var kind = item ? (item[1] ? 'ol' : 'ul') : 'p';
+      // As in Markdown, only a list that starts at 1 can interrupt a paragraph.
+      if (kind === 'ol' && block && block.kind === 'p' && !blank && item[1] !== '1') { item = null; kind = 'p'; }
+      if (item) {
+        if (!block || block.kind !== kind) blocks.push(block = { kind: kind, start: item[1], parts: [] });
+        block.parts.push(item[2]);
+      } else if (block && block.kind !== 'p' && (!blank || /^\s/.test(line))) {
+        block.parts[block.parts.length - 1] += ' ' + line.trim();
+      } else {
+        if (!block || block.kind !== 'p' || blank) blocks.push(block = { kind: 'p', parts: [] });
+        block.parts.push(line.trim());
+      }
+      blank = false;
+    });
+    return blocks.map(function (entry) {
+      if (entry.kind !== 'p') {
+        return node(entry.kind, { start: entry.kind === 'ol' && Number(entry.start) !== 1 ? entry.start : null }, entry.parts.map(function (part) { return node('li', {}, inline(part)); }));
+      }
+      return node('p', {}, entry.parts.reduce(function (children, part, index) { return children.concat(index ? [node('br')] : [], inline(part)); }, []));
+    });
+  }
+
+  // A fenced `mermaid` block in detail text is a diagram: the page's diagram script
+  // draws the figure, and the source shows when it cannot.
+  function detailNodes(value) {
+    return String(value).split(/^```mermaid[ \t]*\n([\s\S]*?)\n```[ \t]*$/m).reduce(function (nodes, part, index) {
+      return nodes.concat(index % 2 ? [node('figure', { class: 'jca-diagram' }, [node('pre', {}, [node('code', { text: part })])])] : richText(part));
+    }, []);
   }
 
   function responseMap(responses) {
@@ -360,14 +395,11 @@
       (model.comparisons || []).filter(function (comparison) { return comparison.decisionId === question.id; }).forEach(function (comparison) { body.append(renderComparison(comparison)); });
       // Context comes before the choice, never behind a click: a person should not have to remember it.
       if (question.context || question.why) {
-        body.append(node('div', { class: 'jca-context' }, [
-          question.context ? node('p', { text: question.context }) : null,
-          question.why ? node('p', { text: question.why }) : null
-        ]));
+        body.append(node('div', { class: 'jca-context' }, richText(question.context).concat(richText(question.why))));
       }
       if (question.details || (question.affected || []).length) {
         var detail = node('details', { class: 'jca-details' }, [node('summary', { text: 'More detail' })]);
-        if (question.details) detailNodes(question.details).forEach(function (part) { if (part) detail.append(part); });
+        if (question.details) detailNodes(question.details).forEach(function (part) { detail.append(part); });
         if ((question.affected || []).length) detail.append(node('p', { text: 'Affected: ' + question.affected.join(', ') }));
         body.append(detail);
       }
@@ -386,18 +418,18 @@
       var ordered = (question.options || []).map(function (option, position) { return { option: option, position: position }; })
         .sort(function (left, right) { return rank(left.option) - rank(right.option) || left.position - right.position; })
         .map(function (item) { return item.option; });
-      var optionLine = function (name, value) { return value ? node('small', { class: 'jca-option-line' }, [node('b', { text: name + ': ' }), text(value)]) : null; };
+      var optionLine = function (name, value) { return value ? node('small', { class: 'jca-option-line' }, [node('b', { text: name + ': ' })].concat(inline(value))) : null; };
       ordered.forEach(function (option) {
         var id = 'jca-' + question.id + '-' + option.value;
         var radio = node('input', { type: 'radio', id: id, name: 'jca-answer-' + question.id, value: option.value, checked: current.answer === option.value,
           onchange: function () { draft[question.id] = { answer: option.value, note: (draft[question.id] || {}).note || '' }; setMessage('quiet', 'Unsaved changes.'); syncLiveUi(); syncNoteRequirement(); } });
         var title = node('strong', { text: option.label }, [option.recommended ? node('span', { class: 'jca-badge', text: 'Recommended' }) : null]);
-        var label = node('label', { class: 'jca-option' + (option.recommended ? ' jca-option-recommended' : ''), for: id }, [radio, node('span', { class: 'jca-option-copy' }, [title, option.description ? node('small', { text: option.description }) : null, optionLine('Example', option.example), optionLine('Trade-off', option.tradeoff)])]);
+        var label = node('label', { class: 'jca-option' + (option.recommended ? ' jca-option-recommended' : ''), for: id }, [radio, node('span', { class: 'jca-option-copy' }, [title, option.description ? node('small', {}, inline(option.description)) : null, optionLine('Example', option.example), optionLine('Trade-off', option.tradeoff)])]);
         fieldset.append(label);
       });
       body.append(fieldset);
       var pick = (question.options || []).find(function (option) { return option.recommended; });
-      if (pick && question.recommendation) body.append(node('p', { class: 'jca-recommendation' }, [node('b', { text: 'Recommendation: ' + pick.label + '. ' }), text(question.recommendation)]));
+      if (pick && question.recommendation) body.append(node('p', { class: 'jca-recommendation' }, [node('b', { text: 'Recommendation: ' + pick.label + '. ' })].concat(inline(question.recommendation))));
       var note = node('textarea', { class: 'jca-note', id: 'jca-note-' + question.id, rows: 3, disabled: !canEditNote(question), placeholder: 'Optional note' });
       note.value = current.note || '';
       function syncNoteRequirement() {
@@ -486,4 +518,5 @@
   global.JoycraftArtifacts = global.JoycraftArtifacts || {};
   global.JoycraftArtifacts.mount = mount;
   global.JoycraftArtifacts.changedQuestions = changedQuestions;
+  global.JoycraftArtifacts.richText = richText;
 })(window);

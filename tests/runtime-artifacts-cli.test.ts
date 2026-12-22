@@ -67,6 +67,40 @@ describe('artifacts cli.mjs', () => {
   });
 });
 
+describe('artifacts cli.mjs output paths (2.0 rc16)', () => {
+  it('[AC:rc16-parallel-pages] headless runs that start together each write their own page', async () => {
+    const root = project();
+    const results = await Promise.all(Array.from({ length: 8 }, () => new Promise<{ code: number | null; out: string; err: string }>(done => {
+      const child = spawn(process.execPath, [cli, 'serve', '--doc', 'changes.md', '--json'], { cwd: root, env: { ...quiet, CI: 'true' } });
+      let out = '', err = '';
+      child.stdout.on('data', chunk => { out += chunk; });
+      child.stderr.on('data', chunk => { err += chunk; });
+      child.once('close', code => done({ code, out, err }));
+    })));
+    for (const result of results) expect(result.code, result.err).toBe(0);
+    expect(new Set(results.map(result => JSON.parse(result.out).file)).size).toBe(8);
+  });
+
+  it('[AC:rc16-parallel-pages] a name taken between the check and the write gives EEXIST in the error code', async () => {
+    const root = project();
+    const { writeArtifact } = await import(join(dirname(cli), 'model.mjs'));
+    await writeArtifact({ root, path: 'a.html', html: 'one' });
+    await expect(writeArtifact({ root, path: 'a.html', html: 'two' })).rejects.toMatchObject({ code: 'EEXIST', message: expect.stringContaining('already exists') });
+  });
+
+  it('[AC:rc16-readonly-page] a page is never written into a read-only folder, also in another letter case', () => {
+    const root = project();
+    put(join(root, 'joycraft.yaml'), 'paths:\n  readOnly: [Wiki]\n');
+    put(join(root, 'Wiki/a.md'), 'x\n');
+    for (const folder of ['Wiki', ...(existsSync(join(root, 'wiki')) ? ['wiki'] : [])]) {
+      const result = run(root, 'build', '--doc', 'changes.md', '--out', `${folder}/page.html`, '--mode', 'portable');
+      expect(result.status, folder).toBe(1);
+      expect(result.stderr).toContain('read-only folder');
+      expect(existsSync(join(root, 'Wiki/page.html'))).toBe(false);
+    }
+  });
+});
+
 // rc11: a UI host (an IDE side panel) runs serve and reads one JSON line, even when its environment looks headless.
 describe('artifacts cli.mjs serve for UI hosts', () => {
   it('[AC:rc11-serve-json] --json with a headless signal prints only {"file"}', () => {
