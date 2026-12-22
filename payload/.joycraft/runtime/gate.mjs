@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { requireWritable } from './config.mjs';
+import { readConfig, readOnlyRoot, requireWritable } from './config.mjs';
 import { isObject, localPath, parseJson, readLocal } from './identity.mjs';
 import { readAcceptedReport } from './completion.mjs';
 import { accepted, projectStatus } from './status.mjs';
@@ -20,7 +20,7 @@ function legacySchema(queue) {
 }
 
 // A file that does not parse has one next step: repair it and tell the user.
-const repair = (file, problem) => `Joycraft gate: ${file} does not parse: ${String(problem).replace(/\.$/, '')}. Repair ${file} and tell the user.`;
+const repair = (file, problem) => [`${file} does not parse: ${String(problem).replace(/\.$/, '')}.`, `Repair ${file} and tell the user.`];
 
 // Each drift kind in status.mjs has its own next step. status.mjs --fix repairs
 // only an accepted spec without a pending journal; a pending journal needs
@@ -29,7 +29,6 @@ const repair = (file, problem) => `Joycraft gate: ${file} does not parse: ${Stri
 const setByHand = "set the spec frontmatter to the queue's status by hand and tell the user.";
 function driftStep(item, { queuePath, pendingJournal }) {
   if (pendingJournal) return `A completion journal is pending. Run node .joycraft/runtime/completion.mjs recover --queue ${queuePath}. If recovery reports a conflict or an invalid journal, stop and tell the user; do not edit a status.`;
-  if (item.readOnly) return `The spec is in ${item.readOnly}/, a read-only folder (paths.readOnly in joycraft.yaml), so do not edit it. Stop and tell the user.`;
   if (item.fixable) return 'The queue records an accepted completion. Run node .joycraft/runtime/status.mjs --fix';
   if (item.queue === 'done') return `The queue's done has no acceptance. First set the queue back to in-review, as the done line for this spec says. Then ${setByHand}`;
   return setByHand[0].toUpperCase() + setByHand.slice(1);
@@ -44,6 +43,12 @@ export function checkGates(root = process.cwd()) {
   const status = projectStatus({ root, worktrees: false });
   const failures = [];
   const skipped = [];
+  // A file in a read-only folder is its owner's: no step may tell the agent to change it.
+  const add = (fields, [what, step]) => {
+    const folder = [fields.file, fields.queuePath].map(file => file && readOnlyRoot(readConfig(root).paths, file, root)).find(Boolean);
+    failures.push({ ...fields, ...(folder ? { person: true } : {}),
+      message: `Joycraft gate: ${what} ${folder ? `It is in ${folder}/, a read-only folder (paths.readOnly in joycraft.yaml), so do not edit it. Stop and tell the user.` : step}` });
+  };
   for (const problem of status.problems) {
     if (problem.queuePath !== undefined) {
       const raw = readRaw(root, problem.queuePath);
@@ -52,12 +57,12 @@ export function checkGates(root = process.cwd()) {
           message: `Joycraft gate: skipped ${problem.queuePath}; ${raw.schemaVersion == null ? 'it has no schemaVersion' : `its schemaVersion ${JSON.stringify(raw.schemaVersion)} predates 1`}.` });
         continue;
       }
-      failures.push({ kind: 'queue', queuePath: problem.queuePath, message: repair(problem.queuePath, problem.problem) });
+      add({ kind: 'queue', queuePath: problem.queuePath }, repair(problem.queuePath, problem.problem));
     } else if (problem.specPath === undefined && problem.path !== undefined) {
       // A feature file such as follow-ups.json, keyed by its path.
-      failures.push({ kind: 'file', file: problem.path, message: repair(problem.path, problem.problem) });
+      add({ kind: 'file', file: problem.path }, repair(problem.path, problem.problem));
     } else {
-      failures.push({ kind: 'spec', file: problem.specPath, message: repair(problem.specPath, problem.problem) });
+      add({ kind: 'spec', file: problem.specPath }, repair(problem.specPath, problem.problem));
     }
   }
   for (const feature of status.features) {
@@ -65,35 +70,35 @@ export function checkGates(root = process.cwd()) {
     for (const spec of queue.specs) {
       if (spec.status !== 'done' || accepted(spec)) continue;
       const file = path.posix.join(path.posix.dirname(feature.queuePath), spec.file);
-      failures.push({ kind: 'unaccepted-done', feature: feature.feature, specId: spec.id, file, queuePath: feature.queuePath,
-        message: `Joycraft gate: ${feature.feature} spec ${spec.id} (${file}) is done with no accepted report, owner acceptance or waiver. `
-          + 'Set it back to in-review in the queue and spec. Do not ask the user: it restores the true status. '
+      add({ kind: 'unaccepted-done', feature: feature.feature, specId: spec.id, file, queuePath: feature.queuePath },
+        [`${feature.feature} spec ${spec.id} (${file}) is done with no accepted report, owner acceptance or waiver.`,
+        'Set it back to in-review in the queue and spec. Do not ask the user: it restores the true status. '
           + 'With no current PASS report, get an independent review, then complete it with '
-          + `node .joycraft/runtime/completion.mjs finalize-review --queue ${feature.queuePath} --spec ${spec.id} --report <file>` });
+          + `node .joycraft/runtime/completion.mjs finalize-review --queue ${feature.queuePath} --spec ${spec.id} --report <file>`]);
     }
   }
   for (const item of status.legacyDecisions) {
-    failures.push({ kind: 'legacy-decision', feature: item.feature, specId: item.specId, file: item.file,
-      person: true, message: `Joycraft gate: ${item.feature} spec ${item.specId} (${item.file}) was accepted as done before the gates, but its decision file ${item.path} is missing or changed. Restore it from git; if you cannot, stop and tell the user.` });
+    add({ kind: 'legacy-decision', feature: item.feature, specId: item.specId, file: item.file,
+      person: true }, [`${item.feature} spec ${item.specId} (${item.file}) was accepted as done before the gates, but its decision file ${item.path} is missing or changed.`, 'Restore it from git; if you cannot, stop and tell the user.']);
   }
   for (const feature of status.features) for (const spec of parseJson(readLocal(root, feature.queuePath), feature.queuePath).specs) {
     const read = spec.status === 'done' ? readAcceptedReport({ root, spec }) : { state: 'none' };
-    if (read.state === 'ok' && read.report?.verdict !== 'PASS') failures.push({ kind: 'unaccepted-done', feature: feature.feature, specId: spec.id, file: read.path, queuePath: feature.queuePath,
-      message: `Joycraft gate: ${feature.feature} spec ${spec.id} is done, but its report ${read.path} says ${read.report?.verdict ?? 'nothing'}, not PASS. Set it back to in-review in the queue and spec, and remove acceptedReport.` });
+    if (read.state === 'ok' && read.report?.verdict !== 'PASS') add({ kind: 'unaccepted-done', feature: feature.feature, specId: spec.id, file: read.path, queuePath: feature.queuePath },
+      [`${feature.feature} spec ${spec.id} is done, but its report ${read.path} says ${read.report?.verdict ?? 'nothing'}, not PASS.`, 'Set it back to in-review in the queue and spec, and remove acceptedReport.']);
   }
   // An accepted report that is missing or changed no longer proves the acceptance it records.
   for (const item of status.unreadReports) {
     const step = item.state === 'changed'
       ? `Compare it with Git (git diff HEAD -- ${item.path}); restore the accepted bytes if the edit was not meant, else stop and tell the user. If the diff is empty, the changed bytes are committed: a commit hook that formats JSON (Prettier, lint-staged) is a likely cause. Then tell the user, and ask to keep Joycraft's work folders out of that hook. An earlier commit can hold the accepted bytes (git log -- ${item.path}). If none does, only the user can close the feature: archive.mjs archive with --as-is --owner-instruction "<the user's own words>".`
       : `Restore it from Git (git checkout HEAD -- ${item.path}); if you cannot, stop and tell the user.`;
-    failures.push({ kind: 'accepted-report', feature: item.feature, specId: item.specId, file: item.path, person: true,
-      message: `Joycraft gate: ${item.feature} spec ${item.specId}'s accepted report ${item.path} is ${item.state === 'changed' ? 'changed since its acceptance' : 'missing or unreadable'}. ${step}` });
+    add({ kind: 'accepted-report', feature: item.feature, specId: item.specId, file: item.path, person: true },
+      [`${item.feature} spec ${item.specId}'s accepted report ${item.path} is ${item.state === 'changed' ? 'changed since its acceptance' : 'missing or unreadable'}.`, step]);
   }
   const owner = new Map(status.features.flatMap(feature => feature.specs.map(row => [row.file, feature])));
   for (const item of status.drift) {
     const step = driftStep(item, owner.get(item.file));
-    failures.push({ kind: 'drift', feature: item.feature, specId: item.specId, file: item.file, ...(owner.get(item.file)?.pendingJournal || item.readOnly ? { person: true } : {}),
-      message: `Joycraft gate: ${item.feature} spec ${item.specId} (${item.file}) drifted: queue says ${item.queue}, spec frontmatter says ${item.frontmatter}. ${step}` });
+    add({ kind: 'drift', feature: item.feature, specId: item.specId, file: item.file, ...(owner.get(item.file)?.pendingJournal ? { person: true } : {}) },
+      [`${item.feature} spec ${item.specId} (${item.file}) drifted: queue says ${item.queue}, spec frontmatter says ${item.frontmatter}.`, step]);
   }
   return { failures, skipped };
 }

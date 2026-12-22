@@ -90,6 +90,18 @@ describe('gate.mjs check as the Stop hook', () => {
     }
   });
 
+  it('[AC:r5-gate-read-only] a failure in a read-only folder tells the agent to stop and tell the user, never to edit or restore', () => {
+    for (const kind of ['unaccepted', 'report', 'legacy', 'journal'] as Kind[]) {
+      const root = fixture([kind]);
+      put(join(root, 'joycraft.yaml'), 'paths:\n  features: joycraft/features\n  archive: joycraft/archive\n  context: joycraft/context\n  readOnly: [docs]\n');
+      const first = check(root);
+      expect(first.status, kind).toBe(2);
+      expect(first.stderr).toContain('It is in docs/, a read-only folder (paths.readOnly in joycraft.yaml), so do not edit it. Stop and tell the user.');
+      expect(first.stderr, kind).not.toMatch(/Set it back|Restore it|recover --queue|Repair/);
+      expect(check(root, { stop_hook_active: true }).status).toBe(0);
+    }
+  });
+
   it('[AC:spec-4-2] a repeated stop with an agent-fixable failure still exits 2', () => {
     for (const kinds of [['unaccepted'], ['unaccepted', 'legacy']] as Kind[][]) {
       const result = check(fixture(kinds), { stop_hook_active: true });
