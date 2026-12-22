@@ -232,11 +232,9 @@ async function receiptFile(root, receipt) {
   catch (error) { throw refusal(`Receipt must be a new project-relative path inside the project: ${error.message}`); }
   refuse(!/\.jsonl?$/i.test(relative), `A raw receipt is not JSON; use a .log path: ${relative}`);
   refuse(!existsSync(file), `Receipt already exists: ${relative}; use a fresh receipt path`);
-  const { readOnlyRefusal, readOnlyRoot, workPaths } = await import('./config.mjs');
+  const { requireWritable, workPaths } = await import('./config.mjs');
   let paths;
-  try { paths = workPaths(root); } catch (error) { throw refusal(error.message); }
-  const folder = readOnlyRoot(paths, relative, root);
-  refuse(!folder, `Use another receipt path. ${readOnlyRefusal(relative, folder)}`);
+  try { paths = workPaths(root); requireWritable(root, relative, 'Use another receipt path. '); } catch (error) { throw refusal(error.message); }
   const features = paths.features.split('/');
   const parts = relative.split('/');
   const featureFolder = parts.length > features.length + 1 && features.every((part, index) => parts[index] === part)

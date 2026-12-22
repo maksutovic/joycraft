@@ -135,7 +135,7 @@ export async function findCandidates({ query, paths, includeArchive = false }, {
     const localScore = pathMatches.length * 3 + contentMatches.length;
     if (!selections && localScore === 0) { omitted.push({ path, reason: 'no-keyword-match' }); continue; }
     // A page in a read-only folder (paths.readOnly) is the owner's: read it, never edit it.
-    candidates.push({ path, ...(readOnlyRoot(work, path) ? { readOnly: true } : {}), sha256: file.sha256, bytes: file.bytes, localScore,
+    candidates.push({ path, ...(readOnlyRoot(work, path, project) ? { readOnly: true } : {}), sha256: file.sha256, bytes: file.bytes, localScore,
       matches: { path: pathMatches, content: contentMatches }, snippet: excerpt(file.text, terms) });
   }
   if (selections) {

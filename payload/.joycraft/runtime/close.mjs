@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { archiveFeature, archivedPaths } from './archive.mjs';
 import { promiseChecks, tidyVerify } from './cleanup.mjs';
-import { readConfig, readOnlyRefusal, readOnlyRoot, workPaths } from './config.mjs';
+import { readConfig, readOnlyChange, readOnlyRefusal, workPaths } from './config.mjs';
 import { readLease, release, shellQuote } from './coordinator.mjs';
 import { templateArgv } from './dispatch-start.mjs';
 import { commandSpawn, evidenceEnv } from './evidence.mjs';
@@ -266,7 +266,7 @@ const names = (root, args) => run(root, args).split('\0').filter(Boolean);
 function readOnlyChanges(root, paths) {
   if (!paths.readOnly?.length) return [];
   return names(root, ['diff', '--cached', '--relative', '--no-renames', '--name-only', '-z']).flatMap(file => {
-    const folder = readOnlyRoot(paths, file);
+    const folder = readOnlyChange(paths, file, root);
     return folder ? [`${readOnlyRefusal(file, folder)} Take it out of the commit with git restore --staged -- ${shellQuote(file)} (this leaves the file as it is), then close again. A change you did not make is the owner's: leave it alone. If you made it, tell the owner and ask before you undo it.`] : [];
   });
 }
@@ -278,7 +278,7 @@ function readOnlyCommits(root, paths, feature) {
   const log = tryRun(root, ['log', '--relative', '--no-renames', '--name-only', '-z', '--format=%x01%h', `${base}..HEAD`, '--', '.']) ?? '';
   return log.split('\x01').filter(Boolean).flatMap(entry => {
     const [hash, ...files] = entry.split('\0').map(item => item.trim()).filter(Boolean);
-    const changed = files.filter(file => readOnlyRoot(paths, file));
+    const changed = files.filter(file => readOnlyChange(paths, file, root));
     return changed.length ? [`Note: commit ${hash} changed ${changed.join(', ')} in a read-only folder (paths.readOnly in joycraft.yaml). Joycraft must not edit it. If the owner did not make this commit, show it to the owner before the push and ask if it stays.`] : [];
   });
 }

@@ -4,6 +4,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileS
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { requireWritable } from './config.mjs';
 import { proseLines } from './wiring.mjs';
 
 // One catalog for detection, the setup plan and the public docs.
@@ -866,6 +867,7 @@ export function recordReviewLoop(root, plan, { skipped = [], choose = [], comman
   const file = path.join(root, 'AGENTS.md');
   const text = read(file);
   let created = false;
+  requireWritable(root, 'AGENTS.md', 'Nothing was recorded. ');
   if (text === null) { writeFileSync(file, `${section}`); created = true; } else {
     const range = reviewLoopRange(text);
     const eol = text.includes('\r\n') ? '\r\n' : '\n';

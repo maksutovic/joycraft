@@ -505,7 +505,7 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
     }
   } catch { skipped.push({ check: 'unknown-worktree', reason: 'Not a Git repository.' }); }
 
-  markReadOnly(findings, config.paths);
+  markReadOnly(root, findings, config.paths);
   const counts = Object.fromEntries([...new Set(findings.map(item => item.check))].map(check => [check, findings.filter(item => item.check === check).length]));
   return { config: config.source ?? 'defaults', paths: config.paths, counts, findings, skipped };
 }
@@ -514,9 +514,9 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
  * A finding in a read-only folder (paths.readOnly) is the owner's to fix: it is
  * never fixable by an agent, and its fix says to report it.
  */
-function markReadOnly(findings, paths) {
+function markReadOnly(root, findings, paths) {
   for (const item of findings) {
-    const folder = item.path && readOnlyRoot(paths, item.path);
+    const folder = item.path && readOnlyRoot(paths, item.path, root);
     if (!folder) continue;
     item.readOnly = true;
     if ('fixable' in item) item.fixable = false;
@@ -531,7 +531,7 @@ function readOnlyMapped(root, paths) {
   const pages = new Set();
   for (const file of entryNames.filter(name => existsSync(path.join(root, name)))) {
     const { links, mentions } = references(file, readText(root, file) ?? '');
-    for (const ref of [...links, ...mentions]) if (ref.target.endsWith('.md') && readOnlyRoot(paths, ref.target) && existsSync(path.join(root, ref.target))) pages.add(ref.target);
+    for (const ref of [...links, ...mentions]) if (ref.target.endsWith('.md') && readOnlyRoot(paths, ref.target, root) && existsSync(path.join(root, ref.target))) pages.add(ref.target);
   }
   return [...pages];
 }
@@ -620,7 +620,7 @@ function goneSymbols(root, config, range, read) {
   const hits = spawnSync('git', gitArgs(['grep', '-F', '-w', '-o', '-h', '-I', '-f', '-', range.head, ...notMarkdown]), { cwd: root, input: `${symbols.join('\n')}\n`, ...gitOptions });
   requireValue(hits.status === 0 || hits.status === 1, `git grep failed: ${hits.stderr}`);
   const alive = new Set(hits.stdout.split('\n'));
-  return markReadOnly(named.filter(item => !alive.has(item.symbol)).map(({ file, line, symbol, plan }) => ({
+  return markReadOnly(root, named.filter(item => !alive.has(item.symbol)).map(({ file, line, symbol, plan }) => ({
     check: 'gone-symbol', path: file, line, symbol, fixable: !isEntry(file) && !plan,
     detail: `Names ${symbol}, which this range removed from the code; no code at ${range.head.slice(0, 7)} has it.`,
     fix: isEntry(file) ? 'Report it: tidy never edits an entry file.' : plan ? `Report it: this line is in the section "${plan}", a plan that the owner keeps.` : 'Fix this line to name the current code, or remove it.',
@@ -641,7 +641,7 @@ function rangeFindings(root, config, range, read = file => readText(root, file))
   }));
   const entryNamed = file => named.has(file);
   const added = git(root, ['diff', '--name-only', '--diff-filter=A', '-z', range.base, range.head, '--', docs]).split('\0')
-    .filter(file => file.endsWith('.md') && !inside(file, features) && !inside(file, archive) && !readOnlyRoot(config.paths, file)
+    .filter(file => file.endsWith('.md') && !inside(file, features) && !inside(file, archive) && !readOnlyRoot(config.paths, file, root)
       && !backlogFile(docs === '.' ? file : file.slice(docs.length + 1)) && !entryNamed(file));
   const groups = new Map();
   for (const file of added) { const folder = path.posix.dirname(file); groups.set(folder, [...(groups.get(folder) ?? []), file]); }
@@ -806,7 +806,7 @@ export function tidyReport({ root = process.cwd(), base, now = Date.now(), limit
   const all = quick ? [] : [...customChecks(root, config.checks, out.skipped), ...promiseChecks(root, config.paths.context, out.skipped, { timeout: promiseTimeout })];
   if (range.skipped) out.skipped.push({ check: 'tidy', reason: range.skipped });
   else all.push(...rangeFindings(root, config, range));
-  markReadOnly(all, config.paths);
+  markReadOnly(root, all, config.paths);
   const rank = item => (inside(item.path, config.paths.context) ? 0 : 1);
   all.sort((a, b) => rank(a) - rank(b) || a.path.localeCompare(b.path) || (a.line ?? 0) - (b.line ?? 0));
   out.findings = all.slice(0, limit);
@@ -1045,7 +1045,7 @@ export function ageOut({ root = process.cwd(), days, apply = false, now = Date.n
     const name = path.posix.basename(file);
     return file.endsWith('.md') && !entryNames.includes(name) && name !== 'CLAUDE.local.md' && !projectFiles.test(name)
       && !under(file).split('/').some(part => part.startsWith('.')) && !installed.has(file)
-      && ![features, archive, context, ...paths.readOnly].some(folder => inside(file, folder)) && !reached.has(file)
+      && ![features, archive, context].some(folder => inside(file, folder)) && !readOnlyRoot(paths, file, root) && !reached.has(file)
       && !backlogFile(under(file));
   };
   const tracked = entries.filter(({ file }) => working(file));

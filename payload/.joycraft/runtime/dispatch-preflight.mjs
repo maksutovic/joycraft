@@ -6,7 +6,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { canonical, isObject, isSha256, nonempty, parseJson, readLocal, readQueue, relativePath, requireAbsent, requireValue, sha256, snapshot, validateNativeActor, validateQueue } from './identity.mjs';
 import { assertReviewAllowed, checkReport } from './completion.mjs';
-import { readOnlyRefusal, readOnlyRoot, workPaths } from './config.mjs';
+import { requireWritable } from './config.mjs';
 import { reviewLoopSection } from './review-tools.mjs';
 
 const unknown = 'unknown';
@@ -506,8 +506,7 @@ export function prepareDispatch({ workerRoot, coordinatorRoot, parallel, access,
   packet.hookSourceViewHash = sha256(canonical(packet.hookSourceView));
   if (outPath !== undefined) {
     const output = path.resolve(outPath);
-    const folder = readOnlyRoot(workPaths(root), output, root);
-    requireValue(!folder, `Use another --out path. ${readOnlyRefusal(outPath, folder)}`);
+    requireWritable(root, output, 'Use another --out path. ');
     requireValue(!existsSync(output), `Packet output already exists: ${output}`);
     writeFileSync(output, `${JSON.stringify(packet, null, 2)}\n`, { flag: 'wx' });
   }

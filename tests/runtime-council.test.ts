@@ -1,5 +1,5 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -209,7 +209,7 @@ describe('council isolation per host', () => {
     const plan = memberLaunch({ ...base, member: { host: 'agy', effort: 'high' }, cliPath: '/opt/bin/agy', env: leaky });
     expect(plan.argv.slice(0, 3)).toEqual(['/usr/bin/sandbox-exec', '-f', base.profilePath]);
     expect(plan.argv).toEqual(expect.arrayContaining(['--dangerously-skip-permissions', '--sandbox', '--no-server', '--print-timeout', '600s', '--effort', 'high']));
-    expect(JSON.parse(plan.argv[plan.argv.indexOf('--settings') + 1]).permissions.deny).toEqual(['command(*)', 'read_url(*)', 'mcp(*)', 'write_file(*)']);
+    expect(JSON.parse(plan.argv[plan.argv.indexOf('--settings') + 1]).permissions.deny).toEqual(['command(*)', 'read_url(*)', 'mcp(*)', 'write_file(*)', 'edit_file(*)']);
     expect(plan.profile).not.toContain('Keychains');
     expect(plan.profile).not.toContain('/usr/bin/security');
   });
@@ -429,6 +429,10 @@ describe('council before and after a run', () => {
     const env = { PATH: fakeBin() };
     const blocked = { ...darwin, probe: () => false };
     expect(detect({ root, env, ...darwin }).isolation.ok).toBe(true);
+    // Setup offers no council that this machine cannot isolate.
+    expect(detect({ root: project(''), env, host: 'claude', ...darwin }).ask).toBe(true);
+    expect(detect({ root: project(''), env, host: 'claude', ...blocked }).ask).toBe(false);
+    expect(detect({ root: project(''), env, host: 'claude', platform: 'linux' }).ask).toBe(false);
     expect(detect({ root, env, ...blocked }).isolation).toMatchObject({ ok: false, reason: expect.stringMatching(/did not start a sandbox here/) });
     const result = prepare({ root, stage: 'code', files: ['src/store.ts'], host: 'claude', env, ...blocked });
     dirs.push(JSON.parse(readFileSync(join(root, result.runDir, 'run.json'), 'utf8')).tmp);
@@ -575,6 +579,13 @@ describe('UI tournaments', () => {
     put(join(root, run.members[0].report), answer([5, 9, 6]));
     put(join(root, run.members[1].report), answer([4, 8, 7]));
     expect(collect({ root, id: prepared.run })).toMatchObject({ ranking: ['B', 'C', 'A'], winner: 'B' });
+    const yaml = existsSync(join(root, 'joycraft.yaml')) ? readFileSync(join(root, 'joycraft.yaml'), 'utf8') : '';
+    writeFileSync(join(root, 'joycraft.yaml'), `${yaml}\npaths:\n  readOnly: [Wiki]\n`);
+    mkdirSync(join(root, 'Wiki')); cpSync(join(root, 'docs/features/demo/brief.md'), join(root, 'Wiki/brief.md'));
+    const pick = { root, id: prepared.run, decision: 'home-layout', recordWinner: true };
+    expect(() => tournamentView({ ...pick, brief: 'docs/features/demo/brief.md', out: 'Wiki/view.json' })).toThrow(/Use another --out path\. .*read-only folder/);
+    expect(() => tournamentView({ ...pick, brief: 'Wiki/brief.md', out: 'view.json' })).toThrow(/The winner was not recorded\. .*read-only folder/);
+    expect(existsSync(join(root, 'Wiki/view.json')) || existsSync(join(root, 'view.json'))).toBe(false);
     const result = tournamentView({ root, id: prepared.run, brief: 'docs/features/demo/brief.md', decision: 'home-layout', out: 'docs/features/demo/tournament.json', recordWinner: true });
     expect(result.recorded).toBe('B');
     const view = JSON.parse(readFileSync(join(root, 'docs/features/demo/tournament.json'), 'utf8'));

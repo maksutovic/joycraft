@@ -4,7 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { accessSync, constants, copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
-import { globToRegExp, readConfig } from './config.mjs';
+import { globToRegExp, readConfig, requireWritable } from './config.mjs';
 import { hostName, memberName, outsideHosts } from './council-config.mjs';
 import { visibleReports } from './completion.mjs';
 import { reviewRoundKey } from './dispatch-start.mjs';
@@ -84,14 +84,15 @@ export function detect({ root = process.cwd(), env = process.env, platform = pro
   host = hostName(host);
   const installed = outsideHosts.filter(name => which(hostSpecs[name].exe, env));
   const config = readConfig(root).council;
+  const jail = isolation(platform, exists, probe);
   return {
     installed,
-    isolation: isolation(platform, exists, probe),
+    isolation: jail,
     consent: hasConsent(root),
     configured: config.members.length > 0,
     council: config,
-    // Setup offers the council once: when none is configured and more than the host is installed.
-    ask: config.members.length === 0 && installed.some(name => name !== host),
+    // Setup offers the council once: when none is configured, more than the host is installed and this machine can isolate it.
+    ask: jail.ok && config.members.length === 0 && installed.some(name => name !== host),
   };
 }
 
@@ -311,7 +312,7 @@ export function memberArgv({ host, model, effort, write = false, timeout = 900, 
     case 'agy':
       // Headless agy denies every tool without the skip flag (plan mode does not help); its deny rules still hold.
       return ['agy', '-p', prompt, ...m('--model'), ...e, '--dangerously-skip-permissions',
-        '--settings', JSON.stringify({ permissions: { deny: ['command(*)', 'read_url(*)', 'mcp(*)', ...(write ? [] : ['write_file(*)'])] } }),
+        '--settings', JSON.stringify({ permissions: { deny: ['command(*)', 'read_url(*)', 'mcp(*)', ...(write ? [] : ['write_file(*)', 'edit_file(*)'])] } }),
         '--sandbox', '--no-server', '--output-format', 'text', '--disable-slash-commands', '--print-timeout', `${timeout}s`];
     default:
       throw new Error(`No command for council host ${host}`);
@@ -882,6 +883,8 @@ export function tournamentView({ root = process.cwd(), id, brief, decision, out,
   const view = { schemaVersion: 1, title: `Tournament: ${decision}`,
     summary: ranking ? `Council ranking (${report.bracket}): ${ranking}.${report.complete ? '' : ` ${report.headline}`}${report.winner ? ` The council picked ${report.winner}.` : ' You pick the winner.'}` : 'No council ranking: you pick the winner.',
     ...(known ? { decisionIds: [decision] } : {}), comparisons };
+  requireWritable(root, relativePath(out), 'Use another --out path. ');
+  if (recordWinner) requireWritable(root, relativePath(brief), 'The winner was not recorded. ');
   writeFileSync(path.join(root, relativePath(out)), `${JSON.stringify(view, null, 2)}\n`);
   const top = report.ranking?.[0]?.contestant;
   const suggested = known ? null : { id: decision, status: 'open', answer: null, question: 'Which version do we build?',

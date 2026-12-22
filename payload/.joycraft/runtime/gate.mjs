@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { requireWritable } from './config.mjs';
 import { isObject, localPath, parseJson, readLocal } from './identity.mjs';
 import { accepted, projectStatus } from './status.mjs';
 
@@ -260,6 +261,7 @@ export function hook(root, action) {
       if (state) rmSync(localPath(root, stateFile));
       return { file: settingsFile, change: 'none', message: `Joycraft's Stop hook is not in ${settingsFile}. Nothing was changed.` };
     }
+    requireWritable(root, settingsFile, 'The Stop hook was not removed. ');
     if (state?.after === before) {
       rmSync(localPath(root, stateFile));
       if (state.before === null) {
@@ -278,6 +280,7 @@ export function hook(root, action) {
   }
   const plan = planHook(root);
   if (plan.change === 'none') return { file: settingsFile, change: 'none', message: `Joycraft's Stop hook is already in ${settingsFile}. Nothing was changed.` };
+  requireWritable(root, settingsFile, 'The Stop hook was not added. ');
   const failures = checkGates(root).failures;
   const problems = failures.map(item => item.message);
   const ask = failures.some(item => item.kind === 'unaccepted-done') ? askOnce : '';
