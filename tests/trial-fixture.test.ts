@@ -64,6 +64,13 @@ describe('fixture project for the branch build', () => {
     expect(readFileSync(join(upgrade, '.joycraft/references/update.md'), 'utf8')).not.toBe('released text\n');
   }, 60000);
 
+  it('[AC:r4-fixture] with a 2.x release published, upgrade/ keeps the joycraft/ folders that release recorded', async () => {
+    const lines: string[] = [];
+    const publishedInstall = async (cwd: string) => { branchCli(['init', '.', '--harness', 'claude', '--yes'], cwd); writeFileSync(join(cwd, '.joycraft/references/update.md'), 'released text\n'); };
+    const { folder } = await setupFixture({ ...stubs(lines), publishedInstall, base: base() });
+    expect(readFileSync(join(folder, 'upgrade/joycraft.yaml'), 'utf8')).toContain('  context: joycraft/context\n');
+  }, 60000);
+
   it('[AC:published-step-stub] a failed published install stops with one line naming the command; fresh/ stays usable', async () => {
     const lines: string[] = [];
     const where = base();
