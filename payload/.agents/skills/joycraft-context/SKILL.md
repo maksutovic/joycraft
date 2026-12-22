@@ -55,8 +55,8 @@ notes, a screenshot or pasted text to capture, follow
 5. Remove: delete the live statement wherever it appears and add a decision-log
    entry that names what was removed and why. A page left with no facts is
    deleted together with its map row and any links to it.
-6. Show the proposed changes as a diff and write only on the user's yes. A
-   request that already says to apply the change counts as the yes.
+6. A decision or rule the user states is approved: write it now and say where.
+   Show other changes as a diff and write them on the user's yes.
 7. Run `node .joycraft/runtime/cleanup.mjs` and fix any `missing-path`,
    `unmapped`, `orphan` or `broken-link` finding the change caused.
 

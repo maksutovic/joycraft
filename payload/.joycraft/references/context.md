@@ -107,10 +107,9 @@ that it no longer applies. When the page that held it has no facts left, delete
 the page, its map row and every link or backticked mention of it. Do not leave
 an empty page, a row to a missing file or a "removed" note in a live home.
 
-**Approve, then write.** Show each change as a unified diff (a new file in full),
-the home chosen for each fact, and anything left out. Write only what the user
-approved. A prompt that already approves the change is that yes; still show what
-you wrote.
+**Write.** A decision or rule the user states is approved: write it now, then say
+where it is. Never ask first. For all else, such as notes, show each change as a
+unified diff, its home and what you left out, and write what the user approves.
 
 **Check the map.** Run `node .joycraft/runtime/cleanup.mjs`. The change must not
 add a `missing-path`, `unmapped`, `orphan`, `broken-link` or `working-link`

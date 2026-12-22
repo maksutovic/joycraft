@@ -182,6 +182,9 @@ archive readiness.
   links skip them, and the context helper marks their results and writes no
   report there. `config.mjs --writable <path>` tells an agent if it may edit a page.
   Links and letter case are followed. A hard link to such a page is not detected.
+- The context skill writes a decision you state at once and says where. Before, it
+  showed a diff and asked first, and a decision was lost when you moved on. Facts from
+  notes and screenshots still wait for your yes.
 - Decision pages show paragraphs, lists, `code` and bold text in a question's
   context. A page with a long document keeps a link to its questions in view.
 - `wave-ctl verify` runs the project's recorded test command, and stops when there
