@@ -91,12 +91,12 @@ For the feature's own brief, also write
 }
 ```
 
-Each later brief commit, including one that records questions, needs exactly
-one entry; a merge keeping a parent's brief needs none. The before hash is at
+Each later brief commit needs exactly one entry. A merge keeping a parent's
+brief needs none, nor does a commit only adding decisions or answering open ones. The before hash is at
 `commit^`; use `null` for a side with no brief. Each named decision must occur
-exactly once in the current brief's frontmatter JSON `decisions` array, have
-status `clarified` or `assigned`, and a nonempty answer. Do not manufacture an
-answer to unblock archival. The preview includes the validated amendments.
+once in the current brief's `decisions` array, with
+status `clarified` or `assigned` and a nonempty answer. Never invent an
+answer. The preview includes the validated amendments.
 These records explain historical changes; they do not prove a fresh review, so
 archival does not require one report matching today's brief.
 

@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { boundQueueForSubject, briefDecisionRecords, canonical, featureFolderMatches, isObject, isSha256, localPath, nonempty, normalizedQueueForSubject, parseJson, readLocal, readQueue, relativePath, requireValue, scopedRequirementForSubject, sha256, specStatus, subjectIdentity, validateIndependentReview } from './identity.mjs';
+import { boundQueueForSubject, briefDecisionRecords, canonical, featureFolderMatches, isObject, isSha256, localPath, nonempty, normalizedQueueForSubject, parseJson, readLocal, readQueue, relativePath, requireValue, scopedRequirementForSubject, sha256, specStatus, splitBriefDecisions, subjectIdentity, validateIndependentReview } from './identity.mjs';
 import { validateEvidence } from './evidence.mjs';
 import { validateOwnerAcceptance, validateWaiver } from './completion.mjs';
 import { docsRoot, projectRoot } from './cleanup.mjs';
@@ -112,7 +112,22 @@ function briefAmendments(root, source, briefPath, later) {
     const after = committedBytes(root, commit, briefPath);
     return parents.length > 1 && after !== null && parents.some(parent => committedBytes(root, parent, briefPath)?.equals(after));
   };
-  later = later.filter(commit => !keepsParentBrief(commit));
+  // A commit that only adds decisions or answers open ones is its own record: the brief keeps
+  // each question and answer. A changed or removed answered decision still needs an entry.
+  const onlyRecordsDecisions = commit => {
+    const before = committedBytes(root, `${commit}^`, briefPath), after = committedBytes(root, commit, briefPath);
+    if (before === null || after === null) return false;
+    try {
+      const old = splitBriefDecisions(before, briefPath), now = splitBriefDecisions(after, briefPath);
+      const same = new Map(now.records.map(record => [record.id, record]));
+      return old.rest === now.rest && old.records.every(record => {
+        const kept = same.get(record.id);
+        return kept !== undefined && (canonical(kept) === canonical(record) || (!isDecisionAnswered(record) && kept.question === record.question));
+      });
+    } catch { return false; }
+  };
+  later = later.filter(commit => !keepsParentBrief(commit) && !onlyRecordsDecisions(commit));
+  if (!later.length) return [];
   const recordPath = `${source}/brief-amendments.json`;
   const changed = `Original requirement changed after acceptance: ${briefPath}`;
   // Name what the record needs, so the agent writes it instead of guessing.

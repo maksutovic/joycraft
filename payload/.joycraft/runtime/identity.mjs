@@ -389,6 +389,16 @@ export function briefDecisionRecords(bytes, inputPath) {
   return records;
 }
 
+/** A brief as its `decisions` records and the text around them. */
+export function splitBriefDecisions(bytes, inputPath) {
+  const text = Buffer.from(bytes).toString('utf8');
+  const records = briefDecisionRecords(bytes, inputPath);
+  const marker = /^decisions\s*:/m.exec(text);
+  if (!records.length && (!marker || !/^(?:\uFEFF)?---\r?\n/.test(text) || marker.index > text.search(/\n---(?:\r?\n|$)/))) return { records, rest: text };
+  const { end } = jsonArrayAt(text, marker.index + marker[0].length, inputPath);
+  return { records, rest: text.slice(0, marker.index) + text.slice(end).replace(/^[ \t]*\r?\n/, '') };
+}
+
 function selectDecisionRecords(records, ids, inputPath) {
   requireValue(Array.isArray(records), `decisions must be a JSON array in ${inputPath}`);
   return ids.map(id => {

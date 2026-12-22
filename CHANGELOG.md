@@ -96,6 +96,9 @@ archive readiness.
   A reviewer follow-up outside the spec, or whose recommended answer keeps the
   request, is recorded with `follow-ups.mjs --deferred` and does not hold the
   queue.
+- **A question recorded in the brief no longer blocks the close.** A commit that only
+  adds decisions or answers open ones needs no amendment record. A changed answer or
+  changed text still does. The agent asks each open decision in its final message.
 - **A security or data-loss finding is fixed, not put off.** `--deferred` needs
   `--risk`, and refuses `security` and `data-loss`, also for a problem that was there
   before the feature. The agent adds a fix spec to the queue. When no fix is safe

@@ -86,7 +86,7 @@ describe('follow-up triage', () => {
     expect(step).toContain('`follow-up` finding of the accepted reports');
     expect(step).toContain('`node .joycraft/runtime/follow-ups.mjs --queue <queue> --spec <id> --finding <id>`');
     // (a) inside the brief's intent: a fix spec in the same queue, no question.
-    expect(step).toContain('and one outcome, with no question to the user.');
+    expect(step).toContain('and one outcome, without asking.');
     expect(step).toContain('A gap inside the brief\'s intent: a fix spec too.');
     // (b) a security or data-loss problem is fixed, whatever its origin; only one with no safe fix is asked.
     expect(step).toContain('A security or data-loss problem, old or new: append a fix spec to this queue, then `--fixed <new spec>`; with no safe fix, an open brief decision, then `--decided <id>`.');
