@@ -62,6 +62,9 @@ archive readiness.
   says what is done, what nobody tried and what it needs from you.
 - **You see the choices the agent made for you.** Before a queue starts, the agent lists each
   rule, limit, value or service that it chose and you did not. The final message lists them again.
+- **Fewer stops while you are away.** A second failed review on the same point stopped a
+  spec, also when it found a new, small defect. Now a new defect gets a normal fix. A spec
+  stops when the same defect comes back or the review limit is reached.
 - **You set the review limit.** Say "allow ten reviews per spec" (`review.rounds`). When
   your `AGENTS.md` says what to do after the last failed review, the agent does that and
   does not stop to ask.

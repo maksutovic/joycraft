@@ -82,8 +82,8 @@ straightforward failures within existing authorization and get a fresh
 review. With `council:` in `joycraft.yaml`, run `node .joycraft/runtime/council.mjs check`
 (`--stage spec` before dispatch, `--stage code` per spec) and, after
 each FAIL, `escalate`; follow each `then`. A spec gets at most `review.rounds` reviews (default 3); reviewer startup
-refuses more; never raise it yourself. If it refuses, or a second FAIL on the same
-criterion occurs with no `review.rounds` set, follow the rule for that in
+refuses more; never raise it yourself. A new defect gets a normal fix.
+If it refuses, or the same defect returns after its fix, follow the rule in
 `AGENTS.md`. Without one, send no fix, never amend acceptance,
 note it under `## Decision needed` in the spec, leave it `in-review`,
 and continue independent work. Treat a held `decision-needed` finding

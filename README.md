@@ -357,7 +357,7 @@ folder, `preflight.md`. Ask the agent to add a tool to it.
 case where two readings of the brief give opposite results for a stated criterion,
 or where a wrong guess cannot be undone. The specs that depend on it wait too. All
 other specs go on. Three other cases hold one spec and the specs that depend on
-it: a broken tool, a review over the limit, or, with no limit of your own, a second FAIL on the same criterion.
+it: a broken tool, a review over the limit, or the same defect again after its fix.
 The whole queue stops only for a broken project: it does not build or install, or
 the repository is broken. It also stops before a step that touches data or systems
 outside the project, such as a shared database or a deploy.
@@ -373,9 +373,9 @@ or dismissed is recorded in the feature's `follow-ups.json` and is not asked aga
 At session end, the agent lists each follow-up that is left, with its spec and the
 assumption the reviewer made. It asks you only what needs your decision, such as a risk
 with no safe fix. The agent also asks each mandatory question
-that holds a spec. A spec that a broken tool, a review over the limit or a second
-FAIL holds is not in this list of questions. Session end reports it with its
-status, `in-review`. For a refused review or a second FAIL, the spec has a note
+that holds a spec. A spec that a broken tool, a review over the limit or a returning
+defect holds is not in this list of questions. Session end reports it with its
+status, `in-review`. For a refused review or a returning defect, the spec has a note
 under `## Decision needed`.
 
 **Why you want it.** The questions come while you are there, so a queue does not
@@ -512,8 +512,7 @@ the project, the agent removes this hook first.
   check finds the result at the next stop.
 
 **A review over the limit is refused.** On every agent, one spec in a queue gets at most three
-reviews. Say "allow ten reviews per spec" to change that number; a second failure on the
-same point then no longer stops the spec. A round is one set of reviewed inputs, so a new review of the same code
+reviews. Say "allow ten reviews per spec" to change that number. A round is one set of reviewed inputs, so a new review of the same code
 does not count again. Reviewer startup prints the round and refuses one over
 the limit. When your `AGENTS.md` says what to do then, such as a panel that finds the
 fix, the agent does that. That fix still needs a review, so set a limit that leaves room for it. Otherwise it records `## Decision needed` in the spec and holds that spec.
