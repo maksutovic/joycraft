@@ -133,7 +133,7 @@ export async function sessionUse(file, { pages, inProject, above = () => false, 
         if ((here(call.open) && `/${call.open}`.endsWith(`/${page}`)) || (call.command && commandReads(call.command, page))) opened.set(page, { at: call.at, beforeEdit: edits === 0 });
       }
       for (const edit of call.edits ?? commandEdits(call.command ?? '', cwd, exists)) {
-        if (!here(edit) || edit.includes('/.joycraft/local/') || /\.md$/i.test(edit)) continue;
+        if (!here(edit) || /(?:^|\/)\.joycraft\/local\/(?!worktrees\/)/.test(edit) || /\.md$/i.test(edit)) continue;
         if (edits === 0) before = [...opened.keys()].length;
         edits += 1;
         for (const { page, covers, since } of pages) {

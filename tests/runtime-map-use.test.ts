@@ -125,6 +125,13 @@ describe('map-use: which map pages agents open, and when', () => {
     expect((await mapUse({ root, home })).pages[0].opened).toBe(1);
   });
 
+  it('counts work in a Joycraft worktree, not a scratch file in the local folder', async () => {
+    const root = project(), log = join(root, 'log.jsonl');
+    const edited = async (file: string) => { writeFileSync(log, claude(root, '2026-12-01T10:00:00Z', 'Edit', { file_path: `${root}/.joycraft/local/${file}` })); return (await sessionUse(log, { pages: mapPages(root), inProject: (cwd: string) => cwd.startsWith(root) }))!; };
+    expect([...(await edited('worktrees/x/src/price.ts')).covered.keys()]).toEqual(['docs/prices.md']);
+    expect((await edited('scratch/src/price.ts')).edits).toBe(0);
+  });
+
   it('says that it cannot tell, not zero, when no edit was seen', async () => {
     const root = project(), home = realpathSync(mkdtempSync(join(tmpdir(), 'jc-map-home-'))); made.push(home);
     put(home, { [`.claude/projects/${root.replace(/[^A-Za-z0-9]/g, '-')}/a.jsonl`]: claude(root, '2026-12-01T10:00:00Z', 'Read', { file_path: `${root}/docs/prices.md` }) });
