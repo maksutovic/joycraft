@@ -138,6 +138,22 @@ describe('serve --wait', () => {
     expect(problem).toContain(`${BRIEF} is no longer there`);
   });
 
+  it('[AC:serve-wait] a page whose files stay unreadable ends the wait; one that is broken for a moment does not', async () => {
+    const root = project([question('storage')]);
+    const { startArtifact } = await import('../payload/.joycraft/runtime/artifacts/server.mjs');
+    const server = await startArtifact({ root, brief: BRIEF, wait: true });
+    const good = text(root);
+    const broken = '---\ndecisions: [{]\n---\n';
+    const over = server.answered({ every: 50, quiet: 50, patience: 3000 });
+    put(root, BRIEF, broken);
+    await new Promise(accept => setTimeout(accept, 500));
+    put(root, BRIEF, good.replace('"status": "open"', '"status": "discarded"'));
+    expect((await over).questions[0].status).toBe('discarded');
+    put(root, BRIEF, broken);
+    await expect(server.answered({ every: 50, patience: 300 })).rejects.toThrow(/can no longer read its files/);
+    await server.close();
+  });
+
   it('[AC:serve-wait] a reply that the page reads slowly is not cut', async () => {
     const root = project([question('storage')]);
     // Pictures make the page larger than what the connection holds, so the reply waits for its reader.

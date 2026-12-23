@@ -149,7 +149,7 @@ export async function main(argv, root = process.cwd(), env = process.env) {
       try { model = await server.answered(); } finally { server.server.closeAllConnections(); await server.close(); }
       // A question can also leave the page unanswered: discarded, or moved to later.
       const answered = asked.filter(id => model.questions.some(question => question.id === id && question.answer !== null));
-      console.log(json ? JSON.stringify({ brief: options.brief, answered }) : `${answered.length ? `Answers saved in ${options.brief}: ${answered.join(', ')}.` : `No open question is left in ${options.brief}, and none was answered here.`} Read the brief again and go on.`);
+      console.log(json ? JSON.stringify({ brief: options.brief, answered }) : `${answered.length ? `Answers saved in ${options.brief}: ${answered.join(', ')}.` : `No open question is left on this page of ${options.brief}, and none was answered.`} Read the brief again and go on.`);
       return { answered };
     };
     if (json) {

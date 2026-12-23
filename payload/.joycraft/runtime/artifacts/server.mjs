@@ -59,13 +59,15 @@ export async function startArtifact({ root = process.cwd(), brief, view, docs, t
   url = `http://127.0.0.1:${server.address().port}`;
   /** Resolve when the page has no open question left, however it was answered. The page reads its
    * saved answers back after a save, so wait for each reply to end and then for a quiet moment. */
-  const answered = async ({ every = 400, quiet = 1200 } = {}) => {
-    for (let gone = 0; ;) {
-      // Archived or renamed while the page waited: this address never gets an answer.
-      gone = existsSync(resolve(root, brief)) ? 0 : gone + 1;
-      if (gone * every > 5000) throw new Error(`${brief} is no longer there, so this page cannot save an answer`);
+  const answered = async ({ every = 400, quiet = 1200, patience = 60_000 } = {}) => {
+    for (let broken = null; ;) {
       // A brief that is being written, or broken for a moment, is not an answer: look again.
-      const model = await loadArtifact(args).then(loaded => loaded.model, () => null);
+      const model = await loadArtifact(args).then(loaded => { broken = null; return loaded.model; }, error => { broken = { since: broken?.since ?? Date.now(), error }; return null; });
+      if (broken) {
+        // Archived or renamed while the page waited, or broken for good: this address never gets an answer.
+        const isGone = !existsSync(resolve(root, brief));
+        if (Date.now() - broken.since > Math.min(patience, isGone ? 5000 : Infinity)) throw new Error(isGone ? `${brief} is no longer there, so this page cannot save an answer` : `This page can no longer read its files, so it cannot save an answer: ${broken.error.message}`);
+      }
       if (model && !openOnPage(model).length && !inProgress && Date.now() - lastReply >= quiet) return model;
       await pause(every);
     }

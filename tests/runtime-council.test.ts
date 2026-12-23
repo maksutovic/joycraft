@@ -163,6 +163,10 @@ describe('saved councils', () => {
     expect(run({ saved: 'release-panel', members: ['skeptic'] }).members.length).toBe(1);
     // --members reaches past the saved members to everyone in council.members.
     expect(run({ saved: 'release-panel', members: ['agy'] }).members.map((member: any) => member.name)).toEqual(['agy']);
+    // A word means the saved member before one of the same name or host in council.members.
+    const strong = setup(COUNCIL_YAML + '  saved:\n    deep:\n      stage: code\n      members:\n        - host: codex\n          model: strong-model\n          effort: high\n');
+    expect(prepare({ root: strong, files: ['src/store.ts'], host: 'claude', env, ...darwin, saved: 'deep', members: ['codex'] }).members.map((member: any) => member.model)).toEqual(['strong-model']);
+    expect(() => run({ saved: 'release-panel', members: ['nobody'] })).toThrow(/members: codex, skeptic, claude-claude-opus-5-5, agy\)/);
     expect(() => run({ saved: 'nope' })).toThrow('No saved council nope; saved councils: release-panel, ui-cup');
     const cli = spawnSync(process.execPath, [councilPath, 'prepare', '--saved', 'release-panel', '--host', 'claude', '--members', 'skeptic', '--files', 'src/store.ts'], { cwd: root, encoding: 'utf8' });
     expect(JSON.parse(cli.stdout).stage, cli.stderr).toBe('code');
@@ -180,7 +184,15 @@ describe('saved councils', () => {
     expect(() => run({ saved: 'page-cup' })).toThrow(/Nothing to build from/);
     const cup = run({ saved: 'page-cup', question: 'A settings page.' });
     expect(cup.members.length).toBe(2);
-    expect(readFileSync(join(root, cup.runDir, 'TASK.md'), 'utf8')).toContain('A settings page.');
+    const task = readFileSync(join(root, cup.runDir, 'TASK.md'), 'utf8');
+    expect(task).toContain('A settings page.');
+    expect(task).not.toContain('- INPUTS/');
+    // A change that the council may not see is named, not called "no change".
+    execFileSync('git', ['checkout', '-q', '--', 'src/store.ts'], { cwd: root });
+    put(join(root, '.env'), 'A=1\n');
+    for (const args of [['add', '-Af'], ['-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-qm', 'env']]) execFileSync('git', args, { cwd: root });
+    put(join(root, '.env'), 'A=2\n');
+    expect(() => run({ saved: 'release-panel', diffBase: 'HEAD' })).toThrow(/the only change since HEAD is in \.env/);
   });
 
   it('[AC:saved-council] council.md says when to save one and how to start it', () => {
