@@ -30,7 +30,9 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 concurrency:
-  group: publish-candidate-joycraft
+  # One group per branch: a waiting run is cancelled by a newer one in its group, and a beta
+  # must not cancel a stable release.
+  group: publish-candidate-joycraft-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:

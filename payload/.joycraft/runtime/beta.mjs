@@ -11,7 +11,7 @@ import { sharedRoot } from './update-check.mjs';
 const file = 'beta-notes.jsonl';
 
 /** One folder for a repository and its linked worktrees, so a removed worktree takes no note with it. */
-const folder = root => join(sharedRoot(root), '.joycraft', 'local');
+export const folder = root => join(sharedRoot(root), '.joycraft', 'local');
 
 /** Every note, oldest first. A line that is not a note is left out. */
 export function readNotes(root) {
@@ -38,7 +38,7 @@ export function addNote(root, text, now = new Date()) {
 }
 
 function main([command, ...rest], root = process.cwd()) {
-  if (command === 'note') { addNote(root, rest.join(' ')); console.log(`Noted. This project has ${readNotes(root).length} beta note(s).`); return; }
+  if (command === 'note' && !rest[0]?.startsWith('--')) { addNote(root, rest.join(' ')); console.log(`Noted. This project has ${readNotes(root).length} beta note(s).`); return; }
   if (command === 'list' && !rest.length) { console.log(readNotes(root).map(note => `${note.at.slice(0, 10)} ${note.version}: ${note.text}`).join('\n') || 'No beta notes.'); return; }
   throw new Error('Use note "<what happened, and what you expected>" or list');
 }

@@ -42,7 +42,7 @@ export async function runGates({ tarball, work = mkdtempSync(join(tmpdir(), 'joy
   execFileSync('npm', ['install', '--prefix', prefix, '--no-audit', '--no-fund', resolve(tarball)], { stdio: 'pipe' });
   const cli = join(prefix, 'node_modules/joycraft/dist/cli.js');
   const ran = new Set();
-  const joycraft = (cwd, ...args) => { ran.add(args.join(' ')); return spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8', input: '' }); };
+  const joycraft = (cwd, ...args) => { ran.add(args.join(' ')); return spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8', input: '', env: { ...process.env, HOME: work, USERPROFILE: work } }); };
   const expectStatus = (result, status, what) => {
     if (result.status !== status) throw new Error(`${what}: exit ${result.status}, expected ${status}\n${result.stdout}\n${result.stderr}`);
   };

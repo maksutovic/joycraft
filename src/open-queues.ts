@@ -11,7 +11,7 @@ const QUEUE = join('specs', '.joycraft-spec-queue.json');
 const LEGACY_FEATURES = 'docs/features';
 
 /** The project's features folder: joycraft.yaml `paths.features`, read by this package's own config reader. With a mistake elsewhere in the file, the folder it names still counts. */
-async function featuresFolder(root: string): Promise<string> {
+export async function featuresFolder(root: string): Promise<string> {
   const config = await import(pathToFileURL(join(payloadRoot(), '.joycraft', 'runtime', 'config.mjs')).href);
   try { return config.readConfig(root).paths.features; } catch { /* read the one setting */ }
   try {

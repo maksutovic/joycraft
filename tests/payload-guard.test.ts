@@ -89,7 +89,7 @@ const RECORDED_JOB_CAP = 738;
 
 // Only a beta installs this skill, so it is not in the text every project carries. Its own cap keeps it short.
 const BETA_SKILL = '.agents/skills/joycraft-beta/SKILL.md';
-const BETA_SKILL_CAP = 300;
+const BETA_SKILL_CAP = 360;
 
 /** Shipped skills, agent files and references: the text an agent reads. */
 const isPayloadText = (path: string) => /^\.agents\/skills\/joycraft-[^/]+\/SKILL\.md$/.test(path)

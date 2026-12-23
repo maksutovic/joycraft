@@ -5,7 +5,7 @@ import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { build } from 'tsup';
-import { newer, newestFor, planLeave, withoutNewSettings } from '../src/beta.js';
+import { formatLeave, newer, newestFor, planLeave, withoutNewSettings } from '../src/beta.js';
 import { betaRecord, type InstalledManifest } from '../src/install-v1.js';
 import { filesForHosts } from '../src/payload.js';
 import { tempDir } from './helpers/temp-dir.js';
@@ -36,7 +36,7 @@ function setup() {
   // npx as this command calls it, with the packages above in place of npm.
   writeFileSync(join(bin, 'npx'), `#!/bin/sh\nshift\nversion="\${1#joycraft@}"; shift\n[ -d "${packages}/$version" ] || { echo "E404 $version" >&2; exit 1; }\n[ "$1" = update ] && [ -n "$FAIL_UPDATE" ] && { echo "the old version stopped" >&2; exit 1; }\n# The real 1.x has no check for a newer install; this 1.99.0 is 2.0 code, so it gets the flag.\n[ "$1 $version" = "update 1.99.0" ] && set -- "$@" --back\nexec "${process.execPath}" "${packages}/$version/dist/cli.js" "$@"\n`, { mode: 0o755 });
   const env = { ...process.env, HOME: home, USERPROFILE: home, PATH: `${bin}:${process.env.PATH}` };
-  const run = (version: string, args: string[], more = {}) => spawnSync(process.execPath, [join(packages, version, 'dist/cli.js'), ...args], { cwd: app, encoding: 'utf8', input: '', env: { ...env, ...more } });
+  const run = (version: string, args: string[], more = {}) => spawnSync(process.execPath, [join(packages, version, 'dist/cli.js'), ...args], { cwd: existsSync(app) ? app : home, encoding: 'utf8', input: '', env: { ...env, ...more } });
   const ok = (version: string, ...args: string[]) => { const result = run(version, args); expect(result.status, `${args.join(' ')}\n${result.stdout}\n${result.stderr}`).toBe(0); return result.stdout; };
   const manifest = () => JSON.parse(readFileSync(join(app, '.joycraft/installation.json'), 'utf8')) as InstalledManifest;
   const list = () => JSON.parse(readFileSync(join(home, '.joycraft/beta-projects.json'), 'utf8')).projects;
@@ -112,7 +112,12 @@ describe.skipIf(process.platform === 'win32')('a beta from install to going back
 
     ok('2.0.0-beta.1', 'beta', 'leave', '.', '--yes');
     expect(manifest().joycraft).toBe('1.99.0');
-    expect(tree(app)).toEqual(stable);
+    const back = tree(app);
+    // The real 1.x writes no hook records; this 1.99.0 is 2.0 code and saw the hook.
+    const { emptyHooks: _, routeHooks: __, ...record } = manifest() as InstalledManifest & { emptyHooks?: unknown; routeHooks?: unknown };
+    back['.joycraft/installation.json'] = `${JSON.stringify(record, null, 2)}\n`;
+    for (const path of new Set([...Object.keys(stable), ...Object.keys(back)])) expect(back[path], path).toBe(stable[path]);
+    expect(existsSync(join(app, '.claude/skills/joycraft-beta'))).toBe(false);
     // The settings that were taken out are in the backup.
     const backup = readdirSync(join(app, '.joycraft-backups')).find((name) => name.startsWith('leave-'))!;
     expect(readFileSync(join(app, '.joycraft-backups', backup, 'files/joycraft.yaml'), 'utf8')).toContain('readOnly: [Wiki]');
@@ -126,13 +131,45 @@ describe.skipIf(process.platform === 'win32')('a beta from install to going back
     const before = tree(app);
     const failed = run('2.0.0-beta.1', ['beta', 'leave', '.', '--yes'], { FAIL_UPDATE: '1' });
     expect(failed.status).toBe(1);
-    expect(failed.stderr).toContain('still on 2.0.0-beta.1, and your files are as they were');
+    expect(failed.stderr).toContain('still on 2.0.0-beta.1, and your settings are as they were');
     expect(failed.stderr).toContain('the old version stopped');
     expect(tree(app)).toEqual(before);
     const missing = run('2.0.0-beta.1', ['beta', 'leave', '.', '--to', '1.5.0', '--yes']);
     expect(missing.stderr).toContain('npx could not get joycraft@1.5.0. Nothing changed');
     expect(manifest().joycraft).toBe('2.0.0-beta.1');
     expect(tree(app)).toEqual(before);
+  });
+
+  it('an older version that was put over the beta by hand: leave takes the settings of 2.0 out, and the list says that the beta ended', () => {
+    const { app, ok, run, manifest } = setup();
+    ok('2.0.0-beta.1', 'init', '.', '--harness', 'claude', '--yes');
+    const stable = readFileSync(join(app, 'joycraft.yaml'), 'utf8');
+    writeFileSync(join(app, 'joycraft.yaml'), `${stable}standing:\n  stage: building\n`);
+    ok('1.99.0', 'update', '.', '--yes', '--back');
+    expect(ok('2.0.0-beta.1', 'beta', 'status', '.')).toMatch(/beta ended.*, now 1\.99\.0/);
+    expect(ok('2.0.0-beta.1', 'beta', 'leave', '.', '--plan')).toContain('What the beta left behind goes');
+    ok('2.0.0-beta.1', 'beta', 'leave', '.', '--yes');
+    expect(readFileSync(join(app, 'joycraft.yaml'), 'utf8')).toBe(stable);
+    expect(manifest().joycraft).toBe('1.99.0');
+    expect(run('2.0.0-beta.1', ['beta', 'leave', '.', '--yes']).stderr).toContain('is not a beta');
+  });
+
+  it('a project that had no Joycraft hears that the stable version is installed; a follow-up kept for later is named', async () => {
+    const { app, ok, home, list } = setup();
+    ok('2.0.0-beta.1', 'init', '.', '--harness', 'claude', '--yes');
+    const feature = join(app, parseYaml(readFileSync(join(app, 'joycraft.yaml'), 'utf8')).paths.features, 'shop');
+    mkdirSync(feature, { recursive: true });
+    writeFileSync(join(feature, 'follow-ups.json'), '{"entries":[{"outcome":"deferred"}]}');
+    const npm = (async () => new Response(JSON.stringify({ latest: '1.14.3', beta: '2.0.0-beta.1' }))) as typeof fetch;
+    const plan = await planLeave(app, undefined, npm);
+    expect(plan).toMatchObject({ to: '1.14.3', fresh: true, deferred: ['shop'] });
+    expect(formatLeave(plan)).toContain('it does not remove Joycraft');
+    // A folder that is gone leaves the list.
+    rmSync(app, { recursive: true });
+    expect(list()).toHaveLength(1);
+    const other = join(home, '../other'); mkdirSync(other);
+    ok('2.0.0-beta.1', 'init', other, '--harness', 'claude', '--yes');
+    expect(list().map((item: { path: string }) => item.path)).toEqual([other]);
   });
 
   it('goes back to an earlier beta, and an older command alone does not', () => {
@@ -175,6 +212,7 @@ describe('beta rules', () => {
   it.each([
     ['a block with comments around it', 'paths:\n  features: a\n  readOnly:\n    - Wiki\n    - Notes\n  context: c\n# keep\ncouncil:\n  members: 3\n\n  stages: [plan]\n# keep too\ntests:\n  gate: npm test\n', 'paths:\n  features: a\n  context: c\n# keep\n# keep too\ntests:\n  gate: npm test\n'],
     ['list items at the key\'s own depth, and Windows line ends', 'paths:\r\n  readOnly:\r\n  - Wiki\r\n  features: a\r\nstanding:\r\n  stage: building', 'paths:\r\n  features: a'],
+    ['paths with nothing but readOnly, and mixed line ends', 'paths:\r\n  readOnly: [Wiki]\ntests:\n  gate: npm test\r\n', 'paths:\r\ntests:\n  gate: npm test\r\n'],
     ['nothing to take out', 'tests:\n  gate: npm test # council: no\n', 'tests:\n  gate: npm test # council: no\n'],
   ])('takes the 2.0 settings out of joycraft.yaml and no other line: %s', (_, before, after) => {
     expect(withoutNewSettings(before, parseYaml).text.trimEnd()).toBe(after.trimEnd());

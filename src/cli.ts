@@ -1,4 +1,4 @@
-import { Command } from 'commander';
+import { Command, Option } from 'commander';
 import { existsSync, readFileSync, realpathSync } from 'fs';
 import { homedir } from 'os';
 import { fileURLToPath } from 'url';
@@ -45,7 +45,7 @@ const majorChanges = (dir: string): string[] => [
   'Antigravity no longer prefers `joycraft-wave` by default; `joycraft-wave` now installs only for Antigravity.',
   'New projects keep Joycraft\'s work in joycraft/, not docs/. Yours stays where it is: joycraft.yaml records the folders you use now, and nothing moves without your yes.',
   'Update and doctor refuse install paths that pass through a symbolic link (for example a linked .claude or .agents folder).',
-  isBeta(pkg.version) ? `To go back, run \`npx joycraft@beta beta leave ${quoted(dir)}\`.` : `To go back: ${backTo1x(dir)}.`,
+  isBeta(pkg.version) ? `To go back, run \`npx joycraft@beta beta leave ${quoted(dir)}\`. In a project whose package.json sets devEngines.packageManager, use \`pnpm dlx\` in place of \`npx\`.` : `To go back: ${backTo1x(dir)}.`,
 ];
 
 async function ask(question: string): Promise<string> {
@@ -406,7 +406,7 @@ const installCommand = (name: 'init' | 'update', description: string) => program
   .option('--major', 'Apply an update to a new major version without asking (after the user agreed)')
   .option('--remove-hosts', 'With --yes: let --harness remove installed hosts it leaves out (their Joycraft files go)')
   .option('--prompt-hook', 'Also add the optional prompt hook for Claude Code and Codex (off by default)')
-  .option('--back', 'Allow an update to an older version than the installed one (used by `beta leave`)')
+  .addOption(new Option('--back', 'Allow an update to an older version than the installed one (used by `beta leave`)').hideHelp())
   .option('--legacy-guard <answer>', 'The old 0.7 shell guard: remove (backed up) or keep')
   .action(async (dir: string, opts: InstallOptions) => {
     // `--harness --json` takes the flag as its value.
@@ -460,7 +460,7 @@ program
     if (!result.ok) process.exitCode = 1;
   });
 
-const beta = program.command('beta').description('Joycraft betas: see them, report on them, or go back');
+const beta = program.command('beta', { hidden: !isBeta(pkg.version) }).description('Joycraft betas: see them, report on them, or go back');
 
 /** Run one beta command; an error is one line, or one JSON object for --json. */
 async function betaRun(opts: { json?: boolean }, work: () => Promise<void>): Promise<void> {
@@ -506,7 +506,7 @@ beta.command('leave')
     if (!(await approved(opts, text, `Go back to Joycraft ${plan.to}?`, detail))) return;
     const { output, ...result } = await leaveBeta(plan);
     out(opts.json, { status: 'left', exitCode: 0, ...result }, [
-      output,
+      ...(output ? [output] : []),
       `Back on Joycraft ${result.to}. Nothing is committed: check it with git status.`,
       ...(result.backup ? [`The files this changed are in ${result.backup}/.`] : []),
       ...(result.config ? [`Joycraft ${result.to} cannot read joycraft.yaml: ${result.config}. Fix that line first.`] : []),

@@ -27,14 +27,19 @@ problem. Tell the user in one line that you noted it, then continue the work.
 
 ## Update
 
-Run `npx joycraft@beta update . --plan`, show it, and run it with `--yes` on the
-user's yes. The [update steps](../../../.joycraft/references/update.md#update) apply.
+Take the exact version that the update line or `beta status` names, also when it is not a
+beta: the final release ends the beta. Never use `joycraft@latest` before that release,
+because it installs the older version. Run `npx joycraft@<version> update . --plan`, show
+it, and run it with `--yes` on the user's yes. The
+[update steps](../../../.joycraft/references/update.md#update) apply.
 
 ## Go back
 
 1. Ask why in one question, unless the user said it, and note it as above.
 2. Run `npx joycraft@beta beta leave . --plan` and show the result. For an earlier
    beta, add `--to <version>`.
-3. On the user's yes, run it with `--yes` in place of `--plan`. When it stops, the
-   project is still on the beta: show the reason.
+3. On the user's yes, run it with `--yes` in place of `--plan`. When it stops, show the
+   reason. When it was cut short, run it again: it finishes the rest.
 4. Show `git status`. Commit only when the user asks.
+
+When `package.json` sets `devEngines.packageManager`, use `pnpm dlx` in place of `npx`.

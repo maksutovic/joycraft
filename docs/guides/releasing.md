@@ -67,6 +67,9 @@ A push to the `beta` branch publishes a beta through the same workflow:
 git push origin <branch>:beta
 ```
 
+When Git refuses the push, the branch lacks the last beta's commits: merge
+`origin/beta` into it first.
+
 - The version comes from `package.json` and npm: 2.0.0 gives `2.0.0-beta.1`, then
   `-beta.2`. `package.json` keeps `2.0.0`; the runner sets the beta version. When npm
   already has that stable version, the run stops.

@@ -30,8 +30,8 @@ archive readiness.
   beta adds one skill: say "Joycraft problem: ..." and the agent keeps a note on your
   computer. `npx joycraft@beta beta status` lists every beta project on your computer with
   its version and notes, and `beta report` prints all notes. `beta leave` puts back the
-  version you had: it shows a plan first, and when a step fails the project stays as it
-  was. Only a project on a beta hears about newer betas. Nothing is sent.
+  stable version you had (a project that had none gets the newest stable one). It shows a
+  plan first, and when it was cut short, the same command finishes it. Only a project on a beta hears about newer betas. Nothing is sent.
 - **The standing check.** `node .joycraft/runtime/standing.mjs` is one command for CI,
   before a deploy and at push. It also sees work that never used Joycraft. It stops
   when a row of the promises page fails, runs out of time or cannot run; when its

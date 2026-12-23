@@ -61,7 +61,8 @@ Do not commit, publish, or ask me for API keys.
 ## Update
 
 ```text
-Check for a Joycraft update. If there is one, run
+Check for a Joycraft update. If this project runs a Joycraft beta, use the
+joycraft-beta skill and not the next command. If there is an update, run
 `npx joycraft@latest update . --plan --json`, show me what changes, and update on my yes.
 Do not commit, publish, or ask me for API keys.
 ```
@@ -77,21 +78,25 @@ note of each problem on your computer, and goes back when you say so.
 ```text
 Put this project on the Joycraft beta.
 1. Run `git status`. If there are uncommitted changes, tell me and stop.
-2. Run `npx joycraft@beta update . --plan` (`init` in place of `update` in a project
-   without Joycraft). Show me what changes. If npm has no beta, say so and stop.
+2. Run `npm view joycraft dist-tags`. If there is no `beta`, or `latest` is newer than
+   it, say so and stop. Then run `npx joycraft@beta update . --plan` (`init` in place of
+   `update` in a project without Joycraft) and show me what changes.
 3. On my yes, run the command that the plan names, and `npx joycraft@beta doctor .`.
 Do not commit, publish, or ask me for API keys.
 ```
 
-After that, use these words:
+After that, use these words, and not the prompts on this page that name
+`joycraft@latest`: until the final release, that is the older version.
 
+- "Update Joycraft." The agent installs the newest beta, or the final release.
 - "Joycraft problem: it stopped on a docs edit." The agent writes a note.
 - "Show my Joycraft betas." Every beta project on this computer: version, notes and
   whether a newer one is available.
 - "Make a Joycraft beta report." All notes of all these projects in one text. Nothing is
   sent; you decide where it goes.
 - "Leave the Joycraft beta." The agent shows a plan and, on your yes, puts back the
-  version you had. Your code, briefs, archive, context pages and notes stay.
+  version you had. A project that had no Joycraft, or 0.7, gets the stable version. Your
+  code, briefs, archive, context pages and notes stay.
 
 ## Check the install
 
