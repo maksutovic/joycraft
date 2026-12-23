@@ -79,6 +79,13 @@ describe('the standing check sees a loosened check', () => {
     expect(stops(root)).toHaveLength(1);
   });
 
+  it('is red when the whole page is deleted', () => {
+    const root = project({ [PAGE]: page(['| Fast | `true` | x |']) });
+    rmSync(join(root, PAGE));
+    commit(root, {});
+    expect(stops(root)).toHaveLength(1);
+  });
+
   it('is quiet when rows are added, reworded or moved', () => {
     const root = project({ [PAGE]: page(['| Fast | `true` | x |', '| Safe | `exit 0` | x |']) });
     commit(root, { [PAGE]: page(['| Safe always | `exit 0` | y |', '| New | `exit 0 ; true` | x |', '| Fast | `true` | x |']) });

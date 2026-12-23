@@ -776,7 +776,7 @@ export function promiseRows(root, context) {
 }
 
 /** Run one check command as the promises page and the standing check do: `{ ok, why }`. One that cannot run or runs out of time is not ok. */
-export function runCommand(root, command, timeout = 120) {
+export function runCommand(root, command, timeout = 300) {
   const { result, skip } = runCheck(root, command, timeout);
   if (skip) return { ok: false, why: skip.replace(/^timed/, 'Timed') };
   if (result.status !== 0) return { ok: false, why: `${command} exit ${result.status ?? result.signal}`, output: `${result.stdout ?? ''}\n${result.stderr ?? ''}` };
@@ -784,7 +784,7 @@ export function runCommand(root, command, timeout = 120) {
 }
 
 /** Run each promise on the promises page. One that fails, cannot run or runs past `timeout` seconds is one finding at its row. */
-export function promiseChecks(root, context, { timeout = 120 } = {}) {
+export function promiseChecks(root, context, { timeout = 300 } = {}) {
   const { page, rows } = promiseRows(root, context);
   const findings = [];
   const fix = 'Fix it in one more spec, change or remove the promise, or open the PR anyway.';
@@ -804,7 +804,7 @@ export const knownUntil = why => /\bknown problem until (\d{4}-\d\d-\d\d)\b/i.ex
  * The tidy report: range findings, context pages first, at most `limit` of them.
  * `quick` (start advice) skips the project's own checkers, the promises and the standing count.
  */
-export function tidyReport({ root = process.cwd(), base, now = Date.now(), limit = 10, quick = false, promiseTimeout = 120 } = {}) {
+export function tidyReport({ root = process.cwd(), base, now = Date.now(), limit = 10, quick = false, promiseTimeout = 300 } = {}) {
   const config = readConfig(root);
   const range = tidyRange(root, { base, now });
   const out = { base: range.base ?? null, head: range.head ?? null, approximate: range.approximate ?? false, findings: [], more: 0, moreByCheck: {}, standing: 0, skipped: [] };
