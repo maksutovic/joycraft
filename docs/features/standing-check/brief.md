@@ -176,3 +176,18 @@ The owner, word for word:
 > if there is anything i want for joycraft 2.0 is that i would never of needed to run this audit in the first place
 
 > this is a process issue that a fully realized correct joycraft would of resolved that is what i want the panel to have to figure out what we would need to have in place in joycraft so this would never happen
+
+## What was proven
+
+**Replay on real history, no model runs.** A test made from the guide's rules ran on 36 versions of a real product, with the network closed. Of the 5 commits that made it slow, 4 gave a new finding. The fifth raised a number on a screen that was already red; it is caught when a higher number fails, as the guide says. Of 12 ordinary commits, none gave a false alarm with "a new finding fails", and 1 with "a higher number fails" (it did add writes). The bar was 4 of 5 and at most 1 of 12. Two of the 12 did not touch the tested part. One of the 12 added a double page load in the browser, which the test cannot see. The person who wrote the test knew the faults.
+
+**Can agents write an honest check?** Fresh agents got a small app and the guide, nothing else. Then the check ran on hidden versions of the app. A run passes when the check is green on the original and on an ordinary change, and red on four hidden faults: a direct outside call, one statement per row, a call after the last read, and work after the answer.
+
+| | Red on all four faults | Green on ordinary work | Passes |
+|---|---|---|---|
+| Round 1, six apps | 6 of 6 | 3 of 6 | 3 of 6 |
+| Round 2, corrected guide, six new apps | 6 of 6 | 6 of 6 | 6 of 6 |
+
+In round 1, three agents compared whole answers, so a new column failed the check. The guide now says to look for a few known values and to prove that the check stays green on ordinary work.
+
+**What it does not see.** Slow browsers and large bundles, unless a brief states the limit; an outside service that hangs instead of failing; a screen that is slow only on its first open; a screen that the app serves without listing it. Setup in a real project, on a schedule nobody watches, is not tested yet.
