@@ -1,9 +1,9 @@
-import { isMainModule } from './main.mjs';
+import { isMainModule, projectEnv } from './main.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
-import { blankFences, knownUntil, promiseRows, runCommand, tableCells } from './cleanup.mjs';
-import { readConfig } from './config.mjs';
+import { blankFences, knownUntil, pageRows, promiseRows, runCommand } from './cleanup.mjs';
+import { configFile, defaults, legacyPaths, readConfig } from './config.mjs';
 import { checkGates } from './gate.mjs';
 
 // The standing check: one command for CI, before a deploy and at push. It reads the project
@@ -33,15 +33,27 @@ export function openLine(root, today) {
 const quoted = text => /["“][^"”]+["”]/.test(text);
 const agreedLines = text => (/^## Agreed changes\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/im.exec(blankFences(text))?.[1] ?? '').split('\n').filter(quoted);
 
-// A command that was ever on the page and is not there now was loosened or removed. The page's own
-// history answers that, all of it: neither a later push nor a later standing.since hides one.
-function lostRows(root, page, rows) {
+/** The first commit that holds this check, else HEAD. Work from before it is not held against anybody. */
+const adoption = root => (git(root, 'log', '--full-history', '--diff-filter=A', '--format=%H', '--', '.joycraft/runtime/standing.mjs') ?? '').trim().split('\n').at(-1) || 'HEAD';
+
+// A command that was ever in the table since the check came, and is not there now, was loosened or
+// removed. Every version of the page answers that, so a merge, a moved page, a renamed column or a
+// later standing.since hides nothing.
+function lostRows(root, page, rows, from) {
+  const unread = 'Cannot read the Git history, so a removed check cannot be seen. Run it in a full clone, with Git installed.';
+  if (git(root, 'rev-parse', '--git-dir') === null) return [unread];
+  if (git(root, 'rev-parse', '-q', '--verify', 'HEAD') === null) return []; // No commit yet.
   if (git(root, 'rev-parse', '--is-shallow-repository')?.trim() === 'true') return ['This clone has no history, so a removed check cannot be seen. Fetch the full history.'];
-  const history = `${git(root, 'log', '--format=', '-p', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', '--follow', '--', page) ?? ''}\n${git(root, 'diff', 'HEAD', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', '--', page) ?? ''}`;
+  const settings = git(root, 'log', '--full-history', '-m', '-p', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', '--format=', '--', configFile);
+  if (settings === null) return [unread];
+  const contexts = [defaults.paths.context, legacyPaths.context, ...[...settings.matchAll(/^[-+].*\bcontext:\s*["']?([^"'\s,}#]+)/gm)].map(match => match[1]).filter(folder => !/^(?:\/|\.\.)/.test(folder))];
   const now = new Set(rows.map(row => row.command)), lost = new Map();
-  for (const line of history.split('\n').filter(line => /^-\s*\|/.test(line))) {
-    const cells = tableCells(line.slice(1)), command = /`([^`]+)`/.exec(cells[1] ?? '')?.[1].trim();
-    if (command && cells.length === 3 && !now.has(command)) lost.set(command, cells[0]);
+  for (const file of new Set([page, ...contexts.map(folder => path.posix.join(folder, 'promises.md'))])) {
+    const commits = git(root, 'log', '--full-history', '--format=%H', `${from}..HEAD`, '--', file);
+    if (commits === null) return [unread];
+    for (const commit of ['HEAD', ...commits.split('\n').filter(Boolean), from]) {
+      for (const row of pageRows(git(root, 'show', `${commit}:./${file}`) ?? '')) if (row.command && !now.has(row.command)) lost.set(row.command, row.promise);
+    }
   }
   const agreed = agreedLines(read(root, page)).map(plain), out = [];
   for (const [command, promise] of lost) {
@@ -78,9 +90,19 @@ function changedFiles(root, row, commit) {
   return out;
 }
 
-const limit = /(?:<=?|≤|\b(?:under|below|within|at most|less than|no more than|up to|sub-?|max(?:imum)?(?: of)?))\s*[~`]*(\d[\d,.]*)\s*-?(ms|milliseconds?|s|secs?|seconds?|kb|mb|gb|kib|mib|calls?|quer(?:y|ies)|requests?)\b/i;
+const words = { one: 1, two: 2, three: 3, five: 5, ten: 10 };
+const amount = '(\\d[\\d,.]*|one|two|three|five|ten)[\\s`]*-?(ms|milliseconds?|s|secs?|seconds?|kb|mb|gb|kib|mib|calls?|quer(?:y|ies)|requests?)\\b';
+const limits = [new RegExp(`(?:<=?|≤|\\b(?:under|below|within|at most|less than|faster than|no more than|(?:not|never) exceeds?|up to|sub-?|max(?:imum)?(?: of)?))\\s*[~\`]*${amount}`, 'gi'),
+  new RegExp(`(?<![\\w.,])${amount}[\\s\`]*or (?:less|fewer|faster)\\b`, 'gi')];
 const settled = /\btests?:|\bchecks?:|\bnot checked:/i;
-const same = text => text.replace(/[`~,\s]/g, '').toLowerCase();
+const measure = new RegExp(`(?<![\\w.,])${amount}(?![\\w])`, 'gi');
+/** `1 second`, `1 s` and `1000 ms` are one limit. */
+const size = (number, unit) => {
+  const count = words[number.toLowerCase()] ?? Number(number.replace(/,/g, '')), kind = unit.toLowerCase();
+  if (/^m/.test(kind) && !/^m(i?b)/.test(kind)) return `${count} ms`;
+  if (/^s/.test(kind)) return `${count * 1000} ms`;
+  return `${count} ${kind.replace(/ies$/, 'y').replace(/s$/, '')}`;
+};
 
 /** Feature paperwork that claims more than was checked. `fresh(file)` leaves out files from before standing.since. */
 function claims(root, features, rows, fresh) {
@@ -98,10 +120,10 @@ function claims(root, features, rows, fresh) {
     if (!existsSync(path.join(root, brief)) || !fresh(brief)) continue;
     // Frontmatter holds options that were asked, not limits that were set.
     const text = blankFences(read(root, brief).replace(/^---\r?\n[\s\S]*?\r?\n---/, header => header.replace(/[^\n]/g, '')));
-    const kept = same([...rows.map(row => `${row.promise} ${row.command}`), ...files.flatMap(name => read(root, `${specs}/${name}`).split('\n').filter(line => settled.test(line)))].join('\n'));
+    const kept = new Set([...[...rows.map(row => `${row.promise} ${row.command}`), ...files.flatMap(name => read(root, `${specs}/${name}`).split('\n').filter(line => settled.test(line)))].join('\n').matchAll(measure)].map(match => size(match[1], match[2])));
     text.split('\n').forEach((line, at) => {
-      const found = limit.exec(line);
-      if (found && !settled.test(line) && !kept.includes(same(`${found[1]}${found[2]}`))) out.push(`${brief}:${at + 1} states a limit (${found[1]} ${found[2]}) that no check keeps. Add a row to the promises page, or end the line with \`test: <file>\` or \`not checked: <why>\`.`);
+      const found = settled.test(line) ? [] : limits.flatMap(limit => [...line.matchAll(limit)]).filter(match => !kept.has(size(match[1], match[2])));
+      if (found.length) out.push(`${brief}:${at + 1} states a limit (${[...new Set(found.map(match => `${match[1]} ${match[2]}`))].join(', ')}) that no check keeps. Add a row to the promises page, or end the line with \`test: <file>\` or \`not checked: <why>\`.`);
     });
   }
   return out;
@@ -116,7 +138,7 @@ export function standing({ root = process.cwd(), base = null, today = new Date()
   // A push sends the commit, and the checks below run on the files.
   const dirty = (git(root, 'diff', '--name-only', 'HEAD') ?? '').split('\n').filter(Boolean);
   if (dirty.length) look.push(`The checks ran on your files, not on the last commit. Not committed: ${dirty.slice(0, 5).join(', ')}${dirty.length > 5 ? ` and ${dirty.length - 5} more` : ''}.`);
-  if (base && !commit) stop.push(`The commit to compare with (${base}) is not in this clone. Fetch the full history.`);
+  if (base && !commit) look.push(`The commit to compare with (${base}) is not in this clone, so a changed test file is not shown.`);
   for (const row of rows) {
     const until = knownUntil(row.why), at = `${page}:${row.line}`;
     if (!row.command && !until) { stop.push(`${at} "${row.promise}" has no command.`); continue; }
@@ -128,9 +150,13 @@ export function standing({ root = process.cwd(), base = null, today = new Date()
     if (!result.ok) stop.push(`${at} ${row.promise} (${result.why})${reason(result.output)}`);
     else if (commit) look.push(...changedFiles(root, row, commit));
   }
-  if (git(root, 'rev-parse', 'HEAD') !== null) stop.push(...lostRows(root, page, rows));
-  const fresh = file => !since || (git(root, 'status', '--porcelain', '--', file) ?? '').trim() !== '' || (git(root, 'log', '-1', '--format=%cs', '--', file) ?? '').trim() >= since;
-  stop.push(...checkGates(root).failures.filter(item => fresh(item.file ?? item.queuePath)).map(item => item.message), ...claims(root, paths.features, rows, fresh));
+  const from = adoption(root);
+  stop.push(...lostRows(root, page, rows, from));
+  const fresh = file => (git(root, 'status', '--porcelain', '--', file) ?? '').trim() !== '' || (since
+    ? (git(root, 'log', '-1', '--format=%cs', '--', file) ?? '').trim() >= since
+    : (git(root, 'log', '-1', '--format=%H', `${from}..HEAD`, '--', file) ?? '').trim() !== '');
+  const paper = [...checkGates(root).failures.filter(item => fresh(item.file ?? item.queuePath)).map(item => item.message), ...claims(root, paths.features, rows, fresh)];
+  if (paper.length) stop.push(...paper.slice(0, -1), `${paper.at(-1)}\n    (Old paperwork? standing.since: <date> in joycraft.yaml leaves out what is older.)`);
   return { stop, open, look: [...new Set(look)] };
 }
 
@@ -155,7 +181,11 @@ export function main(argv = process.argv.slice(2)) {
   const at = argv.indexOf('--base');
   const base = at === -1 ? null : argv[at + 1];
   if (argv.length !== (at === -1 ? 0 : 2) || base === undefined) throw new Error('Usage: standing.mjs [--base <commit>]');
-  const root = realpathSync('.');
+  // A hook in a linked worktree gets Git's own variables, which tie every Git call to its folder.
+  const env = projectEnv();
+  for (const name of Object.keys(process.env)) if (!(name in env)) delete process.env[name];
+  // The project this file is installed in, from whatever folder it runs.
+  const root = realpathSync(path.resolve(process.argv[1], '..', '..', '..'));
   // A new branch has no earlier commit; CI then passes only zeros.
   const { stop, open, look } = standing({ root, base: base && /^0+$/.test(base) ? null : base });
   const warn = readConfig(root).standing.stage === 'building';

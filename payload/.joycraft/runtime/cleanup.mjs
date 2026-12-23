@@ -1,9 +1,9 @@
-import { isMainModule } from './main.mjs';
+import { isMainModule, projectEnv } from './main.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { parseYaml, readConfig, readOnlyRefusal, readOnlyRoot } from './config.mjs';
+import { isDate, parseYaml, readConfig, readOnlyRefusal, readOnlyRoot } from './config.mjs';
 import { isObject, parseJson, requireValue } from './identity.mjs';
 import { namesCommand } from './queue-check.mjs';
 import { reviewLoopRange } from './review-tools.mjs';
@@ -651,35 +651,38 @@ function rangeFindings(root, config, range, read = file => readText(root, file))
   return findings;
 }
 
-// Runs one check command in its own process group, so a timeout stops the
-// whole pipeline (a shell does not pass the kill on). A database or server that the
-// command started leaves the group, so a mark in the environment finds it too. Each
-// gets up to two seconds to end by itself. Exit 124 is the timeout.
+// Runs one check command in its own process group and ends everything it started: when it is
+// done, at the timeout (exit 124) and when this run is stopped. A shell does not pass a kill on, and
+// a database or server leaves the group, so a mark in the environment finds it too. Each process gets
+// up to two seconds to end by itself.
 const runner = `
 const { spawn, spawnSync } = require('node:child_process');
 const [run, ms] = [process.argv[1], Number(process.argv[2])];
+const windows = process.platform === 'win32', parent = process.ppid;
 const mark = 'JOYCRAFT_RUN=' + require('node:crypto').randomUUID();
-const child = spawn(run, { shell: true, detached: process.platform !== 'win32', stdio: 'inherit', env: { ...process.env, JOYCRAFT_RUN: mark.slice(13) } });
-let late = false;
+const child = spawn(run, { shell: true, detached: !windows, stdio: 'inherit', env: { ...process.env, JOYCRAFT_RUN: mark.slice(13) } });
 const send = (pids, signal) => pids.filter(pid => { try { return process.kill(pid, signal); } catch { return false; } });
 const started = () => {
   const list = spawnSync('ps', ['xeww', '-o', 'pid=,command='], { encoding: 'utf8', timeout: 9000, maxBuffer: 2 ** 28 }).stdout ?? '';
   return [-child.pid, ...list.split('\\n').filter(line => line.includes(mark)).map(line => parseInt(line, 10))];
 };
-const stop = () => { process.stderr.write('\\0joycraft-timeout\\n'); process.exit(124); };
-const timer = setTimeout(() => {
-  late = true;
-  if (process.platform === 'win32') { spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' }); return stop(); }
+let ending = false;
+const finish = code => {
+  if (ending) return;
+  ending = true;
+  if (windows) { if (child.exitCode === null) spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' }); process.exit(code); }
   const pids = send(started(), 'SIGTERM'), last = Date.now() + 2000;
   const wait = () => {
-    if (!send(pids, 0).length) return stop();
-    if (Date.now() < last) return setTimeout(wait, 50);
-    send(pids, 'SIGKILL'); stop();
+    if (send(pids, 0).length) { if (Date.now() < last) return setTimeout(wait, 50); send(pids, 'SIGKILL'); }
+    process.exit(code);
   };
   wait();
-}, ms);
+};
+setTimeout(() => { if (!ending) process.stderr.write('\\0joycraft-timeout\\n'); finish(124); }, ms);
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => finish(130));
+setInterval(() => { if (process.ppid !== parent) finish(130); }, 500);
 child.on('error', () => process.exit(127));
-child.on('exit', code => { if (late) return; clearTimeout(timer); process.exit(code ?? 1); });
+child.on('exit', code => finish(code ?? 1));
 `;
 
 // `path:line: message`. The path starts with no space and holds none (a
@@ -745,7 +748,7 @@ function customChecks(root, checks, skipped) {
  */
 function runCheck(root, run, timeout) {
   const result = spawnSync(process.execPath, ['-e', runner, run, String(timeout * 1000)],
-    { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: (timeout + 30) * 1000, maxBuffer: 64 * 1024 * 1024 });
+    { cwd: root, env: projectEnv(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: (timeout + 30) * 1000, maxBuffer: 64 * 1024 * 1024 });
   if (result.error?.code === 'ETIMEDOUT' || (result.status === 124 && (result.stderr ?? '').includes('\0joycraft-timeout'))) return { result, skip: `timed out after ${timeout}s` };
   if (result.error?.code === 'ENOENT' || result.status === 127 || /is not recognized as an internal or external command/.test(result.stderr ?? '')) return { result, skip: `Command not found: ${run}` };
   return { result, skip: null };
@@ -774,12 +777,15 @@ export function tableCells(line) {
  */
 export function promiseRows(root, context) {
   const page = path.posix.join(context, 'promises.md');
-  let text;
-  try { if (!statSync(path.join(root, page)).isFile()) return { page, rows: [] }; text = readFileSync(path.join(root, page), 'utf8'); } catch { return { page, rows: [] }; }
+  try { return { page, rows: statSync(path.join(root, page)).isFile() ? pageRows(readFileSync(path.join(root, page), 'utf8')) : [] }; } catch { return { page, rows: [] }; }
+}
+
+/** The rows in the text of a promises page, as `promiseRows` gives them. */
+export function pageRows(text) {
   // A fenced format example is not the table: blank it, keeping line numbers.
   const lines = blankFences(text.replace(/\r\n/g, '\n')).split('\n');
   const header = lines.findIndex(line => /^\|?\s*Promise\s*\|\s*Check\s*\|\s*Why\s*\|?\s*$/i.test(line.trim()));
-  if (header === -1) return { page, rows: [] };
+  if (header === -1) return [];
   const rows = [];
   for (let at = header + 1; at < lines.length && lines[at].trim().startsWith('|'); at += 1) {
     const cells = tableCells(lines[at]);
@@ -787,7 +793,7 @@ export function promiseRows(root, context) {
     const command = /`([^`]+)`/.exec(cells[1] ?? '')?.[1].trim() || null;
     rows.push({ line: at + 1, promise: cells[0] ?? '', command, why: cells[2] ?? '' });
   }
-  return { page, rows };
+  return rows;
 }
 
 /** Run one check command as the promises page and the standing check do: `{ ok, why }`. One that cannot run or runs out of time is not ok. */
@@ -813,8 +819,8 @@ export function promiseChecks(root, context, { timeout = readConfig(root).standi
   return findings;
 }
 
-/** The date in a Why cell that says `Known problem until 2027-01-31`, or null. */
-export const knownUntil = why => /\bknown problem until (\d{4}-\d\d-\d\d)\b/i.exec(why ?? '')?.[1] ?? null;
+/** The date in a Why cell that says `Known problem until 2027-01-31`, or null. A date that does not exist is none. */
+export const knownUntil = why => { const date = /\bknown problem until (\d{4}-\d\d-\d\d)\b/i.exec(why ?? '')?.[1]; return date && isDate(date) ? date : null; };
 
 /**
  * The tidy report: range findings, context pages first, at most `limit` of them.

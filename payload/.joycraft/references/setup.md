@@ -92,8 +92,7 @@ render nothing, ask nothing: a repeated setup must leave the project unchanged.
      Create `project.md` only when neither `AGENTS.md` nor a read-only page
      states the purpose.
    - **Standing check**: ask once: "Do people use this already?" Write
-     `standing.stage` (`building` or `released`) and `standing.since` (today),
-     and propose to set it up as [standing-check.md](standing-check.md) says.
+     `standing.stage` (`building` or `released`), and propose to set it up as [standing-check.md](standing-check.md) says.
    - **Promises**: propose a promise only for a guarantee the project states,
      or CI checks, that the test gate (`tests.gate`) does not cover, never a
      check the gate already runs; run each command on the current checkout

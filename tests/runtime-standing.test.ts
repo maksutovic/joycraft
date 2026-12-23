@@ -1,17 +1,27 @@
-import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 // @ts-expect-error: the runtime is plain JavaScript with no type declarations.
 import { openLine, standing } from '../payload/.joycraft/runtime/standing.mjs';
 
-const command = join(__dirname, '..', 'payload', '.joycraft', 'runtime', 'standing.mjs');
+const runtime = join(__dirname, '..', 'payload', '.joycraft', 'runtime');
+const installed = '.joycraft/runtime/standing.mjs';
 const vitest = join(__dirname, '..', 'node_modules', 'vitest', 'vitest.mjs');
 const vitestModule = join(__dirname, '..', 'node_modules', 'vitest', 'dist', 'index.js');
 const PAGE = 'docs/context/promises.md';
 const page = (rows: string[], after = '') => `# Promises\n\n| Promise | Check | Why |\n|---|---|---|\n${rows.join('\n')}\n${after}`;
 const agreed = (line: string) => `\n## Agreed changes\n\n- 2026-12-22 ${line}\n`;
+
+const sleep = (ms: number) => new Promise(done => setTimeout(done, ms));
+/** Waits until the process ended; fails after ten seconds. */
+async function gone(pid: number) {
+  expect(pid).toBeGreaterThan(1);
+  for (let at = 0; at < 100; at += 1) { try { process.kill(pid, 0); } catch { return; } await sleep(100); }
+  process.kill(pid, 'SIGKILL');
+  throw new Error(`process ${pid} still ran`);
+}
 
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
@@ -19,11 +29,14 @@ afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: tru
 const git = (root: string, ...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const put = (root: string, file: string, body: string) => { mkdirSync(dirname(join(root, file)), { recursive: true }); writeFileSync(join(root, file), body); };
 const commit = (root: string, files: Record<string, string>) => { for (const [file, body] of Object.entries(files)) put(root, file, body); git(root, 'add', '-A'); git(root, 'commit', '-q', '--allow-empty', '-m', 'work'); };
+// The command checks the project it is installed in, so its tests need a real copy.
+const install = (root: string) => { cpSync(runtime, join(root, '.joycraft', 'runtime'), { recursive: true }); return root; };
+const command = (root: string, ...args: string[]) => spawnSync('node', [join(root, installed), ...args], { cwd: root, encoding: 'utf8' });
 function project(files: Record<string, string>) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-standing-')));
   dirs.push(root);
   git(root, 'init', '-q', '-b', 'main');
-  commit(root, files);
+  commit(root, { [installed]: '// a stand-in\n', ...files });
   return root;
 }
 const stops = (root: string, options = {}): string[] => standing({ root, today: '2026-12-22', ...options }).stop;
@@ -78,6 +91,58 @@ setInterval(() => {}, 1000);
     await new Promise(done => setTimeout(done, 200));
     expect(() => process.kill(pid, 0)).toThrow(/ESRCH/);
   }, 120_000);
+
+  it('ends what a passing check leaves behind and does not call it a time-out', async () => {
+    const root = project({ [PAGE]: page(['| Fast | `sleep 300 & echo $! > left.pid` | x |']) });
+    expect(stops(root)).toEqual([]);
+    await gone(Number(readFileSync(join(root, 'left.pid'), 'utf8')));
+  }, 120_000);
+
+  it.each(['SIGINT', 'SIGTERM'] as const)('ends the running check when the command gets %s', async signal => {
+    const root = install(project({ [PAGE]: page(['| Fast | `echo $$ > run.pid; sleep 300; true` | x |']) }));
+    const child = spawn('node', [join(root, installed)], { cwd: root, stdio: 'ignore' });
+    const file = join(root, 'run.pid');
+    for (let at = 0; at < 300 && !(existsSync(file) && readFileSync(file, 'utf8').trim()); at += 1) await sleep(100);
+    child.kill(signal);
+    await gone(Number(readFileSync(file, 'utf8')));
+  }, 120_000);
+
+  it('keeps the Git variables of a hook away from a check', () => {
+    const root = install(project({ [PAGE]: page(['| Safe | `exit 0` | x |', '| Fast | `cd "$(mktemp -d)" && git init -q && echo a > a && git add -A && git -c user.name=t -c user.email=t@example.com commit -qm x` | x |']) }));
+    commit(root, {});
+    const tree = `${root}-linked`;
+    dirs.push(tree);
+    git(root, 'worktree', 'add', '-q', '-b', 'side', tree);
+    const head = git(tree, 'rev-parse', 'HEAD');
+    const hook = (folder: string) => spawnSync('node', [join(tree, installed)], { cwd: folder, encoding: 'utf8', env: { ...process.env, GIT_DIR: git(tree, 'rev-parse', '--absolute-git-dir'), GIT_PREFIX: '' } });
+    expect(hook(tree)).toMatchObject({ status: 0, stdout: '' });
+    expect(git(tree, 'rev-parse', 'HEAD')).toBe(head);
+    expect(git(root, 'config', '--get', 'core.bare')).toBe('false');
+  }, 120_000);
+
+  it('finds a lost row from a hook in a linked worktree that first enters a package folder', () => {
+    const root = project({ 'pkg/a.txt': '1' });
+    install(join(root, 'pkg'));
+    commit(root, { [`pkg/${PAGE}`]: page(['| Fast | `true` | x |']) });
+    commit(root, { [`pkg/${PAGE}`]: page([]) });
+    const tree = `${root}-linked`;
+    dirs.push(tree);
+    git(root, 'worktree', 'add', '-q', '-b', 'side', tree);
+    const hook = spawnSync('node', [installed], { cwd: join(tree, 'pkg'), encoding: 'utf8', env: { ...process.env, GIT_DIR: git(tree, 'rev-parse', '--absolute-git-dir'), GIT_PREFIX: '' } });
+    expect(hook).toMatchObject({ status: 2, stdout: expect.stringContaining('for "Fast" was changed or removed') });
+  }, 120_000);
+
+  it('checks the project it is installed in, from whatever folder it runs', () => {
+    const root = project({ 'src/a.txt': '1' });
+    const inner = install(join(root, 'pkg'));
+    commit(root, { [`pkg/${PAGE}`]: page(['| Fast | `false` | x |']) });
+    for (const folder of [root, join(root, 'src'), inner]) expect(spawnSync('node', [join(inner, installed)], { cwd: folder, encoding: 'utf8' }).status, folder).toBe(2);
+  }, 120_000);
+
+  it('takes no date that does not exist', () => {
+    const root = project({ [PAGE]: page(['| Reports are fast | `false` | Known problem until 2027-99-99: "after the demo" |']) });
+    expect(standing({ root, today: '2026-12-31' })).toMatchObject({ stop: [expect.stringContaining('Reports are fast')], open: [] });
+  });
 
   it('leaves a known problem open until its date, then is red', () => {
     const root = project({ [PAGE]: page(['| Reports are fast | `false` | Known problem until 2026-12-31: "after the demo" |']) });
@@ -150,7 +215,7 @@ describe('the standing check sees a loosened check', () => {
     expect(look[0]).toMatch(/^test\/calls\.mjs changed since [0-9a-f]{8}\./);
     expect(look[0].split('\n').slice(1, 4)).toEqual(['    -const most = 99;', '    +const most = 500;', "    +  '/new-0',"]);
     expect(look[0]).toMatch(/\n {4}\(12 more\)$/);
-    expect(spawnSync('node', [command], { cwd: root, encoding: 'utf8' })).toMatchObject({ status: 0, stdout: expect.stringContaining('Look at:') });
+    expect(command(install(root))).toMatchObject({ status: 0, stdout: expect.stringContaining('Look at:') });
     commit(root, { 'a.txt': '1' });
     expect(standing({ root }).look).toEqual([]);
   });
@@ -161,6 +226,58 @@ describe('the standing check sees a loosened check', () => {
     expect(standing({ root })).toMatchObject({ stop: [], look: ['The checks ran on your files, not on the last commit. Not committed: calls.txt.'] });
   });
 
+  const fast = page(['| Fast | `true` | x |']);
+  it.each<[string, Record<string, string>, string?]>([
+    ['a renamed column', { [PAGE]: fast.replace('| Why |', '| Reason |') }],
+    ['a table in a code fence', { [PAGE]: `\`\`\`\n${fast}\`\`\`\n` }],
+    ['another context folder', { 'joycraft.yaml': 'paths:\n  context: docs/notes\n', 'docs/notes/promises.md': '# Quite another text\n' }],
+    ['a moved and rewritten page', { 'joycraft.yaml': 'paths:\n  context: docs/notes\n', 'docs/notes/promises.md': '# Quite another text\n' }, PAGE],
+    ['a dropped row with two cells', { [PAGE]: page([]) }, undefined],
+  ])('is red after %s', (name, files, gone) => {
+    const root = project({ [PAGE]: name.includes('two cells') ? page(['| Fast | `true` |']) : fast });
+    if (gone) git(root, 'rm', '-q', gone);
+    commit(root, files);
+    expect(stops(root)).toEqual([expect.stringContaining('`true` for "Fast" was changed or removed')]);
+  });
+
+  it('is red when a merge commit drops a row', () => {
+    const root = project({ [PAGE]: page(['| Safe | `exit 0` | x |']) });
+    git(root, 'checkout', '-q', '-b', 'work');
+    commit(root, { [PAGE]: page(['| Safe | `exit 0` | x |', '| Fast | `true` | x |']) });
+    git(root, 'checkout', '-q', 'main');
+    commit(root, { 'a.txt': '1' });
+    git(root, 'merge', '-q', '--no-ff', '--no-commit', 'work');
+    commit(root, { [PAGE]: page(['| Safe | `exit 0` | x |']) });
+    expect(git(root, 'rev-list', '--merges', '--count', 'HEAD')).toBe('1');
+    expect(stops(root)).toEqual([expect.stringContaining('`true` for "Fast"')]);
+  }, 120_000);
+
+  it('takes no example in a code fence for a row', () => {
+    const example = (name: string) => page(['| Safe | `exit 0` | x |'], `\n\`\`\`\n| Promise | Check | Why |\n|---|---|---|\n| ${name} | \`npm run ${name}\` | x |\n\`\`\`\n`);
+    const root = project({ [PAGE]: example('one') });
+    commit(root, { [PAGE]: example('two') });
+    expect(stops(root)).toEqual([]);
+  });
+
+  it('does not count what was lost before the check came', () => {
+    const root = project({ [installed]: '', [PAGE]: page(['| Old | `true` | x |', '| Safe | `exit 0` | x |']) });
+    git(root, 'rm', '-q', installed);
+    git(root, 'commit', '-q', '--amend', '-m', 'before the check');
+    commit(root, { [PAGE]: page(['| Safe | `exit 0` | x |']) });
+    commit(root, { [installed]: '// the check\n' });
+    expect(stops(root)).toEqual([]);
+    commit(root, { [PAGE]: page([]), 'joycraft.yaml': 'standing:\n  since: 2090-01-01\n' });
+    expect(stops(root)).toEqual([expect.stringContaining('`exit 0` for "Safe"')]);
+  });
+
+  it('is red when there is no Git history to read', () => {
+    const root = project({ [PAGE]: page(['| Fast | `true` | x |']) });
+    rmSync(join(root, '.git'), { recursive: true });
+    expect(stops(root)).toEqual([expect.stringContaining('Cannot read the Git history')]);
+    git(root, 'init', '-q');
+    expect(stops(root)).toEqual([]);
+  });
+
   it('says so when it cannot see the history', () => {
     const root = project({ [PAGE]: page(['| Fast | `true` | x |']) });
     commit(root, { 'a.txt': '1' });
@@ -168,7 +285,7 @@ describe('the standing check sees a loosened check', () => {
     dirs.push(clone);
     git(clone, 'clone', '-q', '--depth', '1', `file://${root}`, '.');
     expect(stops(clone)).toEqual([expect.stringContaining('no history')]);
-    expect(stops(root, { base: 'no-such-commit' })).toEqual([expect.stringContaining('no-such-commit')]);
+    expect(standing({ root, base: 'no-such-commit' })).toMatchObject({ stop: [], look: [expect.stringContaining('no-such-commit')] });
   });
 });
 
@@ -176,18 +293,35 @@ describe('the standing check reads the paperwork', () => {
   const spec = (status: string, body = '') => `---\nstatus: ${status}\n---\n# Spec\n${body}`;
   const folder = 'docs/features/2026-12-01-speed';
 
-  it('is red when a spec says done and no queue lists it', () => {
-    const root = project({ [`${folder}/specs/01-a.md`]: spec('done'), [`${folder}/specs/02-b.md`]: spec('todo'), [`${folder}/specs/03-c.md`]: spec('done') });
-    expect(stops(root)).toEqual([expect.stringContaining(`${folder}/specs: done, but no review is on record: 01-a.md, 03-c.md.`)]);
+  it('is red when a spec says done and no queue lists it, and names the setting for old paperwork', () => {
+    const root = project({ 'docs/features/2025-01-01-old/specs/01-a.md': spec('done') });
+    expect(stops(root)).toEqual([]);
+    commit(root, { [`${folder}/specs/01-a.md`]: spec('done'), [`${folder}/specs/02-b.md`]: spec('todo'), [`${folder}/specs/03-c.md`]: spec('done') });
+    expect(stops(root)).toEqual([expect.stringMatching(/01-a\.md, 03-c\.md\.[^]*standing\.since/)]);
+  });
+
+  const limits = (root: string) => (line: string, more: Record<string, string> = {}) => {
+    put(root, `${folder}/brief.md`, `---\noption: under 9 s\n---\n# Speed\n\n${line}\n\n\`\`\`\nunder 7 ms\n\`\`\`\n`);
+    for (const [file, body] of Object.entries(more)) put(root, file, body);
+    return stops(root);
+  };
+
+  it('knows the common wordings of a limit, and each limit on a line', () => {
+    const red = limits(project({ 'README.md': 'x' }));
+    for (const line of ['It is faster than 1 second.', 'It opens within one second.', 'It takes 1 second or less.', 'It must not exceed 300 ms.']) expect.soft(red(line), line).toHaveLength(1);
+    expect(red('Opens under 2 s and saves in at most 300 ms.')).toEqual([expect.stringContaining('(2 s, 300 ms)')]);
+  });
+
+  it('takes no "Phase 1 screens" for 1 s', () => {
+    expect(limits(project({ 'README.md': 'x' }))('Opens under 1 s.', { [PAGE]: page(['| Phase 1 screens open | `true` | x |']) })).toHaveLength(1);
+  });
+
+  it('takes 1 s and 1000 ms for 1 second', () => {
+    for (const kept of ['1 s', '1000 ms', '1.0 sec']) expect(limits(project({ 'README.md': 'x' }))('Opens in under 1 second.', { [PAGE]: page([`| Each opens under ${kept} | \`true\` | x |`]) }), kept).toEqual([]);
   });
 
   it('is red when a brief states a limit that nothing keeps', () => {
-    const root = project({ 'README.md': 'x' });
-    const red = (line: string, more: Record<string, string> = {}) => {
-      put(root, `${folder}/brief.md`, `---\noption: under 9 s\n---\n# Speed\n\n${line}\n\n\`\`\`\nunder 7 ms\n\`\`\`\n`);
-      for (const [file, body] of Object.entries(more)) put(root, file, body);
-      return stops(root);
-    };
+    const red = limits(project({ 'README.md': 'x' }));
     expect(red('Each page opens in under 1.5 s.')).toEqual([expect.stringContaining(`${folder}/brief.md:6 states a limit (1.5 s)`)]);
     expect(red('The bundle is at most 250 KB.')).toHaveLength(1);
     expect(red('A read makes no more than 3 queries.')).toHaveLength(1);
@@ -208,7 +342,7 @@ describe('the standing check reads the paperwork', () => {
 });
 
 describe('the standing check as a command', () => {
-  const run = (root: string, ...args: string[]) => spawnSync('node', [command, ...args], { cwd: root, encoding: 'utf8' });
+  const run = (root: string, ...args: string[]) => { commit(install(root), {}); return command(root, ...args); };
   const row = page(['| Fast | `false` | x |']);
 
   it('blocks a released project and only warns one that is being built', () => {
