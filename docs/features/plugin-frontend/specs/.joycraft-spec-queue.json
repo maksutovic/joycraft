@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-answers-wake-the-agent.md",
       "depends_on": [],
-      "status": "todo",
+      "status": "in-review",
       "mode": "checkpoint",
       "verification": {
         "inputs": [
@@ -83,13 +83,16 @@
             ]
           }
         ]
+      },
+      "submitted": {
+        "at": "2026-12-23T01:32:28.092Z"
       }
     },
     {
       "id": 2,
       "file": "02-saved-councils.md",
       "depends_on": [],
-      "status": "todo",
+      "status": "in-review",
       "mode": "checkpoint",
       "verification": {
         "inputs": [
@@ -130,6 +133,9 @@
             ]
           }
         ]
+      },
+      "submitted": {
+        "at": "2026-12-23T01:32:29.725Z"
       }
     },
     {
