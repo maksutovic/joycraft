@@ -124,10 +124,12 @@ describe('the preflight shows no secret', () => {
   });
 
   it('prints neither the command of a check nor its output', async () => {
-    const root = project({ [PAGE]: page(`| leaky | x | \`node -e "console.error('${secret}'); process.exit(3)"\` | Sign in |`), 'x.txt': '' });
+    // A value that no pattern knows as a secret.
+    const odd = 'correct-horse-battery';
+    const root = project({ [PAGE]: page(`| leaky | x | \`node -e "console.error('${odd}'); process.exit(3)"\` | Sign in |`) });
     const out = spawnSync(process.execPath, [command, '--tools', 'leaky'], { cwd: root, encoding: 'utf8' });
     expect(out.stdout).toContain('the check failed (exit 3)');
-    expect(out.stdout + out.stderr).not.toContain(secret);
+    expect(out.stdout + out.stderr).not.toContain(odd);
     expect(out.stdout + out.stderr).not.toContain('console.error');
   });
 });
