@@ -4,7 +4,7 @@ import { promisify } from 'node:util';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 // A finding the move itself would cause, for in-process calls only.
 const extra = vi.hoisted(() => ({ when: () => false }));
@@ -40,6 +40,7 @@ const jc = (root: string, ...args: string[]) => spawnAsync([cli, ...args], root)
 
 const dirs: string[] = [home];
 afterEach(() => { for (const dir of dirs.splice(1)) rmSync(dir, { recursive: true, force: true }); });
+afterAll(() => rmSync(home, { recursive: true, force: true }));
 // Built without blocking the worker, so vitest's own messages keep flowing under load.
 beforeAll(async () => {
   await promisify(execFile)(join(repo, 'node_modules/.bin/tsup'), ['src/cli.ts', '--format', 'esm', '--platform', 'node', '--out-dir', '.test-dist-layout', '--no-config'], { cwd: repo });

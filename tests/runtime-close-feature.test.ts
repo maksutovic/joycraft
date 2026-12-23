@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 
 // sl3-05: close.mjs --feature ends the session of a queue whose specs are all done.
 const runtime = join(__dirname, '..', 'payload', '.joycraft', 'runtime');
@@ -19,6 +19,7 @@ const context = 'docs/context/decision-log.md';
 
 const dirs: string[] = [home];
 afterEach(() => { vi.useRealTimers(); for (const dir of dirs.splice(1)) rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); });
+afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 /** A feature `x` with two legacy-accepted done specs; spec 2's frontmatter lags (status --fix repairs it). */
 function fixture({ inReview = false } = {}) {
@@ -52,6 +53,21 @@ const files = (dir: string, base = dir): string[] => readdirSync(dir).flatMap(na
 }).sort();
 
 describe('close.mjs --feature', () => {
+  it('removes the review copies of the feature when its queue ends, and leaves those of another one', () => {
+    const root = fixture();
+    const temp = realpathSync(mkdtempSync(join(tmpdir(), 'jc-close-feature-tmp-')));
+    dirs.push(temp);
+    const run = (script: string, ...args: string[]) => {
+      const result = spawnSync(process.execPath, [join(runtime, script), ...args], { cwd: root, env: { ...env, TMPDIR: temp, TEMP: temp, TMP: temp }, encoding: 'utf8' });
+      expect(result.status, result.stderr).toBe(0);
+      return result.stdout.trim();
+    };
+    // Two reviewers forgot to release their copy.
+    const forgotten = [run('scratch.mjs', 'take', 'x'), run('scratch.mjs', 'take', 'x')], other = run('scratch.mjs', 'take', 'y');
+    expect(run('close.mjs', '--feature', 'x', '--session', 's1', '--context', context, '--root', root)).toMatch(/^Note: Removed 2 review copies, /m);
+    expect([...forgotten, other].map(copy => existsSync(copy))).toEqual([false, false, true]);
+  });
+
   // Spec: docs/features/2026-11-29-promises-trial-fixes/specs/02-hold-order.md
   const brokenPromise = (root: string) => {
     const counter = join(realpathSync(mkdtempSync(join(tmpdir(), 'jc-close-promise-'))), 'runs.txt');

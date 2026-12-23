@@ -13,7 +13,7 @@ running it successfully does not turn its claim into runtime proof.
 | Narrow layout remains usable | Inspect the actual narrow render; operate relevant controls and inspect results | Screenshot capture alone is not inspection; appearance cannot establish durable persistence |
 
 Do not edit production code merely to manufacture red evidence; a fault runs
-in place only through `evidence.mjs run --patch`. No universal coverage target or
+in place only through `evidence.mjs run --patch`, else in a `scratch.mjs take` copy. No universal coverage target or
 end-to-end requirement follows from these examples.
 
 ### Running tests
