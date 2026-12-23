@@ -105,15 +105,18 @@ setInterval(() => {}, 1000);
   it.each<[string, string, number]>([
     ['with two commands', page(['| Fast | `true` and `false` | x |']), 5],
     ['with an open backtick', page(['| Fast | `true | x |']), 5],
-    ['in a table with no Check column', '| Promise | How | Why |\n|---|---|---|\n| Fast | `true` | x |\n', 3],
     ['below no table', '# Promises\n\n| Fast | `true` | x |\n', 3],
   ])('is red and names the line of a row %s', (_, text, line) => {
     expect(stops(project({ [PAGE]: text }))).toEqual([expect.stringContaining(`${PAGE}:${line} "Fast" has no command that can be read`)]);
   });
 
   it('leaves other tables and the agreed changes alone', () => {
-    const other = '\n| Command | Use |\n|---|---|\n| `exit 9` | Never run this |\n\nUse `a | b` with care.\n\n## Agreed changes\n\n| Date | Promise | Words |\n|---|---|---|\n| 2026-12-22 | Slow | "drop `x`" |\n';
+    const other = '\n| Command | Use |\n|---|---|\n| `exit 9` | Never run this |\n\nUse `a | b` with care.\n' + ['Date | Checked by | Note', 'Screen | Last checked | Time', 'Promise | Dropped on | Note', 'Problem | Check | Until', 'Promise | Last check | Result'].map(names => `\n| ${names} |\n|---|---|---|\n| \`exit 9\` | \`exit 9\` | x |\n`).join('') + '\n<!-- off for now\n| Slow | `exit 9` | x |\n-->\n\n## Agreed changes\n\n| Date | Promise | Words |\n|---|---|---|\n| 2026-12-22 | Slow | "drop `x`" |\n';
     expect(stops(project({ [PAGE]: page(['| Fast | `true` | x |'], other) }))).toEqual([]);
+  });
+
+  it.each(['---', '-', '|---|---|---|'])('runs the last row of a table also when %s follows it', line => {
+    expect(stops(project({ [PAGE]: page(['| Fast | `false` | x |', line]) }))).toEqual([expect.stringContaining(':5 Fast (false exit 1)')]);
   });
 
   it('ends what a passing check leaves behind and does not call it a time-out', async () => {
@@ -136,6 +139,7 @@ setInterval(() => {}, 1000);
     commit(root, {});
     const tree = `${root}-linked`;
     dirs.push(tree);
+    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD^');
     git(root, 'worktree', 'add', '-q', '-b', 'side', tree);
     const head = git(tree, 'rev-parse', 'HEAD');
     const hook = (folder: string) => spawnSync('node', [join(tree, installed)], { cwd: folder, encoding: 'utf8', env: { ...process.env, GIT_DIR: git(tree, 'rev-parse', '--absolute-git-dir'), GIT_PREFIX: '' } });
@@ -251,6 +255,7 @@ describe('the standing check sees a loosened check', () => {
     const check = (most: number, screens: string[]) => `const screens = [\n${screens.map(name => `  '${name}',\n`).join('')}];\n// the limit\nconst most = ${most};\nprocess.exit(screens.length > most ? 1 : 0);\n`;
     const many = Array.from({ length: 30 }, (_, at) => `/new-${at}`);
     const root = project({ [PAGE]: page(['| Few calls | `node test/calls.mjs` | x |', '| Few calls again | `node ./test/calls.mjs` | x |']), 'test/calls.mjs': check(99, ['/a']) });
+    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     commit(root, { 'test/calls.mjs': check(500, ['/a', ...many]) });
     const { stop, look } = standing({ root });
     expect(stop).toEqual([]);
@@ -259,6 +264,7 @@ describe('the standing check sees a loosened check', () => {
     expect(look[0].split('\n').slice(1, 4)).toEqual(['    -const most = 99;', '    +const most = 500;', "    +  '/new-0',"]);
     expect(look[0]).toMatch(/\n {4}\(12 more\)$/);
     expect(command(install(root))).toMatchObject({ status: 0, stdout: expect.stringContaining('Look at:') });
+    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     commit(root, { 'a.txt': '1' });
     expect(standing({ root }).look).toEqual([]);
   });
@@ -404,7 +410,7 @@ describe('the standing check reads the paperwork', () => {
 });
 
 describe('the standing check as a command', () => {
-  const run = (root: string, ...args: string[]) => { commit(install(root), {}); return command(root, ...args); };
+  const run = (root: string, ...args: string[]) => { commit(install(root), {}); git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD^'); return command(root, ...args); };
   const row = page(['| Fast | `false` | x |']);
 
   it('blocks a released project and only warns one that is being built', () => {
@@ -441,6 +447,42 @@ describe('the standing check as a command', () => {
     commit(root, { [PAGE]: page([row, '| Safe | `exit 0` | x |']) });
     expect(push('main').status).toBe(0);
   }, 120_000);
+
+  it('waits for a late list from Git, and not for one that never comes', async () => {
+    const root = install(project({ [PAGE]: page(['| Fast | `false` | x |']) }));
+    commit(root, {});
+    const zero = '0'.repeat(40), head = git(root, 'rev-parse', 'HEAD');
+    const push = async (feed: (stdin: NodeJS.WritableStream) => void) => {
+      const child = spawn('node', [installed, '--push'], { cwd: root, stdio: ['pipe', 'pipe', 'pipe'] });
+      let out = '';
+      child.stdout.on('data', part => { out += part; });
+      child.stderr.on('data', part => { out += part; });
+      feed(child.stdin);
+      const code = await new Promise(done => child.on('close', done));
+      return { code, out };
+    };
+    const tags = Array.from({ length: 4000 }, (_, at) => `refs/tags/v${at} ${head} refs/tags/v${at} ${zero}\n`).join('');
+    const red = { code: 2, out: expect.stringContaining('Fast (') };
+    const [late, long, open, half] = await Promise.all([
+      push(stdin => { setTimeout(() => stdin.end(`refs/tags/v1 ${head} refs/tags/v1 ${zero}\n`), 1000); }),
+      push(stdin => { stdin.write(tags.slice(0, 90_000)); setTimeout(() => stdin.end(tags.slice(90_000)), 500); }),
+      push(() => {}),
+      push(stdin => { stdin.write(`refs/tags/v1 ${head} refs/tags/v1 ${zero}\n`); }),
+    ]);
+    expect(late).toEqual({ code: 0, out: '' });
+    expect(long).toEqual({ code: 0, out: '' });
+    expect(open).toEqual(red);
+    expect(half).toEqual(red);
+  }, 60_000);
+
+  it('says so when only the last commit was compared', () => {
+    const root = project({ [PAGE]: page(['| Fast | `true` | x |']) });
+    expect(standing({ root }).look).toEqual([]);
+    commit(root, { 'a.txt': '1' });
+    expect(standing({ root }).look).toEqual([expect.stringContaining('only the last commit was compared')]);
+    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD^');
+    expect(standing({ root }).look).toEqual([]);
+  });
 
   it('says once that it is running when a check takes more than two seconds', () => {
     const result = run(project({ [PAGE]: page(['| Fast | `sleep 3` | x |', '| Fast too | `sleep 4` | x |']) }));

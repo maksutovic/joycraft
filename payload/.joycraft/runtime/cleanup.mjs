@@ -775,38 +775,36 @@ export function tableCells(line) {
 /**
  * The rows of the promises page (`<paths.context>/promises.md`), outside fenced code:
  * `{ line, promise, command, why }`. Command is null when the Check cell holds no backticked command or
- * more than one, or when no Check column can be told: nothing is run on a guess. No page gives no rows.
+ * more than one, or when the row stands below no table: nothing is run on a guess. No page gives no rows.
  */
 export function promiseRows(root, context) {
   const page = path.posix.join(context, 'promises.md');
   try { return { page, rows: statSync(path.join(root, page)).isFile() ? pageRows(readFileSync(path.join(root, page), 'utf8')) : [] }; } catch { return { page, rows: [] }; }
 }
 
-/** The rows in the text of a promises page, as `promiseRows` gives them: every table with a Promise or Check column. */
+/** The rows in the text of a promises page, as `promiseRows` gives them: every table with a Promise and a Check column. */
 export function pageRows(text) {
-  // A fenced format example is no table: blank it, keeping line numbers.
-  const lines = blankFences(text.replace(/\r\n/g, '\n')).split('\n').map(line => line.trim());
-  const dashes = line => /^[\s|:-]*-[\s|:-]*$/.test(line ?? '');
+  // A fenced format example or a comment is no table: blank it, keeping line numbers.
+  const lines = blankFences(text.replace(/\r\n/g, '\n')).replace(/^[ \t]*<!--[\s\S]*?-->/gm, comment => comment.replace(/[^\n]/g, ' ')).split('\n').map(line => line.trim());
+  const dashes = line => /^[\s|:-]*-[\s|:-]*$/.test(line ?? ''), row = line => (line ?? '').includes('|');
   const rows = [];
+  // Where the columns of the last table are: null below no table, false for a table of something else.
   let columns = null, agreed = false;
   lines.forEach((line, at) => {
     if (/^#/.test(line)) agreed = /agreed changes/i.test(line);
     // An empty line ends a table for Markdown, not for a person who adds a row below it.
     if (!line || dashes(line)) return;
-    if (agreed || !line.includes('|') || (!lines[at - 1] && !line.startsWith('|') && !dashes(lines[at + 1]))) { columns = null; return; }
-    const cells = tableCells(line), names = cells.map(cell => cell.replace(/[*_`]/g, '').trim().toLowerCase());
-    const find = (...tests) => tests.map(test => names.findIndex(name => test.test(name))).find(index => index !== -1) ?? -1;
-    const check = find(/^checks?$/, /check/);
-    if (dashes(lines[at + 1]) || (!line.includes('`') && names.includes('check'))) {
-      const promise = find(/^promises?$/, /promise/);
-      columns = { check, promise: promise === -1 ? (check === 0 ? 1 : 0) : promise, ours: check !== -1 || promise !== -1 };
-      return;
-    }
-    if (columns ? !columns.ours : !(line.startsWith('|') && line.includes('`'))) return;
-    const { check: column, promise } = columns ?? { check: -1, promise: 0 };
-    const commands = [...(cells[column] ?? '').matchAll(/(`+)(.+?)\1(?!`)/g)].map(match => match[2].trim()).filter(Boolean);
-    const why = cells.filter((_, index) => index !== column && index !== promise).join(' ');
-    rows.push({ line: at + 1, promise: cells[promise] ?? '', command: commands.length === 1 ? commands[0] : null, why });
+    const ruled = dashes(lines[at + 1]) && row(lines[at + 1]); // `---` alone is a line across the page.
+    if (agreed || !row(line) || (!lines[at - 1] && !line.startsWith('|') && !ruled)) { columns = null; return; }
+    const cells = tableCells(line), names = cells.map(cell => cell.replace(/[*_`]|\(.*?\)/g, '').trim());
+    const promise = names.findIndex(name => /^promises?$/i.test(name)), check = names.findIndex(name => /^(?:checks?|(?:check )?commands?)$/i.test(name));
+    if (promise !== -1 && check !== -1) { columns = { promise, check }; return; }
+    if (ruled && !row(lines[at - 1])) { columns = false; return; }
+    if (columns === false || (!columns && !(line.startsWith('|') && line.includes('`')))) return;
+    const own = columns ?? { promise: 0, check: -1 };
+    const commands = [...(cells[own.check] ?? '').matchAll(/(`+)(.+?)\1(?!`)/g)].map(match => match[2].trim()).filter(Boolean);
+    const why = cells.filter((_, index) => index !== own.check && index !== own.promise).join(' ');
+    rows.push({ line: at + 1, promise: cells[own.promise] ?? '', command: commands.length === 1 ? commands[0] : null, why });
   });
   return rows;
 }

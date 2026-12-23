@@ -2,6 +2,7 @@ import { isMainModule, projectEnv } from './main.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
+import { isatty } from 'node:tty';
 import { blankFences, knownUntil, pageRows, promiseRows, runCommand } from './cleanup.mjs';
 import { configFile, defaults, legacyPaths, readConfig } from './config.mjs';
 import { checkGates } from './gate.mjs';
@@ -148,6 +149,7 @@ export function standing({ root = process.cwd(), base = null, today = new Date()
   const left = list('Not committed', 'diff', '--name-only', 'HEAD') + list('Not in Git', 'ls-files', '--others', '--exclude-standard');
   if (left) look.push(`The checks ran on your files, not on the last commit.${left}`);
   if (base && git(root, 'merge-base', 'HEAD', base) === null) look.push(`The commit to compare with (${base}) is not in this clone, so the last commit that is known was taken.`);
+  else if (!from.far && commit && commit !== git(root, 'rev-parse', 'HEAD')?.trim()) look.push('Found no commit where this work started, so only the last commit was compared: a check removed before it is not seen. Give the commit with --base.');
   let told = false;
   for (const row of rows) {
     const until = knownUntil(row.why), at = `${page}:${row.line}`;
@@ -191,7 +193,20 @@ function reason(output) {
 /** A new branch has no earlier commit; Git and CI then give only zeros, or nothing. */
 const none = commit => /^0*$/.test(commit ?? '');
 
-export function main(argv = process.argv.slice(2)) {
+/**
+ * What Git tells a pre-push hook on stdin: `<local ref> <commit> <remote ref> <commit>` for each ref.
+ * `all` is false when nobody closed the pipe: after two seconds without data the push goes on without it.
+ */
+const pushList = () => new Promise(resolve => {
+  let text = '', timer;
+  const end = all => { clearTimeout(timer); process.stdin.destroy(); resolve({ all, refs: text.split('\n').filter(Boolean).map(line => line.split(' ')) }); };
+  const wait = () => { clearTimeout(timer); timer = setTimeout(end, 2000, false); };
+  if (isatty(0)) return resolve({ all: false, refs: [] });
+  wait();
+  process.stdin.setEncoding('utf8').on('data', part => { text += part; wait(); }).on('end', () => end(true)).on('error', () => end(false));
+});
+
+export async function main(argv = process.argv.slice(2)) {
   const rest = argv.filter(word => word !== '--push'), hook = rest.length < argv.length;
   if (rest.length && (rest[0] !== '--base' || rest.length > 2)) throw new Error('Usage: standing.mjs [--base <commit> | --push]');
   // A hook in a linked worktree gets Git's own variables, which tie every Git call to its folder.
@@ -199,10 +214,9 @@ export function main(argv = process.argv.slice(2)) {
   for (const name of Object.keys(process.env)) if (!(name in env)) delete process.env[name];
   // The project this file is installed in, from whatever folder it runs.
   const root = realpathSync(path.resolve(process.argv[1], '..', '..', '..'));
-  // Git tells a pre-push hook on stdin what goes where: `<local ref> <commit> <remote ref> <commit>`.
-  const pushed = (hook && !process.stdin.isTTY ? readFileSync(0, 'utf8') : '').split('\n').filter(Boolean).map(line => line.split(' '));
-  const branches = pushed.filter(([, commit, ref]) => ref?.startsWith('refs/heads/') && !none(commit));
-  if (pushed.length && !branches.length) return; // Only a tag, or a branch that is deleted.
+  const { all, refs } = hook ? await pushList() : { refs: [] };
+  const branches = refs.filter(([, commit, ref]) => ref?.startsWith('refs/heads/') && !none(commit));
+  if (all && refs.length && !branches.length) return; // Only a tag, or a branch that is deleted.
   const head = git(root, 'rev-parse', '-q', '--verify', 'HEAD')?.trim();
   const base = hook ? branches.find(([, commit]) => commit === head)?.[3] : rest[1];
   const { stop, open, look } = standing({ root, base: none(base) || (hook && git(root, 'cat-file', '-e', base) === null) ? null : base, slow: 'The standing check runs the checks of the promises page. This can take minutes.' });
@@ -214,5 +228,5 @@ export function main(argv = process.argv.slice(2)) {
 }
 
 if (isMainModule(import.meta.url)) {
-  try { main(); } catch (error) { process.stderr.write(`Standing check stopped: ${error.message}\n`); process.exitCode = 1; }
+  main().catch(error => { process.stderr.write(`Standing check stopped: ${error.message}\n`); process.exitCode = 1; });
 }
