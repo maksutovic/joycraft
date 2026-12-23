@@ -4,7 +4,9 @@ import { isObject, requireValue } from './identity.mjs';
 // that review a spec before implementation, review code after it, or judge a
 // UI tournament. Everything is off by default: no members, every stage off.
 
-export const councilHosts = Object.freeze(['claude', 'codex', 'agy', 'opencode', 'pi', 'omp', 'copilot']);
+/** A member that is whatever app runs the council: its own subagent, on its own model. */
+export const native = 'native';
+export const councilHosts = Object.freeze(['claude', 'codex', 'agy', 'opencode', 'pi', 'omp', 'copilot', native]);
 /** The only hosts that may join from another host: their isolation is proven live. */
 export const outsideHosts = Object.freeze(['claude', 'codex', 'agy']);
 export const efforts = Object.freeze(['low', 'medium', 'high', 'xhigh', 'max']);
@@ -12,12 +14,15 @@ export const efforts = Object.freeze(['low', 'medium', 'high', 'xhigh', 'max']);
 export const hostName = host => (host === 'antigravity' ? 'agy' : host);
 export const stageNames = Object.freeze(['spec', 'code', 'ui']);
 export const stageModes = Object.freeze(['off', 'high-risk', 'always']);
+/** Who sits when nobody is named: every member, or only the app the agent is in. */
+export const seatChoices = Object.freeze(['all', native]);
 export const brackets = Object.freeze(['single', 'round-robin']);
 export const judges = Object.freeze(['council-then-user', 'user', 'council']);
 
 export const councilDefaults = Object.freeze({
   members: Object.freeze([]),
   stages: Object.freeze({ spec: 'off', code: 'off', ui: 'off' }),
+  seats: Object.freeze({ spec: 'all', code: 'all', ui: 'all' }),
   escalateAfterFailures: 2,
   tournament: Object.freeze({ contestants: 3, bracket: 'single', judge: 'council-then-user' }),
   saved: Object.freeze({}),
@@ -25,7 +30,7 @@ export const councilDefaults = Object.freeze({
 });
 
 const file = 'joycraft.yaml';
-const keys = ['members', 'stages', 'escalateAfterFailures', 'tournament', 'saved', 'limits'];
+const keys = ['members', 'stages', 'seats', 'escalateAfterFailures', 'tournament', 'saved', 'limits'];
 const savedKeys = ['about', 'stage', 'question', 'members', 'contestants', 'bracket', 'judge'];
 const has = (object, key) => Object.hasOwn(object ?? {}, key);
 
@@ -59,7 +64,8 @@ function readMembers(parsed, label, maxMembers, known = []) {
     requireValue(member.name == null || (typeof member.name === 'string' && /^\w[\w.-]{0,39}$/.test(member.name)), `${file}: ${item}.name may use only letters, digits, dot, dash and underscore, and starts with a letter or digit`);
     const clean = { host, ...(member.model ? { model: member.model } : {}), ...(member.effort ? { effort: member.effort } : {}), ...(member.name ? { name: member.name } : {}) };
     const name = memberName(clean);
-    requireValue(!names.has(name), `${file}: ${label} has ${name} twice; give one a different model or a name`);
+    // Two native members are two subagents; a run numbers them.
+    requireValue(!names.has(name) || name === native, `${file}: ${label} has ${name} twice; give one a different model or a name`);
     names.add(name);
     return clean;
   });
@@ -81,7 +87,7 @@ function readSaved(parsed, council) {
       saved[key] = entry[key].trim();
     }
     if (entry.members != null) saved.members = readMembers(entry.members, `${label}.members`, council.limits.maxMembers, council.members);
-    requireValue(saved.stage === 'build' || (saved.members ?? council.members).length > 0, saved.members && council.members.length ? `${file}: ${label}.members is empty; add members, or remove the line to use council.members` : `${file}: ${label} has no members; add them there or under council.members`);
+    requireValue(saved.stage === 'build' || (saved.members ?? council.members).length > 0 || (!saved.members && council.seats[saved.stage] === native), saved.members && council.members.length ? `${file}: ${label}.members is empty; add members, or remove the line to use council.members` : `${file}: ${label} has no members; add them there or under council.members`);
     for (const key of ['contestants', 'bracket', 'judge']) requireValue(entry[key] == null || ['ui', 'build'].includes(saved.stage), `${file}: ${label}.${key} works only with stage ui or build`);
     if (entry.contestants != null) saved.contestants = wholeNumber(entry.contestants, `${label}.contestants`, 2, 8);
     if (entry.bracket != null) saved.bracket = oneOf(entry.bracket, brackets, `${label}.bracket`);
@@ -106,7 +112,6 @@ export function readCouncil(parsed) {
   }
 
   if (parsed.members != null) council.members = readMembers(parsed.members, 'council.members', council.limits.maxMembers);
-  if (parsed.saved != null) council.saved = readSaved(parsed.saved, council);
 
   if (parsed.stages != null) {
     requireValue(isObject(parsed.stages), `${file}: council.stages must be a map of spec, code and ui`);
@@ -116,6 +121,17 @@ export function readCouncil(parsed) {
       council.stages[key] = value === false ? 'off' : oneOf(value, stageModes, `council.stages.${key}`);
     }
   }
+
+  if (parsed.seats != null) {
+    const seats = typeof parsed.seats === 'string' ? Object.fromEntries(stageNames.map(stage => [stage, parsed.seats])) : parsed.seats;
+    requireValue(isObject(seats), `${file}: council.seats must be all, native, or a map of spec, code and ui`);
+    for (const [key, value] of Object.entries(seats)) {
+      requireValue(stageNames.includes(key), `${file}: unknown stage council.seats.${key}; stages are ${stageNames.join(', ')}`);
+      council.seats[key] = oneOf(value, seatChoices, `council.seats.${key}`);
+    }
+  }
+
+  if (parsed.saved != null) council.saved = readSaved(parsed.saved, council);
 
   if (has(parsed, 'escalateAfterFailures')) {
     const value = parsed.escalateAfterFailures;
@@ -130,7 +146,7 @@ export function readCouncil(parsed) {
     if (has(parsed.tournament, 'judge')) council.tournament.judge = oneOf(parsed.tournament.judge, judges, 'council.tournament.judge');
   }
 
-  const used = stageNames.filter(stage => council.stages[stage] !== 'off' && !(stage === 'ui' && council.tournament.judge === 'user'));
-  requireValue(used.length === 0 || council.members.length > 0, `${file}: council.stages turns on ${used.join(', ')} but council.members is empty; add members or set the stages to off`);
+  const used = stageNames.filter(stage => council.stages[stage] !== 'off' && council.seats[stage] !== native && !(stage === 'ui' && council.tournament.judge === 'user'));
+  requireValue(used.length === 0 || council.members.length > 0, `${file}: council.stages turns on ${used.join(', ')} but council.members is empty; add members, set council.seats to native, or set the stages to off`);
   return council;
 }

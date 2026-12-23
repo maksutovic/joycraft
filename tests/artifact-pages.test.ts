@@ -35,8 +35,15 @@ describe('claude-artifact-pages', () => {
   it('[AC:pages-default] pages default to claude, and a recorded choice wins', async () => {
     const { main } = await load('cli.mjs');
     const dir = project();
-    expect(await main(['pages'], dir)).toEqual({ pages: 'claude', source: 'default' });
-    expect(await main(['pages', '--set', 'local'], dir)).toEqual({ pages: 'local', source: '.joycraft/preferences.json' });
+    const claude = { CLAUDECODE: '1' };
+    expect(await main(['pages'], dir, claude)).toEqual({ pages: 'claude', source: 'default' });
+    // Only Claude Code can publish one: every other app, and a plain shell, gets a local page.
+    for (const env of [{ ANTIGRAVITY_AGENT: '1' }, { CODEX_THREAD_ID: 'x' }, {}]) expect(await main(['pages'], dir, env)).toEqual({ pages: 'local', source: 'default' });
+    // A saved choice for Claude Code stays, and does not count where it cannot work.
+    await main(['pages', '--set', 'claude'], dir, claude);
+    expect(await main(['pages'], dir, { ANTIGRAVITY_AGENT: '1' })).toEqual({ pages: 'local', source: 'Antigravity cannot publish a Claude artifact', saved: 'claude' });
+    expect(await main(['pages'], dir, claude)).toEqual({ pages: 'claude', source: '.joycraft/preferences.json' });
+    expect(await main(['pages', '--set', 'local'], dir, claude)).toEqual({ pages: 'local', source: '.joycraft/preferences.json' });
     expect(await main(['pages'], dir)).toEqual({ pages: 'local', source: '.joycraft/preferences.json' });
     await expect(main(['pages', '--set', 'web'], dir)).rejects.toThrow('claude or local');
     expect(JSON.parse(readFileSync(join(dir, '.joycraft/preferences.json'), 'utf8')).artifacts).toEqual({ pages: 'local' });

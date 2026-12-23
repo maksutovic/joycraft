@@ -6,6 +6,8 @@ import { dirname, join, relative } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { applyInstall, doctor, planInstall, readManifest } from '../src/install-v1.js';
 import { detectLegacy, GATE_HOOK_COMMAND, migrateLegacy, planLegacy, recoverLegacy } from '../src/legacy-07.js';
+// @ts-expect-error the runtime is plain JavaScript
+import { currentHost } from '../payload/.joycraft/runtime/host.mjs';
 import { detectHost, filesForHosts, parseHosts, renderAntigravityAgent, type Host } from '../src/payload.js';
 import { withoutRouteHook } from '../src/route-hook.js';
 
@@ -134,6 +136,7 @@ describe('spec 12: install and update from the payload', () => {
 
   it('AC5: the host running the CLI is detected from its environment', () => {
     expect(detectHost({ CLAUDECODE: '1' })).toBe('claude');
+    expect(detectHost({ CLAUDECODE: '1', OMPCODE: '1' })).toBe('omp');
     expect(detectHost({ CODEX_THREAD_ID: 'x' })).toBe('codex');
     expect(detectHost({ OPENCODE: '1' })).toBe('opencode');
     // CODEX_HOME is a user's setting, there in every shell.
@@ -142,6 +145,8 @@ describe('spec 12: install and update from the payload', () => {
     expect(detectHost({ ANTIGRAVITY_AGENT: '1' })).toBe('antigravity');
     expect(detectHost({ ANTIGRAVITY_CONVERSATION_ID: 'x' })).toBe('antigravity');
     expect(detectHost({})).toBe(null);
+    // The installed runtime reads the same variables.
+    for (const env of [{ CLAUDECODE: '1' }, { CODEX_THREAD_ID: 'x' }, { CODEX_HOME: '/x' }, { OPENCODE: '1' }, { COPILOT_CLI: '1' }, { OMP_CODING_AGENT: '1' }, { OMPCODE: '1', CLAUDECODE: '1' }, { OMP_NUM_THREADS: '8' }, { PI_CODING_AGENT: '1' }, { ANTIGRAVITY_AGENT: '1' }, {}]) expect(currentHost(env as NodeJS.ProcessEnv), JSON.stringify(env)).toBe(detectHost(env as NodeJS.ProcessEnv));
     // OpenMP's variables are not Oh My Pi's.
     expect(detectHost({ OMP_NUM_THREADS: '8', OMP_SCHEDULE: 'static' })).toBe(null);
     expect(detectHost({ OMP_NUM_THREADS: '8', OMP_PROFILE: 'work' })).toBe('omp');

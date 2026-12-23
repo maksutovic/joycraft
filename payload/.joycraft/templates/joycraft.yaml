@@ -22,6 +22,8 @@ cleanup:
   #    docs: [joycraft/context/auction-rules.md]
   # Word budget for AGENTS.md and CLAUDE.md; cleanup.mjs flags a longer file.
   # entryWords: 1000
+  # Linked worktrees you keep on purpose: a branch, a folder name or a path.
+  # keepWorktrees: [local-stack]
 
 # checks: your own doc or code checkers. `cleanup.mjs tidy` runs each one from
 # the project root; each output line `path:line: message` becomes a finding.
@@ -78,6 +80,10 @@ cleanup:
 #     spec: high-risk
 #     code: high-risk
 #     ui: off
+#   seats:                    # who sits by default: all members, or native (the app
+#     spec: native            #   you are in, on the model that members gives it)
+#     code: native
+#     ui: all
 #   escalateAfterFailures: 2
 #   tournament:
 #     contestants: 3          # 2 to 8

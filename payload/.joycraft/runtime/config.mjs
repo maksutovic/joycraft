@@ -13,7 +13,7 @@ export const configFile = 'joycraft.yaml';
 export const defaults = Object.freeze({
   paths: Object.freeze({ features: 'joycraft/features', archive: 'joycraft/archive', context: 'joycraft/context', readOnly: Object.freeze([]) }),
   hooks: Object.freeze({}),
-  cleanup: Object.freeze({ impact: Object.freeze([]), entryWords: 1000 }),
+  cleanup: Object.freeze({ impact: Object.freeze([]), entryWords: 1000, keepWorktrees: Object.freeze([]) }),
   checks: Object.freeze([]),
   tests: Object.freeze({ gateRuns: 'spec' }),
   review: Object.freeze({
@@ -174,7 +174,7 @@ export function parseYaml(text) {
   return result;
 }
 
-const known = { paths: ['features', 'archive', 'context', 'readOnly'], hooks: ['afterArchive'], cleanup: ['impact', 'entryWords'], checks: null,
+const known = { paths: ['features', 'archive', 'context', 'readOnly'], hooks: ['afterArchive'], cleanup: ['impact', 'entryWords', 'keepWorktrees'], checks: null,
   tests: ['focused', 'gate', 'full', 'gateRuns'], review: ['model', 'escalateTo', 'highRiskPaths', 'rounds'], standing: ['stage', 'since', 'timeout'], council: null };
 const testCommands = ['focused', 'gate', 'full'];
 const reviewModels = ['auto', 'flash', 'inherit', 'pro'];
@@ -287,6 +287,10 @@ export function parseConfig(root, text) {
   }
   const entryWords = parsed.cleanup?.entryWords ?? defaults.cleanup.entryWords;
   requireValue(Number.isInteger(entryWords) && entryWords > 0, `${configFile}: cleanup.entryWords must be a positive whole number of words`);
+  // Linked worktrees that the project keeps on purpose: a branch, a folder name or a path from the main checkout.
+  const keepWorktrees = parsed.cleanup?.keepWorktrees ?? [];
+  requireValue(Array.isArray(keepWorktrees) && keepWorktrees.every(entry => typeof entry === 'string' && entry.trim()), `${configFile}: cleanup.keepWorktrees must be a list of branches, folder names or paths`);
+  for (const [index, entry] of keepWorktrees.entries()) checkGlob(entry, `cleanup.keepWorktrees item ${index + 1}`);
   // checks: the project's own doc or code checkers; tidy runs each one.
   const checks = parsed.checks ?? [];
   requireValue(Array.isArray(checks), `${configFile}: checks must be a list of name and run`);
@@ -297,7 +301,7 @@ export function parseConfig(root, text) {
     for (const key of Object.keys(entry)) requireValue(['name', 'run', 'timeout'].includes(key), `${label}: unknown setting ${key}`);
     requireValue(entry.timeout == null || (typeof entry.timeout === 'number' && entry.timeout > 0 && Number.isFinite(entry.timeout)), `${label} (${entry.name}): timeout must be a positive number of seconds`);
   }
-  return { source: configFile, paths, hooks, cleanup: { impact: impact.map(entry => ({ source: entry.source, docs: entry.docs.map(relativePath) })), entryWords },
+  return { source: configFile, paths, hooks, cleanup: { impact: impact.map(entry => ({ source: entry.source, docs: entry.docs.map(relativePath) })), entryWords, keepWorktrees: keepWorktrees.map(entry => entry.trim().replace(/\/+$/, '')) },
     checks: checks.map(({ name, run, timeout }) => ({ name, run, ...(timeout == null ? {} : { timeout }) })), tests: readTests(parsed.tests), review: readReview(parsed.review), standing: readStanding(parsed.standing), council: readCouncil(parsed.council) };
 }
 

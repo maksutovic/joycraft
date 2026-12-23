@@ -2,17 +2,22 @@
 
 A council is a panel of model CLIs reviewing one subject.
 `council:` in `joycraft.yaml` sets members (`host`, `model`, `effort`), stages
-(`spec`, `code`, `ui`: `off`, `high-risk` or `always`),
+(`spec`, `code`, `ui`: `off`, `high-risk` or `always`), `seats`,
 `escalateAfterFailures` and `tournament` ([settings](settings.md)). The
 person's words override them once ("tournament: 4 contestants, round robin").
 The default reviewer stays.
+
+`native` is the app you are in: its own subagents, on its own models. `seats: native`
+(or per stage) seats it alone, on the model `members` gives that app; `--members
+claude,codex,agy` still calls the others. With no council set up, `prepare` seats
+three native members.
 
 `node .joycraft/runtime/council.mjs check --stage spec|code|ui`, and
 `escalate --queue <q> --spec <id>` after failed reviews, say when a stage runs
 and print its steps. Run one on request too:
 
 ```sh
-node .joycraft/runtime/council.mjs prepare --stage spec|code|ui|build --host <this host> [--queue <q> --spec <id>] [--files a,b] [--rules <mapped design pages>] [--diff <base>] [--question "<the person's words>"]
+node .joycraft/runtime/council.mjs prepare --stage spec|code|ui|build --host <this app> [--members native,native] [--queue <q> --spec <id>] [--files a,b] [--rules <mapped design pages>] [--diff <base>] [--question "<the person's words>"]
 ```
 
 Before a tournament, say in two lines what the versions may change (look, layout

@@ -18,6 +18,8 @@ root or the row's package, and never shows it. `port 3000` looks whether a port 
 Other text is a step for the agent: an MCP server, a browser, a simulator. The agent
 uses only the host's connection or the CLI's own sign-in, and never looks for a token or
 another way in. Add a `Package` column (`apps/web`) when only one package needs a row.
+When only some apps have a tool, write `only in Claude Code` or `only in Codex and
+Antigravity` under For: another app then tries it only for a spec that names it.
 
 | Tool | For | Check | When it fails |
 |---|---|---|---|

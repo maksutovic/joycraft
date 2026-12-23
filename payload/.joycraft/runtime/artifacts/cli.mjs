@@ -53,9 +53,9 @@ export async function main(argv, root = process.cwd(), env = process.env) {
     return preferences;
   }
   if (command === 'pages') {
-    // Where a page shows on a Claude host: claude (a published artifact, the default) or local.
+    // Where a page shows: claude (a published artifact, the default in Claude Code) or local (the default elsewhere).
     if (values['--set']) await setArtifactPages(root, values['--set']);
-    const pages = await artifactPages(root);
+    const pages = await artifactPages(root, env);
     console.log(JSON.stringify(pages, null, 2));
     return pages;
   }

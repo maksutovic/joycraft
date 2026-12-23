@@ -542,6 +542,23 @@ agent explains it again with more context.
 You do not have to tell the agent that you answered. A saved answer starts it again.
 If nothing happens, send any message: the agent looks for your answer first.
 
+### Councils
+
+A council is a second look by several agents. It works in every app with nothing set up:
+
+```text
+Run a council on this change.
+```
+
+The agents are subagents of the app you are in, on its own models: Gemini in Antigravity,
+GPT in Codex, Claude in Claude Code. For the views of several companies, ask for it once:
+
+```text
+Use claude, codex and agy as a council. Review specs and code with the app I am in, and use all three for UI tournaments.
+```
+
+The agent shows who reviews and which files they get before it sends anything.
+
 ### The Claude panel
 
 A panel beside the chat in Claude Code, in the desktop app and in the terminal. It

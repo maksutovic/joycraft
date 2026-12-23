@@ -73,7 +73,7 @@ const darwin = { platform: 'darwin', exists: () => true, probe: () => true };
 describe('council config', () => {
   it('is off by default and parses members, stages, escalation and tournament', async () => {
     const { readConfig } = await import(configPath);
-    expect(readConfig(project(''))?.council).toEqual({ members: [], stages: { spec: 'off', code: 'off', ui: 'off' }, escalateAfterFailures: 2,
+    expect(readConfig(project(''))?.council).toEqual({ members: [], stages: { spec: 'off', code: 'off', ui: 'off' }, seats: { spec: 'all', code: 'all', ui: 'all' }, escalateAfterFailures: 2,
       tournament: { contestants: 3, bracket: 'single', judge: 'council-then-user' }, saved: {}, limits: { maxMembers: 5, timeout: 900, packetKB: 1024 } });
     const council = readConfig(project()).council;
     expect(council.members).toEqual([{ host: 'claude', model: 'claude-opus-5-5' }, { host: 'codex' }, { host: 'agy' }]);
@@ -90,6 +90,8 @@ describe('council config', () => {
     ['council:\n  tournament:\n    bracket: swiss\n', /council.tournament.bracket must be one of single, round-robin/],
     ['council:\n  tournament:\n    contestants: 12\n', /contestants must be a whole number from 2 to 8/],
     ['council:\n  tournament:\n    judge: crowd\n', /judge must be one of council-then-user, user, council/],
+    ['council:\n  seats: some\n', /council.seats.spec must be one of all, native/],
+    ['council:\n  seats:\n    build: native\n', /unknown stage council.seats.build/],
     ['council:\n  quorum: 2\n', /unknown setting council.quorum/],
     ['council:\n  members:\n    - host: codex\n      token: x\n', /unknown setting council.members item 1.token/],
     ['council:\n  members:\n    - host: codex\n      effort: huge\n', /item 1.effort must be one of low, medium, high, xhigh, max/],
@@ -221,6 +223,82 @@ describe('saved councils', () => {
 describe('council install', () => {
   it('imports only runtime files every host installs (wave-ctl.mjs ships only to Antigravity)', () => {
     for (const file of ['council.mjs', 'council-config.mjs']) expect(readFileSync(join(runtimeDir, file), 'utf8')).not.toMatch(/from '\.\/wave-ctl\.mjs'/);
+  });
+});
+
+describe('native members: the app the council runs in', () => {
+  const seats = 'council:\n  members:\n    - host: claude\n      model: claude-x\n    - host: codex\n      model: gpt-x\n    - host: agy\n      model: gemini-x\n  seats:\n    spec: native\n    code: native\n';
+  async function plan(yaml: string, options: Record<string, unknown>) {
+    const { prepare } = await import(councilPath);
+    const root = project(yaml);
+    const result = prepare({ root, stage: 'code', files: ['src/store.ts'], env: { PATH: fakeBin() }, ...darwin, ...options });
+    dirs.push(JSON.parse(readFileSync(join(root, result.runDir, 'run.json'), 'utf8')).tmp);
+    return result;
+  }
+  const who = (result: { members: { name: string; host: string; model?: string; runAs: string }[] }) => result.members.map(member => [member.host, member.model, member.runAs]);
+
+  it.each([['claude', 'claude', 'claude-x'], ['codex', 'codex', 'gpt-x'], ['antigravity', 'agy', 'gemini-x']])('[AC:native-seats] in %s, only its own configured model reviews', async (host, name, model) => {
+    for (const stage of ['spec', 'code']) expect(who(await plan(seats, { host, stage }))).toEqual([[name, model, 'subagent']]);
+  });
+
+  it('[AC:native-seats] all three stay available: for a UI tournament, and when the person names them', async () => {
+    const hosts = (result: { members: { host: string }[] }) => result.members.map(member => member.host);
+    expect(hosts(await plan(seats, { host: 'agy', stage: 'build' }))).toEqual(['claude', 'codex', 'agy']);
+    expect(who(await plan(seats, { host: 'agy', members: ['claude', 'codex', 'agy'] }))).toEqual([['claude', 'claude-x', 'cli'], ['codex', 'gpt-x', 'cli'], ['agy', 'gemini-x', 'subagent']]);
+  });
+
+  it('[AC:native-seats] an app with no member of its own still reviews, on its current model', async () => {
+    const result = await plan(seats, { host: 'pi' });
+    expect(who(result)).toEqual([['pi', undefined, 'subagent']]);
+    expect(result.plan[0]).toMatch(/^pi: a subagent of the agent you are in, model not set \(that agent's current one\)/);
+    expect(result.next.join('\n')).toContain('Subagent pi (your own current model, not a smaller one): work in');
+  });
+
+  it('[AC:native-council] works with no council settings: three subagents of the app, with a report each', async () => {
+    const result = await plan('', { host: 'antigravity' });
+    expect(result.members).toMatchObject(['agy', 'agy-2', 'agy-3'].map(name => ({ name, host: 'agy', runAs: 'subagent' })));
+    expect(new Set(result.members.map((member: { report: string }) => member.report)).size).toBe(3);
+    expect(result.next.join('\n')).not.toMatch(/council.mjs run/);
+  });
+
+  it('[AC:native-council] takes any number by name, each on the model that members gives the app', async () => {
+    expect(who(await plan(seats, { host: 'codex', members: ['native', 'native'] }))).toEqual([['codex', 'gpt-x', 'subagent'], ['codex', 'gpt-x', 'subagent']]);
+    expect(who(await plan('', { host: 'codex', members: ['codex'] }))).toEqual([['codex', undefined, 'subagent']]);
+    await expect(plan('', { host: 'codex', members: ['claude'] })).rejects.toThrow(/claude is not a council member/);
+    await expect(plan('', { members: ['native'] })).rejects.toThrow(/name it with --host/);
+  });
+
+  it('[AC:native-council] a native member in the list is one seat: never the same app twice', async () => {
+    const yaml = 'council:\n  members: [native, codex]\n';
+    expect(who(await plan(yaml, { host: 'codex' }))).toEqual([['codex', undefined, 'subagent']]);
+    expect(who(await plan(yaml, { host: 'claude' }))).toEqual([['claude', undefined, 'subagent'], ['codex', undefined, 'cli']]);
+  });
+
+  it('[AC:native-seats] stages and saved councils need no member when their seat is native', async () => {
+    const { readConfig } = await import(configPath);
+    const { savedCouncils, stageCheck } = await import(councilPath);
+    const yaml = 'council:\n  seats: native\n  stages:\n    code: always\n  saved:\n    quick:\n      stage: code\n';
+    const root = project(yaml);
+    expect(readConfig(root).council.seats).toEqual({ spec: 'native', code: 'native', ui: 'native' });
+    expect(stageCheck({ root, stage: 'code' }).run).toBe(true);
+    expect(savedCouncils(root).councils[0].members).toEqual(['the agent you are in']);
+    expect(who(await plan(yaml, { host: 'claude', saved: 'quick', stage: undefined }))).toEqual([['claude', undefined, 'subagent']]);
+  });
+
+  it('[AC:native-seats] a native member keeps its model and effort when only native seats', async () => {
+    const yaml = 'council:\n  members:\n    - host: native\n      effort: high\n    - codex\n  seats: native\n';
+    expect((await plan(yaml, { host: 'claude' })).members).toMatchObject([{ host: 'claude', effort: 'high' }]);
+    expect((await plan(yaml, { host: 'claude' })).members).toHaveLength(1);
+  });
+
+  it('[AC:native-host] the command finds its app by itself, and asks when two could be it', () => {
+    const root = project('');
+    const start = (env: Record<string, string>, ...more: string[]) => spawnSync(process.execPath, [councilPath, 'prepare', '--stage', 'code', '--files', 'src/store.ts', ...more], { cwd: root, encoding: 'utf8', env: { PATH: process.env.PATH!, TMPDIR: tmpdir(), ...env } });
+    const one = start({ ANTIGRAVITY_AGENT: '1' });
+    expect(one.stderr).toBe('');
+    expect(JSON.parse(one.stdout).members[0]).toMatchObject({ host: 'agy', runAs: 'subagent' });
+    expect(start({ ANTIGRAVITY_AGENT: '1', CLAUDECODE: '1' }).stderr).toMatch(/More than one app could be running this \(claude, antigravity\): name yours with --host/);
+    expect(JSON.parse(start({ ANTIGRAVITY_AGENT: '1', CLAUDECODE: '1' }, '--host', 'claude').stdout).members[0].host).toBe('claude');
   });
 });
 

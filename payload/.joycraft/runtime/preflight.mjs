@@ -2,10 +2,12 @@ import { isMainModule } from './main.mjs';
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statfsSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
+import { homedir } from 'node:os';
 import path from 'node:path';
 import { blankFences, ownNotFound, tableCells } from './cleanup.mjs';
 import { readConfig } from './config.mjs';
 import { ensureLocal, nextCommand, openWork, preflightCommand, preflightRecord, preflightRuns, readLease, shellQuote } from './coordinator.mjs';
+import { currentHost, hostLabels } from './host.mjs';
 import { nonempty, parseJson, readLocal, relativePath, requireValue, validateQueue } from './identity.mjs';
 import { redact } from './redact.mjs';
 import { recordedReviewTools } from './review-tools.mjs';
@@ -209,6 +211,13 @@ async function commonRows(root, limit, machine, queue, queuePath) {
   return rows;
 }
 
+/** True for a row that says `only in <app>` when this is known to be another app. */
+function elsewhere(row, host) {
+  const said = /\bonly in ([^;.(]+)/i.exec(row.purpose ?? '')?.[1].toLowerCase();
+  const apps = said ? [...Object.entries(hostLabels), ['cursor', 'Cursor'], ['vscode', 'VS Code']].filter(([, label]) => new RegExp(`(^|\\W)${label.toLowerCase()}(\\W|$)`).test(said)).map(([name]) => name) : [];
+  return Boolean(host) && apps.length > 0 && !apps.includes(host);
+}
+
 const touches = (spec, scope) => (spec.verification?.inputs ?? []).some(input => input.kind !== 'requirement' && input.path?.startsWith(`${scope}/`));
 /** Whether a spec needs a row: `named` when its `tools` says so, `maybe` when it names no tools and works in the row's package. */
 function need(row, spec, rows) {
@@ -223,7 +232,7 @@ const matches = (row, name, rows) => plain(row.tool) === plain(name) || (loose(r
  * Try the rows that a queue, or the named tools of a small job, need. `results` holds what the agent saw
  * when it tried a row itself: `{ tool, ok, why }`. A row that only the agent can try is `untried` until then.
  */
-export async function preflight({ root = process.cwd(), queuePath = null, tools = null, results = [], limit = seconds, machine, now = Date.now() } = {}) {
+export async function preflight({ root = process.cwd(), queuePath = null, tools = null, results = [], limit = seconds, machine, now = Date.now(), host = currentHost() } = {}) {
   const queue = queuePath ? parseJson(readLocal(root, queuePath), queuePath) : null;
   if (queue) validateQueue(queue, { select: () => false });
   const open = (queue?.specs ?? []).filter(spec => spec.status !== 'done');
@@ -232,7 +241,9 @@ export async function preflight({ root = process.cwd(), queuePath = null, tools 
   const common = tools ? [] : await commonRows(root, limit, machine, queue, queuePath);
   const review = recordedReviewTools(root, { host: lease?.host ?? null, touched: queue ? scope => open.some(spec => touches(spec, scope)) : () => true })
     .map(({ label, ok, why, step, scope }) => ({ tool: label, purpose: 'looking at the result', scopes: scope ? [scope] : null, fix: `Install or repair ${label}.`, ...(step ? { step } : { result: ok ? { ok } : { ok, why } }) }));
-  let rows = [...own];
+  const asked = tools ?? open.flatMap(spec => spec.tools ?? []);
+  // `only in Codex` under For: another app does not have it. A spec that names it still needs it.
+  let rows = own.filter(row => !elsewhere(row, host) || asked.some(name => matches(row, name, own)));
   for (const row of [...common, ...review]) if (!rows.some(other => plain(other.tool) === plain(row.tool))) rows.push(row);
   const wanted = [...new Set(tools ?? open.flatMap(spec => spec.tools ?? []))];
   for (const name of wanted) if (!rows.some(row => matches(row, name, rows))) {
@@ -359,19 +370,62 @@ const signIns = [
   ['docker', 'local services', 'docker info', 'Start Docker.', root => listDir(root).some(file => /^(docker-)?compose\.ya?ml$/.test(file))],
 ];
 
+const json = file => { try { return JSON.parse(read(file)) ?? {}; } catch { return {}; } };
+/** The names of the servers in one JSON config that are not turned off. */
+const jsonServers = (file, key = 'mcpServers') => Object.entries(json(file)[key] ?? {}).filter(([, value]) => value?.disabled !== true && value?.enabled !== false).map(([name]) => name);
+/** The names in Codex's TOML: `[mcp_servers.x]`, without the ones that say `enabled = false`. */
+function tomlServers(file) {
+  const parts = (read(file) ?? '').split(/^(?=\s*\[)/m).map(part => ({ name: /^\s*\[mcp_servers\.(?:"([^"]+)"|'([^']+)'|([\w-]+))\]/.exec(part)?.slice(1).find(Boolean), off: /^\s*enabled\s*=\s*false\b/m.test(part) }));
+  return parts.filter(part => part.name && !part.off).map(part => part.name);
+}
+
+/** The MCP servers each app has: in this project's files, and in the user's own settings on this computer. Names only. */
+function mcpServers(root, home) {
+  const at = (...parts) => path.join(root, ...parts), user = (...parts) => path.join(home, ...parts);
+  const here = json(user('.claude.json')).projects?.[path.resolve(root)] ?? {};
+  const off = [...[user('.claude/settings.json'), at('.claude/settings.json'), at('.claude/settings.local.json')].map(json), here].flatMap(settings => settings.disabledMcpjsonServers ?? []);
+  const shared = jsonServers(at('.mcp.json'));
+  return {
+    project: [
+      ['Claude Code', shared.filter(name => !off.includes(name))],
+      // These read .mcp.json too.
+      ['Copilot CLI', shared.filter(name => !off.includes(name))],
+      ['Oh My Pi', shared.filter(name => !off.includes(name))],
+      ['Codex', tomlServers(at('.codex/config.toml'))],
+      ['Antigravity', jsonServers(at('.agents/mcp_config.json'))],
+      ['OpenCode', jsonServers(at('opencode.json'), 'mcp')],
+      ['Cursor', jsonServers(at('.cursor/mcp.json'))],
+      ['VS Code', jsonServers(at('.vscode/mcp.json'), 'servers')],
+    ],
+    own: [
+      ['Claude Code', [...jsonServers(user('.claude.json')), ...Object.keys(here.mcpServers ?? {})]],
+      ['Codex', tomlServers(user('.codex/config.toml'))],
+      ['Antigravity', jsonServers(user('.gemini/config/mcp_config.json'))],
+    ],
+  };
+}
+
 /** The template page with a row for each thing this project's files name. Names only; it writes nothing. */
-export function draft(root) {
+export function draft(root, { home = homedir() } = {}) {
   const rows = signIns.filter(row => row[4](root)).map(([tool, purpose, command, fix]) => [tool, purpose, `\`${command}\``, fix]);
-  for (const file of ['.mcp.json', '.cursor/mcp.json', '.vscode/mcp.json']) {
-    let servers = {};
-    try { const data = JSON.parse(read(path.join(root, file))); servers = data.mcpServers ?? data.servers ?? {}; } catch { /* no such file */ }
-    for (const name of Object.keys(servers)) if (!rows.some(row => row[0] === `${name} MCP`)) rows.push([`${name} MCP`, '', 'list or read one item', 'Connect it again, or sign in to it.']);
+  const servers = mcpServers(root, home);
+  const named = new Set(servers.project.flatMap(([, names]) => names));
+  for (const name of named) {
+    const apps = [...new Set([...servers.project, ...servers.own].filter(([, names]) => names.includes(name)).map(([app]) => app))];
+    rows.push([`${name} MCP`, `only in ${list(apps)}`, 'list or read one item', 'Connect it again, or sign in to it.']);
   }
   for (const name of new Set(listDir(root).filter(file => /^\.env.*(example|sample|template)/.test(file)).flatMap(file => [...(read(path.join(root, file)) ?? '').matchAll(/^\s*(?:export\s+)?([A-Z_][A-Z0-9_]*)\s*=/gm)].map(match => match[1])))) {
     rows.push([name, '', `\`env ${name}\``, 'Set it in `.env.local`.']);
   }
   const template = readFileSync(new URL('../templates/preflight.md', import.meta.url), 'utf8');
   return rows.length ? template.replace(/(\|---\|---\|---\|---\|\n)[\s\S]*$/, `$1${rows.map(row => `| ${row.map(text => cell(redact(text))).join(' | ')} |`).join('\n')}\n`) : template;
+}
+
+/** The user's own servers in the running app that the draft does not name, or ''. They never go on the page by themselves: a team shares it. */
+export function draftNote(root, { home = homedir(), host = currentHost() } = {}) {
+  const servers = mcpServers(root, home), app = hostLabels[host], named = servers.project.flatMap(([, names]) => names);
+  const more = [...new Set(servers.own.find(([name]) => name === app)?.[1] ?? [])].filter(name => !named.includes(name));
+  return more.length ? `Not part of the page: ${app} on this computer also has the MCP servers ${redact(list(more))}. Add a row, with "only in ${app}" under For, only for one that this project's work needs.\n` : '';
 }
 
 const usage = 'Usage: preflight.mjs --queue <queue> | --tools <a,b> | draft [--result "<tool>=works" | --result "<tool>=fails: <why>"]... [--timeout <seconds>] [--root <project>]';
@@ -384,7 +438,7 @@ export async function main(argv = process.argv.slice(2)) {
     if (name === '--result') flags[name].push(value); else flags[name] = value;
   }
   const root = path.resolve(flags['--root'] ?? '.');
-  if (drafting) { process.stdout.write(draft(root)); return; }
+  if (drafting) { process.stdout.write(draft(root)); process.stderr.write(draftNote(root)); return; }
   const limit = Number(flags['--timeout'] ?? seconds);
   requireValue(limit > 0 && !(flags['--queue'] && flags['--tools']), usage);
   const results = flags['--result'].map(text => {

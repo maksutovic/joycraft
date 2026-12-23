@@ -131,7 +131,7 @@ function worktreeCounts(root) {
     return {
       owned: trees.filter(tree => tree.owner === 'joycraft' && !tree.missing).length,
       prunable: trees.filter(tree => decide(tree).action === 'remove').length,
-      unknown: trees.filter(tree => tree.owner !== 'joycraft').length,
+      unknown: trees.filter(tree => tree.owner !== 'joycraft' && !tree.kept).length,
     };
   } catch { return null; }
 }

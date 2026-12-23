@@ -92,6 +92,18 @@ archive readiness.
   `off`, `high-risk` or `always`, and the number of failed reviews after which
   the council runs (default 2). It is off until you add members. Setup offers
   it once, with the CLIs it found.
+- **Councils on the models of the app you are in.** Say "run a council on this change"
+  in any app, with nothing set up: three subagents of that app review it, on its own
+  models. With members set, `council.seats: { spec: native, code: native, ui: all }`
+  lets the app you work in review specs and code with its own configured model, and
+  keeps every member for tournaments and for when you name them.
+- **Right in every app.** Pages are Claude artifacts only in Claude Code, and local
+  pages elsewhere. The drafted `preflight.md` says which app has each MCP server, leaves
+  out one that is turned off, and names Antigravity's servers too. Another app skips a
+  row that it cannot have.
+- **Fewer false alarms in a cleanup.** A folder that your project never had, such as one on
+  an external drive, is no missing path. `cleanup.keepWorktrees` names the worktrees that
+  you keep on purpose.
 - **Your answer starts the agent again.** You no longer say "I answered". A
   local page (`serve --wait`) ends when its last question is answered, and a page
   published as a Claude artifact sends Claude a comment. The message holds no

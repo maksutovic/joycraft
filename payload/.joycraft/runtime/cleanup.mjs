@@ -265,6 +265,18 @@ function gitIgnored(root, paths) {
   return ignored;
 }
 
+/** The folders among `folders` that no commit ever touched. Without the whole Git history none can be told apart, so none is left out. */
+function neverHere(root, folders) {
+  if (!folders.length) return new Set();
+  let touched;
+  try {
+    git(root, ['rev-parse', '--verify', 'HEAD']);
+    if (git(root, ['rev-parse', '--is-shallow-repository']) === 'true') return new Set();
+    touched = git(root, ['log', '--no-renames', '--format=', '--name-only', '--relative', '--', ...folders.map(folder => `:(literal)${folder}`)]).split('\n');
+  } catch { return new Set(); }
+  return new Set(folders.filter(folder => !touched.some(file => file.startsWith(folder))));
+}
+
 // `raw` keeps leading spaces, which `git status --porcelain` output needs.
 function git(root, args, { raw = false, env } = {}) {
   const out = execFileSync('git', gitArgs(args), { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], ...gitOptions, ...(env ? { env } : {}) });
@@ -386,13 +398,17 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
       if (!target || seen.has(target)) continue;
       seen.add(target);
       const local = path.posix.normalize(path.posix.join(path.posix.dirname(file), target));
-      if (!exists(target) && !exists(local)) missing.push({ file, line, target });
+      if (exists(target) || exists(local)) continue;
+      const top = target.split('/')[0];
+      missing.push({ file, line, target, local, elsewhere: target.endsWith('/') && !exists(top) && !exists(path.posix.join(path.posix.dirname(file), top)) });
     }
   }
   // A path that Git ignores is local or made at run time: its absence here says nothing.
   const ignored = gitIgnored(root, [...new Set(missing.map(item => item.target))]);
-  for (const { file, line, target } of missing) {
-    if (!ignored.has(target)) findings.push({ check: 'missing-path', path: file, line, detail: `Names ${target}, which does not exist.`, fix: 'Point it at the current path, or remove the line if the thing is gone.' });
+  // A folder that this project never had is someone else's: a drive, a bucket, an archive that the page describes.
+  const never = neverHere(root, [...new Set(missing.filter(item => item.elsewhere && !ignored.has(item.target)).flatMap(item => [item.target, item.local]))]);
+  for (const { file, line, target, local } of missing) {
+    if (!ignored.has(target) && !(never.has(target) && never.has(local))) findings.push({ check: 'missing-path', path: file, line, detail: `Names ${target}, which does not exist.`, fix: 'Point it at the current path, or remove the line if the thing is gone.' });
   }
   // unmapped: a context page that only other context pages reference. An entry
   // file must link, name or @-import it, or agents reach it only by chance. Pages nothing
@@ -500,8 +516,8 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
   impactDrift(root, config.cleanup.impact, findings, skipped);
 
   try {
-    for (const tree of listWorktrees({ root, sizes: false }).trees.filter(tree => tree.owner !== 'joycraft')) {
-      findings.push({ check: 'unknown-worktree', path: tree.path, detail: `A linked worktree${tree.branch ? ` on ${tree.branch}` : ''} that worktrees.mjs did not create.`, fix: 'Check it for unmerged work, then remove it with git worktree remove.' });
+    for (const tree of listWorktrees({ root, sizes: false }).trees.filter(tree => tree.owner !== 'joycraft' && !tree.kept)) {
+      findings.push({ check: 'unknown-worktree', path: tree.path, detail: `A linked worktree${tree.branch ? ` on ${tree.branch}` : ''} that worktrees.mjs did not create.`, fix: 'Ask whether it is kept on purpose: then add it to cleanup.keepWorktrees in joycraft.yaml. Else check it for unmerged work and remove it with git worktree remove.' });
     }
   } catch { skipped.push({ check: 'unknown-worktree', reason: 'Not a Git repository.' }); }
 

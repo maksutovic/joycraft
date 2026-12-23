@@ -5,7 +5,8 @@ import { accessSync, constants, copyFileSync, cpSync, existsSync, lstatSync, mkd
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { globToRegExp, readConfig, requireWritable } from './config.mjs';
-import { hostName, memberName, outsideHosts } from './council-config.mjs';
+import { hostName, memberName, native, outsideHosts } from './council-config.mjs';
+import { currentHost, detectHosts } from './host.mjs';
 import { visibleReports } from './completion.mjs';
 import { reviewRoundKey } from './dispatch-start.mjs';
 import { readBrief, saveAnswer } from './artifacts/decisions.mjs';
@@ -58,7 +59,8 @@ const usage = `Usage: node .joycraft/runtime/council.mjs <command>
   saved                                                the councils saved in joycraft.yaml
   prepare --saved <name> | --stage spec|code|ui|build [--queue <q>] [--spec <id>] [--files a,b] [--rules a,b]
           [--diff <base>] [--contestant <id>=<path>]... [--contestants N] [--bracket single|round-robin]
-          [--judge council-then-user|user|council] [--members a,b] [--host <current host>] [--question <text>]
+          [--judge council-then-user|user|council] [--members a,b|native] [--host <current host>] [--question <text>]
+          native = the app you are in, its own subagent; native,native = two. --host is found by itself when it can be.
   consent --yes --run <id>                             record the user's yes to the vendors of this run
   run --run <id> [--only <member>]                     launch the outside CLI members
   collect --run <id>                                   combine member reports
@@ -96,10 +98,11 @@ export function detect({ root = process.cwd(), env = process.env, platform = pro
     installed,
     isolation: jail,
     consent: hasConsent(root),
-    configured: config.members.length > 0,
+    configured: config.members.length > 0 || Object.values(config.stages).some(mode => mode !== 'off'),
+    ...(host ? { host } : {}),
     council: config,
     // Setup offers the council once: when none is configured, more than the host is installed and this machine can isolate it.
-    ask: jail.ok && config.members.length === 0 && installed.some(name => name !== host),
+    ask: jail.ok && config.members.length === 0 && Object.values(config.stages).every(mode => mode === 'off') && installed.some(name => name !== host),
   };
 }
 
@@ -159,7 +162,7 @@ export function escalation({ root = process.cwd(), queuePath, specId, config = r
     rounds.add(reviewRoundKey(report.subject) ?? `path:${file}`);
   }
   const after = config.council.escalateAfterFailures;
-  const members = config.council.members.length;
+  const members = config.council.seats.code === native ? 1 : config.council.members.length;
   const escalate = after > 0 && members > 0 && rounds.size >= after;
   return { spec: spec.id, failures: rounds.size, after, escalate, ...(escalate ? { then: stageThen.code } : {}),
     reason: after === 0 ? 'council.escalateAfterFailures is off' : members === 0 ? 'no council members in joycraft.yaml'
@@ -485,14 +488,50 @@ function parseOption(args, name, many = false) {
 const list = value => (value ? value.split(',').map(item => item.trim()).filter(Boolean) : []);
 
 /** Pick members: config members, narrowed by --members (names or hosts). */
-export function pickMembers(council, wanted = [], saved = null) {
-  if (wanted.length === 0) return saved ?? council.members;
+export function pickMembers(council, wanted = [], saved = null, { stage, host } = {}) {
+  return seatNatives(choose(council, wanted, saved, stage, host), council, host);
+}
+
+function choose(council, wanted, saved, stage, host) {
+  const one = { host: native };
+  if (wanted.length === 0) {
+    if (saved) return saved;
+    // Every configured member of this app sits, or one subagent of it when there is none.
+    if (council.seats[stage === 'build' ? 'ui' : stage] === native) {
+      const mine = council.members.filter(member => member.host === native || (host && member.host === host));
+      return mine.length ? mine : [one];
+    }
+    // A council that nobody set up still works, in any app: three subagents. A build with no members is the host's own work.
+    return council.members.length || stage === 'build' ? council.members : [one, one, one];
+  }
   // Each word means a saved member first, by name or host, and only then one of council.members.
   const find = (members, want) => members.find(member => memberName(member) === want) ?? members.find(member => member.host === hostName(want));
   return wanted.map(want => {
-    const found = find(saved ?? [], want) ?? find(council.members, want);
+    if (want === native) return find(saved ?? [], want) ?? one;
+    const found = find(saved ?? [], want) ?? find(council.members, want) ?? (host && hostName(want) === host ? one : null);
     requireValue(found, `${want} is not a council member in joycraft.yaml (members: ${[...new Set([...(saved ?? []), ...council.members].map(memberName))].join(', ') || 'none'})`);
     return found;
+  });
+}
+
+/** Put the current app in each native seat, with the model that council.members gives it, and give every seat its own name. */
+function seatNatives(members, council, host) {
+  if (!members.some(member => member.host === native)) return members;
+  requireValue(host, 'A native member is the app you are in: name it with --host claude, codex, agy, opencode, pi, omp or copilot');
+  const own = council.members.filter(member => member.host === host);
+  const plain = member => member.host === native && !member.model && !member.effort && !member.name;
+  // `[native, codex]` in Codex is one Codex, not two.
+  const listed = members.some(member => member.host === host);
+  let next = 0;
+  const seated = members.filter(member => !(listed && plain(member)))
+    .map(member => (member.host !== native ? member : plain(member) && own.length ? own[next++ % own.length] : { ...member, host }));
+  const names = new Set();
+  return seated.map(member => {
+    const base = memberName(member);
+    let name = base;
+    for (let count = 2; names.has(name); count += 1) name = `${base}-${count}`;
+    names.add(name);
+    return name === base ? member : { ...member, name };
   });
 }
 
@@ -512,7 +551,8 @@ export function assignRunners({ members, host, jail, env = process.env }) {
 
 /** One line per member for the user, before anything is sent: which CLI, model and effort, how it runs, who gets the files. */
 export function planLine(member) {
-  const model = `model ${member.model ?? 'not set (the default)'}, effort ${member.effort ?? 'not set (the default)'}`;
+  const unset = member.runAs === 'cli' ? 'not set (the default)' : "not set (that agent's current one)";
+  const model = `model ${member.model ?? unset}, effort ${member.effort ?? unset}`;
   if (member.runAs === 'cli') {
     const { label, vendor } = hostSpecs[member.host];
     return `${member.name}: ${label} CLI (${member.cliPath}), ${model}. Runs on its own, isolated, on a copy. The project files in the packet go to ${vendor}.`;
@@ -521,12 +561,12 @@ export function planLine(member) {
 }
 
 /** One line that a person reads: who a member is, with no claim about how it will run. */
-const seat = member => [memberName(member), member.model ?? member.host, member.effort && `${member.effort} effort`].filter((part, index, parts) => part && parts.indexOf(part) === index).join(', ');
+const seat = member => [member.host === native && !member.name ? 'the agent you are in' : memberName(member), member.model ?? (member.host === native ? 'the agent you are in' : member.host), member.effort && `${member.effort} effort`].filter((part, index, parts) => part && parts.indexOf(part) === index).join(', ');
 
 /** The councils the person saved under council.saved, for a screen that starts one. */
 export function savedCouncils(root = process.cwd()) {
   const { council } = readConfig(root);
-  return { councils: Object.entries(council.saved).map(([name, saved]) => ({ name, ...saved, members: (saved.members ?? council.members).map(seat) })) };
+  return { councils: Object.entries(council.saved).map(([name, saved]) => ({ name, ...saved, members: (saved.members ?? (council.seats[saved.stage === 'build' ? 'ui' : saved.stage] === native ? [{ host: native }] : council.members)).map(seat) })) };
 }
 
 /** The options of one run with a saved council: a flag of this run wins, and both questions reach the members. */
@@ -551,8 +591,7 @@ function prepareRun({ root = process.cwd(), stage, queuePath, specId, files = []
   requireValue(Number.isInteger(tournament.contestants) && tournament.contestants >= 2 && tournament.contestants <= 8, '--contestants must be 2 to 8');
   requireValue(['single', 'round-robin'].includes(tournament.bracket), '--bracket must be single or round-robin');
   requireValue(['council-then-user', 'user', 'council'].includes(tournament.judge), '--judge must be council-then-user, user or council');
-  const members = pickMembers(council, wanted, savedMembers);
-  requireValue(members.length > 0 || stage === 'build', 'No council members: add council.members to joycraft.yaml (council.md says how)');
+  const members = pickMembers(council, wanted, savedMembers, { stage, host });
 
   const inputs = [...files];
   if (queuePath) {
@@ -656,9 +695,9 @@ function prepareRun({ root = process.cwd(), stage, queuePath, specId, files = []
     ...(leftOut.length ? { leftOut, leftOutReason: 'These files may hold secrets, so the council does not get them. Tell the user.' } : {}),
     members: memberRecords.map(({ workdir: _w, cliPath: _c, ...rest }) => rest),
     next: [
-      `Before anything is sent, show the user the plan above. They can change who sits on it: --members for this run, or model and effort under council.members${savedMembers ? ' (or in the saved council)' : ''} in joycraft.yaml; then prepare again.`,
+      `Before anything is sent, show the user the plan above. They can change who sits on it: --members for this run (native is the app you are in), or model and effort under council.members${savedMembers ? ' (or in the saved council)' : ''} in joycraft.yaml; then prepare again.`,
       ...(memberRecords.some(member => member.runAs === 'cli') ? [`node .joycraft/runtime/council.mjs run --run ${id}`] : []),
-      ...subagents.map(member => `Subagent ${member.name}${member.model ? ` (model ${member.model}${member.effort ? `, effort ${member.effort}` : ''})` : ''}: work in ${member.workdir}, follow its TASK.md read-only${stage === 'build' ? ' (write only to out/)' : ''}, and save its whole answer to ${member.report}`),
+      ...subagents.map(member => `Subagent ${member.name}${member.model ? ` (model ${member.model}${member.effort ? `, effort ${member.effort}` : ''})` : ' (your own current model, not a smaller one)'}: work in ${member.workdir}, follow its TASK.md read-only${stage === 'build' ? ' (write only to out/)' : ''}, and save its whole answer to ${member.report}`),
       `node .joycraft/runtime/council.mjs collect --run ${id}`,
     ],
   };
@@ -916,7 +955,7 @@ export function collect({ root = process.cwd(), id }) {
 /** The result in one or two sentences, with every missing or replaced member beside it. */
 function headline({ stage, complete, answered, missing, standIns, counts, councilVerdict, consensus, winner }) {
   const said = counts ? verdictWords.filter(word => counts[word]).map(word => `${counts[word]} ${word}`).join(', ') : '';
-  const seats = `${answered} members answered${said ? `: ${said}` : ''}`;
+  const seats = `${answered} ${answered.endsWith(' of 1') ? 'member' : 'members'} answered${said ? `: ${said}` : ''}`;
   const result = councilVerdict ? (complete ? `Council verdict: ${councilVerdict} (${consensus}; ${seats}).` : `Council verdict: INCOMPLETE (${seats}).`)
     : `Council ${stage}: ${complete ? 'complete' : 'INCOMPLETE'} (${seats}).${winner ? ` The council picked ${winner}.` : ''}`;
   return [result, ...(complete ? [] : [`No answer from ${missing.join('; ')}.`]), ...(standIns ? [`Subagents of this host stood in for ${standIns.join(', ')}.`] : [])].join(' ');
@@ -1002,14 +1041,17 @@ export function clean({ root = process.cwd(), id }) {
 export async function main(argv = process.argv.slice(2), root = process.cwd()) {
   const [command, ...args] = argv;
   const opt = name => parseOption(args, name);
+  const host = opt('--host') ?? currentHost();
+  const several = detectHosts();
+  requireValue(command !== 'prepare' || host || several.length < 2, `More than one app could be running this (${several.join(', ')}): name yours with --host`);
   let result;
-  if (command === 'detect') result = detect({ root, host: opt('--host') });
+  if (command === 'detect') result = detect({ root, host });
   else if (command === 'check') result = stageCheck({ root, stage: opt('--stage'), queuePath: opt('--queue'), specId: opt('--spec'), paths: list(opt('--paths')), newScreen: args.includes('--new-screen') });
   else if (command === 'escalate') { requireValue(opt('--queue') && opt('--spec'), 'escalate needs --queue and --spec'); result = escalation({ root, queuePath: opt('--queue'), specId: opt('--spec') }); }
   else if (command === 'saved') result = savedCouncils(root);
   else if (command === 'prepare') result = prepare({ root, saved: opt('--saved'), stage: opt('--stage'), queuePath: opt('--queue'), specId: opt('--spec'), files: list(opt('--files')), rules: list(opt('--rules')),
     diffBase: opt('--diff'), contestantArgs: parseOption(args, '--contestant', true), contestants: opt('--contestants'), bracket: opt('--bracket'), judge: opt('--judge'),
-    members: list(opt('--members')), host: opt('--host'), question: opt('--question') });
+    members: list(opt('--members')), host, question: opt('--question') });
   else if (command === 'consent') { requireValue(args.includes('--yes'), 'consent records only the user\'s yes: consent --yes --run <id>'); result = { consent: true, vendors: recordConsent(root, opt('--run')), file: consentFile }; }
   else if (command === 'run') result = await runCouncil({ root, id: opt('--run'), only: opt('--only') });
   else if (command === 'collect') result = collect({ root, id: opt('--run') });

@@ -10,11 +10,11 @@ line for each gate finding and exits 2. `entry-size` counts only own text,
 not Joycraft's block or review-loop section.
 
 `missing-path` skips globs, placeholders, URLs, paths outside the
-project, paths that Git ignores and the managed block in `AGENTS.md`. A record rightly names removed paths and
+project, ignored paths, folders no commit had and the managed `AGENTS.md` block. A record rightly names removed paths and
 working material, so it is exempt from `missing-path` and `working-link`: a
 page with `type: log` or `type: history` frontmatter, `decision-log.md` and
-`shipped*.md`. `entry-check.mjs lost --base <rev>` lists the lines
-that a change dropped.
+`shipped*.md`. `entry-check.mjs lost --base <rev>` lists lines
+a change dropped.
 
 `gate-rule` names an entry-file rule line, outside a table, that names the recorded
 `tests.gate` or `tests.full` command and when to run it. The line is the owner's rule: `joycraft-cleanup` offers its

@@ -52,6 +52,40 @@ describe('cleanup lists its own checks', () => {
     expect(text.split(/\s+/).filter(Boolean).length).toBeLessThan(1867);
   });
 
+  it('[AC:not-ours] missing-path leaves out folders this project never had, and still finds one that is gone', () => {
+    const root = repo();
+    put(join(root, 'old/a.ts'), 'x\n'); put(join(root, 'src/a.ts'), 'x\n'); put(join(root, 'joycraft/context/parts/a.md'), 'x\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'old');
+    git(root, 'rm', '-rq', 'old', 'joycraft/context/parts');
+    put(join(root, 'joycraft/context/index.md'), '# Index\n\nSee `parts/` and `pages/`.\n');
+    put(join(root, 'AGENTS.md'), '# Rules\n\nThe drive `/Volumes/Photos` holds `pages/`, `photos/` and `photos/2024/`.\nCode is in `old/`, `src/gone/` and `lib/tool.ts`.\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'gone');
+    const report = JSON.parse(run(root, []).stdout);
+    const names = report.findings.filter((item: { check: string }) => item.check === 'missing-path').map((item: { detail: string }) => /Names (\S+?),/.exec(item.detail)?.[1]);
+    expect(names).toEqual(['old/', 'src/gone/', 'lib/tool.ts', 'parts/']);
+    // Half a history cannot say that a folder was never here.
+    const shallow = join(tempDir('jc-shallow-'), 'clone');
+    git(root, 'clone', '-q', '--depth', '1', `file://${root}`, shallow);
+    expect(run(shallow, []).stdout).toContain('Names photos/2024/');
+  });
+
+  it('[AC:keep-trees] a worktree that cleanup.keepWorktrees names is not reported, by branch, folder or path', () => {
+    const root = repo();
+    const trees = tempDir('jc-kept-trees-');
+    for (const name of ['stack', 'other', 'third']) git(root, 'worktree', 'add', '-q', '-b', `work/${name}`, join(trees, name));
+    const unknown = () => JSON.parse(run(root, []).stdout).findings.filter((item: { check: string }) => item.check === 'unknown-worktree').map((item: { path: string }) => item.path.split('/').at(-1)).sort();
+    expect(unknown()).toEqual(['other', 'stack', 'third']);
+    put(join(root, 'joycraft.yaml'), 'cleanup:\n  keepWorktrees: [stack, work/oth*]\n');
+    expect(unknown()).toEqual(['third']);
+    put(join(root, 'joycraft.yaml'), `cleanup:\n  keepWorktrees:\n    - ./../${trees.split('/').at(-1)}/stack\n    - ${join(trees, 'other')}\n    - work/third\n`);
+    expect(unknown()).toEqual([]);
+    put(join(root, 'joycraft.yaml'), 'cleanup:\n  keepWorktrees: [stack, work/oth*]\n');
+    const list = JSON.parse(execFileSync('node', [join(runtimeDir, 'worktrees.mjs'), 'prune'], { cwd: root, encoding: 'utf8' }));
+    expect(JSON.stringify(list)).toContain('the project keeps it on purpose');
+    put(join(root, 'joycraft.yaml'), 'cleanup:\n  keepWorktrees: stack\n');
+    expect(run(root, []).status).not.toBe(0);
+  });
+
   it('[AC:spec-1-3] missing-path filters ignored paths with one check-ignore process', () => {
     const root = repo();
     put(join(root, '.gitignore'), 'ignored/\n');

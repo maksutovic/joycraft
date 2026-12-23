@@ -23,6 +23,8 @@ Change it only when the user asks, and keep their comments and order. Map plain 
 | "Allow ten reviews per spec" | `review.rounds` (1 to 20, default 3) |
 | "People use it now" / "only warn, nobody uses it yet" | `standing.stage`: `released` / `building` ([standing check](standing-check.md)) |
 | "Use claude, codex and agy as a council" | `council:` ([council](council.md)) |
+| "Review with the app I am in, all three only for UI" | `council.seats` (`spec`, `code`, `ui`: `native` or `all`) |
+| "Keep the `local-stack` worktree" | `cleanup.keepWorktrees` (branch, folder name or path) |
 
 1. Read `joycraft.yaml`. If it does not exist, start from
    `.joycraft/templates/joycraft.yaml` and keep only the settings the user changes.

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 // @ts-expect-error: the runtime is plain JavaScript with no type declarations.
-import { draft, pageRows, preflight, report, sleepMinutes, userMessage } from '../payload/.joycraft/runtime/preflight.mjs';
+import { draft, draftNote, pageRows, preflight, report, sleepMinutes, userMessage } from '../payload/.joycraft/runtime/preflight.mjs';
 // @ts-expect-error: the runtime is plain JavaScript with no type declarations.
 import { claim, nextCommand, preflightDue } from '../payload/.joycraft/runtime/coordinator.mjs';
 
@@ -223,6 +223,46 @@ describe('only what is needed', () => {
   it('needs no page when each spec says which tools it uses', async () => {
     const root = project({}, [spec(1, 'cart', { tools: [] })]);
     expect(userMessage(await run(root, { queuePath: QUEUE, results: [prompts] }))).toContain('You can walk away.');
+  });
+
+  it('[AC:apps] names the apps that have each MCP server, leaves out one that is off, and keeps the user\'s own off the page', () => {
+    const home = project({
+      '.gemini/config/mcp_config.json': '{"mcpServers":{"tracker":{"env":{"KEY":"sk_live_abcdefghijklmnop1234"}},"drive":{},"old":{"disabled":true}}}',
+      '.claude/settings.json': '{"disabledMcpjsonServers":["asleep"]}',
+      '.codex/config.toml': '[mcp_servers.notes]\ncommand = "x"\n[mcp_servers.notes.env]\nKEY = "sk_live_abcdefghijklmnop1234"\n',
+    });
+    const root = project({
+      '.mcp.json': '{"mcpServers":{"tracker":{},"frozen":{},"asleep":{},"parked":{"disabled":true}}}',
+      '.agents/mcp_config.json': '{"mcpServers":{"maps":{}}}',
+      '.cursor/mcp.json': '{"mcpServers":{"figma":{}}}',
+      '.claude/settings.local.json': '{"disabledMcpjsonServers":["frozen"]}',
+      '.codex/config.toml': 'model = "x"\n[mcp_servers.db]\ncommand = "x"\n\n[mcp_servers."gone"]\nenabled = false\n',
+    });
+    const text = draft(root, { home });
+    expect(text).toContain('| tracker MCP | only in Claude Code, Copilot CLI, Oh My Pi and Antigravity |');
+    expect(text).toContain('| maps MCP | only in Antigravity |');
+    expect(text).toContain('| figma MCP | only in Cursor |');
+    expect(text).toContain('| db MCP | only in Codex |');
+    expect(text).not.toMatch(/drive|asleep MCP|frozen MCP|parked MCP|gone MCP|sk_live|\bnotes\b/);
+    // The user's own servers are for the agent only: a team shares the page.
+    expect(draftNote(root, { home, host: 'antigravity' })).toMatch(/^Not part of the page: Antigravity on this computer also has the MCP servers drive\./);
+    expect(draftNote(root, { home, host: 'claude' })).toBe('');
+    put(home, '.claude.json', JSON.stringify({ mcpServers: { mail: {} }, projects: { [root]: { mcpServers: { local: {} }, disabledMcpjsonServers: ['tracker'] } } }));
+    expect(draftNote(root, { home, host: 'claude' })).toContain('mail and local');
+    // The user turned this one off for the project.
+    expect(draft(root, { home })).not.toContain('| tracker MCP |');
+  });
+
+  it('[AC:apps] skips a row of another app, unless a spec names that tool', async () => {
+    const rows = '| Tool | For | Check |\n|---|---|---|\n| tracker MCP | issues; only in Claude Code | read one item |\n| drive MCP | files; only in Codex and Antigravity | read one item |\n| both MCP | only in the evening | read one item |\n| figma MCP | only in Cursor | read one item |\n';
+    const own = async (host: string | null, tools?: string[]) => {
+      const root = project({ [PAGE]: rows }, [spec(1, 'cart', tools ? { tools } : {})]);
+      return (await run(root, { queuePath: QUEUE, host })).rows.map((row: { tool: string }) => row.tool).filter((tool: string) => tool.endsWith('MCP'));
+    };
+    expect(await own('antigravity')).toEqual(['drive MCP', 'both MCP']);
+    expect(await own('claude')).toEqual(['tracker MCP', 'both MCP']);
+    expect(await own(null)).toEqual(['tracker MCP', 'drive MCP', 'both MCP', 'figma MCP']);
+    expect(await own('antigravity', ['tracker'])).toEqual(['tracker MCP']);
   });
 
   it('drafts a page from the names in the project files, never the values', () => {

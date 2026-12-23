@@ -89,7 +89,7 @@ Show each page where the person works, and always say its path or link.
 `node .joycraft/runtime/artifacts/cli.mjs pages` prints where pages go;
 `pages --set claude|local` records the person's choice.
 
-1. **Claude with an artifact tool, `pages` is `claude` (default).** Run `build`
+1. **Claude with an artifact tool, `pages` is `claude` (its default; `local` in other apps).** Run `build`
    with `--mode claude` and `--out .joycraft/local/artifacts/<name>.html`,
    publish that file with the artifact tool, and give the link. A page with
    decisions declares the `db`, `user` and `comments` (`{}`) capabilities.
