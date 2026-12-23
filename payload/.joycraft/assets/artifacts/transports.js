@@ -179,6 +179,9 @@
     return /sign.?in|unauth|permission|forbidden|not.?available|unsupported/i.test(String(error && error.message || error));
   }
 
+  var SEND_ANY = 'Saved. If nothing happens, send any message.';
+  var WAKE_TEXT = 'The answers on this page are saved. Import them from the page storage into the brief, then go on.';
+
   function claude(model, options) {
     validateModel(model);
     options = options || {};
@@ -200,6 +203,27 @@
         return db;
       } catch (_) { usingFallback = true; return null; }
     }
+    // A comment sent to Claude wakes the chat that published this page. It holds no answer:
+    // Claude reads the saved answers from the page's storage. Anything that goes wrong here
+    // leaves the answers saved and asks the person for one message.
+    var commentsPromise, wakeThread;
+    function comments() {
+      if (!commentsPromise) commentsPromise = Promise.resolve().then(function () { return host && typeof host.use === 'function' ? host.use('comments') : null; }).catch(function () { return null; });
+      return commentsPromise;
+    }
+    function within(promise, ms) {
+      return Promise.race([promise, new Promise(function (accept) { setTimeout(function () { accept(null); }, ms); })]);
+    }
+    async function wake() {
+      try {
+        var api = await within(comments(), 2000);
+        if (!api || typeof api.sendToClaude !== 'function' || await api.canSendToClaude() !== 'available') return SEND_ANY;
+        var target = wakeThread ? { threadId: wakeThread } : { anchor: await api.anchorFor(options.element || global.document.getElementById('artifact')) };
+        var sent = await api.sendToClaude(Object.assign(target, { text: WAKE_TEXT }));
+        wakeThread = sent && sent.threadId;
+        return 'Saved, and Claude was told. If nothing happens, send any message.';
+      } catch (_) { return SEND_ANY; }
+    }
     async function fallbackResult() { usingFallback = true; return fallback.load(); }
     function fromSnapshot(snapshot, id) {
       if (!snapshot) return [];
@@ -219,6 +243,7 @@
 
     return {
       load: async function () {
+        comments();
         var db = await database();
         if (!db) return fallbackResult();
         try { return result(model, await readAll(db), true, 'Responses load from Claude artifact storage. They do not update the brief.', 'claude'); }
@@ -242,7 +267,12 @@
             fail('Saved ' + saved + ' of ' + submitted.length + '; refresh to see stored answers. ' + (error && error.message ? error.message : 'Claude storage failed.'));
           }
         }
-        return result(model, await readAll(db), true, 'Saved in Claude artifact storage. This does not update the brief.', 'claude');
+        var stored = await readAll(db);
+        var left = model.questions.filter(function (question) { return question.status === 'open' && !stored.some(function (answer) { return answer.id === question.id; }); }).length;
+        var done = result(model, stored, true, left ? 'Saved. ' + left + (left === 1 ? ' question is' : ' questions are') + ' still open.' : SEND_ANY, 'claude');
+        // The save is complete here. The page shows it at once and adds how the wake-up went.
+        if (!left) done.followUp = wake();
+        return done;
       },
       exportResponses: function (responses) { return envelope(model, responses); }
     };

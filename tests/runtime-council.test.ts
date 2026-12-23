@@ -65,7 +65,7 @@ describe('council config', () => {
   it('is off by default and parses members, stages, escalation and tournament', async () => {
     const { readConfig } = await import(configPath);
     expect(readConfig(project(''))?.council).toEqual({ members: [], stages: { spec: 'off', code: 'off', ui: 'off' }, escalateAfterFailures: 2,
-      tournament: { contestants: 3, bracket: 'single', judge: 'council-then-user' }, limits: { maxMembers: 5, timeout: 900, packetKB: 1024 } });
+      tournament: { contestants: 3, bracket: 'single', judge: 'council-then-user' }, saved: {}, limits: { maxMembers: 5, timeout: 900, packetKB: 1024 } });
     const council = readConfig(project()).council;
     expect(council.members).toEqual([{ host: 'claude', model: 'claude-opus-5-5' }, { host: 'codex' }, { host: 'agy' }]);
     expect(council.stages).toEqual({ spec: 'always', code: 'high-risk', ui: 'off' });
@@ -97,6 +97,77 @@ describe('council config', () => {
   it('turns escalation off with 0 or off', async () => {
     const { readConfig } = await import(configPath);
     expect(readConfig(project('council:\n  members:\n    - codex\n  escalateAfterFailures: off\n')).council.escalateAfterFailures).toBe(0);
+  });
+});
+
+describe('saved councils', () => {
+  const SAVED = `${COUNCIL_YAML}  saved:
+    release-panel:
+      about: Three reviewers look for what breaks
+      stage: code
+      question: Find what fails for a person who updates.
+      members:
+        - codex
+        - host: claude
+          model: claude-opus-5-6
+          effort: high
+          name: skeptic
+    ui-cup:
+      stage: ui
+      contestants: 5
+      bracket: single
+      judge: user
+`;
+  const setup = (yaml = SAVED) => { const root = project(yaml); put(join(root, 'fresh.ts'), 'export {};\n'); return root; };
+
+  it('[AC:saved-council] reads them, and lists each with a readable line per member', async () => {
+    const { savedCouncils } = await import(councilPath);
+    expect(savedCouncils(setup())).toEqual({ councils: [
+      { name: 'release-panel', stage: 'code', about: 'Three reviewers look for what breaks', question: 'Find what fails for a person who updates.', members: ['codex', 'skeptic, claude-opus-5-6, high effort'] },
+      { name: 'ui-cup', stage: 'ui', contestants: 5, bracket: 'single', judge: 'user', members: ['claude-claude-opus-5-5, claude-opus-5-5', 'codex', 'agy'] },
+    ] });
+    const listed = spawnSync(process.execPath, [councilPath, 'saved'], { cwd: project(''), encoding: 'utf8' });
+    expect([listed.status, JSON.parse(listed.stdout)]).toEqual([0, { councils: [] }]);
+  });
+
+  it.each([
+    ['    a b: x\n', /council\.saved|line/],
+    ['    one:\n      about: x\n', /council\.saved\.one\.stage must be one of spec, code, ui, build/],
+    ['    one:\n      stage: code\n      rounds: 2\n', /unknown setting council\.saved\.one\.rounds/],
+    ['    one:\n      stage: ui\n      contestants: 9\n', /council\.saved\.one\.contestants must be a whole number/],
+    ['    one:\n      stage: code\n      members:\n        - grok\n', /council\.saved\.one\.members item 1\.host must be one of/],
+  ])('[AC:saved-council] refuses %j and names the setting', async (body, message) => {
+    const { readConfig } = await import(configPath);
+    expect(() => readConfig(project(`${COUNCIL_YAML}  saved:\n${body}`))).toThrow(message);
+  });
+
+  it('[AC:saved-council] needs a member somewhere, except to build', async () => {
+    const { readConfig } = await import(configPath);
+    expect(() => readConfig(project('council:\n  saved:\n    one:\n      stage: code\n'))).toThrow(/council\.saved\.one has no members/);
+    expect(readConfig(project('council:\n  saved:\n    one:\n      stage: build\n')).council.saved).toEqual({ one: { stage: 'build' } });
+  });
+
+  it('[AC:saved-council] prepare uses the saved values, a flag wins, and both questions reach the members', async () => {
+    const { prepare } = await import(councilPath);
+    const root = setup();
+    const env = { PATH: fakeBin() };
+    const run = (more: object) => prepare({ root, files: ['src/store.ts'], host: 'claude', env, ...darwin, ...more });
+    const saved = run({ saved: 'release-panel', question: 'This time only the installer.' });
+    expect([saved.stage, saved.members.map((member: any) => [member.name, member.runAs])]).toEqual(['code', [['codex', 'cli'], ['skeptic', 'subagent']]]);
+    const task = readFileSync(join(root, saved.runDir, 'TASK.md'), 'utf8');
+    expect(task).toContain('Find what fails for a person who updates.');
+    expect(task).toContain('This time only the installer.');
+    const cup = run({ saved: 'ui-cup', contestants: '3', bracket: undefined, members: [], contestantArgs: ['A=src'] });
+    expect(JSON.parse(readFileSync(join(root, cup.runDir, 'run.json'), 'utf8')).tournament).toEqual({ contestants: 3, bracket: 'single', judge: 'user' });
+    expect(run({ saved: 'release-panel', members: ['skeptic'] }).members.length).toBe(1);
+    expect(() => run({ saved: 'nope' })).toThrow('No saved council nope; saved councils: release-panel, ui-cup');
+    const cli = spawnSync(process.execPath, [councilPath, 'prepare', '--saved', 'release-panel', '--host', 'claude', '--members', 'skeptic', '--files', 'src/store.ts'], { cwd: root, encoding: 'utf8' });
+    expect(JSON.parse(cli.stdout).stage, cli.stderr).toBe('code');
+  });
+
+  it('[AC:saved-council] council.md says when to save one and how to start it', () => {
+    const page = readFileSync(join(runtimeDir, '../references/council.md'), 'utf8');
+    for (const word of ['council.saved', '--saved <name>', 'save this panel']) expect(page).toContain(word);
   });
 });
 

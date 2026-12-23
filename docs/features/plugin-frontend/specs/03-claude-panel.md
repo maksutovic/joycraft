@@ -13,7 +13,8 @@ Parent: [brief](../brief.md#goals), goals 1 to 3. Decisions `first-build`,
   `joycraft` with source `./plugins/claude`, and `claude plugin validate` accepts
   both. Check: the command, and a test of names and paths.
 - `/joycraft` opens the panel. The agent can open it too: `ask_decisions` with a
-  brief waits for the answers, and `open_panel` shows a tab.
+  brief waits for the answers, and `open_panel` shows a tab. Check: each of the
+  three opens the pane.
 - **Questions tab.** One question at a time with context, options, the suggested
   one, example and trade-off, "Something else" and a note. Each answer saves at
   once. "Later" keeps what is saved. Check: answer one of two, press Later; one

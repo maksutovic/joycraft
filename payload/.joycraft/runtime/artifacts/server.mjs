@@ -1,11 +1,13 @@
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
-import { loadArtifact, localState, saveLocal } from './model.mjs';
+import { setTimeout as pause } from 'node:timers/promises';
+import { loadArtifact, localState, openOnPage, saveLocal } from './model.mjs';
 import { renderArtifact } from './render.mjs';
 
-export async function startArtifact({ root = process.cwd(), brief, view, docs, theme, port = 0 }) {
+export async function startArtifact({ root = process.cwd(), brief, view, docs, theme, wait = false, port = 0 }) {
   const args = { root, brief, view, docs, theme };
   await loadArtifact(args);
+  let lastRequest = 0;
   const token = randomBytes(24).toString('hex');
   let url;
   // A save against an older brief or view is a source conflict: say so, with the
@@ -20,6 +22,7 @@ export async function startArtifact({ root = process.cwd(), brief, view, docs, t
     return { error: error.message };
   };
   const server = createServer(async (request, response) => {
+    lastRequest = Date.now();
     const send = (status, data, type = 'application/json') => {
       response.writeHead(status, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' });
       response.end(type === 'application/json' ? JSON.stringify(data) : data);
@@ -33,7 +36,7 @@ export async function startArtifact({ root = process.cwd(), brief, view, docs, t
       }
       // A page of documents only has no answers to load or save.
       if (!brief) return send(404, { error: 'Not found' });
-      if (request.method === 'GET' && path === '/state') return send(200, localState((await loadArtifact(args)).model));
+      if (request.method === 'GET' && path === '/state') return send(200, localState((await loadArtifact(args)).model, { wait }));
       if (request.method === 'POST' && path === '/answers') {
         if (request.headers.origin !== url || request.headers['x-artifact-token'] !== token) return send(403, { error: 'Invalid origin or token' });
         if (!/^application\/json(?:;|$)/i.test(request.headers['content-type'] ?? '')) return send(415, { error: 'Send application/json' });
@@ -43,7 +46,7 @@ export async function startArtifact({ root = process.cwd(), brief, view, docs, t
           if (Buffer.byteLength(body) > 500_000) return send(413, { error: 'Answer request too large' });
         }
         const answerRequest = JSON.parse(body);
-        try { return send(200, await saveLocal({ ...args, request: answerRequest })); }
+        try { return send(200, await saveLocal({ ...args, wait, request: answerRequest })); }
         catch (error) { return send(409, await conflictBody(error, answerRequest)); }
       }
       return send(404, { error: 'Not found' });
@@ -51,5 +54,15 @@ export async function startArtifact({ root = process.cwd(), brief, view, docs, t
   });
   await new Promise((accept, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', accept); });
   url = `http://127.0.0.1:${server.address().port}`;
-  return { server, url, close: () => new Promise((accept, reject) => server.close(error => error ? reject(error) : accept())) };
+  /** Resolve when the page has no open question left, however it was answered. The page reads its
+   * saved answers back after a save, so give that a quiet moment before the caller closes it. */
+  const answered = async ({ every = 400, quiet = 1200 } = {}) => {
+    for (;;) {
+      // A brief that is being written, or broken for a moment, is not an answer: look again.
+      const model = await loadArtifact(args).then(loaded => loaded.model, () => null);
+      if (model && !openOnPage(model).length && Date.now() - lastRequest >= quiet) return model;
+      await pause(every);
+    }
+  };
+  return { server, url, answered, close: () => new Promise((accept, reject) => server.close(error => error ? reject(error) : accept())) };
 }

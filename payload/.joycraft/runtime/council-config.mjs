@@ -20,11 +20,13 @@ export const councilDefaults = Object.freeze({
   stages: Object.freeze({ spec: 'off', code: 'off', ui: 'off' }),
   escalateAfterFailures: 2,
   tournament: Object.freeze({ contestants: 3, bracket: 'single', judge: 'council-then-user' }),
+  saved: Object.freeze({}),
   limits: Object.freeze({ maxMembers: 5, timeout: 900, packetKB: 1024 }),
 });
 
 const file = 'joycraft.yaml';
-const keys = ['members', 'stages', 'escalateAfterFailures', 'tournament', 'limits'];
+const keys = ['members', 'stages', 'escalateAfterFailures', 'tournament', 'saved', 'limits'];
+const savedKeys = ['about', 'stage', 'question', 'members', 'contestants', 'bracket', 'judge'];
 const has = (object, key) => Object.hasOwn(object ?? {}, key);
 
 function wholeNumber(value, label, min, max) {
@@ -39,6 +41,52 @@ function oneOf(value, list, label) {
 
 /** A member's unique name: its host, or host-model when the same host sits twice. */
 export const memberName = member => member.name ?? (member.model ? `${member.host}-${member.model}` : member.host).replace(/[^\w.-]+/g, '-');
+
+/** A list of members. In a saved council a word can name a member of council.members. */
+function readMembers(parsed, label, maxMembers, known = []) {
+  requireValue(Array.isArray(parsed), `${file}: ${label} must be a list; each item has host and an optional model and effort`);
+  const names = new Set();
+  const members = parsed.map((entry, index) => {
+    const item = `${label} item ${index + 1}`;
+    const saved = typeof entry === 'string' && (known.find(member => memberName(member) === entry) ?? known.find(member => member.host === hostName(entry)));
+    const member = saved || (typeof entry === 'string' ? { host: entry } : entry);
+    requireValue(isObject(member), `${file}: ${item} must be a host name or a map with host and model`);
+    for (const key of Object.keys(member)) requireValue(['host', 'model', 'effort', 'name'].includes(key), `${file}: unknown setting ${item}.${key}; use host, model, effort and name`);
+    const host = oneOf(hostName(member.host), councilHosts, `${item}.host`);
+    if (member.effort != null) oneOf(member.effort, efforts, `${item}.effort`);
+    requireValue(member.model == null || (typeof member.model === 'string' && /^\w[\w./:@-]*$/.test(member.model)), `${file}: ${item}.model must be a model id with no spaces, not ${JSON.stringify(member.model)}`);
+    requireValue(member.name == null || (typeof member.name === 'string' && /^\w[\w.-]{0,39}$/.test(member.name)), `${file}: ${item}.name may use only letters, digits, dot, dash and underscore, and starts with a letter or digit`);
+    const clean = { host, ...(member.model ? { model: member.model } : {}), ...(member.effort ? { effort: member.effort } : {}), ...(member.name ? { name: member.name } : {}) };
+    const name = memberName(clean);
+    requireValue(!names.has(name), `${file}: ${label} has ${name} twice; give one a different model or a name`);
+    names.add(name);
+    return clean;
+  });
+  requireValue(members.length <= maxMembers, `${file}: ${label} has ${members.length} members; council.limits.maxMembers is ${maxMembers}`);
+  return members;
+}
+
+/** council.saved: councils that the person starts again by name. */
+function readSaved(parsed, council) {
+  requireValue(isObject(parsed), `${file}: council.saved must be a map of names`);
+  return Object.fromEntries(Object.entries(parsed).map(([name, entry]) => {
+    const label = `council.saved.${name}`;
+    requireValue(/^[a-z0-9][\w-]{0,39}$/i.test(name), `${file}: ${label}: a name has only letters, digits, dash and underscore`);
+    requireValue(isObject(entry), `${file}: ${label} must be a map with stage`);
+    for (const key of Object.keys(entry)) requireValue(savedKeys.includes(key), `${file}: unknown setting ${label}.${key}; use ${savedKeys.join(', ')}`);
+    const saved = { stage: oneOf(entry.stage, [...stageNames, 'build'], `${label}.stage`) };
+    for (const key of ['about', 'question']) if (entry[key] != null) {
+      requireValue(typeof entry[key] === 'string' && entry[key].trim(), `${file}: ${label}.${key} must be text`);
+      saved[key] = entry[key].trim();
+    }
+    if (entry.members != null) saved.members = readMembers(entry.members, `${label}.members`, council.limits.maxMembers, council.members);
+    requireValue(saved.stage === 'build' || (saved.members ?? council.members).length > 0, `${file}: ${label} has no members; add them there or under council.members`);
+    if (entry.contestants != null) saved.contestants = wholeNumber(entry.contestants, `${label}.contestants`, 2, 8);
+    if (entry.bracket != null) saved.bracket = oneOf(entry.bracket, brackets, `${label}.bracket`);
+    if (entry.judge != null) saved.judge = oneOf(entry.judge, judges, `${label}.judge`);
+    return [name, saved];
+  }));
+}
 
 /** Validate the parsed `council:` map and fill defaults. Every error names the setting. */
 export function readCouncil(parsed) {
@@ -55,26 +103,8 @@ export function readCouncil(parsed) {
     if (has(parsed.limits, 'packetKB')) council.limits.packetKB = wholeNumber(parsed.limits.packetKB, 'council.limits.packetKB', 16, 16384);
   }
 
-  if (has(parsed, 'members') && parsed.members != null) {
-    requireValue(Array.isArray(parsed.members), `${file}: council.members must be a list; each item has host and an optional model and effort`);
-    const names = new Set();
-    council.members = parsed.members.map((entry, index) => {
-      const label = `council.members item ${index + 1}`;
-      const member = typeof entry === 'string' ? { host: entry } : entry;
-      requireValue(isObject(member), `${file}: ${label} must be a host name or a map with host and model`);
-      for (const key of Object.keys(member)) requireValue(['host', 'model', 'effort', 'name'].includes(key), `${file}: unknown setting ${label}.${key}; use host, model, effort and name`);
-      const host = oneOf(hostName(member.host), councilHosts, `${label}.host`);
-      if (member.effort != null) oneOf(member.effort, efforts, `${label}.effort`);
-      requireValue(member.model == null || (typeof member.model === 'string' && /^\w[\w./:@-]*$/.test(member.model)), `${file}: ${label}.model must be a model id with no spaces, not ${JSON.stringify(member.model)}`);
-      requireValue(member.name == null || (typeof member.name === 'string' && /^\w[\w.-]{0,39}$/.test(member.name)), `${file}: ${label}.name may use only letters, digits, dot, dash and underscore, and starts with a letter or digit`);
-      const clean = { host, ...(member.model ? { model: member.model } : {}), ...(member.effort ? { effort: member.effort } : {}), ...(member.name ? { name: member.name } : {}) };
-      const name = memberName(clean);
-      requireValue(!names.has(name), `${file}: council.members has ${name} twice; give one a different model or a name`);
-      names.add(name);
-      return clean;
-    });
-    requireValue(council.members.length <= council.limits.maxMembers, `${file}: council.members has ${council.members.length} members; council.limits.maxMembers is ${council.limits.maxMembers}`);
-  }
+  if (parsed.members != null) council.members = readMembers(parsed.members, 'council.members', council.limits.maxMembers);
+  if (parsed.saved != null) council.saved = readSaved(parsed.saved, council);
 
   if (parsed.stages != null) {
     requireValue(isObject(parsed.stages), `${file}: council.stages must be a map of spec, code and ui`);

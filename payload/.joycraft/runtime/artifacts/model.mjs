@@ -1,11 +1,11 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { lstat, mkdir, open, readFile, realpath, rename, unlink } from 'node:fs/promises';
+import { lstat, mkdir, open, readdir, readFile, realpath, rename, unlink } from 'node:fs/promises';
 import { dirname, extname, join, resolve, sep } from 'node:path';
-import { questionsFromBrief, saveAnswers } from './decisions.mjs';
+import { questionsFromBrief, readBrief, saveAnswers } from './decisions.mjs';
 import { artifactTheme, checkedTheme, artifactColors } from './preferences.mjs';
 import { renderDocument } from './document.mjs';
-import { requireWritable } from '../config.mjs';
+import { requireWritable, workPaths } from '../config.mjs';
 
 const hash = value => createHash('sha256').update(value).digest('hex');
 const string = value => typeof value === 'string' && value.trim().length > 0;
@@ -143,8 +143,40 @@ export async function loadArtifact({ root = process.cwd(), brief, view, docs = [
   return { model: { schemaVersion: 1, artifactId, title: definition.title, summary: definition.summary ?? '', theme, ...(colors ? { colors } : {}), source: { path: brief, revision, viewRevision }, ...(documents.length ? { documents } : {}), questions, comparisons, reviews, mode }, text };
 }
 
-export function localState({ documents, ...model }) {
-  return { model, responses: model.questions.filter(q => q.answer !== null).map(q => ({ id: q.id, answer: q.answer, ...(q.note === undefined ? {} : { note: q.note }) })), writable: true, storage: 'brief', message: 'Answers save directly to your brief.' };
+/** The open questions of one brief, read without the settled ones: an old decision with no options hides nothing. */
+export async function openQuestions(root, brief) {
+  const text = (await readProjectFile(root, brief)).toString('utf8');
+  const { revision, decisions } = readBrief(text);
+  const ids = decisions.filter(decision => decision.status === 'open').map(decision => decision.id);
+  return { brief, revision, questions: ids.length ? questionsFromBrief(text, ids).questions : [] };
+}
+
+/** Every feature brief with open questions, and each one that cannot be read. */
+export async function openBriefs(root) {
+  const { features } = workPaths(root);
+  const folders = await readdir(join(root, features), { withFileTypes: true }).catch(error => { if (error.code === 'ENOENT') return []; throw error; });
+  const briefs = [], problems = [];
+  for (const { name } of folders.filter(entry => entry.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
+    const brief = `${features}/${name}/brief.md`;
+    if (!existsSync(join(root, brief))) continue;
+    try { const found = await openQuestions(root, brief); if (found.questions.length) briefs.push(found); }
+    catch (error) { problems.push({ brief, problem: error.message }); }
+  }
+  return { briefs, problems };
+}
+
+/** Save the person's answers and return what is still open. */
+export async function answerBrief({ root = process.cwd(), brief, request, allowChange = false }) {
+  const text = (await readProjectFile(root, brief)).toString('utf8');
+  await replaceBrief(root, brief, text, saveAnswers(text, request, { allowChange }));
+  return openQuestions(root, brief);
+}
+
+/** The open questions that this page shows. */
+export const openOnPage = model => model.questions.filter(question => question.status === 'open');
+
+export function localState({ documents, ...model }, { wait = false } = {}) {
+  return { model, responses: model.questions.filter(q => q.answer !== null).map(q => ({ id: q.id, answer: q.answer, ...(q.note === undefined ? {} : { note: q.note }) })), writable: true, storage: 'brief', message: wait && !openOnPage(model).length ? 'Saved. The agent goes on, and you can close this page. If nothing happens, send any message.' : 'Answers save directly to your brief.' };
 }
 
 export function validateEnvelope(envelope, model) {
@@ -192,14 +224,14 @@ export async function persistResponses({ root = process.cwd(), brief, view, enve
   return { applied: apply, changed: updated !== text, source: model.source, answers: request.answers };
 }
 
-export async function saveLocal({ root = process.cwd(), brief, view, docs, theme, request }) {
+export async function saveLocal({ root = process.cwd(), brief, view, docs, theme, wait, request }) {
   const { model, text } = await loadArtifact({ root, brief, view, docs, theme });
   if (request?.viewRevision !== model.source.viewRevision) throw new Error('Artifact view changed. Refresh the screenshots and questions before saving.');
   if (!request || !Array.isArray(request.answers) || request.answers.some(answer => !model.questions.some(q => q.id === answer?.id))) throw new Error('Responses must name only decisions displayed in this artifact');
   // The served page is the person's own: only here can an explicit change replace a saved answer.
   const updated = saveAnswers(text, request, { allowChange: true });
   await replaceBrief(root, brief, text, updated);
-  return localState((await loadArtifact({ root, brief, view, docs, theme })).model);
+  return localState((await loadArtifact({ root, brief, view, docs, theme })).model, { wait });
 }
 
 export async function writeArtifact({ root = process.cwd(), path, html }) {

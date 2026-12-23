@@ -13,7 +13,7 @@ Parent: [brief](../brief.md#goals), goal 1. Decisions `first-build` and
   revision and those questions. `--brief <path>` limits it to one brief. A brief
   that cannot be read is listed with its problem and does not hide the others.
   Check: two briefs, one broken, gives one brief with questions and one problem.
-- `cli.mjs answer --brief <path>` reads `{revision, viewRevision, answers}` on
+- `cli.mjs answer --brief <path>` reads `{revision, answers}` on
   stdin, saves to the brief and prints what is still open with the new revision.
   Check: one of two questions answered prints the other one, and the brief on
   disk holds the first answer and its note.

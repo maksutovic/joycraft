@@ -55,7 +55,8 @@ const usage = `Usage: node .joycraft/runtime/council.mjs <command>
   detect [--host <current host>]                       installed model CLIs, isolation, consent
   check --stage spec|code|ui [--queue <q>] [--spec <id>] [--paths a,b] [--new-screen]
   escalate --queue <q> --spec <id>                     run the council after N failed reviews?
-  prepare --stage spec|code|ui|build [--queue <q>] [--spec <id>] [--files a,b] [--rules a,b]
+  saved                                                the councils saved in joycraft.yaml
+  prepare --saved <name> | --stage spec|code|ui|build [--queue <q>] [--spec <id>] [--files a,b] [--rules a,b]
           [--diff <base>] [--contestant <id>=<path>]... [--contestants N] [--bracket single|round-robin]
           [--judge council-then-user|user|council] [--members a,b] [--host <current host>] [--question <text>]
   consent --yes --run <id>                             record the user's yes to the vendors of this run
@@ -518,11 +519,33 @@ export function planLine(member) {
   return `${member.name}: a subagent of the agent you are in, ${member.fallback ? 'model chosen by that agent' : model}. The project files in the packet go to that agent's own model provider.${member.fallback ? ` Stand-in: ${member.fallback}.` : ''}`;
 }
 
-export function prepare({ root = process.cwd(), stage, queuePath, specId, files = [], rules = [], diffBase, contestantArgs = [], contestants, bracket, judge, members: wanted = [], host, question, env = process.env, platform = process.platform, exists = existsSync, probe, scratchRoot = tmpdir(), now = stamp() }) {
+/** One line that a person reads: who a member is, with no claim about how it will run. */
+const seat = member => [memberName(member), member.model, member.effort && `${member.effort} effort`].filter((part, index, parts) => part && parts.indexOf(part) === index).join(', ');
+
+/** The councils the person saved under council.saved, for a screen that starts one. */
+export function savedCouncils(root = process.cwd()) {
+  const { council } = readConfig(root);
+  return { councils: Object.entries(council.saved).map(([name, saved]) => ({ name, ...saved, members: (saved.members ?? council.members).map(seat) })) };
+}
+
+/** The options of one run with a saved council: a flag of this run wins, and both questions reach the members. */
+function withSaved(root, { saved: name, ...options }) {
+  if (name == null) return options;
+  const { council } = readConfig(root);
+  const saved = Object.hasOwn(council.saved, name) ? council.saved[name] : null;
+  requireValue(saved, `No saved council ${name}; saved councils: ${Object.keys(council.saved).join(', ') || 'none'}`);
+  const { members, question, about: _about, ...rest } = saved;
+  const given = Object.fromEntries(Object.entries(options).filter(([, value]) => value != null));
+  return { ...rest, ...given, question: [question, options.question].filter(Boolean).join('\n\n') || undefined, ...(members ? { savedMembers: members } : {}) };
+}
+
+export const prepare = (options = {}) => prepareRun(withSaved(options.root ?? process.cwd(), options));
+
+function prepareRun({ root = process.cwd(), stage, queuePath, specId, files = [], rules = [], diffBase, contestantArgs = [], contestants, bracket, judge, members: wanted = [], savedMembers, host, question, env = process.env, platform = process.platform, exists = existsSync, probe, scratchRoot = tmpdir(), now = stamp() }) {
   host = hostName(host);
   requireValue(stages.includes(stage), `--stage must be one of ${stages.join(', ')}`);
   const config = readConfig(root);
-  const council = config.council;
+  const council = { ...config.council, ...(savedMembers ? { members: savedMembers } : {}) };
   const tournament = { ...council.tournament, ...(contestants ? { contestants: Number(contestants) } : {}), ...(bracket ? { bracket } : {}), ...(judge ? { judge } : {}) };
   requireValue(Number.isInteger(tournament.contestants) && tournament.contestants >= 2 && tournament.contestants <= 8, '--contestants must be 2 to 8');
   requireValue(['single', 'round-robin'].includes(tournament.bracket), '--bracket must be single or round-robin');
@@ -979,7 +1002,8 @@ export async function main(argv = process.argv.slice(2), root = process.cwd()) {
   if (command === 'detect') result = detect({ root, host: opt('--host') });
   else if (command === 'check') result = stageCheck({ root, stage: opt('--stage'), queuePath: opt('--queue'), specId: opt('--spec'), paths: list(opt('--paths')), newScreen: args.includes('--new-screen') });
   else if (command === 'escalate') { requireValue(opt('--queue') && opt('--spec'), 'escalate needs --queue and --spec'); result = escalation({ root, queuePath: opt('--queue'), specId: opt('--spec') }); }
-  else if (command === 'prepare') result = prepare({ root, stage: opt('--stage'), queuePath: opt('--queue'), specId: opt('--spec'), files: list(opt('--files')), rules: list(opt('--rules')),
+  else if (command === 'saved') result = savedCouncils(root);
+  else if (command === 'prepare') result = prepare({ root, saved: opt('--saved'), stage: opt('--stage'), queuePath: opt('--queue'), specId: opt('--spec'), files: list(opt('--files')), rules: list(opt('--rules')),
     diffBase: opt('--diff'), contestantArgs: parseOption(args, '--contestant', true), contestants: opt('--contestants'), bracket: opt('--bracket'), judge: opt('--judge'),
     members: list(opt('--members')), host: opt('--host'), question: opt('--question') });
   else if (command === 'consent') { requireValue(args.includes('--yes'), 'consent records only the user\'s yes: consent --yes --run <id>'); result = { consent: true, vendors: recordConsent(root, opt('--run')), file: consentFile }; }

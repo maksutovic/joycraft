@@ -2,12 +2,12 @@ import { isMainModule } from '../main.mjs';
 import { existsSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { loadArtifact, persistResponses, readProjectFile, replaceBrief, writeArtifact } from './model.mjs';
+import { answerBrief, loadArtifact, openBriefs, openOnPage, openQuestions, persistResponses, readProjectFile, replaceBrief, writeArtifact } from './model.mjs';
 import { renderArtifact } from './render.mjs';
 import { startArtifact } from './server.mjs';
 import { artifactPages, briefQuestionStyle, effectiveQuestionStyle, parseQuestionStyle, projectQuestionStyle, setArtifactColors, setArtifactPages, setArtifactTheme, setQuestionStyle, withBriefQuestionStyle } from './preferences.mjs';
 
-const usage = 'Use serve [--brief <path> [--view <path>]] [--doc <file.md>]... [--theme light|dark] [--port <n>] [--force-serve] [--json], build [--brief <path> [--view <path>]] [--doc <file.md>]... --out <path> --mode claude|portable [--theme light|dark], import --brief <path> [--view <path>] --responses <path> [--apply], theme --set light|dark, pages [--set claude|local], colors --set <colors.json> | --reset, or questions [--brief <path>] [--set pacing=one-at-a-time|page,surface=chat|artifact | --clear]';
+const usage = 'Use serve [--brief <path> [--view <path>]] [--doc <file.md>]... [--theme light|dark] [--port <n>] [--force-serve] [--json] [--wait], open [--brief <path>], answer --brief <path> [--change] < answers.json, build [--brief <path> [--view <path>]] [--doc <file.md>]... --out <path> --mode claude|portable [--theme light|dark], import --brief <path> [--view <path>] --responses <path> [--apply], theme --set light|dark, pages [--set claude|local], colors --set <colors.json> | --reset, or questions [--brief <path>] [--set pacing=one-at-a-time|page,surface=chat|artifact | --clear]';
 
 /** The signal that no person can open a local page in this run (a one-shot `claude -p`, `codex exec` or CI), or null. */
 export function headlessSignal(env = process.env) {
@@ -29,9 +29,9 @@ function headlessPagePath(root, options) {
 }
 
 export async function main(argv, root = process.cwd(), env = process.env) {
-  if (argv.some(arg => arg === '--help' || arg === '-h')) { console.log(`Usage: node .joycraft/runtime/artifacts/cli.mjs <command>\n${usage}\nserve options: --port <n> listens on that 127.0.0.1 port (default: a free one). --force-serve serves even when the run looks headless (CI, JOYCRAFT_HEADLESS=1, CLAUDE_CODE_SESSION_ATTENDED=0, CODEX_CI=1); a UI host that shows the page uses it. --json prints one JSON line at start: {"url","port"} when it serves, {"file"} when it wrote a page file instead.`); return { help: true }; }
+  if (argv.some(arg => arg === '--help' || arg === '-h')) { console.log(`Usage: node .joycraft/runtime/artifacts/cli.mjs <command>\n${usage}\nserve options: --port <n> listens on that 127.0.0.1 port (default: a free one). --force-serve serves even when the run looks headless (CI, JOYCRAFT_HEADLESS=1, CLAUDE_CODE_SESSION_ATTENDED=0, CODEX_CI=1); a UI host that shows the page uses it. --json prints one JSON line at start: {"url","port"} when it serves, {"file"} when it wrote a page file instead. --wait ends when the page has no open question left, so an agent that runs it in the background goes on then.\nopen prints the open questions of every feature brief. answer saves {"revision","answers":[{"id","answer","note"}]} from stdin; --change also replaces an answer marked "change": true, and only the person's own screen passes it.`); return { help: true }; }
   const [command, ...args] = argv;
-  const flags = command === 'serve' ? ['--brief', '--view', '--doc', '--theme', '--port', '--force-serve', '--json'] : command === 'build' ? ['--brief', '--view', '--doc', '--out', '--mode', '--theme'] : command === 'import' ? ['--brief', '--view', '--responses', '--apply'] : command === 'theme' ? ['--set'] : command === 'pages' ? ['--set'] : command === 'colors' ? ['--set', '--reset'] : command === 'questions' ? ['--brief', '--set', '--clear'] : [];
+  const flags = command === 'serve' ? ['--brief', '--view', '--doc', '--theme', '--port', '--force-serve', '--json', '--wait'] : command === 'open' ? ['--brief'] : command === 'answer' ? ['--brief', '--change'] : command === 'build' ? ['--brief', '--view', '--doc', '--out', '--mode', '--theme'] : command === 'import' ? ['--brief', '--view', '--responses', '--apply'] : command === 'theme' ? ['--set'] : command === 'pages' ? ['--set'] : command === 'colors' ? ['--set', '--reset'] : command === 'questions' ? ['--brief', '--set', '--clear'] : [];
   if (!flags.length) throw new Error(usage);
   const values = {};
   // --doc repeats: each Markdown file is one document on the page, in the order given.
@@ -39,7 +39,7 @@ export async function main(argv, root = process.cwd(), env = process.env) {
   for (let i = 0; i < args.length; i += 1) {
     const flag = args[i];
     if (!flags.includes(flag) || Object.hasOwn(values, flag)) throw new Error(`Unknown or repeated argument: ${flag}`);
-    if (['--apply', '--reset', '--clear', '--force-serve', '--json'].includes(flag)) values[flag] = true;
+    if (['--apply', '--reset', '--clear', '--force-serve', '--json', '--wait', '--change'].includes(flag)) values[flag] = true;
     else {
       if (!args[i + 1] || args[i + 1].startsWith('--')) throw new Error(`Missing value for ${flag}`);
       if (flag === '--doc') docs.push(args[++i]);
@@ -94,12 +94,27 @@ export async function main(argv, root = process.cwd(), env = process.env) {
     console.log(JSON.stringify({ path: '.joycraft/preferences.json', colors: preferences.artifacts.colors ?? 'kit defaults' }, null, 2));
     return preferences;
   }
+  if (command === 'open') {
+    const found = values['--brief'] ? { briefs: [await openQuestions(root, values['--brief'])], problems: [] } : await openBriefs(root);
+    console.log(JSON.stringify(found, null, 2));
+    return found;
+  }
+  if (command === 'answer') {
+    if (!values['--brief']) throw new Error('Supply --brief as a path relative to the project root');
+    let request, text = '';
+    for await (const part of process.stdin) text += part;
+    try { request = JSON.parse(text); } catch { throw new Error('answer reads one JSON object on stdin: {"revision", "answers": [{"id", "answer", "note"}]}'); }
+    const left = await answerBrief({ root, brief: values['--brief'], request, allowChange: values['--change'] === true });
+    console.log(JSON.stringify({ saved: request.answers.map(answer => answer.id), ...left }, null, 2));
+    return left;
+  }
   if (!values['--brief'] && !docs.length) throw new Error(command === 'import' ? 'Supply --brief as a path relative to the project root' : 'Supply --brief or --doc as a path relative to the project root');
   const options = { root, brief: values['--brief'], view: values['--view'], theme: values['--theme'], ...(docs.length ? { docs } : {}) };
   // An image that is not a plain project image file shows as text: name it, so the author can correct the path.
   const imagesNotShown = model => (model.documents ?? []).flatMap(document => document.imagesNotShown ?? []);
   if (command === 'serve') {
-    const json = values['--json'] === true;
+    const json = values['--json'] === true, wait = values['--wait'] === true;
+    if (wait && !options.brief) throw new Error('--wait needs --brief: a page of documents has no question to wait for');
     let port = 0;
     if (values['--port'] !== undefined) {
       port = Number(values['--port']);
@@ -121,14 +136,28 @@ export async function main(argv, root = process.cwd(), env = process.env) {
       else console.log(`No person can open a local page in this run (${signal}), so nothing was served. Page file: ${out}\nGive this path in your final message, never a localhost link.${options.brief ? ` Answers come back with: import --brief ${options.brief} --responses <file>.` : ''}`);
       return { headless: signal, path, out };
     }
-    const server = await startArtifact({ ...options, port });
+    const asked = wait ? openOnPage((await loadArtifact(options)).model).map(question => question.id) : [];
+    if (wait && !asked.length) {
+      console.log(json ? JSON.stringify({ brief: options.brief, answered: [] }) : `No open question on this page: ${options.brief}`);
+      return { answered: [] };
+    }
+    const server = await startArtifact({ ...options, wait, port });
+    // The end of this command wakes the agent. It names the brief and the questions, never an answer.
+    const untilAnswered = async () => {
+      if (!wait) return server;
+      await server.answered();
+      server.server.closeAllConnections();
+      await server.close();
+      console.log(json ? JSON.stringify({ brief: options.brief, answered: asked }) : `Answers saved in ${options.brief}: ${asked.join(', ')}. Read the brief again and go on.`);
+      return { answered: asked };
+    };
     if (json) {
       console.log(JSON.stringify({ url: server.url, port: server.server.address().port }));
-      return server;
+      return untilAnswered();
     }
     const notShown = imagesNotShown((await loadArtifact(options)).model);
     console.log(`Artifact: ${server.url}\n${notShown.length ? `Images shown as text (not a PNG, JPEG, WebP or GIF file in the project, or too large): ${notShown.join(', ')}\n` : ''}${options.brief ? `Answers save directly to ${options.brief}.` : 'This page is read-only: it shows the documents as they are now.'} Stop with Ctrl-C.`);
-    return server;
+    return untilAnswered();
   }
   if (command === 'build') {
     if (!values['--out'] || !['claude', 'portable'].includes(values['--mode'])) throw new Error('Build needs --out <project-relative-path> and --mode claude|portable');

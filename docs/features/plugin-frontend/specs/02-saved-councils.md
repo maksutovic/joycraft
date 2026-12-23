@@ -22,6 +22,7 @@ Parent: [brief](../brief.md#goals), goal 3. Decision `first-build`.
 - A project with no `council.saved` behaves as before. Check: the existing
   council tests pass unchanged except for the default settings value.
 - `council.md` tells the agent to save a council when the person asks to keep one.
+  Check: the page names `council.saved` and `--saved`.
 
 ## Test changes
 
