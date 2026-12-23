@@ -15,7 +15,7 @@ const MAP = { root: "/project", entry: { path: "AGENTS.md", title: "App", words:
   { path: "ctx/gone.md", when: "Never", group: "Records", missing: true, findings: [] }] }
 
 /** The engine beneath the panel: one project in memory, and everything the panel does to the outside. */
-async function setup($: any, on: any, surface: string, more: { state?: object; answers?: object[]; map?: object; isStopped?: boolean } = {}) {
+async function setup($: any, on: any, surface: string, more: { state?: object; answers?: object[]; map?: object; isStopped?: boolean; onAnswer?: () => Promise<void> } = {}) {
   const did = { ran: [] as string[][], saves: [] as any[], prompts: [] as any[], opened: 0 }
   let open = ["storage", "shelf"], revision = 1
   let release: (v: unknown) => void = () => {}
@@ -27,18 +27,19 @@ async function setup($: any, on: any, surface: string, more: { state?: object; a
   on("clock.sleep", () => ({ value: undefined }))
   on("clock.after", () => ({ value: undefined }))
   on("prompt.submit", (_: any, e: any) => { did.prompts.push(e.text); return { value: undefined, text: e.text } })
-  on("process.run", (_: any, e: any) => {
+  on("process.run", async (_: any, e: any) => {
     const args = e.argv.slice(2); did.ran.push(args)
     const brief = () => ({ brief: BRIEF, revision: `r${revision}`, questions: open.map(q) })
     let out: any
     if (args[0] === "state") out = more.state ?? { root: "/project", briefs: open.length ? [brief()] : [], problems: [], councils: [COUNCIL] }
     else if (args[0] === "map") out = more.map ?? MAP
     else if (args[0] === "page") out = { root: "/project", path: args[2], text: "---\nstatus: current\n---\n# Billing\n\nPrices live in one file." }
-    else if (args[0] === "load") out = { root: "/project", ...brief() }
+    else if (args[0] === "load") out = { root: "/project", ...brief(), brief: args[2] }
     else {
+      await more.onAnswer?.()
       const sent = JSON.parse(e.init?.stdin ?? e.stdin); did.saves.push(sent)
       out = more.answers?.shift()
-      if (!out) { revision += 1; open = open.filter(id => id !== sent.answers[0].id); out = { root: "/project", saved: [sent.answers[0].id], ...brief() } }
+      if (!out) { revision += 1; open = open.filter(id => id !== sent.answers[0].id); out = { root: "/project", saved: [sent.answers[0].id], ...brief(), brief: args[2] } }
     }
     return { value: { exitCode: 0, stdout: JSON.stringify(out), stderr: "", isStdoutTruncated: false, isStderrTruncated: false } }
   })
@@ -51,8 +52,9 @@ async function setup($: any, on: any, surface: string, more: { state?: object; a
   const type = async (key: string, text: string) => { await ui.find({ key }); return $.ui.input({ plugin: "joycraft", key, text }) }
   const shows = async (text: RegExp) => Boolean(await ui.find({ type: "Text", text }))
   const command = () => $.command.run({ command: "joycraft", args: "" })
-  const ask = () => $.tool.run({ tool: "mcp__joycraft__ask_decisions", brief: BRIEF })
-  return { did, ui, press, type, shows, command, ask }
+  const ask = (brief = BRIEF) => $.tool.run({ tool: "mcp__joycraft__ask_decisions", brief })
+  const settle = (id: string) => { open = open.filter(x => x !== id); revision += 1 }
+  return { settle, did, ui, press, type, shows, command, ask }
 }
 const tick = () => new Promise(r => setTimeout(r, 40))
 
@@ -137,6 +139,89 @@ test("a brief that changed under the panel saves nothing, shows it again and kee
   await p.press("answer")
   expect(p.did.saves.length).toBe(2)
   expect(await p.shows(/Which shelf/)).toBe(true)
+  await p.ui.unmount()
+})
+
+test("answers that this panel saved are not forgotten when the brief changes", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop")
+  await p.command()
+  await p.press("o-storage-file")
+  await p.press("answer")
+  p.settle("other") // someone else writes to the brief
+  p.did.saves.length = 0
+  await p.command()
+  expect(await p.shows(/Which shelf/)).toBe(true)
+  await p.press("later")
+  expect(p.did.prompts).toEqual([`Answers saved in ${BRIEF}: storage. Still open: shelf. Read the brief again and go on.`])
+  await p.ui.unmount()
+})
+
+test("a save that cannot run says so, and the button comes back", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop", { onAnswer: async () => { throw new Error("no node here") } })
+  await p.command()
+  await p.press("o-storage-file")
+  await p.press("answer")
+  expect(await p.shows(/Not saved\. Joycraft did not run/)).toBe(true)
+  expect(Boolean(await p.ui.find({ key: "answer" }))).toBe(true)
+  await p.ui.unmount()
+})
+
+test("while an answer saves nothing closes, and a new question waits its turn", async ($: any, on: any) => {
+  let go = () => {}
+  const p = await setup($, on, "desktop", { onAnswer: () => new Promise<void>(accept => { go = accept }) })
+  await p.command()
+  await p.press("o-storage-file")
+  const saving = p.press("answer")
+  await tick()
+  expect(Boolean(await p.ui.find({ key: "later" }))).toBe(false)
+  const other = p.ask("joycraft/features/other/brief.md")
+  await tick()
+  expect(await p.shows(/reading · question/)).toBe(true)
+  go()
+  await saving
+  await p.press("o-shelf-file")
+  const last = p.press("answer")
+  await tick(); go(); await last
+  expect(p.did.prompts).toEqual([`Answers saved in ${BRIEF}: storage, shelf. Read the brief again and go on.`])
+  expect(await p.shows(/other · question/)).toBe(true)
+  await p.press("later")
+  expect(((await other) as any).result).toMatch(/closed the panel without an answer/)
+  await p.ui.unmount()
+})
+
+test("a second question for the same brief keeps the pick and the note", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop")
+  await p.command()
+  await p.press("o-storage-file")
+  await p.type("n-storage", "half a thought")
+  const call = p.ask()
+  await tick()
+  await p.press("answer")
+  expect(p.did.saves[0].answers).toEqual([{ id: "storage", answer: "file", note: "half a thought" }])
+  await p.press("later")
+  await call
+  await p.ui.unmount()
+})
+
+test("two calls that wait each get their own result", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop")
+  const first = p.ask()
+  await tick()
+  const second = p.ask("joycraft/features/other/brief.md")
+  await tick()
+  for (const id of ["storage", "shelf"]) { await p.press(`o-${id}-file`); await p.press("answer") }
+  expect(((await second) as any).result).toMatch(/^Answers saved in joycraft\/features\/other\/brief\.md/)
+  expect(await p.shows(/reading · question/)).toBe(true)
+  await p.press("later")
+  expect(((await first) as any).result).toMatch(/closed the panel without an answer/)
+  expect(p.did.prompts).toEqual([])
+  await p.ui.unmount()
+})
+
+test("a brief that cannot be read is named", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop", { state: { root: "/project", briefs: [], councils: [], problems: [{ brief: "joycraft/features/bad/brief.md", problem: "Malformed decisions JSON." }] } })
+  await p.command()
+  expect(await p.shows(/bad\/brief\.md cannot be read.*Malformed decisions JSON/)).toBe(true)
   await p.ui.unmount()
 })
 

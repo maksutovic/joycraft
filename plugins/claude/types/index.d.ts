@@ -8,7 +8,7 @@ export type Sheet = {
   at: number; isWaiting: boolean; isBusy?: boolean; notice?: string
 }
 export type Council = { name: string; about?: string; stage: string; question?: string; members: string[]; contestants?: number; bracket?: string; judge?: string }
-export type Board = { root?: string; councils: Council[]; problem?: string; councilProblem?: string }
+export type Board = { root?: string; councils: Council[]; problem?: string; councilProblem?: string; unread?: { brief: string; problem: string }[] }
 export type Tab = 'questions' | 'councils' | 'map'
 export type Start = { name?: string; words: string; started?: string; notice?: string }
 export type Finding = { check: string; detail: string; line?: number; fix: string }

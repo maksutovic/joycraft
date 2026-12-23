@@ -37,7 +37,7 @@ function bridge(args, input) {
     child.stdout.on('data', part => { out += part; });
     child.stderr.on('data', part => { problem += part; });
     child.on('error', error => accept({ problem: error.message }));
-    child.on('close', () => { try { accept(JSON.parse(out)); } catch { accept({ problem: `Joycraft gave no answer. ${problem.trim().split('\n').at(-1) ?? ''}`.trim() }); } });
+    child.on('close', () => { try { accept(JSON.parse(out)); } catch { accept({ problem: `Joycraft gave no answer. ${problem.trim().split('\n').find(line => /Error/.test(line)) ?? ''}`.trim() }); } });
     child.stdin.on('error', () => {});
     child.stdin.end(input ? JSON.stringify(input) : '');
   });
@@ -45,12 +45,16 @@ function bridge(args, input) {
 
 /** The project of a call: the one it names, else the app's folder, else the last one. */
 async function read(folder) {
-  const from = [folder, ...roots, project].find(Boolean);
-  if (!from) return { briefs: [], councils: [], problem: 'No project is chosen yet. Ask the agent: "open the Joycraft panel for this project".' };
-  if (!isAbsolute(from)) return { briefs: [], councils: [], problem: `Give the project as an absolute path, not ${from}` };
-  const state = await bridge(['state', from]);
-  if (state.root) project = state.root;
-  return { briefs: [], councils: [], ...state };
+  const from = (folder ? [folder] : [...roots, project]).filter(Boolean);
+  if (!from.length) return { briefs: [], councils: [], problem: 'No project is chosen yet. Ask the agent: "open the Joycraft panel for this project".' };
+  if (!isAbsolute(from[0])) return { briefs: [], councils: [], problem: `Give the project as an absolute path, not ${from[0]}` };
+  let first;
+  for (const one of from) {
+    const state = await bridge(['state', one]);
+    first ??= state;
+    if (state.root) { project = state.root; return { briefs: [], councils: [], ...state }; }
+  }
+  return { briefs: [], councils: [], ...first };
 }
 
 const result = (text, data) => ({ content: [{ type: 'text', text }], structuredContent: data });

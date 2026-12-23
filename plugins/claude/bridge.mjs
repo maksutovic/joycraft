@@ -13,7 +13,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 
 const [command, folder, asked] = process.argv.slice(2);
 const OLD = 'This project has an older Joycraft. Ask the agent to update it: "update Joycraft".';
-const NONE = 'No Joycraft in this folder. Is the project in a folder below it? Type /joycraft and its path. Or ask the agent to install Joycraft.';
+const NONE = 'No Joycraft in this folder. Is the project in a folder below it? Open the panel with its path: in Claude, type /joycraft and the path. Or ask the agent to install Joycraft.';
 
 /** The nearest folder at or above `start` that has Joycraft. */
 function projectRoot(start) {
@@ -31,9 +31,11 @@ function joycraft(root, script, args, input = '') {
 }
 
 function main() {
+  if (!existsSync(folder)) return { problem: `There is no folder ${folder}.` };
   // A page is not looked up from its own folder: the project's map decides which pages can be read.
   const file = asked === undefined || command === 'page' ? null : resolve(folder, asked);
   const start = command === 'state' && file ? file : file ? dirname(file) : statSync(folder).isDirectory() ? folder : dirname(folder);
+  if (command === 'state' && !existsSync(start)) return { problem: `There is no folder ${asked} in ${folder}.` };
   const root = projectRoot(start);
   if (!root) return { problem: NONE };
   if (command === 'state') {

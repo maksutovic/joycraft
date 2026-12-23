@@ -106,5 +106,11 @@ describe('the desktop plugin', () => {
     expect((await blank.call('open_panel', { tab: 'map' })).structuredContent).toMatchObject({ root, tab: 'map' });
     const withRoots = await app([root]);
     expect((await withRoots.call('open_panel')).structuredContent.root).toBe(root);
+    // The app's folder is above the project: the project that the agent asked about stays.
+    const above = await app([dirname(root)]);
+    expect((await above.call('open_panel')).content[0].text).toMatch(/^No Joycraft in this folder/);
+    await above.call('ask_decisions', { brief: join(root, BRIEF) });
+    expect((await above.call('open_panel')).structuredContent.root).toBe(root);
+    expect((await above.call('open_panel', { project: join(root, 'typo') })).content[0].text).toMatch(/^There is no folder/);
   });
 });

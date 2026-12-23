@@ -74,8 +74,9 @@ describe('the Claude plugin', () => {
   it('[AC:panel-behavior] the bridge says in plain words what is missing', () => {
     const above = temp();
     expect(bridge(above, ['state', above]).problem).toMatch(/^No Joycraft in this folder/);
-    expect(bridge(above, ['state', above, 'nope']).problem).toMatch(/^No Joycraft in this folder/);
+    expect(bridge(above, ['state', above, 'nope']).problem).toMatch(/^There is no folder nope/);
     const inside = project();
+    expect(bridge(inside, ['state', inside, 'typo']).problem).toMatch(/^There is no folder typo in/);
     expect(bridge(above, ['state', dirname(inside), inside.split('/').at(-1)!]).root).toBe(inside);
     const old = temp();
     put(old, '.joycraft/runtime/artifacts/cli.mjs', "console.error('Artifact stopped: Use serve [--brief <path>], build'); process.exitCode = 1;\n");

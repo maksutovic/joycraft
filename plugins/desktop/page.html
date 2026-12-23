@@ -85,7 +85,7 @@ table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(
   }
 
   // ---------- what is on screen ----------
-  var s = { tab: 'questions', state: null, at: 0, saved: {}, picked: {}, notes: {}, said: '', notice: '', busy: false, council: '', words: '', started: '', map: null, page: null, text: null, pageWords: '', pageSaid: '' };
+  var s = { tab: 'questions', state: null, at: 0, work: {}, said: '', notice: '', busy: false, council: '', words: '', started: '', map: null, page: null, text: null, pageWords: '', pageSaid: '' };
   function show(got) {
     var data = got && got.structuredContent;
     if (!data) data = { briefs: [], councils: [], problem: got && got.content && got.content[0] ? got.content[0].text : 'Nothing to show.' };
@@ -93,10 +93,15 @@ table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(
     if (s.tab === 'map') openMap(); else draw();
   }
   function take(data) {
-    var briefs = (data.briefs || []).slice();
+    var on = sheet(), q = on && on.questions[s.at];
+    var briefs = (data.briefs || []).map(function (b) { return Object.assign({ root: data.root }, b); });
+    // A question that is open in the brief is open here, also when this page had saved it before.
+    briefs.forEach(function (b) { b.questions.forEach(function (x) { delete work(b).saved[x.id]; }); });
     if (data.first) briefs.sort(function (a, b) { return (b.brief === data.first) - (a.brief === data.first); });
-    s.state = { root: data.root, briefs: briefs, councils: data.councils || [], problem: data.problem, councilProblem: data.councilProblem };
-    s.at = 0; s.saved = {}; s.notice = '';
+    s.state = { root: data.root, briefs: briefs, councils: data.councils || [], unread: data.problems || [], problem: data.problem, councilProblem: data.councilProblem };
+    // Stay on the question that the person was looking at.
+    s.at = q && sheet() && isSame(sheet(), on) ? Math.max(0, sheet().questions.findIndex(function (x) { return x.id === q.id; })) : 0;
+    s.notice = '';
   }
   function el(tag, props) {
     var node = document.createElement(tag);
@@ -150,60 +155,72 @@ table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(
 
   // ---------- questions ----------
   function sheet() { return s.state && s.state.briefs[0]; }
-  function wakeText(brief) {
-    var done = Object.keys(s.saved), left = brief.questions.filter(function (q) { return !s.saved[q.id]; }).map(function (q) { return q.id; });
-    // It names the brief and the questions. It never holds an answer or a note: the brief does.
-    return 'Answers saved in ' + s.state.root + '/' + brief.brief + ': ' + done.join(', ') + '.' + (left.length ? ' Still open: ' + left.join(', ') + '.' : '') + ' Read the brief again and go on.';
-  }
+  function isSame(a, b) { return a.root === b.root && a.brief === b.brief; }
+  /** What the person did for one brief: picks, notes and the answers that this page saved. */
+  function work(brief) { var key = brief.root + '/' + brief.brief; return s.work[key] || (s.work[key] = { picked: {}, notes: {}, saved: {} }); }
+  function stillOpen(brief) { return brief.questions.filter(function (q) { return !work(brief).saved[q.id]; }); }
   async function answer() {
-    var brief = sheet(), q = brief.questions[s.at], note = (s.notes[q.id] || '').trim();
+    var brief = sheet(), w = work(brief), q = brief.questions[s.at], note = (w.notes[q.id] || '').trim();
     s.busy = true; s.notice = ''; draw();
-    var got = await tool('panel_answer', { project: s.state.root, brief: brief.brief, revision: brief.revision, answers: [Object.assign({ id: q.id, answer: s.picked[q.id] }, note ? { note: note } : {}, s.saved[q.id] ? { change: true } : {})] });
+    var got = await tool('panel_answer', { project: brief.root, brief: brief.brief, revision: brief.revision, answers: [Object.assign({ id: q.id, answer: w.picked[q.id] }, note ? { note: note } : {}, w.saved[q.id] ? { change: true } : {})] });
     s.busy = false;
     if (got.problem) {
       if (/Brief changed/.test(got.problem)) {
         // Someone else wrote to the brief. Show it as it is now, with the picks kept.
-        var fresh = await tool('panel_state', { project: s.state.root });
-        if (!fresh.problem) { take(Object.assign(fresh, { first: brief.brief })); s.notice = 'Not saved: the brief changed while this was open. This is what is open now. Your picks are kept: press Answer again if you still agree.'; return draw(); }
+        var fresh = await tool('panel_state', { project: brief.root });
+        if (!fresh.problem) {
+          take(Object.assign(fresh, { first: brief.brief }));
+          if (sheet() && isSame(sheet(), brief)) { s.notice = 'Not saved: the brief changed while this was open. This is the question as it is now. Press Answer again if you still agree.'; return draw(); }
+          return finish(brief, 'These questions were answered in another place.', []);
+        }
       }
       s.notice = 'Not saved. ' + got.problem; return draw();
     }
-    brief.revision = got.revision; s.saved[q.id] = true;
-    var open = brief.questions.findIndex(function (x, i) { return i > s.at && !s.saved[x.id]; });
-    if (open < 0) open = brief.questions.findIndex(function (x) { return !s.saved[x.id]; });
-    if (open >= 0) { s.at = open; return draw(); }
-    await finish(brief, 'Saved. The agent goes on. If nothing happens, send any message.');
+    w.saved[q.id] = true;
+    // The agent can show the panel again during a save. Then this brief may be another object now.
+    s.state.briefs.forEach(function (x) { if (isSame(x, brief)) x.revision = got.revision; });
+    var left = stillOpen(brief);
+    if (!left.length) return finish(brief, 'Saved. The agent goes on. If nothing happens, send any message.', left);
+    if (sheet() === brief) { var after = left.find(function (x) { return brief.questions.indexOf(x) > s.at; }) || left[0]; s.at = brief.questions.indexOf(after); }
+    draw();
   }
-  async function finish(brief, words) {
-    var text = wakeText(brief);
-    s.state.briefs.shift(); s.at = 0; s.saved = {}; s.said = words; draw();
-    if (!await tell(text)) { s.said = 'Saved. Send any message, and the agent goes on.'; draw(); }
+  /** Take the brief off the screen and tell the agent what was saved here. */
+  async function finish(brief, words, left) {
+    var saved = Object.keys(work(brief).saved);
+    // It names the brief and the questions. It never holds an answer or a note: the brief does.
+    var text = 'Answers saved in ' + brief.root + '/' + brief.brief + ': ' + saved.join(', ') + '.' + (left.length ? ' Still open: ' + left.map(function (q) { return q.id; }).join(', ') + '.' : '') + ' Read the brief again and go on.';
+    delete s.work[brief.root + '/' + brief.brief];
+    s.state.briefs = s.state.briefs.filter(function (x) { return !isSame(x, brief); });
+    s.at = 0; s.notice = ''; s.said = words; draw();
+    if (saved.length && !await tell(text)) { s.said = 'Saved. Send any message, and the agent goes on.'; draw(); }
   }
   function questions() {
     var brief = sheet(), q = brief && brief.questions[s.at];
-    if (!q) return [head(s.state.problem ? 'No questions to show' : 'Nothing needs you', s.state.problem || s.said || 'When the agent has a question for you, it shows here.')];
-    var picked = s.picked[q.id], isLast = brief.questions.every(function (x) { return x.id === q.id || s.saved[x.id]; });
-    var ready = !s.busy && picked && (picked !== 'custom' || (s.notes[q.id] || '').trim());
+    var unread = s.state.unread.map(function (u) { return el('p', { class: 'warn' }, u.brief + ' cannot be read, so its questions do not show (' + u.problem + '). Ask the agent to repair it.'); });
+    if (!q) return [head(s.state.problem ? 'No questions to show' : unread.length ? 'No other question waits' : 'Nothing needs you', s.state.problem || s.said || 'When the agent has a question for you, it shows here.'), unread];
+    var w = work(brief), picked = w.picked[q.id], isLast = stillOpen(brief).every(function (x) { return x === q; });
+    var ready = !s.busy && picked && (picked !== 'custom' || (w.notes[q.id] || '').trim());
     var options = q.options.filter(function (o) { return o.value !== 'custom'; });
     options.sort(function (a, b) { return Boolean(b.recommended) - Boolean(a.recommended); });
     options.push({ value: 'custom', label: 'Something else', description: 'Say it in your own words in the note.' });
-    var send = button(isLast ? 'Answer and tell the agent' : 'Answer', answer, { class: 'b p', disabled: !ready, 'data-key': 'answer' });
+    var send = button(s.busy ? 'Saving…' : isLast ? 'Answer and tell the agent' : 'Answer', answer, { class: 'b p', disabled: !ready, 'data-key': 'answer' });
     return [
       s.said && el('p', { class: 'm' }, s.said),
       el('div', { class: 'tight' }, el('p', { class: 'm' }, brief.brief.split('/').slice(-2)[0] + ' · question ' + (s.at + 1) + ' of ' + brief.questions.length), el('h1', {}, q.question)),
       q.context && prose(q.context), q.why && prose(q.why),
       el('div', { class: 'stack', role: 'group', 'aria-label': q.question }, options.map(function (o) {
         var on = picked === o.value;
-        return card('o-' + o.value, on, function () { s.picked[q.id] = o.value; draw(); }, o.label, o.recommended && 'Suggested', [
+        return card('o-' + o.value, on, function () { w.picked[q.id] = o.value; draw(); }, o.label, o.recommended && 'Suggested', [
           o.description && el('span', { class: 'm' }, inline(o.description)),
           on && (o.example || o.tradeoff) && el('span', { class: 'ex' }, o.example && el('span', {}, 'Example: ', inline(o.example)), o.tradeoff && el('span', {}, 'But: ', inline(o.tradeoff)))]);
       })),
       q.recommendation && el('p', { class: 'm' }, 'Why the suggested one: ', inline(q.recommendation)),
       q.details && prose(q.details),
-      field('note', picked === 'custom' ? 'What do you want instead?' : 'Add a note', s.notes[q.id], function (value) { s.notes[q.id] = value; if (picked === 'custom') send.disabled = s.busy || !value.trim(); }),
+      field('note', picked === 'custom' ? 'What do you want instead?' : 'Add a note', w.notes[q.id], function (value) { w.notes[q.id] = value; if (picked === 'custom') send.disabled = s.busy || !value.trim(); }),
       s.notice && el('p', { class: 'warn', role: 'alert' }, s.notice),
-      el('div', { class: 'row' }, send, s.at > 0 && button('Back', function () { s.at -= 1; s.notice = ''; draw(); }),
-        Object.keys(s.saved).length > 0 && button('Stop here and tell the agent', function () { finish(brief, 'Saved. The other questions stay open.'); })),
+      el('div', { class: 'row' }, send, s.at > 0 && button('Back', function () { s.at -= 1; s.notice = ''; draw(); }, { disabled: s.busy }),
+        Object.keys(w.saved).length > 0 && button('Stop here and tell the agent', function () { finish(brief, 'Saved. The other questions stay open.', stillOpen(brief)); }, { disabled: s.busy })),
+      unread,
     ];
   }
 
@@ -260,13 +277,13 @@ table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(
     if (!a) return [head('The context map', 'Reading the map and checking its pages…')];
     if (a.problem || !a.entry) return [head('No map to show', a.problem || 'Press Map again.')];
     if (p) {
-      var send = button(s.pageWords.trim() || !p.findings.length ? 'Tell the agent' : 'Ask the agent to check this page', function () { tellPage(p); }, { class: 'b p', 'data-key': 'tell', disabled: !s.pageWords.trim() && !p.findings.length });
+      var send = button(s.pageWords.trim() || !p.findings.length ? 'Tell the agent' : 'Ask the agent to check this page', function () { tellPage(p); }, { class: 'b p', 'data-key': 'tell', disabled: !s.pageWords.trim() && (!p.findings.length || Boolean(s.pageSaid)) });
       return [
         el('div', {}, button('Back to the map', function () { s.page = null; draw(); })),
         el('div', { class: 'tight' }, el('h1', {}, p.title || p.path), el('p', { class: 'm' }, p.path + ' · ' + size(p)), el('p', {}, p === a.entry ? 'Agents read this at the start of every session.' : 'Agents read this when: ' + (p.when || 'the row does not say'))),
         p.findings.length > 0 && el('div', { class: 'warn tight' }, el('h2', {}, 'To check'), el('ul', {}, p.findings.map(function (f) { return el('li', {}, (f.line ? 'Line ' + f.line + ': ' : '') + f.detail); }))),
-        field('page-words', 'Is something wrong or missing? Say it here', s.pageWords, function (value) { s.pageWords = value; send.disabled = !value.trim() && !p.findings.length; send.textContent = value.trim() || !p.findings.length ? 'Tell the agent' : 'Ask the agent to check this page'; }),
-        s.pageSaid ? el('p', { class: 'm' }, s.pageSaid) : el('div', {}, send),
+        field('page-words', 'Is something wrong or missing? Say it here', s.pageWords, function (value) { s.pageWords = value; send.disabled = !value.trim() && (!p.findings.length || Boolean(s.pageSaid)); send.textContent = value.trim() || !p.findings.length ? 'Tell the agent' : 'Ask the agent to check this page'; }),
+        el('div', {}, send), s.pageSaid && el('p', { class: 'm' }, s.pageSaid),
         !p.missing && !p.folder && el('div', { class: 'paper' }, s.text === null ? el('p', { class: 'm' }, 'Reading the page…') : prose(s.text)),
       ];
     }
@@ -283,7 +300,7 @@ table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(
 
   function draw() {
     var held = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : '';
-    var open = s.state ? s.state.briefs.reduce(function (sum, brief, i) { return sum + brief.questions.length - (i ? 0 : Object.keys(s.saved).length); }, 0) : 0;
+    var open = s.state ? s.state.briefs.reduce(function (sum, brief) { return sum + stillOpen(brief).length; }, 0) : 0;
     document.querySelector('nav').replaceChildren.apply(document.querySelector('nav'), [['questions', 'Questions'], ['councils', 'Councils'], ['map', 'Map']].map(function (tab) {
       return el('button', { type: 'button', 'data-key': 'tab-' + tab[0], 'aria-current': s.tab === tab[0] && 'page', onclick: function () { choose(tab[0]); } }, tab[1], tab[0] === 'questions' && open > 0 && el('span', { class: 'n' }, String(open)));
     }));
@@ -297,8 +314,11 @@ table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(
     if (!s.state) return draw();
     if (tab === 'map') return openMap();
     draw();
-    // What the agent changed since: read it again, unless the person is halfway.
-    if (s.state.root && !Object.keys(s.saved).length && !Object.keys(s.picked).length) { var fresh = await tool('panel_state', { project: s.state.root }); if (s.tab === tab && !Object.keys(s.picked).length) { take(fresh); draw(); } }
+    // What the agent changed since: read it again. Picks and notes stay.
+    var root = s.state.root;
+    if (!root || s.busy) return;
+    var fresh = await tool('panel_state', { project: root });
+    if (s.tab === tab && s.state.root === root && !s.busy && !fresh.problem) { var words = s.notice; take(fresh); s.notice = words; draw(); }
   }
 
   draw();

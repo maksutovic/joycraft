@@ -314,9 +314,7 @@
     {
       "id": 5,
       "file": "05-desktop-apps.md",
-      "depends_on": [
-        4
-      ],
+      "depends_on": [],
       "status": "todo",
       "mode": "checkpoint",
       "verification": {
