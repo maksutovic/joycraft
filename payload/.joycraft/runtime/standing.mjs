@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { blankFences, knownUntil, promiseRows, runCommand, tableCells } from './cleanup.mjs';
-import { readConfig } from './config.mjs';
+import { readConfig, readOnlyRoot } from './config.mjs';
 import { checkGates } from './gate.mjs';
 
 // The standing check: one command for CI, before a deploy and at push. It reads the project
@@ -30,7 +30,8 @@ export function openLine(root, today) {
 }
 
 /** The lines under "## Agreed changes" that quote the user. */
-const agreedLines = text => (/^## Agreed changes\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/im.exec(blankFences(text))?.[1] ?? '').split('\n').filter(line => /["“][^"”]+["”]/.test(line));
+const quoted = text => /["“][^"”]+["”]/.test(text);
+const agreedLines = text => (/^## Agreed changes\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/im.exec(blankFences(text))?.[1] ?? '').split('\n').filter(quoted);
 
 // A command that was ever on the page and is not there now was loosened or removed. The page's own
 // history answers that, so a later push hides nothing.
@@ -66,10 +67,10 @@ function compareWith(root, base) {
 // The numbers and exceptions of a check live in the file its command names. So the earlier version of
 // that file runs on today's code. When it fails and today's version passes, the check was loosened, or
 // the screens rightly changed. No script can tell which, so this is named and never stops anything.
-function changedFiles(root, row, commit, timeout) {
+function changedFiles(root, paths, row, commit, timeout) {
   const out = [];
   for (const file of new Set(row.command.split(/[\s"'=;|&()<>]+/).map(word => word.replace(/^\.\//, '')))) {
-    if (!/^[\w@][\w@./-]*\.\w+$/.test(file) || !existsSync(path.join(root, file)) || !statSync(path.join(root, file)).isFile()) continue;
+    if (!/^[\w@][\w@./-]*\.\w+$/.test(file) || !existsSync(path.join(root, file)) || !statSync(path.join(root, file)).isFile() || readOnlyRoot(paths, file, root)) continue;
     const before = git(root, 'show', `${commit}:./${file}`);
     if (before === null || before === read(root, file)) continue;
     const copy = path.posix.join(path.posix.dirname(file), `joycraft-before-${path.posix.basename(file)}`);
@@ -121,9 +122,11 @@ export function standing({ root = process.cwd(), base = null, today = new Date()
     if (!row.command && !until) { stop.push(`${at} "${row.promise}" has no command.`); continue; }
     if (row.command && !ran.has(row.command)) ran.set(row.command, runCommand(root, row.command, timeout));
     const result = row.command ? ran.get(row.command) : { ok: false, why: 'no check' };
+    if (until && !quoted(row.why)) stop.push(`${at} ${row.promise}: a known problem needs the user's words after its date.`);
+    if (until && result.ok) open.push(`${at} ${row.promise}. It passes again: take the date out of its Why.`);
     if (until && !result.ok) { (until < today ? stop : open).push(`${at} ${row.promise}. Known problem ${until < today ? 'overdue since' : 'until'} ${until}.`); continue; }
     if (!result.ok) stop.push(`${at} ${row.promise} (${result.why})${reason(result.output)}`);
-    else if (commit) look.push(...changedFiles(root, row, commit, timeout));
+    else if (commit) look.push(...changedFiles(root, paths, row, commit, timeout));
   }
   if (git(root, 'rev-parse', 'HEAD') !== null) stop.push(...lostRows(root, page, rows, since));
   const fresh = file => !since || (git(root, 'status', '--porcelain', '--', file) ?? '').trim() !== '' || (git(root, 'log', '-1', '--format=%cs', '--', file) ?? '').trim() >= since;
@@ -142,8 +145,8 @@ export function main(argv = process.argv.slice(2)) {
   const at = argv.indexOf('--base');
   const base = at === -1 ? null : argv[at + 1];
   if (argv.length !== (at === -1 ? 0 : 2) || base === undefined) throw new Error('Usage: standing.mjs [--base <commit>]');
-  // A new branch has no earlier commit; CI then passes only zeros.
   const root = realpathSync('.');
+  // A new branch has no earlier commit; CI then passes only zeros.
   const { stop, open, look } = standing({ root, base: base && /^0+$/.test(base) ? null : base });
   const warn = readConfig(root).standing.stage === 'building';
   if (stop.length) process.stdout.write(`Standing check: ${stop.length} ${stop.length === 1 ? 'problem' : 'problems'}${warn ? ' (only a warning: standing.stage is building)' : ''}\n${stop.map(line => `- ${line}`).join('\n')}\n`);

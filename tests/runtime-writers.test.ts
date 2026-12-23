@@ -51,6 +51,7 @@ const writers: Record<string, [number, string]> = {
   'layout.mjs': [10, 'planMove refuses a read-only target or edit; preferences are in .joycraft/'],
   'retro.mjs': [6, 'checked'],
   'review-tools.mjs': [6, 'checked'],
+  'standing.mjs': [2, 'puts the earlier version of a check beside it, removes it again, and skips a read-only folder'],
   'status.mjs': [1, 'checked by readOnlyRoot: it reports the drift and does not write'],
   'update-check.mjs': [6, own],
   'wave-ctl.mjs': [19, 'checked'],

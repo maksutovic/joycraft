@@ -46,6 +46,10 @@ describe('the standing check runs the promises page', () => {
     const root = project({ [PAGE]: page(['| Reports are fast | `false` | Known problem until 2026-12-31: "after the demo" |']) });
     expect(standing({ root, today: '2026-12-31' })).toMatchObject({ stop: [], open: [expect.stringContaining('until 2026-12-31')] });
     expect(stops(root, { today: '2027-01-01' })).toEqual([expect.stringContaining('overdue since 2026-12-31')]);
+    put(root, PAGE, page(['| Reports are fast | `false` | Known problem until 2026-12-31 |']));
+    expect(stops(root)).toEqual([expect.stringContaining("needs the user's words")]);
+    commit(root, { [PAGE]: page(['| Reports are fast | `true` | Known problem until 2026-12-31: "after the demo" |'], agreed('Reports are fast: "yes"')) });
+    expect(standing({ root, today: '2026-12-22' })).toMatchObject({ stop: [], open: [expect.stringContaining('It passes again')] });
   });
 
   it('gives one line about known problems for the start of a session', () => {
