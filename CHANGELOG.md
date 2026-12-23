@@ -26,6 +26,19 @@ archive readiness.
 
 ### What's new
 
+- **The standing check.** `node .joycraft/runtime/standing.mjs` is one command for CI,
+  before a deploy and at push. It also sees work that never used Joycraft. It stops
+  when a row of the promises page fails, runs out of time or cannot run; when its
+  command was changed or removed without your words on that page; when a spec says done with
+  no review; when a brief states a limit that no check keeps; and when a known problem
+  is past its date. Its guide tells the agent how to write one test that opens every
+  screen and counts outside calls, writes and database statements. Set `standing.stage`
+  to `building` and it only warns; `released`, the default, stops. Nothing runs it until
+  you add it to CI, the deploy or a hook; setup offers that. When a
+  test file changed and its earlier version fails, it names the file and does not stop. It
+  cannot see what no check covers, such as a slow browser.
+- **Known problems have a date.** A promise row with `Known problem until <date>` and your
+  words stays open until that date. Each session starts with one line that names it.
 - **Council (experimental).** A panel of model CLIs (for example claude, codex and agy) can
   review specs before implementation, review a spec's change, and judge UI
   tournaments. Set it in `joycraft.yaml` under `council:`: members, each stage
@@ -53,6 +66,8 @@ archive readiness.
 
 ### What changes for 1.x projects
 
+- A promise that cannot run or runs out of time now holds the push at feature close, as a
+  broken one does. Before, close only noted it.
 - Everyday questions and reversible edits no longer get a brief, an independent
   look or a close. Say "recorded job" to keep the earlier small-job record.
 - The decision-page rule applies inside features and recorded jobs. Everyday

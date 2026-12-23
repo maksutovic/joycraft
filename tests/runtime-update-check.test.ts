@@ -62,6 +62,19 @@ describe('update notice', () => {
     expect(update.snoozed).toEqual({ version: '1.9.4', until: start + 7 * day });
   });
 
+  it('names the open known problems in the same line, also with updates off, and never stops on a bad page', async () => {
+    const root = project('1.9.3');
+    mkdirSync(join(root, 'docs', 'context'), { recursive: true });
+    writeFileSync(join(root, 'docs', 'context', 'promises.md'), '| Promise | Check | Why |\n|---|---|---|\n| Reports open fast | `touch ran.txt` | Known problem until 2999-01-31: "after the demo" |\n');
+    const open = 'Known problem: Reports open fast (until 2999-01-31). Say "fix it" or "leave it until <date>".';
+    const { fetcher } = registry('1.9.4');
+    expect((await check(root, fetcher, start)).printed).toEqual([expect.stringMatching(/^Known problem: Reports open fast .* Joycraft 1\.9\.4 is available/)]);
+    expect((await check(root, fetcher, start + 1000)).printed).toEqual([open]);
+    expect(existsSync(join(root, 'ran.txt'))).toBe(false);
+    writeFileSync(join(root, 'joycraft.yaml'), 'standing:\n  stage: nonsense\n');
+    expect((await check(root, fetcher, start + 2000)).printed).toEqual([]);
+  });
+
   it('[AC:sl2-04] a minor release is a plain line too', async () => {
     const { printed } = await check(project('1.8.1'), registry('1.9.4').fetcher, start);
     expect(printed).toEqual([expect.stringMatching(/^Joycraft 1\.9\.4 is available \(you have 1\.8\.1\)\. Say "update Joycraft"/)]);
