@@ -148,6 +148,7 @@ describe('what only the agent can try', () => {
     const text = report(first, { root, queuePath: QUEUE, again: 'again' });
     expect(text).toContain('| Tracker MCP | you must try it |  | read-only: list one project |');
     expect(text).toContain("--result 'Tracker MCP=works'");
+    expect(text).toContain('never look for a token or another way in');
     expect(text).not.toContain('You can walk away');
 
     const second = await run(root, { queuePath: QUEUE, results: [prompts, { tool: 'Tracker MCP', ok: false, why: 'sign-in expired' }] });
@@ -208,7 +209,8 @@ describe('only what is needed', () => {
     const text = report(result, { root, queuePath: QUEUE, again: 'again' });
     expect(text).toContain('| Git | works | `git rev-parse HEAD` |');
     expect(text).toContain(`Nothing is known yet about this project's own tools, sign-ins and variables, because it has no ${PAGE}.`);
-    expect(text).toContain('Do this now, then run `again` again: write that page');
+    expect(text).toContain('Do it now, then run `again` again: write that page');
+    expect(text).toContain('never look for a token or another way in');
     expect(text).not.toMatch(/You can walk away|After that message|--result/);
     // It stays due until a run with the page.
     expect(preflightDue(root, QUEUE, 'first')).toBe(true);
@@ -300,7 +302,7 @@ describe('no row of the page is lost without a word', () => {
     expect(userMessage(result)).toBeNull();
     const text = report(result, { root, queuePath: QUEUE, again: 'again' });
     expect(text).toContain(problem);
-    expect(text).toContain('Do this now, then run `again` again: correct the page.');
+    expect(text).toContain('Do it now, then run `again` again: correct the page.');
     expect(text).not.toContain('You can walk away');
   });
 

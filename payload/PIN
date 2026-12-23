@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "source": "joycraft",
-  "tag": "payload-6dc03f9fe00e",
-  "commit": "6dc03f9fe00e0f235560f8ed0a72e42afc2cff57ec86abb115443ee20ccdbb8a",
+  "tag": "payload-ed0fa65b810b",
+  "commit": "ed0fa65b810bb92be6a3ffa6bad6d79b7e5c18a2beae92a84f04c95956be759e",
   "files": {
     ".agents/skills/joycraft-cleanup/SKILL.md": "5b237ce03cd993a193441aacf23836cc806777a38a11dabeb03d1e9255a513be",
     ".agents/skills/joycraft-context/SKILL.md": "20adddbf353b7dfbfa95aa3e1c92a5c20b17e0e56bd59f9c05d0bbf1c72b15f5",
@@ -78,7 +78,7 @@
     ".joycraft/runtime/main.mjs": "7e55a017f2d2cb35bf580030d19557d325cd70fb1cca9615f4387eb0ff6de925",
     ".joycraft/runtime/map-use.mjs": "66254ad44ea1c9e7d6c919f9fec23e2c7b30ae4c52bb9ba19975b5e866ace399",
     ".joycraft/runtime/map-view.mjs": "75d14aa35c1a8e9edc9e303cb71320e12bf3806a46514b4cdcfc4ec670abab09",
-    ".joycraft/runtime/preflight.mjs": "a37c36678d43b644e1dce33e2be343de2fcc38c00e2df22611fed7b5a71c86c4",
+    ".joycraft/runtime/preflight.mjs": "a1f57d592e4a8d8c4d0d1d63ddeee16777e6a74fd3b5913a3d6280270b46b390",
     ".joycraft/runtime/queue-check.mjs": "5f26be3228f13d340523627421695dd4608e0699311cfcd916b1e308fcb66030",
     ".joycraft/runtime/redact.mjs": "294739ec1abbf637498792abe3434c7183058ee1cdf54e0d1f8f7c8a259ed2e2",
     ".joycraft/runtime/retro.mjs": "cc3db2da5ee2d6f3f5abc55d4f22b2a04ca4b641073a25f6e62503bc05838f3a",
@@ -102,7 +102,7 @@
     ".joycraft/templates/brief.md": "fb0b8ea4e244c386ce88e18330c6a8b305ba08b73fe0eb7cd85f38d2643fde83",
     ".joycraft/templates/decisions.md": "ee8c6e06d84f978ba4806a925eea556f75563fd8a5c78dd358ed936d8ed788ef",
     ".joycraft/templates/joycraft.yaml": "43203cd1419ba82f0b8dc8dadca0a21acbab75bbf7d5026dbee887a67f2813af",
-    ".joycraft/templates/preflight.md": "948aa8a5b42f1dd2e0857deb015a69fd0be5ae74e60e2a791710fa635d6e8ec9",
+    ".joycraft/templates/preflight.md": "237530dafb16f579b7acf020cd5d255af479687c8ff874a94e01c2cc6bfe6341",
     ".joycraft/templates/project-context.md": "7633ba11fdb2f6096a3d3be59874860b7a944d1c815c979f1a6860a74b5e4be3",
     ".joycraft/templates/queue.json": "54895f934aa2631944af1a83d7094ffad6855141fc0a3840ac88fc134a1dca0a",
     ".joycraft/templates/recorded-job.md": "94aae90ee7250a7c8c05b9c5ce9d2d49b51d803138a8ef98cd307be632525ba7",

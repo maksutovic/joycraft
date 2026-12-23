@@ -280,17 +280,18 @@ export function report(result, { root, queuePath, again }) {
   const { rows, page, unknown, problems, unread, free, open } = result, untried = rows.filter(row => row.result === 'untried'), message = userMessage(result);
   const out = ['| Tool | Result | Command that ran | Note |', '|---|---|---|---|',
     ...rows.map(row => `| ${cell(row.tool)} | ${resultText[row.result]} | ${row.ran ? `\`${cell(row.ran)}\`` : ''} | ${cell(row.why ?? (row.result === 'untried' ? row.step : ''))} |`), ''];
+  const ownWay = 'Use only the connection that this host gives you. When it has none, the result is "fails": never look for a token or another way in.';
   // One order at a time: the page first, then what is on it.
   if (unknown || problems.length) {
     out.push(unknown ? `Only the basics above were tried. Nothing is known yet about this project's own tools, sign-ins and variables, because it has no ${pageOf(root)}. Do not tell the user that they can walk away.`
       : `A part of ${pageOf(root)} cannot be read, so its tools were not tried: ${problems.join('; ')}. Do not tell the user that they can walk away.`, '',
-    `Do this now, then run \`${again}\` again: ${unknown ? 'write that page from what `node .joycraft/runtime/preflight.mjs draft` prints. Keep and correct the rows this work needs, and add its map row.' : 'correct the page. Each row stands in a table with the columns Tool, For, Check and When it fails.'}`);
+    `This is your work, not the user's. Do it now, then run \`${again}\` again: ${unknown ? 'write that page from what `node .joycraft/runtime/preflight.mjs draft` prints. Keep and correct the rows this work needs, and add its map row. Try no tool yourself before that.' : 'correct the page. Each row stands in a table with the columns Tool, For, Check and When it fails.'} ${ownWay}`);
     return out.join('\n');
   }
   if (unread.length) out.push(`A part of ${pageOf(root)} cannot be read; correct it: ${unread.join('; ')}.`, '');
   if (rows.some(row => row.added)) out.push(`Add a row to ${pageOf(root)} for: ${rows.filter(row => row.added).map(row => row.tool).join(', ')}.${page ? '' : ' There is no such page yet: `node .joycraft/runtime/preflight.mjs draft` prints one.'}`, '');
   if (untried.length) {
-    out.push(`Not finished. Try each "you must try it" row now with one harmless read: never send, write, pay, deploy or install. Then run, with what you saw:`,
+    out.push(`Not finished. Try each "you must try it" row now with one harmless read: never send, write, pay, deploy or install. ${ownWay} Then run, with what you saw:`,
       `${again} ${untried.map(row => `--result ${shellQuote(`${row.tool}=works`)}`).join(' ')}`, 'Write "=fails: <why>" for one that failed or that you do not have.');
     return out.join('\n');
   }
