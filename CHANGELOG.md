@@ -51,6 +51,12 @@ archive readiness.
 - **A missing member never counts as agreement.** The council's result is then
   `INCOMPLETE`, and the headline names who is missing.
 
+- **See which context pages agents use.** `node .joycraft/runtime/map-use.mjs`
+  counts, from the Claude Code and Codex logs on your computer, how often agents
+  opened each page that the Context Map names, and whether they opened it before
+  they changed a file the page names. It prints counts and dates, sends nothing
+  and changes nothing. `joycraft-cleanup` uses it to propose rows to cut.
+
 ### What changes for 1.x projects
 
 - Everyday questions and reversible edits no longer get a brief, an independent

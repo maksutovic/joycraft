@@ -210,6 +210,26 @@ false.
 `config` is `"defaults"` when there is no `joycraft.yaml`.
 `node .joycraft/runtime/cleanup.mjs --checks` lists every `check` name.
 
+### Map use report
+
+`node .joycraft/runtime/map-use.mjs [--root <root>] [--since <YYYY-MM-DD>]`.
+Read-only: it reads the Claude Code and Codex session logs on this computer,
+prints counts and dates, keeps no text, and sends nothing. It can take a minute.
+
+```json
+{
+  "sessions": 40, "editing": 22, "editingAfterAPage": 9, "from": "2026-10-01T08:00:00.000Z",
+  "pages": [{ "page": "docs/context/data.md", "record": false, "words": 900, "mappedSince": "2026-09-01", "names": 4, "sessions": 40, "opened": 12, "beforeFirstEdit": 8, "changedItsFiles": 6, "hadReadIt": 2, "last": "2026-12-20" }],
+  "proposals": [{ "page": "docs/context/data.md", "check": "changed-unread", "detail": "…" }],
+  "limits": "…"
+}
+```
+
+`names` counts the project files that the page names. `changedItsFiles` counts
+the sessions that edited one of them, and `hadReadIt` those that had opened the
+page first. A proposal (`never-opened`, `too-long`, `changed-unread`) is a
+question for a person, never an order. The counts are a floor.
+
 ### Update status
 
 `node .joycraft/runtime/update-check.mjs status --json`. It writes no file and
