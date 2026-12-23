@@ -6,7 +6,7 @@
       "id": 1,
       "file": "01-answers-wake-the-agent.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "checkpoint",
       "verification": {
         "inputs": [
@@ -90,13 +90,17 @@
       },
       "submitted": {
         "at": "2026-12-23T01:32:28.092Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/plugin-frontend/specs/review-1-r3.report.json",
+        "sha256": "aa44dd2b1d33b54c1bb1d8d0f70de4caec8c3b6adf38166a727004d84f85c467"
       }
     },
     {
       "id": 2,
       "file": "02-saved-councils.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "checkpoint",
       "verification": {
         "inputs": [
@@ -144,6 +148,10 @@
       },
       "submitted": {
         "at": "2026-12-23T01:32:29.725Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/plugin-frontend/specs/review-2-r3.report.json",
+        "sha256": "9a72160baaec5d8ecc6254e738b79e95aafbd8dc5beeb15e62887cee2fd0fa7f"
       }
     },
     {
