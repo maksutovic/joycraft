@@ -90,9 +90,10 @@ describe('promises page text', () => {
   it('the standing check text names its command, where it runs, and how to prove the screens check', () => {
     const text = flat('.joycraft/references/standing-check.md');
     expect(text).toContain('`node .joycraft/runtime/standing.mjs`');
-    expect(text).toMatch(/in CI on each pull request and on the main branch/);
-    expect(text).toMatch(/before each deploy/);
-    expect(text).toMatch(/on the user's yes, in the project's own pre-push hook/);
+    expect(text).toMatch(/\*\*CI:\*\* each pull request and the main branch/);
+    expect(text).toMatch(/When a push to main deploys by itself/);
+    expect(text).toMatch(/\*\*Before a push, on the user's yes:\*\*.*core\.hooksPath.*commit first/);
+    expect(text).toMatch(/sign-in service are counted apart/);
     expect(text).toMatch(/Prove that it can fail/);
     // The Why cell that the text teaches is the one the runtime reads.
     const why = /`(Known problem until )<YYYY-MM-DD>/.exec(text)?.[1];

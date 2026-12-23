@@ -1,13 +1,13 @@
 import { isMainModule } from './main.mjs';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { blankFences, knownUntil, promiseRows, runCommand, tableCells } from './cleanup.mjs';
-import { readConfig, readOnlyRoot } from './config.mjs';
+import { readConfig } from './config.mjs';
 import { checkGates } from './gate.mjs';
 
 // The standing check: one command for CI, before a deploy and at push. It reads the project
-// as it is, so it also sees work that never used Joycraft. It writes nothing it does not remove.
+// as it is, so it also sees work that never used Joycraft. It writes nothing.
 
 const git = (root, ...args) => {
   try { return execFileSync('git', ['-c', 'core.quotepath=false', ...args], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 }); } catch { return null; }
@@ -34,10 +34,10 @@ const quoted = text => /["“][^"”]+["”]/.test(text);
 const agreedLines = text => (/^## Agreed changes\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/im.exec(blankFences(text))?.[1] ?? '').split('\n').filter(quoted);
 
 // A command that was ever on the page and is not there now was loosened or removed. The page's own
-// history answers that, so a later push hides nothing.
-function lostRows(root, page, rows, since) {
+// history answers that, all of it: neither a later push nor a later standing.since hides one.
+function lostRows(root, page, rows) {
   if (git(root, 'rev-parse', '--is-shallow-repository')?.trim() === 'true') return ['This clone has no history, so a removed check cannot be seen. Fetch the full history.'];
-  const history = `${git(root, 'log', '--format=', '-p', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', '--follow', ...(since ? [`--since=${since}T00:00:00`] : []), '--', page) ?? ''}\n${git(root, 'diff', 'HEAD', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', '--', page) ?? ''}`;
+  const history = `${git(root, 'log', '--format=', '-p', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', '--follow', '--', page) ?? ''}\n${git(root, 'diff', 'HEAD', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', '--', page) ?? ''}`;
   const now = new Set(rows.map(row => row.command)), lost = new Map();
   for (const line of history.split('\n').filter(line => /^-\s*\|/.test(line))) {
     const cells = tableCells(line.slice(1)), command = /`([^`]+)`/.exec(cells[1] ?? '')?.[1].trim();
@@ -64,19 +64,16 @@ function compareWith(root, base) {
   return git(root, 'rev-parse', '--verify', '-q', 'HEAD^')?.trim() || null;
 }
 
-// The numbers and exceptions of a check live in the file its command names. So the earlier version of
-// that file runs on today's code. When it fails and today's version passes, the check was loosened, or
-// the screens rightly changed. No script can tell which, so this is named and never stops anything.
-function changedFiles(root, paths, row, commit, timeout) {
+// The numbers and exceptions of a check live in the file its command names. No script can tell a new
+// screen from a higher limit, so its changed lines are shown and never stop anything.
+function changedFiles(root, row, commit) {
   const out = [];
   for (const file of new Set(row.command.split(/[\s"'=;|&()<>]+/).map(word => word.replace(/^\.\//, '')))) {
-    if (!/^[\w@][\w@./-]*\.\w+$/.test(file) || !existsSync(path.join(root, file)) || !statSync(path.join(root, file)).isFile() || readOnlyRoot(paths, file, root)) continue;
-    const before = git(root, 'show', `${commit}:./${file}`);
-    if (before === null || before === read(root, file)) continue;
-    const copy = path.posix.join(path.posix.dirname(file), `joycraft-before-${path.posix.basename(file)}`);
-    let result;
-    try { writeFileSync(path.join(root, copy), before, { flag: 'wx' }); result = runCommand(root, row.command.split(file).join(copy), timeout); } finally { rmSync(path.join(root, copy), { force: true }); }
-    if (!result.ok) out.push(`${file} changed, and its version from ${commit.slice(0, 8)} fails on today's code. That is right for a new screen or a new answer. A higher limit, a new exception or a removed rule needs the user's words.${reason(result.output)}`);
+    if (!/^[\w@][\w@./-]*\.\w+$/.test(file) || git(root, 'cat-file', '-t', `${commit}:./${file}`)?.trim() !== 'blob') continue;
+    const hunks = (git(root, 'diff', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', commit, '--', file) ?? '').split(/^@@.*$/m).slice(1).map(hunk => hunk.split('\n').filter(line => /^[-+]\s*\S/.test(line)));
+    // A line that was taken out says more than a line that was added.
+    const lines = [...hunks.filter(hunk => hunk.some(line => line[0] === '-')), ...hunks.filter(hunk => hunk.every(line => line[0] === '+'))].flat();
+    if (lines.length) out.push(`${file} changed since ${commit.slice(0, 8)}. A new screen or a new answer is right. A higher limit, a new exception or a removed rule needs the user's words.${shown(lines, 20)}`);
   }
   return out;
 }
@@ -111,34 +108,47 @@ function claims(root, features, rows, fresh) {
 }
 
 /** Everything that is wrong (`stop`), every known problem inside its date (`open`), and changed check files a person should see (`look`). */
-export function standing({ root = process.cwd(), base = null, today = new Date().toISOString().slice(0, 10), timeout = 300 } = {}) {
-  const { paths, standing: { since } } = readConfig(root);
+export function standing({ root = process.cwd(), base = null, today = new Date().toISOString().slice(0, 10), timeout } = {}) {
+  const { paths, standing: { since, timeout: most } } = readConfig(root);
   const { page, rows } = promiseRows(root, paths.context);
   const stop = [], open = [], look = [], ran = new Map();
   const commit = compareWith(root, base);
+  // A push sends the commit, and the checks below run on the files.
+  const dirty = (git(root, 'diff', '--name-only', 'HEAD') ?? '').split('\n').filter(Boolean);
+  if (dirty.length) look.push(`The checks ran on your files, not on the last commit. Not committed: ${dirty.slice(0, 5).join(', ')}${dirty.length > 5 ? ` and ${dirty.length - 5} more` : ''}.`);
   if (base && !commit) stop.push(`The commit to compare with (${base}) is not in this clone. Fetch the full history.`);
   for (const row of rows) {
     const until = knownUntil(row.why), at = `${page}:${row.line}`;
     if (!row.command && !until) { stop.push(`${at} "${row.promise}" has no command.`); continue; }
-    if (row.command && !ran.has(row.command)) ran.set(row.command, runCommand(root, row.command, timeout));
+    if (row.command && !ran.has(row.command)) ran.set(row.command, runCommand(root, row.command, timeout ?? most));
     const result = row.command ? ran.get(row.command) : { ok: false, why: 'no check' };
     if (until && !quoted(row.why)) stop.push(`${at} ${row.promise}: a known problem needs the user's words after its date.`);
     if (until && result.ok) open.push(`${at} ${row.promise}. It passes again: take the date out of its Why.`);
     if (until && !result.ok) { (until < today ? stop : open).push(`${at} ${row.promise}. Known problem ${until < today ? 'overdue since' : 'until'} ${until}.`); continue; }
     if (!result.ok) stop.push(`${at} ${row.promise} (${result.why})${reason(result.output)}`);
-    else if (commit) look.push(...changedFiles(root, paths, row, commit, timeout));
+    else if (commit) look.push(...changedFiles(root, row, commit));
   }
-  if (git(root, 'rev-parse', 'HEAD') !== null) stop.push(...lostRows(root, page, rows, since));
+  if (git(root, 'rev-parse', 'HEAD') !== null) stop.push(...lostRows(root, page, rows));
   const fresh = file => !since || (git(root, 'status', '--porcelain', '--', file) ?? '').trim() !== '' || (git(root, 'log', '-1', '--format=%cs', '--', file) ?? '').trim() >= since;
   stop.push(...checkGates(root).failures.filter(item => fresh(item.file ?? item.queuePath)).map(item => item.message), ...claims(root, paths.features, rows, fresh));
-  return { stop, open, look };
+  return { stop, open, look: [...new Set(look)] };
 }
 
-/** Up to eight lines of a failed check that say why: the ones that name an error, else the last ones. */
+const shown = (lines, most) => [...lines.slice(0, most).map(line => line.trim().slice(0, 300)), ...(lines.length > most ? [`(${lines.length - most} more)`] : [])].map(line => `\n    ${line}`).join('');
+
+/**
+ * Up to eight lines of a failed check that say why. First the sentences the test wrote itself
+ * (`wrong: ...`, `SomeError: ...`), then the names of failed tests, else the last lines. A test tool
+ * prints its summary and pieces of code around them.
+ */
 function reason(output) {
-  const lines = [...new Set((output ?? '').split('\n').map(line => line.trimEnd()).filter(line => line.trim() && !/^\s*at /.test(line)))];
+  const lines = [...new Set((output ?? '').replace(/\x1b\[[\d;]*m/g, '').split('\n').map(line => line.trim()).filter(line => line && !/^at |^(?:❯.*:|>)?\s*\d+\s*\|/.test(line)))];
+  const own = lines.filter(line => /^\W*(?:E\s+)?(?:wrong\b|\w*(?:Error|Exception)\b[^:]*:\s*\S)/i.test(line));
+  // `expected 'wrong: /a calls an outs…' to be ''` repeats, cut short, a sentence that is there in full.
+  const whole = own.filter(line => !/(?:…|\.\.\.)['"]/.test(line));
   const named = lines.filter(line => /\w*error\b|\bfail|\bnot ok\b|\bwrong\b|\bexpected\b|✖|×/i.test(line));
-  return (named.length ? named.slice(0, 8) : lines.slice(-8)).map(line => `\n    ${line.trim().slice(0, 300)}`).join('');
+  const best = [whole, own, named].find(list => list.length);
+  return best ? shown(best, 8) : shown(lines.slice(-8), 8);
 }
 
 export function main(argv = process.argv.slice(2)) {

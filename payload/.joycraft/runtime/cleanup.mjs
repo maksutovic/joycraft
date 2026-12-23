@@ -652,19 +652,34 @@ function rangeFindings(root, config, range, read = file => readText(root, file))
 }
 
 // Runs one check command in its own process group, so a timeout stops the
-// whole pipeline (a shell does not pass the kill on). Exit 124 is the timeout.
+// whole pipeline (a shell does not pass the kill on). A database or server that the
+// command started leaves the group, so a mark in the environment finds it too. Each
+// gets up to two seconds to end by itself. Exit 124 is the timeout.
 const runner = `
 const { spawn, spawnSync } = require('node:child_process');
 const [run, ms] = [process.argv[1], Number(process.argv[2])];
-const child = spawn(run, { shell: true, detached: process.platform !== 'win32', stdio: 'inherit' });
+const mark = 'JOYCRAFT_RUN=' + require('node:crypto').randomUUID();
+const child = spawn(run, { shell: true, detached: process.platform !== 'win32', stdio: 'inherit', env: { ...process.env, JOYCRAFT_RUN: mark.slice(13) } });
+let late = false;
+const send = (pids, signal) => pids.filter(pid => { try { return process.kill(pid, signal); } catch { return false; } });
+const started = () => {
+  const list = spawnSync('ps', ['xeww', '-o', 'pid=,command='], { encoding: 'utf8', timeout: 9000, maxBuffer: 2 ** 28 }).stdout ?? '';
+  return [-child.pid, ...list.split('\\n').filter(line => line.includes(mark)).map(line => parseInt(line, 10))];
+};
+const stop = () => { process.stderr.write('\\0joycraft-timeout\\n'); process.exit(124); };
 const timer = setTimeout(() => {
-  if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
-  else { try { process.kill(-child.pid, 'SIGKILL'); } catch { child.kill('SIGKILL'); } }
-  process.stderr.write('\\0joycraft-timeout\\n');
-  process.exit(124);
+  late = true;
+  if (process.platform === 'win32') { spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' }); return stop(); }
+  const pids = send(started(), 'SIGTERM'), last = Date.now() + 2000;
+  const wait = () => {
+    if (!send(pids, 0).length) return stop();
+    if (Date.now() < last) return setTimeout(wait, 50);
+    send(pids, 'SIGKILL'); stop();
+  };
+  wait();
 }, ms);
 child.on('error', () => process.exit(127));
-child.on('exit', code => { clearTimeout(timer); process.exit(code ?? 1); });
+child.on('exit', code => { if (late) return; clearTimeout(timer); process.exit(code ?? 1); });
 `;
 
 // `path:line: message`. The path starts with no space and holds none (a
@@ -778,13 +793,14 @@ export function promiseRows(root, context) {
 /** Run one check command as the promises page and the standing check do: `{ ok, why }`. One that cannot run or runs out of time is not ok. */
 export function runCommand(root, command, timeout = 300) {
   const { result, skip } = runCheck(root, command, timeout);
-  if (skip) return { ok: false, why: skip.replace(/^timed/, 'Timed') };
-  if (result.status !== 0) return { ok: false, why: `${command} exit ${result.status ?? result.signal}`, output: `${result.stdout ?? ''}\n${result.stderr ?? ''}` };
+  const output = `${result.stderr ?? ''}\n${result.stdout ?? ''}`.replace('\0joycraft-timeout\n', '');
+  if (skip) return { ok: false, why: skip.replace(/^timed(.*)/, 'Timed$1; a check that needs longer: raise standing.timeout in joycraft.yaml'), output };
+  if (result.status !== 0) return { ok: false, why: `${command} exit ${result.status ?? result.signal}`, output };
   return ownNotFound(result.stderr ?? '', command) ? { ok: false, why: `Command not found: ${command}` } : { ok: true, why: null };
 }
 
-/** Run each promise on the promises page. One that fails, cannot run or runs past `timeout` seconds is one finding at its row. */
-export function promiseChecks(root, context, { timeout = 300 } = {}) {
+/** Run each promise on the promises page. One that fails, cannot run or runs past `timeout` seconds (standing.timeout) is one finding at its row. */
+export function promiseChecks(root, context, { timeout = readConfig(root).standing.timeout } = {}) {
   const { page, rows } = promiseRows(root, context);
   const findings = [];
   const fix = 'Fix it in one more spec, change or remove the promise, or open the PR anyway.';
@@ -804,7 +820,7 @@ export const knownUntil = why => /\bknown problem until (\d{4}-\d\d-\d\d)\b/i.ex
  * The tidy report: range findings, context pages first, at most `limit` of them.
  * `quick` (start advice) skips the project's own checkers, the promises and the standing count.
  */
-export function tidyReport({ root = process.cwd(), base, now = Date.now(), limit = 10, quick = false, promiseTimeout = 300 } = {}) {
+export function tidyReport({ root = process.cwd(), base, now = Date.now(), limit = 10, quick = false, promiseTimeout } = {}) {
   const config = readConfig(root);
   const range = tidyRange(root, { base, now });
   const out = { base: range.base ?? null, head: range.head ?? null, approximate: range.approximate ?? false, findings: [], more: 0, moreByCheck: {}, standing: 0, skipped: [] };

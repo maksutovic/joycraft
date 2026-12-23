@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -7,6 +7,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { openLine, standing } from '../payload/.joycraft/runtime/standing.mjs';
 
 const command = join(__dirname, '..', 'payload', '.joycraft', 'runtime', 'standing.mjs');
+const vitest = join(__dirname, '..', 'node_modules', 'vitest', 'vitest.mjs');
+const vitestModule = join(__dirname, '..', 'node_modules', 'vitest', 'dist', 'index.js');
 const PAGE = 'docs/context/promises.md';
 const page = (rows: string[], after = '') => `# Promises\n\n| Promise | Check | Why |\n|---|---|---|\n${rows.join('\n')}\n${after}`;
 const agreed = (line: string) => `\n## Agreed changes\n\n- 2026-12-22 ${line}\n`;
@@ -41,6 +43,41 @@ describe('the standing check runs the promises page', () => {
     expect(found[2]).toMatch(/Gone \(Command not found/);
     expect(found[3]).toMatch(/"Empty" has no command/);
   });
+
+  it('shows the sentences of a failing Vitest run, not its summary', () => {
+    const root = project({ [PAGE]: page([`| Screens open fast | \`node "${vitest}" run --root . test/screens.test.ts\` | x |`]), 'package.json': '{"type":"module"}',
+      'test/screens.test.ts': `import { expect, it } from ${JSON.stringify(vitestModule)};
+it('every route is on the list', () => { expect(['/news'], 'new screens that this check does not open yet').toEqual([]); });
+it.each(['/a', '/b', '/c', '/d', '/e'])('%s', route => {
+  const wrong = [\`calls an outside service while it opens: 8 times in 8 opens (rates.example:443)\`];
+  if (route === '/e') wrong.push('asks the database more when there is more data: 3 statements per open, 21 with ten times the rows');
+  expect(wrong.map(text => \`wrong: \${route} \${text}\`).join('\\n')).toBe('');
+});
+` });
+    const [found] = stops(root);
+    const reasons = found.split('\n').slice(1).map(line => line.trim());
+    expect(reasons[0]).toMatch(/^AssertionError: new screens that this check does not open yet/);
+    for (const route of ['/a', '/b', '/c', '/d', '/e']) expect(found).toContain(`wrong: ${route} calls an outside service while it opens: 8 times in 8 opens (rates.example:443)`);
+    expect(found).toContain('wrong: /e asks the database more when there is more data: 3 statements per open, 21 with ten times the rows');
+    expect(reasons).toHaveLength(7);
+  }, 120_000);
+
+  it('keeps the output of a check that runs out of time, ends the server it started and takes the limit from joycraft.yaml', async () => {
+    const root = project({ [PAGE]: page(['| Fast | `node start.cjs` | x |']), 'joycraft.yaml': 'standing:\n  timeout: 4\n',
+      'start.cjs': `const { spawn } = require('node:child_process');
+const server = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { detached: true, stdio: 'ignore' });
+server.unref();
+require('node:fs').writeFileSync('server.pid', String(server.pid));
+console.log('opened 3 of 9 screens');
+setInterval(() => {}, 1000);
+` });
+    const [found] = stops(root);
+    expect(found).toContain('Timed out after 4s; a check that needs longer: raise standing.timeout in joycraft.yaml');
+    expect(found).toContain('\n    opened 3 of 9 screens');
+    const pid = Number(readFileSync(join(root, 'server.pid'), 'utf8'));
+    await new Promise(done => setTimeout(done, 200));
+    expect(() => process.kill(pid, 0)).toThrow(/ESRCH/);
+  }, 120_000);
 
   it('leaves a known problem open until its date, then is red', () => {
     const root = project({ [PAGE]: page(['| Reports are fast | `false` | Known problem until 2026-12-31: "after the demo" |']) });
@@ -96,18 +133,32 @@ describe('the standing check sees a loosened check', () => {
     expect(stops(root)).toEqual([]);
   });
 
-  it('names a check file whose earlier version fails on today\'s code, and does not stop for it', () => {
-    const check = (most: number) => `import { readFileSync } from 'node:fs';\nif (Number(readFileSync('calls.txt', 'utf8')) > ${most}) { console.log('wrong: too many calls'); process.exit(1); }\n`;
-    const root = project({ [PAGE]: page(['| Few calls | `node test/calls.mjs` | x |']), 'test/calls.mjs': check(2), 'calls.txt': '1' });
-    commit(root, { 'calls.txt': '5', 'test/calls.mjs': check(9) });
+  it('is red for a deleted row also when standing.since moves to a later day', () => {
+    const root = project({ [PAGE]: page(['| Fast | `true` | x |', '| Safe | `exit 0` | x |']), 'joycraft.yaml': 'standing:\n  since: 2026-01-01\n' });
+    commit(root, { [PAGE]: page(['| Safe | `exit 0` | x |']), 'joycraft.yaml': 'standing:\n  since: 2090-01-01\n' });
+    expect(stops(root)).toEqual([expect.stringContaining('`true` for "Fast" was changed or removed')]);
+  });
+
+  it('shows the changed lines of a check file, the removed ones first, and does not stop for it', () => {
+    const check = (most: number, screens: string[]) => `const screens = [\n${screens.map(name => `  '${name}',\n`).join('')}];\n// the limit\nconst most = ${most};\nprocess.exit(screens.length > most ? 1 : 0);\n`;
+    const many = Array.from({ length: 30 }, (_, at) => `/new-${at}`);
+    const root = project({ [PAGE]: page(['| Few calls | `node test/calls.mjs` | x |', '| Few calls again | `node ./test/calls.mjs` | x |']), 'test/calls.mjs': check(99, ['/a']) });
+    commit(root, { 'test/calls.mjs': check(500, ['/a', ...many]) });
     const { stop, look } = standing({ root });
     expect(stop).toEqual([]);
-    expect(look).toEqual([expect.stringMatching(/^test\/calls\.mjs changed, and its version from [0-9a-f]{8} fails[^]*user's words\.\n {4}wrong: too many calls$/)]);
-    expect(readdirSync(join(root, 'test'))).toEqual(['calls.mjs']);
+    expect(look).toHaveLength(1);
+    expect(look[0]).toMatch(/^test\/calls\.mjs changed since [0-9a-f]{8}\./);
+    expect(look[0].split('\n').slice(1, 4)).toEqual(['    -const most = 99;', '    +const most = 500;', "    +  '/new-0',"]);
+    expect(look[0]).toMatch(/\n {4}\(12 more\)$/);
     expect(spawnSync('node', [command], { cwd: root, encoding: 'utf8' })).toMatchObject({ status: 0, stdout: expect.stringContaining('Look at:') });
-    // A stricter check, or one whose earlier version still passes, is not named.
-    commit(root, { 'calls.txt': '1', 'test/calls.mjs': check(1) });
+    commit(root, { 'a.txt': '1' });
     expect(standing({ root }).look).toEqual([]);
+  });
+
+  it('names changes that a push would leave behind', () => {
+    const root = project({ [PAGE]: page(['| Fast | `test "$(cat calls.txt)" -lt 3` | x |']), 'calls.txt': '9' });
+    put(root, 'calls.txt', '1');
+    expect(standing({ root })).toMatchObject({ stop: [], look: ['The checks ran on your files, not on the last commit. Not committed: calls.txt.'] });
   });
 
   it('says so when it cannot see the history', () => {
@@ -146,7 +197,7 @@ describe('the standing check reads the paperwork', () => {
     expect(red('The bundle is under 250 KB.')).toHaveLength(1);
     expect(red('The bundle is under 250 KB.', { [PAGE]: page(['| The bundle is under 250 KB | `true` | x |']) })).toEqual([]);
     expect(red('The bundle is under 250 KB.', { [PAGE]: '', [`${folder}/specs/01-a.md`]: spec('todo', '- under 250KB test: test/size.mjs\n') })).toEqual([]);
-  });
+  }, 120_000);
 
   it('leaves paperwork from before standing.since alone', () => {
     const root = project({ [`${folder}/specs/01-a.md`]: spec('done'), [`${folder}/brief.md`]: 'under 2 s\n', 'joycraft.yaml': 'standing:\n  since: 2999-01-01\n' });
@@ -174,5 +225,6 @@ describe('the standing check as a command', () => {
     expect(run(root, '--base', '0'.repeat(40))).toMatchObject({ status: 0, stdout: '', stderr: '' });
     expect(run(root, '--bass')).toMatchObject({ status: 1 });
     expect(run(project({ 'joycraft.yaml': 'standing:\n  stage: live\n' }))).toMatchObject({ status: 1, stderr: expect.stringContaining('building or released') });
+    expect(run(project({ 'joycraft.yaml': 'standing:\n  timeout: 0\n' }))).toMatchObject({ status: 1, stderr: expect.stringContaining('standing.timeout') });
   });
 });

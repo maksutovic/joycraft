@@ -53,10 +53,11 @@ cleanup:
 
 # standing: the standing check (see .joycraft/references/standing-check.md).
 # building only warns; released, the default, stops with exit 2. Paperwork from
-# before since is left alone.
+# before since is left alone. timeout is the seconds one check may take.
 # standing:
 #   stage: released
 #   since: 2027-01-31
+#   timeout: 300
 
 # council: a panel of model CLIs (see .joycraft/references/council.md). Off
 # until you add members. Each stage is off, high-risk or always: spec reviews

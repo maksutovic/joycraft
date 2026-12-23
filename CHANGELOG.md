@@ -35,8 +35,10 @@ archive readiness.
   screen and counts outside calls, writes and database statements. Set `standing.stage`
   to `building` and it only warns; `released`, the default, stops. Nothing runs it until
   you add it to CI, the deploy or a hook; setup offers that. When a
-  test file changed and its earlier version fails, it names the file and does not stop. It
-  cannot see what no check covers, such as a slow browser.
+  test file changed, it shows the changed lines and does not stop. A failed check shows the
+  sentences that its test wrote. `standing.timeout` is the seconds one check may take (300);
+  when they are over, the check's database and servers are stopped too. It cannot see what no
+  check covers, such as a slow browser.
 - **Known problems have a date.** A promise row with `Known problem until <date>` and your
   words stays open until that date. Each session starts with one line that names it.
 - **Council (experimental).** A panel of model CLIs (for example claude, codex and agy) can

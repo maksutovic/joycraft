@@ -191,3 +191,5 @@ The owner, word for word:
 In round 1, three agents compared whole answers, so a new column failed the check. The guide now says to look for a few known values and to prove that the check stays green on ordinary work.
 
 **What it does not see.** Slow browsers and large bundles, unless a brief states the limit; an outside service that hangs instead of failing; a screen that is slow only on its first open; a screen that the app serves without listing it. Setup in a real project, on a schedule nobody watches, is not tested yet.
+
+**First setup in a real web app** (by another session, from the guide alone). The push hook stopped a query per row and a new page with an outside call, let an ordinary change through, and a fresh clone was green. It also showed eight holes. Fixed since: the reason of a failure was cut off; a later `standing.since` hid a deleted row; the note on a changed test did not show the change; a time-out lost the output and left a database running; the time limit was fixed. The guide now covers sign-in calls, hosts that deploy each push, and turning the hook on in a new clone. That setup was not repeated with the fixes.
