@@ -42,7 +42,7 @@ const isSame = (a: { root?: string; brief: string }, b: { root?: string; brief: 
 const renew = (got: any, here: string, old?: Sheet): Sheet => {
   if (old && old.revision === got.revision) return { ...old, isBusy: false }
   const now = asSheet(got, here, old?.isWaiting)
-  return old ? { ...now, picked: old.picked, notes: old.notes, saved: old.saved.filter(id => !now.questions.some(q => q.id === id)), told: old.told } : now
+  return old ? { ...now, picked: old.picked, notes: old.notes, saved: old.saved.filter(id => !now.questions.some(q => q.id === id)), told: old.told, isAsked: old.isAsked } : now
 }
 const stillOpen = (s: Sheet) => s.questions.filter(q => !s.saved.includes(q.id))
 
@@ -50,8 +50,9 @@ const asBoard = (got: any): Board => ({ root: got.root, councils: got.councils ?
 // By name, not by place: another brief can come to the front while this one saves.
 const patch = ($: EngineInterface, one: Sheet, change: (s: Sheet) => Sheet) => update($, sheets, list => list.map(s => (isSame(s, one) ? change(s) : s)))
 
-/** Read the project again. What the person already picked for the same brief stays. */
-async function refresh($: EngineInterface, folder = '') {
+/** Read the project again. What the person already picked for the same brief stays. Gives the briefs that the agent must still hear about. */
+async function refresh($: EngineInterface, folder = ''): Promise<Sheet[]> {
+  const settled: Sheet[] = []
   const here = await $.session.root()
   let got = await bridge($, ['state', here, ...(folder ? [folder] : [])])
   // A session above its projects: stay with the project that the agent last asked about.
@@ -63,14 +64,18 @@ async function refresh($: EngineInterface, folder = '') {
   const before = await read($, sheets)
   const now: Sheet[] = (got.briefs ?? []).map((b: any) => renew({ ...b, root: got.root }, here, before.find(s => isSame(s, { root: got.root, brief: b.brief }))))
   // The list holds the briefs of the features folder. One that the agent asked about, or that the person began, stays while it is open.
-  for (const s of before.filter(s => !now.some(x => isSame(x, s)))) {
+  const isBegun = (s: Sheet) => s.isAsked || s.saved.length > 0 || Object.keys(s.picked).length > 0 || Object.values(s.notes).some(Boolean)
+  for (const s of before.filter(s => isBegun(s) && !now.some(x => isSame(x, s)))) {
     const other = await bridge($, ['load', s.root, s.brief])
     if (!other.problem && other.questions.length) now.push(renew(other, here, s))
-    // Its last questions were settled in another place. The agent still has to hear what was saved here. A command cannot start a turn while it runs.
-    else if (s.saved.some(id => !s.told?.includes(id))) $.clock.after(50, () => void tell($, { ...s, questions: [] }))
+    // Its last questions were settled in another place. The agent still has to hear what was saved here.
+    else if (s.saved.some(id => !s.told?.includes(id))) settled.push({ ...s, questions: [], isWaiting: false })
   }
   await update($, sheets, () => now)
+  return settled
 }
+/** A command cannot start a turn while it runs, so call this last. */
+const tellAfter = ($: EngineInterface, settled: Sheet[]) => { for (const s of settled) $.clock.after(50, () => void tell($, s)) }
 
 // The wake-up names the brief and the questions. It never holds an answer or a note: the brief does.
 const wakeText = (s: Sheet) => {
@@ -108,7 +113,7 @@ async function answer($: EngineInterface) {
     return void (await patch($, s, x => ({ ...fresh, isBusy: false, picked: x.picked, notes: x.notes, at: Math.max(0, fresh.questions.findIndex(x => x.id === q.id)),
       notice: fresh.questions.some(x => x.id === q.id) ? 'Not saved: the brief changed while this was open. This is the question as it is now. Press Answer again if you still agree.' : 'Not saved: that question was answered in another place. This is what is still open.' })))
   }
-  const next: Sheet = { ...s, isBusy: false, notice: undefined, revision: got.revision, saved: [...new Set([...s.saved, q.id])] }
+  const next: Sheet = { ...s, isBusy: false, notice: undefined, revision: got.revision, saved: [...new Set([...s.saved, q.id])], told: s.told?.filter(id => id !== q.id) }
   const open = next.questions.findIndex(x => !next.saved.includes(x.id))
   if (open < 0) return void (await finish($, next, 'Saved. The agent goes on. If nothing happens, send any message.'))
   await patch($, s, x => ({ ...next, picked: x.picked, notes: x.notes, at: next.saved.includes(next.questions[s.at + 1]?.id ?? '') || s.at + 1 >= next.questions.length ? open : s.at + 1 }))
@@ -145,18 +150,20 @@ async function startCouncil($: EngineInterface, c: Council, words: string) {
 
 /** `/council release-panel only the login page` starts that council. Without a name that is saved, the tab opens. */
 async function councilCommand($: EngineInterface, args: string): Promise<string> {
-  await refresh($)
+  const settled = await refresh($)
   const { councils, problem, councilProblem } = await read($, board)
   const [name = '', ...rest] = args.trim().split(/\s+/)
   const named = councils.find(c => c.name === name)
   if (named) {
-    // A command cannot start a turn while it runs, so the turn starts right after it.
+    tellAfter($, settled)
+    // The turn starts right after the command.
     $.clock.after(50, () => void startCouncil($, named, args.trim().slice(name.length).trim()))
     return `Starting ${named.name}. The agent shows the plan first.`
   }
   await update($, tab, () => 'councils' as Tab)
   await update($, start, s => ({ name: councils.length === 1 ? councils[0]!.name : s.name, words: args.trim() || s.words, started: undefined, notice: name && councils.length ? `No saved council is named "${name}". Your words are in the field below: pick a council.` : undefined }))
   const { isPlaced } = await $.ui.open(OPEN)
+  tellAfter($, settled)
   const list = councils.length ? `Saved councils: ${councils.map(c => c.name).join(', ')}. Start one with /council <name> <what is different>.` : councilProblem ?? problem ?? 'No saved council yet. After a council that you like, tell the agent: "save this council".'
   return isPlaced && !name ? 'The Joycraft panel is open beside the chat.' : list
 }
@@ -164,8 +171,9 @@ async function councilCommand($: EngineInterface, args: string): Promise<string>
 /** Read the map of the project that the panel shows. */
 async function loadMap($: EngineInterface) {
   await update($, atlas, a => ({ ...a, isBusy: true, open: undefined, text: undefined, notice: undefined }))
-  const got = await bridge($, ['map', (await read($, board)).root ?? await $.session.root()])
-  await update($, atlas, a => ({ root: got.root, entry: got.entry, pages: got.pages ?? [], others: got.others ?? [], problem: got.problem, words: a.words }))
+  const { root, problem } = await read($, board)
+  const got = !root && problem ? { problem } : await bridge($, ['map', root ?? await $.session.root()])
+  await update($, atlas, a => ({ root: got.root, entry: got.entry, pages: got.pages ?? [], others: got.others ?? [], problem: got.problem, unchecked: got.unchecked, words: a.words }))
 }
 
 async function openPage($: EngineInterface, p: Page) {
@@ -213,7 +221,7 @@ export const register: Register = on => {
     const state = await bridge($, ['state', got.root])
     await update($, board, () => asBoard(state))
     await update($, sheets, list => {
-      const mine = { ...renew(got, here, list.find(s => isSame(s, got))), isWaiting: true }
+      const mine = { ...renew(got, here, list.find(s => isSame(s, got))), isWaiting: true, isAsked: true }
       const others = list.filter(s => !isSame(s, got))
       // Never take away the question that is being saved.
       return others[0]?.isBusy ? [others[0], mine, ...others.slice(1)] : [mine, ...others]
@@ -235,19 +243,21 @@ export const register: Register = on => {
   }).catch(($, e, next) => (next.called ? next(e) : { deny: 'The Joycraft panel failed. Ask on a decision page or in chat.' }))
 
   on('tool.run', { tool: 'mcp__joycraft__open_panel' }, async ($, e) => {
-    await refresh($, (e as any).project)
+    const settled = await refresh($, (e as any).project)
     const asked = (e as any).tab
     await update($, tab, () => (asked === 'councils' || asked === 'map' ? asked : 'questions') as Tab)
     if (asked === 'map') await loadMap($)
     const { isPlaced } = await $.ui.open(OPEN)
+    tellAfter($, settled)
     return { result: isPlaced ? 'The Joycraft panel is open.' : 'Nothing here can show the panel.' }
   }).catch(($, e, next) => (next.called ? next(e) : { deny: 'The Joycraft panel failed to open.' }))
 
   on('command.run', { command: 'joycraft' }, async ($, e) => {
-    await refresh($, e.args.trim())
+    const settled = await refresh($, e.args.trim())
     if (!(await read($, sheets)).length && (await read($, board)).councils.length) await update($, tab, () => 'councils' as Tab)
     if (await read($, tab) === 'map') await loadMap($)
     const { isPlaced } = await $.ui.open(OPEN)
+    tellAfter($, settled)
     return { text: isPlaced ? 'The Joycraft panel is open beside the chat.' : 'Nothing here can show the panel.' }
   })
 
@@ -334,6 +344,7 @@ export const register: Register = on => {
       return page(
         <Box flexDirection="column" gap="xs"><Text size="title" weight="bold">What agents read</Text><Text dimColor>Press a page to read it. The panel changes nothing.</Text></Box>,
         <Box flexDirection="column" gap="sm"><Text weight="semibold">In every session</Text>{pageCard(a.entry, 'The rules, the commands and the map itself.')}</Box>,
+        a.unchecked ? <Text color="error">{`The pages could not be checked: ${a.unchecked}`}</Text> : undefined,
         a.entry.hasMap === false ? <Text>AGENTS.md has no context map yet. Ask the agent: "set up Joycraft's context map".</Text> : undefined,
         ...groups.map(g => <Box flexDirection="column" gap="sm"><Text weight="semibold">{g || 'When the work needs it'}</Text>{a.pages.filter(p => (p.group ?? '') === g).map(p => pageCard(p, p.when ? `When: ${p.when}` : 'The row does not say when.'))}</Box>),
         a.others.length ? <Box flexDirection="column" gap="xs">
@@ -355,9 +366,12 @@ export const register: Register = on => {
     const write = (v: string) => patch($, s, x => ({ ...x, notes: { ...x.notes, [q.id]: v } }))
     const prose = (text: string) => (Markdown ? <Markdown text={text} /> : <Text>{text}</Text>)
     const options: Option[] = [...q.options.filter(o => o.recommended), ...q.options.filter(o => !o.recommended), { value: 'custom', label: 'Something else', description: 'Say it in your own words in the note.' }]
+    // The project that the person asked for has no question to show. This one is from before.
+    const isOther = s.root !== now.root
     return page(
+      isOther && now.problem && <Text color="error">{now.problem}</Text>,
       <Box flexDirection="column" gap="xs">
-        <Text size="footnote" dimColor>{`${s.brief.split('/').at(-2) ?? s.brief} · question ${s.at + 1} of ${s.questions.length}`}</Text>
+        <Text size="footnote" dimColor>{`${isOther ? `${s.root.split('/').at(-1)} · ` : ''}${s.brief.split('/').at(-2) ?? s.brief} · question ${s.at + 1} of ${s.questions.length}`}</Text>
         <Text size="title" weight="bold">{q.question}</Text>
       </Box>,
       q.context && prose(q.context),

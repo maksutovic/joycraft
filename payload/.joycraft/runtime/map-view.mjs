@@ -40,7 +40,8 @@ export function mapRows(text) {
     // A path in the "when" column says when to read, not what.
     const about = header.findIndex(cell => /\bwhen\b/i.test(cell));
     const named = cells.map(cell => rowTargets(cell, definitions).length > 0);
-    const at = named.findIndex((has, index) => has && index !== about);
+    const other = named.findIndex((has, index) => has && index !== about);
+    const at = other === -1 ? named.indexOf(true) : other;
     if (at === -1) continue;
     const when = cells.filter((_, index) => index !== at).map(plain).filter(Boolean).join(' ');
     for (const target of new Set(rowTargets(cells[at], definitions))) {
@@ -64,18 +65,25 @@ function changedDays(root, files) {
   return days;
 }
 
+function entryText(root) {
+  try { return readFileSync(path.join(root, entry), 'utf8'); } catch { throw new Error('This project has no AGENTS.md, so agents get no map. Ask the agent: "set up Joycraft\'s context map".'); }
+}
+
 export function mapView({ root = process.cwd() } = {}) {
-  let text;
-  try { text = readFileSync(path.join(root, entry), 'utf8'); } catch { throw new Error('This project has no AGENTS.md, so agents get no map. Ask the agent: "set up Joycraft\'s context map".'); }
+  const text = entryText(root);
   const rows = mapRows(text);
   const days = changedDays(root, [entry, ...rows.map(row => row.path)]);
-  const found = cleanupReport({ root }).findings;
+  let found = [], unchecked;
+  try { found = cleanupReport({ root }).findings; } catch (error) { unchecked = error.message; }
   const problems = file => found.filter(item => item.path === file).map(({ check, detail, line, fix }) => ({ check, detail, ...(line ? { line } : {}), fix }));
   const page = row => {
-    const real = inProject(root, row.path);
+    // `docs/adr/*.md` names the files of a folder.
+    const many = /[*?{]/.test(row.path);
+    const real = inProject(root, many ? path.dirname(row.path.split(/[*?{]/)[0] + 'x') : row.path);
     if (!real) return { ...row, missing: true, findings: problems(row.path) };
-    if (statSync(real).isDirectory()) return { ...row, folder: true, findings: problems(row.path) };
-    const body = readFileSync(real, 'utf8');
+    if (many || statSync(real).isDirectory()) return { ...row, folder: true, findings: problems(row.path) };
+    let body;
+    try { body = readFileSync(real, 'utf8'); } catch (error) { return { ...row, words: 0, findings: [{ check: 'unreadable', detail: `This page cannot be read: ${error.message}`, fix: 'Let your account read this file.' }] }; }
     const title = readableLines(body.replace(/^---\r?\n[\s\S]*?\n---\r?\n/, '')).map(line => /^#\s+(.+?)\s*#*\s*$/.exec(line)?.[1]).find(Boolean);
     return { ...row, ...(title ? { title: plain(title) } : {}), words: words(body), ...(days.has(row.path) ? { changed: days.get(row.path) } : {}), findings: problems(row.path) };
   };
@@ -85,6 +93,7 @@ export function mapView({ root = process.cwd() } = {}) {
     entry: { ...page({ path: entry }), hasMap: contextMap(text) !== null },
     pages,
     // What the check finds in other files: a page that no row leads to, a feature that is not archived.
+    ...(unchecked ? { unchecked } : {}),
     others: found.filter(item => !shown.has(item.path)).map(({ check, path: file, detail, fix }) => ({ check, path: file, detail, fix })),
   };
 }
@@ -92,7 +101,7 @@ export function mapView({ root = process.cwd() } = {}) {
 /** The text of AGENTS.md or of one page that the map names. No other file. */
 export function mapPage({ root = process.cwd(), page }) {
   const file = path.posix.normalize(page);
-  if (file !== entry && !mapRows(readFileSync(path.join(root, entry), 'utf8')).some(row => row.path === file)) throw new Error(`${file} is not on the Context Map`);
+  if (file !== entry && !mapRows(entryText(root)).some(row => row.path === file)) throw new Error(`${file} is not on the Context Map`);
   const real = inProject(root, file);
   if (!real) throw new Error(`${file} is not in this project`);
   const { size } = statSync(real);

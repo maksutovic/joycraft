@@ -245,6 +245,63 @@ test("Later tells the agent once", async ($: any, on: any) => {
   await p.ui.unmount()
 })
 
+test("another project shows its own state, not a question that nobody began", async ($: any, on: any) => {
+  const state: any = { root: "/project", briefs: [{ brief: BRIEF, revision: "r1", questions: [q("storage")] }], problems: [], councils: [] }
+  const p = await setup($, on, "desktop", { state })
+  await p.command()
+  expect(await p.shows(/Which storage/)).toBe(true)
+  delete state.root; state.briefs = []; state.problem = "There is no folder typo in /project."
+  await $.command.run({ command: "joycraft", args: "typo" })
+  expect(await p.shows(/There is no folder typo/)).toBe(true)
+  expect(Boolean(await p.ui.find({ type: "Text", text: /Which storage/ }))).toBe(false)
+  await p.press("tab-map")
+  expect(await p.shows(/There is no folder typo/)).toBe(true)
+  expect(p.did.ran.some(args => args[0] === "map")).toBe(false)
+  await p.ui.unmount()
+})
+
+test("a question that the person began stays, under the other project's problem", async ($: any, on: any) => {
+  const state: any = { root: "/project", briefs: [{ brief: BRIEF, revision: "r1", questions: [q("storage")] }], problems: [], councils: [] }
+  const p = await setup($, on, "desktop", { state })
+  await p.command()
+  await p.press("o-storage-file")
+  delete state.root; state.briefs = []; state.problem = "There is no folder typo in /project."
+  await $.command.run({ command: "joycraft", args: "typo" })
+  expect(await p.shows(/There is no folder typo/)).toBe(true)
+  expect(await p.shows(/project · reading · question/)).toBe(true)
+  await p.ui.unmount()
+})
+
+test("the agent hears a saved answer when the rest was settled in another place", async ($: any, on: any) => {
+  const load: any = { value: undefined }
+  const p = await setup($, on, "desktop", { get load() { return load.value } })
+  await p.command()
+  await p.press("o-storage-file")
+  await p.press("answer")
+  p.settle("shelf")
+  load.value = { root: "/project", brief: BRIEF, revision: "r9", questions: [] }
+  await p.command()
+  await tick(); await tick()
+  expect(p.did.prompts).toEqual([`Answers saved in ${BRIEF}: storage. Read the brief again and go on.`])
+  await p.ui.unmount()
+})
+
+test("an answer changed after Later is told again", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop")
+  await p.command()
+  await p.press("o-storage-file")
+  await p.press("answer")
+  await p.press("later")
+  await p.command()
+  await p.press("back")
+  await p.press("o-storage-sqlite")
+  await p.press("answer")
+  await p.press("later")
+  expect(p.did.saves.length).toBe(2)
+  expect(p.did.prompts.length).toBe(2)
+  await p.ui.unmount()
+})
+
 test("a brief outside the features folder stays when the panel opens again", async ($: any, on: any) => {
   const p = await setup($, on, "desktop", { state: { root: "/project", briefs: [], problems: [], councils: [] } })
   const call = p.ask("docs/old/brief.md")

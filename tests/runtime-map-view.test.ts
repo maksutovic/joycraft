@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -58,6 +58,22 @@ describe('the Context Map as data', () => {
 
   it('[AC:map-data] a path in the "when" column is not the page, also when that column is first', () => {
     expect(mapRows('## Context Map\n\n| When | Page |\n|---|---|\n| Changing `docs/pay.md` | `docs/billing.md` |\n')).toEqual([{ path: 'docs/billing.md', when: 'Changing docs/pay.md' }]);
+    // One column says both, or the table has only one column.
+    expect(mapRows('## Context Map\n\n| Document (and when to read it) | Owner |\n|---|---|\n| `docs/billing.md` | Ana |\n')).toEqual([{ path: 'docs/billing.md', when: 'Ana' }]);
+    expect(mapRows('## Context Map\n\n| When to read |\n|---|\n| `docs/billing.md` |\n')).toEqual([{ path: 'docs/billing.md', when: '' }]);
+  });
+
+  it('[AC:map-data] a pattern stands for a folder, and one page that cannot be read does not stop the map', () => {
+    const root = project(false);
+    put(root, 'docs/adr/1.md', '# One\n');
+    put(root, 'AGENTS.md', '## Context Map\n\n| Page | When |\n|---|---|\n| `docs/adr/*.md` | Why |\n| `gone/*.md` | Never |\n| `joycraft/context/log.md` | Then |\n');
+    chmodSync(join(root, 'joycraft/context/log.md'), 0o000);
+    const [many, gone, locked] = mapView({ root }).pages as any[];
+    expect([many.folder, many.missing, gone.missing]).toEqual([true, undefined, true]);
+    // An administrator can read every file.
+    if (process.getuid?.() !== 0 && process.platform !== 'win32') expect(locked.findings[0].detail).toMatch(/^This page cannot be read/);
+    rmSync(join(root, 'AGENTS.md'));
+    expect(() => mapPage({ root, page: 'docs/adr/1.md' })).toThrow(/no AGENTS\.md/);
   });
 
   it('[AC:map-data] gives each page its title, size, last change and findings, and says which page is not there', () => {
