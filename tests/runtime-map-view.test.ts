@@ -64,12 +64,14 @@ describe('the Context Map as data', () => {
   });
 
   it('[AC:map-data] a pattern stands for a folder, and one page that cannot be read does not stop the map', () => {
-    const root = project(false);
+    const root = project();
     put(root, 'docs/adr/1.md', '# One\n');
-    put(root, 'AGENTS.md', '## Context Map\n\n| Page | When |\n|---|---|\n| `docs/adr/*.md` | Why |\n| `gone/*.md` | Never |\n| `joycraft/context/log.md` | Then |\n');
+    put(root, 'AGENTS.md', '## Context Map\n\n| Page | When |\n|---|---|\n| `docs/adr/*.md` | Why |\n| `gone/*.md` | Never |\n| `joycraft/context/log.md` | Then |\n| `joycraft/context/billing.md` | Pay |\n| `../other/x.md` | Out |\n');
     chmodSync(join(root, 'joycraft/context/log.md'), 0o000);
-    const [many, gone, locked] = mapView({ root }).pages as any[];
+    const [many, gone, locked, billing] = mapView({ root }).pages as any[];
     expect([many.folder, many.missing, gone.missing]).toEqual([true, undefined, true]);
+    // A row that leads out of the project does not take the other pages' days away.
+    expect(billing.changed).toBe('2026-01-02');
     // An administrator can read every file.
     if (process.getuid?.() !== 0 && process.platform !== 'win32') expect(locked.findings[0].detail).toMatch(/^This page cannot be read/);
     rmSync(join(root, 'AGENTS.md'));

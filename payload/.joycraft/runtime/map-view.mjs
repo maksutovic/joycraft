@@ -72,7 +72,7 @@ function entryText(root) {
 export function mapView({ root = process.cwd() } = {}) {
   const text = entryText(root);
   const rows = mapRows(text);
-  const days = changedDays(root, [entry, ...rows.map(row => row.path)]);
+  const days = changedDays(root, [entry, ...rows.map(row => row.path).filter(file => !file.startsWith('..') && !path.isAbsolute(file))]); // Git refuses the whole list for one path outside the project.
   let found = [], unchecked;
   try { found = cleanupReport({ root }).findings; } catch (error) { unchecked = error.message; }
   const problems = file => found.filter(item => item.path === file).map(({ check, detail, line, fix }) => ({ check, detail, ...(line ? { line } : {}), fix }));
