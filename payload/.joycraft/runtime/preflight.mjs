@@ -1,5 +1,5 @@
 import { isMainModule } from './main.mjs';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statfsSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
@@ -164,9 +164,34 @@ function pmset() {
   });
 }
 
+/** The changed files that are not the queue's own: a feature closes only on a clean tree. Null when Git cannot say. */
+function unsaved(root, queue, queuePath) {
+  let entries;
+  try { entries = execFileSync('git', ['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all', '--', '.'], { cwd: root, encoding: 'utf8', timeout: seconds * 1000, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }).split('\0').filter(Boolean); } catch { return null; }
+  const prefix = execFileSync('git', ['rev-parse', '--show-prefix'], { cwd: root, encoding: 'utf8' }).trim();
+  const files = entries.map(entry => entry.slice(3)).map(file => (file.startsWith(prefix) ? file.slice(prefix.length) : file));
+  const page = pageOf(root), own = [path.posix.dirname(path.posix.dirname(queuePath)), page, ...queue.specs.flatMap(spec => (spec.verification?.inputs ?? []).map(input => path.posix.normalize(input.path).replace(/\/$/, '')))];
+  // The map row of a page that the agent wrote just now.
+  if (files.includes(page)) own.push('AGENTS.md', 'CLAUDE.md');
+  return files.filter(file => !own.some(item => file === item || file.startsWith(`${item}/`)));
+}
+
+/** `.claude/ (60), src/ (2) and AGENTS.md`: the top folders and files, the fullest first. */
+function places(files) {
+  const counts = new Map();
+  for (const file of files) { const top = file.includes('/') ? `${file.split('/')[0]}/` : file; counts.set(top, (counts.get(top) ?? 0) + 1); }
+  const names = [...counts].sort((left, right) => right[1] - left[1]).map(([name, count]) => (name.endsWith('/') ? `${name} (${count})` : name));
+  return list(names.length > 4 ? [...names.slice(0, 3), `${names.length - 3} more places`] : names);
+}
+
 /** What stops any queue later, whatever its specs need. `machine` replaces what this computer says, for tests. */
-async function commonRows(root, limit, machine) {
+async function commonRows(root, limit, machine, queue, queuePath) {
+  const loose = queue ? unsaved(root, queue, queuePath) ?? [] : [], one = loose.length === 1;
   const rows = [{ tool: 'Git', purpose: 'commits', command: 'git rev-parse HEAD', fix: 'Make a first commit in this folder.', all: true }];
+  if (loose.length && (await runShell(root, rows[0].command, limit)).ok) {
+    rows[0] = { tool: 'Git', purpose: 'commits', command: 'git status', result: { ok: false, why: `${loose.length} ${one ? 'file is' : 'files are'} changed and not committed: ${places(loose)}` },
+      fix: `Commit ${one ? 'it' : 'them'}, or tell me that I may.`, risk: `The feature cannot be closed until ${one ? 'it is' : 'they are'} saved.` };
+  }
   const { focused, gate } = readConfig(root).tests;
   for (const program of new Set([focused, gate].filter(Boolean).map(command => command.trim().split(/\s+/)[0]))) {
     // A program with a path can be the work of a spec, and shell syntax has no one program.
@@ -178,8 +203,9 @@ async function commonRows(root, limit, machine) {
     const minutes = sleepMinutes(power);
     rows.push({ tool: 'Staying awake', result: minutes ? { ok: false, why: `this Mac sleeps after ${minutes} min` } : { ok: true }, fix: 'Run `caffeinate -i` in a terminal, and keep the lid open.', risk: true });
   }
-  rows.push({ tool: permission, fix: 'Allow it for this project.', risk: true,
-    step: 'do one small thing of each kind this work needs (a file edit under .joycraft/local/, the test command, `git commit --dry-run`), so that the host asks for permission now and not later' });
+  rows.push({ tool: permission, fix: 'Allow what is named here for this project.', risk: true,
+    step: `do one small thing of each kind this work needs (a file edit under .joycraft/local/, the test command, \`git commit --dry-run\`${queue ? `; for the reviews, read and edit one file in the folder that \`node .joycraft/runtime/scratch.mjs take ${queue.feature}\` prints, then \`release\` it` : ''}), so that the host asks for permission now and not later`,
+    form: 'refused: <each command or action, in full>' });
   return rows;
 }
 
@@ -203,7 +229,7 @@ export async function preflight({ root = process.cwd(), queuePath = null, tools 
   const open = (queue?.specs ?? []).filter(spec => spec.status !== 'done');
   const lease = queue ? readLease(root, queue.feature) : null;
   const page = pageRows(root), own = page?.rows ?? [];
-  const common = tools ? [] : await commonRows(root, limit, machine);
+  const common = tools ? [] : await commonRows(root, limit, machine, queue, queuePath);
   const review = recordedReviewTools(root, { host: lease?.host ?? null, touched: queue ? scope => open.some(spec => touches(spec, scope)) : () => true })
     .map(({ label, ok, why, step, scope }) => ({ tool: label, purpose: 'looking at the result', scopes: scope ? [scope] : null, fix: `Install or repair ${label}.`, ...(step ? { step } : { result: ok ? { ok } : { ok, why } }) }));
   let rows = [...own];
@@ -223,6 +249,7 @@ export async function preflight({ root = process.cwd(), queuePath = null, tools 
   for (const { tool, ok, why } of results) {
     const row = rows.find(item => item.step && plain(redact(item.tool)) === plain(tool)) ?? rows.find(item => item.step && matches(item, tool, rows));
     requireValue(row, `--result "${redact(tool)}" is not a row that you try yourself; those are: ${rows.filter(item => item.step).map(item => redact(item.tool)).join(', ') || 'none'}`);
+    requireValue(ok || !row.form || /^refused: \S/.test(why ?? ''), `The user can only allow what they can read. Name each one: --result '${row.tool}=fails: ${row.form}'`);
     given.set(row, ok ? { ok } : { ok, why: why || 'the try failed' });
   }
   const tried = await Promise.all(rows.map(async row => {
@@ -234,7 +261,7 @@ export async function preflight({ root = process.cwd(), queuePath = null, tools 
       // To sign in to a program that is not there cannot work.
       fix: redact(result?.missing && !/\binstall\b/i.test(fix) ? `Install \`${result.missing}\`. Then: ${fix}` : fix),
       ...(row.command ? { ran: redact(names ? `env ${names.join(' ')}` : row.command) } : {}),
-      ...(result && !result.ok ? { why: redact(result.why) } : {}), ...(row.step ? { agent: true, step: redact(row.step) } : {}), ...(row.added ? { added: true } : {}), ...(row.risk ? { risk: true } : {}), specs, maybe };
+      ...(result && !result.ok ? { why: redact(result.why) } : {}), ...(row.step ? { agent: true, step: redact(row.step) } : {}), ...(row.added ? { added: true } : {}), ...(row.risk ? { risk: row.risk } : {}), ...(row.form ? { form: row.form } : {}), specs, maybe };
   }));
   const untried = tried.filter(row => row.result === 'untried');
   // Nothing says which tools the work needs: no page, and a spec that does not name its tools.
@@ -244,7 +271,7 @@ export async function preflight({ root = process.cwd(), queuePath = null, tools 
   const waiting = open.filter(spec => tried.some(row => row.specs.includes(spec.id) && (row.result === 'fails' || (row.result === 'untried' && last?.waiting.includes(spec.id))))).map(spec => spec.id);
   if (queue) {
     const run = { at: new Date(now).toISOString(), session, finished: !untried.length && !unknown && !problems.length,
-      rows: tried.map(({ tool, result, why, agent, specs, maybe }) => ({ tool, result, ...(why ? { why } : {}), ...(agent ? { agent } : {}), specs: [...specs, ...maybe] })), waiting };
+      rows: tried.map(({ tool, result, why, fix, agent, specs, maybe }) => ({ tool, result, ...(why ? { why, fix } : {}), ...(agent ? { agent } : {}), specs: [...specs, ...maybe] })), waiting };
     const runs = preflightRuns(root, queue.feature), file = preflightRecord(root, queue.feature);
     // The run that this one finishes is not a run of its own.
     if (last && last.session === session && !last.finished) runs.pop();
@@ -273,7 +300,7 @@ export function userMessage({ rows, open, waiting, decisions, free, small, unkno
   const lines = broken.map(({ tool, purpose, why, fix, specs, maybe, risk }) => {
     // A spec in review goes on: only one that has not started waits.
     const held = specs.filter(id => waiting.includes(id)), may = [...specs, ...maybe].filter(id => !held.includes(id));
-    const effect = held.length ? `${some(held)[0]} ${some(held)[1] ? 'waits' : 'wait'} for it.` : may.length ? `${some(may)[0]} may need it.` : risk && open.length ? 'It can stop all the work.' : '';
+    const effect = held.length ? `${some(held)[0]} ${some(held)[1] ? 'waits' : 'wait'} for it.` : may.length ? `${some(may)[0]} may need it.` : risk && open.length ? (risk === true ? 'It can stop all the work.' : risk) : '';
     return `- ${tool}${purpose ? ` (${purpose})` : ''}: ${sentence(why)} ${effect ? `${effect} ` : ''}To do: ${sentence(fix)}`;
   });
   const questions = [...new Set(decisions.map(item => item.item))].map(id => {
@@ -304,16 +331,20 @@ export function report(result, { root, queuePath, again }) {
   if (rows.some(row => row.added)) out.push(`Add a row to ${pageOf(root)} for: ${rows.filter(row => row.added).map(row => row.tool).join(', ')}.${page ? '' : ' There is no such page yet: `node .joycraft/runtime/preflight.mjs draft` prints one.'}`, '');
   if (untried.length) {
     out.push(`Not finished. Try each "you must try it" row now with one harmless read: never send, write, pay, deploy or install. ${ownWay} Then run, with what you saw:`,
-      `${again} ${untried.map(row => `--result ${shellQuote(`${row.tool}=works`)}`).join(' ')}`, 'Write "=fails: <why>" for one that failed or that you do not have.');
+      `${again} ${untried.map(row => `--result ${shellQuote(`${row.tool}=works`)}`).join(' ')}`, `Write "=fails: <why>" for one that failed or that you do not have${untried.some(row => row.form) ? `; for ${untried.filter(row => row.form).map(row => `${row.tool} "=fails: ${row.form}"`).join(', ')}` : ''}.`);
     return out.join('\n');
   }
   if (result.small && !rows.some(row => row.result === 'fails')) return [...out, 'All work. Go on; the user needs no message.'].join('\n');
   const apart = queuePath ? open.filter(spec => spec.execution?.parallel === true) : [];
   if (apart.length) out.push(`${apart.length === 1 ? 'Spec' : 'Specs'} ${list(apart.map(title))} ${apart.length === 1 ? 'runs in its own tree' : 'run in their own trees'}. Ignored files such as \`.env.local\` are not there, so a variable that was found here can be missing there: put them in the tree before its worker starts.`, '');
-  out.push('The user does not see this output. Before your next tool call, write this message to them as normal text, word for word; a thought or a progress line is not enough:', '', message);
-  if (queuePath && open.length) {
-    out.push('', free.length ? `After that message, do not wait for an answer. Next: ${nextCommand({ root, queuePath })}` : 'After that message: no other spec can start. Wait for the user, or end the session as joycraft-session-end says.');
-  }
+  // Text between two tool calls can end as hidden thinking (so it was in 15 of 15 real runs), so the message is the end of a turn, and the work goes on in the background.
+  const sure = 'The user sees only the final message of a turn: not this output, not your thinking, and often not text between tool calls.', last = 'End the turn. Your final message is the text under this line, word for word.';
+  if (queuePath && open.length && free.length) out.push(`${sure} So do these two steps now:`,
+    `1. Start the next spec with a worker that runs in the background and wakes you when it is done. Do not wait for it. The worker's first command: ${nextCommand({ root, queuePath })}`, `2. ${last} You go on when the worker reports.`,
+    'Only when your host has no such worker: write the text as your reply, run that command yourself, go on, and repeat the text in your last message.');
+  else if (queuePath && open.length) out.push(`${sure} No other spec can start. If this session did work, end it first as joycraft-session-end says. ${last}`);
+  else out.push(`${sure} When the work cannot go on without what fails, end the turn now. Otherwise go on. In both cases your final message holds the text under this line, word for word.`);
+  out.push('---', message);
   return out.join('\n');
 }
 

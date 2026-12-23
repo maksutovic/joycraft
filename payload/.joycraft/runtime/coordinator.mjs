@@ -116,6 +116,12 @@ export function preflightRecord(root, feature) {
 export const preflightRuns = (root, feature) => { try { return JSON.parse(readFileSync(preflightRecord(root, feature), 'utf8')).runs ?? []; } catch { return []; } };
 export const preflightCommand = queuePath => ['node', '.joycraft/runtime/preflight.mjs', '--queue', queuePath].map(shellQuote).join(' ');
 
+/** What the last preflight of a queue found broken, as lines for the final message. `but` leaves out a tool that is known to work by now. */
+export function stillBroken(root, feature, but = null) {
+  const rows = (preflightRuns(root, feature).at(-1)?.rows ?? []).filter(row => row.result === 'fails' && row.tool !== but);
+  return rows.length ? ['Broken at the last preflight. End your final message with each one that you did not see work since:', ...rows.map(row => `- ${row.tool}: ${row.why}. To do: ${(row.fix ?? 'Repair it.').replace(/[^.!?]$/, '$&.')}`)] : [];
+}
+
 /** True when a queue with work to start has no finished preflight from this session in the last 12 hours. */
 export function preflightDue(root, queuePath, session, now = Date.now()) {
   const queue = parseJson(readLocal(root, queuePath), queuePath), last = preflightRuns(root, queue.feature).at(-1);

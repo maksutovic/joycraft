@@ -4,7 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { journalPath, readAcceptedReport, validateOwnerAcceptance, visibleReports } from './completion.mjs';
 import { defaults, legacyPaths, readConfig, readOnlyRoot, workPaths } from './config.mjs';
-import { nextCommand } from './coordinator.mjs';
+import { nextCommand, stillBroken } from './coordinator.mjs';
 import { readFooter } from './evidence.mjs';
 import { decisionOf, deferredFollowUps, handledBy, readLedger } from './follow-ups.mjs';
 import { reviewRoundKey } from './dispatch-start.mjs';
@@ -234,7 +234,8 @@ export function projectStatus({ root = process.cwd(), fix = false, queue: only =
     // Work on a queue that a branch brought back to the old folder stops later on; the move explains the way out.
     if (workPaths(root).features === defaults.paths.features && queuePath.startsWith(`${legacyPaths.features}/`)) next = 'node .joycraft/runtime/layout.mjs move';
     else try { next = nextCommand({ root, queuePath }); } catch { /* an unreadable lease leaves next empty */ }
-    features.push({ feature: queue.feature, queuePath, pendingJournal, specs, next, ...(load ? { load } : {}) });
+    const broken = stillBroken(root, queue.feature);
+    features.push({ feature: queue.feature, queuePath, pendingJournal, specs, next, ...(load ? { load } : {}), ...(broken.length ? { broken } : {}) });
     if (queue.specs.every(spec => spec.status === 'done')) {
       const brief = `${folder}/brief.md`;
       try {

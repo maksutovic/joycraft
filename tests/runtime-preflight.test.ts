@@ -156,7 +156,8 @@ describe('what only the agent can try', () => {
     expect(userMessage(second)).toContain('- Tracker MCP (issues): sign-in expired. Spec 1 (cart) waits for it. To do: Connect it again.');
     // An agent that only reads the message has told nobody.
     const told = report(second, { root, queuePath: QUEUE, again: '' });
-    expect(told).toContain('The user does not see this output. Before your next tool call, write this message to them');
+    expect(told).toContain('End the turn. Your final message is the text under this line, word for word.');
+    expect(told.endsWith(`---\n${userMessage(second)}`)).toBe(true);
     expect(told).toContain(userMessage(second));
     // The second run finishes the first, and is kept for later as one run.
     expect(recorded(root)).toHaveLength(1);
@@ -211,7 +212,7 @@ describe('only what is needed', () => {
     expect(text).toContain(`Nothing is known yet about this project's own tools, sign-ins and variables, because it has no ${PAGE}.`);
     expect(text).toContain('Do it now, then run `again` again: write that page');
     expect(text).toContain('No tools needed? Leave the header alone.');
-    expect(text).not.toMatch(/You can walk away|After that message|--result|token/);
+    expect(text).not.toMatch(/You can walk away|End the turn|--result|token/);
     // It stays due until a run with the page.
     expect(preflightDue(root, QUEUE, 'first')).toBe(true);
     put(root, PAGE, page(good));
@@ -346,7 +347,7 @@ describe('the message, the next command and the record agree', () => {
     expect(message).toContain('- Your answer: Which VAT rate applies? Spec 2 (invoice) waits for it.');
     expect(message).toContain('No spec can start before that.');
     expect(message).not.toContain('Meanwhile');
-    expect(report(result, { root, queuePath: QUEUE, again: '' })).toContain('After that message: no other spec can start.');
+    expect(report(result, { root, queuePath: QUEUE, again: '' })).toMatch(/No other spec can start\. If this session did work, end it first as joycraft-session-end says\. End the turn\./);
   });
 
   it('asks for the decision also when every tool works, and names the spec that the next command starts', async () => {
@@ -354,7 +355,10 @@ describe('the message, the next command and the record agree', () => {
     const result = await run(root, { queuePath: QUEUE, results: [prompts] });
     const total = result.rows.length;
     expect(userMessage(result)).toBe([`Preflight: ${total} of ${total} work. Before you walk away:`, '- Your answer: Which VAT rate applies? Spec 1 (invoice) waits for it.', 'Meanwhile I work on spec 2 (cart).'].join('\n'));
-    expect(report(result, { root, queuePath: QUEUE, again: '' })).toMatch(/Next: .*--spec 2 /);
+    // Text between tool calls can stay hidden: the free spec goes to the background, and the turn ends with the message.
+    const told = report(result, { root, queuePath: QUEUE, again: '' });
+    expect(told).toMatch(/1\. Start the next spec with a worker that runs in the background .*--spec 2 .*\n2\. End the turn\. Your final message is the text under this line, word for word\./);
+    expect(told.endsWith(`---\n${userMessage(result)}`)).toBe(true);
   });
 
   it('holds a spec until its tool was seen to work, also after a run that was not finished', async () => {
@@ -408,5 +412,46 @@ describe('a check tells the truth', () => {
       put(root, 'bin/npx', '#!/bin/sh\ncase "$*" in *--json*) echo "Unknown argument: json" >&2; exit 1;; *) echo "You are logged in with an OAuth Token, associated with the email a@example.com.";; esac\n');
       expect(row(await run(root, { tools: ['wrangler'] }), 'wrangler')).toMatchObject({ result: 'works' });
     } finally { process.env.PATH = before; }
+  });
+});
+
+describe('what would stop the end of the queue is said at its start', () => {
+  const queue = [spec(1, 'cart', { tools: [] })];
+
+  it('names how many files are not committed, where they are, and that the feature cannot be closed', async () => {
+    const root = project({ [PAGE]: page(good), 'joycraft/a.md': 'a\n' }, queue);
+    for (const file of ['joycraft/a.md', 'joycraft/b.md', 'notes/plan one.md', 'todo.txt']) put(root, file, 'changed\n');
+    const result = await run(root, { queuePath: QUEUE, results: [prompts] });
+    expect(userMessage(result)).toContain('- Git (commits): 4 files are changed and not committed: joycraft/ (2), notes/ (1) and todo.txt. The feature cannot be closed until they are saved. To do: Commit them, or tell me that I may.');
+    expect(result.waiting).toEqual([]);
+  });
+
+  it("does not count the agent's own files of the queue", async () => {
+    const root = project({ 'AGENTS.md': '# Shop\n' }, queue);
+    for (const file of [PAGE, 'AGENTS.md', 'docs/features/shop/brief.md', 'docs/features/shop/specs/01-cart.md', 'src/cart.ts']) put(root, file, file === PAGE ? page(good) : 'changed\n');
+    expect(row(await run(root, { queuePath: QUEUE, results: [prompts] }), 'Git')).toMatchObject({ result: 'works' });
+    // Without a queue there is nothing to close.
+    put(root, 'todo.txt', 'x\n');
+    expect(row(await run(root, { results: [prompts] }), 'Git')).toMatchObject({ result: 'works' });
+    expect(row(await run(root, { queuePath: QUEUE, results: [prompts] }), 'Git')).toMatchObject({ result: 'fails', why: '1 file is changed and not committed: todo.txt' });
+  });
+
+  it('takes a refused permission only with the commands that were refused', async () => {
+    const root = project({ [PAGE]: page(good) }, queue);
+    const said = (why: string) => run(root, { queuePath: QUEUE, results: [{ tool: 'Permission prompts', ok: false, why }] });
+    await expect(said('refused two read-only shell commands')).rejects.toThrow('refused: <each command or action, in full>');
+    expect(userMessage(await said('refused: printenv HOME; npm test'))).toContain('- Permission prompts: refused: printenv HOME; npm test. It can stop all the work. To do: Allow what is named here for this project.');
+    expect(report(await run(root, { queuePath: QUEUE }), { root, queuePath: QUEUE, again: '' })).toMatch(/scratch\.mjs take shop[^]*refused: <each command or action, in full>/);
+  });
+
+  it('repeats in the status of the queue what was broken, until a later run sees it work', async () => {
+    const root = project({ [PAGE]: page(good, gone) }, [spec(1, 'refunds', { tools: ['refunder'] })]);
+    const broken = () => JSON.parse(spawnSync(process.execPath, [join(command, '..', 'status.mjs')], { cwd: root, encoding: 'utf8' }).stdout).features[0].broken;
+    expect(broken()).toBeUndefined();
+    await run(root, { queuePath: QUEUE, results: [prompts] });
+    expect(broken()).toEqual([expect.stringContaining('End your final message with each one'), '- refunder: not found on this machine. To do: Install `no-such-tool-here`. Then: Run `refunder login`.']);
+    put(root, PAGE, page(good, '| refunder | test payments | `node --version` | Run `refunder login` |'));
+    await run(root, { queuePath: QUEUE, results: [prompts] });
+    expect(broken()).toBeUndefined();
   });
 });

@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { archiveFeature, archivedPaths } from './archive.mjs';
 import { promiseChecks, tidyVerify } from './cleanup.mjs';
 import { configFile, legacyPaths, readConfig, readOnlyChange, readOnlyRefusal, workPaths } from './config.mjs';
-import { readLease, release, shellQuote } from './coordinator.mjs';
+import { readLease, release, shellQuote, stillBroken } from './coordinator.mjs';
 import { visibleReports } from './completion.mjs';
 import { templateArgv } from './dispatch-start.mjs';
 import { commandSpawn, evidenceEnv } from './evidence.mjs';
@@ -608,7 +608,7 @@ export function closeFeature(argv) {
   const root = realpathSync(path.resolve(options.root));
   const paths = workPaths(root);
   const found = featureProblems(root, options, paths, gitState(root).git);
-  if (found.problems.length) throw new Refusal(`Close stopped: nothing was changed.\n${found.problems.map(problem => `- ${problem}`).join('\n')}\nFix these, or use the session-end steps.${found.ask?.length ? `\n\n${found.ask.join('\n')}` : ''}`);
+  if (found.problems.length) throw new Refusal(`Close stopped: nothing was changed.\n${found.problems.map(problem => `- ${problem}`).join('\n')}\nFix these, or use the session-end steps.${[found.ask ?? [], stillBroken(root, options.feature)].filter(lines => lines.length).map(lines => `\n\n${lines.join('\n')}`).join('')}`);
   const { folder, queuePath, queue, specs, attestation, namedTests } = found;
   const commits = [];
   const notes = found.recheck.map(item => {
@@ -675,6 +675,7 @@ export function closeFeature(argv) {
     if (missing.length) throw new Error(`commit ${hash ?? 'HEAD'} does not hold the archive as it is on disk: ${missing.slice(0, 10).join(', ')}${missing.length > 10 ? ` and ${missing.length - 10} more` : ''}. Commit them in a new commit before anyone pulls`);
   }); } catch (error) { throw new Error([error.message, ...notes].join('\n')); }
   notes.push(...(archived.scratch ?? []));
+  notes.push(...stillBroken(root, queue.feature, 'Git'));
   for (const file of namedTests) notes.push(`Note: ${file.path}:${file.line} names ${folder}; if the test reads the folder, change the path to ${archived.destination}/feature, run it, and commit.`);
   if (archived.afterArchive && !archived.afterArchive.ok) notes.push(`Note: the after-archive hook failed (exit ${archived.afterArchive.exitCode}): ${archived.afterArchive.command}`);
   return [`Path: feature. ${count} Commits: ${commits.join(', ')}. Archive: ${archived.destination}.`, ...notes].join('\n');

@@ -54,7 +54,10 @@ archive readiness.
   variable that the specs need, while you are still there. If all work, you get one line:
   "Preflight: 9 of 9 work. You can walk away." If not, one message says what is broken,
   which spec waits for it, the one thing to do, and what runs meanwhile. Only a spec that
-  names the broken tool waits. It also looks at disk space, sleep (on a Mac) and permission prompts.
+  names the broken tool waits. It also looks at disk space, sleep (on a Mac) and permission prompts,
+  and at files of yours that are not committed: it says how many, where they are, and that the
+  feature cannot be closed before they are saved. The agent starts the free spec in the background
+  and ends its turn with the message, so that you see it. The end of the queue repeats what is still broken.
   The checks are rows of `preflight.md` in your context folder; setup writes a first version, and
   a small job tries only the tools it uses. The agent sees which commands ran; no output and no
   value of a variable is shown. An open question that holds a spec is in the same message.

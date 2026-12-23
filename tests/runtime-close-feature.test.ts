@@ -68,6 +68,20 @@ describe('close.mjs --feature', () => {
     expect([...forgotten, other].map(copy => existsSync(copy))).toEqual([false, false, true]);
   });
 
+  it('repeats what the preflight found broken, when it refuses and when it closes', () => {
+    const root = fixture();
+    const fails = (tool: string) => ({ tool, result: 'fails', why: 'it does not answer', fix: `Repair ${tool}.`, specs: [] });
+    put(join(root, '.joycraft/local/preflight/x.json'), JSON.stringify({ schemaVersion: 1, queue: queuePath, runs: [{ at: '2026-12-23T00:00:00Z', rows: [fails('ledger'), fails('Git')], waiting: [] }] }));
+    put(join(root, 'todo.txt'), 'x');
+    expect(runClose(root, '--context', context).stderr).toContain('- ledger: it does not answer. To do: Repair ledger.\n- Git: ');
+    rmSync(join(root, 'todo.txt'));
+    const closed = runClose(root, '--context', context);
+    expect(closed.status, closed.stderr).toBe(0);
+    // It closed on a clean tree, so what was said about Git is settled.
+    expect(closed.stdout).toContain('- ledger: it does not answer. To do: Repair ledger.');
+    expect(closed.stdout).not.toContain('- Git: ');
+  });
+
   // Spec: docs/features/2026-11-29-promises-trial-fixes/specs/02-hold-order.md
   const brokenPromise = (root: string) => {
     const counter = join(realpathSync(mkdtempSync(join(tmpdir(), 'jc-close-promise-'))), 'runs.txt');

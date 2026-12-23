@@ -648,7 +648,7 @@ describe('the runtime prints the next command (sl3-04)', () => {
     const tried = sh(root, `${preflight} --result 'Permission prompts=works'`);
     expect(tried.stdout, tried.stderr).toContain('Preflight: ');
     const afterClaim = JSON.parse(claim(root, 'lead-1').stdout).next;
-    expect(tried.stdout.trim().endsWith(afterClaim)).toBe(true);
+    expect(tried.stdout).toContain(`The worker's first command: ${afterClaim}\n`);
     expect(afterClaim).toBe(`node .joycraft/runtime/dispatch-start.mjs --queue ${queuePath} --spec 1 --role implementer --coordinator-session lead-1`);
     const started = sh(root, afterClaim);
     expect(started.status, started.stderr).toBe(0);
