@@ -720,7 +720,7 @@ describe('the plan and the result say what an update touches', () => {
       for (const args of [['update', '.', '--yes'], ['update', '.', '--yes', '--major'], ['init', '.', '--yes'], ['update', '.', '--plan']]) {
         const result = run(dir, ...args);
         expect([result.status, treeHash(dir)], args.join(' ')).toEqual([1, before]);
-        expect(result.stdout).toContain(`This project runs Joycraft ${later}, and this command is the older Joycraft ${version}. Nothing changed. Run: npx joycraft@latest update .`);
+        expect(result.stdout).toContain(`This project runs Joycraft ${later}, and this command is the older Joycraft ${version}. Nothing changed. Run: npx joycraft@${later.includes('-') ? 'beta' : 'latest'} update .`);
       }
       expect(JSON.parse(run(dir, 'update', '.', '--yes', '--json').stdout)).toMatchObject({ status: 'newer', exitCode: 1 });
       expect(run(dir, 'doctor', '.').stdout).toContain(`This project runs Joycraft ${later}, and this command is the older`);
@@ -881,7 +881,7 @@ describe('smaller update fixes', () => {
     const changes = JSON.parse(run(wired1x(), 'update', '.', '--plan', '--json').stdout).major.changes.join('\n');
     expect(changes).not.toMatch(/prompt hook/);
     expect(changes).toMatch(/New projects keep Joycraft's work in joycraft\//);
-    expect(changes).toMatch(/take `paths\.readOnly` and any `council:` section out of joycraft\.yaml/);
+    expect(changes).toMatch(/take `paths\.readOnly` and any `council:` or `standing:` section out of joycraft\.yaml/);
   });
 });
 
