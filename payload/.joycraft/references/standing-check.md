@@ -5,11 +5,12 @@ also in work that never used Joycraft. It is red when:
 
 - a row of the promises page (`<paths.context>/promises.md`, see
   [knowledge.md](knowledge.md)) fails, runs out of time or cannot run;
-- a check was loosened or removed without the user's words on that page;
+- a row's command was changed or removed without the user's words on that page;
 - a spec says done with no review, or a brief states a limit that no check keeps;
 - a known problem is past its date.
 
-Each line it prints names the next step.
+It also names a changed test whose earlier version fails, and never stops for
+that. Each line it prints names the next step.
 
 ## Where it runs
 
@@ -38,7 +39,8 @@ screen is anything opened to read: a page, an endpoint, a read command.
 3. **Open the screen once to fill its caches, and wait one second. Then open it
    eight times in the same process** (a command: on the same database), and wait
    one second more, because work can start after the answer. In that whole time:
-   no outside call, no write, and right values in each answer.
+   no outside call, no write, and right answers. Compare a few known values,
+   never the whole answer: a new field is no fault.
 4. **Repeat with ten times the rows.** The eight opens must use the same number
    of statements.
 5. **Time the fastest of the eight**, never one open or an average: under one

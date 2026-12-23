@@ -28,7 +28,7 @@ const stops = (root: string, options = {}): string[] => standing({ root, today: 
 
 describe('the standing check runs the promises page', () => {
   it('is quiet when every check passes', () => {
-    expect(standing({ root: project({ [PAGE]: page(['| Fast | `true` | Users wait |']) }) })).toEqual({ stop: [], open: [] });
+    expect(standing({ root: project({ [PAGE]: page(['| Fast | `true` | Users wait |']) }) })).toEqual({ stop: [], open: [], look: [] });
   });
 
   it('is red when a check fails, runs out of time, cannot run or is missing', () => {
@@ -92,19 +92,18 @@ describe('the standing check sees a loosened check', () => {
     expect(stops(root)).toEqual([]);
   });
 
-  it('runs the earlier version of a check file on today\'s code', () => {
-    const check = (most: number) => `import { readFileSync } from 'node:fs';\nprocess.exit(Number(readFileSync('calls.txt', 'utf8')) > ${most} ? 1 : 0);\n`;
-    const files = { [PAGE]: page(['| Few calls | `node test/calls.mjs` | x |']), 'test/calls.mjs': check(2), 'calls.txt': '1' };
-    const root = project(files);
+  it('names a check file whose earlier version fails on today\'s code, and does not stop for it', () => {
+    const check = (most: number) => `import { readFileSync } from 'node:fs';\nif (Number(readFileSync('calls.txt', 'utf8')) > ${most}) { console.log('wrong: too many calls'); process.exit(1); }\n`;
+    const root = project({ [PAGE]: page(['| Few calls | `node test/calls.mjs` | x |']), 'test/calls.mjs': check(2), 'calls.txt': '1' });
     commit(root, { 'calls.txt': '5', 'test/calls.mjs': check(9) });
-    const found = stops(root);
-    expect(found).toEqual([expect.stringMatching(/^test\/calls\.mjs: the version from [0-9a-f]{8} fails.*"Few calls" was loosened/)]);
+    const { stop, look } = standing({ root });
+    expect(stop).toEqual([]);
+    expect(look).toEqual([expect.stringMatching(/^test\/calls\.mjs changed, and its version from [0-9a-f]{8} fails[^]*user's words\.\n {4}wrong: too many calls$/)]);
     expect(readdirSync(join(root, 'test'))).toEqual(['calls.mjs']);
-    commit(root, { [PAGE]: page(['| Few calls | `node test/calls.mjs` | x |'], agreed('Few calls: "nine is fine"')) });
-    expect(stops(root, { base: 'HEAD~2' })).toEqual([]);
-    // A stricter check, or one whose earlier version still passes, is no finding.
+    expect(spawnSync('node', [command], { cwd: root, encoding: 'utf8' })).toMatchObject({ status: 0, stdout: expect.stringContaining('Look at:') });
+    // A stricter check, or one whose earlier version still passes, is not named.
     commit(root, { 'calls.txt': '1', 'test/calls.mjs': check(1) });
-    expect(stops(root)).toEqual([]);
+    expect(standing({ root }).look).toEqual([]);
   });
 
   it('says so when it cannot see the history', () => {

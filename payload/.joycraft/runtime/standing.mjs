@@ -63,9 +63,10 @@ function compareWith(root, base) {
   return git(root, 'rev-parse', '--verify', '-q', 'HEAD^')?.trim() || null;
 }
 
-// A file that a check's command names can be loosened too. So the earlier version of that file runs
-// on today's code: when it fails and today's version passes, the check was loosened.
-function loosenedFiles(root, page, row, commit, timeout) {
+// The numbers and exceptions of a check live in the file its command names. So the earlier version of
+// that file runs on today's code. When it fails and today's version passes, the check was loosened, or
+// the screens rightly changed. No script can tell which, so this is named and never stops anything.
+function changedFiles(root, row, commit, timeout) {
   const out = [];
   for (const file of new Set(row.command.split(/[\s"'=;|&()<>]+/).map(word => word.replace(/^\.\//, '')))) {
     if (!/^[\w@][\w@./-]*\.\w+$/.test(file) || !existsSync(path.join(root, file)) || !statSync(path.join(root, file)).isFile()) continue;
@@ -74,10 +75,7 @@ function loosenedFiles(root, page, row, commit, timeout) {
     const copy = path.posix.join(path.posix.dirname(file), `joycraft-before-${path.posix.basename(file)}`);
     let result;
     try { writeFileSync(path.join(root, copy), before, { flag: 'wx' }); result = runCommand(root, row.command.split(file).join(copy), timeout); } finally { rmSync(path.join(root, copy), { force: true }); }
-    if (result.ok) continue;
-    const agreed = agreedLines(git(root, 'show', `${commit}:./${page}`) ?? '');
-    if (agreedLines(read(root, page)).some(line => !agreed.includes(line) && plain(line).includes(plain(row.promise)))) continue;
-    out.push(`${file}: the version from ${commit.slice(0, 8)} fails on today's code and today's version passes, so "${row.promise}" was loosened. Restore it, or ask the user, and add the answer under "## Agreed changes" in ${page}.`);
+    if (!result.ok) out.push(`${file} changed, and its version from ${commit.slice(0, 8)} fails on today's code. That is right for a new screen or a new answer. A higher limit, a new exception or a removed rule needs the user's words.${reason(result.output)}`);
   }
   return out;
 }
@@ -111,11 +109,11 @@ function claims(root, features, rows, fresh) {
   return out;
 }
 
-/** Everything that is wrong (`stop`) and every known problem inside its date (`open`). */
+/** Everything that is wrong (`stop`), every known problem inside its date (`open`), and changed check files a person should see (`look`). */
 export function standing({ root = process.cwd(), base = null, today = new Date().toISOString().slice(0, 10), timeout = 300 } = {}) {
   const { paths, standing: { since } } = readConfig(root);
   const { page, rows } = promiseRows(root, paths.context);
-  const stop = [], open = [], ran = new Map();
+  const stop = [], open = [], look = [], ran = new Map();
   const commit = compareWith(root, base);
   if (base && !commit) stop.push(`The commit to compare with (${base}) is not in this clone. Fetch the full history.`);
   for (const row of rows) {
@@ -124,17 +122,21 @@ export function standing({ root = process.cwd(), base = null, today = new Date()
     if (row.command && !ran.has(row.command)) ran.set(row.command, runCommand(root, row.command, timeout));
     const result = row.command ? ran.get(row.command) : { ok: false, why: 'no check' };
     if (until && !result.ok) { (until < today ? stop : open).push(`${at} ${row.promise}. Known problem ${until < today ? 'overdue since' : 'until'} ${until}.`); continue; }
-    if (!result.ok) stop.push(`${at} ${row.promise} (${result.why})${tail(result.output)}`);
-    else if (commit) stop.push(...loosenedFiles(root, page, row, commit, timeout));
+    if (!result.ok) stop.push(`${at} ${row.promise} (${result.why})${reason(result.output)}`);
+    else if (commit) look.push(...changedFiles(root, row, commit, timeout));
   }
   if (git(root, 'rev-parse', 'HEAD') !== null) stop.push(...lostRows(root, page, rows, since));
   const fresh = file => !since || (git(root, 'status', '--porcelain', '--', file) ?? '').trim() !== '' || (git(root, 'log', '-1', '--format=%cs', '--', file) ?? '').trim() >= since;
   stop.push(...checkGates(root).failures.filter(item => fresh(item.file ?? item.queuePath)).map(item => item.message), ...claims(root, paths.features, rows, fresh));
-  return { stop, open };
+  return { stop, open, look };
 }
 
-/** The last lines a failed check printed: the reason is usually there. */
-const tail = output => { const lines = (output ?? '').split('\n').filter(line => line.trim()).slice(-12); return lines.length ? `\n${lines.map(line => `    ${line.slice(0, 300)}`).join('\n')}` : ''; };
+/** Up to eight lines of a failed check that say why: the ones that name an error, else the last ones. */
+function reason(output) {
+  const lines = [...new Set((output ?? '').split('\n').map(line => line.trimEnd()).filter(line => line.trim() && !/^\s*at /.test(line)))];
+  const named = lines.filter(line => /\w*error\b|\bfail|\bnot ok\b|\bwrong\b|\bexpected\b|✖|×/i.test(line));
+  return (named.length ? named.slice(0, 8) : lines.slice(-8)).map(line => `\n    ${line.trim().slice(0, 300)}`).join('');
+}
 
 export function main(argv = process.argv.slice(2)) {
   const at = argv.indexOf('--base');
@@ -142,10 +144,11 @@ export function main(argv = process.argv.slice(2)) {
   if (argv.length !== (at === -1 ? 0 : 2) || base === undefined) throw new Error('Usage: standing.mjs [--base <commit>]');
   // A new branch has no earlier commit; CI then passes only zeros.
   const root = realpathSync('.');
-  const { stop, open } = standing({ root, base: base && /^0+$/.test(base) ? null : base });
+  const { stop, open, look } = standing({ root, base: base && /^0+$/.test(base) ? null : base });
   const warn = readConfig(root).standing.stage === 'building';
   if (stop.length) process.stdout.write(`Standing check: ${stop.length} ${stop.length === 1 ? 'problem' : 'problems'}${warn ? ' (only a warning: standing.stage is building)' : ''}\n${stop.map(line => `- ${line}`).join('\n')}\n`);
   if (open.length) process.stdout.write(`Still open:\n${open.map(line => `- ${line}`).join('\n')}\n`);
+  if (look.length) process.stdout.write(`Look at:\n${look.map(line => `- ${line}`).join('\n')}\n`);
   if (stop.length && !warn) process.exitCode = 2;
 }
 

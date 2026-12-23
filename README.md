@@ -200,7 +200,7 @@ anything:
   the PR: the agent asks you to fix it, change or remove the promise, or open the PR
   anyway. Ask the agent to add a promise when a guarantee has no check in your tests.
 - **The standing check.** `node .joycraft/runtime/standing.mjs` runs those promises in CI,
-  before a deploy and at push, and stops when a check was loosened, a spec is done with no
+  before a deploy and at push, and stops when a promise was dropped, a spec is done with no
   review, a stated limit has no check or a known problem is past its date. Ask the agent to
   "set up the standing check"; it also writes one test that opens every screen and counts
   outside calls, writes and database statements.

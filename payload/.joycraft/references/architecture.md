@@ -48,12 +48,11 @@ Before splitting affected work, identify the coupled owners and a scenario that
 would distinguish the requested behavior from the prior behavior. Depending on
 the change, exercise absent and existing parents, create/clear/reload, delayed
 replies with later typing, two writers in both save orders, or a stored value
-with a different display label. Select relevant cases, not this entire list.
+with a different display label.
 
 Name the real sources, owning choices, fixtures and checks in each affected
 spec and its exact verification inputs. Include the relevant context reference
 as a task input when needed, not merely a link the worker may never follow.
-Dispatch delivers declared sources; hashes cannot discover omitted dependencies.
 If work reveals another coupled source, update affected inputs and prepare the
 review from current sources through the existing helpers. Do not reuse a stale
 subject or provide the reviewer with an intended verdict or implementer reasoning.
