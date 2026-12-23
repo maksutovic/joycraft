@@ -10,8 +10,9 @@ Parent: [brief](../brief.md#goals), goal 1. Decisions `first-build` and
 ## acceptance
 
 - `cli.mjs open` prints JSON with each brief that has open decisions, its
-  revision and those questions. `--brief <path>` limits it to one brief. A brief
-  that cannot be read is listed with its problem and does not hide the others.
+  revision and those questions. `--brief <path>` gives one brief, or stops with
+  the reason. Without it, a brief that cannot be read is listed with its problem
+  and does not hide the others.
   Check: two briefs, one broken, gives one brief with questions and one problem.
 - `cli.mjs answer --brief <path>` reads `{revision, answers}` on
   stdin, saves to the brief and prints what is still open with the new revision.

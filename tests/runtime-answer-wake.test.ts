@@ -174,6 +174,16 @@ describe('serve --wait', () => {
     await server.close();
   });
 
+  it('[AC:serve-wait] it names what was answered during the wait, also when the questions changed meanwhile', async () => {
+    const before = [question('dropped'), question('again', { answer: 'file' }), question('old', { status: 'clarified', answer: 'file' })];
+    const root = project(before);
+    const page = serve(root);
+    await page.url;
+    put(root, BRIEF, text(project([question('dropped', { status: 'discarded' }), question('again', { status: 'backlogged', answer: 'file' }), before[2], question('added', { status: 'clarified', answer: 'sqlite' })])));
+    expect(await page.ended).toBe(0);
+    expect(JSON.parse(page.lines()[1])).toEqual({ brief: BRIEF, answered: ['added'] });
+  });
+
   it('[AC:serve-wait] with nothing to ask it ends at once; a headless run still writes the file', () => {
     const settled = project([question('storage', { status: 'clarified', answer: 'file' })]);
     const none = run(settled, ['serve', '--brief', BRIEF, '--wait']);

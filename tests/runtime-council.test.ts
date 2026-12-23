@@ -133,6 +133,8 @@ describe('saved councils', () => {
   it.each([
     ['    a b: x\n', /council\.saved|line/],
     ['    one:\n      about: x\n', /council\.saved\.one\.stage must be one of spec, code, ui, build/],
+    ['    _one:\n      stage: code\n', /starts with a letter or digit/],
+    ['    one:\n      stage: code\n      members: []\n', /council\.saved\.one\.members is empty; add members, or remove the line/],
     ['    one:\n      stage: code\n      rounds: 2\n', /unknown setting council\.saved\.one\.rounds/],
     ['    one:\n      stage: ui\n      contestants: 9\n', /council\.saved\.one\.contestants must be a whole number/],
     ['    one:\n      stage: code\n      members:\n        - grok\n', /council\.saved\.one\.members item 1 names "grok", which is not in council\.members \(.*codex.*\) and not a host/],
@@ -187,12 +189,18 @@ describe('saved councils', () => {
     const task = readFileSync(join(root, cup.runDir, 'TASK.md'), 'utf8');
     expect(task).toContain('A settings page.');
     expect(task).not.toContain('- INPUTS/');
+    // A review of a diff alone names no INPUTS folder, and versions alone need no change.
+    writeFileSync(join(root, 'src/store.ts'), 'export const changed = 1;\n');
+    const review = run({ saved: 'release-panel', diffBase: 'HEAD' });
+    expect(readFileSync(join(root, review.runDir, 'TASK.md'), 'utf8')).not.toContain('- INPUTS/');
+    execFileSync('git', ['checkout', '-q', '--', 'src/store.ts'], { cwd: root });
+    expect(run({ stage: 'code', contestantArgs: ['A=src'], diffBase: 'HEAD' }).files).toContain('changes.diff');
     // A change that the council may not see is named, not called "no change".
     execFileSync('git', ['checkout', '-q', '--', 'src/store.ts'], { cwd: root });
     put(join(root, '.env'), 'A=1\n');
     for (const args of [['add', '-Af'], ['-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-qm', 'env']]) execFileSync('git', args, { cwd: root });
     put(join(root, '.env'), 'A=2\n');
-    expect(() => run({ saved: 'release-panel', diffBase: 'HEAD' })).toThrow(/the only change since HEAD is in \.env/);
+    expect(() => run({ saved: 'release-panel', diffBase: 'HEAD' })).toThrow(/the only tracked change since HEAD is in \.env/);
   });
 
   it('[AC:saved-council] council.md says when to save one and how to start it', () => {

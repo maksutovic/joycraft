@@ -104,6 +104,7 @@ export async function main(argv, root = process.cwd(), env = process.env) {
     let request, text = '';
     for await (const part of process.stdin) text += part;
     try { request = JSON.parse(text); } catch { throw new Error('answer reads one JSON object on stdin: {"revision", "answers": [{"id", "answer", "note"}]}'); }
+    if (!request?.revision || !Array.isArray(request.answers)) throw new Error('answer needs the "revision" that open printed and a list of "answers"');
     const left = await answerBrief({ root, brief: values['--brief'], request, allowChange: values['--change'] === true });
     console.log(JSON.stringify({ saved: request.answers.map(answer => answer.id), ...left }, null, 2));
     return left;
@@ -136,8 +137,8 @@ export async function main(argv, root = process.cwd(), env = process.env) {
       else console.log(`No person can open a local page in this run (${signal}), so nothing was served. Page file: ${out}\nGive this path in your final message, never a localhost link.${options.brief ? ` Answers come back with: import --brief ${options.brief} --responses <file>.` : ''}`);
       return { headless: signal, path, out };
     }
-    const asked = wait ? openOnPage((await loadArtifact(options)).model).map(question => question.id) : [];
-    if (wait && !asked.length) {
+    const before = wait ? (await loadArtifact(options)).model : null;
+    if (wait && !openOnPage(before).length) {
       console.log(json ? JSON.stringify({ brief: options.brief, answered: [] }) : `No open question on this page: ${options.brief}`);
       return { answered: [] };
     }
@@ -147,8 +148,9 @@ export async function main(argv, root = process.cwd(), env = process.env) {
       if (!wait) return server;
       let model;
       try { model = await server.answered(); } finally { server.server.closeAllConnections(); await server.close(); }
-      // A question can also leave the page unanswered: discarded, or moved to later.
-      const answered = asked.filter(id => model.questions.some(question => question.id === id && question.answer !== null));
+      // Only what was answered during the wait: a question can also be discarded, moved to later or added meanwhile.
+      const mark = question => question && JSON.stringify([question.status, question.answer, question.note ?? '']);
+      const answered = model.questions.filter(question => question.status === 'clarified' && mark(question) !== mark(before.questions.find(old => old.id === question.id))).map(question => question.id);
       console.log(json ? JSON.stringify({ brief: options.brief, answered }) : `${answered.length ? `Answers saved in ${options.brief}: ${answered.join(', ')}.` : `No open question is left on this page of ${options.brief}, and none was answered.`} Read the brief again and go on.`);
       return { answered };
     };

@@ -16,7 +16,9 @@ Parent: [brief](../brief.md#goals), goal 3. Decision `first-build`.
 - `council.mjs saved` lists them as JSON with one readable line for each member.
   With none saved, the list is empty and the exit code is 0. Check: both.
 - `prepare --saved <name>` uses the saved values. A flag on the command wins over
-  the saved value, and `--members` can name anyone in `council.members`. An unknown name stops and lists the known names. Check: each.
+  the saved value, and `--members` can name each saved member and
+  anyone in `council.members`; a word that fits both means the saved one. An
+  unknown name stops and lists the known names. Check: each.
 - A saved question and the question of this run both reach the task text. Check:
   `TASK.md` has both.
 - `--diff` alone is enough for a code review, and a question alone is enough to

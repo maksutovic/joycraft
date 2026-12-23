@@ -72,7 +72,7 @@ function readSaved(parsed, council) {
   requireValue(isObject(parsed), `${file}: council.saved must be a map of names`);
   return Object.fromEntries(Object.entries(parsed).map(([name, entry]) => {
     const label = `council.saved.${name}`;
-    requireValue(/^[a-z0-9][\w-]{0,39}$/i.test(name), `${file}: ${label}: a name has only letters, digits, dash and underscore`);
+    requireValue(/^[a-z0-9][\w-]{0,39}$/i.test(name), `${file}: ${label}: a name starts with a letter or digit, and has at most 40 letters, digits, dashes and underscores`);
     requireValue(isObject(entry), `${file}: ${label} must be a map with stage`);
     for (const key of Object.keys(entry)) requireValue(savedKeys.includes(key), `${file}: unknown setting ${label}.${key}; use ${savedKeys.join(', ')}`);
     const saved = { stage: oneOf(entry.stage, [...stageNames, 'build'], `${label}.stage`) };
@@ -81,7 +81,7 @@ function readSaved(parsed, council) {
       saved[key] = entry[key].trim();
     }
     if (entry.members != null) saved.members = readMembers(entry.members, `${label}.members`, council.limits.maxMembers, council.members);
-    requireValue(saved.stage === 'build' || (saved.members ?? council.members).length > 0, `${file}: ${label} has no members; add them there or under council.members`);
+    requireValue(saved.stage === 'build' || (saved.members ?? council.members).length > 0, saved.members && council.members.length ? `${file}: ${label}.members is empty; add members, or remove the line to use council.members` : `${file}: ${label} has no members; add them there or under council.members`);
     for (const key of ['contestants', 'bracket', 'judge']) requireValue(entry[key] == null || ['ui', 'build'].includes(saved.stage), `${file}: ${label}.${key} works only with stage ui or build`);
     if (entry.contestants != null) saved.contestants = wholeNumber(entry.contestants, `${label}.contestants`, 2, 8);
     if (entry.bracket != null) saved.bracket = oneOf(entry.bracket, brackets, `${label}.bracket`);
