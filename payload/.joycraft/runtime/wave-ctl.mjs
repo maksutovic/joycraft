@@ -302,6 +302,8 @@ function handleInit(cwd, flags) {
     repoFiles,
     briefPath: `${where.feature}/brief.md`,
     contextSlice,
+    // Tries the tools this work needs while the user is there; it prints what to tell them.
+    preflight: 'node .joycraft/runtime/preflight.mjs',
   }, null, 2));
 }
 

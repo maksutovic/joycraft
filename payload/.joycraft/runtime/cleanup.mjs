@@ -711,7 +711,7 @@ export function checkFinding(text, root) {
 const notFound = /^[^\s:]+:(?: (?:line )?\d+:)? (?:([^:\n]+): (?:command )?not found|command not found: (.+?))\s*$/gm;
 const baseWord = word => path.posix.basename(word.replace(/^['"]|['"]$/g, '').replaceAll('\\', '/'));
 /** A not-found line on stderr that names a word of `run` (by basename), so the missing tool is the check's own. */
-function ownNotFound(stderr, run) {
+export function ownNotFound(stderr, run) {
   const words = new Set(String(run).split(/[\s|&;()<>]+/).filter(Boolean).map(baseWord));
   return [...String(stderr).matchAll(notFound)].some(match => words.has(baseWord((match[1] ?? match[2]).trim())));
 }

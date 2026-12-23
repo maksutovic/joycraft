@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 // 1.10.2 spec 5: after each review wave the implementer acts on the wave's follow-ups.
 const payload = join(__dirname, '..', 'payload');
@@ -25,6 +25,7 @@ const node = (root: string, script: string, ...args: string[]) => spawnSync(proc
 
 const dirs: string[] = [home];
 afterEach(() => { for (const dir of dirs.splice(1)) rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); });
+afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 /** Feature `x`: spec 1 done, accepted by a PASS report with follow-up f1. Committed, lease claimed. */
 function fixture() {

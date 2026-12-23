@@ -78,7 +78,7 @@ function stub(dir: string, canned: Record<string, string> = {}) {
   writeFileSync(file, `#!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 const started = Date.now();
@@ -90,6 +90,8 @@ const key = job ? job.subject + '.' + role : null;
 const args = process.argv.slice(2);
 const addDirs = args.filter((arg, index) => args[index - 1] === '--add-dir');
 const entry = { job: token, role, pid: process.pid, cwd: process.cwd(), readme: existsSync('README.md'), pstack: existsSync('.claude/skills/poteto-mode/SKILL.md'), args };
+// As a real reviewer does: a copy of its checkout in the temporary folder, left there.
+if (role === 'review' || role === 'repro') { entry.copy = realpathSync(mkdtempSync(join(tmpdir(), 'rev.'))); writeFileSync(join(entry.copy, 'copy.txt'), 'copy'); }
 if (job) Object.assign(entry, { key, arm: job.arm, rep: Number(job.rep) });
 // The reviewer files a review is pointed at: the sha256 of each file in its first --add-dir.
 if (role === 'review' && addDirs[0] && existsSync(join(addDirs[0], 'SKILL.md'))) entry.text = Object.fromEntries(readdirSync(addDirs[0]).map(name => [name, createHash('sha256').update(readFileSync(join(addDirs[0], name))).digest('hex')]));
@@ -107,7 +109,7 @@ const look = () => {
   entry.addDirs = addDirs;
   entry.aboveListable = listable(dirname(stage));
   // Everything it can list: the system temp folder and all under it, the folder above its working folder, each folder it is given.
-  entry.seen = [...new Set([realpathSync(tmpdir()), stage, ...addDirs].flatMap(walk))];
+  entry.seen = [...new Set([where.temp, stage, ...addDirs].flatMap(walk))];
   entry.pointers = entry.seen.filter(file => where.hidden.some(dir => read(file).includes(dir)));
   entry.marked = entry.seen.filter(file => where.marks.some(mark => read(file).includes(mark)));
   const named = ['prompts', 'runs'].flatMap(dir => existsSync(join(where.out, dir)) ? readdirSync(join(where.out, dir)) : []);
@@ -186,7 +188,7 @@ function benchPlan(args: string[], { from = subjects, repo = '', reps = '1', fai
   const temp = join(dir, 'tmp');
   mkdirSync(temp);
   const out = outAt ? outAt(dir) : join(dir, 'out');
-  writeFileSync(join(dir, 'where.json'), JSON.stringify({ out, hidden: [out, home, from], marks, later, barrier: together ? { dir: join(dir, 'barrier'), count: together } : null }));
+  writeFileSync(join(dir, 'where.json'), JSON.stringify({ out, temp, hidden: [out, home, from], marks, later, barrier: together ? { dir: join(dir, 'barrier'), count: together } : null }));
   const env: Record<string, string | undefined> = { ...process.env, TMPDIR: temp, JOYCRAFT_BENCH_CLAUDE: stub(dir, canned), STUB_CANNED: join(dir, 'canned.json'), STUB_LOG: join(dir, 'calls.log'), STUB_WHERE: join(dir, 'where.json'), STUB_LOOK: blind ? '1' : '', STUB_FAIL: fail, STUB_FAIL_AFTER: failAfter, STUB_COST: cost, STUB_SLEEP_MS: sleepMs, STUB_EVENTS: JSON.stringify(events), STUB_BREAK: breakRuns ? '1' : '' };
   delete env.JOYCRAFT_BENCH_JOBS;
   if (blind) {
@@ -326,6 +328,19 @@ describe('reviewer benchmark (sl3-07)', () => {
       expect(call.readme, key).toBe(true);
     }
     expect(run.stdout).not.toContain('not run');
+  });
+
+  it('the copies that a review or a reproduction makes are in its own stage and go with it', () => {
+    const { run, calls, temp } = bench(['--only', 'controls']);
+    expect(run.status).toBe(3);
+    const made = calls.filter(call => call.copy);
+    expect(new Set(made.map(call => call.role))).toEqual(new Set(['review', 'repro']));
+    for (const call of made) {
+      expect(dirname(call.copy), call.key).toBe(join(dirname(call.cwd), 'tmp'));
+      expect(existsSync(call.copy), call.key).toBe(false);
+      if (call.role === 'review') expect(call.args[call.args.indexOf('-p') + 1], call.key).toContain('in a new folder under `$TMPDIR`');
+    }
+    expect(readdirSync(temp)).toEqual([]);
   });
 
   it('[AC:sl3-07-bench-score] a subject that cannot be copied, or a review that exits non-zero with no output, makes the run incomplete', () => {

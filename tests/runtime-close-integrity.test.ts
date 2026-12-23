@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 // 2.0 release blockers in the small-job close: what it counts, what it tests and what it commits.
 const repo = join(__dirname, '..');
@@ -17,6 +17,7 @@ const pass = "import test from 'node:test';\ntest('ok', () => {});\n";
 
 const dirs: string[] = [home];
 afterEach(() => { for (const dir of dirs.splice(1)) rmSync(dir, { recursive: true, force: true }); });
+afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 function project() {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-close-int-')));

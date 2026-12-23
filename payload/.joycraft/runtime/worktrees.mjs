@@ -110,7 +110,7 @@ function linkedTrees(root, here = root) {
   return trees.slice(1).filter(tree => !existsSync(tree.worktree) || realpathSync(tree.worktree) !== here);
 }
 
-function sizeOf(target) {
+export function sizeOf(target) {
   let total = 0;
   const stack = [target];
   while (stack.length) {

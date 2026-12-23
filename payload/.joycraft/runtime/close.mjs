@@ -15,6 +15,7 @@ import { checkGates } from './gate.mjs';
 import { briefDecisionRecords, parseJson, readLocal, sha256 } from './identity.mjs';
 import { gitState } from './kickoff.mjs';
 import { reviewLoopRange } from './review-tools.mjs';
+import { endOfWork } from './scratch.mjs';
 import { isFolder, projectStatus } from './status.mjs';
 import { pruneWorktrees } from './worktrees.mjs';
 import { managedClose, managedOpen, proseLines } from './wiring.mjs';
@@ -435,6 +436,7 @@ export function close(argv) {
 
   logRow(root, { event: 'closed', slug: options.slug, briefCreated: created, closedAt: new Date().toISOString(), lines: lines.length, checked, notChecked: notChecked.length, notCheckedLines: notChecked,
     look, tests: found.tests.tests, testFiles: found.tests.files, testNotRunLines: testNotRun, testFailedLines: testFailed, refused: refusedRuns(root, options.slug), accepted: options.accept, commit: hash, firstCommit: git && !born });
+  out.push(...endOfWork(root, options.slug));
   return out.join('\n');
 }
 
@@ -672,6 +674,7 @@ export function closeFeature(argv) {
     const missing = uncommittedArchive(root, archived.destination);
     if (missing.length) throw new Error(`commit ${hash ?? 'HEAD'} does not hold the archive as it is on disk: ${missing.slice(0, 10).join(', ')}${missing.length > 10 ? ` and ${missing.length - 10} more` : ''}. Commit them in a new commit before anyone pulls`);
   }); } catch (error) { throw new Error([error.message, ...notes].join('\n')); }
+  notes.push(...(archived.scratch ?? []));
   for (const file of namedTests) notes.push(`Note: ${file.path}:${file.line} names ${folder}; if the test reads the folder, change the path to ${archived.destination}/feature, run it, and commit.`);
   if (archived.afterArchive && !archived.afterArchive.ok) notes.push(`Note: the after-archive hook failed (exit ${archived.afterArchive.exitCode}): ${archived.afterArchive.command}`);
   return [`Path: feature. ${count} Commits: ${commits.join(', ')}. Archive: ${archived.destination}.`, ...notes].join('\n');

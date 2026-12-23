@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { isMainModule } from './main.mjs';
-// Daily check for a newer Joycraft, and the known problems on the promises page. Prints nothing unless there is something to say,
+// Daily check for a newer Joycraft, the known problems on the promises page and old review copies. Prints nothing unless there is something to say,
 // and never fails a session. A release the user only needs to hear about prints one
 // plain line, then stays quiet about that version for seven days. An automatic update
 // or a migration prints JSON for the flow in references/update.md. The one request reads the public package document
@@ -230,16 +230,28 @@ async function knownProblems(root, now) {
   try { return (await import('./standing.mjs')).openLine(root, new Date(now).toISOString().slice(0, 10)); } catch { return null; }
 }
 
+/** The line about review copies that a stopped queue left, or null. Like a release, the same copies are named once in seven days. */
+async function oldCopies(root, base, now) {
+  try {
+    const found = (await import('./scratch.mjs')).leftovers(root);
+    const said = found && readJson(join(base, '.joycraft/local/old-copies.json'));
+    if (!found || (said.key === found.key && now < said.until)) return null;
+    writeLocal(base, 'old-copies.json', { key: found.key, until: now + snoozeFor });
+    return found.line;
+  } catch { return null; }
+}
+
 export async function main(argv, root = process.cwd(), options = {}) {
   const [command = 'check', value] = argv;
   if (command === 'check') {
     let result = null;
     const base = sharedRoot(root);
     try { result = await check(root, { ...options, base }); } catch { /* a version check never stops a session */ }
-    const line = notice(result), open = await knownProblems(root, options.now ?? Date.now());
-    if (open || line) console.log([open, line].filter(Boolean).join(' '));
+    const now = options.now ?? Date.now();
+    const line = notice(result), said = [await knownProblems(root, now), line, await oldCopies(root, base, now)].filter(Boolean).join(' ');
+    if (said) console.log(said);
     if (line) {
-      try { snooze(root, result.latest, options.now ?? Date.now(), base); } catch { /* the line still showed */ }
+      try { snooze(root, result.latest, now, base); } catch { /* the line still showed */ }
     } else if (result) console.log(JSON.stringify(result, null, 2));
     return result;
   }

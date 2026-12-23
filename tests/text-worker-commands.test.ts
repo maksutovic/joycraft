@@ -134,8 +134,8 @@ describe('reviewer checks (sl3-07)', () => {
     expect(verify).toContain('Try it tampered on the real surface.');
   });
 
-  it('[AC:sl3-07-can-fail] the verify skill reverts the change in a scratch copy and sees the test fail', () => {
-    expect(verify).toContain('revert the change (or its key line) in a scratch copy and run its test. Record the red run. A test that stays green is `blocking`.');
+  it('[AC:sl3-07-can-fail] the verify skill reverts the change in the scratch copy and sees the test fail', () => {
+    expect(verify).toContain('revert the change (or its key line) in the scratch copy and run its test. Record the red run. A test that stays green is `blocking`.');
   });
 
   it('[AC:sl3-07-docs] the verify skill checks changed doc lines against the code', () => {

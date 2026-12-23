@@ -640,7 +640,15 @@ describe('the runtime prints the next command (sl3-04)', () => {
     const { root } = fixture({ focused: 'node {files}', checks: ['tests/a.mjs'] });
     const claimed = claim(root, 'lead-1');
     expect(claimed.status, claimed.stderr).toBe(0);
-    const afterClaim = JSON.parse(claimed.stdout).next;
+    // The first step of a session on a queue is the preflight; when it is finished, it prints the dispatch.
+    const preflight = JSON.parse(claimed.stdout).next;
+    expect(preflight).toBe(`node .joycraft/runtime/preflight.mjs --queue ${queuePath}`);
+    mkdirSync(join(root, 'docs/context'), { recursive: true });
+    writeFileSync(join(root, 'docs/context/preflight.md'), '| Tool | Check |\n|---|---|\n| node | `node --version` |\n');
+    const tried = sh(root, `${preflight} --result 'Permission prompts=works'`);
+    expect(tried.stdout, tried.stderr).toContain('Preflight: ');
+    const afterClaim = JSON.parse(claim(root, 'lead-1').stdout).next;
+    expect(tried.stdout.trim().endsWith(afterClaim)).toBe(true);
     expect(afterClaim).toBe(`node .joycraft/runtime/dispatch-start.mjs --queue ${queuePath} --spec 1 --role implementer --coordinator-session lead-1`);
     const started = sh(root, afterClaim);
     expect(started.status, started.stderr).toBe(0);

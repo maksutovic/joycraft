@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 // 1.10.2 spec 3: a handled follow-up, recorded in follow-ups.json, is no longer a question.
 const payload = join(__dirname, '..', 'payload');
@@ -22,6 +22,7 @@ const context = 'docs/context/decision-log.md';
 
 const dirs: string[] = [home];
 afterEach(() => { for (const dir of dirs.splice(1)) rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); });
+afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 const decisions = [
   { id: 'd-answered', status: 'clarified', question: 'Which?', answer: 'a' },

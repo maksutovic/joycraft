@@ -57,7 +57,7 @@ describe('fault proof text', () => {
 
   it('[AC:spec-18-2] the reviewer reruns one saved fault and one of its own, blocks only on a lost catch, and states the limit', () => {
     const text = section(REVIEW, 'Test-only specs');
-    expect(text).toContain('one saved fault and one of its own, in a tree it may change and restore');
+    expect(text).toContain('one saved fault and one of its own, in its `scratch.mjs` copy');
     expect(text).toContain('Block only when the old file catches a fault that the new file misses; any other survivor is a finding');
     expect(text).toContain('"the chosen faults are still caught; this does not show the test is as strong as before."');
     expect(text).toContain("A reviewer that shares the coordinator's tree runs no fault: it reads the saved receipts and states that as a limit");

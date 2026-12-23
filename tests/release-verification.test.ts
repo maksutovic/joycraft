@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tempDir } from './helpers/temp-dir.js';
 
 import {
   DEFAULT_RUNTIME_LANES,
@@ -87,7 +87,7 @@ describe('release verification', () => {
         return { stdout: JSON.stringify({ version: '1.2.3', dist: { integrity } }), stderr: '' };
       },
     });
-    const cache = join(mkdtempSync(join(tmpdir(), 'joycraft-cache-')), 'with spaces');
+    const cache = join(tempDir('joycraft-cache-'), 'with spaces');
     mkdirSync(cache, { recursive: true });
     await adapter.viewExactMetadata({ packageName: 'joycraft', version: '1.2.3', cacheDir: cache, preferOnline: true });
     await adapter.install({ spec: '/tmp/retained artifact.tgz', cwd: '/tmp/consumer project', cacheDir: cache, preferOnline: true, attempt: 1 });
@@ -97,7 +97,7 @@ describe('release verification', () => {
   });
 
   it('runs fresh and previous-version consumer installs from retained local tarballs', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'joycraft-consumer-'));
+    const root = tempDir('joycraft-consumer-');
     const calls: Array<{ command: string; args: string[]; options?: any }> = [];
     const adapter = createNpmVerificationAdapter({
       run: async (command: string, args: string[], options: any) => {
@@ -131,7 +131,7 @@ describe('release verification', () => {
   });
 
   it('fails when the update exits 0 but leaves the previous version installed', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'joycraft-consumer-'));
+    const root = tempDir('joycraft-consumer-');
     const adapter = {
       install: async () => {},
       exec: async ({ cwd, args }: any) => {
@@ -146,7 +146,7 @@ describe('release verification', () => {
 
   it.each([['1.14.3', '2.0.0', false], ['2.0.0', '2.0.1', true], ['1.14.3', '1.15.0', true], ['3.0.0', '2.9.0', true]])(
     "main's upgrade test (main %s, branch %s) runs in CI: %s", (main, branch, runs) => {
-      const root = mkdtempSync(join(tmpdir(), 'joycraft-holdout-'));
+      const root = tempDir('joycraft-holdout-');
       for (const dir of ['bin', 'base/tests', 'tests']) mkdirSync(join(root, dir), { recursive: true });
       writeFileSync(join(root, 'package.json'), JSON.stringify({ version: branch }));
       writeFileSync(join(root, 'base/package.json'), JSON.stringify({ version: main }));
@@ -161,7 +161,7 @@ describe('release verification', () => {
     });
 
   it('installs an exact registry version and compares its descriptor to the retained bytes', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'joycraft-registry-consumer-'));
+    const root = tempDir('joycraft-registry-consumer-');
     const descriptor = { schemaVersion: 1, releaseVersion: '1.2.3', manifestSchemas: [1], autoSafeEligible: false };
     const installed = join(root, 'node_modules', 'joycraft', 'dist');
     mkdirSync(installed, { recursive: true });
@@ -186,7 +186,7 @@ describe('release verification', () => {
     let now = 0;
     let calls = 0;
     const descriptor = { schemaVersion: 1, releaseVersion: '1.2.3', manifestSchemas: [1], autoSafeEligible: false };
-    const cacheRoot = mkdtempSync(join(tmpdir(), 'joycraft-readiness-'));
+    const cacheRoot = tempDir('joycraft-readiness-');
     const result = await runRegistryReadiness({
       packageName: 'joycraft', version: '1.2.3', integrity, descriptor,
       adapter: {

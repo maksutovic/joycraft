@@ -143,8 +143,8 @@ For each test file it changes (class 2), the implementer:
 4. Commits the test edit before it reruns the faults on it, then runs the new
    file, or a named kept test, on each fault the same way. Each run must fail.
 
-The reviewer reruns one saved fault and one of its own, in a tree it may
-change and restore. It aims its own fault at an assertion or behavior the diff
+The reviewer reruns one saved fault and one of its own, in its
+`scratch.mjs` copy. It aims its own fault at an assertion or behavior the diff
 removed, first a removed assertion that has no replacement, and checks out the
 base to run the old file on it. It checks that each old-run receipt carries the
 base revision and the same patch sha256 as the new runs, and each receipt's

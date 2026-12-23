@@ -40,8 +40,27 @@ archive readiness.
   what a check started, such as a database or a server, is stopped when the check ends. Work
   added before the check came is not held against you. Without a readable Git history it stops,
   because it cannot see a removed check. It cannot see what no check covers, such as a slow browser.
+- **Review copies go when the queue is done.** A reviewer breaks the code in a copy of the
+  project. Now `node .joycraft/runtime/scratch.mjs take <feature>` gives it one: your current
+  files, without ignored ones such as `.env`, and the installed JavaScript packages, so
+  nothing is installed again. Each reviewer gets a new copy and removes it with
+  `scratch.mjs release <path>`. The end of a feature or a small job removes what was
+  forgotten. When a queue stopped halfway, a later session names copies older than a day and
+  the command that removes them (`scratch.mjs clean --stale`). Only folders that Joycraft
+  made for this project are removed.
 - **Known problems have a date.** A promise row with `Known problem until <date>` and your
   words stays open until that date. Each session starts with one line that names it.
+- **Preflight.** Before a queue starts, the agent tries each tool, MCP server, sign-in and
+  variable that the specs need, while you are still there. If all work, you get one line:
+  "Preflight: 9 of 9 work. You can walk away." If not, one message says what is broken,
+  which spec waits for it, the one thing to do, and what runs meanwhile. Only a spec that
+  names the broken tool waits. It also looks at disk space, sleep (on a Mac) and permission prompts.
+  The checks are rows of `preflight.md` in your context folder; setup writes a first version, and
+  a small job tries only the tools it uses. The agent sees which commands ran; no output and no
+  value of a variable is shown. An open question that holds a spec is in the same message.
+  Without the page, or with a row that cannot be read, it does not say that you can walk away:
+  the agent writes or corrects the page first. An existing project gets the page when its next
+  queue starts. The result stays on your computer, in `.joycraft/local/preflight/`.
 - **Council (experimental).** A panel of model CLIs (for example claude, codex and agy) can
   review specs before implementation, review a spec's change, and judge UI
   tournaments. Set it in `joycraft.yaml` under `council:`: members, each stage

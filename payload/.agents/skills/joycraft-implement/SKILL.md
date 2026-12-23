@@ -34,12 +34,14 @@ If another session holds the queue, stop and report the holder; `--take-over`
 only when the user says that session has ended. Then run
 `node .joycraft/runtime/queue-check.mjs --queue <queue>`; act on each gap.
 
+Run the preflight that `claim` names. Write its message to the user
+at once; start the specs it leaves free.
+
 For a spec marked `execution.parallel: true`, give each concurrent mutator its
 own tree and build/cache state, on every host:
 `node .joycraft/runtime/worktrees.mjs create --queue <queue> --spec <id> --session <your-session-id>`.
 Launch its worker without host worktree isolation (Claude Code: no Agent
-`isolation`, an agent type without `isolation` frontmatter), naming the printed `workerRoot`. It first runs the project bootstrap. Read [worker isolation](../../../.joycraft/references/worktrees.md)
-for parallel work, integration, cleanup or resource limits. Without
+`isolation`, an agent type without `isolation` frontmatter), naming the printed `workerRoot`. It first runs the project bootstrap. Read [worker isolation](../../../.joycraft/references/worktrees.md). Without
 isolation, set the entry's `execution.parallel` to `false`
 before dispatch, with the reason, and run it serially.
 
@@ -51,7 +53,7 @@ integrate it, rerun its focused tests after any integration edit, and review the
 integrated bytes before continuing. In `isolated`, do all of `checkpoint` and
 also give each implementation spec a fresh agent context
 (`fork_turns: "none"` when spawning; in Claude Code the `joycraft-implementer`
-agent type when installed) with its raw requirements and project context. A worktree is operational isolation; it does not prove review independence.
+agent type when installed) with its raw requirements and project context. A worktree does not prove review independence.
 
 At the review boundary, invoke `$joycraft-verify`; its
 `dispatch-start.mjs --role reviewer` snapshots the subject, checks delivery and
@@ -64,8 +66,8 @@ When `submit` warns of a done spec's changed input, finish the queue, then run
 its printed `completion.mjs reopen` once and review it again.
 Without a separate review context, leave the spec `in-review`; invent no ID.
 
-When a recorded tool breaks mid-run, repair and record it as
-`$joycraft-verify` says, leave that spec `in-review`, and continue with
+When a tool breaks mid-run, repair and record it as `$joycraft-verify` says,
+add its missing row to `preflight.md`, leave that spec `in-review`, and continue with
 specs that do not depend on it. At the first hold, tell the user the spec,
 tool, cause and repair tried.
 

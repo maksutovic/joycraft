@@ -346,6 +346,12 @@ find:
 The agent adds each gap to the brief as a question and asks you while you are still
 there.
 
+Then it runs the **preflight**: it tries each tool, MCP server, sign-in and variable that
+the specs need, and looks at disk space, sleep and permission prompts. If all work, it
+says "You can walk away." If not, it tells you at once what is broken, which spec waits
+for it, what to do, and what it builds meanwhile. The list is a page in your context
+folder, `preflight.md`. Ask the agent to add a tool to it.
+
 **While you are away.** A question holds a spec only for a mandatory answer: a
 case where two readings of the brief give opposite results for a stated criterion,
 or where a wrong guess cannot be undone. The specs that depend on it wait too. All

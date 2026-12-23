@@ -8,6 +8,7 @@ import { validateEvidence } from './evidence.mjs';
 import { validateOwnerAcceptance, validateWaiver } from './completion.mjs';
 import { docsRoot, projectRoot } from './cleanup.mjs';
 import { readConfig, readOnlyRoot, workPaths } from './config.mjs';
+import { endOfWork } from './scratch.mjs';
 import { isTestPath } from './test-changes.mjs';
 
 const featureName = value => {
@@ -714,7 +715,8 @@ export function archiveFeature(options) {
   let links;
   try { links = relinkLive(root, plan); } catch (error) { links = { error: error.message }; }
   const afterArchive = runAfterArchive(root, plan);
-  return { status: 'archived', destination: plan.destination, manifest: `${plan.destination}/archive-replay.json`, historical: plan.historical, ...(plan.asIs ? { unverified: plan.asIs.path } : {}), ...notNeeded, ...nextSteps(root, plan), links, ...(afterArchive ? { afterArchive } : {}) };
+  const scratch = endOfWork(root, plan.feature);
+  return { status: 'archived', destination: plan.destination, manifest: `${plan.destination}/archive-replay.json`, historical: plan.historical, ...(plan.asIs ? { unverified: plan.asIs.path } : {}), ...notNeeded, ...nextSteps(root, plan), links, ...(afterArchive ? { afterArchive } : {}), ...(scratch.length ? { scratch } : {}) };
 }
 
 const under = (file, folder) => folder === '.' || file === folder || file.startsWith(`${folder}/`);
