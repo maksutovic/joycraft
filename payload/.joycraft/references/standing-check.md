@@ -39,8 +39,8 @@ screen is anything opened to read: a page, an endpoint, a read command.
 3. **Open the screen once to fill its caches, and wait one second. Then open it
    eight times in the same process** (a command: on the same database), and wait
    one second more, because work can start after the answer. In that whole time:
-   no outside call, no write, and right answers. Compare a few known values,
-   never the whole answer: a new field is no fault.
+   no outside call, no write, and right answers: look for a few known values,
+   never compare a whole answer or row.
 4. **Repeat with ten times the rows.** The eight opens must use the same number
    of statements.
 5. **Time the fastest of the eight**, never one open or an average: under one
@@ -56,6 +56,9 @@ for that reason, and take it out. When one passes, repair the test.
 - one statement per row;
 - an outside call only from the sixth open on;
 - a new screen in the list.
+
+**Then prove that it stays green** when a screen gets one more column or field, a
+new line of text and one more fixed statement. That is ordinary work.
 
 An exception (a page that must be live, a fault that exists today) is one line
 in the test: the screen, the rule, the number measured and the user's words. A

@@ -31,8 +31,7 @@ using one short example or an inspected UI view when it helps.
 
 Reuse a focused project reference or an existing architecture document. Add a
 small context-map pointer only when there is reusable content; otherwise keep
-task-local findings in the brief/spec. Do not create empty architecture files,
-a second decision store, or an architecture-complete flag.
+task-local findings in the brief/spec.
 
 A compact reference names, for each concern: the owning sources and decision, the
 observable check and its limits, and when to read or update it. Record the
@@ -53,6 +52,5 @@ with a different display label.
 Name the real sources, owning choices, fixtures and checks in each affected
 spec and its exact verification inputs. Include the relevant context reference
 as a task input when needed, not merely a link the worker may never follow.
-If work reveals another coupled source, update affected inputs and prepare the
-review from current sources through the existing helpers. Do not reuse a stale
+If work reveals another coupled source, update the affected inputs. Do not reuse a stale
 subject or provide the reviewer with an intended verdict or implementer reasoning.

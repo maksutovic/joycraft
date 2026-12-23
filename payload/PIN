@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "source": "joycraft",
-  "tag": "payload-5ce460f7b553",
-  "commit": "5ce460f7b553c9f26ea06190a650a43bf09b9aa9a708c23e8f1dc42e9be7a3a0",
+  "tag": "payload-caff6fc9577b",
+  "commit": "caff6fc9577b8b239db6d6bc68e3427e207af4ee839643c43ffd0a500cefad60",
   "files": {
     ".agents/skills/joycraft-cleanup/SKILL.md": "5b237ce03cd993a193441aacf23836cc806777a38a11dabeb03d1e9255a513be",
     ".agents/skills/joycraft-context/SKILL.md": "20adddbf353b7dfbfa95aa3e1c92a5c20b17e0e56bd59f9c05d0bbf1c72b15f5",
@@ -25,7 +25,7 @@
     ".joycraft/assets/artifacts/kit.js": "59498ce911024cf7f1bb74ee6855820dae596c568cca0ebcd7f4953e59207a01",
     ".joycraft/assets/artifacts/transports.js": "e0514521ec0a2e2761e1ac5c6fbc8e6797329d7629941d1f014fc6d9ee5c2b40",
     ".joycraft/contracts/types.d.ts": "f2768e15817cee355f6f5ea72a3bab0574e21073334a3a1aaf6222d927203444",
-    ".joycraft/references/architecture.md": "445aac03ccda8edd6143266e179d1d9fd70dbcc30000daa50f74e94a053e3708",
+    ".joycraft/references/architecture.md": "559bc352d0724f925d04191e33b3f159d0f662df94fa2854a7eb5db5a293ce2c",
     ".joycraft/references/archive.md": "4ab91b77245ddd041c27d64e10c00489f96ec5f3c4477cff3dc6f995d1e1ed8f",
     ".joycraft/references/artifacts.md": "c1fec249bb257f3d0a3d865d67285b686b7ef3755091662f93e1f909a085fdf2",
     ".joycraft/references/cleanup.md": "580837bc6f25bbd69291fe57f6a7449eef3c50b20f4c7d7da6212ba168cb6a38",
@@ -40,7 +40,7 @@
     ".joycraft/references/retro.md": "4d471f72d347b25f72e6933eefe71813046cca7be5405009d283754ef0c73c4c",
     ".joycraft/references/settings.md": "49a07d7e45dbaef98a7681165c2a4af3ba88fa4d07ef3db4799b758ce3271131",
     ".joycraft/references/setup.md": "5426f25f9fc7472603a0d99314c44d912d6f9bee3851d4043380de3bfa5f1738",
-    ".joycraft/references/standing-check.md": "3781081c5fe8465745bf560f19a5a80d4dfe17a04cc591bf98878f929b518fdd",
+    ".joycraft/references/standing-check.md": "3a53391ac133a70b8ec599c1cfcf98d26aab8654586a063ede2f30bbfac6571f",
     ".joycraft/references/testing-page.md": "91dedbd4de202f62c423372cb1cb7bf931ce9d8d11baeb9648ffba8f30e7fdc0",
     ".joycraft/references/testing-review.md": "059634cc301287e223c743a4f57252364a1e811d09b05209bb9276565ae3130d",
     ".joycraft/references/testing.md": "8882ec478956b07d6f166bac0e38bf4bbf0e29c7d8dcc3d286ef34e2a70bb190",
