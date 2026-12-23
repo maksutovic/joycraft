@@ -184,7 +184,7 @@ describe('what only the agent can try', () => {
 describe('only what is needed', () => {
   it('leaves out the rows of a package that no spec touches', async () => {
     const rows = '| Tool | Package | For | Check | When it fails |\n|---|---|---|---|---|\n| web tool | apps/web | x | `node --version` | x |\n| api tool | `apps/api/` | x | `node --version` | x |\n';
-    const root = project({ [PAGE]: rows }, [spec(1, 'cart', { verification: { ...spec(1, 'cart').verification, inputs: [{ path: 'apps/api/cart.ts', kind: 'code' }] } })]);
+    const root = project({ [PAGE]: rows, 'apps/web/x.ts': '', 'apps/api/x.ts': '' }, [spec(1, 'cart', { verification: { ...spec(1, 'cart').verification, inputs: [{ path: 'apps/api/cart.ts', kind: 'code' }] } })]);
     const tools = (await run(root, { queuePath: QUEUE })).rows.map((item: { tool: string }) => item.tool);
     expect(tools).toContain('api tool');
     expect(tools).not.toContain('web tool');
@@ -210,8 +210,8 @@ describe('only what is needed', () => {
     expect(text).toContain('| Git | works | `git rev-parse HEAD` |');
     expect(text).toContain(`Nothing is known yet about this project's own tools, sign-ins and variables, because it has no ${PAGE}.`);
     expect(text).toContain('Do it now, then run `again` again: write that page');
-    expect(text).toContain('never look for a token or another way in');
-    expect(text).not.toMatch(/You can walk away|After that message|--result/);
+    expect(text).toContain('No tools needed? Leave the header alone.');
+    expect(text).not.toMatch(/You can walk away|After that message|--result|token/);
     // It stays due until a run with the page.
     expect(preflightDue(root, QUEUE, 'first')).toBe(true);
     put(root, PAGE, page(good));
@@ -292,8 +292,8 @@ describe('no row of the page is lost without a word', () => {
   });
 
   it.each([
-    ['a table with unknown columns', '| Thing | How |\n|---|---|\n| a | `do a` |\n', 'line 3: a table without a Tool and a Check column'],
-    ['rows with no header', '| a | x | `do a` | f |\n', 'line 3: a row with no table header above it'],
+    ['a table of checks with no Tool column', `${page(good).slice(13)}\n| Thing | Check |\n|---|---|\n| a | \`do a\` |\n`, 'a table without a Tool and a Check column'],
+    ['only rows with no header', '| a | x | `do a` | f |\n', 'it has no table with a Tool and a Check column'],
     ['a row with too many cells', `${page(good).slice(13)}| b | x | y | \`node -p 1\` | f |\n`, 'a row with more cells than its header'],
     ['no table at all', '- gh: `gh auth status`\n', 'it has no table with a Tool and a Check column'],
   ])('says so for %s, and promises nothing', async (_name, body, problem) => {
@@ -304,6 +304,28 @@ describe('no row of the page is lost without a word', () => {
     expect(text).toContain(problem);
     expect(text).toContain('Do it now, then run `again` again: correct the page.');
     expect(text).not.toContain('You can walk away');
+  });
+
+  it.each([
+    ['another table', '\n## Owners\n\n| Service | Owner |\n|---|---|\n| shop | Ann |\n| mail | Ben |\n'],
+    ['prose with a pipe', '\nUse staging | production, never both.\n\nPipe output with a | b.\n'],
+  ])('takes %s for the text that it is, before and after the checks', async (_name, extra) => {
+    const root = project({ [PAGE]: `${extra}\n${page(good)}${extra}` }, [spec(1, 'cart')]);
+    const result = await run(root, { queuePath: QUEUE, results: [prompts] });
+    expect(result.rows.map((item: { tool: string }) => item.tool)).toEqual(['good', 'Git', 'Disk space', 'Staying awake', 'Permission prompts']);
+    expect(userMessage(result)).toContain('You can walk away.');
+  });
+
+  it('needs no row on the page of a project that uses no tools', async () => {
+    const root = project({ [PAGE]: page() }, [spec(1, 'cart')]);
+    expect(userMessage(await run(root, { queuePath: QUEUE, results: [prompts] }))).toContain('You can walk away.');
+  });
+
+  it.each(['-', 'all', '*', './src', 'apps/web, src', '`src/`', 'Src', 'no/such/folder', 'apps/web, everything'])('tries a row whose Package is %s, and tells the user that it is broken', async scope => {
+    const root = project({ 'src/cart.ts': '', 'apps/web/x.ts': '', [PAGE]: `| Tool | Package | Check |\n|---|---|---|\n| broken | ${scope} | \`no-such-tool-here\` |\n` }, [spec(1, 'cart')]);
+    const result = await run(root, { queuePath: QUEUE, results: [prompts] });
+    expect(row(result, 'broken')).toMatchObject({ result: 'fails', maybe: [1] });
+    expect(userMessage(result)).not.toContain('You can walk away');
   });
 
   it('reads its own template', () => {
@@ -346,6 +368,13 @@ describe('the message, the next command and the record agree', () => {
     expect(nextCommand({ root, queuePath: QUEUE })).toContain('--spec 1 ');
   });
 
+  it('tells the agent which specs run in a tree without the ignored files', async () => {
+    const root = project({ [PAGE]: page(good) }, [spec(1, 'cart', { tools: [], execution: { parallel: true } }), spec(2, 'mail', { tools: [] })]);
+    const result = await run(root, { queuePath: QUEUE, results: [prompts] });
+    expect(report(result, { root, queuePath: QUEUE, again: '' })).toContain('Spec 1 (cart) runs in its own tree. Ignored files such as `.env.local` are not there');
+    expect(userMessage(result)).not.toContain('tree');
+  });
+
   it('leaves the tree of the user clean', async () => {
     const root = project({ [PAGE]: page(good) }, [spec(1, 'cart', { tools: ['good'] })]);
     await run(root, { queuePath: QUEUE, results: [prompts] });
@@ -366,7 +395,7 @@ describe('a check tells the truth', () => {
   it('drafts no sign-in check that says works for a user who is signed out', async () => {
     // What each command does when nobody is signed in, as seen with the real programs; fly from its source.
     const signedOut: Record<string, string> = { gh: 'exit 1', vercel: 'exit 1', supabase: 'exit 1', fly: 'exit 1', docker: 'exit 1',
-      npx: 'case "$*" in *--json*) echo \'{"loggedIn":false}\'; exit 1;; *) echo "You are not authenticated."; exit 0;; esac' };
+      npx: 'echo "You are not authenticated. Please run wrangler login."; exit 0' };
     const root = project({ '.github/x': '', 'vercel.json': '{}', 'wrangler.toml': '', 'supabase/x': '', 'fly.toml': '', 'compose.yaml': '' });
     for (const [name, body] of Object.entries(signedOut)) { put(root, `bin/${name}`, `#!/bin/sh\n${body}\n`); chmodSync(join(root, 'bin', name), 0o755); }
     put(root, PAGE, draft(root));
@@ -375,6 +404,9 @@ describe('a check tells the truth', () => {
     try {
       const { rows } = await run(root, { tools: ['gh', 'vercel', 'wrangler', 'supabase', 'fly', 'docker'] });
       expect(rows.map((item: { tool: string; result: string }) => `${item.tool} ${item.result}`)).toEqual(['gh fails', 'vercel fails', 'wrangler fails', 'supabase fails', 'fly fails', 'docker fails']);
+      // An older wrangler, signed in: it knows no --json.
+      put(root, 'bin/npx', '#!/bin/sh\ncase "$*" in *--json*) echo "Unknown argument: json" >&2; exit 1;; *) echo "You are logged in with an OAuth Token, associated with the email a@example.com.";; esac\n');
+      expect(row(await run(root, { tools: ['wrangler'] }), 'wrangler')).toMatchObject({ result: 'works' });
     } finally { process.env.PATH = before; }
   });
 });

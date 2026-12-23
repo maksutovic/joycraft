@@ -34,36 +34,48 @@ const columns = {
 };
 const separator = cells => cells.every(item => /^:?-+:?$/.test(item));
 
+/** The folders that a Package cell names, or null for all packages: also when a part of it is no folder of this project. */
+function packages(root, text) {
+  const folders = text.replace(/[`*]/g, '').split(/[,;]/).map(item => item.trim()).filter(Boolean).map(item => path.posix.normalize(item).replace(/\/$/, ''));
+  // Each part is looked up by its exact letters: a disk can take `Src` for `src`, and the inputs of a spec do not.
+  const known = folder => folder !== '.' && folder.split('/').every((part, at, parts) => listDir(path.join(root, ...parts.slice(0, at))).includes(part)) && listDir(path.join(root, folder)).length > 0;
+  return folders.length && folders.every(known) ? folders : null;
+}
+
 /**
- * The rows of each table on the preflight page, or null with no page. `problems` names what looks like a row
- * and cannot be read: a row that is lost without a word would be a tool that nobody tried.
+ * The rows of each table of checks on the preflight page, or null with no page. `problems` names what looks like
+ * a check and cannot be read: a row that is lost without a word would be a tool that nobody tried. Another table
+ * or a line with a pipe is the page's own text.
  */
 export function pageRows(root) {
   const text = read(path.join(root, pageOf(root)));
   if (text === null) return null;
   const lines = blankFences(text.replace(/\r\n/g, '\n')).split('\n').map(line => {
-    const cells = tableCells(line);
-    return cells.length > 1 || /^\s*\|/.test(line) ? cells : null;
+    const cells = tableCells(line), piped = /^\s*\|/.test(line);
+    return cells.length > 1 || piped ? { cells, piped, rule: separator(cells) } : null;
   });
   const rows = [], problems = [];
-  let at = null, bad = false, tables = 0;
-  lines.forEach((cells, index) => {
-    if (!cells || separator(cells)) return;
-    const names = cells.map(plain), found = Object.fromEntries(Object.entries(columns).map(([key, words]) => [key, names.indexOf(words.find(word => names.includes(word)))]));
-    const next = lines[index + 1], head = next && separator(next), line = `line ${index + 1}`;
-    if (head || (found.tool !== -1 && found.check !== -1)) {
-      tables += 1; at = found; at.count = cells.length; bad = found.tool === -1 || found.check === -1;
-      if (bad) problems.push(`${line}: a table without a Tool and a Check column`);
+  // `at`: where the columns of the last table of checks are; null after any other table.
+  let at = null, tables = 0;
+  lines.forEach((entry, index) => {
+    if (!entry || entry.rule) return;
+    const { cells, piped } = entry, names = cells.map(plain), line = `line ${index + 1}`;
+    const found = Object.fromEntries(Object.entries(columns).map(([key, words]) => [key, names.indexOf(words.find(word => names.includes(word)))]));
+    const readable = found.tool !== -1 && found.check !== -1;
+    if (readable || lines[index + 1]?.rule) {
+      at = readable ? { ...found, count: cells.length, piped } : null;
+      if (readable) tables += 1;
+      else if (names.some(name => /\b(checks?|commands?)\b/.test(name))) problems.push(`${line}: a table without a Tool and a Check column`);
       return;
     }
-    if (bad) return;
-    const cell = key => (at?.[key] >= 0 ? cells[at[key]] ?? '' : '');
-    if (!at) problems.push(`${line}: a row with no table header above it`);
-    else if (cells.length > at.count) problems.push(`${line}: a row with more cells than its header`);
+    // A row can stand apart from its table. With no pipe in front it is a row there only when it has the form of one.
+    if (!at || (!piped && !lines[index - 1] && !(cells.length === at.count && (cells.length > 2 || !at.piped)))) return;
+    const cell = key => (at[key] >= 0 ? cells[at[key]] ?? '' : '');
+    if (cells.length > at.count) problems.push(`${line}: a row with more cells than its header`);
     else if (!cell('tool')) { if (cells.some(Boolean)) problems.push(`${line}: a row that names no tool`); }
     else {
-      const scope = cell('scope').replace(/[`\s]/g, '').replace(/\/$/, ''), check = cell('check');
-      rows.push({ tool: cell('tool').replace(/[`*]/g, ''), purpose: cell('purpose'), fix: cell('fix'), scope: scope && scope !== '.' ? scope : null,
+      const check = cell('check');
+      rows.push({ tool: cell('tool').replace(/[`*]/g, ''), purpose: cell('purpose'), fix: cell('fix'), scopes: packages(root, cell('scope')),
         // Only a cell that is one code span runs. All other text is a step for the agent.
         ...(/^`[^`]+`$/.test(check) ? { command: check.slice(1, -1).trim() } : { step: check || 'one harmless read' }) });
     }
@@ -128,7 +140,7 @@ function runShell(root, command, limit) {
 async function tryRow(root, row, limit) {
   const names = envNames(row.command);
   if (names) {
-    const missing = names.filter(name => !envSet(name, [root, ...(row.scope ? [path.join(root, row.scope)] : [])]));
+    const missing = names.filter(name => !envSet(name, [root, ...(row.scopes ?? []).map(folder => path.join(root, folder))]));
     return missing.length ? { ok: false, why: `${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} not set` } : { ok: true };
   }
   const port = /^port (\d{1,5})$/.exec(row.command)?.[1];
@@ -176,7 +188,7 @@ const touches = (spec, scope) => (spec.verification?.inputs ?? []).some(input =>
 function need(row, spec, rows) {
   if (row.all) return 'named';
   if (row.risk) return null;
-  if (!spec.tools) return !row.scope || touches(spec, row.scope) ? 'maybe' : null;
+  if (!spec.tools) return !row.scopes || row.scopes.some(folder => touches(spec, folder)) ? 'maybe' : null;
   return spec.tools.some(name => matches(row, name, rows)) ? 'named' : null;
 }
 const matches = (row, name, rows) => plain(row.tool) === plain(name) || (loose(row.tool) === loose(name) && !rows.some(other => plain(other.tool) === plain(name)));
@@ -193,7 +205,7 @@ export async function preflight({ root = process.cwd(), queuePath = null, tools 
   const page = pageRows(root), own = page?.rows ?? [];
   const common = tools ? [] : await commonRows(root, limit, machine);
   const review = recordedReviewTools(root, { host: lease?.host ?? null, touched: queue ? scope => open.some(spec => touches(spec, scope)) : () => true })
-    .map(({ label, ok, why, step, scope }) => ({ tool: label, purpose: 'looking at the result', scope, fix: `Install or repair ${label}.`, ...(step ? { step } : { result: ok ? { ok } : { ok, why } }) }));
+    .map(({ label, ok, why, step, scope }) => ({ tool: label, purpose: 'looking at the result', scopes: scope ? [scope] : null, fix: `Install or repair ${label}.`, ...(step ? { step } : { result: ok ? { ok } : { ok, why } }) }));
   let rows = [...own];
   for (const row of [...common, ...review]) if (!rows.some(other => plain(other.tool) === plain(row.tool))) rows.push(row);
   const wanted = [...new Set(tools ?? open.flatMap(spec => spec.tools ?? []))];
@@ -280,12 +292,12 @@ export function report(result, { root, queuePath, again }) {
   const { rows, page, unknown, problems, unread, free, open } = result, untried = rows.filter(row => row.result === 'untried'), message = userMessage(result);
   const out = ['| Tool | Result | Command that ran | Note |', '|---|---|---|---|',
     ...rows.map(row => `| ${cell(row.tool)} | ${resultText[row.result]} | ${row.ran ? `\`${cell(row.ran)}\`` : ''} | ${cell(row.why ?? (row.result === 'untried' ? row.step : ''))} |`), ''];
-  const ownWay = 'Use only the connection that this host gives you. When it has none, the result is "fails": never look for a token or another way in.';
+  const ownWay = 'Use only the host\'s connection or the CLI\'s own sign-in. When there is none, the result is "fails": never look for a token or another way in.';
   // One order at a time: the page first, then what is on it.
   if (unknown || problems.length) {
     out.push(unknown ? `Only the basics above were tried. Nothing is known yet about this project's own tools, sign-ins and variables, because it has no ${pageOf(root)}. Do not tell the user that they can walk away.`
       : `A part of ${pageOf(root)} cannot be read, so its tools were not tried: ${problems.join('; ')}. Do not tell the user that they can walk away.`, '',
-    `This is your work, not the user's. Do it now, then run \`${again}\` again: ${unknown ? 'write that page from what `node .joycraft/runtime/preflight.mjs draft` prints. Keep and correct the rows this work needs, and add its map row. Try no tool yourself before that.' : 'correct the page. Each row stands in a table with the columns Tool, For, Check and When it fails.'} ${ownWay}`);
+    `This is your work, not the user's. Do it now, then run \`${again}\` again: ${unknown ? 'write that page from what `node .joycraft/runtime/preflight.mjs draft` prints. Keep and correct the rows this work needs, and add its map row. No tools needed? Leave the header alone. Try no tool yourself before that.' : 'correct the page. Each row stands in a table with the columns Tool, For, Check and When it fails.'}`);
     return out.join('\n');
   }
   if (unread.length) out.push(`A part of ${pageOf(root)} cannot be read; correct it: ${unread.join('; ')}.`, '');
@@ -296,6 +308,8 @@ export function report(result, { root, queuePath, again }) {
     return out.join('\n');
   }
   if (result.small && !rows.some(row => row.result === 'fails')) return [...out, 'All work. Go on; the user needs no message.'].join('\n');
+  const apart = queuePath ? open.filter(spec => spec.execution?.parallel === true) : [];
+  if (apart.length) out.push(`${apart.length === 1 ? 'Spec' : 'Specs'} ${list(apart.map(title))} ${apart.length === 1 ? 'runs in its own tree' : 'run in their own trees'}. Ignored files such as \`.env.local\` are not there, so a variable that was found here can be missing there: put them in the tree before its worker starts.`, '');
   out.push('The user does not see this output. Before your next tool call, write this message to them as normal text, word for word; a thought or a progress line is not enough:', '', message);
   if (queuePath && open.length) {
     out.push('', free.length ? `After that message, do not wait for an answer. Next: ${nextCommand({ root, queuePath })}` : 'After that message: no other spec can start. Wait for the user, or end the session as joycraft-session-end says.');
@@ -303,11 +317,12 @@ export function report(result, { root, queuePath, again }) {
   return out.join('\n');
 }
 
-// Each command here must fail when the user is signed out. `wrangler whoami` alone exits 0 then; with --json it exits 1.
+// Each command here must fail when the user is signed out. `wrangler whoami` exits 0 then, and `--json` is not in
+// each version, so its text decides: each version since 2.0 says "You are logged in".
 const signIns = [
   ['gh', 'pull requests and CI', 'gh auth status', 'Run `gh auth login`.', root => existsSync(path.join(root, '.github'))],
   ['vercel', 'deploys', 'vercel whoami', 'Run `vercel login`.', root => ['vercel.json', '.vercel'].some(file => existsSync(path.join(root, file)))],
-  ['wrangler', 'Cloudflare', 'npx --no-install wrangler whoami --json', 'Run `npx wrangler login`.', root => listDir(root).some(file => /^wrangler\.(toml|jsonc?)$/.test(file))],
+  ['wrangler', 'Cloudflare', 'npx --no-install wrangler whoami | grep "You are logged in"', 'Run `npx wrangler login`.', root => listDir(root).some(file => /^wrangler\.(toml|jsonc?)$/.test(file))],
   ['supabase', 'the database', 'supabase projects list', 'Run `supabase login`.', root => existsSync(path.join(root, 'supabase'))],
   ['fly', 'deploys', 'fly auth whoami', 'Run `fly auth login`.', root => existsSync(path.join(root, 'fly.toml'))],
   ['docker', 'local services', 'docker info', 'Start Docker.', root => listDir(root).some(file => /^(docker-)?compose\.ya?ml$/.test(file))],
