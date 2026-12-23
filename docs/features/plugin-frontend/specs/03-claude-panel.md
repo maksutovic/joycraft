@@ -35,8 +35,8 @@ Parent: [brief](../brief.md#goals), goals 1 to 3. The map tab is spec 4. Decisio
   panel says so and what to do. Check: each state.
 - The panel starts no project code when a session starts. Check: no process call
   before a press or an agent call.
-- It draws on the desktop app and in the terminal. Check: `claude plugin test`,
-  and a look at the desktop panel.
+- It draws on the desktop app and in the terminal. Check: `claude plugin test`
+  draws both forms, and a render of the real terminal.
 
 ## Test changes
 
@@ -49,6 +49,9 @@ Parent: [brief](../brief.md#goals), goals 1 to 3. The map tab is spec 4. Decisio
 Claude on the phone and in VS Code. The plugin stores.
 
 ## Deferred until deploy
+
+A look at this version in the Claude desktop app, by the owner: the building session
+was on no screen there. The owner saw an earlier version of the Questions tab there.
 
 Install with `/plugin install joycraft --marketplace maksutovic/joycraft` after
 the merge to the default branch.
