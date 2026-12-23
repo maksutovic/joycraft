@@ -231,7 +231,7 @@ const resultText = { works: 'works', fails: 'does not work', untried: 'you must 
 export function report(result, { root, queuePath, again }) {
   const { rows, page, waiting } = result, untried = rows.filter(row => row.result === 'untried'), message = userMessage(result);
   const out = ['| Tool | Result | Note |', '|---|---|---|', ...rows.map(row => `| ${cell(row.tool)} | ${resultText[row.result]} | ${cell(row.why ?? (row.result === 'untried' ? row.step : ''))} |`), ''];
-  if (!page) out.push(`This project has no ${pageOf(root)}, so only the basics were tried. \`node .joycraft/runtime/preflight.mjs draft\` prints a page: keep and correct the rows this work needs, add a map row with "Before starting a spec or queue, or when a tool fails", and run this again.`, '');
+  if (!page) out.push(`This project has no ${pageOf(root)}, so only the basics were tried. \`node .joycraft/runtime/preflight.mjs draft\` prints a page: keep and correct the rows this work needs, add its map row, and run this again.`, '');
   if (rows.some(row => row.added)) out.push(`Add a row to ${pageOf(root)} for: ${rows.filter(row => row.added).map(row => row.tool).join(', ')}.`, '');
   if (untried.length) {
     out.push(`Not finished. Try each "you must try it" row now with one harmless read: never send, write, pay, deploy or install. Then run, with what you saw:`,

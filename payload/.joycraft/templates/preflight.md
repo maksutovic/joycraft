@@ -4,6 +4,8 @@ What the work needs, tried before a spec or queue starts, while the user is stil
 there. Git, the test command, disk space, sleep, permission prompts and the recorded
 review tools are tried without a row.
 
+Map row: "Before starting a spec or queue, or when a tool fails".
+
 - Queue: `node .joycraft/runtime/preflight.mjs --queue <queue>`.
 - Small job that uses a tool below: `node .joycraft/runtime/preflight.mjs --tools <a,b>`.
 - A tool failed in the middle of work: add or correct its row here.

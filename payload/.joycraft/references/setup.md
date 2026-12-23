@@ -101,7 +101,7 @@ render nothing, ask nothing: a repeated setup must leave the project unchanged.
      with none left, propose none and say nothing about promises.
    - **Preflight**: from `node .joycraft/runtime/preflight.mjs draft` and what you
      read, `<paths.context>/preflight.md`: one harmless check per tool, MCP server and
-     needed variable. Map row: "Before starting a spec or queue, or when a tool fails".
+     needed variable. Its map row is in `draft`.
    - **Test commands**: beside the `AGENTS.md` Commands table, write
      `tests.focused` (with `{files}`), `tests.gate` and `tests.full` to
      `joycraft.yaml`. Time the gate once: over about 60 s, record
@@ -113,9 +113,9 @@ render nothing, ask nothing: a repeated setup must leave the project unchanged.
    - **Machine load**, when several agents will test on this machine: offer a
      worker cap in the project's own runner config, keyed on
      `JOYCRAFT_EVIDENCE` (set on every Joycraft test run), never on `CI`,
-     which teammates and CI also set. Say why: an
-     overloaded machine makes slow, flaky runs, and rerunning them costs more
-     time than the cap. The order is: run less (each
+     which teammates and CI also set. Explain why in the same step: an
+     overloaded machine makes slow and flaky runs that agents then rerun, and
+     the reruns cost more time than the cap. The order is: run less (each
      spec runs its own tests), then cap workers per run (cores ÷ agents, computed from the core count at
      run time, never this machine's number), then
      a project-owned slot for broad runs, which Joycraft does not ship. When the runner

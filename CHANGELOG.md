@@ -41,6 +41,15 @@ archive readiness.
   check covers, such as a slow browser.
 - **Known problems have a date.** A promise row with `Known problem until <date>` and your
   words stays open until that date. Each session starts with one line that names it.
+- **Preflight.** Before a queue starts, the agent tries each tool, MCP server, sign-in and
+  variable that the specs need, while you are still there. If all work, you get one line:
+  "Preflight: 9 of 9 work. You can walk away." If not, one message says what is broken,
+  which spec waits for it, the one thing to do, and what runs meanwhile. Only a spec that
+  names the broken tool waits. It also looks at disk space, sleep (on a Mac) and permission prompts.
+  The checks are rows of `preflight.md` in your context folder; setup writes a first version, and
+  a small job tries only the tools it uses. No output, command or value of a variable is
+  shown. The result stays with the feature as `preflight.json`. An existing project gets the page
+  when its next queue starts.
 - **Council (experimental).** A panel of model CLIs (for example claude, codex and agy) can
   review specs before implementation, review a spec's change, and judge UI
   tournaments. Set it in `joycraft.yaml` under `council:`: members, each stage
