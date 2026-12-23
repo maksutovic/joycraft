@@ -167,6 +167,11 @@ describe('what only the agent can try', () => {
     await expect(run(root, { queuePath: QUEUE, results: [{ tool: 'refunder', ok: true }] })).rejects.toThrow(/not a row that you try yourself/);
   });
 
+  it('looks itself whether a variable is set that a spec names and the page does not', async () => {
+    const root = project({ [PAGE]: page(good) }, [spec(1, 'cart', { tools: ['SHOP_GONE_KEY'] })]);
+    expect(row(await run(root, { queuePath: QUEUE }), 'SHOP_GONE_KEY')).toMatchObject({ result: 'fails', why: 'SHOP_GONE_KEY is not set', specs: [1] });
+  });
+
   it('asks for a row when a spec names a tool that the page does not have', async () => {
     const root = project({ [PAGE]: page(good) }, [spec(1, 'cart', { tools: ['mailer'] })]);
     const result = await run(root, { queuePath: QUEUE });

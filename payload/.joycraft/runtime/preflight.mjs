@@ -197,7 +197,10 @@ export async function preflight({ root = process.cwd(), queuePath = null, tools 
   let rows = [...own];
   for (const row of [...common, ...review]) if (!rows.some(other => plain(other.tool) === plain(row.tool))) rows.push(row);
   const wanted = [...new Set(tools ?? open.flatMap(spec => spec.tools ?? []))];
-  for (const name of wanted) if (!rows.some(row => matches(row, name, rows))) rows.push({ tool: name, step: 'one harmless read', fix: `Install or connect ${name}.`, added: true });
+  for (const name of wanted) if (!rows.some(row => matches(row, name, rows))) {
+    // An agent that tries a variable itself could print it.
+    rows.push({ tool: name, added: true, ...(/^[A-Z][A-Z0-9]*(_[A-Z0-9]+)+$/.test(name) ? { command: `env ${name}`, fix: `Set ${name} in \`.env.local\`.` } : { step: 'one harmless read', fix: `Install or connect ${name}.` }) });
+  }
   if (tools) rows = rows.filter(row => tools.some(name => matches(row, name, rows)));
   else if (queue) rows = rows.filter(row => row.risk || open.some(spec => need(row, spec, rows)));
 
