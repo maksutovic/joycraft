@@ -36,7 +36,7 @@ describe('small-job rules in the opt-in template', () => {
 
   it.each([
     // Small job: the line, the first commit, the brief, the guesses.
-    'it fits one session (several goals can), every open choice has a safe default (`Assumed:` line, never ask), and has no auth, payment, deploy or data-migration change.',
+    'it fits one session (several goals can), every open choice is answered or safely assumed (`Assumed:` line), and it changes no auth, payment, deployment or live data.',
     'With no Git commit, get permission for a scoped baseline first.',
     'Write brief.md in a slug folder under `paths.features` in `joycraft.yaml` (default joycraft/features):',
     "the user's request word for word, then a \"Done when\" list with one group per goal.",
