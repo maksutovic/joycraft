@@ -84,8 +84,8 @@ describe('shipped entry check', () => {
     expect(lines[2]).toMatch(/trust the code and report it\. A rule holds even when the code breaks it\.$/);
     expect(lines[3]).toContain('Add no Joycraft brief, agent, commit or close unless asked or project rules require it.');
     // Outcome trials of 2026-12-22: agents that asked first avoided a double count that agents that built at once all made.
-    expect(lines[4]).toContain('send one message and wait: how each number and state users see is worked out, and questions with suggested answers');
-    expect(lines[4]).toContain('Real records repeat, change, move, disappear and lack values: ask.');
+    expect(lines[4]).toContain('even when told to do everything, read the code, send one message and wait: how each number and state users see is worked out, and questions with suggested answers');
+    expect(lines[4]).toContain('Records repeat, change, move, disappear, lack values: ask.');
     // Routing is an explicit list (OpenSpec-style); trials saw risky requests asked about in chat instead.
     expect(lines[5]).toContain('changes to auth, payment, deployment, live data or services. Unsure and risky: use it.');
     expect(lines[5]).toContain('queues');

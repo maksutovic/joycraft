@@ -23,8 +23,8 @@ const managedLines = [
   "Search the mapped pages first. A doc that no map row reaches is working material, not current truth.",
   "Reread matching Context Map pages after a handoff or compaction. When code contradicts a fact, trust the code and report it. A rule holds even when the code breaks it.",
   "Do directly: work that fits one session. Add no Joycraft brief, agent, commit or close unless asked or project rules require it. Keep read-only work read-only.",
-  "Before building a feature, read the code, send one message and wait: how each number and state users see is worked out, and questions with suggested answers. Real records repeat, change, move, disappear and lack values: ask. Report anything unverified. Fix mapped facts you make stale.",
-  "Use `joycraft-entry` for setup, queues, multi-session work, repeated failed checks, and changes to auth, payment, deployment, live data or services. Unsure and risky: use it. Never infer authorization from routing.",
+  "Before building a feature, even when told to do everything, read the code, send one message and wait: how each number and state users see is worked out, and questions with suggested answers. Records repeat, change, move, disappear, lack values: ask. Fix mapped facts you make stale.",
+  "Use `joycraft-entry` for setup, queues, multi-session work, repeated failed checks, changes to auth, payment, deployment, live data or services. Unsure and risky: use it. Never infer authorization from routing.",
   "Get the user's yes before changing a live database, deploy or external API you did not create, unless project rules differ."
 ];
 export const managedBlock = [managedOpen, ...managedLines.map(line => `- ${line}`), managedClose].join('\n');
