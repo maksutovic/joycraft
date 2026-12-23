@@ -1,0 +1,63 @@
+
+> joycraft@2.0.0 test /Users/compiler/Developer/Joycraft/projects/joycraft-panel
+> vitest tests/runtime-council.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/projects/joycraft-panel[39m
+
+ [32m✓[39m tests/runtime-council.test.ts [2m([22m[2m75 tests[22m[2m | [22m[33m1 skipped[39m[2m)[22m[33m 47595[2mms[22m[39m
+   [33m[2m✓[22m[39m council config[2m > [22mis off by default and parses members, stages, escalation and tournament [33m 881[2mms[22m[39m
+   [33m[2m✓[22m[39m council config[2m > [22mrefuses "council:\n  members:\n    - host: grok\n" with a clear error [33m 440[2mms[22m[39m
+   [33m[2m✓[22m[39m council config[2m > [22mrefuses "council:\n  members:\n    - claude\n    - claude\n" with a clear error [33m 516[2mms[22m[39m
+   [33m[2m✓[22m[39m council config[2m > [22mrefuses "council:\n  stages:\n    spec: sometimes\n" with a clear error [33m 306[2mms[22m[39m
+   [33m[2m✓[22m[39m council config[2m > [22mrefuses "council:\n  stages:\n    code: always\n" with a clear error [33m 794[2mms[22m[39m
+   [33m[2m✓[22m[39m council config[2m > [22mrefuses "council:\n  tournament:\n    bracket: swiss\n" with a clear error [33m 396[2mms[22m[39m
+   [33m[2m✓[22m[39m council config[2m > [22mrefuses "council:\n  tournament:\n    contestants: 12\n" with a clear error [33m 417[2mms[22m[39m
+   [33m[2m✓[22m[39m council config[2m > [22mrefuses "council:\n  quorum: 2\n" with a clear error [33m 404[2mms[22m[39m
+   [33m[2m✓[22m[39m council config[2m > [22mrefuses "council:\n  members:\n    - host: codex\n      token: x\n" with a clear error [33m 608[2mms[22m[39m
+   [33m[2m✓[22m[39m council config[2m > [22mrefuses "council:\n  members:\n    - host: codex\n      effort: huge\n" with a clear error [33m 345[2mms[22m[39m
+   [33m[2m✓[22m[39m council config[2m > [22mrefuses "council:\n  members:\n    - agy\n    - antigravity\n" with a clear error [33m 416[2mms[22m[39m
+   [33m[2m✓[22m[39m council config[2m > [22mrefuses "council:\n  limits:\n    maxMembers: 1\n  members:\n    - claude\n    - codex\n" with a clear error [33m 403[2mms[22m[39m
+   [33m[2m✓[22m[39m saved councils[2m > [22m[AC:saved-council] reads them, and lists each with a readable line per member [33m 1253[2mms[22m[39m
+   [33m[2m✓[22m[39m saved councils[2m > [22m[AC:saved-council] refuses "    a b: x\n" and names the setting [33m 469[2mms[22m[39m
+   [33m[2m✓[22m[39m saved councils[2m > [22m[AC:saved-council] refuses "    one:\n      stage: code\n      rounds: 2\n" and names the setting [33m 305[2mms[22m[39m
+   [33m[2m✓[22m[39m saved councils[2m > [22m[AC:saved-council] refuses "    one:\n      stage: ui\n      contestants: 9\n" and names the setting [33m 870[2mms[22m[39m
+   [33m[2m✓[22m[39m saved councils[2m > [22m[AC:saved-council] refuses "    one:\n      stage: code\n      members:\n        - grok\n" and names the setting [33m 1513[2mms[22m[39m
+   [33m[2m✓[22m[39m saved councils[2m > [22m[AC:saved-council] needs a member somewhere, except to build [33m 683[2mms[22m[39m
+   [33m[2m✓[22m[39m saved councils[2m > [22m[AC:saved-council] prepare uses the saved values, a flag wins, and both questions reach the members [33m 989[2mms[22m[39m
+   [33m[2m✓[22m[39m saved councils[2m > [22m[AC:saved-council] a diff is enough to review, and words are enough to build from [33m 3987[2mms[22m[39m
+   [33m[2m✓[22m[39m council packets and runners[2m > [22mcopies the inputs and the project rules into a packet outside the project, and gives the own host to subagents [33m 818[2mms[22m[39m
+   [33m[2m✓[22m[39m council packets and runners[2m > [22mrefuses outside members without isolation and lets subagents stand in, saying why [33m 770[2mms[22m[39m
+   [33m[2m✓[22m[39m council packets and runners[2m > [22mnever copies a secret or connector config, and removes a failed run [33m 382[2mms[22m[39m
+   [33m[2m✓[22m[39m council packets and runners[2m > [22mkeeps the packet under packetKB [33m 329[2mms[22m[39m
+   [33m[2m✓[22m[39m council isolation per host[2m > [22momp is refused as an outside member, and works as the host you are in [33m 847[2mms[22m[39m
+   [33m[2m✓[22m[39m council isolation per host[2m > [22mopencode is refused as an outside member, and works as the host you are in [33m 365[2mms[22m[39m
+   [33m[2m✓[22m[39m council isolation per host[2m > [22mcopilot is refused as an outside member, and works as the host you are in [33m 563[2mms[22m[39m
+   [33m[2m✓[22m[39m the member sandbox, for real[2m > [22mreads its own copy, and no home folder, project, other member or keychain [33m 544[2mms[22m[39m
+   [33m[2m✓[22m[39m the member sandbox, for real[2m > [22mwrites its scratch folder and nothing else [33m 1077[2mms[22m[39m
+   [33m[2m✓[22m[39m the member sandbox, for real[2m > [22mstarts no other program [33m 572[2mms[22m[39m
+   [33m[2m✓[22m[39m the member sandbox, for real[2m > [22mreaches no Unix socket and no local port [33m 346[2mms[22m[39m
+   [33m[2m✓[22m[39m council secrets[2m > [22m[AC:r4-names] the plan names every changed file whose content is in the diff [33m 1884[2mms[22m[39m
+   [33m[2m✓[22m[39m council secrets[2m > [22mleaves every secret file out of --diff, renamed and deleted ones too, and names them [33m 1744[2mms[22m[39m
+   [33m[2m✓[22m[39m council secrets[2m > [22m[AC:r5-left-out] a file with a secret-looking name is left out and named, and the council goes on; alone, it stops [33m 516[2mms[22m[39m
+   [33m[2m✓[22m[39m council secrets[2m > [22m[AC:r3-diff] a submodule diff stays short, and new untracked files are named in the plan and the task [33m 4370[2mms[22m[39m
+   [33m[2m✓[22m[39m council secrets[2m > [22m[AC:r3-folder] a folder in --files gives no ignored file, the result lists the packet, and its folder is private [33m 1326[2mms[22m[39m
+   [33m[2m✓[22m[39m council secrets[2m > [22mrefuses a --diff value that git would read as an option [33m 467[2mms[22m[39m
+   [33m[2m✓[22m[39m council before and after a run[2m > [22mthe plan names each member: CLI, model, effort, how it runs and who gets the files [33m 451[2mms[22m[39m
+   [33m[2m✓[22m[39m council before and after a run[2m > [22mis unanimous only when every chosen member answered [33m 1363[2mms[22m[39m
+   [33m[2m✓[22m[39m council before and after a run[2m > [22mbad scores do not crash collect, and no winner is picked without every member [33m 580[2mms[22m[39m
+   [33m[2m✓[22m[39m council before and after a run[2m > [22mremoves each scratch home, with its sign-in, after the run [33m 757[2mms[22m[39m
+   [33m[2m✓[22m[39m council before and after a run[2m > [22mdetect starts the sandbox once; a sandboxed host gets subagents and the reason [33m 1782[2mms[22m[39m
+   [33m[2m✓[22m[39m council before and after a run[2m > [22mtakes antigravity for agy, as a host and as a member [33m 679[2mms[22m[39m
+   [33m[2m✓[22m[39m council before and after a run[2m > [22mstops its members when the runner is stopped, and counts none of them [33m 4446[2mms[22m[39m
+   [33m[2m✓[22m[39m council run, collect and escalation[2m > [22mescalates after council.escalateAfterFailures failed review rounds, and only with members [33m 399[2mms[22m[39m
+   [33m[2m✓[22m[39m council run, collect and escalation[2m > [22mchecks a stage: always, off, and high-risk by path [33m 304[2mms[22m[39m
+   [33m[2m✓[22m[39m UI tournaments[2m > [22mbuilds the decision page view: renders side by side, the ranking, and the council pick [33m 910[2mms[22m[39m
+   [33m[2m✓[22m[39m UI tournaments[2m > [22ma build stage gives each member a contestant in turn [33m 336[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m74 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (75)[39m
+[2m   Start at [22m 17:49:49
+[2m   Duration [22m 50.02s[2m (transform 1.71s, setup 0ms, collect 712ms, tests 47.59s, environment 0ms, prepare 1.26s)[22m
+
+joycraft-evidence: {"wallMs":63503,"load":[199.88525390625,242.26318359375],"cores":14,"loaded":true,"argv":["pnpm","test","tests/runtime-council.test.ts"],"exitCode":0,"timedOut":false,"revision":"238b258f9dfbaef51ba17394901e6334508a05f8","dirty":true}

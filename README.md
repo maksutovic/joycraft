@@ -564,6 +564,23 @@ The panel runs the Joycraft in your project, and only after you open it or the a
 asks you something. An answer settles its own question. It never approves a push, a
 payment or a deletion.
 
+**In the ChatGPT and Antigravity desktop apps (experimental).** The same three tabs,
+from `plugins/desktop`. Tests cover its server, and its page was checked in a stand-in
+app, not yet inside the two real apps. For ChatGPT and Codex:
+
+```bash
+codex plugin marketplace add maksutovic/joycraft && codex plugin add joycraft@joycraft
+```
+
+For Antigravity, from a clone of this repository:
+
+```bash
+agy plugin install plugins/desktop
+```
+
+Start the app again and say "open the Joycraft panel for this project". In a terminal
+there is no page: the agent asks the questions in the chat.
+
 **One engine for every page.** Each page that shows you a document, a question or a
 decision comes from Joycraft's artifact engine. The agent does not write its own
 HTML page. A report, a plan, a spec set or a setup diff is a Markdown file that the

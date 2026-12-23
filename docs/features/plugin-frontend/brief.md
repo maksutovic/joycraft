@@ -202,6 +202,8 @@ standing check.
    different this time, or with one short command.
 4. **The context map is easy to read**: what agents read, when, and what is wrong
    with it. The panel changes nothing there.
+5. **The same three tabs in the ChatGPT and Antigravity desktop apps**, from one
+   page.
 
 ## Done when {#done-when}
 
@@ -225,5 +227,4 @@ standing check.
 
 ## Later {#later}
 
-Live council state and a stop button, the shelves picture of the map, one page for ChatGPT and
-Antigravity, the plugin stores, and a 3D node map for show.
+Live council state and a stop button, the shelves picture of the map, the plugin stores, and a 3D node map for show.

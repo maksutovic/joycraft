@@ -1,0 +1,6 @@
+{
+  "name": "joycraft",
+  "version": "0.1.0",
+  "description": "Joycraft beside the chat: the questions that wait for you, your saved councils and your context map.",
+  "suggestedPrompts": ["Open the Joycraft panel for this project.", "Ask me the open Joycraft questions of this project."]
+}

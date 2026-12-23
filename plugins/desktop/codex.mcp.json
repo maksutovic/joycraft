@@ -1,0 +1,1 @@
+{ "mcpServers": { "joycraft": { "command": "node", "args": ["./server.mjs"], "cwd": "." } } }

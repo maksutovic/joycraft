@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joycraft</title>
+<style>
+:root{color-scheme:light;--side:var(--color-background-primary,#fff);--soft:var(--color-background-secondary,#f1eef3);--ink:var(--color-text-primary,#232027);--mute:var(--color-text-secondary,#645d6b);--line:var(--color-border-primary,#dcd7e0);--brick:#ab3718;--on-brick:#fff;--brick-soft:#fbeae4}
+:root[data-theme=dark]{color-scheme:dark;--side:var(--color-background-primary,#29262d);--soft:var(--color-background-secondary,#35313a);--ink:var(--color-text-primary,#f1eef3);--mute:var(--color-text-secondary,#b3abba);--line:var(--color-border-primary,#423d49);--brick:#ff9470;--on-brick:#2a0f06;--brick-soft:#46281e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--side);color:var(--ink);font:15px/1.45 var(--font-sans,system-ui,-apple-system,"Segoe UI",sans-serif);overflow-wrap:anywhere}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brick);outline-offset:2px}
+h1,h2,h3,p,ul,pre{margin:0}
+h1{font-size:22px;line-height:1.18;font-weight:650;letter-spacing:-.01em;text-wrap:balance}
+h2,h3{font-size:15px;font-weight:650}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em}
+pre{overflow:auto;background:var(--soft);border-radius:9px;padding:10px 12px}
+nav{position:sticky;top:0;z-index:2;background:var(--side);display:flex;gap:4px;padding:6px 12px 0;border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:0 10px;min-height:44px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button[aria-current=page]{color:var(--ink);font-weight:600;border-color:var(--brick)}
+.n{display:inline-block;min-width:19px;padding:0 5px;border-radius:10px;background:var(--brick);color:var(--on-brick);font-size:12px;font-weight:650;line-height:19px;text-align:center;margin-left:5px}
+main{max-width:760px;margin:auto;padding:18px 18px 28px}
+.stack{display:flex;flex-direction:column;gap:14px}.tight{display:flex;flex-direction:column;gap:6px}
+.m{color:var(--mute);font-size:13.5px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.b{border:1px solid var(--line);background:var(--side);border-radius:9px;min-height:44px;padding:0 15px;font-weight:550}
+.b:hover{background:var(--soft)}
+.b.p{background:var(--brick);border-color:var(--brick);color:var(--on-brick)}.b.p:hover{filter:brightness(1.08)}
+.b:disabled{opacity:.45;cursor:default}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:none;cursor:pointer}
+.opt:hover{background:var(--soft)}
+.opt[aria-pressed=true]{border-color:var(--brick);box-shadow:inset 0 0 0 1px var(--brick);background:var(--brick-soft)}
+.opt b{font-weight:600}.opt span{display:block}.opt .tag{display:inline;font-size:12.5px;color:var(--brick);font-weight:600;margin-left:6px}
+.ex{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:14px}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--side);padding:10px 12px;font-size:16px;resize:vertical;min-height:46px;max-height:160px;field-sizing:content}
+.warn{background:var(--brick-soft);border-radius:10px;padding:11px 13px}
+.paper{border:1px solid var(--line);border-radius:11px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.paper ul,.warn ul{padding-left:20px}.scroll{overflow:auto}
+table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 12px 6px 0;text-align:left;vertical-align:top}
+@media(max-width:340px){nav{padding:6px 6px 0}nav button{padding:0 7px}main{padding:14px 12px 24px}}
+</style>
+</head>
+<body>
+<nav aria-label="Joycraft"></nav>
+<main aria-live="polite"></main>
+<script>
+(function () {
+  'use strict';
+  // ---------- the app around this page: JSON-RPC over postMessage (MCP Apps) ----------
+  var next = 1, calls = {}, can = {};
+  function post(message) { window.parent.postMessage(Object.assign({ jsonrpc: '2.0' }, message), '*'); }
+  function ask(method, params) {
+    return new Promise(function (accept, reject) { var id = next++; calls[id] = { accept: accept, reject: reject }; post({ id: id, method: method, params: params }); });
+  }
+  async function tool(name, args) {
+    try {
+      var got = await ask('tools/call', { name: name, arguments: args });
+      return got.structuredContent || { problem: got.content && got.content[0] ? got.content[0].text : 'Joycraft gave no answer.' };
+    } catch (error) { return { problem: error.message || 'The app did not run Joycraft.' }; }
+  }
+  /** Start a turn. False when the app cannot: then the person sends any message. */
+  async function tell(text) {
+    if (!can.message) return false;
+    try { var got = await ask('ui/message', { role: 'user', content: [{ type: 'text', text: text }] }); return !(got && got.isError); } catch (error) { return false; }
+  }
+  window.addEventListener('message', function (event) {
+    var message = event.data;
+    if (event.source !== window.parent || !message || message.jsonrpc !== '2.0') return;
+    if (message.method === undefined) {
+      var call = calls[message.id]; delete calls[message.id];
+      if (call) { if (message.error) call.reject(new Error(message.error.message)); else call.accept(message.result); }
+      return;
+    }
+    if (message.method === 'ui/notifications/tool-result') show(message.params);
+    else if (message.method === 'ui/notifications/host-context-changed') look(message.params);
+    else if (message.id !== undefined) post(message.method === 'ping' || message.method === 'ui/resource-teardown' ? { id: message.id, result: {} } : { id: message.id, error: { code: -32601, message: 'Not supported' } });
+  });
+  function look(context) {
+    if (!context) return;
+    var root = document.documentElement;
+    if (context.theme) root.dataset.theme = context.theme;
+    var values = context.styles && context.styles.variables || {};
+    Object.keys(values).forEach(function (name) { if (/^--[\w-]+$/.test(name) && values[name]) root.style.setProperty(name, values[name]); });
+  }
+
+  // ---------- what is on screen ----------
+  var s = { tab: 'questions', state: null, at: 0, saved: {}, picked: {}, notes: {}, said: '', notice: '', busy: false, council: '', words: '', started: '', map: null, page: null, text: null, pageWords: '', pageSaid: '' };
+  function show(got) {
+    var data = got && got.structuredContent;
+    if (!data) data = { briefs: [], councils: [], problem: got && got.content && got.content[0] ? got.content[0].text : 'Nothing to show.' };
+    take(data); s.tab = data.tab || s.tab; s.said = '';
+    if (s.tab === 'map') openMap(); else draw();
+  }
+  function take(data) {
+    var briefs = (data.briefs || []).slice();
+    if (data.first) briefs.sort(function (a, b) { return (b.brief === data.first) - (a.brief === data.first); });
+    s.state = { root: data.root, briefs: briefs, councils: data.councils || [], problem: data.problem, councilProblem: data.councilProblem };
+    s.at = 0; s.saved = {}; s.notice = '';
+  }
+  function el(tag, props) {
+    var node = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (key) {
+      var value = props[key];
+      if (value === undefined || value === false) return;
+      if (key === 'onclick' || key === 'oninput') node[key] = value; else node.setAttribute(key, value === true ? '' : value);
+    });
+    Array.prototype.slice.call(arguments, 2).flat(3).forEach(function (part) { if (part) node.append(part); });
+    return node;
+  }
+  /** A small part of Markdown, built as nodes: project text never becomes HTML. */
+  function inline(text) {
+    return String(text).split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)\s]+\))/).map(function (part) {
+      if (/^\*\*.+\*\*$/.test(part)) return el('b', {}, part.slice(2, -2));
+      if (/^`.+`$/.test(part)) return el('code', {}, part.slice(1, -1));
+      var link = /^\[([^\]]+)\]\(/.exec(part);
+      return link ? link[1] : part;
+    });
+  }
+  function prose(text) {
+    var out = [], lines = String(text).replace(/^---\n[\s\S]*?\n---\n/, '').split('\n'), i = 0, start;
+    var special = /^(\s*[-*]\s|\s*\d+\.\s|#{1,6}\s|```|\||>)/;
+    while (i < lines.length) {
+      var line = lines[i];
+      if (/^```/.test(line)) { start = ++i; while (i < lines.length && !/^```/.test(lines[i])) i++; out.push(el('pre', {}, lines.slice(start, i++).join('\n'))); }
+      else if (/^#{1,6}\s/.test(line)) { out.push(el(/^#\s/.test(line) ? 'h2' : 'h3', {}, inline(line.replace(/^#+\s+/, '')))); i++; }
+      else if (/^\|/.test(line)) {
+        var rows = [];
+        while (i < lines.length && /^\|/.test(lines[i])) { if (!/^[\s|:-]+$/.test(lines[i])) rows.push(lines[i].replace(/^\||\|\s*$/g, '').split(/(?<!\\)\|/)); i++; }
+        out.push(el('div', { class: 'scroll' }, el('table', {}, rows.map(function (cells, row) { return el('tr', {}, cells.map(function (cell) { return el(row ? 'td' : 'th', {}, inline(cell.trim())); })); }))));
+      } else if (/^\s*([-*]|\d+\.)\s/.test(line)) {
+        var items = [];
+        while (i < lines.length && lines[i].trim() && !/^(#|```|\|)/.test(lines[i])) { if (/^\s*([-*]|\d+\.)\s/.test(lines[i])) items.push(lines[i].replace(/^\s*([-*]|\d+\.)\s+/, '')); else items[items.length - 1] += ' ' + lines[i].trim(); i++; }
+        out.push(el('ul', {}, items.map(function (item) { return el('li', {}, inline(item)); })));
+      } else if (!line.trim()) i++;
+      else { start = i++; while (i < lines.length && lines[i].trim() && !special.test(lines[i])) i++; out.push(el('p', {}, inline(lines.slice(start, i).join(' ').replace(/^>\s*/, '')))); }
+    }
+    return out;
+  }
+  function button(label, press, more) { return el('button', Object.assign({ type: 'button', class: 'b', onclick: press }, more), label); }
+  function head(title, words) { return el('div', { class: 'tight' }, el('h1', {}, title), words && el('p', { class: 'm' }, inline(words))); }
+  function card(name, on, press, title, aside, parts) {
+    return el('button', { type: 'button', class: 'opt', 'data-key': name, 'aria-pressed': on === null ? undefined : String(on), onclick: press }, el('b', {}, title), aside && el('span', { class: 'tag' }, aside), parts);
+  }
+  function field(name, label, value, input) {
+    var node = el('textarea', { rows: '1', 'data-key': name, 'aria-label': label, placeholder: label, oninput: function () { input(node.value); } });
+    node.value = value || '';
+    return node;
+  }
+
+  // ---------- questions ----------
+  function sheet() { return s.state && s.state.briefs[0]; }
+  function wakeText(brief) {
+    var done = Object.keys(s.saved), left = brief.questions.filter(function (q) { return !s.saved[q.id]; }).map(function (q) { return q.id; });
+    // It names the brief and the questions. It never holds an answer or a note: the brief does.
+    return 'Answers saved in ' + s.state.root + '/' + brief.brief + ': ' + done.join(', ') + '.' + (left.length ? ' Still open: ' + left.join(', ') + '.' : '') + ' Read the brief again and go on.';
+  }
+  async function answer() {
+    var brief = sheet(), q = brief.questions[s.at], note = (s.notes[q.id] || '').trim();
+    s.busy = true; s.notice = ''; draw();
+    var got = await tool('panel_answer', { project: s.state.root, brief: brief.brief, revision: brief.revision, answers: [Object.assign({ id: q.id, answer: s.picked[q.id] }, note ? { note: note } : {}, s.saved[q.id] ? { change: true } : {})] });
+    s.busy = false;
+    if (got.problem) {
+      if (/Brief changed/.test(got.problem)) {
+        // Someone else wrote to the brief. Show it as it is now, with the picks kept.
+        var fresh = await tool('panel_state', { project: s.state.root });
+        if (!fresh.problem) { take(Object.assign(fresh, { first: brief.brief })); s.notice = 'Not saved: the brief changed while this was open. This is what is open now. Your picks are kept: press Answer again if you still agree.'; return draw(); }
+      }
+      s.notice = 'Not saved. ' + got.problem; return draw();
+    }
+    brief.revision = got.revision; s.saved[q.id] = true;
+    var open = brief.questions.findIndex(function (x, i) { return i > s.at && !s.saved[x.id]; });
+    if (open < 0) open = brief.questions.findIndex(function (x) { return !s.saved[x.id]; });
+    if (open >= 0) { s.at = open; return draw(); }
+    await finish(brief, 'Saved. The agent goes on. If nothing happens, send any message.');
+  }
+  async function finish(brief, words) {
+    var text = wakeText(brief);
+    s.state.briefs.shift(); s.at = 0; s.saved = {}; s.said = words; draw();
+    if (!await tell(text)) { s.said = 'Saved. Send any message, and the agent goes on.'; draw(); }
+  }
+  function questions() {
+    var brief = sheet(), q = brief && brief.questions[s.at];
+    if (!q) return [head(s.state.problem ? 'No questions to show' : 'Nothing needs you', s.state.problem || s.said || 'When the agent has a question for you, it shows here.')];
+    var picked = s.picked[q.id], isLast = brief.questions.every(function (x) { return x.id === q.id || s.saved[x.id]; });
+    var ready = !s.busy && picked && (picked !== 'custom' || (s.notes[q.id] || '').trim());
+    var options = q.options.filter(function (o) { return o.value !== 'custom'; });
+    options.sort(function (a, b) { return Boolean(b.recommended) - Boolean(a.recommended); });
+    options.push({ value: 'custom', label: 'Something else', description: 'Say it in your own words in the note.' });
+    var send = button(isLast ? 'Answer and tell the agent' : 'Answer', answer, { class: 'b p', disabled: !ready, 'data-key': 'answer' });
+    return [
+      s.said && el('p', { class: 'm' }, s.said),
+      el('div', { class: 'tight' }, el('p', { class: 'm' }, brief.brief.split('/').slice(-2)[0] + ' · question ' + (s.at + 1) + ' of ' + brief.questions.length), el('h1', {}, q.question)),
+      q.context && prose(q.context), q.why && prose(q.why),
+      el('div', { class: 'stack', role: 'group', 'aria-label': q.question }, options.map(function (o) {
+        var on = picked === o.value;
+        return card('o-' + o.value, on, function () { s.picked[q.id] = o.value; draw(); }, o.label, o.recommended && 'Suggested', [
+          o.description && el('span', { class: 'm' }, inline(o.description)),
+          on && (o.example || o.tradeoff) && el('span', { class: 'ex' }, o.example && el('span', {}, 'Example: ', inline(o.example)), o.tradeoff && el('span', {}, 'But: ', inline(o.tradeoff)))]);
+      })),
+      q.recommendation && el('p', { class: 'm' }, 'Why the suggested one: ', inline(q.recommendation)),
+      q.details && prose(q.details),
+      field('note', picked === 'custom' ? 'What do you want instead?' : 'Add a note', s.notes[q.id], function (value) { s.notes[q.id] = value; if (picked === 'custom') send.disabled = s.busy || !value.trim(); }),
+      s.notice && el('p', { class: 'warn', role: 'alert' }, s.notice),
+      el('div', { class: 'row' }, send, s.at > 0 && button('Back', function () { s.at -= 1; s.notice = ''; draw(); }),
+        Object.keys(s.saved).length > 0 && button('Stop here and tell the agent', function () { finish(brief, 'Saved. The other questions stay open.'); })),
+    ];
+  }
+
+  // ---------- councils ----------
+  function councils() {
+    var list = s.state.councils, chosen = list.find(function (c) { return c.name === s.council; });
+    if (!list.length) return [head(s.state.councilProblem || s.state.problem ? 'No councils to show' : 'No saved council yet', s.state.councilProblem || s.state.problem || 'After a council that you like, tell the agent: "save this council". It then waits here with a Start button.')];
+    return [
+      head('Your councils', 'Pick one, say what is different this time, and start it.'),
+      el('div', { class: 'stack' }, list.map(function (c) {
+        var on = c === chosen, kind = c.stage === 'build' ? 'Builds versions' : c.stage === 'ui' ? 'Judges versions' : c.stage === 'spec' ? 'Reviews a spec' : 'Reviews code';
+        return card('c-' + c.name, on, function () { s.council = c.name; s.started = ''; draw(); }, c.name, '', [
+          c.about && el('span', {}, inline(c.about)), el('span', { class: 'm' }, [kind, c.contestants && c.contestants + ' versions', c.bracket && c.bracket + ' bracket'].filter(Boolean).join(' · ')),
+          on && el('span', { class: 'ex' }, c.question && el('span', {}, inline(c.question)), (c.members.length ? c.members : ['The agent you are in']).map(function (m) { return el('span', { class: 'm' }, '• ' + m); }))]);
+      })),
+      s.started && el('p', { class: 'warn' }, s.started),
+      chosen && !s.started && el('div', { class: 'stack' }, field('words', 'What is different this time? For example: only the login page', s.words, function (value) { s.words = value; }),
+        el('div', { class: 'row' }, button('Start ' + chosen.name, function () { start(chosen); }, { class: 'b p', 'data-key': 'start' }))),
+    ];
+  }
+  async function start(c) {
+    var words = s.words.trim();
+    s.started = c.name + ' was sent to the agent. It shows the plan in the chat.'; draw();
+    var sent = await tell(['Start the saved council "' + c.name + '" in ' + s.state.root + ': run `node .joycraft/runtime/council.mjs prepare --saved ' + c.name + '` with --host and the files, diff or queue that it needs, show the plan, then follow `next`.',
+      c.stage === 'build' ? 'It is a tournament: when the versions are built, render them, let the council judge and show them side by side (council.md has the steps).' : '',
+      words ? 'Different this time: ' + words : ''].filter(Boolean).join('\n'));
+    if (sent) s.words = ''; else s.started = 'This app did not take the message. Tell the agent: "start the council ' + c.name + '".';
+    draw();
+  }
+
+  // ---------- map ----------
+  async function openMap() {
+    s.map = null; s.page = null; s.pageSaid = ''; draw();
+    s.map = s.state.root ? await tool('panel_map', { project: s.state.root }) : { problem: s.state.problem };
+    draw();
+  }
+  async function openPage(p) {
+    s.page = p; s.text = null; s.pageWords = ''; s.pageSaid = ''; draw(); window.scrollTo(0, 0);
+    if (p.missing || p.folder) return;
+    var got = await tool('panel_page', { project: s.state.root, page: p.path });
+    if (s.page === p) { s.text = got.problem ? 'This page cannot be shown: ' + got.problem : got.text; draw(); }
+  }
+  function size(p) { return [p.missing ? 'This page is not there' : p.folder ? 'A folder' : (p.words || 0).toLocaleString('en') + ' words', p.changed && 'changed ' + p.changed].filter(Boolean).join(' · '); }
+  async function tellPage(p) {
+    var words = s.pageWords.trim();
+    var sent = await tell(words ? 'About the context page ' + p.path + ' in ' + s.state.root + ': ' + words + '\nUse the joycraft-context skill.'
+      : 'Check the context page ' + p.path + ' in ' + s.state.root + ': `node .joycraft/runtime/cleanup.mjs` has findings for it. Use the joycraft-cleanup skill for this page only.');
+    s.pageSaid = sent ? 'Sent to the agent. Open the map again to see the change.' : 'This app did not take the message. Say it in the chat.';
+    if (sent) s.pageWords = '';
+    draw();
+  }
+  function map() {
+    var a = s.map, p = s.page;
+    if (!a) return [head('The context map', 'Reading the map and checking its pages…')];
+    if (a.problem || !a.entry) return [head('No map to show', a.problem || 'Press Map again.')];
+    if (p) {
+      var send = button(s.pageWords.trim() || !p.findings.length ? 'Tell the agent' : 'Ask the agent to check this page', function () { tellPage(p); }, { class: 'b p', 'data-key': 'tell', disabled: !s.pageWords.trim() && !p.findings.length });
+      return [
+        el('div', {}, button('Back to the map', function () { s.page = null; draw(); })),
+        el('div', { class: 'tight' }, el('h1', {}, p.title || p.path), el('p', { class: 'm' }, p.path + ' · ' + size(p)), el('p', {}, p === a.entry ? 'Agents read this at the start of every session.' : 'Agents read this when: ' + (p.when || 'the row does not say'))),
+        p.findings.length > 0 && el('div', { class: 'warn tight' }, el('h2', {}, 'To check'), el('ul', {}, p.findings.map(function (f) { return el('li', {}, (f.line ? 'Line ' + f.line + ': ' : '') + f.detail); }))),
+        field('page-words', 'Is something wrong or missing? Say it here', s.pageWords, function (value) { s.pageWords = value; send.disabled = !value.trim() && !p.findings.length; send.textContent = value.trim() || !p.findings.length ? 'Tell the agent' : 'Ask the agent to check this page'; }),
+        s.pageSaid ? el('p', { class: 'm' }, s.pageSaid) : el('div', {}, send),
+        !p.missing && !p.folder && el('div', { class: 'paper' }, s.text === null ? el('p', { class: 'm' }, 'Reading the page…') : prose(s.text)),
+      ];
+    }
+    var pageCard = function (x, note) { return card('m-' + x.path, null, function () { openPage(x); }, x.title || x.path, x.missing ? 'Not there' : x.findings.length ? x.findings.length + ' to check' : '', [el('span', {}, note), el('span', { class: 'm' }, x.path + ' · ' + size(x))]); };
+    var groups = a.pages.map(function (x) { return x.group || ''; }).filter(function (g, i, all) { return all.indexOf(g) === i; });
+    return [
+      head('What agents read', 'Press a page to read it. The panel changes nothing.'),
+      el('div', { class: 'stack' }, el('h2', {}, 'In every session'), pageCard(a.entry, 'The rules, the commands and the map itself.')),
+      a.entry.hasMap === false && el('p', { class: 'warn' }, 'AGENTS.md has no context map yet. Ask the agent: "set up Joycraft\'s context map".'),
+      groups.map(function (g) { return el('div', { class: 'stack' }, el('h2', {}, g || 'When the work needs it'), a.pages.filter(function (x) { return (x.group || '') === g; }).map(function (x) { return pageCard(x, x.when ? 'When: ' + x.when : 'The row does not say when.'); })); }),
+      a.others.length > 0 && el('div', { class: 'tight' }, el('h2', {}, 'Outside the map: ' + a.others.length + ' to check'), a.others.slice(0, 8).map(function (f) { return el('p', { class: 'm' }, f.path + ': ' + f.detail); }), a.others.length > 8 && el('p', { class: 'm' }, 'And ' + (a.others.length - 8) + ' more. Ask the agent: "clean up the docs".')),
+    ];
+  }
+
+  function draw() {
+    var held = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : '';
+    var open = s.state ? s.state.briefs.reduce(function (sum, brief, i) { return sum + brief.questions.length - (i ? 0 : Object.keys(s.saved).length); }, 0) : 0;
+    document.querySelector('nav').replaceChildren.apply(document.querySelector('nav'), [['questions', 'Questions'], ['councils', 'Councils'], ['map', 'Map']].map(function (tab) {
+      return el('button', { type: 'button', 'data-key': 'tab-' + tab[0], 'aria-current': s.tab === tab[0] && 'page', onclick: function () { choose(tab[0]); } }, tab[1], tab[0] === 'questions' && open > 0 && el('span', { class: 'n' }, String(open)));
+    }));
+    var body = !s.state ? [head('Joycraft', 'Reading the project…')] : s.tab === 'councils' ? councils() : s.tab === 'map' ? map() : questions();
+    document.querySelector('main').replaceChildren(el('div', { class: 'stack' }, body));
+    if (held) { var again = document.querySelector('[data-key="' + CSS.escape(held) + '"]'); if (again) again.focus({ preventScroll: true }); }
+    post({ method: 'ui/notifications/size-changed', params: { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight } });
+  }
+  async function choose(tab) {
+    s.tab = tab; s.said = '';
+    if (!s.state) return draw();
+    if (tab === 'map') return openMap();
+    draw();
+    // What the agent changed since: read it again, unless the person is halfway.
+    if (s.state.root && !Object.keys(s.saved).length && !Object.keys(s.picked).length) { var fresh = await tool('panel_state', { project: s.state.root }); if (s.tab === tab && !Object.keys(s.picked).length) { take(fresh); draw(); } }
+  }
+
+  draw();
+  ask('ui/initialize', { protocolVersion: '2026-01-26', appInfo: { name: 'joycraft', version: '0.1.0' }, appCapabilities: {}, clientInfo: { name: 'joycraft', version: '0.1.0' }, capabilities: {} }).then(function (got) {
+    can = got && got.hostCapabilities || {}; look(got && got.hostContext); post({ method: 'ui/notifications/initialized', params: {} }); draw();
+  }, function () { post({ method: 'ui/notifications/initialized', params: {} }); });
+}());
+</script>
+</body>
+</html>

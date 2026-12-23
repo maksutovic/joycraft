@@ -39,7 +39,8 @@ archive readiness.
 - **A panel for Claude (first version).** `/plugin install joycraft --marketplace
   maksutovic/joycraft` adds a panel beside the chat, in the desktop app and the
   terminal: your waiting questions, your saved councils with a Start button, and
-  your context map with what is wrong in each page.
+  your context map with what is wrong in each page. The same view for the ChatGPT
+  and Antigravity desktop apps is in `plugins/desktop` (experimental).
 - **Saved councils and tournaments.** Say "save this council". Later, start it by
   name with what is different this time: `/council release-panel only the login page`
   in the panel's terminal or app, or the same words to any agent. It is kept as

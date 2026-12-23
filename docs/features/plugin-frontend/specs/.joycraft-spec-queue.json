@@ -302,6 +302,99 @@
           }
         ]
       }
+    },
+    {
+      "id": 5,
+      "file": "05-desktop-apps.md",
+      "depends_on": [
+        4
+      ],
+      "status": "todo",
+      "mode": "checkpoint",
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/plugin-frontend/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "plugins/desktop/server.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/desktop/page.html",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/desktop/bridge.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/desktop/plugin.json",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/desktop/mcp_config.json",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/desktop/codex.mcp.json",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/desktop/.codex-plugin/plugin.json",
+            "kind": "code"
+          },
+          {
+            "path": ".agents/plugins/marketplace.json",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/claude/bridge.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "tests/desktop-plugin.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "desktop-server",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "desktop-page",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "desktop-look",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "visual"
+            ]
+          }
+        ]
+      }
     }
   ]
 }

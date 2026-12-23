@@ -1,0 +1,74 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/claude-501/s/513536523511/scratchpad/rv1/mut[39m
+
+ [31m❯[39m tests/runtime-answer-wake.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[33m 15874[2mms[22m[39m
+   [33m[2m✓[22m[39m open and answer[2m > [22m[AC:open-answer] lists each brief with open questions, and names a broken one without hiding the rest [33m 5174[2mms[22m[39m
+[31m   [31m×[31m open and answer[2m > [22m[AC:open-answer] saves one answer at once and prints what is still open[39m[33m 1678[2mms[22m[39m
+[31m     → expected +0 to be 1 // Object.is equality[39m
+[31m   [31m×[31m serve --wait[2m > [22m[AC:serve-wait] ends after the last open answer, not before, and prints IDs without the answers[39m[33m 4101[2mms[22m[39m
+[31m     → fetch failed[39m
+   [33m[2m✓[22m[39m serve --wait[2m > [22m[AC:serve-wait] an answer that reaches the brief another way also ends it [33m 1786[2mms[22m[39m
+   [33m[2m✓[22m[39m serve --wait[2m > [22m[AC:serve-wait] with nothing to ask it ends at once; a headless run still writes the file [33m 3095[2mms[22m[39m
+[31m   [31m×[31m a page published as a Claude artifact[2m > [22m[AC:artifact-wake] tells Claude once nothing is open, in fixed words without an answer[39m[32m 33[2mms[22m[39m
+[31m     → expected [ …(3) ] to deeply equal [ …(3) ][39m
+   [32m✓[39m a page published as a Claude artifact[2m > [22m[AC:artifact-wake] keeps the answers and asks for one message when the host cannot tell Claude[32m 2[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-answer-wake.test.ts[2m > [22mopen and answer[2m > [22m[AC:open-answer] saves one answer at once and prints what is still open
+[31m[1mAssertionError[22m: expected +0 to be 1 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m refuse tests/runtime-answer-wake.test.ts:[2m59:29[22m[39m
+    [90m 57| [39m    [35mconst[39m refuse [33m=[39m (request[33m:[39m object[33m,[39m [33m...[39mflags[33m:[39m string[]) [33m=>[39m {
+    [90m 58| [39m      const result = run(root, ['answer', '--brief', BRIEF, ...flags],…
+    [90m 59| [39m      [34mexpect[39m(result[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m   | [39m                            [31m^[39m
+    [90m 60| [39m      [34mexpect[39m([34mtext[39m(root))[33m.[39m[34mtoBe[39m(before)[33m;[39m
+    [90m 61| [39m      [35mreturn[39m result[33m.[39mstderr[33m;[39m
+[90m [2m❯[22m tests/runtime-answer-wake.test.ts:[2m65:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-answer-wake.test.ts[2m > [22mserve --wait[2m > [22m[AC:serve-wait] ends after the last open answer, not before, and prints IDs without the answers
+[31m[1mTypeError[22m: fetch failed[39m
+[31m[1mCaused by: Error[22m: connect ECONNREFUSED 127.0.0.1:57846[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ errno: -61, code: 'ECONNREFUSED', syscall: 'connect', address: '127.0.0.1', port: 57846 }[39m
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-answer-wake.test.ts[2m > [22ma page published as a Claude artifact[2m > [22m[AC:artifact-wake] tells Claude once nothing is open, in fixed words without an answer
+[31m[1mAssertionError[22m: expected [ …(3) ] to deeply equal [ …(3) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "Saved. 1 question is still open.",[22m
+[32m-   undefined,[39m
+[31m+   Promise {},[39m
+[2m    0,[22m
+[2m  ][22m
+
+[36m [2m❯[22m tests/runtime-answer-wake.test.ts:[2m147:58[22m[39m
+    [90m145| [39m    [35mconst[39m { save } [33m=[39m [34mpage[39m([34mworking[39m(sent))[33m;[39m
+    [90m146| [39m    [35mconst[39m first [33m=[39m [35mawait[39m [34msave[39m([32m'storage'[39m)[33m;[39m
+    [90m147| [39m    expect([first.message, first.followUp, sent.length]).toEqual(['Sav…
+    [90m   | [39m                                                         [31m^[39m
+    [90m148| [39m    [35mconst[39m last [33m=[39m [35mawait[39m [34msave[39m([32m'shelf'[39m)[33m;[39m
+    [90m149| [39m    expect(await last.followUp).toBe('Saved, and Claude was told. If n…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m4 passed[39m[22m[90m (7)[39m
+[2m   Start at [22m 17:40:27
+[2m   Duration [22m 16.95s[2m (transform 192ms, setup 0ms, collect 240ms, tests 15.87s, environment 0ms, prepare 395ms)[22m
+
+joycraft-evidence: {"wallMs":19824,"load":[431.31103515625,474.29931640625],"cores":14,"loaded":true,"argv":["/private/tmp/claude-501/s/513536523511/scratchpad/rv1/mut/node_modules/.bin/vitest","run","--root","/private/tmp/claude-501/s/513536523511/scratchpad/rv1/mut","tests/runtime-answer-wake.test.ts"],"exitCode":1,"timedOut":false,"revision":"820a9c483c7e8534e92882fba3c25007c6fe7205","dirty":true}

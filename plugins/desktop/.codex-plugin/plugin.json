@@ -1,0 +1,14 @@
+{
+  "name": "joycraft",
+  "version": "0.1.0",
+  "description": "Joycraft beside the chat: the questions that wait for you, your saved councils and your context map.",
+  "author": { "name": "Joycraft" },
+  "homepage": "https://github.com/maksutovic/joycraft",
+  "license": "MIT",
+  "mcpServers": "./codex.mcp.json",
+  "interface": {
+    "displayName": "Joycraft",
+    "shortDescription": "Answer questions, start councils and read the context map",
+    "category": "Developer Tools"
+  }
+}

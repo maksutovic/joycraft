@@ -26,8 +26,8 @@ time' or 'ask in chat' to change this."
   replies. Ask first the decision that the others depend on.
 - **Pacing `page`.** Show the open decisions together. After the save, say in
   one line per answer what it changes.
-- **Surface `artifact`.** With the `ask_decisions` tool of the Joycraft panel
-  for Claude, call it with the brief: the questions show beside the chat. Without
+- **Surface `artifact`.** With the `ask_decisions` tool of the Joycraft panel,
+  call it with the brief: the questions show beside the chat. Without
   it, or when a document belongs to the questions, serve the page for the
   decisions you ask now (the view's `decisionIds`). Discuss the answers in chat.
 - **Surface `chat`.** Write the question as prose with numbered options, in the
