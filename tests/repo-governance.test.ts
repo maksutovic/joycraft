@@ -47,8 +47,11 @@ describe('this repository is governed by the published release', () => {
 
   it('[AC:decision-superseded] the decision log supersedes the 2026-11-27 dogfood row', () => {
     const rows = read('docs/context/decision-log.md').split('\n').filter((line) => line.startsWith('| 2026-'));
-    expect(rows[0]).toMatch(/^\| 2026-11-29 \|[^\n]*published release/);
+    const current = rows.findIndex((line) => /^\| 2026-11-29 \|[^\n]*published release/.test(line));
     const old = rows.find((line) => line.includes('The maintainer runs the release being built'));
+    // Newest first: later decisions go above both.
+    expect(current).toBeGreaterThan(-1);
+    expect(current).toBeLessThan(rows.indexOf(old!));
     expect(old).toMatch(/Superseded 2026-11-29 \|$/);
   });
 });
