@@ -5,27 +5,29 @@ damage. It is red when:
 
 - a row of the promises page (`<paths.context>/promises.md`, see
   [knowledge.md](knowledge.md)) fails, runs out of time or cannot run;
-- a row's command was changed or removed without the user's words on that page;
+- a row's command changed or went since the work started, without the user's
+  words on that page;
 - a spec says done with no review, or a brief states a limit that no check keeps
   (a reminder: it knows common wordings only);
 - a known problem is past its date.
 
-It also shows the changed lines of the test file, and never stops for that.
+It also shows the test file's changed lines, and never stops for that.
 
 ## Where it runs
 
 The same command, on the full Git history. In `joycraft.yaml`,
 `standing.stage: building` (no users yet) only warns; `released`, the default,
-stops. Work from before the check came, or before `standing.since`, is left
+stops. Work added before the check, or up to `standing.since`, is left
 alone. A check may take `standing.timeout` seconds (300).
 
 - **CI:** each pull request and the main branch (`--base <commit before the
   push>`). When a push to main deploys by itself, let main take only pull
   requests with a green check, or run it in the host's build.
 - **Any other deploy:** in the deploy command.
-- **Before a push, on the user's yes:** a hook in a tracked folder. A fresh clone
-  has no active hook: the install script runs `git config core.hooksPath
-  <folder>`, or use the project's hook tool. It checks the files, so commit first.
+- **Before a push, on the user's yes:** a hook in a tracked folder, with `--push`.
+  A fresh clone has none active: let the install script run `git config
+  core.hooksPath <folder>`, or use the project's hook tool. It checks the files:
+  commit first.
 
 A problem the user accepts for now keeps its row, with the Why
 `Known problem until <YYYY-MM-DD>: "<the user's words>"`.

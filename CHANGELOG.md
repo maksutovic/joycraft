@@ -29,7 +29,7 @@ archive readiness.
 - **The standing check.** `node .joycraft/runtime/standing.mjs` is one command for CI,
   before a deploy and at push. It also sees work that never used Joycraft. It stops
   when a row of the promises page fails, runs out of time or cannot run; when its
-  command was changed or removed without your words on that page; when a spec says done with
+  command was changed or removed since the work started, without your words on that page; when a spec says done with
   no review; when a brief states a limit that no check keeps; and when a known problem
   is past its date. Its guide tells the agent how to write one test that opens every
   screen and counts outside calls, writes and database statements. Set `standing.stage`
@@ -38,7 +38,7 @@ archive readiness.
   test file changed, it shows the changed lines and does not stop. A failed check shows the
   sentences that its test wrote. `standing.timeout` is the seconds one check may take (300);
   what a check started, such as a database or a server, is stopped when the check ends. Work
-  from before the check came is not held against you. Without a readable Git history it stops,
+  added before the check came is not held against you. Without a readable Git history it stops,
   because it cannot see a removed check. It cannot see what no check covers, such as a slow browser.
 - **Known problems have a date.** A promise row with `Known problem until <date>` and your
   words stays open until that date. Each session starts with one line that names it.

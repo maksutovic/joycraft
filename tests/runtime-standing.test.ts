@@ -1,5 +1,5 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -92,6 +92,30 @@ setInterval(() => {}, 1000);
     expect(() => process.kill(pid, 0)).toThrow(/ESRCH/);
   }, 120_000);
 
+  it.each<[string, string]>([
+    ['in a second table', `${page(['| Safe | \`true\` | x |'])}\n## More\n\n| Promise | Check | Why |\n|---|---|---|\n| Fast | \`false\` | x |\n`],
+    ['after an empty line', page(['| Safe | `true` | x |', '', '| Fast | `false` | x |'])],
+    ['in a table with a fourth column', '| Promise | Check | Why | Owner |\n|---|---|---|---|\n| Fast | `false` | x | me |\n'],
+    ['in a table with a bold header', '| **Promise** | **Check** | **Why** |\n|---|---|---|\n| Fast | `false` | x |\n'],
+    ['in a table with its columns in another order', '| Check | Promise | Reason |\n|---|---|---|\n| `false` | Fast | x |\n'],
+  ])('runs a check %s', (_, text) => {
+    expect(stops(project({ [PAGE]: text }))).toEqual([expect.stringMatching(/:\d+ Fast \(false exit 1\)/)]);
+  });
+
+  it.each<[string, string, number]>([
+    ['with two commands', page(['| Fast | `true` and `false` | x |']), 5],
+    ['with an open backtick', page(['| Fast | `true | x |']), 5],
+    ['in a table with no Check column', '| Promise | How | Why |\n|---|---|---|\n| Fast | `true` | x |\n', 3],
+    ['below no table', '# Promises\n\n| Fast | `true` | x |\n', 3],
+  ])('is red and names the line of a row %s', (_, text, line) => {
+    expect(stops(project({ [PAGE]: text }))).toEqual([expect.stringContaining(`${PAGE}:${line} "Fast" has no command that can be read`)]);
+  });
+
+  it('leaves other tables and the agreed changes alone', () => {
+    const other = '\n| Command | Use |\n|---|---|\n| `exit 9` | Never run this |\n\nUse `a | b` with care.\n\n## Agreed changes\n\n| Date | Promise | Words |\n|---|---|---|\n| 2026-12-22 | Slow | "drop `x`" |\n';
+    expect(stops(project({ [PAGE]: page(['| Fast | `true` | x |'], other) }))).toEqual([]);
+  });
+
   it('ends what a passing check leaves behind and does not call it a time-out', async () => {
     const root = project({ [PAGE]: page(['| Fast | `sleep 300 & echo $! > left.pid` | x |']) });
     expect(stops(root)).toEqual([]);
@@ -164,25 +188,50 @@ setInterval(() => {}, 1000);
 });
 
 describe('the standing check sees a loosened check', () => {
-  it('is red when a row left the page, also many commits later, until the page holds the user\'s words', () => {
-    const root = project({ [PAGE]: page(['| Fast | `true` | x |', '| Safe | `exit 0` | x |']) });
-    commit(root, { [PAGE]: page(['| Safe | `exit 0` | x |']) });
-    commit(root, { 'a.txt': '1' });
-    commit(root, { 'a.txt': '2' });
+  // `origin/main` is where the work started; the hook and CI find the same commit.
+  const pushed = (files: Record<string, string>) => { const root = project(files); git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD'); return root; };
+
+  it('is red when a row of the base is gone, also many commits later, until the page holds the user\'s words', () => {
+    const root = pushed({ [PAGE]: page(['| Fast | `true` | x |', '| Safe | `exit 0` | x |']) });
+    put(root, PAGE, page(['| Safe | `exit 0` | x |']));
     expect(stops(root)).toEqual([expect.stringContaining('`true` for "Fast" was changed or removed')]);
+    commit(root, {});
+    commit(root, { 'a.txt': '1' });
+    expect(stops(root)).toHaveLength(1);
     commit(root, { [PAGE]: page(['| Safe | `exit 0` | x |'], agreed('Fast: agreed')) });
     expect(stops(root)).toHaveLength(1);
     commit(root, { [PAGE]: page(['| Safe | `exit 0` | x |'], agreed('Fast: "drop it, that page is gone"')) });
     expect(stops(root)).toEqual([]);
   });
 
-  it('sees a change that is not committed yet, and one yes covers one change', () => {
+  it('is green when the row is put back, and when a new row changed before it was pushed', () => {
+    const root = pushed({ [PAGE]: page(['| Fast | `true` | x |']) });
+    commit(root, { [PAGE]: page(['| Fast | `true ; true` | x |', '| New | `ture` | x |']) });
+    commit(root, { [PAGE]: page(['| Fast | `true` | x |', '| New | `true ; exit 0` | x |']) });
+    expect(stops(root)).toEqual([]);
+  });
+
+  it('takes one yes for a check that changed twice, and no yes from an earlier push', () => {
+    const root = pushed({ [PAGE]: page(['| Fast | `true` | x |']) });
+    commit(root, { [PAGE]: page(['| Fast | `true ; true` | x |']) });
+    commit(root, { [PAGE]: page(['| Fast | `true ; exit 0` | x |'], agreed('Fast: "fine"')) });
+    expect(stops(root)).toEqual([]);
+    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    commit(root, { [PAGE]: page(['| Fast | `exit 0` | x |'], agreed('Fast: "fine"')) });
+    expect(stops(root)).toHaveLength(1);
+  });
+
+  it('compares with where the work left the given commit, not with what came after', () => {
     const root = project({ [PAGE]: page(['| Fast | `true` | x |']) });
-    put(root, PAGE, page(['| Fast | `true \\|\\| true` | x |']));
-    expect(stops(root)).toHaveLength(1);
-    commit(root, { [PAGE]: page(['| Fast | `true ; true` | x |'], agreed('Fast: "fine"')) });
-    commit(root, { [PAGE]: page(['| Fast | `true ; true ; true` | x |'], agreed('Fast: "fine"')) });
-    expect(stops(root)).toHaveLength(1);
+    git(root, 'checkout', '-q', '-b', 'work');
+    commit(root, { 'a.txt': '1' });
+    git(root, 'checkout', '-q', 'main');
+    commit(root, { [PAGE]: page(['| Fast | `true` | x |', '| Later | `exit 0` | x |']) });
+    git(root, 'checkout', '-q', 'work');
+    expect(stops(root, { base: 'main' })).toEqual([]);
+    commit(root, { [PAGE]: page([]) });
+    commit(root, { 'a.txt': '2' });
+    expect(stops(root, { base: 'main' })).toEqual([expect.stringContaining('for "Fast"')]);
   });
 
   it('is red when the whole page is deleted', () => {
@@ -196,12 +245,6 @@ describe('the standing check sees a loosened check', () => {
     const root = project({ [PAGE]: page(['| Fast | `true` | x |', '| Safe | `exit 0` | x |']) });
     commit(root, { [PAGE]: page(['| Safe always | `exit 0` | y |', '| New | `exit 0 ; true` | x |', '| Fast | `true` | x |']) });
     expect(stops(root)).toEqual([]);
-  });
-
-  it('is red for a deleted row also when standing.since moves to a later day', () => {
-    const root = project({ [PAGE]: page(['| Fast | `true` | x |', '| Safe | `exit 0` | x |']), 'joycraft.yaml': 'standing:\n  since: 2026-01-01\n' });
-    commit(root, { [PAGE]: page(['| Safe | `exit 0` | x |']), 'joycraft.yaml': 'standing:\n  since: 2090-01-01\n' });
-    expect(stops(root)).toEqual([expect.stringContaining('`true` for "Fast" was changed or removed')]);
   });
 
   it('shows the changed lines of a check file, the removed ones first, and does not stop for it', () => {
@@ -223,12 +266,13 @@ describe('the standing check sees a loosened check', () => {
   it('names changes that a push would leave behind', () => {
     const root = project({ [PAGE]: page(['| Fast | `test "$(cat calls.txt)" -lt 3` | x |']), 'calls.txt': '9' });
     put(root, 'calls.txt', '1');
-    expect(standing({ root })).toMatchObject({ stop: [], look: ['The checks ran on your files, not on the last commit. Not committed: calls.txt.'] });
+    expect(standing({ root }).look[0]).toBe('The checks ran on your files, not on the last commit. Not committed: calls.txt.');
+    put(root, 'src/new.mjs', '');
+    expect(standing({ root })).toMatchObject({ stop: [], look: ['The checks ran on your files, not on the last commit. Not committed: calls.txt. Not in Git: src/new.mjs.', expect.stringContaining('calls.txt changed')] });
   });
 
   const fast = page(['| Fast | `true` | x |']);
   it.each<[string, Record<string, string>, string?]>([
-    ['a renamed column', { [PAGE]: fast.replace('| Why |', '| Reason |') }],
     ['a table in a code fence', { [PAGE]: `\`\`\`\n${fast}\`\`\`\n` }],
     ['another context folder', { 'joycraft.yaml': 'paths:\n  context: docs/notes\n', 'docs/notes/promises.md': '# Quite another text\n' }],
     ['a moved and rewritten page', { 'joycraft.yaml': 'paths:\n  context: docs/notes\n', 'docs/notes/promises.md': '# Quite another text\n' }, PAGE],
@@ -240,34 +284,11 @@ describe('the standing check sees a loosened check', () => {
     expect(stops(root)).toEqual([expect.stringContaining('`true` for "Fast" was changed or removed')]);
   });
 
-  it('is red when a merge commit drops a row', () => {
-    const root = project({ [PAGE]: page(['| Safe | `exit 0` | x |']) });
-    git(root, 'checkout', '-q', '-b', 'work');
-    commit(root, { [PAGE]: page(['| Safe | `exit 0` | x |', '| Fast | `true` | x |']) });
-    git(root, 'checkout', '-q', 'main');
-    commit(root, { 'a.txt': '1' });
-    git(root, 'merge', '-q', '--no-ff', '--no-commit', 'work');
-    commit(root, { [PAGE]: page(['| Safe | `exit 0` | x |']) });
-    expect(git(root, 'rev-list', '--merges', '--count', 'HEAD')).toBe('1');
-    expect(stops(root)).toEqual([expect.stringContaining('`true` for "Fast"')]);
-  }, 120_000);
-
   it('takes no example in a code fence for a row', () => {
     const example = (name: string) => page(['| Safe | `exit 0` | x |'], `\n\`\`\`\n| Promise | Check | Why |\n|---|---|---|\n| ${name} | \`npm run ${name}\` | x |\n\`\`\`\n`);
     const root = project({ [PAGE]: example('one') });
     commit(root, { [PAGE]: example('two') });
     expect(stops(root)).toEqual([]);
-  });
-
-  it('does not count what was lost before the check came', () => {
-    const root = project({ [installed]: '', [PAGE]: page(['| Old | `true` | x |', '| Safe | `exit 0` | x |']) });
-    git(root, 'rm', '-q', installed);
-    git(root, 'commit', '-q', '--amend', '-m', 'before the check');
-    commit(root, { [PAGE]: page(['| Safe | `exit 0` | x |']) });
-    commit(root, { [installed]: '// the check\n' });
-    expect(stops(root)).toEqual([]);
-    commit(root, { [PAGE]: page([]), 'joycraft.yaml': 'standing:\n  since: 2090-01-01\n' });
-    expect(stops(root)).toEqual([expect.stringContaining('`exit 0` for "Safe"')]);
   });
 
   it('is red when there is no Git history to read', () => {
@@ -333,11 +354,52 @@ describe('the standing check reads the paperwork', () => {
     expect(red('The bundle is under 250 KB.', { [PAGE]: '', [`${folder}/specs/01-a.md`]: spec('todo', '- under 250KB test: test/size.mjs\n') })).toEqual([]);
   }, 120_000);
 
-  it('leaves paperwork from before standing.since alone', () => {
-    const root = project({ [`${folder}/specs/01-a.md`]: spec('done'), [`${folder}/brief.md`]: 'under 2 s\n', 'joycraft.yaml': 'standing:\n  since: 2999-01-01\n' });
+  it('leaves old paperwork alone after our own move of the folders, and counts new work also after it moved', () => {
+    const root = install(project({ 'docs/context/decision-log.md': '# Decisions\n', 'docs/archive/a/brief.md': '# A\n', [`${folder}/brief.md`]: '# Speed\n\nOpens under 2 s.\n', [`${folder}/specs/01-a.md`]: spec('done'), 'joycraft.yaml': 'standing:\n  stage: released\n' }));
+    git(root, 'rm', '-q', '--cached', installed);
+    git(root, 'commit', '-q', '--amend', '-m', 'before the check');
+    commit(root, {});
     expect(stops(root)).toEqual([]);
-    put(root, `${folder}/brief.md`, 'under 3 s\n');
+    const moved = spawnSync('node', [join(root, '.joycraft/runtime/layout.mjs'), 'move', '--yes'], { cwd: root, encoding: 'utf8' });
+    expect(moved.status, moved.stderr).toBe(0);
+    expect(stops(root)).toEqual([]);
+    commit(root, {});
+    expect(stops(root)).toEqual([]);
+    commit(root, { 'joycraft/features/new/brief.md': 'under 3 s\n' });
+    git(root, 'mv', 'joycraft/features/new', 'joycraft/features/newer');
+    commit(root, {});
+    expect(stops(root)).toEqual([expect.stringContaining('joycraft/features/newer/brief.md:1')]);
+  }, 120_000);
+
+  it('does not count a branch from before the check that is merged later', () => {
+    const root = project({});
+    git(root, 'rm', '-q', installed);
+    git(root, 'commit', '-q', '--amend', '--allow-empty', '-m', 'before the check');
+    git(root, 'checkout', '-q', '-b', 'work');
+    put(root, `${folder}/brief.md`, 'under 2 s\n');
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '--date', '2025-01-01T00:00:00Z', '-m', 'old work');
+    git(root, 'checkout', '-q', 'main');
+    commit(root, { [installed]: '// the check\n' });
+    git(root, 'merge', '-q', '--no-edit', 'work');
+    expect(stops(root)).toEqual([]);
+  });
+
+  it('is green after the remedy that it prints, with the date of today', () => {
+    const root = project({});
+    commit(root, { [`${folder}/brief.md`]: 'under 2 s\n' });
     expect(stops(root)).toHaveLength(1);
+    commit(root, { 'joycraft.yaml': `standing:\n  since: ${git(root, 'log', '-1', '--format=%as')}\n` });
+    expect(stops(root)).toEqual([]);
+  });
+
+  it('leaves paperwork from up to standing.since alone', () => {
+    const root = project({});
+    const add = (name: string, date: string) => { put(root, `docs/features/${name}/brief.md`, 'under 2 s\n'); git(root, 'add', '-A'); git(root, 'commit', '-q', '--date', `${date}T12:00:00Z`, '-m', name); };
+    commit(root, { 'joycraft.yaml': 'standing:\n  since: 2090-01-02\n' });
+    add('old', '2090-01-01');
+    add('new', '2090-01-04');
+    expect(stops(root)).toEqual([expect.stringContaining('docs/features/new/brief.md:1')]);
   });
 });
 
@@ -354,10 +416,42 @@ describe('the standing check as a command', () => {
     expect(building.stdout).toContain('only a warning');
   });
 
+  it('in the hook compares with what the remote has, and runs nothing for a tag or a deleted branch', () => {
+    const root = install(project({ [PAGE]: page(['| Fast | `echo ran >> .git/ran` | x |', '| Safe | `exit 0` | x |']) }));
+    commit(root, {});
+    const bare = realpathSync(mkdtempSync(join(tmpdir(), 'jc-standing-')));
+    dirs.push(bare);
+    git(bare, 'init', '-q', '--bare');
+    git(root, 'remote', 'add', 'origin', bare);
+    put(root, '.git/hooks/pre-push', `#!/bin/sh\nexec node ${installed} --push\n`);
+    chmodSync(join(root, '.git/hooks/pre-push'), 0o755);
+    const push = (...args: string[]) => spawnSync('git', ['push', 'origin', ...args], { cwd: root, encoding: 'utf8' });
+    const ran = () => (existsSync(join(root, '.git/ran')) ? readFileSync(join(root, '.git/ran'), 'utf8').split('\n').length - 1 : 0);
+    expect(push('main').status).toBe(0);
+    expect(push('main:work').status).toBe(0);
+    expect(ran()).toBe(2);
+    git(root, 'update-ref', 'refs/tags/v1', 'HEAD');
+    expect(push('v1').status).toBe(0);
+    expect(push('--delete', 'work').status).toBe(0);
+    expect(ran()).toBe(2);
+    const row = '| Fast | `echo ran >> .git/ran` | x |';
+    commit(root, { [PAGE]: page([row]) });
+    commit(root, { 'a.txt': '1' });
+    expect(push('main')).toMatchObject({ status: 1, stdout: expect.stringContaining('`exit 0` for "Safe"') });
+    commit(root, { [PAGE]: page([row, '| Safe | `exit 0` | x |']) });
+    expect(push('main').status).toBe(0);
+  }, 120_000);
+
+  it('says once that it is running when a check takes more than two seconds', () => {
+    const result = run(project({ [PAGE]: page(['| Fast | `sleep 3` | x |', '| Fast too | `sleep 4` | x |']) }));
+    expect(result).toMatchObject({ status: 0, stdout: '', stderr: 'The standing check runs the checks of the promises page. This can take minutes.\n' });
+  }, 120_000);
+
   it('prints nothing on an ordinary day and takes the zeros of a new branch', () => {
     const root = project({ [PAGE]: page(['| Fast | `true` | x |']) });
     expect(run(root, '--base', '0'.repeat(40))).toMatchObject({ status: 0, stdout: '', stderr: '' });
     expect(run(root, '--bass')).toMatchObject({ status: 1 });
+    for (const none of [['--base'], ['--base', '']]) expect(run(root, ...none)).toMatchObject({ status: 0, stdout: '', stderr: '' });
     expect(run(project({ 'joycraft.yaml': 'standing:\n  stage: live\n' }))).toMatchObject({ status: 1, stderr: expect.stringContaining('building or released') });
     expect(run(project({ 'joycraft.yaml': 'standing:\n  timeout: 0\n' }))).toMatchObject({ status: 1, stderr: expect.stringContaining('standing.timeout') });
   });

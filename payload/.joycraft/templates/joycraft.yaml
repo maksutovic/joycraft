@@ -52,8 +52,8 @@ cleanup:
 #     - src/auth/**
 
 # standing: the standing check (see .joycraft/references/standing-check.md).
-# building only warns; released, the default, stops with exit 2. Paperwork from
-# before since is left alone. timeout is the seconds one check may take.
+# building only warns; released, the default, stops with exit 2. Paperwork added
+# up to since is left alone. timeout is the seconds one check may take.
 # standing:
 #   stage: released
 #   since: 2027-01-31

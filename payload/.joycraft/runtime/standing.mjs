@@ -33,47 +33,55 @@ export function openLine(root, today) {
 const quoted = text => /["“][^"”]+["”]/.test(text);
 const agreedLines = text => (/^## Agreed changes\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/im.exec(blankFences(text))?.[1] ?? '').split('\n').filter(quoted);
 
-/** The first commit that holds this check, else HEAD. Work from before it is not held against anybody. */
-const adoption = root => (git(root, 'log', '--full-history', '--diff-filter=A', '--format=%H', '--', '.joycraft/runtime/standing.mjs') ?? '').trim().split('\n').at(-1) || 'HEAD';
-
-// A command that was ever in the table since the check came, and is not there now, was loosened or
-// removed. Every version of the page answers that, so a merge, a moved page, a renamed column or a
-// later standing.since hides nothing.
-function lostRows(root, page, rows, from) {
-  const unread = 'Cannot read the Git history, so a removed check cannot be seen. Run it in a full clone, with Git installed.';
-  if (git(root, 'rev-parse', '--git-dir') === null) return [unread];
-  if (git(root, 'rev-parse', '-q', '--verify', 'HEAD') === null) return []; // No commit yet.
-  if (git(root, 'rev-parse', '--is-shallow-repository')?.trim() === 'true') return ['This clone has no history, so a removed check cannot be seen. Fetch the full history.'];
-  const settings = git(root, 'log', '--full-history', '-m', '-p', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', '--format=', '--', configFile);
-  if (settings === null) return [unread];
-  const contexts = [defaults.paths.context, legacyPaths.context, ...[...settings.matchAll(/^[-+].*\bcontext:\s*["']?([^"'\s,}#]+)/gm)].map(match => match[1]).filter(folder => !/^(?:\/|\.\.)/.test(folder))];
-  const now = new Set(rows.map(row => row.command)), lost = new Map();
-  for (const file of new Set([page, ...contexts.map(folder => path.posix.join(folder, 'promises.md'))])) {
-    const commits = git(root, 'log', '--full-history', '--format=%H', `${from}..HEAD`, '--', file);
-    if (commits === null) return [unread];
-    for (const commit of ['HEAD', ...commits.split('\n').filter(Boolean), from]) {
-      for (const row of pageRows(git(root, 'show', `${commit}:./${file}`) ?? '')) if (row.command && !now.has(row.command)) lost.set(row.command, row.promise);
-    }
+/**
+ * The one commit that this work is compared with: where it left `given`, else what the remote has of
+ * this branch, else where it left the main one. `far` is false when only the commit before was found.
+ */
+function baseOf(root, given) {
+  const fork = ref => git(root, 'merge-base', 'HEAD', ref)?.trim() || null;
+  const at = given && fork(given);
+  if (at) return { commit: at, far: true };
+  const head = git(root, 'rev-parse', '-q', '--verify', 'HEAD')?.trim();
+  for (const name of ['@{upstream}', 'origin/HEAD', 'origin/main', 'origin/master']) {
+    const commit = fork(name);
+    if (commit && commit !== head) return { commit, far: true };
   }
-  const agreed = agreedLines(read(root, page)).map(plain), out = [];
-  for (const [command, promise] of lost) {
-    // One agreement covers one change of that promise.
-    const at = agreed.findIndex(line => line.includes(plain(promise)));
-    if (at === -1) out.push(`${page}: the check \`${command}\` for "${promise}" was changed or removed without the user's yes. Put it back, or ask, and add the answer under "## Agreed changes": \`- <date> ${promise}: "<the user's words>"\`.`);
-    else agreed.splice(at, 1);
-  }
-  return out;
+  return { commit: git(root, 'rev-parse', '-q', '--verify', 'HEAD^')?.trim() || head || null, far: false };
 }
 
-/** The commit to compare a check's file with: `base`, else where this branch left the main one, else the commit before. */
-function compareWith(root, base) {
-  if (base) return git(root, 'rev-parse', '--verify', '-q', `${base}^{commit}`)?.trim() || null;
-  const head = git(root, 'rev-parse', 'HEAD')?.trim();
-  for (const name of ['origin/HEAD', 'origin/main', 'origin/master']) {
-    const fork = git(root, 'merge-base', 'HEAD', name)?.trim();
-    if (fork && fork !== head) return fork;
+/** The checks of the base that are gone or changed now. What happened in between is not looked at. */
+function lostRows(root, page, rows, { commit, far }) {
+  if (git(root, 'rev-parse', '--git-dir') === null) return ['Cannot read the Git history, so a removed check cannot be seen. Run it in a full clone, with Git installed.'];
+  if (!commit) return []; // No commit yet.
+  if (!far && git(root, 'rev-parse', '--is-shallow-repository')?.trim() === 'true') return ['This clone has no history, so a removed check cannot be seen. Fetch the full history.'];
+  const show = file => git(root, 'show', `${commit}:./${file}`);
+  const context = /^\s+context:\s*["']?([^"'\s#]+)/m.exec(show(configFile) ?? '')?.[1];
+  const before = [...(context ? [path.posix.join(context, 'promises.md')] : []), page, ...[legacyPaths, defaults.paths].map(paths => `${paths.context}/promises.md`)].map(show).find(text => text !== null) ?? '';
+  const now = new Set(rows.map(row => row.command)), old = agreedLines(before);
+  const agreed = agreedLines(read(root, page)).filter(line => !old.includes(line)).map(plain);
+  return pageRows(before).filter(row => row.command && !now.has(row.command) && !agreed.some(line => line.includes(plain(row.promise))))
+    .map(({ command, promise }) => `${page}: the check \`${command}\` for "${promise}" was changed or removed without the user's yes. Put it back, or ask, and add the answer under "## Agreed changes": \`- <date> ${promise}: "<the user's words>"\`.`);
+}
+
+/**
+ * `fresh(file)`: true for work added since this check came, or after the day `since`. A file that was
+ * moved or edited later keeps the time it was added.
+ */
+function newWork(root, since) {
+  const from = (git(root, 'log', '--full-history', '--diff-filter=A', '--format=%H', '--', '.joycraft/runtime/standing.mjs') ?? '').trim().split('\n').at(-1) || 'HEAD';
+  const start = Number(git(root, 'log', '-1', '--format=%at', from) ?? 0), added = new Map();
+  const names = ['--name-status', '-M', '--diff-filter=AR', '--relative'], files = ['--', '*.md', '*.json'];
+  const now = `\x01${Math.floor(Date.now() / 1000)} ${new Date().toLocaleDateString('sv')}\n`;
+  const log = `${git(root, 'log', '--topo-order', '--reverse', '--format=%x01%at %as', ...names, ...(since ? ['HEAD'] : [`${from}..HEAD`]), ...files) ?? ''}\n${now}${git(root, 'diff', ...names, 'HEAD', ...files) ?? ''}`;
+  let when = null;
+  for (const line of log.split('\n')) {
+    if (line.startsWith('\x01')) { const [time, day] = line.slice(1).split(' '); when = { time: Number(time), day }; continue; }
+    const [kind, file, to] = line.split('\t');
+    if (kind === 'A') added.set(file, when);
+    else if (to) { if (added.has(file)) added.set(to, added.get(file)); else added.delete(to); }
   }
-  return git(root, 'rev-parse', '--verify', '-q', 'HEAD^')?.trim() || null;
+  const untracked = new Set((git(root, 'ls-files', '--others', '--exclude-standard', ...files) ?? '').split('\n'));
+  return file => { const at = untracked.has(file) ? { time: Infinity, day: now.trim().split(' ')[1] } : added.get(file); return Boolean(at) && (since ? at.day > since : at.time >= start); };
 }
 
 // The numbers and exceptions of a check live in the file its command names. No script can tell a new
@@ -104,7 +112,7 @@ const size = (number, unit) => {
   return `${count} ${kind.replace(/ies$/, 'y').replace(/s$/, '')}`;
 };
 
-/** Feature paperwork that claims more than was checked. `fresh(file)` leaves out files from before standing.since. */
+/** Feature paperwork that claims more than was checked. `fresh(file)` leaves out old files. */
 function claims(root, features, rows, fresh) {
   const out = [];
   if (!existsSync(path.join(root, features))) return out;
@@ -129,20 +137,26 @@ function claims(root, features, rows, fresh) {
   return out;
 }
 
-/** Everything that is wrong (`stop`), every known problem inside its date (`open`), and changed check files a person should see (`look`). */
-export function standing({ root = process.cwd(), base = null, today = new Date().toISOString().slice(0, 10), timeout } = {}) {
+/** Everything that is wrong (`stop`), every known problem inside its date (`open`), and what a person should see (`look`). `slow` is printed once, when a check takes long. */
+export function standing({ root = process.cwd(), base = null, today = new Date().toISOString().slice(0, 10), timeout, slow = '' } = {}) {
   const { paths, standing: { since, timeout: most } } = readConfig(root);
   const { page, rows } = promiseRows(root, paths.context);
   const stop = [], open = [], look = [], ran = new Map();
-  const commit = compareWith(root, base);
+  const from = baseOf(root, base), { commit } = from;
   // A push sends the commit, and the checks below run on the files.
-  const dirty = (git(root, 'diff', '--name-only', 'HEAD') ?? '').split('\n').filter(Boolean);
-  if (dirty.length) look.push(`The checks ran on your files, not on the last commit. Not committed: ${dirty.slice(0, 5).join(', ')}${dirty.length > 5 ? ` and ${dirty.length - 5} more` : ''}.`);
-  if (base && !commit) look.push(`The commit to compare with (${base}) is not in this clone, so a changed test file is not shown.`);
+  const list = (label, ...args) => { const files = (git(root, ...args) ?? '').split('\n').filter(Boolean); return files.length ? ` ${label}: ${files.slice(0, 5).join(', ')}${files.length > 5 ? ` and ${files.length - 5} more` : ''}.` : ''; };
+  const left = list('Not committed', 'diff', '--name-only', 'HEAD') + list('Not in Git', 'ls-files', '--others', '--exclude-standard');
+  if (left) look.push(`The checks ran on your files, not on the last commit.${left}`);
+  if (base && git(root, 'merge-base', 'HEAD', base) === null) look.push(`The commit to compare with (${base}) is not in this clone, so the last commit that is known was taken.`);
+  let told = false;
   for (const row of rows) {
     const until = knownUntil(row.why), at = `${page}:${row.line}`;
-    if (!row.command && !until) { stop.push(`${at} "${row.promise}" has no command.`); continue; }
-    if (row.command && !ran.has(row.command)) ran.set(row.command, runCommand(root, row.command, timeout ?? most));
+    if (!row.command && !until) { stop.push(`${at} "${row.promise}" has no command that can be read. Give each check its own row, with one command in backticks in the Check column.`); continue; }
+    if (row.command && !ran.has(row.command)) {
+      const start = Date.now();
+      ran.set(row.command, runCommand(root, row.command, timeout ?? most, told ? '' : slow));
+      told ||= Date.now() - start > 2000;
+    }
     const result = row.command ? ran.get(row.command) : { ok: false, why: 'no check' };
     if (until && !quoted(row.why)) stop.push(`${at} ${row.promise}: a known problem needs the user's words after its date.`);
     if (until && result.ok) open.push(`${at} ${row.promise}. It passes again: take the date out of its Why.`);
@@ -150,13 +164,10 @@ export function standing({ root = process.cwd(), base = null, today = new Date()
     if (!result.ok) stop.push(`${at} ${row.promise} (${result.why})${reason(result.output)}`);
     else if (commit) look.push(...changedFiles(root, row, commit));
   }
-  const from = adoption(root);
   stop.push(...lostRows(root, page, rows, from));
-  const fresh = file => (git(root, 'status', '--porcelain', '--', file) ?? '').trim() !== '' || (since
-    ? (git(root, 'log', '-1', '--format=%cs', '--', file) ?? '').trim() >= since
-    : (git(root, 'log', '-1', '--format=%H', `${from}..HEAD`, '--', file) ?? '').trim() !== '');
+  const fresh = newWork(root, since);
   const paper = [...checkGates(root).failures.filter(item => fresh(item.file ?? item.queuePath)).map(item => item.message), ...claims(root, paths.features, rows, fresh)];
-  if (paper.length) stop.push(...paper.slice(0, -1), `${paper.at(-1)}\n    (Old paperwork? standing.since: <date> in joycraft.yaml leaves out what is older.)`);
+  if (paper.length) stop.push(...paper.slice(0, -1), `${paper.at(-1)}\n    (Old paperwork? standing.since: <date> in joycraft.yaml leaves out what was added up to that day.)`);
   return { stop, open, look: [...new Set(look)] };
 }
 
@@ -177,17 +188,24 @@ function reason(output) {
   return best ? shown(best, 8) : shown(lines.slice(-8), 8);
 }
 
+/** A new branch has no earlier commit; Git and CI then give only zeros, or nothing. */
+const none = commit => /^0*$/.test(commit ?? '');
+
 export function main(argv = process.argv.slice(2)) {
-  const at = argv.indexOf('--base');
-  const base = at === -1 ? null : argv[at + 1];
-  if (argv.length !== (at === -1 ? 0 : 2) || base === undefined) throw new Error('Usage: standing.mjs [--base <commit>]');
+  const rest = argv.filter(word => word !== '--push'), hook = rest.length < argv.length;
+  if (rest.length && (rest[0] !== '--base' || rest.length > 2)) throw new Error('Usage: standing.mjs [--base <commit> | --push]');
   // A hook in a linked worktree gets Git's own variables, which tie every Git call to its folder.
   const env = projectEnv();
   for (const name of Object.keys(process.env)) if (!(name in env)) delete process.env[name];
   // The project this file is installed in, from whatever folder it runs.
   const root = realpathSync(path.resolve(process.argv[1], '..', '..', '..'));
-  // A new branch has no earlier commit; CI then passes only zeros.
-  const { stop, open, look } = standing({ root, base: base && /^0+$/.test(base) ? null : base });
+  // Git tells a pre-push hook on stdin what goes where: `<local ref> <commit> <remote ref> <commit>`.
+  const pushed = (hook && !process.stdin.isTTY ? readFileSync(0, 'utf8') : '').split('\n').filter(Boolean).map(line => line.split(' '));
+  const branches = pushed.filter(([, commit, ref]) => ref?.startsWith('refs/heads/') && !none(commit));
+  if (pushed.length && !branches.length) return; // Only a tag, or a branch that is deleted.
+  const head = git(root, 'rev-parse', '-q', '--verify', 'HEAD')?.trim();
+  const base = hook ? branches.find(([, commit]) => commit === head)?.[3] : rest[1];
+  const { stop, open, look } = standing({ root, base: none(base) || (hook && git(root, 'cat-file', '-e', base) === null) ? null : base, slow: 'The standing check runs the checks of the promises page. This can take minutes.' });
   const warn = readConfig(root).standing.stage === 'building';
   if (stop.length) process.stdout.write(`Standing check: ${stop.length} ${stop.length === 1 ? 'problem' : 'problems'}${warn ? ' (only a warning: standing.stage is building)' : ''}\n${stop.map(line => `- ${line}`).join('\n')}\n`);
   if (open.length) process.stdout.write(`Still open:\n${open.map(line => `- ${line}`).join('\n')}\n`);

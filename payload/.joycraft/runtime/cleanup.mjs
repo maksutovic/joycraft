@@ -657,7 +657,7 @@ function rangeFindings(root, config, range, read = file => readText(root, file))
 // up to two seconds to end by itself.
 const runner = `
 const { spawn, spawnSync } = require('node:child_process');
-const [run, ms] = [process.argv[1], Number(process.argv[2])];
+const [run, ms, slow] = [process.argv[1], Number(process.argv[2]), process.argv[3]];
 const windows = process.platform === 'win32', parent = process.ppid;
 const mark = 'JOYCRAFT_RUN=' + require('node:crypto').randomUUID();
 const child = spawn(run, { shell: true, detached: !windows, stdio: 'inherit', env: { ...process.env, JOYCRAFT_RUN: mark.slice(13) } });
@@ -678,6 +678,7 @@ const finish = code => {
   };
   wait();
 };
+if (slow) setTimeout(() => { if (!ending) try { require('node:fs').writeSync(3, slow + '\\n'); } catch { /* nobody reads it */ } }, 2000);
 setTimeout(() => { if (!ending) process.stderr.write('\\0joycraft-timeout\\n'); finish(124); }, ms);
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => finish(130));
 setInterval(() => { if (process.ppid !== parent) finish(130); }, 500);
@@ -745,10 +746,11 @@ function customChecks(root, checks, skipped) {
 /**
  * Run one check command from the project root. `skip` is set when the command
  * is not found or runs past `timeout` seconds; otherwise `result` is the run.
+ * `slow` is a line for the person who waits, printed after two seconds.
  */
-function runCheck(root, run, timeout) {
-  const result = spawnSync(process.execPath, ['-e', runner, run, String(timeout * 1000)],
-    { cwd: root, env: projectEnv(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: (timeout + 30) * 1000, maxBuffer: 64 * 1024 * 1024 });
+function runCheck(root, run, timeout, slow = '') {
+  const result = spawnSync(process.execPath, ['-e', runner, run, String(timeout * 1000), slow],
+    { cwd: root, env: projectEnv(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe', 2], timeout: (timeout + 30) * 1000, maxBuffer: 64 * 1024 * 1024 });
   if (result.error?.code === 'ETIMEDOUT' || (result.status === 124 && (result.stderr ?? '').includes('\0joycraft-timeout'))) return { result, skip: `timed out after ${timeout}s` };
   if (result.error?.code === 'ENOENT' || result.status === 127 || /is not recognized as an internal or external command/.test(result.stderr ?? '')) return { result, skip: `Command not found: ${run}` };
   return { result, skip: null };
@@ -771,34 +773,47 @@ export function tableCells(line) {
 }
 
 /**
- * The rows of the first `| Promise | Check | Why |` table on the promises page
- * (`<paths.context>/promises.md`), outside fenced code: `{ line, promise, command, why }`, command null
- * when the Check cell holds no backticked command. No page gives no rows.
+ * The rows of the promises page (`<paths.context>/promises.md`), outside fenced code:
+ * `{ line, promise, command, why }`. Command is null when the Check cell holds no backticked command or
+ * more than one, or when no Check column can be told: nothing is run on a guess. No page gives no rows.
  */
 export function promiseRows(root, context) {
   const page = path.posix.join(context, 'promises.md');
   try { return { page, rows: statSync(path.join(root, page)).isFile() ? pageRows(readFileSync(path.join(root, page), 'utf8')) : [] }; } catch { return { page, rows: [] }; }
 }
 
-/** The rows in the text of a promises page, as `promiseRows` gives them. */
+/** The rows in the text of a promises page, as `promiseRows` gives them: every table with a Promise or Check column. */
 export function pageRows(text) {
-  // A fenced format example is not the table: blank it, keeping line numbers.
-  const lines = blankFences(text.replace(/\r\n/g, '\n')).split('\n');
-  const header = lines.findIndex(line => /^\|?\s*Promise\s*\|\s*Check\s*\|\s*Why\s*\|?\s*$/i.test(line.trim()));
-  if (header === -1) return [];
+  // A fenced format example is no table: blank it, keeping line numbers.
+  const lines = blankFences(text.replace(/\r\n/g, '\n')).split('\n').map(line => line.trim());
+  const dashes = line => /^[\s|:-]*-[\s|:-]*$/.test(line ?? '');
   const rows = [];
-  for (let at = header + 1; at < lines.length && lines[at].trim().startsWith('|'); at += 1) {
-    const cells = tableCells(lines[at]);
-    if (cells.every(cell => /^:?-+:?$/.test(cell))) continue;
-    const command = /`([^`]+)`/.exec(cells[1] ?? '')?.[1].trim() || null;
-    rows.push({ line: at + 1, promise: cells[0] ?? '', command, why: cells[2] ?? '' });
-  }
+  let columns = null, agreed = false;
+  lines.forEach((line, at) => {
+    if (/^#/.test(line)) agreed = /agreed changes/i.test(line);
+    // An empty line ends a table for Markdown, not for a person who adds a row below it.
+    if (!line || dashes(line)) return;
+    if (agreed || !line.includes('|') || (!lines[at - 1] && !line.startsWith('|') && !dashes(lines[at + 1]))) { columns = null; return; }
+    const cells = tableCells(line), names = cells.map(cell => cell.replace(/[*_`]/g, '').trim().toLowerCase());
+    const find = (...tests) => tests.map(test => names.findIndex(name => test.test(name))).find(index => index !== -1) ?? -1;
+    const check = find(/^checks?$/, /check/);
+    if (dashes(lines[at + 1]) || (!line.includes('`') && names.includes('check'))) {
+      const promise = find(/^promises?$/, /promise/);
+      columns = { check, promise: promise === -1 ? (check === 0 ? 1 : 0) : promise, ours: check !== -1 || promise !== -1 };
+      return;
+    }
+    if (columns ? !columns.ours : !(line.startsWith('|') && line.includes('`'))) return;
+    const { check: column, promise } = columns ?? { check: -1, promise: 0 };
+    const commands = [...(cells[column] ?? '').matchAll(/(`+)(.+?)\1(?!`)/g)].map(match => match[2].trim()).filter(Boolean);
+    const why = cells.filter((_, index) => index !== column && index !== promise).join(' ');
+    rows.push({ line: at + 1, promise: cells[promise] ?? '', command: commands.length === 1 ? commands[0] : null, why });
+  });
   return rows;
 }
 
 /** Run one check command as the promises page and the standing check do: `{ ok, why }`. One that cannot run or runs out of time is not ok. */
-export function runCommand(root, command, timeout = 300) {
-  const { result, skip } = runCheck(root, command, timeout);
+export function runCommand(root, command, timeout = 300, slow = '') {
+  const { result, skip } = runCheck(root, command, timeout, slow);
   const output = `${result.stderr ?? ''}\n${result.stdout ?? ''}`.replace('\0joycraft-timeout\n', '');
   if (skip) return { ok: false, why: skip.replace(/^timed(.*)/, 'Timed$1; a check that needs longer: raise standing.timeout in joycraft.yaml'), output };
   if (result.status !== 0) return { ok: false, why: `${command} exit ${result.status ?? result.signal}`, output };
@@ -812,7 +827,7 @@ export function promiseChecks(root, context, { timeout = readConfig(root).standi
   const fix = 'Fix it in one more spec, change or remove the promise, or open the PR anyway.';
   for (const { line, promise, command, why: note } of rows) {
     if (knownUntil(note)) continue; // The standing check holds this row to its date.
-    if (!command) { findings.push({ check: 'promise', path: page, line, detail: `Promise has no command: ${promise}`, fix: 'Put one backticked command in the Check cell.', fixable: false }); continue; }
+    if (!command) { findings.push({ check: 'promise', path: page, line, detail: `Promise has no command that can be read: ${promise}`, fix: 'Give each check its own row, with one backticked command in the Check cell.', fixable: false }); continue; }
     const { ok, why } = runCommand(root, command, timeout);
     if (!ok) findings.push({ check: 'promise', path: page, line, detail: `Promise broke: ${promise} (${why})`, fix, fixable: false });
   }
