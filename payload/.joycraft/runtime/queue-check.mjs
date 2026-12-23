@@ -345,7 +345,7 @@ export function checkQueue({ root = process.cwd(), queuePath }) {
       message: `Joycraft queue check: skipped ${queuePath}; ${queue.schemaVersion == null ? 'it has no schemaVersion' : `its schemaVersion ${JSON.stringify(queue.schemaVersion)} predates 1`}.` };
   }
   const gaps = [];
-  const gap = (kind, specId, item, text) => gaps.push({ kind, specId, item, message: `Joycraft queue check: ${queuePath} ${text} ${kind === 'gate-in-spec' ? gateNextStep : kind === 'open-decision' ? openStep : nextStep}` });
+  const gap = (kind, specId, item, text, question) => gaps.push({ kind, specId, item, message: `Joycraft queue check: ${queuePath} ${text} ${kind === 'gate-in-spec' ? gateNextStep : kind === 'open-decision' ? openStep : nextStep}`, ...(question ? { question } : {}) });
 
   // Unknown and circular dependencies are gaps, not a broken queue: report them
   // and validate the rest of the queue without them.
@@ -440,9 +440,9 @@ export function checkQueue({ root = process.cwd(), queuePath }) {
     }
     for (const decision of open) {
       const affected = (Array.isArray(decision.affected) ? decision.affected : []).filter(anchor => anchors.has(anchor));
-      if (affected.length) gap('open-decision', spec.id, decision.id, `spec ${spec.id} cites heading ${list(affected.map(anchor => `"${anchor}"`))} of ${briefPath}, which open decision ${decision.id} affects.`);
-      else if (decisionIds.has(decision.id)) gap('open-decision', spec.id, decision.id, `spec ${spec.id} cites open decision ${decision.id} of ${briefPath}.`);
-      else if (wholeBrief) gap('open-decision', spec.id, decision.id, `spec ${spec.id} cites all of ${briefPath} (a brief input with no scope), which has open decision ${decision.id}.`);
+      if (affected.length) gap('open-decision', spec.id, decision.id, `spec ${spec.id} cites heading ${list(affected.map(anchor => `"${anchor}"`))} of ${briefPath}, which open decision ${decision.id} affects.`, decision.question);
+      else if (decisionIds.has(decision.id)) gap('open-decision', spec.id, decision.id, `spec ${spec.id} cites open decision ${decision.id} of ${briefPath}.`, decision.question);
+      else if (wholeBrief) gap('open-decision', spec.id, decision.id, `spec ${spec.id} cites all of ${briefPath} (a brief input with no scope), which has open decision ${decision.id}.`, decision.question);
     }
   }
   return { queuePath, skipped: false, gaps };

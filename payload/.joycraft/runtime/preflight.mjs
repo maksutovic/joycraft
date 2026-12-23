@@ -1,20 +1,20 @@
 import { isMainModule } from './main.mjs';
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync, statfsSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, statfsSync, writeFileSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { blankFences, ownNotFound, tableCells } from './cleanup.mjs';
-import { readConfig, requireWritable } from './config.mjs';
-import { nextCommand, preflightCommand, readLease, shellQuote } from './coordinator.mjs';
-import { localPath, nonempty, parseJson, readLocal, relativePath, requireValue, validateQueue } from './identity.mjs';
-import { recordFile, runsOf } from './preflight-record.mjs';
+import { readConfig } from './config.mjs';
+import { ensureLocal, nextCommand, openWork, preflightCommand, preflightRecord, preflightRuns, readLease, shellQuote } from './coordinator.mjs';
+import { nonempty, parseJson, readLocal, relativePath, requireValue, validateQueue } from './identity.mjs';
 import { redact } from './redact.mjs';
 import { recordedReviewTools } from './review-tools.mjs';
 
 // Preflight: before a queue starts, try each tool, MCP server, variable and sign-in its specs
 // need, while the user is still there. The rows are the project's own page, <paths.context>/preflight.md.
 // It reports and never installs or repairs. dispatch-preflight.mjs is something else: it checks one
-// worker's delivery. No output of a check, no command and no value is ever printed: they can hold a secret.
+// worker's delivery. No output of a check and no value is ever printed: they can hold a secret. The agent sees
+// which commands ran, so that it can notice an odd one; the user's message holds none.
 
 const seconds = 15;
 const permission = 'Permission prompts';
@@ -24,25 +24,52 @@ const loose = text => plain(text).replace(/\b(mcp|server|cli)\b/g, '').replace(/
 const read = file => { try { return readFileSync(file, 'utf8'); } catch { return null; } };
 const listDir = dir => { try { return readdirSync(dir); } catch { return []; } };
 
-/** The rows of the first table on the preflight page with a Tool and a Check column, or null with no page. */
+// The words people use for each column, the best one first.
+const columns = {
+  tool: ['tool', 'name', 'tool or server', 'cli', 'service', 'server', 'mcp', 'mcp server', 'variable'],
+  check: ['check', 'command', 'how to check', 'check command', 'test', 'try'],
+  purpose: ['for', 'what for', 'used for', 'purpose', 'why'],
+  fix: ['when it fails', 'if it fails', 'on failure', 'fix', 'what to do', 'to do'],
+  scope: ['package', 'folder', 'path'],
+};
+const separator = cells => cells.every(item => /^:?-+:?$/.test(item));
+
+/**
+ * The rows of each table on the preflight page, or null with no page. `problems` names what looks like a row
+ * and cannot be read: a row that is lost without a word would be a tool that nobody tried.
+ */
 export function pageRows(root) {
   const text = read(path.join(root, pageOf(root)));
   if (text === null) return null;
-  const lines = blankFences(text.replace(/\r\n/g, '\n')).split('\n');
-  const names = line => (line.trim().startsWith('|') ? tableCells(line).map(plain) : []);
-  const at = lines.findIndex(line => names(line).includes('tool') && names(line).includes('check'));
-  if (at === -1) return [];
-  const heads = names(lines[at]), rows = [];
-  for (const line of lines.slice(at + 1)) {
-    if (!line.trim().startsWith('|')) break;
-    const cells = tableCells(line), cell = head => (heads.includes(head) ? cells[heads.indexOf(head)] ?? '' : '');
-    if (cells.every(item => /^:?-+:?$/.test(item)) || !cell('tool')) continue;
-    const scope = cell('package').replace(/[`\s]/g, '').replace(/\/$/, '');
-    rows.push({ tool: cell('tool').replace(/`/g, ''), purpose: cell('for'), fix: cell('when it fails'), scope: scope && scope !== '.' ? scope : null,
-      // Only a cell that is one code span runs. All other text is a step for the agent.
-      ...(/^`[^`]+`$/.test(cell('check')) ? { command: cell('check').slice(1, -1).trim() } : { step: cell('check') || 'one harmless read' }) });
-  }
-  return rows;
+  const lines = blankFences(text.replace(/\r\n/g, '\n')).split('\n').map(line => {
+    const cells = tableCells(line);
+    return cells.length > 1 || /^\s*\|/.test(line) ? cells : null;
+  });
+  const rows = [], problems = [];
+  let at = null, bad = false, tables = 0;
+  lines.forEach((cells, index) => {
+    if (!cells || separator(cells)) return;
+    const names = cells.map(plain), found = Object.fromEntries(Object.entries(columns).map(([key, words]) => [key, names.indexOf(words.find(word => names.includes(word)))]));
+    const next = lines[index + 1], head = next && separator(next), line = `line ${index + 1}`;
+    if (head || (found.tool !== -1 && found.check !== -1)) {
+      tables += 1; at = found; at.count = cells.length; bad = found.tool === -1 || found.check === -1;
+      if (bad) problems.push(`${line}: a table without a Tool and a Check column`);
+      return;
+    }
+    if (bad) return;
+    const cell = key => (at?.[key] >= 0 ? cells[at[key]] ?? '' : '');
+    if (!at) problems.push(`${line}: a row with no table header above it`);
+    else if (cells.length > at.count) problems.push(`${line}: a row with more cells than its header`);
+    else if (!cell('tool')) { if (cells.some(Boolean)) problems.push(`${line}: a row that names no tool`); }
+    else {
+      const scope = cell('scope').replace(/[`\s]/g, '').replace(/\/$/, ''), check = cell('check');
+      rows.push({ tool: cell('tool').replace(/[`*]/g, ''), purpose: cell('purpose'), fix: cell('fix'), scope: scope && scope !== '.' ? scope : null,
+        // Only a cell that is one code span runs. All other text is a step for the agent.
+        ...(/^`[^`]+`$/.test(check) ? { command: check.slice(1, -1).trim() } : { step: check || 'one harmless read' }) });
+    }
+  });
+  if (!tables && !problems.length) problems.push('it has no table with a Tool and a Check column');
+  return { rows, problems };
 }
 
 const envNames = command => (/^env(\s+[A-Z_][A-Z0-9_]*(=\S*)?)+$/.test(command) ? command.split(/\s+/).slice(1).map(word => word.split('=')[0]) : null);
@@ -63,6 +90,19 @@ const portUsed = port => Promise.all(['127.0.0.1', '::1'].map(host => new Promis
   socket.setTimeout(1000, () => end(false)).once('connect', () => end(true)).once('error', () => end(false));
 }))).then(found => found.includes(true));
 
+/**
+ * The program that a check could not find, or null. The exit code counts first: with exit 0 a missing program
+ * in front of `||` is one that the check has an answer for. In a pipe or before `;` its exit code is lost.
+ */
+function missingProgram(errors, command, code) {
+  const names = [...errors.matchAll(/^[^\s:]+:(?: (?:line )?\d+:)? (?:([^:\n]+): (?:command )?not found|command not found: (.+?))\s*$/gm)].map(match => (match[1] ?? match[2]).trim());
+  const answered = name => new RegExp(`(^|[\\s;&|(/])${name.replace(/[^\w-]/g, '\\$&')}(?![\\w-])(?:[^|;&]|>&|&>)*\\|\\|`).test(command);
+  const own = names.filter(name => ownNotFound(`sh: ${name}: not found`, command)).find(name => code !== 0 || !answered(name));
+  const first = command.split(/\s+/)[0];
+  if (own) return own;
+  return code === 127 || (code !== 0 && /is not recognized as an internal/.test(errors)) ? names[0] ?? path.posix.basename(first.includes('=') ? 'the missing program' : first) : null;
+}
+
 /** Run one check with no input and a time limit, then end all that it started. Its output is read only for "not found". */
 function runShell(root, command, limit) {
   return new Promise(resolve => {
@@ -70,12 +110,15 @@ function runShell(root, command, limit) {
     const child = spawn(command, { cwd: root, shell: true, detached: group, stdio: ['ignore', 'ignore', 'pipe'], env: { ...process.env, CI: '1', GIT_TERMINAL_PROMPT: '0' } });
     let errors = '', done = false;
     const kill = () => { try { if (group) process.kill(-child.pid, 'SIGKILL'); else child.kill(); } catch { /* it has ended */ } };
-    const finish = why => { if (done) return; done = true; clearTimeout(timer); kill(); child.stderr.destroy(); resolve(why ? { ok: false, why } : { ok: true }); };
+    const finish = (why, missing) => { if (done) return; done = true; clearTimeout(timer); kill(); child.stderr.destroy(); resolve(why ? { ok: false, why, ...(missing ? { missing } : {}) } : { ok: true }); };
     const timer = setTimeout(() => finish(`no answer in ${limit} s`), limit * 1000);
     child.stderr.on('data', data => { if (errors.length < 65536) errors += data; });
     child.on('error', () => finish('it cannot run'));
-    const judge = (code, signal) => finish(code === 127 || ownNotFound(errors, command) || /is not recognized as an internal/.test(errors) ? 'not found on this machine'
-      : code === 0 ? null : `the check failed (exit ${code ?? signal})`);
+    const judge = (code, signal) => {
+      const missing = missingProgram(errors, command, code);
+      if (missing) finish('not found on this machine', missing);
+      else finish(code === 0 ? null : `the check failed (exit ${code ?? signal})`);
+    };
     child.on('close', judge);
     // A daemon that the check started can keep the pipe open.
     child.on('exit', (code, signal) => { kill(); setTimeout(judge, 300, code, signal); });
@@ -140,14 +183,14 @@ const matches = (row, name, rows) => plain(row.tool) === plain(name) || (loose(r
 
 /**
  * Try the rows that a queue, or the named tools of a small job, need. `results` holds what the agent saw
- * when it tried a row itself: `{ tool: { ok, why } }`. A row that only the agent can try is `untried` until then.
+ * when it tried a row itself: `{ tool, ok, why }`. A row that only the agent can try is `untried` until then.
  */
 export async function preflight({ root = process.cwd(), queuePath = null, tools = null, results = [], limit = seconds, machine, now = Date.now() } = {}) {
   const queue = queuePath ? parseJson(readLocal(root, queuePath), queuePath) : null;
   if (queue) validateQueue(queue, { select: () => false });
   const open = (queue?.specs ?? []).filter(spec => spec.status !== 'done');
   const lease = queue ? readLease(root, queue.feature) : null;
-  const page = pageRows(root), own = page ?? [];
+  const page = pageRows(root), own = page?.rows ?? [];
   const common = tools ? [] : await commonRows(root, limit, machine);
   const review = recordedReviewTools(root, { host: lease?.host ?? null, touched: queue ? scope => open.some(spec => touches(spec, scope)) : () => true })
     .map(({ label, ok, why, step, scope }) => ({ tool: label, purpose: 'looking at the result', scope, fix: `Install or repair ${label}.`, ...(step ? { step } : { result: ok ? { ok } : { ok, why } }) }));
@@ -158,7 +201,7 @@ export async function preflight({ root = process.cwd(), queuePath = null, tools 
   if (tools) rows = rows.filter(row => tools.some(name => matches(row, name, rows)));
   else if (queue) rows = rows.filter(row => row.risk || open.some(spec => need(row, spec, rows)));
 
-  const last = queue ? runsOf(root, queuePath).at(-1) : null;
+  const last = queue ? preflightRuns(root, queue.feature).at(-1) : null;
   const session = lease?.sessionId ?? null;
   const kept = last && last.session === session && now - Date.parse(last.at) < 3600_000 ? last.rows.filter(row => row.result === 'works' && row.agent).map(row => plain(row.tool)) : [];
   const given = new Map();
@@ -171,43 +214,59 @@ export async function preflight({ root = process.cwd(), queuePath = null, tools 
     const result = row.result ?? (row.command ? await tryRow(root, row, limit) : given.get(row) ?? (kept.includes(plain(redact(row.tool))) ? { ok: true } : null));
     const specs = open.filter(spec => need(row, spec, rows) === 'named').map(spec => spec.id);
     const maybe = open.filter(spec => need(row, spec, rows) === 'maybe').map(spec => spec.id);
-    return { tool: redact(row.tool), purpose: redact(row.purpose ?? ''), fix: redact(row.fix || `Repair ${row.tool}.`), result: !result ? 'untried' : result.ok ? 'works' : 'fails',
+    const names = row.command ? envNames(row.command) : null, fix = row.fix || `Repair ${row.tool}.`;
+    return { tool: redact(row.tool), purpose: redact(row.purpose ?? ''), result: !result ? 'untried' : result.ok ? 'works' : 'fails',
+      // To sign in to a program that is not there cannot work.
+      fix: redact(result?.missing && !/\binstall\b/i.test(fix) ? `Install \`${result.missing}\`. Then: ${fix}` : fix),
+      ...(row.command ? { ran: redact(names ? `env ${names.join(' ')}` : row.command) } : {}),
       ...(result && !result.ok ? { why: redact(result.why) } : {}), ...(row.step ? { agent: true, step: redact(row.step) } : {}), ...(row.added ? { added: true } : {}), ...(row.risk ? { risk: true } : {}), specs, maybe };
   }));
-  // A spec that waits holds the specs that depend on it.
-  const waiting = [...new Set(tried.filter(row => row.result === 'fails').flatMap(row => row.specs))];
-  const behind = new Set(waiting);
-  for (let size = -1; size !== behind.size;) { size = behind.size; for (const spec of open) if (spec.depends_on.some(id => behind.has(id))) behind.add(spec.id); }
+  const untried = tried.filter(row => row.result === 'untried');
+  // Nothing says which tools the work needs: no page, and a spec that does not name its tools.
+  const unknown = !page && !tools && (!queue || open.some(spec => !spec.tools));
+  const problems = tools ? [] : page?.problems ?? [];
+  // A spec waits for a tool that fails. One that waited goes on waiting until each of its tools was seen to work.
+  const waiting = open.filter(spec => tried.some(row => row.specs.includes(spec.id) && (row.result === 'fails' || (row.result === 'untried' && last?.waiting.includes(spec.id))))).map(spec => spec.id);
   if (queue) {
-    const run = { at: new Date(now).toISOString(), session, rows: tried.map(({ tool, result, why, agent, specs, maybe }) => ({ tool, result, ...(why ? { why } : {}), ...(agent ? { agent } : {}), specs: [...specs, ...maybe] })), waiting };
-    const runs = runsOf(root, queuePath);
+    const run = { at: new Date(now).toISOString(), session, finished: !untried.length && !unknown && !problems.length,
+      rows: tried.map(({ tool, result, why, agent, specs, maybe }) => ({ tool, result, ...(why ? { why } : {}), ...(agent ? { agent } : {}), specs: [...specs, ...maybe] })), waiting };
+    const runs = preflightRuns(root, queue.feature), file = preflightRecord(root, queue.feature);
     // The run that this one finishes is not a run of its own.
-    if (last && last.session === session && last.rows.some(row => row.result === 'untried')) runs.pop();
-    requireWritable(root, recordFile(queuePath));
-    writeFileSync(localPath(root, recordFile(queuePath), true), `${JSON.stringify({ schemaVersion: 1, runs: [...runs, run].slice(-20) }, null, 2)}\n`);
+    if (last && last.session === session && !last.finished) runs.pop();
+    ensureLocal(root);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, `${JSON.stringify({ schemaVersion: 1, runs: [...runs, run].slice(-20) }, null, 2)}\n`);
   }
-  return { page: page !== null, rows: tried, open, waiting, behind: [...behind], small: tools !== null };
+  const work = queue ? openWork(root, queuePath, queue) : { open: [], decisions: [], waiting: [], free: [] };
+  return { ...work, page: page !== null, unknown, problems, unread: page?.problems ?? [], rows: tried, small: tools !== null };
 }
 
 const list = items => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`);
 const title = spec => `${spec.id} (${path.posix.basename(spec.file, '.md').replace(/^\d+[-_]/, '').replace(/[-_]/g, ' ')})`;
 const sentence = text => (/[.!?]$/.test(text) ? text : `${text}.`);
 
-/** What the user reads: one line when all works, else what is broken, what waits for it, what to do and what runs meanwhile. Null while a row is untried. */
-export function userMessage({ rows, open, behind, small }) {
-  if (rows.some(row => row.result === 'untried')) return null;
+/**
+ * What the user reads: one line when all works, else what is broken or asks for an answer, what waits for it,
+ * what to do and what runs meanwhile. Null while something the work needs was not tried.
+ */
+export function userMessage({ rows, open, waiting, decisions, free, small, unknown, problems }) {
+  if (unknown || problems.length || rows.some(row => row.result === 'untried')) return null;
   const broken = rows.filter(row => row.result === 'fails');
   const count = `Preflight: ${rows.length - broken.length} of ${rows.length} work.`;
-  if (!broken.length) return small ? count : `${count} You can walk away.`;
-  const named = ids => open.filter(spec => ids.includes(spec.id)).map(title);
+  if (!broken.length && !decisions.length) return small ? count : `${count} You can walk away.`;
+  const some = ids => { const specs = open.filter(spec => ids.includes(spec.id)); return [`${specs.length === 1 ? 'Spec' : 'Specs'} ${list(specs.map(title))}`, specs.length === 1]; };
   const lines = broken.map(({ tool, purpose, why, fix, specs, maybe, risk }) => {
-    const effect = specs.length ? `${specs.length === 1 ? 'Spec' : 'Specs'} ${list(named(specs))} ${specs.length === 1 ? 'waits' : 'wait'} for it.`
-      : maybe.length ? `${maybe.length === 1 ? 'Spec' : 'Specs'} ${list(named(maybe))} may need it.` : risk && open.length ? 'It can stop all the work.' : '';
+    // A spec in review goes on: only one that has not started waits.
+    const held = specs.filter(id => waiting.includes(id)), may = [...specs, ...maybe].filter(id => !held.includes(id));
+    const effect = held.length ? `${some(held)[0]} ${some(held)[1] ? 'waits' : 'wait'} for it.` : may.length ? `${some(may)[0]} may need it.` : risk && open.length ? 'It can stop all the work.' : '';
     return `- ${tool}${purpose ? ` (${purpose})` : ''}: ${sentence(why)} ${effect ? `${effect} ` : ''}To do: ${sentence(fix)}`;
   });
-  const free = open.filter(spec => !behind.includes(spec.id));
+  const questions = [...new Set(decisions.map(item => item.item))].map(id => {
+    const of = decisions.filter(item => item.item === id), [names, one] = some(of.map(item => item.specId));
+    return `- Your answer: ${sentence(redact(of[0].question ?? `decision ${id} in the brief`))} ${names} ${one ? 'waits' : 'wait'} for it.`;
+  });
   const meanwhile = !open.length ? [] : free.length ? [`Meanwhile I work on ${free.length === 1 ? 'spec' : 'specs'} ${list(free.map(title))}.`] : ['No spec can start before that.'];
-  return [`${count} ${small ? 'To fix:' : 'Before you walk away:'}`, ...lines, ...meanwhile, 'Tell me when it is fixed, and I try it again.'].join('\n');
+  return [`${count} ${small ? 'To fix:' : 'Before you walk away:'}`, ...lines, ...questions, ...meanwhile, ...(broken.length ? ['Tell me when it is fixed, and I try it again.'] : [])].join('\n');
 }
 
 const cell = text => text.replace(/\|/g, '\\|').replace(/\n+/g, ' ');
@@ -215,28 +274,36 @@ const resultText = { works: 'works', fails: 'does not work', untried: 'you must 
 
 /** The whole output, for the agent: a table, then its next step. */
 export function report(result, { root, queuePath, again }) {
-  const { rows, page, waiting } = result, untried = rows.filter(row => row.result === 'untried'), message = userMessage(result);
-  const out = ['| Tool | Result | Note |', '|---|---|---|', ...rows.map(row => `| ${cell(row.tool)} | ${resultText[row.result]} | ${cell(row.why ?? (row.result === 'untried' ? row.step : ''))} |`), ''];
-  if (!page) out.push(`This project has no ${pageOf(root)}, so only the basics were tried. \`node .joycraft/runtime/preflight.mjs draft\` prints a page: keep and correct the rows this work needs, add its map row, and run this again.`, '');
-  if (rows.some(row => row.added)) out.push(`Add a row to ${pageOf(root)} for: ${rows.filter(row => row.added).map(row => row.tool).join(', ')}.`, '');
+  const { rows, page, unknown, problems, unread, free, open } = result, untried = rows.filter(row => row.result === 'untried'), message = userMessage(result);
+  const out = ['| Tool | Result | Command that ran | Note |', '|---|---|---|---|',
+    ...rows.map(row => `| ${cell(row.tool)} | ${resultText[row.result]} | ${row.ran ? `\`${cell(row.ran)}\`` : ''} | ${cell(row.why ?? (row.result === 'untried' ? row.step : ''))} |`), ''];
+  // One order at a time: the page first, then what is on it.
+  if (unknown || problems.length) {
+    out.push(unknown ? `Only the basics above were tried. Nothing is known yet about this project's own tools, sign-ins and variables, because it has no ${pageOf(root)}. Do not tell the user that they can walk away.`
+      : `A part of ${pageOf(root)} cannot be read, so its tools were not tried: ${problems.join('; ')}. Do not tell the user that they can walk away.`, '',
+    `Do this now, then run \`${again}\` again: ${unknown ? 'write that page from what `node .joycraft/runtime/preflight.mjs draft` prints. Keep and correct the rows this work needs, and add its map row.' : 'correct the page. Each row stands in a table with the columns Tool, For, Check and When it fails.'}`);
+    return out.join('\n');
+  }
+  if (unread.length) out.push(`A part of ${pageOf(root)} cannot be read; correct it: ${unread.join('; ')}.`, '');
+  if (rows.some(row => row.added)) out.push(`Add a row to ${pageOf(root)} for: ${rows.filter(row => row.added).map(row => row.tool).join(', ')}.${page ? '' : ' There is no such page yet: `node .joycraft/runtime/preflight.mjs draft` prints one.'}`, '');
   if (untried.length) {
     out.push(`Not finished. Try each "you must try it" row now with one harmless read: never send, write, pay, deploy or install. Then run, with what you saw:`,
       `${again} ${untried.map(row => `--result ${shellQuote(`${row.tool}=works`)}`).join(' ')}`, 'Write "=fails: <why>" for one that failed or that you do not have.');
     return out.join('\n');
   }
-  if (result.small && !waiting.length && !rows.some(row => row.result === 'fails')) return [...out, 'All work. Go on; the user needs no message.'].join('\n');
+  if (result.small && !rows.some(row => row.result === 'fails')) return [...out, 'All work. Go on; the user needs no message.'].join('\n');
   out.push('The user does not see this output. Before your next tool call, write this message to them as normal text, word for word; a thought or a progress line is not enough:', '', message);
-  if (queuePath) {
-    const next = nextCommand({ root, queuePath });
-    out.push('', next === preflightCommand(queuePath) ? 'After that message: no other spec can start. Wait for the user, or end the session as joycraft-session-end says.' : `After that message, do not wait for an answer. Next: ${next}`);
+  if (queuePath && open.length) {
+    out.push('', free.length ? `After that message, do not wait for an answer. Next: ${nextCommand({ root, queuePath })}` : 'After that message: no other spec can start. Wait for the user, or end the session as joycraft-session-end says.');
   }
   return out.join('\n');
 }
 
+// Each command here must fail when the user is signed out. `wrangler whoami` alone exits 0 then; with --json it exits 1.
 const signIns = [
   ['gh', 'pull requests and CI', 'gh auth status', 'Run `gh auth login`.', root => existsSync(path.join(root, '.github'))],
   ['vercel', 'deploys', 'vercel whoami', 'Run `vercel login`.', root => ['vercel.json', '.vercel'].some(file => existsSync(path.join(root, file)))],
-  ['wrangler', 'Cloudflare', 'npx --no-install wrangler whoami', 'Run `npx wrangler login`.', root => listDir(root).some(file => /^wrangler\.(toml|jsonc?)$/.test(file))],
+  ['wrangler', 'Cloudflare', 'npx --no-install wrangler whoami --json', 'Run `npx wrangler login`.', root => listDir(root).some(file => /^wrangler\.(toml|jsonc?)$/.test(file))],
   ['supabase', 'the database', 'supabase projects list', 'Run `supabase login`.', root => existsSync(path.join(root, 'supabase'))],
   ['fly', 'deploys', 'fly auth whoami', 'Run `fly auth login`.', root => existsSync(path.join(root, 'fly.toml'))],
   ['docker', 'local services', 'docker info', 'Start Docker.', root => listDir(root).some(file => /^(docker-)?compose\.ya?ml$/.test(file))],
@@ -280,7 +347,7 @@ export async function main(argv = process.argv.slice(2)) {
   const result = await preflight({ root, queuePath, tools, results, limit });
   const again = `${queuePath ? preflightCommand(queuePath) : `node .joycraft/runtime/preflight.mjs${tools ? ` --tools ${shellQuote(tools.join(','))}` : ''}`}`;
   process.stdout.write(`${report(result, { root, queuePath, again })}\n`);
-  process.exitCode = result.rows.every(row => row.result === 'works') ? 0 : 2;
+  process.exitCode = userMessage(result) !== null && result.rows.every(row => row.result === 'works') && !result.decisions.length ? 0 : 2;
 }
 
 if (isMainModule(import.meta.url)) {

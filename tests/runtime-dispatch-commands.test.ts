@@ -643,6 +643,8 @@ describe('the runtime prints the next command (sl3-04)', () => {
     // The first step of a session on a queue is the preflight; when it is finished, it prints the dispatch.
     const preflight = JSON.parse(claimed.stdout).next;
     expect(preflight).toBe(`node .joycraft/runtime/preflight.mjs --queue ${queuePath}`);
+    mkdirSync(join(root, 'docs/context'), { recursive: true });
+    writeFileSync(join(root, 'docs/context/preflight.md'), '| Tool | Check |\n|---|---|\n| node | `node --version` |\n');
     const tried = sh(root, `${preflight} --result 'Permission prompts=works'`);
     expect(tried.stdout, tried.stderr).toContain('Preflight: ');
     const afterClaim = JSON.parse(claim(root, 'lead-1').stdout).next;

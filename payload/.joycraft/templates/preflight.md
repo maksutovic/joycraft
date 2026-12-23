@@ -11,7 +11,8 @@ Map row: "Before starting a spec or queue, or when a tool fails".
 - A tool failed in the middle of work: add or correct its row here.
 
 A check only reads: it never sends, writes, pays, deploys or installs, and holds no
-secret. One code span runs in a shell. `env NAME` looks whether a variable is set, here
+secret. It must fail when the tool does not work: some commands exit 0 when you are
+signed out, so try that once, or name what you must see. One code span runs in a shell. `env NAME` looks whether a variable is set, here
 or in a `.env` file of the root or the row's package, and never shows it. `port 3000` looks whether a port is free. Other
 text is a step for the agent: an MCP server, a browser, a simulator. Add a `Package`
 column (`apps/web`) when only one package needs a row.

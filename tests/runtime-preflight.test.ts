@@ -1,19 +1,17 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { delimiter, dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 // @ts-expect-error: the runtime is plain JavaScript with no type declarations.
-import { draft, preflight, report, sleepMinutes, userMessage } from '../payload/.joycraft/runtime/preflight.mjs';
+import { draft, pageRows, preflight, report, sleepMinutes, userMessage } from '../payload/.joycraft/runtime/preflight.mjs';
 // @ts-expect-error: the runtime is plain JavaScript with no type declarations.
-import { claim, nextCommand } from '../payload/.joycraft/runtime/coordinator.mjs';
-// @ts-expect-error: the runtime is plain JavaScript with no type declarations.
-import { preflightDue } from '../payload/.joycraft/runtime/preflight-record.mjs';
+import { claim, nextCommand, preflightDue } from '../payload/.joycraft/runtime/coordinator.mjs';
 
 const command = join(__dirname, '..', 'payload', '.joycraft', 'runtime', 'preflight.mjs');
 const QUEUE = 'docs/features/shop/specs/.joycraft-spec-queue.json';
-const RECORD = 'docs/features/shop/preflight.json';
+const RECORD = '.joycraft/local/preflight/shop.json';
 const PAGE = 'docs/context/preflight.md';
 const page = (...rows: string[]) => `# Preflight\n\n| Tool | For | Check | When it fails |\n|---|---|---|---|\n${rows.join('\n')}\n`;
 const good = '| good | builds | `node --version` | Install good |';
@@ -54,7 +52,7 @@ describe('the preflight tries what the work needs', () => {
     const result = await run(root, { queuePath: QUEUE, results: [prompts] });
     const total = result.rows.length;
     expect(userMessage(result)).toBe([`Preflight: ${total - 1} of ${total} work. Before you walk away:`,
-      '- refunder (test payments): not found on this machine. Spec 2 (refunds) waits for it. To do: Run `refunder login`.',
+      '- refunder (test payments): not found on this machine. Spec 2 (refunds) waits for it. To do: Install `no-such-tool-here`. Then: Run `refunder login`.',
       'Meanwhile I work on spec 1 (cart).', 'Tell me when it is fixed, and I try it again.'].join('\n'));
   });
 
@@ -125,14 +123,17 @@ describe('the preflight shows no secret', () => {
     for (const text of [JSON.stringify(result.rows), report(result, { root, queuePath: QUEUE, again: '' }), readFileSync(join(root, RECORD), 'utf8')]) expect(text).not.toContain(secret);
   });
 
-  it('prints neither the command of a check nor its output', async () => {
+  it('names to the agent the commands that ran, without a secret in them, and never their output', async () => {
     // A value that no pattern knows as a secret.
     const odd = 'correct-horse-battery';
-    const root = project({ [PAGE]: page(`| leaky | x | \`node -e "console.error('${odd}'); process.exit(3)"\` | Sign in |`) });
-    const out = spawnSync(process.execPath, [command, '--tools', 'leaky'], { cwd: root, encoding: 'utf8' });
+    const root = project({ 'leak.cjs': `console.log('${odd}'); console.error('${odd}'); process.exit(3);`,
+      [PAGE]: page(`| leaky | x | \`node leak.cjs --key ${secret}\` | Sign in |`, `| var | x | \`env SHOP_GONE_KEY=${odd}\` | Set it |`) });
+    const out = spawnSync(process.execPath, [command, '--tools', 'leaky,var'], { cwd: root, encoding: 'utf8' });
     expect(out.stdout).toContain('the check failed (exit 3)');
-    expect(out.stdout + out.stderr).not.toContain(odd);
-    expect(out.stdout + out.stderr).not.toContain('console.error');
+    expect(out.stdout).toMatch(/\| leaky \| does not work \| `node leak\.cjs --key [^`]+` \|/);
+    expect(out.stdout).toContain('| `env SHOP_GONE_KEY` |');
+    expect(out.stdout.slice(out.stdout.indexOf('Preflight:'))).not.toContain('leak.cjs');
+    for (const hidden of [odd, secret]) expect(out.stdout + out.stderr).not.toContain(hidden);
   });
 });
 
@@ -145,7 +146,7 @@ describe('what only the agent can try', () => {
     expect(row(first, 'Tracker MCP')).toMatchObject({ result: 'untried' });
     expect(userMessage(first)).toBeNull();
     const text = report(first, { root, queuePath: QUEUE, again: 'again' });
-    expect(text).toContain('| Tracker MCP | you must try it | read-only: list one project |');
+    expect(text).toContain('| Tracker MCP | you must try it |  | read-only: list one project |');
     expect(text).toContain("--result 'Tracker MCP=works'");
     expect(text).not.toContain('You can walk away');
 
@@ -190,14 +191,30 @@ describe('only what is needed', () => {
     expect(report(result, { root, queuePath: null, again: '' })).toContain('All work. Go on; the user needs no message.');
     const status = execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' });
     expect(status).toBe('');
-    expect(userMessage(await run(root, { tools: ['refunder'] }))).toBe('Preflight: 0 of 1 work. To fix:\n- refunder (test payments): not found on this machine. To do: Run `refunder login`.\nTell me when it is fixed, and I try it again.');
+    expect(userMessage(await run(root, { tools: ['refunder'] }))).toBe('Preflight: 0 of 1 work. To fix:\n- refunder (test payments): not found on this machine. To do: Install `no-such-tool-here`. Then: Run `refunder login`.\nTell me when it is fixed, and I try it again.');
   });
 
-  it('works in a project with no page, and says how to make one', async () => {
+  it('with no page promises nothing, and gives the one order to write the page', async () => {
     const root = project({}, [spec(1, 'cart')]);
+    claim({ root, queuePath: QUEUE, session: 'first' });
     const result = await run(root, { queuePath: QUEUE, results: [prompts] });
     expect(result.rows.every((item: { result: string }) => item.result === 'works')).toBe(true);
-    expect(report(result, { root, queuePath: QUEUE, again: '' })).toContain(`This project has no ${PAGE}`);
+    expect(userMessage(result)).toBeNull();
+    const text = report(result, { root, queuePath: QUEUE, again: 'again' });
+    expect(text).toContain('| Git | works | `git rev-parse HEAD` |');
+    expect(text).toContain(`Nothing is known yet about this project's own tools, sign-ins and variables, because it has no ${PAGE}.`);
+    expect(text).toContain('Do this now, then run `again` again: write that page');
+    expect(text).not.toMatch(/You can walk away|After that message|--result/);
+    // It stays due until a run with the page.
+    expect(preflightDue(root, QUEUE, 'first')).toBe(true);
+    put(root, PAGE, page(good));
+    expect(userMessage(await run(root, { queuePath: QUEUE }))).toContain('You can walk away.');
+    expect(preflightDue(root, QUEUE, 'first')).toBe(false);
+  });
+
+  it('needs no page when each spec says which tools it uses', async () => {
+    const root = project({}, [spec(1, 'cart', { tools: [] })]);
+    expect(userMessage(await run(root, { queuePath: QUEUE, results: [prompts] }))).toContain('You can walk away.');
   });
 
   it('drafts a page from the names in the project files, never the values', () => {
@@ -250,5 +267,107 @@ describe('when it runs, and what stops work later', () => {
     const review = '## Review loop\n\n<!-- joycraft:review-loop v2 {"packages":{".":{"categories":["web"],"tools":{"playwright":"present"},"chosen":[{"id":"playwright","canShow":["picture"]}]}}} -->\n';
     const root = project({ 'AGENTS.md': review, 'package.json': '{"dependencies":{"vite":"1.0.0"}}' }, [spec(1, 'cart')]);
     expect(row(await run(root, { queuePath: QUEUE }), 'Playwright')).toMatchObject({ result: 'fails' });
+  });
+});
+
+describe('no row of the page is lost without a word', () => {
+  const line = '|---|---|---|---|\n';
+
+  it.each([
+    ['a Command column', `| Tool | For | Command | When it fails |\n${line}| a | x | \`node --version\` | f |\n| b | x | \`node -p 1\` | f |\n`],
+    ['a blank line between rows', `| Tool | For | Check | When it fails |\n${line}| a | x | \`node --version\` | f |\n\n| b | x | \`node -p 1\` | f |\n`],
+    ['a second table under its own heading', `| Tool | For | Check | When it fails |\n${line}| a | x | \`node --version\` | f |\n\n## More\n\n| Tool | Check |\n|---|---|\n| b | \`node -p 1\` |\n`],
+    ['no outer pipes', 'Tool | For | Check | When it fails\n--- | --- | --- | ---\na | x | `node --version` | f\nb | x | `node -p 1` | f\n'],
+  ])('reads %s', async (_name, body) => {
+    const root = project({ [PAGE]: `# Preflight\n\n${body}` }, [spec(1, 'cart', { tools: ['a'] })]);
+    const { rows } = await run(root);
+    expect(rows.filter((item: { tool: string }) => 'ab'.includes(item.tool)).map(({ tool, result, ran }: Record<string, string>) => [tool, result, ran])).toEqual([['a', 'works', 'node --version'], ['b', 'works', 'node -p 1']]);
+  });
+
+  it.each([
+    ['a table with unknown columns', '| Thing | How |\n|---|---|\n| a | `do a` |\n', 'line 3: a table without a Tool and a Check column'],
+    ['rows with no header', '| a | x | `do a` | f |\n', 'line 3: a row with no table header above it'],
+    ['a row with too many cells', `${page(good).slice(13)}| b | x | y | \`node -p 1\` | f |\n`, 'a row with more cells than its header'],
+    ['no table at all', '- gh: `gh auth status`\n', 'it has no table with a Tool and a Check column'],
+  ])('says so for %s, and promises nothing', async (_name, body, problem) => {
+    const root = project({ [PAGE]: `# Preflight\n\n${body}` }, [spec(1, 'cart', { tools: [] })]);
+    const result = await run(root, { queuePath: QUEUE, results: [prompts] });
+    expect(userMessage(result)).toBeNull();
+    const text = report(result, { root, queuePath: QUEUE, again: 'again' });
+    expect(text).toContain(problem);
+    expect(text).toContain('Do this now, then run `again` again: correct the page.');
+    expect(text).not.toContain('You can walk away');
+  });
+
+  it('reads its own template', () => {
+    const template = readFileSync(join(__dirname, '..', 'payload/.joycraft/templates/preflight.md'), 'utf8');
+    expect(pageRows(project({ [PAGE]: template }))).toMatchObject({ problems: [], rows: [{ tool: 'gh', command: 'gh auth status' }] });
+  });
+});
+
+describe('the message, the next command and the record agree', () => {
+  const decision = { id: 'vat', status: 'open', question: 'Which VAT rate applies?', answer: null, context: 'x', options: [{ value: 'a', label: 'A', description: 'a' }, { value: 'b', label: 'B', description: 'b' }], recommendation: 'a', affected: ['vat'] };
+  const brief = `---\ndecisions: [\n  ${JSON.stringify(decision)}\n]\n---\n\n# Shop\n\n## VAT\n\nText.\n`;
+  const cites = (id: number, name: string, extra = {}) => { const made = spec(id, name, extra); return { ...made, verification: { ...made.verification, inputs: [...made.verification.inputs, { path: 'docs/features/shop/brief.md', kind: 'requirement', scope: { anchors: ['vat'], decisionIds: ['vat'] } }] } }; };
+
+  it('puts an open decision in the message, and does not say that it works on the spec it holds', async () => {
+    const root = project({ [PAGE]: page(good, gone), 'docs/features/shop/brief.md': brief }, [spec(1, 'refunds', { tools: ['refunder'] }), cites(2, 'invoice', { tools: [] }), spec(3, 'mail', { tools: [], depends_on: [2] })]);
+    const result = await run(root, { queuePath: QUEUE, results: [prompts] });
+    const message = userMessage(result);
+    expect(message).toContain('- Your answer: Which VAT rate applies? Spec 2 (invoice) waits for it.');
+    expect(message).toContain('No spec can start before that.');
+    expect(message).not.toContain('Meanwhile');
+    expect(report(result, { root, queuePath: QUEUE, again: '' })).toContain('After that message: no other spec can start.');
+  });
+
+  it('asks for the decision also when every tool works, and names the spec that the next command starts', async () => {
+    const root = project({ [PAGE]: page(good), 'docs/features/shop/brief.md': brief }, [cites(1, 'invoice', { tools: [] }), spec(2, 'cart', { tools: [] })]);
+    const result = await run(root, { queuePath: QUEUE, results: [prompts] });
+    const total = result.rows.length;
+    expect(userMessage(result)).toBe([`Preflight: ${total} of ${total} work. Before you walk away:`, '- Your answer: Which VAT rate applies? Spec 1 (invoice) waits for it.', 'Meanwhile I work on spec 2 (cart).'].join('\n'));
+    expect(report(result, { root, queuePath: QUEUE, again: '' })).toMatch(/Next: .*--spec 2 /);
+  });
+
+  it('holds a spec until its tool was seen to work, also after a run that was not finished', async () => {
+    const root = project({ [PAGE]: page('| Tracker MCP | issues | list one project | Connect it |') }, [spec(1, 'cart', { tools: ['tracker'] }), spec(2, 'mail', { tools: [] })]);
+    await run(root, { queuePath: QUEUE, results: [prompts, { tool: 'Tracker MCP', ok: false, why: 'signed out' }] });
+    expect(nextCommand({ root, queuePath: QUEUE })).toContain('--spec 2 ');
+    await run(root, { queuePath: QUEUE });
+    await run(root, { queuePath: QUEUE });
+    expect(nextCommand({ root, queuePath: QUEUE })).toContain('--spec 2 ');
+    await run(root, { queuePath: QUEUE, results: [prompts, { tool: 'Tracker MCP', ok: true }] });
+    expect(nextCommand({ root, queuePath: QUEUE })).toContain('--spec 1 ');
+  });
+
+  it('leaves the tree of the user clean', async () => {
+    const root = project({ [PAGE]: page(good) }, [spec(1, 'cart', { tools: ['good'] })]);
+    await run(root, { queuePath: QUEUE, results: [prompts] });
+    expect(execFileSync('git', ['status', '--porcelain', '--untracked-files=all'], { cwd: root, encoding: 'utf8' })).toBe('');
+    expect(recorded(root)).toHaveLength(1);
+  });
+});
+
+describe('a check tells the truth', () => {
+  it('counts an answer after || and not a missing program in a pipe', async () => {
+    const root = project({ [PAGE]: page('| fallback | x | `no-such-tool-here x \\|\\| node --version` | f |', '| both | x | `no-such-tool-here x \\| cat \\|\\| node --version` | f |', '| neither | x | `no-such-tool-here x \\|\\| node -e "process.exit(4)"` | f |') });
+    const result = await run(root);
+    expect(row(result, 'fallback')).toMatchObject({ result: 'works' });
+    expect(row(result, 'both')).toMatchObject({ result: 'fails', why: 'not found on this machine' });
+    expect(row(result, 'neither')).toMatchObject({ result: 'fails' });
+  });
+
+  it('drafts no sign-in check that says works for a user who is signed out', async () => {
+    // What each command does when nobody is signed in, as seen with the real programs; fly from its source.
+    const signedOut: Record<string, string> = { gh: 'exit 1', vercel: 'exit 1', supabase: 'exit 1', fly: 'exit 1', docker: 'exit 1',
+      npx: 'case "$*" in *--json*) echo \'{"loggedIn":false}\'; exit 1;; *) echo "You are not authenticated."; exit 0;; esac' };
+    const root = project({ '.github/x': '', 'vercel.json': '{}', 'wrangler.toml': '', 'supabase/x': '', 'fly.toml': '', 'compose.yaml': '' });
+    for (const [name, body] of Object.entries(signedOut)) { put(root, `bin/${name}`, `#!/bin/sh\n${body}\n`); chmodSync(join(root, 'bin', name), 0o755); }
+    put(root, PAGE, draft(root));
+    const before = process.env.PATH;
+    process.env.PATH = `${join(root, 'bin')}${delimiter}${before}`;
+    try {
+      const { rows } = await run(root, { tools: ['gh', 'vercel', 'wrangler', 'supabase', 'fly', 'docker'] });
+      expect(rows.map((item: { tool: string; result: string }) => `${item.tool} ${item.result}`)).toEqual(['gh fails', 'vercel fails', 'wrangler fails', 'supabase fails', 'fly fails', 'docker fails']);
+    } finally { process.env.PATH = before; }
   });
 });

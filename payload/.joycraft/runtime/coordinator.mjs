@@ -5,7 +5,6 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readConfig } from './config.mjs';
 import { isObject, nonempty, parseJson, readLocal, relativePath, requireValue, validateQueue } from './identity.mjs';
-import { preflightDue, waitingSpecs } from './preflight-record.mjs';
 import { decisionHolds } from './queue-check.mjs';
 
 // One session coordinates a queue at a time. The lease is a coordination record
@@ -109,7 +108,33 @@ export function shellQuote(word) {
   return /^[A-Za-z0-9_./:=@%+,-]+$/.test(text) ? text : `'${text.replace(/'/g, "'\\''")}'`;
 }
 
+// What this machine's preflights of a queue found. preflight.mjs writes it; this file only reads it, so the two do not import each other.
+export function preflightRecord(root, feature) {
+  requireValue(isSlug(feature), 'A preflight record needs a queue feature that is a lowercase slug');
+  return path.join(mainTree(root), `.joycraft/local/preflight/${feature}.json`);
+}
+export const preflightRuns = (root, feature) => { try { return JSON.parse(readFileSync(preflightRecord(root, feature), 'utf8')).runs ?? []; } catch { return []; } };
 export const preflightCommand = queuePath => ['node', '.joycraft/runtime/preflight.mjs', '--queue', queuePath].map(shellQuote).join(' ');
+
+/** True when a queue with work to start has no finished preflight from this session in the last 12 hours. */
+export function preflightDue(root, queuePath, session, now = Date.now()) {
+  const queue = parseJson(readLocal(root, queuePath), queuePath), last = preflightRuns(root, queue.feature).at(-1);
+  return queue.specs.some(spec => spec.status === 'todo') && !(last?.finished && last.session === session && now - Date.parse(last.at) < 12 * 3600_000);
+}
+
+/**
+ * The open specs of a queue, and what holds each: the preflight left it waiting for a broken tool, an open
+ * brief decision holds it, or it depends on one of those. `free` is the rest. The next command and the
+ * preflight's message to the user both come from here.
+ */
+export function openWork(root, queuePath, queue = parseJson(readLocal(root, queuePath), queuePath)) {
+  const open = queue.specs.filter(spec => spec.status !== 'done'), todo = open.filter(spec => spec.status === 'todo').map(spec => spec.id);
+  const decisions = todo.length ? decisionHolds({ root, queuePath }).filter(item => todo.includes(item.specId)) : [];
+  const waiting = (preflightRuns(root, queue.feature).at(-1)?.waiting ?? []).filter(id => todo.includes(id));
+  const behind = new Set([...waiting, ...decisions.map(item => item.specId)]);
+  for (let size = -1; size !== behind.size;) { size = behind.size; for (const spec of open) if (todo.includes(spec.id) && (spec.depends_on ?? []).some(id => behind.has(id))) behind.add(spec.id); }
+  return { open, decisions, waiting, free: open.filter(spec => !behind.has(spec.id)) };
+}
 
 /** HEAD of root, or null in a folder with no commit. */
 function headRevision(root) {
@@ -127,11 +152,9 @@ export function nextCommand({ root = process.cwd(), queuePath, prefer }) {
   const done = new Set(queue.specs.filter(spec => spec.status === 'done').map(spec => spec.id));
   const reviewing = queue.specs.filter(spec => spec.status === 'in-review');
   const review = reviewing.find(spec => spec.id === prefer) ?? reviewing[0];
-  // A todo spec an open brief decision holds is not ready: start independent work first.
-  const held = new Set(queue.specs.some(spec => spec.status === 'todo') ? decisionHolds({ root, queuePath }).map(item => item.specId) : []);
-  const waiting = waitingSpecs(root, queuePath);
-  const startable = queue.specs.filter(spec => spec.status === 'todo' && !held.has(spec.id) && (spec.depends_on ?? []).every(id => done.has(id)));
-  const ready = startable.find(spec => !waiting.includes(spec.id));
+  const { decisions, free } = openWork(root, queuePath, queue);
+  const startable = queue.specs.filter(spec => spec.status === 'todo' && !decisions.some(item => item.specId === spec.id) && (spec.depends_on ?? []).every(id => done.has(id)));
+  const ready = startable.find(spec => free.includes(spec));
   // Only a broken tool holds what is left: try it again, the user may have repaired it.
   if (!review && !ready && startable.length) return preflightCommand(queuePath);
   const [spec, role] = review ? [review, 'reviewer'] : ready ? [ready, 'implementer'] : [];
