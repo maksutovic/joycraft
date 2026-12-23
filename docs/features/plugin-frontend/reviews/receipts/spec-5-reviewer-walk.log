@@ -1,0 +1,192 @@
+--- agent asked about elsewhere/brief.md
+alpha · question 1 of 2
+
+Which storage?
+
+We are here <img src=x onerror=alert(1)> a.
+
+It matters.
+
+One fileSuggested
+Simple
+A database
+Many rows
+Something else
+Say it in your own words in the note.
+
+Why the suggested one: It is simple.
+
+Answer
+
+joycraft/features/broken/brief.md cannot be read, so its questions do not show (Malformed decisions JSON). Ask the agent to repair it.
+--- agent asked about beta
+beta · question 1 of 2
+
+Which storage?
+
+We are here <img src=x onerror=alert(1)> a.
+
+It matters.
+
+One fileSuggested
+Simple
+A database
+Many rows
+Something else
+Say it in your own words in the note.
+
+Why the suggested one: It is simple.
+
+Answer
+
+joycraft/features/broken/brief.md cannot be read, so its questions do not show (Malformed decisions JSON). Ask the agent to repair it.
+html made from project text: 0
+press answer DISABLED
+press o-file ok
+press answer ok
+press Back ok
+press o-sqlite ok
+press answer ok
+press Stop here and tell the agent ok
+--- after stop
+Saved. The other questions stay open.
+
+alpha · question 1 of 2
+
+Which storage?
+
+We are here <img src=x onerror=alert(1)> a.
+
+It matters.
+
+One fileSuggested
+Simple
+A database
+Many rows
+Something else
+Say it in your own words in the note.
+
+Why the suggested one: It is simple.
+
+Answer
+
+joycraft/features/broken/brief.md cannot be read, so its questions do not show (Malformed decisions JSON). Ask the agent to repair it.
+SENT [{"role":"user","content":[{"type":"text","text":"Answers saved in /private/tmp/claude-501/s/513536523511/scratchpad/r5/p1/joycraft/features/beta/brief.md: storage. Still open: color. Read the brief again and go on."}]}]
+press tab-councils ok
+press tab-questions ok
+--- back on questions
+alpha · question 1 of 2
+
+Which storage?
+
+We are here <img src=x onerror=alert(1)> a.
+
+It matters.
+
+One fileSuggested
+Simple
+A database
+Many rows
+Something else
+Say it in your own words in the note.
+
+Why the suggested one: It is simple.
+
+Answer
+
+joycraft/features/broken/brief.md cannot be read, so its questions do not show (Malformed decisions JSON). Ask the agent to repair it.
+press o-custom ok
+press answer DISABLED
+press answer ok
+press o-file ok
+press answer ok
+--- after last of alpha
+Saved. The agent goes on. If nothing happens, send any message.
+
+beta · question 1 of 1
+
+Which color?
+
+We are here <img src=x onerror=alert(1)> a.
+
+It matters.
+
+One fileSuggested
+Simple
+A database
+Many rows
+Something else
+Say it in your own words in the note.
+
+Why the suggested one: It is simple.
+
+Answer and tell the agent
+
+joycraft/features/broken/brief.md cannot be read, so its questions do not show (Malformed deci
+SENT [{"role":"user","content":[{"type":"text","text":"Answers saved in /private/tmp/claude-501/s/513536523511/scratchpad/r5/p1/joycraft/features/alpha/brief.md: storage, shelf. Read the brief again and go on."}]}]
+"answer": "custom" "note": "my own words" "answer": "file"
+press tab-councils ok
+press c-page-cup ok
+press start ok
+SENT [{"role":"user","content":[{"type":"text","text":"Start the saved council \"page-cup\" in /private/tmp/claude-501/s/513536523511/scratchpad/r5/p1: run `node .joycraft/runtime/council.mjs prepare --saved page-cup` with --host and the files, diff or queue that it needs, show the plan, then follow `next`.\nIt is a tournament: when the versions are built, render them, let the council judge and show them side by side (council.md has the steps).\nDifferent this time: only settings"}]}]
+press tab-map ok
+--- map
+What agents read
+
+Press a page to read it. The panel changes nothing.
+
+In every session
+App1 to check
+The rules, the commands and the map itself.
+AGENTS.md · 22 words
+When the work needs it
+Storage2 to check
+When: Changing storage
+joycraft/context/storage.md · 26 words
+joycraft/context/gone.mdNot there
+When: Never
+joycraft/context/gone.md · This page is not there
+press m-joycraft/context/storage.md ok
+--- page
+Back to the map
+Storage
+
+joycraft/context/storage.md · 26 words
+
+Agents read this when: Changing storage
+
+To check
+Line 10: Links to joycraft/context/missing.md, which does not exist.
+Line 16: Links to joycraft/context/nowhere.md, which does not exist.
+Ask the agent to check this page
+Storage
+
+Text <script>alert(1)</script> and <b>x</b>.
+
+A	B
+one	two
+item
+link
+<i>code</i>
+
+See gone.
+html made from project text: 0
+press tell ok
+press tell ok
+SENT [{"role":"user","content":[{"type":"text","text":"Check the context page joycraft/context/storage.md in /private/tmp/claude-501/s/513536523511/scratchpad/r5/p1: `node .joycraft/runtime/cleanup.mjs` has findings for it. Use the joycraft-cleanup skill for this page only."}]},{"role":"user","content":[{"type":"text","text":"About the context page joycraft/context/storage.md in /private/tmp/claude-501/s/513536523511/scratchpad/r5/p1: add the port\nUse the joycraft-context skill."}]}]
+press Back to the map ok
+press m-joycraft/context/gone.md ok
+--- gone page
+Back to the map
+joycraft/context/gone.md
+
+joycraft/context/gone.md · This page is not there
+
+Agents read this when: Never
+
+Tell the agent
+page errors: {"entry":{"source":"security","level":"warning","text":"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.","timestamp":1797992509592.167,"url":"about:blank"}}
+{"entry":{"source":"security","level":"warning","text":"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.","timestamp":1797992509691.335,"url":"about:srcdoc"}}
+{"entry":{"source":"security","level":"warning","text":"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.","timestamp":1797992516072.958,"url":"about:blank"}}
+{"entry":{"source":"security","level":"warning","text":"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.","timestamp":1797992516128.045,"url":"about:srcdoc"}}
+joycraft-evidence: {"wallMs":29361,"load":[246.36669921875,304.82666015625],"cores":14,"loaded":true,"argv":["/private/tmp/claude-501/s/513536523511/scratchpad/r5/run.sh","/Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop","/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1","s1.mjs"],"exitCode":0,"timedOut":false,"revision":"7b4c7c828b311004db284dffb4b133e1bd4e23d4","dirty":true}

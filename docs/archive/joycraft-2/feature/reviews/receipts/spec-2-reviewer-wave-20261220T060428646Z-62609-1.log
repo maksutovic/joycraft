@@ -1,0 +1,39 @@
+TAP version 13
+1..1
+ok 1 - tests/runtime-wave-gate.test.ts # time=69470.75ms {
+    1..4
+    ok 1 - delivery needs a green gate receipt # time=10653.92ms {
+        1..4
+        ok 1 - [AC:command-match] requires an explicit boolean timeout result and leaves the remote untouched # time=3398.97ms
+        ok 2 - [AC:command-match] [AC:gate-original] [AC:spec-7-1] refuses a missing, non-gate, red or stale receipt with its own code and pushes nothing # time=5193.71ms
+        ok 3 - [AC:spec-7-2] a green gate receipt on HEAD pushes without a second verifier # time=1057.44ms
+        ok 4 - [AC:spec-7-2] a project with no tests.gate keeps the -- <verifier> push # time=1003.46ms
+    }
+    ok 2 - gate receipt review-7 fixes # time=9456.60ms {
+        1..7
+        ok 1 - [review-7-1] refuses a green receipt of a non-shell program given -c "<gate>" # time=974.00ms
+        ok 2 - [review-7-1] still accepts a real shell receipt of sh -c "<gate>" # time=1131.10ms
+        ok 3 - [review-7-3] reads the footer with evidence.mjs readFooter: only the last line, only an object # time=1012.92ms
+        ok 4 - [review-7-4] refuses a gate receipt outside the project root # time=969.60ms
+        ok 5 - [review-7-r2-1] a gate with shell syntax needs the shell form: split words are refused, a red sh -c run is refused # time=1536.19ms
+        ok 6 - [review-7-r2-1] the same gate pushes through sh -c when every command is green # time=1242.64ms
+        ok 7 - [review-7-r2-2] a shell form whose program is a relative path is refused; a bare name or absolute path is accepted # time=2589.99ms
+    }
+    ok 3 - spec 27 delivery polish # time=48678.49ms {
+        1..8
+        ok 1 - [AC:spec-27-13] a plain gate in shell form splits on spaces and tabs only; a shell path inside the project or (POSIX) in Windows form is refused # time=3901.67ms
+        ok 2 - [AC:spec-27-14] a receipt on an ancestor of HEAD pushes when only docs-root paths changed since; any other path or a non-ancestor stays stale # time=2176.70ms
+        ok 3 - [review-27-7] only Markdown and JSON under the docs root, or a non-symlink record file in a feature or archive folder, keeps an old receipt # time=5664.75ms
+        ok 4 - [AC:spec-31-3] a feature or archive folder keeps an old receipt only for record extensions; a source file there needs the gate # time=12078.29ms
+        ok 5 - [AC:spec-5-1] a manifest or lockfile under the docs root, feature folders too, needs the gate again; other JSON keeps the old receipt # time=10097.53ms
+        ok 6 - [AC:spec-5-2] the doc comment above docsOnlySince names package.json and lockfiles # time=0.56ms
+        ok 7 - [AC:spec-3-1] jsconfig, deno.json, deno.jsonc and pnpm-workspace.yaml under the docs root need the gate again; other JSON keeps the old receipt # time=13984.41ms
+        ok 8 - [AC:spec-27-14] a docs root of . gives no exemption # time=774.31ms
+    }
+    ok 4 - coordinator gate-plan and gate-owner # time=681.24ms {
+        1..2
+        ok 1 - [AC:spec-7-3] a two-wave queue has 2 gate points per wave and 3 per spec # time=422.67ms
+        ok 2 - [AC:spec-7-4] a failing file maps to the spec whose inputs hold it, else bisect # time=258.34ms
+    }
+}
+joycraft-evidence: {"wallMs":71100,"load":[206.6416015625,101.93115234375],"cores":14,"loaded":true,"argv":["pnpm","--silent","run","test","tests/runtime-wave-gate.test.ts","--no-cache","--reporter=tap","--maxWorkers=1","--minWorkers=1"],"exitCode":1,"timedOut":false,"revision":"40fbe6ba72c226807a4afd2c911f15387f88b9ab","dirty":true}

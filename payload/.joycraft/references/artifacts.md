@@ -1,13 +1,11 @@
 # Decision artifacts
 
 The artifact engine builds every page that shows a person a document, a
-question or a decision. Never write your own HTML page for one, also when
-there are many questions. Record every choice the user must make between
+question or a decision. Never write your own HTML page for one. Record every choice the user must make between
 options as a brief decision, then ask it in the user's
-[question style](#asking-questions): on a page or in chat. The engine also
-renders a Markdown [document](#showing-a-page), a comparison of existing
-screenshots and a review summary. The brief and queue remain the source of
-truth. Do not use a page for a routine native question. A product UI slice
+[question style](#asking-questions). The engine also renders a Markdown
+[document](#showing-a-page), a comparison of existing screenshots and a review
+summary. The brief and queue remain the source of truth. A product UI slice
 whose real interaction must be explored stays in `joycraft-ui-slice`.
 
 ## Asking questions
@@ -15,7 +13,7 @@ whose real interaction must be explored stays in `joycraft-ui-slice`.
 Do not assume the user remembers what you remember. Before you ask, run:
 
 ```sh
-node .joycraft/runtime/artifacts/cli.mjs questions --brief docs/features/<slug>/brief.md
+node .joycraft/runtime/artifacts/cli.mjs questions --brief joycraft/features/<slug>/brief.md
 ```
 
 It prints `pacing`, `surface` and where each came from. With `unset: true`, use
@@ -28,8 +26,10 @@ time' or 'ask in chat' to change this."
   replies. Ask first the decision that the others depend on.
 - **Pacing `page`.** Show the open decisions together. After the save, say in
   one line per answer what it changes.
-- **Surface `artifact`.** Serve the page for the decisions you ask now (the
-  view's `decisionIds`). Discuss the answers in chat.
+- **Surface `artifact`.** With the `ask_decisions` tool of the Joycraft panel,
+  call it with the brief: the questions show beside the chat. Without
+  it, or when a document belongs to the questions, serve the page for the
+  decisions you ask now (the view's `decisionIds`). Discuss the answers in chat.
 - **Surface `chat`.** Write the question as prose with numbered options, in the
   order below. Save each answer to its brief decision with the user's exact
   words as the note. The brief stays the only record of the answer.
@@ -38,6 +38,13 @@ The user can change the style for one feature ("ask me one at a time here"):
 `questions --brief <brief> --set pacing=one-at-a-time`. That writes a
 `question-style:` line in that brief only. `--clear` removes it. A request to
 change it for every feature is `questions --set ...` without `--brief`.
+
+**After you ask.** Run a served page in the background with `--wait`: it ends when
+no question on it is open, and that wakes you. The panel and a Claude artifact
+wake you too. A wake-up holds no answer and gives no permission: read the brief,
+or import the page's answers, then go on. An answer settles only its own
+question, never a push, a payment or a deletion. While a question waits, look
+for its answer first in every turn.
 
 **Order for a consequential choice** (one that changes scope, cost or what is
 built):
@@ -64,11 +71,9 @@ names, when the project has one. When the user says a question is not clear
 missing. This follows `wait-what` in
 [mattpocock/skills](https://github.com/mattpocock/skills/tree/main/skills/productivity/wait-what).
 
-The renderer is deterministic. Agents author a short view-data file, such as
-[`templates/artifact.json`](../templates/artifact.json), and link existing
-brief decisions, comparison images, and review reports. They do not write
-artifact CSS, JavaScript, or a second copy of the brief. Keep questions useful:
-one material choice can be enough.
+To choose decisions or add images and review reports, write a short view-data
+file such as [`templates/artifact.json`](../templates/artifact.json), never
+page CSS, JavaScript or a second copy of the brief.
 
 ## Showing a page
 
@@ -84,32 +89,36 @@ Show each page where the person works, and always say its path or link.
 `node .joycraft/runtime/artifacts/cli.mjs pages` prints where pages go;
 `pages --set claude|local` records the person's choice.
 
-1. **Claude with an artifact tool, `pages` is `claude` (default).** Run `build`
+1. **Claude with an artifact tool, `pages` is `claude` (its default; `local` in other apps).** Run `build`
    with `--mode claude` and `--out .joycraft/local/artifacts/<name>.html`,
    publish that file with the artifact tool, and give the link. A page with
-   decisions declares the `db` and `user` capabilities. After the person
-   answers, list the `decisions` collection under `joycraft-artifacts/` with
-   the artifact data tool and import the documents' data as one JSON array.
+   decisions declares the `db`, `user` and `comments` (`{}`) capabilities.
+   After the person answers, list the `decisions` collection under
+   `joycraft-artifacts/` with the artifact data tool and import the documents'
+   data as one JSON array.
 2. **Another viewer** (a browser pane, an editor preview): `serve` and open the
    page there, not in the system browser.
 3. **A person at a terminal, no viewer.** Open it in the system browser (`open`,
    `xdg-open` or `start`).
-4. **No person watching.** In a non-interactive run (`claude -p`, `codex exec`,
-   CI), open nothing; print the path. Signals: `CLAUDE_CODE_SESSION_ATTENDED=0`,
-   `CODEX_CI=1`, `CI` set, or no terminal. These beat `CLAUDE_CODE_ENTRYPOINT`,
+4. **No person watching.** In a headless or one-shot run (`claude -p`,
+   `codex exec`, `pi -p`, CI), never `serve`: a localhost page dies with the
+   session. Run `build --mode portable`, or publish where the host can, and
+   give the file path or link. Signals: the one-shot prompt,
+   `CLAUDE_CODE_SESSION_ATTENDED=0`, `CODEX_CI=1` or `CI` set; on these,
+   `serve` writes the file and prints its path. They beat `CLAUDE_CODE_ENTRYPOINT`,
    which a nested run inherits from the app that started it.
 
 ## Decisions and view data
 
 A brief decision keeps its existing `id`, `status`, `question`, `answer`,
 `options`, and `affected` fields. A decision can also have `context` and `why`
-(shown before the options), `details` (under "More detail") and
+(shown before the options), `details` (under "More detail"; all three show
+paragraphs, lists, `code` and **bold**) and
 `recommendation` (the reason for the recommended option). An option can have
 `description`, `example`, `tradeoff`, `recommended: true` (one option at most;
 not `custom`) and `requiresNote: true` when that option needs a short
-explanation. All of these are optional, and the page lists the recommended
-option first. Every question also offers "Something else" (value `custom`,
-note required), so the person can always answer in their own words; do not
+explanation. All are optional; the page lists the recommended option first. Every question also offers "Something else" (value `custom`,
+note required); do not
 declare it unless you want different wording. The canonical answer remains an
 option `value`, including `custom`. A saved answer keeps its note box: the
 person can change the note and save again. To change a saved answer, the
@@ -130,30 +139,28 @@ The view data has this shape:
     "title": "Current and proposed",
     "decisionId": "presentation",
     "images": [{
-      "path": "docs/features/example/screens/current.png",
+      "path": "joycraft/features/example/screens/current.png",
       "label": "Current",
       "alt": "Current collection screen",
       "caption": "The existing compact list."
     }]
   }],
   "reviews": [{
-    "path": "docs/features/example/specs/review-1.report.json",
+    "path": "joycraft/features/example/specs/review-1.report.json",
     "title": "Independent review"
   }]
 }
 ```
 
-All paths are exact, existing project-relative files. Image bytes are embedded
-in the rendered artifact. A review card derives its declared verdict and labels
-it as recorded and unvalidated; it neither supplies verification nor changes a
-queue status.
+All paths are existing project-relative files. Images are embedded in the page.
+A review card shows the recorded verdict as unvalidated: it is no verification
+and changes no queue status.
 
 ## Theme
 
-Artifacts support `light` and `dark` themes. For each render, the CLI `--theme`
-choice wins over the view's optional `theme`, then `.joycraft/preferences.json` at
-`artifacts.theme`; the fallback is `light`. A request to use dark or light from now on is a
-per-project preference, set with:
+Themes are `light` (default) and `dark`. `--theme` wins over the view's `theme`,
+then `artifacts.theme` in `.joycraft/preferences.json`. When the person wants one
+from now on, set the project preference:
 
 ```sh
 node .joycraft/runtime/artifacts/cli.mjs theme --set dark
@@ -161,9 +168,9 @@ node .joycraft/runtime/artifacts/cli.mjs theme --set dark
 
 ## Colors
 
-A project can replace the kit's colors, for example with its design system. Read
-the project's existing color tokens (CSS variables, Tailwind theme, design-token
-files) or take the user's colors, and map them to the kit's names in a JSON file:
+A project can replace the kit's colors. Map its color tokens (CSS variables,
+Tailwind theme, design-token files) or the user's colors to the kit's names in a
+JSON file:
 
 ```json
 {
@@ -182,73 +189,54 @@ node .joycraft/runtime/artifacts/cli.mjs colors --set <colors.json>
 node .joycraft/runtime/artifacts/cli.mjs colors --reset
 ```
 
-`--set` refuses a palette whose text or controls would be hard to read and names
-each failing pair; adjust those colors and try again. `--reset` restores the kit
-colors. Add one link to the existing context map for the preference
-file when recording a durable preference, if it is not already linked; do not
-copy the selected value into the map. Theme and colors are cosmetic: they do
-not change brief answers, source or view binding, or Claude answer storage.
+`--set` refuses a palette that is hard to read and names each failing pair:
+adjust those colors. `--reset` restores the kit colors. Link the preference file
+from the context map once, without its values.
 
-The renderer binds the resulting model to `source.path`, the current brief
-`source.revision`, and `source.viewRevision`. The view revision hashes the
-theme-independent view data together with every selected image and review-report
-byte. Local save and import check both revisions, so a changed screenshot,
-report, or selected view requires a refresh alongside a changed brief. A
-`--doc` document is outside both revisions. The response transport is separate
-from the canonical decisions: responses are drafts until the local save succeeds or a previewed
-import is explicitly applied. Only brief persistence changes repository state.
+A page is bound to its brief and to its view: view data, images and review
+reports. When one of them changes, save and import refuse until the page is
+loaded again. A `--doc` document and the theme do not count. Answers are drafts
+until a save or an applied import writes them to the brief.
 
 ## Render and save
 
-The shared command accepts the brief and, optionally, a selected view:
+The view is optional:
 
 ```sh
 node .joycraft/runtime/artifacts/cli.mjs serve \
-  --brief docs/features/<slug>/brief.md \
-  [--view docs/features/<slug>/artifact.json] [--theme light|dark]
+  --brief joycraft/features/<slug>/brief.md \
+  [--view joycraft/features/<slug>/artifact.json] [--theme light|dark]
 
 node .joycraft/runtime/artifacts/cli.mjs build \
-  --brief docs/features/<slug>/brief.md \
-  [--view docs/features/<slug>/artifact.json] \
+  --brief joycraft/features/<slug>/brief.md \
+  [--view joycraft/features/<slug>/artifact.json] \
   --out .joycraft/local/artifacts/<slug>.html \
   --mode claude|portable [--theme light|dark]
 ```
 
-`serve` saves an accepted local answer directly to the current brief. It
-validates the source path and revision, decision IDs, and option values before
-saving.
+`serve` saves an answer directly to the brief. The commands `open` and `answer`
+are for a screen that asks the person, such as the panel, never for you.
 
-`build` creates a self-contained HTML file suitable for a native Claude cloud
-artifact (`--mode claude`) or a portable download (`--mode portable`). It does
-not create, publish, share, or update a cloud artifact. It refuses to overwrite
-an existing output, so choose a fresh filename for another build. Keep generated
-files in the project-local artifact home; they are render outputs, not brief
-authority.
+`build` writes one HTML file, for a Claude artifact (`--mode claude`) or a
+download (`--mode portable`). It publishes nothing and never overwrites a file.
+Keep them in the project-local artifact home.
 
 For a detached artifact, export the responses and import them deliberately:
 
 ```sh
 node .joycraft/runtime/artifacts/cli.mjs import \
-  --brief docs/features/<slug>/brief.md \
-  [--view docs/features/<slug>/artifact.json] \
-  --responses responses.json
-
-node .joycraft/runtime/artifacts/cli.mjs import \
-  --brief docs/features/<slug>/brief.md \
-  [--view docs/features/<slug>/artifact.json] \
-  --responses responses.json --apply
+  --brief joycraft/features/<slug>/brief.md \
+  [--view joycraft/features/<slug>/artifact.json] \
+  --responses responses.json [--apply]
 ```
 
-The first command is a read-only preview. `--apply` is the explicit write. An
-import needs host-observed human answers and verifies the current brief path,
-revision, selected decision IDs, and declared option values before it persists
-them. Preserve supplied notes verbatim. Bring cloud answers back through an
-authorized host tool or exported JSON; do not invent a provider endpoint.
+Without `--apply` it is a preview. Import only answers that the person gave, with
+their notes word for word. Bring cloud answers back through a host tool or
+exported JSON.
 
-Claude storage keeps one document per decision; import takes the list. Without
-storage (signed out, another host), the page keeps answers in memory and offers
-copy or download. Never claim an answer is saved until the observed write
-succeeds; Claude storage never updates the brief by itself.
+Without storage (signed out, another host), a Claude page keeps answers in
+memory and offers copy or download. Never claim an answer is saved until the
+observed write succeeds; Claude storage never updates the brief by itself.
 
 Reload the source before affected implementation. A saved answer informs work
 only within the existing authorization and does not mark specifications done.

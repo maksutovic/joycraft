@@ -36,7 +36,9 @@ describe('cleanup lists its own checks', () => {
     const printed = lines.map(line => line.split('\t')[0]);
     expect(new Set(printed).size).toBe(printed.length);
     const source = readFileSync(cleanup, 'utf8');
-    const emitted = new Set([...source.matchAll(/check: '([a-z-]+)'/g)].map(match => match[1]));
+    // The findings about Joycraft's block come from wiring.mjs; its doubt is advice, which cleanup drops.
+    const block = [...readFileSync(join(runtimeDir, 'wiring.mjs'), 'utf8').matchAll(/found\('([a-z-]+)'/g)].filter(match => match[1] !== 'managed-block-doubt');
+    const emitted = new Set([...source.matchAll(/check: '([a-z-]+)'/g), ...block].map(match => match[1]));
     expect([...printed].sort()).toEqual([...emitted].sort());
   });
 
@@ -48,6 +50,40 @@ describe('cleanup lists its own checks', () => {
     expect(text).toContain('cleanup.mjs --checks');
     // 1,867 words before this spec.
     expect(text.split(/\s+/).filter(Boolean).length).toBeLessThan(1867);
+  });
+
+  it('[AC:not-ours] missing-path leaves out folders this project never had, and still finds one that is gone', () => {
+    const root = repo();
+    put(join(root, 'old/a.ts'), 'x\n'); put(join(root, 'src/a.ts'), 'x\n'); put(join(root, 'joycraft/context/parts/a.md'), 'x\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'old');
+    git(root, 'rm', '-rq', 'old', 'joycraft/context/parts');
+    put(join(root, 'joycraft/context/index.md'), '# Index\n\nSee `parts/` and `pages/`.\n');
+    put(join(root, 'AGENTS.md'), '# Rules\n\nThe drive `/Volumes/Photos` holds `pages/`, `photos/` and `photos/2024/`.\nCode is in `old/`, `src/gone/` and `lib/tool.ts`.\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'gone');
+    const report = JSON.parse(run(root, []).stdout);
+    const names = report.findings.filter((item: { check: string }) => item.check === 'missing-path').map((item: { detail: string }) => /Names (\S+?),/.exec(item.detail)?.[1]);
+    expect(names).toEqual(['old/', 'src/gone/', 'lib/tool.ts', 'parts/']);
+    // Half a history cannot say that a folder was never here.
+    const shallow = join(tempDir('jc-shallow-'), 'clone');
+    git(root, 'clone', '-q', '--depth', '1', `file://${root}`, shallow);
+    expect(run(shallow, []).stdout).toContain('Names photos/2024/');
+  });
+
+  it('[AC:keep-trees] a worktree that cleanup.keepWorktrees names is not reported, by branch, folder or path', () => {
+    const root = repo();
+    const trees = tempDir('jc-kept-trees-');
+    for (const name of ['stack', 'other', 'third']) git(root, 'worktree', 'add', '-q', '-b', `work/${name}`, join(trees, name));
+    const unknown = () => JSON.parse(run(root, []).stdout).findings.filter((item: { check: string }) => item.check === 'unknown-worktree').map((item: { path: string }) => item.path.split('/').at(-1)).sort();
+    expect(unknown()).toEqual(['other', 'stack', 'third']);
+    put(join(root, 'joycraft.yaml'), 'cleanup:\n  keepWorktrees: [stack, work/oth*]\n');
+    expect(unknown()).toEqual(['third']);
+    put(join(root, 'joycraft.yaml'), `cleanup:\n  keepWorktrees:\n    - ./../${trees.split('/').at(-1)}/stack\n    - ${join(trees, 'other')}\n    - work/third\n`);
+    expect(unknown()).toEqual([]);
+    put(join(root, 'joycraft.yaml'), 'cleanup:\n  keepWorktrees: [stack, work/oth*]\n');
+    const list = JSON.parse(execFileSync('node', [join(runtimeDir, 'worktrees.mjs'), 'prune'], { cwd: root, encoding: 'utf8' }));
+    expect(JSON.stringify(list)).toContain('the project keeps it on purpose');
+    put(join(root, 'joycraft.yaml'), 'cleanup:\n  keepWorktrees: stack\n');
+    expect(run(root, []).status).not.toBe(0);
   });
 
   it('[AC:spec-1-3] missing-path filters ignored paths with one check-ignore process', () => {
@@ -165,7 +201,10 @@ describe('entry-size counts only the project\'s own text', () => {
     expect(plain.words).toBe(1100);
     const managed = await block();
     const unclosed = managed.replace('<!-- /joycraft:managed -->', '');
-    const whole = `# A\n\n${unclosed}\n\n${ownWords(500)}\n`;
+    // Keep the fixture exactly one word over budget as the shipped block changes.
+    const padding = 1001 - 2 - unclosed.trim().split(/\s+/).length;
+    const whole = `# A\n\n${unclosed}\n\n${ownWords(padding)}\n`;
+    expect(whole.trim().split(/\s+/)).toHaveLength(1001);
     const [finding] = await entrySize(whole);
     expect(finding.words).toBe(whole.split(/\s+/).filter(Boolean).length);
   });
@@ -177,5 +216,59 @@ describe('entry-size counts only the project\'s own text', () => {
     const settings = readFileSync(join(runtimeDir, '..', 'references', 'settings.md'), 'utf8');
     expect(settings).toMatch(/cleanup\.entryWords`[^\n]*own text/);
     expect(readFileSync(reference, 'utf8').replace(/\s+/g, ' ')).toMatch(/`entry-size` counts only own text/);
+  });
+});
+
+// Rules a long-time user had to write for his agents, so that these findings did no harm.
+describe('findings that needed a workaround rule', () => {
+  const of = (root: string, check: string) => JSON.parse(run(root, []).stdout).findings.filter((item: { check: string }) => item.check === check);
+
+  it('[AC:hub-links] a page that a mapped hub reaches by links is mapped; one it only names is not', () => {
+    const root = repo();
+    put(join(root, 'AGENTS.md'), '# A\n\n[billing](docs/context/billing/index.md) [guides](handbook/index.md)\n');
+    put(join(root, 'docs/context/billing/index.md'), '# Billing\n\n[tax](tax.md) and `docs/context/billing/named.md`\n');
+    put(join(root, 'docs/context/billing/tax.md'), '# Tax\n\n[rates](deep/rates.md)\n');
+    put(join(root, 'docs/context/billing/deep/rates.md'), '# Rates\n');
+    put(join(root, 'docs/context/billing/named.md'), '# Named\n\n[island](island.md)\n');
+    put(join(root, 'docs/context/billing/island.md'), '# Island\n');
+    put(join(root, 'handbook/index.md'), '# H\n\n[ops](../docs/context/ops.md)\n');
+    put(join(root, 'docs/context/ops.md'), '# Ops\n');
+    expect(of(root, 'unmapped').map((item: { path: string }) => item.path).sort()).toEqual(['docs/context/billing/island.md', 'docs/context/billing/named.md']);
+    expect(of(root, 'orphan')).toEqual([]);
+  });
+
+  it('[AC:planned-paths] missing-path skips a path a rule says not to create and paths in plan sections, and nothing else', () => {
+    const root = repo();
+    put(join(root, 'AGENTS.md'), ['# A', '', '[p](docs/context/p.md)', '',
+      '- Do not create `docs/no-one/` or `docs/no-two/`.', '- Never create a root', '  `docs/no-three/a.md`.', "- Don't make `docs/no-four/`; use `docs/yes-one/`.",
+      '- Do not create files in `docs/yes-two/`.', '- Never edit `docs/yes-three/`.', '- Do not create copies. Read `docs/yes-four/a.md`.', ''].join('\n'));
+    put(join(root, 'docs/context/p.md'), ['# P', '', '`src/yes-five.ts`', '', '## Open / Proposed', '', '`src/no-five.ts`', '', '### Detail', '', '`src/no-six.ts`', '',
+      '## Accepted', '', '`src/yes-six.ts`', '', '## Deferred: billing', '', '`src/no-seven.ts`', '', '## Open the app', '', '`src/yes-seven.ts`', '', '## Open-source parts', '', '`src/yes-eight.ts`', '',
+      '## Open questions', '', '`src/no-eight.ts`', ''].join('\n'));
+    const names = of(root, 'missing-path').map((item: { detail: string }) => /Names (\S+?),/.exec(item.detail)?.[1]).sort();
+    expect(names).toEqual(['docs/yes-four/a.md', 'docs/yes-one/', 'docs/yes-three/', 'docs/yes-two/', 'src/yes-eight.ts', 'src/yes-five.ts', 'src/yes-seven.ts', 'src/yes-six.ts']);
+  });
+
+  it('[AC:plan-sections] tidy never offers to edit a line in a Proposed, Deferred or Accepted section', () => {
+    const root = repo();
+    put(join(root, 'src/a.ts'), 'export const getWidget = 1;\n');
+    put(join(root, 'AGENTS.md'), '# A\n\n[p](docs/context/p.md)\n');
+    put(join(root, 'docs/context/p.md'), '# P\n\n`getWidget`\n\n## Accepted\n\n`getWidget`\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'docs');
+    git(root, 'checkout', '-q', '-b', 'work');
+    put(join(root, 'src/a.ts'), 'export const other = 1;\n');
+    git(root, 'commit', '-qam', 'remove');
+    const gone = JSON.parse(run(root, ['tidy']).stdout).findings.filter((item: { check: string }) => item.check === 'gone-symbol');
+    expect(gone.map((item: { line: number; fixable: boolean }) => [item.line, item.fixable])).toEqual([[3, true], [7, false]]);
+    put(join(root, 'docs/context/p.md'), '# P\n\n`other`\n\n## Accepted\n\n');
+    expect(JSON.parse(run(root, ['tidy', '--verify']).stdout).status).toBe('refused');
+  });
+
+  it('[AC:more-by-check] tidy counts the findings it leaves out for each check', () => {
+    const root = repo();
+    put(join(root, 'joycraft.yaml'), "checks:\n  - name: noisy\n    run: for i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo \"a.md:$i: x\"; done\n  - name: quiet\n    run: 'echo \"z.md:1: x\"'\n");
+    const out = JSON.parse(run(root, ['tidy']).stdout);
+    expect(out.findings).toHaveLength(10);
+    expect(out).toMatchObject({ more: 3, moreByCheck: { noisy: 2, quiet: 1 } });
   });
 });

@@ -1,0 +1,102 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/claude-501/s/513536523511/scratchpad/rv1/mut[39m
+
+ [31m❯[39m tests/runtime-answer-wake.test.ts [2m([22m[2m10 tests[22m[2m | [22m[31m4 failed[39m[2m)[22m[33m 51397[2mms[22m[39m
+   [33m[2m✓[22m[39m open and answer[2m > [22m[AC:open-answer] lists each brief with open questions, and names a broken one without hiding the rest [33m 8215[2mms[22m[39m
+   [33m[2m✓[22m[39m open and answer[2m > [22m[AC:open-answer] saves one answer at once and prints what is still open [33m 11105[2mms[22m[39m
+   [33m[2m✓[22m[39m serve --wait[2m > [22m[AC:serve-wait] ends after the last open answer, not before, and prints IDs without the answers [33m 6372[2mms[22m[39m
+   [33m[2m✓[22m[39m serve --wait[2m > [22m[AC:serve-wait] an answer that reaches the brief another way also ends it [33m 926[2mms[22m[39m
+[31m   [31m×[31m serve --wait[2m > [22m[AC:serve-wait] a question that was dropped is not called answered[39m[33m 318[2mms[22m[39m
+[31m     → expected { …(2) } to deeply equal { …(2) }[39m
+[31m   [31m×[31m serve --wait[2m > [22m[AC:serve-wait] a brief that was moved away ends the wait with the reason[39m[33m 20011[2mms[22m[39m
+[31m     → Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[31m   [31m×[31m serve --wait[2m > [22m[AC:serve-wait] a reply that the page reads slowly is not cut[39m[33m 2879[2mms[22m[39m
+[31m     → expected true to be false // Object.is equality[39m
+   [33m[2m✓[22m[39m serve --wait[2m > [22m[AC:serve-wait] with nothing to ask it ends at once; a headless run still writes the file [33m 1532[2mms[22m[39m
+[31m   [31m×[31m a page published as a Claude artifact[2m > [22m[AC:artifact-wake] tells Claude once nothing is open, in fixed words without an answer[39m[32m 26[2mms[22m[39m
+[31m     → expected 'The answers are saved on this page. I…' to contain 'joycraft/features/reading/brief.md'[39m
+   [32m✓[39m a page published as a Claude artifact[2m > [22m[AC:artifact-wake] keeps the answers and asks for one message when the host cannot tell Claude[32m 6[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 4 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-answer-wake.test.ts[2m > [22mserve --wait[2m > [22m[AC:serve-wait] a question that was dropped is not called answered
+[31m[1mAssertionError[22m: expected { …(2) } to deeply equal { …(2) }[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  {[22m
+[32m-   "answered": [],[39m
+[31m+   "answered": [[39m
+[31m+     "storage",[39m
+[31m+     "shelf",[39m
+[31m+   ],[39m
+[2m    "brief": "joycraft/features/reading/brief.md",[22m
+[2m  }[22m
+
+[36m [2m❯[22m tests/runtime-answer-wake.test.ts:[2m127:46[22m[39m
+    [90m125| [39m    put(root, BRIEF, text(root).replaceAll('"status": "open"', '"statu…
+    [90m126| [39m    [34mexpect[39m([35mawait[39m page[33m.[39mended)[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m127| [39m    expect(JSON.parse(page.lines().at(-1)!)).toEqual({ brief: BRIEF, a…
+    [90m   | [39m                                             [31m^[39m
+    [90m128| [39m  })[33m;[39m
+    [90m129| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-answer-wake.test.ts[2m > [22mserve --wait[2m > [22m[AC:serve-wait] a brief that was moved away ends the wait with the reason
+[31m[1mError[22m: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m tests/runtime-answer-wake.test.ts:[2m130:3[22m[39m
+    [90m128| [39m  })[33m;[39m
+    [90m129| [39m
+    [90m130| [39m  it('[AC:serve-wait] a brief that was moved away ends the wait with t…
+    [90m   | [39m  [31m^[39m
+    [90m131| [39m    [35mconst[39m root [33m=[39m [34mproject[39m()[33m;[39m
+    [90m132| [39m    [35mconst[39m page [33m=[39m [34mserve[39m(root)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-answer-wake.test.ts[2m > [22mserve --wait[2m > [22m[AC:serve-wait] a reply that the page reads slowly is not cut
+[31m[1mAssertionError[22m: expected true to be false // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- false[39m
+[31m+ true[39m
+
+[36m [2m❯[22m tests/runtime-answer-wake.test.ts:[2m153:20[22m[39m
+    [90m151| [39m    const over = server.answered({ every: 50, quiet: 100 }).then(() =>…
+    [90m152| [39m    [35mawait[39m [35mnew[39m [33mPromise[39m(accept [33m=>[39m [34msetTimeout[39m(accept[33m,[39m [34m1500[39m))[33m;[39m
+    [90m153| [39m    [34mexpect[39m(isOver)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   | [39m                   [31m^[39m
+    [90m154| [39m    [35mlet[39m bytes [33m=[39m [34m0[39m[33m;[39m
+    [90m155| [39m    [35mfor[39m [35mawait[39m ([35mconst[39m part [35mof[39m reply) bytes [33m+=[39m part[33m.[39mlength[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-answer-wake.test.ts[2m > [22ma page published as a Claude artifact[2m > [22m[AC:artifact-wake] tells Claude once nothing is open, in fixed words without an answer
+[31m[1mAssertionError[22m: expected 'The answers are saved on this page. I…' to contain 'joycraft/features/reading/brief.md'[39m
+
+Expected: [32m"joycraft/features/reading/brief.md"[39m
+Received: [31m"The answers are saved on this page. Import them from the page storage into the brief, then go on."[39m
+
+[36m [2m❯[22m tests/runtime-answer-wake.test.ts:[2m193:26[22m[39m
+    [90m191| [39m    [34mexpect[39m(sent[33m.[39mlength)[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+    [90m192| [39m    [34mexpect[39m([33mJSON[39m[33m.[39m[34mstringify[39m(sent))[33m.[39mnot[33m.[39m[34mtoContain[39m([32m'secret words'[39m)[33m;[39m
+    [90m193| [39m    [34mexpect[39m(sent[[34m0[39m][33m.[39mtext)[33m.[39m[34mtoContain[39m([33mBRIEF[39m)[33m;[39m
+    [90m   | [39m                         [31m^[39m
+    [90m194| [39m    [90m// A changed note afterwards goes to the same thread.[39m
+    [90m195| [39m    [35mawait[39m ([35mawait[39m [34msave[39m([32m'shelf'[39m))[33m.[39mfollowUp[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m4 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (10)[39m
+[2m   Start at [22m 17:52:05
+[2m   Duration [22m 53.66s[2m (transform 714ms, setup 0ms, collect 378ms, tests 51.40s, environment 0ms, prepare 770ms)[22m
+
+joycraft-evidence: {"wallMs":61816,"load":[188.599609375,244.89404296875],"cores":14,"loaded":true,"argv":["/private/tmp/claude-501/s/513536523511/scratchpad/rv1/mut/node_modules/.bin/vitest","run","--root","/private/tmp/claude-501/s/513536523511/scratchpad/rv1/mut","tests/runtime-answer-wake.test.ts"],"exitCode":1,"timedOut":false,"revision":"a2d832794a52eb5fc270e2419548d4d381d2f483","dirty":true}

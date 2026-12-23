@@ -1,0 +1,22 @@
+{
+  path: '.joycraft/local/receipts/spec-3-reviewer-01a29214-nested-red.log',
+  sha256: '37f3c26b9b8e881a9279a6498129c3581a1a77cc589e96de93ef32d0b9f26b02'
+}
+Restored evidence.mjs at 40fbe6ba in scratch only. Test exit 1
+import {spawnSync,execFileSync} from 'node:child_process';
+import {mkdtempSync,realpathSync,cpSync,rmSync,writeFileSync,symlinkSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+const cwd=realpathSync(mkdtempSync(join(tmpdir(),'nested-check-')));
+try{
+  const f='payload/.joycraft/runtime/evidence.mjs';
+  for(const name of ['payload/.joycraft','package.json','tests/runtime-report-gate.test.ts','vitest.config.ts']) cpSync(name,join(cwd,name),{recursive:true});
+  symlinkSync(resolve('node_modules'),join(cwd,'node_modules'),'dir');
+  writeFileSync(join(cwd,f),execFileSync('git',['show','40fbe6ba72c226807a4afd2c911f15387f88b9ab:'+f]));
+  const argv=['pnpm','--silent','run','test','tests/runtime-report-gate.test.ts','--reporter=tap','--no-cache','--maxWorkers=1','--minWorkers=1','-t','distinguishes live TAP output'];
+  const out=spawnSync(argv[0],argv.slice(1),{cwd,stdio:'inherit',timeout:120000});
+  console.log('test exit',out.status);process.exitCode=out.status??2;
+}finally{rmSync(cwd,{recursive:true,force:true});}
+        not ok 3 - [AC:measure] [AC:actual-exercise] distinguishes live TAP output from a nested failed capture # time=363.21ms
+                message: "# : expected +0 not to be +0 // Object.is equality"
+joycraft-evidence: {"wallMs":80,"load":[422.65283203125,422.65283203125],"cores":14,"loaded":true,"argv":["node","--input-type=module","-e","import {readFileSync} from 'node:fs';\nimport {createHash} from 'node:crypto';\nimport {strict as assert} from 'node:assert';\nconst record={\"path\":\".joycraft/local/receipts/spec-3-reviewer-01a29214-nested-red.log\",\"sha256\":\"37f3c26b9b8e881a9279a6498129c3581a1a77cc589e96de93ef32d0b9f26b02\"};\nconst body=readFileSync(record.path,'utf8');\nassert.equal(createHash('sha256').update(body).digest('hex'),record.sha256);\nconst result=JSON.parse(body.trimEnd().split('\\n').at(-1).split(': ').slice(1).join(': '));\nassert.equal(result.exitCode,1);assert.equal(result.timedOut,false);\nassert.ok(result.argv.at(-1).includes('40fbe6ba72c226807a4afd2c911f15387f88b9ab'));\nassert.match(body,/not ok 3 - \\[AC:measure\\].*nested failed capture/);\nassert.match(body,/expected \\+0 not to be \\+0/);\nconsole.log(record);\nconsole.log('Restored evidence.mjs at 40fbe6ba in scratch only. Test exit',result.exitCode);\nconsole.log(result.argv.at(-1));\nconsole.log(body.split('\\n').filter(line=>line.includes('not ok 3 - [AC:measure]')||line.includes('message:')).join('\\n'));"],"exitCode":0,"timedOut":false,"revision":"c07de2d97836be345a121157fad21779ad5ef088","dirty":true}

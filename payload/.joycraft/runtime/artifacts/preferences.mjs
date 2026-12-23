@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { lstat, mkdir, open, readFile, realpath, rename, unlink } from 'node:fs/promises';
 import { join, sep } from 'node:path';
+import { detectHosts, hostLabels } from '../host.mjs';
 
 const preferencePath = '.joycraft/preferences.json';
 const themes = new Set(['light', 'dark']);
@@ -109,22 +110,25 @@ async function updatePreferences(root, change, section = 'artifacts') {
 }
 
 // Where a page shows on a Claude host with an artifact tool: a published Claude
-// artifact (default) or a local page on this machine.
+// artifact (default in Claude Code) or a local page on this machine. No other app can publish one.
 const pageTargets = new Set(['claude', 'local']);
-export const DEFAULT_PAGES = 'claude';
 
 export function checkedPages(value, source = 'Pages') {
   if (!pageTargets.has(value)) throw new Error(`${source} must be claude or local`);
   return value;
 }
 
-export async function artifactPages(root) {
-  let path;
-  try { path = await checkedPreferencePath(root); }
-  catch (error) { if (error.code === 'ENOENT') return { pages: DEFAULT_PAGES, source: 'default' }; throw error; }
-  const preferences = parsePreferences(await readFile(path));
-  const pages = preferences.artifacts?.pages;
-  return pages === undefined ? { pages: DEFAULT_PAGES, source: 'default' } : { pages: checkedPages(pages, 'Artifact preference pages'), source: preferencePath };
+/** Where pages go in the app that runs this: only Claude Code can publish a Claude artifact. */
+export async function artifactPages(root, env = process.env) {
+  const hosts = detectHosts(env);
+  const claude = hosts.includes('claude');
+  let saved;
+  try { saved = parsePreferences(await readFile(await checkedPreferencePath(root))).artifacts?.pages; }
+  catch (error) { if (error.code !== 'ENOENT') throw error; }
+  if (saved === undefined) return { pages: claude ? 'claude' : 'local', source: 'default' };
+  checkedPages(saved, 'Artifact preference pages');
+  if (saved === 'claude' && hosts.length && !claude) return { pages: 'local', source: `${hostLabels[hosts[0]]} cannot publish a Claude artifact`, saved };
+  return { pages: saved, source: preferencePath };
 }
 
 export async function setArtifactPages(root, pages) {

@@ -1,7 +1,9 @@
+import { isMainModule } from './main.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { globToRegExp, readConfig } from './config.mjs';
 import { ensureLocal, mainTree, withLock } from './coordinator.mjs';
 import { isObject, parseJson, readLocal, relativePath, requireValue, validateQueue } from './identity.mjs';
 
@@ -109,7 +111,7 @@ function linkedTrees(root, here = root) {
   return trees.slice(1).filter(tree => !existsSync(tree.worktree) || realpathSync(tree.worktree) !== here);
 }
 
-function sizeOf(target) {
+export function sizeOf(target) {
   let total = 0;
   const stack = [target];
   while (stack.length) {
@@ -132,7 +134,7 @@ function queueSpec(roots, entry, queues) {
 // Ignored files are not "uncommitted changes", so git removes them with the tree.
 // List them, and name accepted evidence that exists only in this tree.
 function ignoredEntries(tree) {
-  return git(tree, ['status', '--ignored', '--porcelain']).split('\n').filter(line => line.startsWith('!! ')).map(line => line.slice(3));
+  return git(tree, ['status', '--ignored', '--porcelain', '--untracked-files=normal']).split('\n').filter(line => line.startsWith('!! ')).map(line => line.slice(3));
 }
 
 // Receipts the accepted report cites; git deletes ignored ones with the tree.
@@ -152,6 +154,12 @@ function evidenceOnlyHere(root, tree, spec, here = root) {
   return [...new Set(files)].filter(file => existsSync(path.join(tree, file)) && ![root, here].some(base => existsSync(path.join(base, file))));
 }
 
+/** True for a tree that cleanup.keepWorktrees names: by branch, folder name or path from the main checkout. */
+function keptOnPurpose(patterns, root, absolute, branch) {
+  const names = [branch, path.basename(absolute), path.relative(root, absolute).split(path.sep).join('/')].filter(Boolean);
+  return patterns.some(entry => names.some(name => globToRegExp(entry).test(name)) || path.resolve(root, entry) === absolute);
+}
+
 /** Every linked tree with its owner, spec status, merged and clean state. */
 export function listWorktrees({ root = process.cwd(), into = 'HEAD', sizes = true } = {}) {
   const main = gitRoot(root);
@@ -164,6 +172,7 @@ export function listWorktrees({ root = process.cwd(), into = 'HEAD', sizes = tru
   const owned = new Map(ledger.trees.map(entry => [path.resolve(root, entry.path), entry]));
   const queues = new Map();
   const seen = new Set();
+  const patterns = readConfig(here).cleanup.keepWorktrees;
   const trees = linkedTrees(root, here).map(tree => {
     const absolute = existsSync(tree.worktree) ? realpathSync(tree.worktree) : tree.worktree;
     const entry = owned.get(absolute) ?? owned.get(tree.worktree);
@@ -174,10 +183,12 @@ export function listWorktrees({ root = process.cwd(), into = 'HEAD', sizes = tru
       path: path.relative(root, absolute) || '.',
       branch: typeof tree.branch === 'string' ? tree.branch.replace(/^refs\/heads\//, '') : null,
       owner: entry ? 'joycraft' : 'unknown-owner',
+      ...(!entry && keptOnPurpose(patterns, root, absolute, typeof tree.branch === 'string' ? tree.branch.replace(/^refs\/heads\//, '') : null) ? { kept: true } : {}),
       ...(entry ? { feature: entry.feature, specId: entry.specId, coordinatorSession: entry.coordinatorSession, ledgerBranch: entry.branch, specStatus: spec.status } : {}),
       ...(entry && exists ? { ignored: ignoredEntries(absolute), evidenceOnlyHere: evidenceOnlyHere(root, absolute, spec, here) } : {}),
       merged: typeof tree.HEAD === 'string' && gitOk(root, ['merge-base', '--is-ancestor', tree.HEAD, target]),
-      clean: exists && gitOk(absolute, ['diff', '--quiet', 'HEAD']) && git(absolute, ['status', '--porcelain']).trim() === '',
+      // The user's Git settings can hide a new file from a plain `git status`.
+      clean: exists && gitOk(absolute, ['diff', '--quiet', 'HEAD']) && git(absolute, ['status', '--porcelain', '--untracked-files=normal']).trim() === '',
       exists,
     };
     if (sizes) record.bytes = exists ? sizeOf(absolute) : 0;
@@ -189,6 +200,7 @@ export function listWorktrees({ root = process.cwd(), into = 'HEAD', sizes = tru
 
 export function decide(tree) {
   if (tree.owner === 'joycraft' && !tree.exists) return { action: 'forget', reason: 'Recorded tree no longer exists; drop the ledger entry.' };
+  if (tree.kept) return { action: 'keep', reason: 'cleanup.keepWorktrees in joycraft.yaml names it: the project keeps it on purpose.' };
   if (tree.owner !== 'joycraft') return { action: 'keep', reason: 'Not created by worktrees.mjs; inspect it, then remove it with git worktree remove if it is yours.' };
   if (tree.specStatus !== 'done') return { action: 'keep', reason: `Spec ${tree.specId} is ${tree.specStatus}; keep the tree until it is done.` };
   if (!tree.clean) return { action: 'keep', reason: 'The tree has uncommitted changes; commit or discard them first.' };
@@ -242,6 +254,6 @@ export async function main(argv = process.argv.slice(2)) {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   main().catch(error => { process.stderr.write(`Worktrees stopped: ${error.message}\n`); process.exitCode = 1; });
 }

@@ -1,0 +1,39 @@
+press o-file ok
+wider than the pane question 0
+press answer ok
+press o-custom ok
+wider than the pane note 0
+press answer ok
+--- no message support, last answer: Saved. Send any message, and the agent goes on. | alpha · question 1 of 2 | Which storage? | We are here <img src=x onerror=alert(1)> a.
+press tab-map ok
+wider than the pane map 0
+press m-joycraft/context/storage.md ok
+wider than the pane page 0
+press tell ok
+page notice shown
+press tab-councils ok
+press c-page-cup ok
+wider than the pane council 0
+press start ok
+council notice shown
+SENT []
+press o-file ok
+press answer ok
+--- asked about project Q: beta · question 1 of 2 | Which storage?
+press o-file ok
+press answer ok
+press o-file ok
+press answer ok
+--- Q/beta answered: Saved. The agent goes on. If nothing happens, send any message. | alpha · question 1 of 2 | Which storage? | We are here <img src=x onerror=alert(1)> a.
+wider than the pane two projects 0
+SENT ["Answers saved in Q/joycraft/features/beta/brief.md: storage, color. Read the brief again and go on."]
+press Stop here and tell the agent MISSING
+SENT ["Answers saved in Q/joycraft/features/beta/brief.md: storage, color. Read the brief again and go on."]
+press o-file ok
+press answer ok
+--- first settled elsewhere: old · question 1 of 1 | Which region?
+press o-file ok
+press answer ok
+--- all settled elsewhere, nothing saved here: These questions were answered in another place. | alpha · question 1 of 1 | Which shelf?
+SENT ["Answers saved in Q/joycraft/features/beta/brief.md: storage, color. Read the brief again and go on."]
+joycraft-evidence: {"wallMs":50627,"load":[685.62548828125,571.96923828125],"cores":14,"loaded":true,"argv":["/private/tmp/claude-501/s/513536523511/scratchpad/r5c/run.sh","/Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop","/private/tmp/claude-501/s/513536523511/scratchpad/r5c/p1","s2.mjs"],"exitCode":0,"timedOut":false,"revision":"10dc0eb124a537c99175735d06751434c17dbe3d","dirty":true}

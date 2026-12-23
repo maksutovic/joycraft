@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tempDir } from './helpers/temp-dir.js';
 import { fileURLToPath } from 'node:url';
 
 import {
@@ -25,7 +25,7 @@ import {
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 function fixturePackage(version = '1.2.3'): string {
-  const dir = mkdtempSync(join(tmpdir(), 'joycraft-release-'));
+  const dir = tempDir('joycraft-release-');
   const dist = join(dir, 'dist');
   mkdirSync(dist, { recursive: true });
   writeFileSync(join(dir, 'package.json'), JSON.stringify({
@@ -143,7 +143,7 @@ describe('release preparation', () => {
   });
 
   it('coalesces docs pushes after a prepared baseline while retaining later product changes', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'joycraft-baseline-'));
+    const root = tempDir('joycraft-baseline-');
     mkdirSync(join(root, 'src'), { recursive: true });
     const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
     git('init', '-b', 'main');
@@ -248,7 +248,7 @@ describe('release preparation', () => {
   });
 
   it('updates package and tracked descriptor together, then emits the exact dist descriptor', () => {
-    const cwd = mkdtempSync(join(tmpdir(), 'joycraft-descriptor-'));
+    const cwd = tempDir('joycraft-descriptor-');
     mkdirSync(join(cwd, 'src'), { recursive: true });
     writeFileSync(join(cwd, 'package.json'), JSON.stringify({ name: 'release-fixture', version: '1.2.3' }, null, 2) + '\n');
     writeFileSync(join(cwd, 'src/joycraft-release.json'), JSON.stringify({
@@ -373,7 +373,7 @@ describe('release preparation', () => {
   });
 
   it('refreshes an existing release branch with ordinary Git operations and edits one PR', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'joycraft-git-release-'));
+    const root = tempDir('joycraft-git-release-');
     const remote = join(root, 'remote.git');
     const seed = join(root, 'seed');
     const work = join(root, 'work');
@@ -436,7 +436,7 @@ describe('production workflow contracts', () => {
   const publish = readFileSync(join(ROOT, '.github/workflows/publish.yml'), 'utf8');
 
   it('releases main pushes automatically without a release PR', () => {
-    expect(publish).toMatch(/on:\s*\n\s+push:\s*\n\s+branches: \[main\]/);
+    expect(publish).toMatch(/on:\s*\n\s+push:\s*\n\s+branches: \[main, beta\]/);
     expect(publish).not.toContain('pull_request');
     expect(publish).not.toContain('release/joycraft');
     expect(publish).toContain('node scripts/automatic-release.mjs');
@@ -454,7 +454,9 @@ describe('production workflow contracts', () => {
     expect(publish).toContain('version: 10.19.0');
     expect(publish).toContain('steps.artifact.outputs.tarball');
     expect(publish).toContain('uses: ./.github/workflows/test.yml');
-    expect(publish).toContain('--tag latest');
+    // The version decides the npm tag: a beta never becomes latest.
+    expect(publish).toContain('TAG=latest; if [[ "$VERSION" == *-* ]]; then TAG=beta; fi');
+    expect(publish).toContain('--tag "$TAG"');
     expect(publish).toContain('needs: [pack, compatibility]');
     expect(publish).not.toContain('JOYCRAFT_NPM_PROMOTION_TOKEN');
     expect(publish).not.toContain('git push origin main');

@@ -5,7 +5,7 @@ It runs only from a host-asserted `session-end` boundary. A queue transition,
 review, hook event, or ordinary verification must never invoke it.
 
 `--feature` takes the queue's `feature` or the folder name:
-`docs/features/<feature>` or `docs/features/YYYY-MM-DD-<feature>`. Two dated
+`joycraft/features/<feature>` or `joycraft/features/YYYY-MM-DD-<feature>`. Two dated
 matches stop it; pass a folder name. `<slug>` below is the folder name.
 
 Prepare a project-relative attestation file (`close.mjs --feature` builds it from
@@ -23,15 +23,15 @@ Prepare a project-relative attestation file (`close.mjs --feature` builds it fro
   },
   "durableContext": {
     "carried": true,
-    "references": ["docs/context/decision-log.md"]
+    "references": ["joycraft/context/decision-log.md"]
   }
 }
 ```
 
 `quiescent` attests that no active worker and no unfinished work requiring the
 feature's live paths remains. The
-current Markdown context references must already exist outside `docs/features/`
-and `docs/archive/`, showing that constraints worth keeping were carried into
+current Markdown context references must already exist outside `joycraft/features/`
+and `joycraft/archive/`, showing that constraints worth keeping were carried into
 current documentation. Reuse the project's existing home, such as `AGENTS.md` or
 a custom context map. The attestation is an operational statement, not a
 decision or approval authority.
@@ -72,13 +72,13 @@ The queue and every declared spec remain strict by default; the explicit
 reconciliation path below is the archive-only exception. No committed match means no archive.
 
 For the feature's own brief, also write
-`docs/features/<slug>/brief-amendments.json` from actual recorded owner decisions:
+`joycraft/features/<slug>/brief-amendments.json` from actual recorded owner decisions:
 
 ```json
 {
   "schemaVersion": 1,
   "kind": "joycraft-brief-amendments",
-  "brief": "docs/features/<slug>/brief.md",
+  "brief": "joycraft/features/<slug>/brief.md",
   "amendments": [
     {
       "commit": "<full Git commit ID>",
@@ -91,12 +91,12 @@ For the feature's own brief, also write
 }
 ```
 
-Each later brief commit, including one that records questions, needs exactly
-one entry; a merge keeping a parent's brief needs none. The before hash is at
+Each later brief commit needs exactly one entry. A merge keeping a parent's
+brief needs none, nor does a commit only adding decisions or answering open ones. The before hash is at
 `commit^`; use `null` for a side with no brief. Each named decision must occur
-exactly once in the current brief's frontmatter JSON `decisions` array, have
-status `clarified` or `assigned`, and a nonempty answer. Do not manufacture an
-answer to unblock archival. The preview includes the validated amendments.
+once in the current brief's `decisions` array, with
+status `clarified` or `assigned` and a nonempty answer. Never invent an
+answer. The preview includes the validated amendments.
 These records explain historical changes; they do not prove a fresh review, so
 archival does not require one report matching today's brief.
 
@@ -124,7 +124,7 @@ Under an owner-authorized resolution, use this separate archive-only override:
 2. Preserve all original reports and receipts. Commit current queue/spec files.
    Their accepted normalized bytes must also exist in reachable Git history.
    Brief changes still require the answered decision amendment ledger above.
-3. Write `docs/features/<slug>/archive-reconciliation.json` with the existing
+3. Write `joycraft/features/<slug>/archive-reconciliation.json` with the existing
    owner instruction, the chosen resolution, explicit limitations, and one entry
    for each changed report/input pair. An authorization already present in the
    task is enough; do not ask again just to record it. Never invent an instruction.
@@ -145,7 +145,7 @@ Under an owner-authorized resolution, use this separate archive-only override:
   "entries": [
     {
       "report": {"path": "<accepted report path>", "sha256": "<report raw SHA-256>"},
-      "path": "docs/features/<slug>/specs/.joycraft-spec-queue.json",
+      "path": "joycraft/features/<slug>/specs/.joycraft-spec-queue.json",
       "normalization": "queue-scope",
       "acceptedSha256": "<queue input hash from that report>",
       "currentSha256": "<current raw queue-file hash>",
@@ -172,7 +172,7 @@ it byte-for-byte. A renamed own spec or changed report subject
 path still fails; this override reconciles contents, not acceptance identities.
 
 ```sh
-node .joycraft/runtime/archive.mjs archive --feature <slug> --phase session-end --attestation <attestation.json> --reconciliation docs/features/<slug>/archive-reconciliation.json
+node .joycraft/runtime/archive.mjs archive --feature <slug> --phase session-end --attestation <attestation.json> --reconciliation joycraft/features/<slug>/archive-reconciliation.json
 # Inspect the preview; add --apply to perform the same reconciled plan.
 ```
 
@@ -189,8 +189,8 @@ agree. Missing/corrupt receipts, invalid reviews, unfinished work, an active hos
 or a pending completion journal cannot be overridden.
 
 The default command is read-only. `--apply` restages and rechecks all inputs,
-then atomically moves `docs/features/<slug>` to
-`docs/archive/<slug>/feature`. Code, tests, and shared receipts outside the
+then atomically moves `joycraft/features/<slug>` to
+`joycraft/archive/<slug>/feature`. Code, tests, and shared receipts outside the
 feature stay live. Reports and receipts outside the feature are copied under
 the archive record's `evidence/` directory. `archive-replay.json` maps each
 original path to its moved, copied or restored byte-identical record. Links in

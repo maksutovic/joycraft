@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
-import { resolveRetainedArtifact } from './release-preparation.mjs';
+import { releaseVersion, resolveRetainedArtifact } from './release-preparation.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -288,6 +288,13 @@ export function createNpmVerificationAdapter({ run = defaultRun, env = process.e
   };
 }
 
+/** The install record must name the candidate: an update that exits 0 and changes nothing is a failure. */
+function requireInstalled(root, version, what) {
+  let installed = 'none';
+  try { installed = JSON.parse(readFileSync(join(root, '.joycraft/installation.json'), 'utf8')).joycraft; } catch { /* no record */ }
+  if (installed !== version) throw new Error(`${what} left Joycraft ${installed} in the project, not ${version}`);
+}
+
 /** Install a retained candidate from clean and prior-version consumer projects. */
 export async function verifyConsumerInstallations({
   packageName,
@@ -303,10 +310,11 @@ export async function verifyConsumerInstallations({
   previousInitArgs = ['init', '.', '--yes'],
   // The prior release is the last published 1.x. `--migrate` and
   // `--archive-custom` let the same step also cover a 0.7 install; on a 1.x
-  // install they change nothing. The fixture holds only generated files.
-  updateArgs = ['update', '.', '--migrate', '--archive-custom', '--yes'],
+  // install they change nothing. `--major` is the yes that a major update asks
+  // for; without it the update stops. The fixture holds only generated files.
+  updateArgs = ['update', '.', '--migrate', '--archive-custom', '--yes', '--major'],
 } = {}) {
-  if (!packageName || !stableVersion(version) || !tarball || !previousTarball) throw new Error('Consumer verification requires package, candidate, and previous-version tarballs');
+  if (!packageName || !releaseVersion(version) || !tarball || !previousTarball) throw new Error('Consumer verification requires package, candidate, and previous-version tarballs');
   const base = resolve(root ?? process.cwd());
   const freshRoot = join(base, 'consumer-fresh');
   const updateRoot = join(base, 'consumer-update');
@@ -321,10 +329,12 @@ export async function verifyConsumerInstallations({
     try {
       await adapter.install({ spec: tarball, cwd: freshRoot, cacheDir: freshCache, preferOnline: true, attempt });
       await adapter.exec({ spec: tarball, command: executable, args: initArgs, cwd: freshRoot, cacheDir: freshCache, preferOnline: true });
+      requireInstalled(freshRoot, version, 'Fresh init');
       await adapter.install({ spec: previousTarball, cwd: updateRoot, cacheDir: warmCache, preferOnline: true, attempt });
       await adapter.exec({ spec: previousTarball, command: executable, args: previousInitArgs, cwd: updateRoot, cacheDir: warmCache, preferOnline: true });
       await adapter.install({ spec: tarball, cwd: updateRoot, cacheDir: warmCache, preferOnline: true, attempt });
       await adapter.exec({ spec: tarball, command: executable, args: updateArgs, cwd: updateRoot, cacheDir: warmCache, preferOnline: true });
+      requireInstalled(updateRoot, version, 'Update from the previous version');
       return { packageName, version, freshInstall: true, previousVersionUpdate: true, attempts: attempt, caches: [freshCache, warmCache] };
     } catch (error) {
       lastError = error;

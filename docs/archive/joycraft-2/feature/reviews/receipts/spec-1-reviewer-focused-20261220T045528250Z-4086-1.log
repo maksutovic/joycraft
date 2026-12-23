@@ -1,0 +1,482 @@
+TAP version 13
+1..19
+ok 1 - tests/install-v1.test.ts # time=10190.60ms {
+    1..3
+    ok 1 - spec 10: init, update and doctor report an unwired project # time=1678.46ms {
+        1..10
+        ok 1 - init on a bare project prints the findings and the sentence; AGENTS.md and CLAUDE.md bytes are unchanged # time=120.75ms
+        ok 2 - init with no entry files reports them missing and creates neither # time=122.68ms
+        ok 3 - a no-change update records the running version, so the update check stops naming an old one # time=288.83ms
+        ok 4 - update reports an unwired project, also when nothing changes # time=201.36ms
+        ok 5 - a wired project gets no sentence from init, update or doctor # time=298.62ms
+        ok 6 - doctor lists each wiring finding as advice and exits 0 when the install is sound # time=197.96ms
+        ok 7 - doctor exit code reflects only install problems, not wiring # time=127.08ms
+        ok 8 - --plan --json includes a wiring field and writes nothing # time=257.48ms
+        ok 9 - checkWiring runs the package copy, never the project copy # time=61.14ms
+        ok 10 - reports areas setup has not mapped yet as advice without unwiring the project # time=2.15ms
+    }
+    ok 2 - sl3-02: update refreshes the managed block # time=3629.53ms {
+        1..6
+        ok 1 - [AC:sl3-02-rewrite] [AC:sl3-02-backup-line] update --yes replaces the 1.9.4 block and keeps every byte outside the markers # time=458.78ms
+        ok 2 - [AC:sl3-02-rewrite] CRLF line endings stay CRLF, inside and outside the block # time=292.86ms
+        ok 3 - [AC:sl3-02-noop-update] with no payload change, update still rewrites a stale block and reports it in --json # time=285.54ms
+        ok 4 - [AC:sl3-02-no-touch] no markers, one marker, a fenced block, a current block, init and --plan leave AGENTS.md as it is # time=1578.22ms
+        ok 5 - [AC:fix-1-10-1-plan] update --plan says what update --yes then does to the block, and a current block plans no change # time=730.96ms
+        ok 6 - [AC:fix-1-10-1-guard] a project guard that every backticked page in AGENTS.md exists stays green after update from a 1.9 block # time=283.06ms
+    }
+    ok 3 - Joycraft 2.0 entry handoff # time=4648.87ms {
+        1..12
+        ok 1 - [AC:native] installs five short context-first instructions with no automatic small-job commands # time=319.97ms
+        ok 2 - [AC:upgrade] preserves the whole entry file on a duplicate open marker # time=370.45ms
+        ok 3 - [AC:upgrade] preserves the whole entry file on a duplicate close marker # time=293.68ms
+        ok 4 - [AC:upgrade] preserves the whole entry file on a duplicate pair marker # time=296.02ms
+        ok 5 - [AC:upgrade] indented end leaves uncertain ownership for manual inspection # time=646.15ms
+        ok 6 - [AC:upgrade] indented start leaves uncertain ownership for manual inspection # time=525.10ms
+        ok 7 - [AC:upgrade] trailing note leaves uncertain ownership for manual inspection # time=492.30ms
+        ok 8 - [AC:upgrade] keeps a fenced example after "    ~~~" while upgrading the real block # time=360.75ms
+        ok 9 - [AC:upgrade] keeps a fenced example after "~~~```" while upgrading the real block # time=356.43ms
+        ok 10 - [AC:upgrade] keeps a fenced example after "\\t~~~" while upgrading the real block # time=305.12ms
+        ok 11 - [AC:upgrade] keeps a fenced example after "~~" while upgrading the real block # time=291.54ms
+        ok 12 - [AC:upgrade] keeps a fenced example after "```" while upgrading the real block # time=391.20ms
+    }
+}
+ok 2 - tests/legacy-guard.test.ts # time=3035.04ms {
+    1..1
+    ok 1 - legacy-guard-retire spec 1 # time=2684.36ms {
+        1..10
+        ok 1 - fixtures are the published 0.7 bytes # time=1.42ms
+        ok 2 - [AC:detect] finds the script, the list or a settings entry; a project with none gets no question # time=310.69ms
+        ok 3 - [AC:ask-once] the question names the guard, says 1.x does not maintain it and names curl | bash; changes are flagged # time=541.42ms
+        ok 4 - [AC:no-guess] no terminal and no answer changes nothing; --yes keeps it without recording # time=613.48ms
+        ok 5 - [AC:keep] keep changes no guard file, is recorded, and is not asked again # time=331.88ms
+        ok 6 - [AC:remove] remove takes out the script, the list, its settings entry and the empty folder; the backup has the originals # time=299.12ms
+        ok 7 - [AC:remove] withoutGuard drops emptied groups and events and keeps everything else # time=0.28ms
+        ok 8 - [AC:remove] an interrupted remove is recovered byte for byte # time=129.51ms
+        ok 9 - [AC:migrate] migration asks the same question; remove is undone by rollback # time=258.42ms
+        ok 10 - [AC:migrate] migration with keep records the answer # time=197.41ms
+    }
+}
+ok 3 - tests/payload-entry-check.test.ts # time=1124.02ms {
+    1..1
+    ok 1 - shipped entry check # time=1123.80ms {
+        1..5
+        ok 1 - [AC:vendored-field-build] ships the entry check, and no file is or names now.md or entry.tidy # time=4.83ms
+        ok 2 - [AC:payload-entry-check] a clean project prints nothing and exits 0, also with --ci # time=261.53ms
+        ok 3 - [AC:payload-entry-check] a dead path in AGENTS.md fails --ci with exit 2 and one line for each finding # time=172.98ms
+        ok 4 - [AC:payload-entry-check] block prints Joycraft's lines between its markers # time=108.48ms
+        ok 5 - [AC:payload-entry-check] the exact block is clean; a block with one changed word is one advisory and --ci exits 0 # time=575.67ms
+    }
+}
+ok 4 - tests/payload-guard.test.ts # time=2091.62ms {
+    1..1
+    ok 1 - shipped payload text # time=2091.33ms {
+        1..16
+        ok 1 - [AC:vendored-field-19] ships the gate check and the gates reference # time=2.75ms
+        ok 2 - [AC:vendored-runtime-owned-steps] pins the payload and ships submit, evidence run and the queue check # time=193.87ms
+        ok 3 - [AC:vendored-open-issues] evidence run exits 1 when the command fails, writes the receipt and keeps the real exit code in command.exitCode # time=199.47ms
+        ok 4 - [AC:vendored-open-issues] hook --on refuses over an unaccepted done spec, exits 2 and writes nothing # time=120.18ms
+        ok 5 - [AC:vendored-legacy-acceptance] hook --plan asks one question about done specs with no acceptance # time=122.08ms
+        ok 6 - [AC:vendored-legacy-acceptance] accept-owner --legacy accepts done specs on a decision file, and then the gates turn on # time=384.73ms
+        ok 7 - [AC:vendored-legacy-acceptance] accept-owner --legacy refuses a spec submitted for review and writes nothing # time=145.11ms
+        ok 8 - [AC:vendored-archive-dated-folder] a dated folder with an undated queue feature archives by the feature name, and replays by either name # time=708.79ms
+        ok 9 - [AC:vendored-archive-dated-folder] queue-check reports a folder that is not named for its queue feature # time=155.76ms
+        ok 10 - [AC:spec-1-1] [AC:spec-7-1] lists every-spec files that exist, and the two groups cover exactly the payload text # time=5.65ms
+        ok 11 - [AC:spec-1-2] [AC:spec-7-2] [AC:spec-2-4] every-spec and on-demand words stay under their own caps # time=8.49ms
+        ok 12 - [AC:spec-1-3] 200 more words in the implement skill break the every-spec cap; 600 more in the test review do not # time=28.71ms
+        ok 13 - [AC:spec-1-4] the duplicate worktree and acceptance-test paragraphs are cut, and worktrees.md keeps its copy # time=3.13ms
+        ok 14 - every relative link and named reference or runtime path is shipped # time=2.93ms
+        ok 15 - describes no unshipped hook, routing or ranker part # time=8.14ms
+        ok 16 - finds a dead link, a dead named path and an unshipped term # time=0.21ms
+    }
+}
+ok 5 - tests/public-docs.test.ts # time=11.01ms {
+    1..6
+    ok 1 - README.md — 1.0 prompt-first structure # time=2.04ms {
+        1..5
+        ok 1 - opens with a paste-into-your-agent install prompt that plans first # time=1.00ms
+        ok 2 - has an upgrading-from-0.7 box near the top # time=0.20ms
+        ok 3 - says what Joycraft is and lists every host with its evidence # time=0.18ms
+        ok 4 - names no Jev, no prototype and no absolute path # time=0.36ms
+        ok 5 - links SECURITY.md # time=0.04ms
+    }
+    ok 2 - 1.0 guides # time=5.08ms {
+        1..2
+        ok 1 - every prompt plans before it applies and asks for no keys, commits or publishing # time=0.35ms
+        ok 2 - the migration guide's kept list matches the migration code # time=4.70ms
+    }
+    ok 3 - 1.0 release notes # time=1.09ms {
+        1..3
+        ok 1 - [AC:release-fields] [AC:spec-9-1] [AC:spec-8-1] [AC:spec-6-1] [AC:spec-3-1] [AC:spec-4-1] [AC:spec-7-1] the published summary belongs to this version and is one short line # time=0.23ms
+        ok 2 - [AC:release-fields] [AC:spec-9-1] [AC:spec-8-1] [AC:spec-6-1] [AC:spec-3-1] [AC:spec-4-1] [AC:spec-7-1] [AC:spec-7-2] the release descriptor, changelog entry and payload tag agree # time=0.48ms
+        ok 3 - the changelog has a Breaking section and the feedback channel exists # time=0.34ms
+    }
+    ok 4 - SECURITY.md # time=0.74ms {
+        1..5
+        ok 1 - exists at the repo root # time=0.04ms
+        ok 2 - states the execution model, how the agent is kept in bounds, and reporting # time=0.19ms
+        ok 3 - names only skills that ship # time=0.37ms
+        ok 4 - links to Claude Code documentation at the stable docs root # time=0.08ms
+        ok 5 - stays thin # time=0.05ms
+    }
+    ok 5 - intra-repo links resolve # time=1.11ms {
+        1..3
+        ok 1 - README.md relative links all point at files that exist # time=0.26ms
+        ok 2 - SECURITY.md relative links all point at files that exist # time=0.14ms
+        ok 3 - every guide and reference page links to files that exist # time=0.69ms
+    }
+    ok 6 - [AC:major] keeps the native workflow release opt-in across major updates # time=0.62ms
+}
+ok 6 - tests/runtime-cleanup-checks.test.ts # time=4975.04ms {
+    1..3
+    ok 1 - cleanup lists its own checks # time=1816.12ms {
+        1..5
+        ok 1 - [AC:spec-1-1] --checks prints one line per check, and the ids equal every check id the source can emit # time=76.59ms
+        ok 2 - [AC:spec-1-2] cleanup.md has no check table and names cleanup.mjs --checks, with fewer words # time=1.19ms
+        ok 3 - [AC:spec-1-3] missing-path filters ignored paths with one check-ignore process # time=816.69ms
+        ok 4 - [AC:spec-1-4] impact-drift asks to update the page or add a verified: line # time=805.92ms
+        ok 5 - [AC:spec-1-9] --checks lists promise with its kind # time=115.30ms
+    }
+    ok 2 - cleanup review fixes # time=1109.63ms {
+        1..3
+        ok 1 - [review-a-4] a path beyond a symlink or in a submodule does not hide the other ignored paths # time=913.80ms
+        ok 2 - [review-a-8] the header says only age-out --apply moves files # time=0.30ms
+        ok 3 - [review-a-9] cleanup.md and --checks keep the entry-check and temporal wording # time=195.46ms
+    }
+    ok 3 - entry-size counts only the project's own text # time=2048.99ms {
+        1..4
+        ok 1 - [AC:spec-4-1] leaves out Joycraft's block and the review-loop section # time=775.78ms
+        ok 2 - [AC:spec-4-2] the detail gives the own-text count and says Joycraft's sections are not counted # time=398.20ms
+        ok 3 - [AC:spec-4-3] a file with no markers, or an unclosed managed block, is counted whole # time=771.62ms
+        ok 4 - [AC:spec-4-4] entry-size stays advisory, and the check list, settings.md and cleanup.md say what it counts # time=103.30ms
+    }
+}
+ok 7 - tests/runtime-close.test.ts # time=9696.63ms {
+    1..3
+    ok 1 - close.mjs # time=4275.80ms {
+        1..9
+        ok 1 - [AC:sl2-01] archives an untracked brief in a repository with a commit, and the move is in HEAD # time=599.46ms
+        ok 2 - [AC:sl2-01] an unborn HEAD gives one commit and sets the first-commit flag # time=481.22ms
+        ok 3 - [AC:sl2-01] no Git: archives, exits 0 and says it did not commit # time=99.57ms
+        ok 4 - [AC:sl2-01] an unmarked line gives exit 2 and moves nothing; --accept closes and counts it as not checked # time=529.60ms
+        ok 5 - [AC:sl2-01] names every problem together: no look, a missing test file, an existing target # time=394.15ms
+        ok 6 - [AC:spec-2-2] accepts `Look: not needed: <why>` without --accept, and refuses it with no reason # time=662.49ms
+        ok 7 - [AC:sl2-01] a stale "not established" line outside the managed block stops the close; --accept passes it # time=734.67ms
+        ok 8 - [AC:sl2-01] a missing Git identity stops the close, even with --accept # time=144.11ms
+        ok 9 - [AC:sl2-01] no brief stops the close; notes name unstaged files and other open briefs # time=629.35ms
+    }
+    ok 2 - close.mjs runs the recorded tests (sl3-01) # time=2577.01ms {
+        1..4
+        ok 1 - [AC:sl3-01-close-green] one passing test file: exit 0 and "Tests: 1 files passed." # time=736.06ms
+        ok 2 - [AC:sl3-01-close-red] a failing test file: exit 2 names the command and status and moves nothing; --accept closes # time=968.15ms
+        ok 3 - [AC:sl3-01-close-no-command] no joycraft.yaml: exit 0 and the line says no test command is recorded # time=497.34ms
+        ok 4 - [AC:sl3-01-close-no-command] a command but no `test:` line: exit 0 and nothing runs # time=375.36ms
+    }
+    ok 3 - close.mjs in the sl1-01 fixture # time=2843.50ms {
+        1..1
+        ok 1 - [AC:sl2-01] wiring, status, cleanup and gate check report nothing new after a close # time=2843.46ms
+    }
+}
+ok 8 - tests/runtime-property-invariants.test.ts # time=324.76ms {
+    1..2
+    ok 1 - runtime regression fixes (fast-check bug hunt) # time=4.40ms {
+        1..4
+        ok 1 - parseYaml handles escaped quotes in flow lists, doubled single quotes, and __proto__ keys safely # time=1.37ms
+        ok 2 - redact scrubs Authorization headers in both raw and JSON-quoted formats # time=0.76ms
+        ok 3 - renderDocument never produces crossing inline emphasis tags # time=1.44ms
+        ok 4 - doneWhenLines and lookResult ignore fenced code blocks and stop before Look: lines # time=0.58ms
+    }
+    ok 2 - runtime property invariants (seeded) # time=320.08ms {
+        1..8
+        ok 1 - parseYaml round-trips double-quoted strings in maps and flow lists # time=14.11ms
+        ok 2 - globToRegExp escapes regex metacharacters and never treats . as wildcard # time=10.11ms
+        ok 3 - wiring.mjs managedState and proseLines ignore fenced code blocks across LF and CRLF # time=8.13ms
+        ok 4 - redact is idempotent and scrubs common secret shapes across formats # time=26.17ms
+        ok 5 - renderDocument keeps emphasis HTML balanced and escapes XSS payloads # time=5.70ms
+        ok 6 - renderArtifact safely embeds special titles and paths # time=0.87ms
+        ok 7 - doneWhenLines and lookResult hold across LF/CRLF and fence variants # time=6.69ms
+        ok 8 - queue-check acceptanceBullets and namesCommand never throw on adversarial inputs # time=248.05ms
+    }
+}
+ok 9 - tests/runtime-trust-sentence.test.ts # time=2691.36ms {
+    1..1
+    ok 1 - trust sentence in the managed block # time=2691.12ms {
+        1..4
+        ok 1 - [AC:spec-5-1] entry-check.mjs block prints the trust sentence as a block line # time=74.77ms
+        ok 2 - [AC:spec-5-2] an AGENTS.md with the previous four-line block gets a managed-block finding (changed) # time=1777.75ms
+        ok 3 - [AC:sl3-01-block-current] the block before the small-job rewrite (public-API, time limit) gets a managed-block finding # time=343.19ms
+        ok 4 - [AC:spec-5-3] this repository's AGENTS.md carries its installed release block # time=495.09ms
+    }
+}
+ok 10 - tests/runtime-update-check.test.ts # time=2809.36ms {
+    1..4
+    ok 1 - update notice # time=312.26ms {
+        1..7
+        ok 1 - [AC:sl2-04] two checks in a row with a newer stable release: one plain line, then nothing # time=67.57ms
+        ok 2 - [AC:sl2-04] a minor release is a plain line too # time=30.83ms
+        ok 3 - [AC:sl2-04] after 7 days the line prints again # time=84.69ms
+        ok 4 - [AC:sl2-04] an auto-safe patch still returns action apply, as JSON, every time # time=46.81ms
+        ok 5 - [AC:sl2-04] a migration keeps the JSON and asks # time=24.96ms
+        ok 6 - [AC:sl2-04] policy off is silent and reads nothing # time=20.89ms
+        ok 7 - [AC:sl2-04] a pinned project gets its note as one plain line, once # time=36.17ms
+    }
+    ok 2 - update check across linked worktrees # time=620.22ms {
+        1..5
+        ok 1 - [AC:spec-5-1] policy off in the main checkout silences a linked worktree with no fetch # time=171.76ms
+        ok 2 - [AC:spec-5-2] a snooze and cache from the main checkout hold in a linked worktree # time=141.25ms
+        ok 3 - [AC:spec-5-2] a snooze and cache from a linked worktree hold in the main checkout # time=157.23ms
+        ok 4 - [AC:spec-5-3] a repo with no linked worktrees keeps its settings under its own root # time=54.24ms
+        ok 5 - [AC:spec-5-3] a subfolder install with no linked worktree keeps reading its own settings # time=95.65ms
+    }
+    ok 3 - update check when only some trees have Joycraft # time=732.74ms {
+        1..3
+        ok 1 - [AC:spec-5-1] a linked worktree whose main checkout has no Joycraft leaves main clean # time=286.85ms
+        ok 2 - [AC:spec-5-1] a subfolder install shares settings with the same subfolder in the main checkout # time=222.89ms
+        ok 3 - [AC:spec-5-1] a policy saved earlier in a linked worktree is still read when main has none # time=222.94ms
+    }
+    ok 4 - settings saved earlier in a linked worktree # time=1143.83ms {
+        1..5
+        ok 1 - [AC:spec-5-1] a pin saved earlier in a linked worktree survives the snooze its own note writes # time=249.13ms
+        ok 2 - [AC:spec-5-1] that pin survives a snooze from the main checkout and a policy change, and ends on unpin # time=241.54ms
+        ok 3 - [AC:spec-5-1] policy off saved earlier in a linked worktree holds after main writes, until main sets a policy # time=181.49ms
+        ok 4 - [AC:spec-5-2] a snooze saved earlier in a linked worktree holds against an older shared snooze # time=193.29ms
+        ok 5 - [AC:spec-5-2] a long snooze of an older release saved earlier in a linked worktree does not repeat the line for a newer one # time=278.31ms
+    }
+}
+ok 11 - tests/text-ask-rule.test.ts # time=75.30ms {
+    1..1
+    ok 1 - the recorded-job ask rule matches the chat yes/no exception # time=75.05ms {
+        1..3
+        ok 1 - [AC:spec-1-1] the recorded ask line sends a choice to the decision artifact and keeps a quick yes/no in chat # time=73.92ms
+        ok 2 - [AC:spec-1-2] the references and the entry skill keep no second wording of the exception # time=0.58ms
+        ok 3 - [AC:spec-1-3] the pin tests compare against the current block, and their old blocks hold the old line # time=0.29ms
+    }
+}
+ok 12 - tests/text-dead-pointers.test.ts # time=14.88ms {
+    1..1
+    ok 1 - no text points at model or effort choices nothing records # time=14.61ms {
+        1..3
+        ok 1 - [AC:spec-3-1] entry, setup and verify drop the unrecorded model and effort reuse # time=1.48ms
+        ok 2 - [AC:spec-3-2] AGENTS.md has no Execution Profile section or markers, and no test slices on it # time=0.25ms
+        ok 3 - [AC:spec-3-3] no payload file mentions an execution profile or a recorded effort to reuse # time=12.63ms
+    }
+}
+ok 13 - tests/text-owner-gate-lines.test.ts # time=348.89ms {
+    1..1
+    ok 1 - owner gate lines # time=348.66ms {
+        1..5
+        ok 1 - [AC:spec-16-1] attended cleanup offers every gate-rule finding as one before-and-after decision, never rewriting unattended # time=0.65ms
+        ok 2 - [AC:spec-16-2] [AC:spec-28-3] setup and update show the entry-check gate-rule finding once and records the answer; cleanup.md names the check # time=347.33ms
+        ok 3 - [AC:spec-16-3] the three edited files are on-demand text, so every-spec words cannot grow # time=0.26ms
+        ok 4 - [AC:sl3-02-update-text] update.md allows only intact markers or identified loose lines and defers ambiguous repairs # time=0.10ms
+        ok 5 - [AC:fix-1-10-1-update-text] after a rewrite, update.md runs the gate, reconciles the new block with the map and tells the user # time=0.06ms
+    }
+}
+ok 14 - tests/text-restate.test.ts # time=73.87ms {
+    1..1
+    ok 1 - entry restates a long context dump before the brief # time=73.61ms {
+        1..8
+        ok 1 - [AC:spec-8-1] a long context dump is restated in chat, confirmed, then briefed # time=0.75ms
+        ok 2 - [AC:spec-8-1] the restate paragraph sits after the context-map paragraph and before the goals paragraph # time=0.14ms
+        ok 3 - [AC:spec-8-2] a short request with nothing assumed skips the restatement # time=0.09ms
+        ok 4 - [AC:spec-8-3] the confirmed restatement and corrections go into the brief context section # time=0.13ms
+        ok 5 - [AC:spec-8-4] the restatement is one plain chat turn, not a brief decision or a page # time=0.16ms
+        ok 6 - [AC:spec-8-4] only a choice between options becomes a brief decision; an optioned question still goes through the questions command # time=0.19ms
+        ok 7 - [AC:spec-8-2] an assumption that changes scope also triggers the restatement; doubt restates # time=0.15ms
+        ok 8 - [AC:spec-8-5] only recorded work needs a verbatim request # time=71.70ms
+    }
+}
+ok 15 - tests/text-small-job.test.ts # time=4838.36ms {
+    1..5
+    ok 1 - small-job rules in the opt-in template # time=2.55ms {
+        1..38
+        ok 1 - [AC:sl2-03] the Work line names both paths and its four parts # time=0.79ms
+        ok 2 - [AC:sl2-03] [AC:sl3-01-work-cap] the Work line is at most 480 words # time=0.15ms
+        ok 3 - [AC:sl2-03] [AC:sl3-01-work-line] pins: it fits one session (several goals can), every open choice has a safe default (`Assumed:` line, never ask), and has no auth, payment, deploy or data-migration change. # time=0.08ms
+        ok 4 - [AC:sl2-03] [AC:sl3-01-work-line] pins: With no Git commit, get permission for a scoped baseline first. # time=0.04ms
+        ok 5 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Write brief.md in a slug folder under `paths.features` in `joycraft.yaml` (default docs/features): # time=0.04ms
+        ok 6 - [AC:sl2-03] [AC:sl3-01-work-line] pins: the user's request word for word, then a "Done when" list with one group per goal. # time=0.04ms
+        ok 7 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Each line: a state or input, its expected result and its check (`test: <file>` or `seen: <render>`). # time=0.03ms
+        ok 8 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Write one line per thing the user asked for, in their words, and one for a missing input. # time=0.05ms
+        ok 9 - [AC:sl2-03] [AC:sl3-01-work-line] pins: The first line gives the screen's or output's one answer, also in each repeated item there, when its inputs disagree. # time=0.04ms
+        ok 10 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Every other statement there is a reason. Answers name the hours, days or items covered, with no gap. # time=0.05ms
+        ok 11 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Test an outside source through its caller, network stubbed, for a good and a failed reply. # time=0.03ms
+        ok 12 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Build no page for this brief. Build and check each line. # time=0.03ms
+        ok 13 - [AC:sl2-03] [AC:sl3-01-work-line] pins: give a fresh agent (Claude Code: agent type `joycraft-look`) only the user's words and renders (under `.joycraft/local/looks/`) of the default state and one where the first line's inputs disagree. # time=0.02ms
+        ok 14 - [AC:sl2-03] [AC:sl3-01-work-line] pins: A switch that fakes data says so on screen. # time=0.02ms
+        ok 15 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Give it no brief or code. # time=0.02ms
+        ok 16 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Ask: "Quote any two statements on this screen that disagree about the main answer, or reply OK. At most 8 lines." # time=0.03ms
+        ok 17 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Two such quotes block the close: fix, then look again once. With no separate agent # time=0.02ms
+        ok 18 - [AC:sl2-03] [AC:sl3-01-work-line] pins: With no separate agent, read the renders yourself and say it was not independent. # time=0.04ms
+        ok 19 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Close: mark each line `test: <file>`, `seen: <render>` or `not checked: <why>`, and add a `Look:` line with the result. # time=0.02ms
+        ok 20 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Update what the change makes stale, here and in the mapped page, with how to run and look at the result. # time=0.02ms
+        ok 21 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Add a trap (it cost you a retry) to the map's troubleshooting page, else make one (traps.md in `paths.context`, default docs/context) with a map row. # time=0.03ms
+        ok 22 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Put a standing instruction from the user under `\#\# Rules` in their words. # time=0.02ms
+        ok 23 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Stage your work, then run `node .joycraft/runtime/close.mjs <slug> -m "<message>"`, which runs the `test:` files, archives the brief and commits. # time=0.03ms
+        ok 24 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Final message, at most 120 words: how to run the result, each guess that changes the answer, then the line the command printed. # time=0.02ms
+        ok 25 - [AC:sl2-03] [AC:sl3-01-work-line] pins: Feature: all other work, or when the user asks for the full loop: use the `joycraft-entry` skill. # time=0.03ms
+        ok 26 - [AC:sl2-03] [AC:sl3-01-work-line] pins: A small job becomes a feature when a choice has no safe default, meets one of those changes, or fails the same check twice: keep the brief and add specs. # time=0.02ms
+        ok 27 - [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: Close in one commit # time=0.06ms
+        ok 28 - [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: one mixed state # time=0.03ms
+        ok 29 - [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: Move the brief folder to `docs/archive/<slug>/`. # time=0.02ms
+        ok 30 - [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: N of N lines checked # time=0.02ms
+        ok 31 - [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: public-API # time=0.02ms
+        ok 32 - [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: A time limit from the user means this path. # time=0.02ms
+        ok 33 - [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: with how it must feel # time=0.02ms
+        ok 34 - [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: Its other remarks are notes. # time=0.02ms
+        ok 35 - [AC:sl2-03] [AC:sl3-01-work-line] drops the old phrase: (purpose, commands, map rows) # time=0.02ms
+        ok 36 - [AC:spec-2-1] [AC:spec-2-3] [AC:spec-8-1] a job that changes no output a person reads skips the answer rules and the look # time=0.06ms
+        ok 37 - [AC:fix-1-10-1-no-fixed-paths] the block names no <slug> path and no backticked docs page # time=0.21ms
+        ok 38 - [AC:sl1-01] [AC:sl3-01-work-cap] the Work line holds no semicolon (STE fix-to-zero class) # time=0.03ms
+    }
+    ok 2 - small-job routing in the skills, setup and templates # time=1.29ms {
+        1..7
+        ok 1 - [AC:sl1-01] [AC:sl3-01-entry-text] [AC:choice] native edits skip entry and recorded jobs have a separate template # time=0.46ms
+        ok 2 - [AC:sl3-03-no-plan] [AC:sl3-03-no-page] [AC:sl3-03-words] a feature asks no setup or meta question # time=0.27ms
+        ok 3 - [AC:sl1-01] the implement skill scopes out a small job # time=0.07ms
+        ok 4 - [AC:sl1-01] kickoff step 7 routes by risk # time=0.12ms
+        ok 5 - [AC:sl2-03] the brief template gives the same first-line rule as the Work line # time=0.08ms
+        ok 6 - [AC:sl2-03] setup commits at kickoff step 5 and caps its last message # time=0.16ms
+        ok 7 - [AC:sl1-01] the project context template has How it works with a Run and look line # time=0.10ms
+    }
+    ok 3 - a queue-less brief in the runtime # time=4806.61ms {
+        1..4
+        ok 1 - [AC:sl1-01] wiring exits 0 on a fresh install that carries the new block # time=807.47ms
+        ok 2 - [AC:sl2-03] a line outside the block that names a missing page is a missing path # time=966.79ms
+        ok 3 - [AC:fix-1-10-1-entry-check] entry-check reports a page that the block names and the project lacks # time=1146.06ms
+        ok 4 - [AC:sl1-01] an open brief and a hand-closed one (no queue) add nothing to wiring, status, cleanup or gate check # time=1886.24ms
+    }
+    ok 4 - the joycraft-look agent # time=16.38ms {
+        1..4
+        ok 1 - [AC:sl1-02] has tools: Read and a model, and stays under 120 words # time=0.24ms
+        ok 2 - [AC:sl1-02] answers only the question, never reads code or specs, at most 8 lines # time=0.07ms
+        ok 3 - [AC:sl1-02] the recorded-job template names joycraft-look # time=0.03ms
+        ok 4 - [AC:sl1-02] a Claude install has the agent file; a non-Claude install does not # time=16.01ms
+    }
+    ok 5 - the offline look check (scripts/trial/look-eval.mjs) # time=11.26ms {
+        1..9
+        ok 1 - [AC:sl1-02] asks the Look question word for word and reads verdicts # time=9.00ms
+        ok 2 - [AC:sl1-02] a tier passes when most runs of each labelled screen give the label # time=0.16ms
+        ok 3 - [AC:sl2-02] labels the Q screens and the flooded render, and blocks P1 and P9 # time=0.28ms
+        ok 4 - [AC:sl2-02] wording (b) swaps one sentence and keeps the rest of the agent text # time=0.54ms
+        ok 5 - [AC:sl2-02] a crop cuts a long screen into overlapping parts about one screen tall # time=0.15ms
+        ok 6 - [AC:sl2-02] the top part starts at sips row 1, because row 0 gives the centre crop # time=0.06ms
+        ok 7 - [AC:sl2-02] each look task states the date its screen was rendered # time=0.20ms
+        ok 8 - [AC:sl2-02] the ship rules: (b) only when it passes and (a) does not; crop only when it wins and never loses # time=0.54ms
+        ok 9 - [AC:sl2-02] the second question is scored against the judge notes, as a record # time=0.28ms
+    }
+}
+ok 16 - tests/text-worker-commands.test.ts # time=426.92ms {
+    1..7
+    ok 1 - worker commands text # time=423.75ms {
+        1..2
+        ok 1 - [AC:spec-23-1] both agent files and dispatch.md name heredoc, source and cd out as forbidden and point to the printed commands # time=0.69ms
+        ok 2 - [AC:spec-23-2] attended setup sends a runner worker variable to the machine-local evidence-env.json, which evidence applies # time=422.66ms
+    }
+    ok 2 - one worker home (1.9.3) # time=0.43ms {
+        1..3
+        ok 1 - [AC:spec-2-1] parallel workers get a worktrees.mjs tree on every host and never the host isolation as well # time=0.29ms
+        ok 2 - [AC:spec-2-2] the implementer runs each command in a named worker root with one cd prefix # time=0.05ms
+        ok 3 - [AC:spec-2-3] each stage update is said once, not again after the dispatch # time=0.05ms
+    }
+    ok 3 - reviewer start text (1.9.3) # time=0.09ms {
+        1..1
+        ok 1 - [AC:spec-4-3] [AC:sl2-06c-text] the reviewer gets the start command, --help, the worker-root cd form, and the coordinator binds its agent ID at finish # time=0.07ms
+    }
+    ok 4 - field follow-up text (1.9.4) # time=0.17ms {
+        1..2
+        ok 1 - [AC:spec-3-1] the implement skill names the agent-type frontmatter, the focused rerun after an integration edit, and reopen # time=0.07ms
+        ok 2 - [AC:spec-3-2] completion, dispatch and update references describe reopen, the report path and when to update # time=0.09ms
+    }
+    ok 5 - reviewer reading (sl2-06b) # time=0.08ms {
+        1..1
+        ok 1 - [AC:sl2-06b-reading] the reviewer reads AGENTS.md, the matching map pages and the verify skill only, and skips the update check # time=0.07ms
+    }
+    ok 6 - look before submit (sl2-06d) # time=0.18ms {
+        1..1
+        ok 1 - [AC:sl2-06d-look] the implement skill runs the Look bullet before submit on a spec that changes what a user sees # time=0.17ms
+    }
+    ok 7 - reviewer checks (sl3-07) # time=1.71ms {
+        1..9
+        ok 1 - [AC:sl3-07-probe] the verify skill probes one trusted input on the real surface # time=0.06ms
+        ok 2 - [AC:sl3-07-can-fail] the verify skill reverts the change in a scratch copy and sees the test fail # time=0.03ms
+        ok 3 - [AC:sl3-07-docs] the verify skill checks changed doc lines against the code # time=0.03ms
+        ok 4 - [AC:sl3-07-reproduced] a reproduced defect blocks and is never a follow-up # time=0.05ms
+        ok 5 - [AC:sl3-07-fix-round] the verify skill reads a fix diff for new defects # time=0.03ms
+        ok 6 - [AC:sl3-07-style] green tagged tests alone pass nothing, and style is skipped # time=0.03ms
+        ok 7 - [AC:sl3-07-agent] the reviewer agent runs the four checks, blocks on reproduced defects and names no trace # time=0.06ms
+        ok 8 - [AC:sl3-07-words] the verify skill and the reviewer agent stay under their own caps # time=1.36ms
+        ok 9 - [AC:spec-7-1] dispatch.md gives the cd form with the reason the implementer agent gives # time=0.05ms
+    }
+}
+ok 17 - tests/text-worker-start.test.ts # time=1.37ms {
+    1..1
+    ok 1 - implementer start text # time=1.09ms {
+        1..2
+        ok 1 - [AC:spec-7-2] the implementer skips the update check, gets the startup command inline and reads no skill, dispatch.md or queue file # time=0.61ms
+        ok 2 - [AC:spec-7-3] [AC:spec-13-1] the shell-form, coordinator-only, test and finish rules stay # time=0.24ms
+    }
+}
+ok 18 - tests/update-open-queue.test.ts # time=1466.40ms {
+    1..1
+    ok 1 - update names unfinished feature queues # time=1232.90ms {
+        1..4
+        ok 1 - [AC:open-queue-detect] counts specs not done per feature, skips done and broken queues, and reads paths.features # time=15.48ms
+        ok 2 - [AC:plan-line-json] update --plan prints one line per open feature and --json lists openQueues # time=600.69ms
+        ok 3 - [AC:interactive-and-yes] --yes prints the line and updates; no terminal and no --yes changes nothing; init never prints it # time=615.80ms
+        ok 4 - [AC:update-reference] update.md asks once about open queues, and automatic updates wait for the queue # time=0.61ms
+    }
+}
+ok 19 - tests/v1-install.test.ts # time=7783.68ms {
+    1..4
+    ok 1 - spec 12: install and update from the payload # time=1900.73ms {
+        1..9
+        ok 1 - AC1: init installs for each stack type and doctor passes # time=816.84ms
+        ok 2 - AC2: update replaces untouched Joycraft files, backs up an edited one, and never replaces a file it did not install # time=69.95ms
+        ok 3 - AC2: init and update never change the bytes of AGENTS.md, CLAUDE.md or the user settings # time=243.96ms
+        ok 4 - AC3: the host choice is recorded and reused # time=233.90ms
+        ok 5 - AC4: without a terminal or --yes it prints the plan and exits 1; --plan --json writes nothing # time=181.58ms
+        ok 6 - AC5: the host running the CLI is detected from its environment # time=0.21ms
+        ok 7 - antigravity host alias and install layout use .agents/skills, .agents/agents, and wave-ctl.mjs without .claude/ # time=162.87ms
+        ok 8 - non-antigravity hosts omit .agents/agents, while claude,antigravity receives both layouts # time=190.55ms
+        ok 9 - renderAntigravityAgent rejects missing frontmatter and unmapped tools or models # time=0.51ms
+    }
+    ok 2 - spec 13: a 0.7 install gets a dry run # time=1614.96ms {
+        1..6
+        ok 1 - AC1–AC3: 0.7.0 is detected, nothing changes, and all three choices are named # time=261.66ms
+        ok 2 - AC1–AC3: 0.7.8 is detected, nothing changes, and all three choices are named # time=271.81ms
+        ok 3 - AC1–AC3: 0.7.10 is detected, nothing changes, and all three choices are named # time=264.27ms
+        ok 4 - AC1–AC3: 0.7.15 is detected, nothing changes, and all three choices are named # time=233.39ms
+        ok 5 - AC1–AC3: 0.7.17 is detected, nothing changes, and all three choices are named # time=268.30ms
+        ok 6 - AC1–AC3: mixed-0.7.2-0.7.17 is detected, nothing changes, and all three choices are named # time=315.42ms
+    }
+    ok 3 - spec 14: migrate from 0.7 # time=1153.03ms {
+        1..9
+        ok 1 - AC1/AC3: 0.7.0 migrates cleanly; 0.7 files are moved, never deleted # time=132.34ms
+        ok 2 - AC1/AC3: 0.7.8 migrates cleanly; 0.7 files are moved, never deleted # time=141.74ms
+        ok 3 - AC1/AC3: 0.7.10 migrates cleanly; 0.7 files are moved, never deleted # time=156.64ms
+        ok 4 - AC1/AC3: 0.7.15 migrates cleanly; 0.7 files are moved, never deleted # time=108.56ms
+        ok 5 - AC1/AC3: 0.7.17 migrates cleanly; 0.7 files are moved, never deleted # time=112.42ms
+        ok 6 - AC1/AC3: mixed-0.7.2-0.7.17 migrates cleanly; 0.7 files are moved, never deleted # time=157.68ms
+        ok 7 - AC2: a customized skill is kept or archived as chosen, never lost # time=118.65ms
+        ok 8 - AC4: 0.7 spec queues stay as read-only history, byte for byte # time=114.15ms
+        ok 9 - AC5: an interrupted migration recovers to the pre-migration tree # time=110.74ms
+    }
+    ok 4 - spec 15: rollback # time=2878.06ms {
+        1..14
+        ok 1 - AC1: migrate then roll back 0.7.0 restores the tree byte for byte # time=162.40ms
+        ok 2 - AC1: migrate then roll back 0.7.8 restores the tree byte for byte # time=210.12ms
+        ok 3 - AC1: migrate then roll back 0.7.10 restores the tree byte for byte # time=227.29ms
+        ok 4 - AC1: migrate then roll back 0.7.15 restores the tree byte for byte # time=177.17ms
+        ok 5 - AC1: migrate then roll back 0.7.17 restores the tree byte for byte # time=175.75ms
+        ok 6 - AC1: migrate then roll back mixed-0.7.2-0.7.17 restores the tree byte for byte # time=334.27ms
+        ok 7 - AC2/AC3: without --yes nothing changes; a 1.0 file edited after the migration is kept unless forced # time=260.14ms
+        ok 8 - the rollback rule for the gate hook is the one gate.mjs writes # time=88.69ms
+        ok 9 - gates on with no settings backup: rollback removes only the gate Stop hook # time=289.88ms
+        ok 10 - gates on with no settings backup and no state record: the hook is cut, other bytes stay # time=285.58ms
+        ok 11 - every module gate.mjs loads, directly or not, is in .joycraft/runtime/ # time=2.42ms
+        ok 12 - gates on, gate.mjs edited and kept: rollback still removes the hook, since its imports go # time=293.41ms
+        ok 13 - gates on with a settings backup: rollback restores the backup as before # time=234.92ms
+        ok 14 - no settings file: rollback runs without error and writes none # time=135.84ms
+    }
+}
+joycraft-evidence: {"wallMs":19273,"load":[7.50048828125,9.12353515625],"cores":14,"loaded":false,"argv":["pnpm","--silent","run","test","tests/text-small-job.test.ts","tests/text-ask-rule.test.ts","tests/text-restate.test.ts","tests/payload-entry-check.test.ts","tests/runtime-trust-sentence.test.ts","tests/install-v1.test.ts","tests/public-docs.test.ts","tests/payload-guard.test.ts","tests/text-worker-commands.test.ts","tests/legacy-guard.test.ts","tests/update-open-queue.test.ts","tests/v1-install.test.ts","tests/text-owner-gate-lines.test.ts","tests/runtime-update-check.test.ts","tests/text-dead-pointers.test.ts","tests/runtime-close.test.ts","tests/text-worker-start.test.ts","tests/runtime-cleanup-checks.test.ts","tests/runtime-property-invariants.test.ts","--reporter=tap","--no-cache","--maxWorkers=3","--minWorkers=1"],"exitCode":0,"timedOut":false,"revision":"1f68e0905cb34afc4f210f275432feeefc754355","dirty":false}

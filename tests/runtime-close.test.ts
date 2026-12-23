@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { applyInstall, planInstall } from '../src/install-v1.js';
 
 // sl2-01: close.mjs closes a small job in one command. It refuses once and names
@@ -17,12 +17,13 @@ const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd,
 const put = (file: string, body: string) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, body); };
 const runClose = (root: string, ...args: string[]) => spawnSync(process.execPath, [close, ...args, '--root', root], { cwd: root, env, encoding: 'utf8' });
 // [AC:sl3-01-close-line] the line holds the Tests segment after the look.
-const linePattern = /^Path: small job\. (\d+) of (\d+) lines checked(?: \(not checked: ([\d, ]+)\))?\. Look: (.+)\. (Tests: \d+ files passed\.|Tests failed, closed with --accept\.|Tests not run: [^.]+\.) No code review ran\. (?:Commit ([0-9a-f]{7,})\.|No Git: not committed\.) Brief: (\S+\/brief\.md)\.$/;
+const linePattern = /^Path: small job\. (\d+) of (\d+) lines checked(?: \((?:not checked: ([\d, ]+))?(?:(?:; )?test (?:not run|failed): [\d, ]+)*\))?\. Look: (.+)\. (Tests: \d+ files? passed\.|Tests failed, closed with --accept\.|Tests not run: [^.]+\.) No code review ran\. (?:Commit ([0-9a-f]{7,})\.|No Git: not committed\.) Brief: (\S+\/brief\.md)\.$/;
 const notRun = 'Tests not run: no test command is recorded.';
 const rows = (root: string) => readFileSync(join(root, '.joycraft/local/small-jobs.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line));
 
 const dirs: string[] = [home];
 afterEach(() => { for (const dir of dirs.splice(1)) rmSync(dir, { recursive: true, force: true }); });
+afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 const brief = (lines: string[], look = '- Look: OK') => `# Add a title\n\nAdd a title.\n\n## Done when\n\n${lines.map((line, index) => `${index + 1}. ${line}`).join('\n')}\n\n## Assumptions\n\n- Assumed: the title is short.\n\n${look}\n`;
 const marked = ['The page shows the title. test: tests/title.test.ts', 'The title is bold. seen: .tmp/shot.png'];
@@ -32,6 +33,8 @@ function project({ withGit = true, commit = true, identity = true } = {}) {
   dirs.push(root);
   put(join(root, 'AGENTS.md'), '# Demo\n\nPurpose: show a title.\n');
   put(join(root, 'tests/title.test.ts'), 'export {};\n');
+  // The render a `seen:` line names exists: close counts a line only with its evidence.
+  put(join(root, '.tmp/shot.png'), 'png\n');
   if (withGit) {
     git(root, 'init', '-q', '-b', 'main');
     if (identity) { git(root, 'config', 'user.name', 't'); git(root, 'config', 'user.email', 't@example.com'); }
@@ -57,17 +60,18 @@ describe('close.mjs', () => {
     expect(git(root, 'status', '--porcelain')).toBe('');
     const [line] = result.stdout.trim().split('\n');
     expect(line).toMatch(linePattern);
-    expect(line).toBe(`Path: small job. 2 of 2 lines checked. Look: OK. ${notRun} No code review ran. Commit ${git(root, 'rev-parse', '--short', 'HEAD')}. Brief: docs/archive/title/brief.md.`);
+    // No test command is recorded, so the test line is not counted as checked.
+    expect(line).toBe(`Path: small job. 1 of 2 lines checked (test not run: 1). Look: OK. ${notRun} No code review ran. Commit ${git(root, 'rev-parse', '--short', 'HEAD')}. Brief: docs/archive/title/brief.md.`);
   });
 
   it('[AC:sl2-01] an unborn HEAD gives one commit and sets the first-commit flag', () => {
     const root = project({ commit: false });
     put(join(root, 'docs/features/title/brief.md'), brief(marked));
-    git(root, 'add', 'AGENTS.md', 'tests');
+    git(root, 'add', 'AGENTS.md', 'tests', '.tmp');
     const result = runClose(root, 'title', '-m', 'feat: first');
     expect(result.status, result.stderr).toBe(0);
     expect(git(root, 'rev-list', '--count', 'HEAD')).toBe('1');
-    expect(git(root, 'ls-tree', '-r', '--name-only', 'HEAD').split('\n')).toEqual(['AGENTS.md', 'docs/archive/title/brief.md', 'tests/title.test.ts']);
+    expect(git(root, 'ls-tree', '-r', '--name-only', 'HEAD').split('\n')).toEqual(['.tmp/shot.png', 'AGENTS.md', 'docs/archive/title/brief.md', 'tests/title.test.ts']);
     expect(rows(root).at(-1)).toMatchObject({ event: 'closed', slug: 'title', firstCommit: true, commit: git(root, 'rev-parse', '--short', 'HEAD') });
   });
 
@@ -76,7 +80,7 @@ describe('close.mjs', () => {
     put(join(root, 'docs/features/title/brief.md'), brief(marked));
     const result = runClose(root, 'title', '-m', 'feat: add a title');
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout.trim()).toBe(`Path: small job. 2 of 2 lines checked. Look: OK. ${notRun} No code review ran. No Git: not committed. Brief: docs/archive/title/brief.md.`);
+    expect(result.stdout.trim()).toBe(`Path: small job. 1 of 2 lines checked (test not run: 1). Look: OK. ${notRun} No code review ran. No Git: not committed. Brief: docs/archive/title/brief.md.`);
     expect(existsSync(join(root, 'docs/archive/title/brief.md'))).toBe(true);
     expect(existsSync(join(root, 'docs/features/title'))).toBe(false);
     expect(rows(root).at(-1)).toMatchObject({ commit: null, firstCommit: false });
@@ -98,10 +102,11 @@ describe('close.mjs', () => {
     expect(accepted.status, accepted.stderr).toBe(0);
     const [line, ...notes] = accepted.stdout.trim().split('\n');
     const match = linePattern.exec(line);
-    expect(match?.slice(1, 4)).toEqual(['2', '4', '3, 4']);
+    expect(match?.slice(1, 4)).toEqual(['1', '4', '3, 4']);
+    expect(line).toContain('(not checked: 3, 4; test not run: 1)');
     expect(notes).toContain('Note: --accept closed past 1 problem.');
     // The jsonl row holds the same counts as the printed line.
-    expect(rows(root).at(-1)).toMatchObject({ event: 'closed', slug: 'title', lines: 4, checked: 2, notChecked: 2, notCheckedLines: [3, 4], look: 'OK', refused: 1, accepted: true, firstCommit: false, commit: match?.[6] });
+    expect(rows(root).at(-1)).toMatchObject({ event: 'closed', slug: 'title', lines: 4, checked: 1, notChecked: 2, notCheckedLines: [3, 4], testNotRunLines: [1], look: 'OK', refused: 1, accepted: true, firstCommit: false, commit: match?.[6] });
     expect(typeof rows(root).at(-1).briefCreated).toBe('string');
   });
 
@@ -161,14 +166,14 @@ describe('close.mjs', () => {
     const root = project();
     const none = runClose(root, 'title', '-m', 'feat: x', '--accept');
     expect(none.status).toBe(2);
-    expect(none.stderr).toContain('There is no brief at docs/features/title/brief.md.');
+    expect(none.stderr).toContain('There is no brief at joycraft/features/title/brief.md.');
     put(join(root, 'docs/features/title/brief.md'), brief(marked));
     put(join(root, 'docs/features/other/brief.md'), brief(marked));
     put(join(root, 'scratch.txt'), 'x\n');
     const result = runClose(root, 'title', '-m', 'feat: x');
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout.trim().split('\n').slice(1)).toEqual([
-      'Note: 2 files are not staged and not in this commit.',
+      'Note: 2 files are not staged and not in this commit. New: docs/features/other/brief.md, scratch.txt. If this job made one, commit it too.',
       'Note: other open briefs: docs/features/other/brief.md.',
     ]);
   });
@@ -179,23 +184,36 @@ describe('close.mjs runs the recorded tests (sl3-01)', () => {
   const pass = "import test from 'node:test';\ntest('ok', () => {});\n";
   const fail = "import test from 'node:test';\nimport assert from 'node:assert';\ntest('red', () => { assert.equal(1, 2); });\n";
 
-  it('[AC:sl3-01-close-green] one passing test file: exit 0 and "Tests: 1 files passed."', () => {
+  it('[AC:sl3-01-close-green] one passing test file: exit 0 and "Tests: 1 file passed."', () => {
     const root = project();
     focused(root);
     put(join(root, 'tests/ok.test.mjs'), pass);
+    git(root, 'add', 'tests/ok.test.mjs');
     put(join(root, 'docs/features/title/brief.md'), brief(['The page shows the title. test: tests/ok.test.mjs', 'The title is bold. seen: .tmp/shot.png', 'Twice. test: tests/ok.test.mjs']));
     const result = runClose(root, 'title', '-m', 'feat: x');
     expect(result.status, result.stderr).toBe(0);
     const [line] = result.stdout.trim().split('\n');
     expect(line).toMatch(linePattern);
-    expect(line).toContain('Look: OK. Tests: 1 files passed. No code review ran.');
+    expect(line).toContain('3 of 3 lines checked. Look: OK. Tests: 1 file passed. No code review ran.');
     expect(rows(root).at(-1)).toMatchObject({ event: 'closed', tests: 'passed', testFiles: 1 });
+  });
+
+  it('[AC:2.0-hook-env] keeps the Git variables of a hook away from the focused tests', () => {
+    const root = project();
+    focused(root);
+    put(join(root, 'tests/env.test.mjs'), "import test from 'node:test';\nimport assert from 'node:assert';\ntest('env', () => { assert.equal(process.env.GIT_DIR, undefined); });\n");
+    git(root, 'add', 'tests/env.test.mjs');
+    put(join(root, 'docs/features/title/brief.md'), brief(['The page shows the title. test: tests/env.test.mjs']));
+    const result = spawnSync(process.execPath, [close, 'title', '-m', 'feat: x', '--root', root], { cwd: root, env: { ...env, GIT_DIR: join(root, '.git') }, encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('Tests: 1 file passed.');
   });
 
   it('[AC:sl3-01-close-red] a failing test file: exit 2 names the command and status and moves nothing; --accept closes', () => {
     const root = project();
     focused(root);
     put(join(root, 'tests/bad.test.mjs'), fail);
+    git(root, 'add', 'tests/bad.test.mjs');
     put(join(root, 'docs/features/title/brief.md'), brief(['The page shows the title. test: tests/bad.test.mjs']));
     const refused = runClose(root, 'title', '-m', 'feat: x');
     expect(refused.status).toBe(2);
@@ -210,6 +228,7 @@ describe('close.mjs runs the recorded tests (sl3-01)', () => {
     const [line] = accepted.stdout.trim().split('\n');
     expect(line).toMatch(linePattern);
     expect(line).toContain('Tests failed, closed with --accept.');
+    expect(line).toContain('0 of 1 lines checked (test failed: 1).');
     expect(rows(root).at(-1)).toMatchObject({ event: 'closed', tests: 'failed', testFiles: 1, accepted: true });
   });
 
@@ -229,7 +248,7 @@ describe('close.mjs runs the recorded tests (sl3-01)', () => {
     const result = runClose(root, 'title', '-m', 'feat: x');
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout.trim().split('\n')[0]).toMatch(linePattern);
-    expect(result.stdout).toContain('Tests not run: no line names a test file.');
+    expect(result.stdout).toContain('Tests not run: this command runs only test files that a "Done when" line names.');
   });
 });
 

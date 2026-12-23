@@ -1,0 +1,80 @@
+import {execFileSync,spawnSync} from 'node:child_process';
+import {cpSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,writeFileSync} from 'node:fs';
+import {dirname,join} from 'node:path';
+import assert from 'node:assert/strict';
+const root=realpathSync(mkdtempSync(join(import.meta.dirname,'checks-')));
+const write=(path,bytes)=>{mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),bytes)};
+const read=path=>readFileSync(join(root,path),'utf8');
+const git=(...argv)=>execFileSync('git',['-c','user.name=Fixture','-c','user.email=fixture@example.com',...argv],{cwd:root,stdio:'ignore'});
+git('init','-q','-b','main');
+execFileSync('node',['dist/cli.js','init',root,'--yes','--harness','codex'],{stdio:'pipe'});
+const f='docs/features/bounded', q=f+'/specs/.joycraft-spec-queue.json', spec=f+'/specs/01-rule.md', report=f+'/specs/review-1.report.json';
+const args=['--queue',q,'--spec','1'];
+const run=(tool,...argv)=>spawnSync('node',['.joycraft/runtime/'+tool+'.mjs',...argv],{cwd:root,encoding:'utf8',timeout:120000});
+const raw=(title,r)=>{console.log(title, 'exit',r.status);process.stdout.write(r.stdout); process.stderr.write(r.stderr); return r;};
+const statement='∀ n : Nat, twice n = n + n';
+const good='def twice (n : Nat) := 2 * n\ntheorem twiceWorks : '+statement+' := by\n  intro n\n  exact Nat.two_mul n\n';
+const goodApp='export function twice(n) {return 2*n}\n';
+const appCheck="import {twice} from './app.mjs';import assert from 'node:assert/strict';let count=0;for(const n of [0,9]) {assert.equal(twice(n), n+n);count++} console.log('joycraft-count: '+JSON.stringify({id:'twice',executions:count}))\n";
+const proof={file:'Twice.lean',theorem:'twiceWorks',statement,implementation:'app.mjs',bridge:['node','app.test.mjs']};
+const criterion={id:'twice',minExecutions:2,requiredKinds:['structural','runtime'],requirement:{path:spec,anchor:'acceptance'},proof};
+const inputs=[[spec,'requirement'],[f+'/brief.md','requirement'],['Twice.lean','fixture'],['app.mjs','code'],['app.test.mjs','check']].map(([path,kind])=>({path,kind}));
+const save=()=>write(q,JSON.stringify({schemaVersion:1,feature:'bounded',specs:[{id:1,file:'01-rule.md',depends_on:[],status:'in-review',mode:'batch',verification:{criteria:[criterion],inputs}}]}));
+write('.gitignore','.joycraft/local/\n');
+write(f+'/brief.md','# Double a natural number\n');
+write(spec,'---\nid: 1\nstatus: in-review\n---\n# Double\n\n## acceptance\n\n- Double returns twice the input. Check: app.test.mjs\n');
+write('Twice.lean',good);
+write('app.mjs',goodApp);
+write('app.test.mjs',appCheck);
+save();git('add','.');git('commit','-qm','synthetic fixture');
+let i=0;
+const prefix=()=>f+'/reviews/receipts/r'+(++i);
+const prove=(title,expected)=>{const path=prefix();const o=raw(title,run('proof','run',...args,'--criterion','twice','--receipt',path));console.log(read(path+'-lean.log'));if (expected!==undefined) assert.equal(o.status,expected);return o.status===0 ? JSON.parse(o.stdout).observations : null;};
+const send=(title,...rows)=>{
+  const s=JSON.parse(run('completion','snapshot',...args,'--out','.joycraft/local/s'+(++i)+'.json').stdout);
+  const flows=rows.map((observations,j)=>({id:'flow'+j,subjectIdentity:s.identity,criteria:['twice'],representativeInput:'zero and nine',expected:'zero and eighteen',limits:['natural numbers'],observations}));
+  write(report,JSON.stringify({schemaVersion:1,subject:s,implementerSessionId:'synthetic-builder',reviewer:{sessionId:'synthetic-checker',scopeReviewed:true,independent:true},verdict:'PASS',unresolved:[],createdAt:new Date().toISOString(),flows}));
+  return raw(title,run('dispatch-preflight','check-report','--worker-root',root,...args,'--report',report)).status;
+};
+if(process.argv[2]==='dispatch') {
+ for(const selected of [false,true]) {
+   if(selected) criterion.proof=proof;else delete criterion.proof;save();
+   for(const role of ['implementer','reviewer']){
+    const file='.joycraft/local/packets/'+role+'-'+selected+'.json';
+    const o=run('dispatch-start',...args,'--role',role,'--implementer-session','builder','--native-session',role==='reviewer'?'review':'builder','--out',file,'--worker-root',root,'--expected-manifest',join(root,'.joycraft/installation.json'),'--capabilities','filesystem:read,filesystem:write-report,agent:separate-context');
+    assert.equal(o.status,0,o.stderr);
+    const output=JSON.parse(o.stdout), packet=JSON.parse(read(file)); console.log('selected',selected,'role',role,'exit',o.status,'startup',output.commands.proofs,'packet',packet.commands?.proofs,'packet has proof.mjs command',read(file).includes('proof.mjs run'));
+   }
+ }
+} else if(process.argv[2]==='pair') {
+ const a=prove('First',0),b=prove('Second',0);
+ assert.equal(send('complete attempt',a),0);
+ assert.notEqual(send('missing bridge',a.slice(0,1)),0);
+ assert.notEqual(send('mixed attempts',[a[0],b[1]]),0);
+ const mixed=send('mixed attempts across duplicate observations',[a[0],a[0]],[b[1],b[1]]);
+ if(mixed===0)process.exitCode=1;
+} else if(process.argv[2]==='counts') {
+ for (const conflict of ['{"id":"twice","executions":0,"executions":2}','{"id":"fallback","id":"twice","executions":2}']) {
+   write('app.test.mjs',appCheck.slice(0,appCheck.indexOf('console.log'))+"console.log('joycraft-count: "+conflict+"')\n");
+   console.log('bridge emits',conflict);
+   const observations=prove('contradictory measurement');
+   if(observations && send('submit contradictory measurement',observations)===0)process.exitCode=1;
+ }
+} else if(process.argv[2]==='repair') {
+ write('Twice.lean',good.split('\n')[0]+'\ntheorem twiceWorks : True := trivial\n');
+ prove('Wrong theorem',1);
+ write('Twice.lean',good);
+ write('app.mjs',goodApp.replace('2*n','n'));
+ prove('Defective implementation',1);
+ write('app.mjs',goodApp);
+ const a=prove('Corrected implementation',0);
+ console.log(read(a[1].receipts[0].path));
+ assert.equal(send('current pair',a),0);
+ write('app.mjs',goodApp+'\n');
+ assert.notEqual(send('stale application',a),0);
+ write('app.mjs',goodApp);
+ write('Twice.lean',good+'\n');
+ assert.notEqual(send('stale theorem',a),0);
+} else throw Error('expected case');
+
+joycraft-evidence: {"wallMs":62,"load":[60.78564453125,60.78564453125],"cores":14,"loaded":true,"argv":["node","-e","process.stdout.write(require('node:fs').readFileSync('.joycraft/local/inspect-proof-01a29205/probe.mjs'))"],"exitCode":0,"timedOut":false,"revision":"b48f3d5f61b5709fb125ca91dd04d00bbb801d56","dirty":true}

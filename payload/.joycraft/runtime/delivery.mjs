@@ -1,3 +1,4 @@
+import { isMainModule, projectEnv } from './main.mjs';
 /**
  * A deliberately small, optional last-mile delivery guard.  It observes a
  * committed Git snapshot; it does not review code, authorize a remote, or
@@ -5,7 +6,7 @@
  */
 import { createHash } from 'node:crypto';
 import { realpathSync } from 'node:fs';
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, lstat, readFile, readlink, rm, stat, writeFile } from 'node:fs/promises';
 import { hostname } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep, win32 } from 'node:path';
 import { spawn } from 'node:child_process';
@@ -52,10 +53,13 @@ async function mergeState(root) {
   try { await stat(join(absoluteGitDir, 'rebase-apply')); throw new Error('unfinished-git-operation'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
 }
 
+// TypeScript and VS Code allow comments in these files.
+const commented = /(?:^|\/)(?:[tj]sconfig[^/]*|\.vscode\/[^/]+)\.json$/;
+
 async function committedJson(root, base, head) {
   const names = (await git(root, ['diff', '--name-only', '-z', '--diff-filter=ACMRT', base, head])).toString('utf8').split('\0').filter(Boolean);
   const checked = [];
-  for (const path of names.filter(name => name.endsWith('.json') || name.endsWith('.jsonl'))) {
+  for (const path of names.filter(name => /\.jsonl?$/.test(name) && !commented.test(name))) {
     lineJson(await git(root, ['show', `${head}:${path}`]), path); checked.push(path);
   }
   return checked;
@@ -64,7 +68,11 @@ async function committedJson(root, base, head) {
 async function trackedManifest(root) {
   const paths = (await git(root, ['ls-files', '-z'])).toString('utf8').split('\0').filter(Boolean);
   const entries = [];
-  for (const path of paths) entries.push([path, digest(await readFile(join(root, path)))]);
+  for (const path of paths) {
+    // A link counts by its own text, also when it leads nowhere. The index tree already holds a submodule's commit.
+    const info = await lstat(join(root, path));
+    entries.push([path, info.isSymbolicLink() ? `link ${await readlink(join(root, path))}` : info.isDirectory() ? 'submodule' : digest(await readFile(join(root, path)))]);
+  }
   return digest(JSON.stringify(entries));
 }
 
@@ -78,7 +86,8 @@ async function stableState(root) {
 
 async function introducedConflictMarkers(root, base, head) {
   const diff = (await git(root, ['diff', '--no-color', '--unified=0', base, head])).toString('utf8');
-  return diff.split('\n').some(line => /^\+(?:<{7,}|={7,}|>{7,}|\|{7,})(?:\s|$)/.test(line));
+  // A line of `=` alone is a Markdown heading or a test log; a real conflict has the other markers too.
+  return diff.split('\n').some(line => /^\+(?:<{7,}|>{7,}|\|{7,})(?:\s|$)/.test(line));
 }
 
 /** Check the committed range only. Returns paths and immutable SHA evidence, never file contents. */
@@ -100,7 +109,7 @@ function streamReceipt(stream) {
 async function invoke(argv, root) {
   assertion(Array.isArray(argv) && argv.length && argv.every(value => typeof value === 'string' && value), 'verifier-required');
   return new Promise((resolveRun, reject) => {
-    const child = spawn(argv[0], argv.slice(1), { cwd: root, shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(argv[0], argv.slice(1), { cwd: root, env: projectEnv(), shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
     // Drain without retaining potentially private verifier output. Close fires
     // after the pipe closes, so the receipts include all observed bytes.
     const stdout = streamReceipt(child.stdout); const stderr = streamReceipt(child.stderr);
@@ -160,14 +169,17 @@ async function docsOnlySince(root, revision, head) {
   if (unsafe(docs)) return false;
   const records = [paths.features, paths.archive].filter(folder => !unsafe(folder));
   // --raw -z gives ":<old mode> <new mode> <old blob> <new blob> <status>\0<path>\0" per change.
+  // The paths are from the top of the repository, which can be above the project.
+  const prefix = await gitText(root, ['rev-parse', '--show-prefix']);
   const fields = (await git(root, ['diff', '--raw', '--no-renames', '-z', revision, head, '--'])).toString('utf8').split('\0');
   const changes = [];
   for (let index = 0; index + 1 < fields.length; index += 2) {
     if (!fields[index].startsWith(':')) return false;
     const [oldMode, newMode] = fields[index].slice(1).split(' ');
-    changes.push({ modes: [oldMode, newMode], path: fields[index + 1] });
+    changes.push({ modes: [oldMode, newMode], path: fields[index + 1].startsWith(prefix) ? fields[index + 1].slice(prefix.length) : null });
   }
   return changes.every(({ modes, path }) => {
+    if (path === null) return false;
     if (!modes.every(mode => mode === '000000' || mode === '100644' || mode === '100755')) return false;
     if (!path.startsWith(`${docs}/`)) return false;
     if (manifest.test(path.split('/').at(-1))) return false;
@@ -179,14 +191,15 @@ async function docsOnlySince(root, revision, head) {
  * clean tree at this HEAD, or at an ancestor of HEAD when every path changed since is a docs record (see docsOnlySince). */
 async function checkGateReceipt(root, gate, receipt, head) {
   assertion(typeof receipt === 'string' && receipt, 'gate-receipt-required');
-  const { readFooter } = await import('./evidence.mjs');
+  const { receiptFooter } = await import('./evidence.mjs');
   let file; try { file = realpathSync(resolve(root, receipt)); } catch { throw new Error('gate-receipt-required'); }
   const inside = relative(realpathSync(root), file);
   assertion(inside !== '' && inside !== '..' && !inside.startsWith(`..${sep}`) && !isAbsolute(inside), 'gate-receipt-outside-project');
   let bytes; try { bytes = await readFile(file); } catch { throw new Error('gate-receipt-required'); }
-  const footer = readFooter(file);
+  const footer = receiptFooter(bytes);
   assertion(footer && runsGate(footer.argv, gate, root), 'gate-receipt-not-gate');
-  assertion(footer.exitCode === 0, 'gate-receipt-red');
+  assertion(footer.exitCode === 0 && footer.timedOut === false, 'gate-receipt-red');
+  assertion(footer.patch === undefined, 'gate-receipt-patched');
   assertion(footer.dirty === false && (footer.revision === head || await docsOnlySince(root, footer.revision, head)), 'gate-receipt-stale');
   return { path: receipt, sha256: digest(bytes), revision: footer.revision };
 }
@@ -257,4 +270,4 @@ async function cli(argv) {
   if (command === 'push' && flags['--remote'] && flags['--branch']) return deliver({ root: flags['--root'], base: flags['--base'], remote: flags['--remote'], branch: flags['--branch'], verifier, gateReceipt: flags['--gate-receipt'] });
   usage();
 }
-if (import.meta.url === new URL(process.argv[1], 'file:').href) cli(process.argv.slice(2)).then(result => process.stdout.write(`${JSON.stringify(result)}\n`)).catch(error => { process.stderr.write(`${error.message}\n`); process.exitCode = 1; });
+if (isMainModule(import.meta.url)) cli(process.argv.slice(2)).then(result => process.stdout.write(`${JSON.stringify(result)}\n`)).catch(error => { process.stderr.write(`${error.message}\n`); process.exitCode = 1; });

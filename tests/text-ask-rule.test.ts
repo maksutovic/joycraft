@@ -9,8 +9,8 @@ const payload = join(repo, 'payload');
 const flat = (file: string) => readFileSync(join(payload, file), 'utf8').replace(/\s+/g, ' ');
 const block = () => execFileSync(process.execPath, [join(payload, '.joycraft/runtime/entry-check.mjs'), 'block'], { encoding: 'utf8' });
 const askLine = () => {
-  const line = block().split('\n').find((item) => item.startsWith('- Ask a person'));
-  expect(line, 'the managed block has an ask line').toBeDefined();
+  const line = readFileSync(join(payload, '.joycraft/templates/recorded-job.md'), 'utf8').split('\n').find((item) => item.startsWith('- Ask a person'));
+  expect(line, 'the opt-in job has an ask line').toBeDefined();
   return line!;
 };
 
@@ -19,13 +19,16 @@ const EXCEPTION = 'Plain chat with no decision is only for one quick yes/no or a
 const OLD = 'answer or approve anything only through';
 const PAGE_RULE = 'Every page that shows a person a document, a question or a decision comes from that engine: never write your own HTML page for one. Show every other document a person must read (a plan, spec set, report or review) as an engine page (`--doc`), never only as Markdown in chat, where the person works (see `.joycraft/references/artifacts.md#showing-a-page`), and say where it is.';
 
-describe('the always-loaded ask rule matches the chat yes/no exception', () => {
-  it('[AC:spec-1-1] the managed ask line sends a choice to the decision artifact and keeps a quick yes/no in chat', () => {
+describe('the recorded-job ask rule matches the chat yes/no exception', () => {
+  it('[AC:spec-1-1] the recorded ask line sends a choice to the decision artifact and keeps a quick yes/no in chat', () => {
     const line = askLine();
     expect(line).toContain("Ask a person to choose between options only through Joycraft's decision artifact");
     expect(line).toContain(EXCEPTION);
     expect(line).not.toContain(OLD);
     expect(line).toContain(PAGE_RULE);
+    expect(block()).not.toMatch(/Ask a person|--doc/);
+    expect(flat('.agents/skills/joycraft-entry/SKILL.md')).toContain(EXCEPTION);
+    expect(flat('.agents/skills/joycraft-entry/SKILL.md')).toContain('documents with `--doc`');
     expect(flat('.joycraft/runtime/wiring.mjs')).not.toContain(OLD);
   });
 

@@ -1,0 +1,17 @@
+function attempt(label,script,count,ok,minimum=true){
+ select(false,minimum);put('grow.test.mjs',script);
+ const receipt=folder+'/reviews/receipts/test-'+(++seq)+'.log';
+ const capture=run('evidence','run','--receipt',receipt,'--','node','grow.test.mjs');
+ assert.equal(log(label+' capture',capture),0);
+ const {command,receipts}=JSON.parse(capture.stdout);
+ console.log('Captured test output',read(receipt).split('joycraft-evidence:')[0]);
+ send(label,ok,[{kind:'runtime',method:'test',result:'PASS',actual:'The exercise in this case ran.',command,receipts,...(count===undefined?{}:{executions:count})}]);
+}
+attempt('uncounted control',bridge,undefined,true,false);
+attempt('missing count',bridge,3,false);
+attempt('only offline',check.replaceAll('growth','offline'),3,false);
+attempt('conflicting measurements',check+'console.log(' + JSON.stringify('joycraft-count: {"id":"growth","executions":0}')+');\n',3,false);
+attempt('overstated measurement',check,4,false);
+attempt('matching count',check,3,true);
+rmSync(root,{recursive:true,force:true});
+joycraft-evidence: {"wallMs":74,"load":[73.96142578125,73.96142578125],"cores":14,"loaded":true,"argv":["tail","-n","+54",".joycraft/local/verify-proof-01a2920c/live.mjs"],"exitCode":0,"timedOut":false,"revision":"40fbe6ba72c226807a4afd2c911f15387f88b9ab","dirty":true}

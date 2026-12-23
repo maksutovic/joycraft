@@ -39,6 +39,8 @@ function fixtureTarball(root: string, version: string, failOnUpdate = false): st
     "fs.mkdirSync(root, { recursive: true });",
     "if (command === 'init' && !args.includes('--yes')) { console.log('Nothing changed. Re-run with --yes to apply.'); process.exit(1); }",
     "fs.appendFileSync(path.join(root, 'consumer-trace.jsonl'), JSON.stringify({ command, version }) + '\\n');",
+    "fs.mkdirSync(path.join(root, '.joycraft'), { recursive: true });",
+    "fs.writeFileSync(path.join(root, '.joycraft/installation.json'), JSON.stringify({ joycraft: version }));",
     `if (${failOnUpdate} && command === 'update') throw new Error('fixture updater failed');`,
   ].join('\n'));
   const records: Buffer[] = [];

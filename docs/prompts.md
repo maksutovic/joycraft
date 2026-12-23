@@ -10,10 +10,11 @@ yourself. Your agent runs them.
 
 ```text
 Install Joycraft in this project.
-1. Run `npx joycraft@latest init . --plan --json`. Show me the files it will add in a short table. Do not change anything yet.
-2. Ask me which coding agents I use in this project (default: you). Then run
-   `npx joycraft@latest init . --harness <agents> --yes`.
+1. Ask me which coding agents I use in this project (default: you). Then run
+   `npx joycraft@latest init . --harness <agents> --plan --json`. Show me the files and
+   settings it will add in a short table. Do not change anything yet.
    If it finds Joycraft 0.7, stop and show me its migration plan.
+2. On my yes, run the same command with `--yes` in place of `--plan --json`.
 3. Use the joycraft-entry skill to set up Joycraft's context map. Read the project's
    docs, interview me about what the repo cannot tell you, then show me the
    AGENTS.md and CLAUDE.md changes on a page before you write them. If the project
@@ -28,7 +29,7 @@ Do not commit, publish, or ask me for API keys.
 ## Upgrade from 0.7
 
 ```text
-Upgrade this project from Joycraft 0.7 to 1.0. Go one step at a time.
+Upgrade this project from Joycraft 0.7 to the latest version. Go one step at a time.
 1. Run `git status`. If there are uncommitted changes, tell me and stop, so I can
    commit them first.
 2. Run `npx joycraft@latest update .`. On a 0.7 project this changes nothing. It shows
@@ -36,7 +37,8 @@ Upgrade this project from Joycraft 0.7 to 1.0. Go one step at a time.
    Joycraft files I changed, and what stays.
 3. If I changed any Joycraft files, ask me one question: keep them in place, or
    archive them? Archived files are moved to a backup folder, not deleted.
-4. Wait until I say go. Then run
+4. Tell me that this move is one way: the old files stay in a backup folder, but no
+   command goes back to 0.7. Wait until I say go. Then run
    `npx joycraft@latest update . --migrate --keep-custom --yes` if I chose keep, or
    `npx joycraft@latest update . --migrate --archive-custom --yes` if I chose archive
    or changed no files.
@@ -44,7 +46,7 @@ Upgrade this project from Joycraft 0.7 to 1.0. Go one step at a time.
 6. Run `node .joycraft/runtime/review-tools.mjs plan --root .`. Tell me which tools
    you need to check your own work, which ones I have, and which ones are missing.
    Ask me before you install anything.
-7. Tell me that `npx joycraft@latest rollback --yes` undoes the upgrade.
+7. Tell me where the backup folder is.
 Do not commit, publish, or ask me for API keys.
 ```
 
@@ -52,28 +54,49 @@ Do not commit, publish, or ask me for API keys.
 
 ```text
 Keep this project on Joycraft 0.7. Update it to the newest 0.7 release only
-(`npx joycraft@0.7.17 update`), show me what changed, and do not migrate to 1.0.
-Do not commit, publish, or ask me for API keys.
-```
-
-## Undo the 1.0 upgrade
-
-```text
-Undo this project's upgrade to Joycraft 1.0. Run `npx joycraft@latest rollback` and
-show me what it will put back. Wait until I say go, then run it again with `--yes`.
+(`npx joycraft@0.7.17 update`), show me what changed, and do not migrate past 0.7.
 Do not commit, publish, or ask me for API keys.
 ```
 
 ## Update
 
 ```text
-Check for a Joycraft update. If there is one, run
+Check for a Joycraft update. If this project runs a Joycraft beta, use the
+joycraft-beta skill and not the next command. If there is an update, run
 `npx joycraft@latest update . --plan --json`, show me what changes, and update on my yes.
 Do not commit, publish, or ask me for API keys.
 ```
 
 To stop or change the daily update check, say "Turn off Joycraft update checks",
 "Update Joycraft patches automatically" or "Stay on this Joycraft version".
+
+## Try the beta
+
+A beta is a version that is not final yet. It installs like any other version, keeps a
+note of each problem on your computer, and goes back when you say so.
+
+```text
+Put this project on the Joycraft beta.
+1. Run `git status`. If there are uncommitted changes, tell me and stop.
+2. Run `npm view joycraft dist-tags`. If there is no `beta`, or `latest` is newer than
+   it, say so and stop. Then run `npx joycraft@beta update . --plan` (`init` in place of
+   `update` in a project without Joycraft) and show me what changes.
+3. On my yes, run the command that the plan names, and `npx joycraft@beta doctor .`.
+Do not commit, publish, or ask me for API keys.
+```
+
+After that, use these words, and not the prompts on this page that name
+`joycraft@latest`: until the final release, that is the older version.
+
+- "Update Joycraft." The agent installs the newest beta, or the final release.
+- "Joycraft problem: it stopped on a docs edit." The agent writes a note.
+- "Show my Joycraft betas." Every beta project on this computer: version, notes and
+  whether a newer one is available.
+- "Make a Joycraft beta report." All notes of all these projects in one text. Nothing is
+  sent; you decide where it goes.
+- "Leave the Joycraft beta." The agent shows a plan and, on your yes, puts back the
+  version you had. A project that had no Joycraft, or 0.7, gets the stable version. Your
+  code, briefs, archive, context pages and notes stay.
 
 ## Check the install
 
@@ -91,9 +114,9 @@ Joycraft works with no settings. Say what you want and the agent edits
 
 ```text
 Change these Joycraft settings, and show me the change before you write it:
-- Keep Joycraft's briefs and specs in working/features, and finished features in working/archive.
+- Keep Joycraft's briefs and specs in joycraft/working/features, and finished features in joycraft/working/archive. (If our Joycraft pages are in docs/, use docs/working/ in both.)
 - Whenever a feature is archived, run our wiki sync script.
-- The page docs/context/auction-rules.md describes src/auction. Flag it when that code changes.
+- The page joycraft/context/auction-rules.md describes src/auction. Flag it when that code changes.
 - On Antigravity, escalate reviews on src/payments/** to deep review (or always use deep reviews).
 Do not commit, publish, or ask me for API keys.
 ```
@@ -132,8 +155,7 @@ Do not commit, publish, or ask me for API keys.
 The agent asks its questions before the queue starts. While you are away, work
 stops only for an answer that must come from you or for a broken project. A broken
 tool that the agent cannot repair holds its spec, not the queue. A case
-that a spec does not decide becomes a follow-up question with the assumption the
-reviewer made. See
+that a spec does not decide becomes a follow-up with the assumption the reviewer made. See
 [Running a queue while you are away](../README.md#running-a-queue-while-you-are-away).
 
 ```text
@@ -167,6 +189,17 @@ accepted review.
 ```text
 Run Joycraft's gate check with `node .joycraft/runtime/gate.mjs check` and show me
 what it names. Change nothing yet. For each spec it names, tell me what you recommend.
+Do not commit, publish, or ask me for API keys.
+```
+
+## Turn on the prompt hook
+
+Optional, for Claude Code and Codex. [What it does](../README.md#optional-hooks).
+
+```text
+Run `npx joycraft@latest update . --prompt-hook --yes`. Tell me which settings file changed.
+If I use Codex, remind me to open /hooks once and trust the hook. My teammates need Node.js
+on their PATH if we commit that file.
 Do not commit, publish, or ask me for API keys.
 ```
 

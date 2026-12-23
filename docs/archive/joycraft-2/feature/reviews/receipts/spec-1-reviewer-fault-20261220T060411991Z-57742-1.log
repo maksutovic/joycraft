@@ -1,0 +1,26 @@
+Remove planInstall's .filter(payloadEntry) in scratch and leave the new test untouched. pnpm --silent run test tests/install-v1.test.ts --no-cache --reporter=./failure.mjs --maxWorkers=1 --minWorkers=1 -t stale inventory cannot grant ownership
+[AC:upgrade] stale inventory cannot grant ownership of instructions, settings or project files [
+  [
+    'AssertionError',
+    "expected [ 'AGENTS.md', 'CLAUDE.md', …(11) ] to deeply equal [ '.joycraft/runtime/retired.mjs' ]",
+    'Array [\n' +
+      '  "AGENTS.md",\n' +
+      '  "CLAUDE.md",\n' +
+      '  "joycraft.yaml",\n' +
+      '  ".claude/settings.json",\n' +
+      '  ".claude/settings.local.json",\n' +
+      '  ".claude/hooks/joycraft/deny-patterns.txt",\n' +
+      '  ".agents/skills/custom/SKILL.md",\n' +
+      '  "docs/context/plan.md",\n' +
+      '  ".joycraft/local/notes.md",\n' +
+      '  "src/main.js",\n' +
+      '  "./AGENTS.md",\n' +
+      '  ".joycraft/runtime/../../CLAUDE.md",\n' +
+      '  ".joycraft/runtime/retired.mjs",\n' +
+      ']',
+    'Array [\n  ".joycraft/runtime/retired.mjs",\n]'
+  ]
+]
+unhandled 0
+focused status 1
+joycraft-evidence: {"wallMs":1489,"load":[279.7490234375,279.7490234375],"cores":14,"loaded":true,"argv":["node","--input-type=module","-e","import {cpSync,readFileSync,writeFileSync,rmSync,mkdtempSync,symlinkSync} from \"node:fs\";\nimport {join,resolve} from \"node:path\";\nimport {spawnSync} from \"node:child_process\";\nconst dir=mkdtempSync(\".joycraft/local/spec1-r5-fault-\");\ntry{\nfor(const f of [\"package.json\",\"src\",\"payload\",\"vitest.config.ts\",\"tests/install-v1.test.ts\"])cpSync(f,join(dir,f),{recursive:true});\nsymlinkSync(resolve(\"node_modules\"),join(dir,\"node_modules\"),\"dir\");\nconst target=join(dir,\"src/install-v1.ts\"), source=readFileSync(target,\"utf8\");\nconst fault=source.replace(\".filter(payloadEntry).map((file)\",\".map((file)\");\nif(fault===source)throw Error(\"Missing mutation\");\nwriteFileSync(target,fault);\nwriteFileSync(join(dir,\"failure.mjs\"),'export default class Failure {onFinished(files,errors){const inspect=t=>{if(t.tasks)t.tasks.forEach(inspect);else if(t.result?.state===\"fail\")console.log(t.name,t.result.errors.map(e=>[e.name,e.message,e.actual,e.expected]))};files.forEach(inspect);console.log(\"unhandled\",errors.length)}}');\nconst args=[\"--silent\",\"run\",\"test\",\"tests/install-v1.test.ts\",\"--no-cache\",\"--reporter=./failure.mjs\",\"--maxWorkers=1\",\"--minWorkers=1\",\"-t\",\"stale inventory cannot grant ownership\"];\nconsole.log(\"Remove planInstall's .filter(payloadEntry) in scratch and leave the new test untouched. pnpm\",...args);\nconst r=spawnSync(\"pnpm\",args,{cwd:dir,stdio:\"inherit\"});\nconsole.log(\"focused status\",r.status);process.exitCode=r.status??2;\n}finally{rmSync(dir,{recursive:true,force:true});}"],"exitCode":1,"timedOut":false,"revision":"40fbe6ba72c226807a4afd2c911f15387f88b9ab","dirty":true}

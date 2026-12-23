@@ -1,0 +1,128 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/private/tmp/claude-501/s/513536523511/scratchpad/r2/copy[39m
+
+ [31m❯[39m tests/runtime-council.test.ts [2m([22m[2m75 tests[22m[2m | [22m[31m2 failed[39m[2m | [22m[33m64 skipped[39m[2m)[22m[33m 11039[2mms[22m[39m
+   [2m[90m↓[39m[22m council config[2m > [22mis off by default and parses members, stages, escalation and tournament
+   [2m[90m↓[39m[22m council config[2m > [22mrefuses "council:\n  members:\n    - host: grok\n" with a clear error
+   [2m[90m↓[39m[22m council config[2m > [22mrefuses "council:\n  members:\n    - claude\n    - claude\n" with a clear error
+   [2m[90m↓[39m[22m council config[2m > [22mrefuses "council:\n  stages:\n    spec: sometimes\n" with a clear error
+   [2m[90m↓[39m[22m council config[2m > [22mrefuses "council:\n  stages:\n    code: always\n" with a clear error
+   [2m[90m↓[39m[22m council config[2m > [22mrefuses "council:\n  tournament:\n    bracket: swiss\n" with a clear error
+   [2m[90m↓[39m[22m council config[2m > [22mrefuses "council:\n  tournament:\n    contestants: 12\n" with a clear error
+   [2m[90m↓[39m[22m council config[2m > [22mrefuses "council:\n  tournament:\n    judge: crowd\n" with a clear error
+   [2m[90m↓[39m[22m council config[2m > [22mrefuses "council:\n  quorum: 2\n" with a clear error
+   [2m[90m↓[39m[22m council config[2m > [22mrefuses "council:\n  members:\n    - host: codex\n      token: x\n" with a clear error
+   [2m[90m↓[39m[22m council config[2m > [22mrefuses "council:\n  members:\n    - host: codex\n      effort: huge\n" with a clear error
+   [2m[90m↓[39m[22m council config[2m > [22mrefuses "council:\n  members:\n    - host: codex\n      name: ..\n" with a clear error
+   [2m[90m↓[39m[22m council config[2m > [22mrefuses "council:\n  members:\n    - agy\n    - antigravity\n" with a clear error
+   [2m[90m↓[39m[22m council config[2m > [22mrefuses "council:\n  limits:\n    maxMembers: 1\n  members:\n    - claude\n    - codex\n" with a clear error
+   [2m[90m↓[39m[22m council config[2m > [22mturns escalation off with 0 or off
+   [33m[2m✓[22m[39m saved councils[2m > [22m[AC:saved-council] reads them, and lists each with a readable line per member [33m 5490[2mms[22m[39m
+   [33m[2m✓[22m[39m saved councils[2m > [22m[AC:saved-council] refuses "    a b: x\n" and names the setting [33m 494[2mms[22m[39m
+   [32m✓[39m saved councils[2m > [22m[AC:saved-council] refuses "    one:\n      about: x\n" and names the setting[32m 252[2mms[22m[39m
+   [33m[2m✓[22m[39m saved councils[2m > [22m[AC:saved-council] refuses "    one:\n      stage: code\n      rounds: 2\n" and names the setting [33m 554[2mms[22m[39m
+   [33m[2m✓[22m[39m saved councils[2m > [22m[AC:saved-council] refuses "    one:\n      stage: ui\n      contestants: 9\n" and names the setting [33m 336[2mms[22m[39m
+   [32m✓[39m saved councils[2m > [22m[AC:saved-council] refuses "    one:\n      stage: code\n      members:\n        - grok\n" and names the setting[32m 225[2mms[22m[39m
+   [33m[2m✓[22m[39m saved councils[2m > [22m[AC:saved-council] refuses "    one:\n      stage: code\n      judge: user\n" and names the setting [33m 338[2mms[22m[39m
+   [33m[2m✓[22m[39m saved councils[2m > [22m[AC:saved-council] needs a member somewhere, except to build [33m 545[2mms[22m[39m
+[31m   [31m×[31m saved councils[2m > [22m[AC:saved-council] prepare uses the saved values, a flag wins, and both questions reach the members[39m[33m 732[2mms[22m[39m
+[31m     → agy is not a council member in joycraft.yaml (members: codex, skeptic)[39m
+[31m   [31m×[31m saved councils[2m > [22m[AC:saved-council] a diff is enough to review, and words are enough to build from[39m[33m 2061[2mms[22m[39m
+[31m     → expected [Function] to throw error matching /Nothing to review: no committed or tr…/ but got 'Nothing to review: pass --queue, --fi…'[39m
+   [32m✓[39m saved councils[2m > [22m[AC:saved-council] council.md says when to save one and how to start it[32m 10[2mms[22m[39m
+   [2m[90m↓[39m[22m council install[2m > [22mimports only runtime files every host installs (wave-ctl.mjs ships only to Antigravity)
+   [2m[90m↓[39m[22m council packets and runners[2m > [22mcopies the inputs and the project rules into a packet outside the project, and gives the own host to subagents
+   [2m[90m↓[39m[22m council packets and runners[2m > [22mrefuses outside members without isolation and lets subagents stand in, saying why
+   [2m[90m↓[39m[22m council packets and runners[2m > [22mnever copies a secret or connector config, and removes a failed run
+   [2m[90m↓[39m[22m council packets and runners[2m > [22mkeeps the packet under packetKB
+   [2m[90m↓[39m[22m council isolation per host[2m > [22mclaude: read-only tools, no MCP servers, sandboxed, no real HOME or secret
+   [2m[90m↓[39m[22m council isolation per host[2m > [22mclaude gets a fresh config folder; CLAUDE_CONFIG_DIR only names the sign-in to look up
+   [2m[90m↓[39m[22m council isolation per host[2m > [22mcodex: its own read-only permission profile, no apps, plugins, hooks, web search or user config
+   [2m[90m↓[39m[22m council isolation per host[2m > [22magy: skips its own prompts only inside the sandbox, with every write and command tool denied
+   [2m[90m↓[39m[22m council isolation per host[2m > [22mpi is refused as an outside member, and works as the host you are in
+   [2m[90m↓[39m[22m council isolation per host[2m > [22momp is refused as an outside member, and works as the host you are in
+   [2m[90m↓[39m[22m council isolation per host[2m > [22mopencode is refused as an outside member, and works as the host you are in
+   [2m[90m↓[39m[22m council isolation per host[2m > [22mcopilot is refused as an outside member, and works as the host you are in
+   [2m[90m↓[39m[22m council isolation per host[2m > [22m[AC:r4-tmpdir] with an unusual TMPDIR, a member may not read the other members' copies or another run
+   [2m[90m↓[39m[22m council isolation per host[2m > [22ma build contestant may write only the out folder of its copy
+   [2m[90m↓[39m[22m council isolation per host[2m > [22mescapes every path in a profile, and refuses one with a control character
+   [2m[90m↓[39m[22m council isolation per host[2m > [22mthe scratch home holds only the host sign-in and empty MCP configs
+   [2m[90m↓[39m[22m the sandbox starts on the machine that must test it
+   [2m[90m↓[39m[22m the member sandbox, for real[2m > [22mreads its own copy, and no home folder, project, other member or keychain
+   [2m[90m↓[39m[22m the member sandbox, for real[2m > [22mwrites its scratch folder and nothing else
+   [2m[90m↓[39m[22m the member sandbox, for real[2m > [22mstarts no other program
+   [2m[90m↓[39m[22m the member sandbox, for real[2m > [22mreaches no Unix socket and no local port
+   [2m[90m↓[39m[22m council secrets[2m > [22mknows secret files, and lets templates and source files through
+   [2m[90m↓[39m[22m council secrets[2m > [22m[AC:r4-names] the plan names every changed file whose content is in the diff
+   [2m[90m↓[39m[22m council secrets[2m > [22mleaves every secret file out of --diff, renamed and deleted ones too, and names them
+   [2m[90m↓[39m[22m council secrets[2m > [22m[AC:r5-left-out] a file with a secret-looking name is left out and named, and the council goes on; alone, it stops
+   [2m[90m↓[39m[22m council secrets[2m > [22m[AC:r3-secrets] knows the other common secret names, and lets ordinary files through
+   [2m[90m↓[39m[22m council secrets[2m > [22m[AC:r3-diff] a submodule diff stays short, and new untracked files are named in the plan and the task
+   [2m[90m↓[39m[22m council secrets[2m > [22m[AC:r3-folder] a folder in --files gives no ignored file, the result lists the packet, and its folder is private
+   [2m[90m↓[39m[22m council secrets[2m > [22mrefuses a --diff value that git would read as an option
+   [2m[90m↓[39m[22m council secrets[2m > [22mrefuses a file behind a folder link that leaves the project
+   [2m[90m↓[39m[22m council before and after a run[2m > [22mthe plan names each member: CLI, model, effort, how it runs and who gets the files
+   [2m[90m↓[39m[22m council before and after a run[2m > [22mis unanimous only when every chosen member answered
+   [2m[90m↓[39m[22m council before and after a run[2m > [22mbad scores do not crash collect, and no winner is picked without every member
+   [2m[90m↓[39m[22m council before and after a run[2m > [22mremoves each scratch home, with its sign-in, after the run
+   [2m[90m↓[39m[22m council before and after a run[2m > [22mdetect starts the sandbox once; a sandboxed host gets subagents and the reason
+   [2m[90m↓[39m[22m council before and after a run[2m > [22mtakes antigravity for agy, as a host and as a member
+   [2m[90m↓[39m[22m council before and after a run[2m > [22mprepares a build with no members and no --host, and with a CLAUDE.md linked to AGENTS.md
+   [2m[90m↓[39m[22m council before and after a run[2m > [22ma run id cannot leave the runs folder
+   [2m[90m↓[39m[22m council before and after a run[2m > [22mstops its members when the runner is stopped, and counts none of them
+   [2m[90m↓[39m[22m council run, collect and escalation[2m > [22masks before the first outside run, then launches each outside member with its jail
+   [2m[90m↓[39m[22m council run, collect and escalation[2m > [22m[AC:r3-consent] a yes counts for the vendors it named; a member of a new vendor is asked again
+   [2m[90m↓[39m[22m council run, collect and escalation[2m > [22mescalates after council.escalateAfterFailures failed review rounds, and only with members
+   [2m[90m↓[39m[22m council run, collect and escalation[2m > [22mchecks a stage: always, off, and high-risk by path
+   [2m[90m↓[39m[22m UI tournaments[2m > [22mranks contestants by single elimination and by round robin
+   [2m[90m↓[39m[22m UI tournaments[2m > [22mbuilds the decision page view: renders side by side, the ranking, and the council pick
+   [2m[90m↓[39m[22m UI tournaments[2m > [22msuggests the brief decision when it is missing, with the council top pick recommended
+   [2m[90m↓[39m[22m UI tournaments[2m > [22ma build stage gives each member a contestant in turn
+   [2m[90m↓[39m[22m the codex judge command line[2m > [22mputs the prompt before the images, so `-i` cannot take it as an image
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 2 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-council.test.ts[2m > [22msaved councils[2m > [22m[AC:saved-council] prepare uses the saved values, a flag wins, and both questions reach the members
+[31m[1mError[22m: agy is not a council member in joycraft.yaml (members: codex, skeptic)[39m
+[36m [2m❯[22m requireValue payload/.joycraft/runtime/identity.mjs:[2m19:25[22m[39m
+    [90m 17| [39mexport const isSha256 = value => typeof value === 'string' && /^[a-f0-…
+    [90m 18| [39m[35mexport[39m [35mfunction[39m [34mrequireValue[39m(condition[33m,[39m message) {
+    [90m 19| [39m  [35mif[39m ([33m![39mcondition) [35mthrow[39m [35mnew[39m [33mError[39m(message)[33m;[39m
+    [90m   | [39m                        [31m^[39m
+    [90m 20| [39m}
+    [90m 21| [39m
+[90m [2m❯[22m payload/.joycraft/runtime/council.mjs:[2m493:17[22m[39m
+[90m [2m❯[22m pickMembers payload/.joycraft/runtime/council.mjs:[2m491:17[22m[39m
+[90m [2m❯[22m prepareRun payload/.joycraft/runtime/council.mjs:[2m554:35[22m[39m
+[90m [2m❯[22m prepare payload/.joycraft/runtime/council.mjs:[2m542:42[22m[39m
+[90m [2m❯[22m run tests/runtime-council.test.ts:[2m155:35[22m[39m
+[90m [2m❯[22m tests/runtime-council.test.ts:[2m165:12[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m tests/runtime-council.test.ts[2m > [22msaved councils[2m > [22m[AC:saved-council] a diff is enough to review, and words are enough to build from
+[31m[1mAssertionError[22m: expected [Function] to throw error matching /Nothing to review: no committed or tr…/ but got 'Nothing to review: pass --queue, --fi…'[39m
+
+[32m- Expected:[39m 
+/Nothing to review: no committed or tracked file changed since HEAD/
+
+[31m+ Received:[39m 
+"Nothing to review: pass --queue, --files, --diff or --contestant"
+
+[36m [2m❯[22m tests/runtime-council.test.ts:[2m176:69[22m[39m
+    [90m174| [39m    for (const args of [['add', '-Af'], ['-c', 'user.name=t', '-c', 'u…
+    [90m175| [39m    const run = (more: object) => prepare({ root, host: 'claude', env:…
+    [90m176| [39m    expect(() => run({ saved: 'release-panel', diffBase: 'HEAD' })).to…
+    [90m   | [39m                                                                    [31m^[39m
+    [90m177| [39m    [34mput[39m([34mjoin[39m(root[33m,[39m [32m'src/store.ts'[39m)[33m,[39m [32m'export const changed = true;\n'[39m)[33m;[39m
+    [90m178| [39m    expect(run({ saved: 'release-panel', diffBase: 'HEAD' }).changed).…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m2 failed[39m[22m[2m | [22m[1m[32m9 passed[39m[22m[2m | [22m[33m64 skipped[39m[90m (75)[39m
+[2m   Start at [22m 17:52:05
+[2m   Duration [22m 14.37s[2m (transform 1.98s, setup 0ms, collect 644ms, tests 11.04s, environment 0ms, prepare 740ms)[22m
+
+joycraft-evidence: {"wallMs":28849,"load":[184.4736328125,199.85400390625],"cores":14,"loaded":true,"argv":["bash","-c","cd /private/tmp/claude-501/s/513536523511/scratchpad/r2/copy && pnpm exec vitest run tests/runtime-council.test.ts -t 'saved-council'"],"exitCode":1,"timedOut":false,"revision":"a2d832794a52eb5fc270e2419548d4d381d2f483","dirty":true}

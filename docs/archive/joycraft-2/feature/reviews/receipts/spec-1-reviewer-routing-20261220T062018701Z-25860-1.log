@@ -1,0 +1,242 @@
+payload/.claude/agents/joycraft-implementer.md-40-Render and inspect a user-facing change as `joycraft-testing` describes. Before
+payload/.claude/agents/joycraft-implementer.md:41:submit on a spec that changes what a user sees, run the Look bullet in
+payload/.claude/agents/joycraft-implementer.md:42:`.joycraft/templates/recorded-job.md`. Run tests as `.joycraft/references/testing.md#running-tests` says.
+payload/.claude/agents/joycraft-implementer.md-43-Run only the spec's focused tests, never the project gate. Then
+--
+payload/.joycraft/templates/recorded-job.md:1:# Recorded small job
+payload/.joycraft/templates/recorded-job.md-2-
+payload/.joycraft/templates/recorded-job.md:3:Use only for a requested record or an existing small-job brief. Never use for an existing spec queue. Respect project rules. A request for a record alone gives no permission to commit. Without permission, leave the brief open and say why.
+payload/.joycraft/templates/recorded-job.md-4-
+--
+payload/.joycraft/templates/recorded-job.md-6-
+payload/.joycraft/templates/recorded-job.md:7:- Work: say `Path: small job` for an eligible recorded job. Otherwise use `Path: feature`.
+payload/.joycraft/templates/recorded-job.md:8:  - Small job: it fits one session (several goals can), every open choice has a safe default (`Assumed:` line, never ask), and has no auth, payment, deploy or data-migration change. With no Git commit, get permission for a scoped baseline first. Write brief.md in a slug folder under `paths.features` in `joycraft.yaml` (default docs/features): the user's request word for word, then a "Done when" list with one group per goal. Each line: a state or input, its expected result and its check (`test: <file>` or `seen: <render>`). Write one line per thing the user asked for, in their words, and one for a missing input. The first line gives the screen's or output's one answer, also in each repeated item there, when its inputs disagree. Every other statement there is a reason. Answers name the hours, days or items covered, with no gap. Skip these rules and the look when no output a person reads changes (a refactor, a flag with no output change): write `Look: not needed: <why>`. Test an outside source through its caller, network stubbed, for a good and a failed reply. Build no page for this brief. Build and check each line.
+payload/.joycraft/templates/recorded-job.md:9:  - Look, before you close: give a fresh agent (Claude Code: agent type `joycraft-look`) only the user's words and renders (under `.joycraft/local/looks/`) of the default state and one where the first line's inputs disagree. A switch that fakes data says so on screen. Give it no brief or code. Ask: "Quote any two statements on this screen that disagree about the main answer, or reply OK. At most 8 lines." Two such quotes block the close: fix, then look again once. With no separate agent, read the renders yourself and say it was not independent.
+payload/.joycraft/templates/recorded-job.md:10:  - Close: mark each line `test: <file>`, `seen: <render>` or `not checked: <why>`, and add a `Look:` line with the result. Update what the change makes stale, here and in the mapped page, with how to run and look at the result. Add a trap (it cost you a retry) to the map's troubleshooting page, else make one (traps.md in `paths.context`, default docs/context) with a map row. Put a standing instruction from the user under `## Rules` in their words. Stage your work, then run `node .joycraft/runtime/close.mjs <slug> -m "<message>"`, which runs the `test:` files, archives the brief and commits. Final message, at most 120 words: how to run the result, each guess that changes the answer, then the line the command printed.
+payload/.joycraft/templates/recorded-job.md:11:  - Feature: all other work, or when the user asks for the full loop: use the `joycraft-entry` skill. A small job becomes a feature when a choice has no safe default, meets one of those changes, or fails the same check twice: keep the brief and add specs.
+payload/.joycraft/templates/recorded-job.md-12-
+payload/.joycraft/templates/recorded-job.md:13:- Ask a person to choose between options only through Joycraft's decision artifact (`node .joycraft/runtime/artifacts/cli.mjs`, see `.joycraft/references/artifacts.md#asking-questions`), in the project's question style. Plain chat with no decision is only for one quick yes/no or an open question with no options. Every page that shows a person a document, a question or a decision comes from that engine: never write your own HTML page for one. Show every other document a person must read (a plan, spec set, report or review) as an engine page (`--doc`), never only as Markdown in chat, where the person works (see `.joycraft/references/artifacts.md#showing-a-page`), and say where it is.
+payload/.joycraft/templates/recorded-job.md-14-
+--
+payload/.joycraft/templates/recorded-job.md-25-
+payload/.joycraft/templates/recorded-job.md:26:Look: not needed: internal normalization only
+--
+payload/.joycraft/references/update.md-2-
+payload/.joycraft/references/update.md:3:`node .joycraft/runtime/update-check.mjs check` tells you if a newer Joycraft
+payload/.joycraft/references/update.md-4-exists. It reads npm once a day at most, sends no project data, and stops after
+--
+payload/.joycraft/references/update.md-25-- Update Joycraft: follow "Update" below.
+payload/.joycraft/references/update.md:26:- Not now: `node .joycraft/runtime/update-check.mjs snooze <latest>` stays quiet about
+payload/.joycraft/references/update.md-27-  that version for seven days.
+payload/.joycraft/references/update.md:28:- No Joycraft updates, or turn off: `node .joycraft/runtime/update-check.mjs policy off`.
+payload/.joycraft/references/update.md:29:- Automatic updates: `node .joycraft/runtime/update-check.mjs policy auto-safe`. Only
+payload/.joycraft/references/update.md-30-  a `patch` release marked safe applies by itself. A `minor` or `migration` never does.
+payload/.joycraft/references/update.md:31:- Stay on this version: `node .joycraft/runtime/update-check.mjs pin`, and `unpin` to
+payload/.joycraft/references/update.md-32-  undo it.
+--
+payload/.joycraft/references/update.md-41-   short lists: files changed and files backed up. With `apply`, skip this display.
+payload/.joycraft/references/update.md:42:   When the plan's `openQueues` is not empty, a feature queue has specs that are not
+payload/.joycraft/references/update.md:43:   done, and they would follow the new rules. Name each feature and ask once: update
+payload/.joycraft/references/update.md-44-   now, or after the queue. With `apply`, do not ask: wait until the queue ends, then
+--
+payload/.joycraft/references/update.md-46-2. Explain major changes and get consent first. Run `npx joycraft@<latest> update . --yes`.
+payload/.joycraft/references/update.md:47:   Only 0.7 needs a separate migration plan and approval.
+payload/.joycraft/references/update.md-48-3. Run `npx joycraft@<latest> doctor .`, then `node .joycraft/runtime/entry-check.mjs`.
+--
+payload/.joycraft/references/update.md-68-   the old version, from the listed release summaries and the changelog when you can read it. When
+payload/.joycraft/references/update.md:69:   `node .joycraft/runtime/artifacts/cli.mjs questions` prints `unset: true`,
+payload/.joycraft/references/update.md-70-   ask for the question style now, as [setup](setup.md) step 2 says.
+--
+payload/.joycraft/references/update.md-75-   package with `--choose`.
+payload/.joycraft/references/update.md:76:   When it reports `recorded with v1; re-record to keep it`, confirm the table with the
+payload/.joycraft/references/update.md-77-   user and run record again, repeating any `--choose` or `--skip` the table shows.
+--
+payload/.joycraft/references/setup.md-8-interview is part of every setup. Work inside the current project. A
+payload/.joycraft/references/setup.md:9:read-only request gets the findings reported, not written.
+payload/.joycraft/references/setup.md-10-
+--
+payload/.joycraft/references/setup.md-17-reading already has a row, and nothing the user told you or the audit found is
+payload/.joycraft/references/setup.md:18:unrecorded, say in one line that Joycraft is already set up. Write nothing,
+payload/.joycraft/references/setup.md-19-render nothing, ask nothing: a repeated setup must leave the project unchanged.
+--
+payload/.joycraft/references/setup.md-38-   trusted, and each audit finding that needs a human. Ask in short rounds of
+payload/.joycraft/references/setup.md:39:   at most three questions, each one that changes what you will write. Write
+payload/.joycraft/references/setup.md-40-   each choice with options as a decision in a setup brief at
+payload/.joycraft/references/setup.md-41-   `.joycraft/local/setup/brief.md` (format of `.joycraft/templates/brief.md`,
+payload/.joycraft/references/setup.md:42:   `feature: setup`; give `.joycraft/local/` a `.gitignore` of `*` when it has
+payload/.joycraft/references/setup.md-43-   none, so nothing there becomes a project change). First, when
+payload/.joycraft/references/setup.md:44:   `node .joycraft/runtime/artifacts/cli.mjs questions` prints `unset: true`,
+payload/.joycraft/references/setup.md:45:   ask how the user wants questions, as two decisions: pacing (one decision at
+payload/.joycraft/references/setup.md-46-   a time with a short discussion after each answer, or a page of decisions)
+--
+payload/.joycraft/references/setup.md-49-   answer before you ask any other setup question. Record it with
+payload/.joycraft/references/setup.md:50:   `questions --set pacing=...,surface=...` and say that the user can change it
+payload/.joycraft/references/setup.md:51:   for one feature later. Never ask again when a style is recorded. Then ask the
+payload/.joycraft/references/setup.md:52:   other setup decisions in that style ([asking questions](artifacts.md#asking-questions)).
+payload/.joycraft/references/setup.md-53-   The brief is scratch:
+--
+payload/.joycraft/references/setup.md-60-   `"git"`. When it is false, settle Git here, one time. Submit and the
+payload/.joycraft/references/setup.md:61:   small-job close need a commit. On a bare project, run `git init`, say so,
+payload/.joycraft/references/setup.md-62-   and say that deleting the `.git` folder undoes it. On a project with
+--
+payload/.joycraft/references/setup.md-76-     `.joycraft/references/artifacts.md`, read when "showing a document or
+payload/.joycraft/references/setup.md:77:     questions to a person". A log (a decision log, an operations log) is a record: its row
+payload/.joycraft/references/setup.md-78-     says "search when you need why or when, or to check a regression", below
+--
+payload/.joycraft/references/setup.md-94-     `joycraft.yaml`. Time the gate once: over about 60 s, record
+payload/.joycraft/references/setup.md:95:     `gateRuns: wave`, else `gateRuns: spec`.
+payload/.joycraft/references/setup.md-96-   - **The testing page**, when the project has none: write
+--
+payload/.joycraft/references/setup.md-126-   managed block, and the map as `| Read when | Document |`. Keep
+payload/.joycraft/references/setup.md:127:   generic coding advice and tentative product ideas out; feature intent stays
+payload/.joycraft/references/setup.md-128-   in its brief. Respect symlinks and managed files.
+--
+payload/.joycraft/references/setup.md-131-   under `.joycraft/local/setup/`. Render it with the artifact engine
+payload/.joycraft/references/setup.md:132:   (`--doc`) and show it as [showing a page](artifacts.md#showing-a-page)
+payload/.joycraft/references/setup.md-133-   says. Give its path, and write only on the
+--
+payload/.joycraft/references/setup.md-184-6. Show `kickoff.mjs summary --root .` and apply the user's corrections.
+payload/.joycraft/references/setup.md:185:7. Follow `AGENTS.md` for the first outcome. Use native work for reversible
+payload/.joycraft/references/setup.md:186:   edits. Start a feature for multi-session work or consequential choices.
+payload/.joycraft/references/setup.md-187-
+--
+payload/.joycraft/references/setup.md-191-simulator or emulator for a mobile app, an HTTP check for an API. At setup and
+payload/.joycraft/references/setup.md:192:every upgrade, run the read-only plan:
+payload/.joycraft/references/setup.md-193-
+--
+payload/.joycraft/references/setup.md-199-active host actually reports; they can stand in for a missing install. The plan
+payload/.joycraft/references/setup.md:200:detects each package from its manifests, probes versions read-only, and prints
+payload/.joycraft/references/setup.md-201-one table and at most one question. It never installs. When it prints
+--
+payload/.joycraft/references/setup.md-237-Worker packets carry both. A skipped package's row says it is not reviewed
+payload/.joycraft/references/setup.md:238:(user skipped). With no network, the probes still run; offer the install later. For a CI-only project, record the CI job as the evidence
+payload/.joycraft/references/setup.md-239-source when the user picks it.
+--
+payload/.joycraft/references/setup.md-245-that package with `--choose <package>=<tool>` (or `--skip` to remove one);
+payload/.joycraft/references/setup.md:246:other rows stay. When the plan's `Changed since the recorded Review loop` names
+payload/.joycraft/references/setup.md-247-a newly detected tool, offer to switch that package to it. When it reports
+payload/.joycraft/references/setup.md:248:`recorded with v1; re-record to keep it`, confirm the table with the user and run
+payload/.joycraft/references/setup.md-249-record again, repeating any `--choose` or `--skip` the table shows; a v1 record
+--
+payload/.joycraft/references/setup.md-272-command only when the current request authorizes it. Do not infer that a
+payload/.joycraft/references/setup.md:273:package manager, cache, port, browser, or other host feature exists because
+payload/.joycraft/references/setup.md-274-another worktree had one.
+--
+payload/.joycraft/references/setup.md-285-resource-lease convention and record the owner, resource, and release condition.
+payload/.joycraft/references/setup.md:286:If no lease convention or isolated alternative exists, treat the shared resource
+payload/.joycraft/references/setup.md-287-as unavailable until the project owner establishes one.
+--
+payload/.joycraft/references/setup.md-291-Which home holds which kind of fact, and when to create one, is in
+payload/.joycraft/references/setup.md:292:[knowledge guidance](knowledge.md). A current feature lives in
+payload/.joycraft/references/setup.md:293:`docs/features/<slug>/brief.md` and its queue in `docs/features/<slug>/specs/`.
+payload/.joycraft/references/setup.md-294-
+--
+payload/.joycraft/references/setup.md-296-
+payload/.joycraft/references/setup.md:297:Only the context homes are current project knowledge. `docs/features/` is working
+payload/.joycraft/references/setup.md:298:material (a brief or spec there can be out of date until the feature is
+payload/.joycraft/references/setup.md-299-archived) and `docs/archive/` is history: retrieval, wikis and doc audits treat
+--
+payload/.joycraft/references/setup.md-314-Use the project’s existing interaction home for a choice. Ask a question with
+payload/.joycraft/references/setup.md:315:options in the user's question style ([asking questions](artifacts.md#asking-questions)),
+payload/.joycraft/references/setup.md-316-in the decision artifact or in chat. Retain a chat answer in
+--
+payload/.agents/skills/joycraft-implement/SKILL.md-2-name: joycraft-implement
+payload/.agents/skills/joycraft-implement/SKILL.md:3:description: Implement authorized Joycraft feature specs from a project queue, preserving dependencies and sending finished work to independent verification.
+payload/.agents/skills/joycraft-implement/SKILL.md-4-compatibility: Guarded review and completion require Node.js 22+, the installed .joycraft runtime, and Git; ordinary implementation follows the project's own stack.
+--
+payload/.agents/skills/joycraft-implement/SKILL.md-8-
+payload/.agents/skills/joycraft-implement/SKILL.md:9:Carry out already-authorized specs in `docs/features/<slug>/specs/.joycraft-spec-queue.json`. Native edits and recorded small jobs have no queue and skip this skill.
+payload/.agents/skills/joycraft-implement/SKILL.md-10-
+--
+payload/.agents/skills/joycraft-implement/SKILL.md-20-explicitly owner-accepted dependency. Run independent ready work while a
+payload/.agents/skills/joycraft-implement/SKILL.md:21:branch waits on review, environment repair or a recorded owner hold.
+payload/.agents/skills/joycraft-implement/SKILL.md-22-
+--
+payload/.agents/skills/joycraft-implement/SKILL.md-47-for parallel work, integration, cleanup or resource limits. Without
+payload/.agents/skills/joycraft-implement/SKILL.md:48:isolation, replan the wave: set the entry's `execution.parallel` to `false`
+payload/.agents/skills/joycraft-implement/SKILL.md-49-before dispatch, with the reason, and run it serially; else leave it unstarted.
+payload/.agents/skills/joycraft-implement/SKILL.md-50-
+payload/.agents/skills/joycraft-implement/SKILL.md:51:Implement the spec; run checks and any rendered inspection as you go, in the tiers of [running tests](../../../.joycraft/references/testing.md#running-tests). Tests come from the spec, tagged `[AC:<criterion-id>]`. Add a test only when it can fail for a reason no existing test can; one test may carry several `[AC:]` tags and cover several checks; extend the existing test file first. A new acceptance test fails before the code exists. Do not commit tests of one-off run state. Before `submit` on a spec that changes what a user sees, run the Look bullet in `.joycraft/templates/recorded-job.md`. When the implementation is finished, set it `in-review` with `node .joycraft/runtime/completion.mjs submit --queue <queue> --spec <id>`. A passing suite, commit or empty ready set accepts nothing.
+payload/.agents/skills/joycraft-implement/SKILL.md-52-
+payload/.agents/skills/joycraft-implement/SKILL.md-53-Honor the queue's commit mode. In `batch`, commit and review the independent ready
+payload/.agents/skills/joycraft-implement/SKILL.md:54:wave at its boundary before advancing its dependents, not after the whole dependency chain. In `checkpoint`, commit each finished spec,
+payload/.agents/skills/joycraft-implement/SKILL.md-55-integrate it, rerun its focused tests after any integration edit, and review the
+--
+payload/.agents/skills/joycraft-implement/SKILL.md-71-
+payload/.agents/skills/joycraft-implement/SKILL.md:72:When a recorded tool breaks mid-run, repair and record it as
+payload/.agents/skills/joycraft-implement/SKILL.md-73-`$joycraft-verify` says, leave that spec `in-review`, and continue with
+--
+payload/.agents/skills/joycraft-implement/SKILL.md-82-
+payload/.agents/skills/joycraft-implement/SKILL.md:83:Only the guarded completion path can move an `in-review` spec to `done`. Use manual snapshot/complete only at an explicit non-native boundary, after reading [completion guidance](../../../.joycraft/references/completion.md).
+payload/.agents/skills/joycraft-implement/SKILL.md-84-
+--
+payload/.agents/skills/joycraft-implement/SKILL.md-102-
+payload/.agents/skills/joycraft-implement/SKILL.md:103:Workers run focused tests only. The coordinator runs the recorded gate alone
+payload/.agents/skills/joycraft-implement/SKILL.md-104-through `evidence.mjs` at each point `coordinator.mjs gate-plan` prints, with
+--
+payload/.agents/skills/joycraft-implement/SKILL.md-114-
+payload/.agents/skills/joycraft-implement/SKILL.md:115:After each review wave (in `checkpoint`, after each accepted spec) and before
+payload/.agents/skills/joycraft-implement/SKILL.md:116:the next wave, record each `follow-up` finding of the accepted reports with
+payload/.agents/skills/joycraft-implement/SKILL.md-117-`node .joycraft/runtime/follow-ups.mjs --queue <queue> --spec <id> --finding <id>`
+--
+payload/.agents/skills/joycraft-entry/SKILL.md-2-name: joycraft-entry
+payload/.agents/skills/joycraft-entry/SKILL.md:3:description: Set up Joycraft or start a feature. Use for recorded jobs, queues, multi-session work, consequential risk or ambiguity, repeated failures, map checks, settings and removal. Skip ordinary questions and reversible edits.
+payload/.agents/skills/joycraft-entry/SKILL.md-4-compatibility: Setup helpers need Node.js 22+ and the .joycraft runtime; briefs and context navigation need no project stack.
+--
+payload/.agents/skills/joycraft-entry/SKILL.md-6-
+payload/.agents/skills/joycraft-entry/SKILL.md:7:Native edits and questions skip this skill. Resume existing queues with `joycraft-implement`.
+payload/.agents/skills/joycraft-entry/SKILL.md:8:For an explicit or existing small job without a queue, follow [recorded jobs](../../../.joycraft/templates/recorded-job.md).
+payload/.agents/skills/joycraft-entry/SKILL.md:9:Escalate formal proof requests, risk, ambiguity or repeated failures to a feature. Start features with `Path: feature`.
+payload/.agents/skills/joycraft-entry/SKILL.md-10-
+payload/.agents/skills/joycraft-entry/SKILL.md:11:Run `node .joycraft/runtime/update-check.mjs check` first, once per session. If it
+payload/.agents/skills/joycraft-entry/SKILL.md-12-prints nothing, say nothing. If it prints one line, end your next reply with it.
+--
+payload/.agents/skills/joycraft-entry/SKILL.md-18-[setup](../../../.joycraft/references/setup.md), then continue the request. A
+payload/.agents/skills/joycraft-entry/SKILL.md:19:read-only request gets findings reported only.
+payload/.agents/skills/joycraft-entry/SKILL.md-20-
+--
+payload/.agents/skills/joycraft-entry/SKILL.md-47-When the request is a long context dump or you assumed something that changes
+payload/.agents/skills/joycraft-entry/SKILL.md:48:scope, restate it in your own words in chat before you write the brief: the
+payload/.agents/skills/joycraft-entry/SKILL.md:49:user's goals, the constraints, what you assumed, and open questions. Ask if it
+payload/.agents/skills/joycraft-entry/SKILL.md:50:is correct. A question with options still goes through the questions command.
+payload/.agents/skills/joycraft-entry/SKILL.md-51-Write the brief only after the user confirms or corrects it; put the confirmed
+payload/.agents/skills/joycraft-entry/SKILL.md:52:restatement, with each correction in the user's words, in the brief's context
+payload/.agents/skills/joycraft-entry/SKILL.md-53-section. This is one plain chat turn, not a brief decision or a page. A short
+payload/.agents/skills/joycraft-entry/SKILL.md:54:request with nothing assumed skips it. When in doubt, restate.
+payload/.agents/skills/joycraft-entry/SKILL.md-55-
+--
+payload/.agents/skills/joycraft-entry/SKILL.md-65-view keeps both goals in one brief, or links their briefs. Do not force
+payload/.agents/skills/joycraft-entry/SKILL.md:66:the user to choose “bugfix or feature.” Separate what code inspection
+payload/.agents/skills/joycraft-entry/SKILL.md-67-can resolve from decisions that need the user's intent. Continue understood authorized
+--
+payload/.agents/skills/joycraft-entry/SKILL.md-77-
+payload/.agents/skills/joycraft-entry/SKILL.md:78:**Review defaults stay strict.** Every feature starts with the review loop on
+payload/.agents/skills/joycraft-entry/SKILL.md-79-and its tools required. Record a waiver only from the user's own words in that
+payload/.agents/skills/joycraft-entry/SKILL.md:80:feature's interview: put them in the note of a settled brief decision and write
+payload/.agents/skills/joycraft-entry/SKILL.md:81:the feature's `waiver.json` naming that decision, before any review runs
+payload/.agents/skills/joycraft-entry/SKILL.md-82-(`.joycraft/references/completion.md`). Never propose or ask about one, or
+payload/.agents/skills/joycraft-entry/SKILL.md:83:carry it into the next feature. A small job has no code review: its look
+payload/.agents/skills/joycraft-entry/SKILL.md-84-and the tests that its close runs are its checks.
+payload/.agents/skills/joycraft-entry/SKILL.md-85-
+payload/.agents/skills/joycraft-entry/SKILL.md:86:**Feature sessions stay quiet about the review loop.** A feature interview
+payload/.agents/skills/joycraft-entry/SKILL.md:87:asks nothing about review tools: read the recorded `## Review loop` and write
+payload/.agents/skills/joycraft-entry/SKILL.md-88-criteria its tools can check. Ask once, before any spec, only when the
+payload/.agents/skills/joycraft-entry/SKILL.md:89:feature's main claim needs something the recorded tools cannot show (a drag on a
+payload/.agents/skills/joycraft-entry/SKILL.md-90-screenshots-only tool). That is a tooling change: follow
+--
+payload/.agents/skills/joycraft-entry/SKILL.md-95-options, record each choice as a brief decision. Then run
+payload/.agents/skills/joycraft-entry/SKILL.md:96:`node .joycraft/runtime/artifacts/cli.mjs questions --brief <brief>` and ask as
+payload/.agents/skills/joycraft-entry/SKILL.md-97-it prints. Give each consequential question its context, options with an example
+--
+payload/.agents/skills/joycraft-entry/SKILL.md-99-English. Save every answer to the brief. Follow
+payload/.agents/skills/joycraft-entry/SKILL.md:100:[asking questions](../../../.joycraft/references/artifacts.md#asking-questions).
+payload/.agents/skills/joycraft-entry/SKILL.md-101-Plain chat with no decision is only for one quick yes/no or an open question
+--
+payload/.agents/skills/joycraft-entry/SKILL.md-105-`node .joycraft/runtime/config.mjs` and use its `paths` wherever Joycraft guidance
+payload/.agents/skills/joycraft-entry/SKILL.md:106:says `docs/features`, `docs/archive` or `docs/context`.
+payload/.agents/skills/joycraft-entry/SKILL.md-107-
+--
+payload/.agents/skills/joycraft-entry/SKILL.md-118-brief with no open decision gets no page. The artifact engine builds each page: decisions from the brief, documents with
+payload/.agents/skills/joycraft-entry/SKILL.md:119:`--doc`, both on one page when a document has questions. Never write your own HTML page. Show it as
+payload/.agents/skills/joycraft-entry/SKILL.md-120-[showing a page](../../../.joycraft/references/artifacts.md#showing-a-page) says and give its path.
+joycraft-evidence: {"wallMs":67,"load":[39.1259765625,39.1259765625],"cores":14,"loaded":true,"argv":["rg","-n","--no-heading","-C","1","recorded|wave|native|feature|update-check|Look|restat|questions|read-only|--doc|close\\.mjs|job|0\\.7|manual|unverified|reversible","payload/.agents/skills/joycraft-entry/SKILL.md","payload/.joycraft/templates/recorded-job.md","payload/.joycraft/references/setup.md","payload/.joycraft/references/update.md","payload/.agents/skills/joycraft-implement/SKILL.md","payload/.claude/agents/joycraft-implementer.md"],"exitCode":0,"timedOut":false,"revision":"70ec70074bce6c35cd943a550d23d9fac393d009","dirty":true}

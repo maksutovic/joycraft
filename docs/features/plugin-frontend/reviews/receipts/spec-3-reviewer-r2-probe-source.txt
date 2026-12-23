@@ -1,0 +1,81 @@
+import { expect, test } from "claude-code/testing"
+
+// Run with `claude plugin test plugins/claude`. A stand-in project answers the bridge; the real
+// bridge and runtime are tested in tests/claude-plugin.test.ts.
+const PANE = { plugin: "joycraft", component: "Pane", requestId: "joycraft", props: { title: "Joycraft", isFocused: true, bodyColumns: 72, placement: "dock", scroll: { offset: 0, bodyRows: 34 }, view: {} } } as const
+const BRIEF = "joycraft/features/reading/brief.md"
+const q = (id: string) => ({ id, status: "open", question: `Which ${id}?`, context: "We are **here**.", recommendation: "It is simple.", affected: [], answer: null, options: [
+  { value: "file", label: "One file", description: "A file beside the app.", example: "books.json", tradeoff: "Slow when it is large.", recommended: true }, { value: "sqlite", label: "A database" }, { value: "custom", label: "Something else" }] })
+const COUNCIL = { name: "release-panel", about: "Three reviewers", stage: "code", question: "What breaks?", members: ["codex", "skeptic, high effort"] }
+
+const FINDING = { check: "broken-link", detail: "Links to old.md, which does not exist.", line: 4, fix: "Fix it." }
+const MAP = { root: "/project", entry: { path: "AGENTS.md", title: "App", words: 1200, hasMap: true, findings: [] }, others: [{ ...FINDING, path: "docs/loose.md", check: "orphan", detail: "Nothing links to it." }], pages: [
+  { path: "ctx/billing.md", title: "Billing", when: "Changing prices", words: 300, changed: "2026-12-01", findings: [FINDING] },
+  { path: "ctx/log.md", title: "Log", when: "You need why", group: "Records", words: 9000, findings: [] },
+  { path: "ctx/gone.md", when: "Never", group: "Records", missing: true, findings: [] }] }
+
+/** The engine beneath the panel: one project in memory, and everything the panel does to the outside. */
+async function setup($: any, on: any, surface: string, more: { state?: object; question?: object; load?: object; answers?: object[]; map?: object; isStopped?: boolean; onAnswer?: () => Promise<void> } = {}) {
+  const did = { ran: [] as string[][], saves: [] as any[], prompts: [] as any[], opened: 0 }
+  let open = ["storage", "shelf"], revision = 1
+  let release: (v: unknown) => void = () => {}
+  let closed = new Promise(r => { release = r })
+  on("tool.register", (_: any, e: any) => ({ value: { tool: "mcp__joycraft__" + e.name } }))
+  on("command.register", (_: any, e: any) => ({ value: { command: e.name } }))
+  on("session.root", () => ({ value: "/project" }))
+  on("session.start", (_: any, e: any) => ({ cwd: e.cwd }))
+  on("clock.sleep", () => ({ value: undefined }))
+  on("clock.after", async (_: any, e: any) => { if ((more as any).real) await new Promise(r => setTimeout(r, e.ms ?? 50)); return { value: undefined } })
+  on("prompt.submit", (_: any, e: any) => { did.prompts.push(e.text); return { value: undefined, text: e.text } })
+  on("process.run", async (_: any, e: any) => {
+    const args = e.argv.slice(2); did.ran.push(args)
+    const brief = () => ({ brief: BRIEF, revision: `r${revision}`, questions: open.map(id => ({ ...q(id), ...more.question })) })
+    let out: any
+    if (args[0] === "state" && args[2] && (more as any).other) out = (more as any).other
+    else if (args[0] === "state") out = more.state ?? { root: "/project", briefs: open.length ? [brief()] : [], problems: [], councils: [COUNCIL] }
+    else if (args[0] === "map" && (more as any).real && await new Promise(r => setTimeout(() => r(false), 300))) out = {}
+    else if (args[0] === "map") out = more.map ?? MAP
+    else if (args[0] === "page") out = { root: "/project", path: args[2], text: (more as any).page ?? "x" }
+    else if (args[0] === "load") out = more.load ?? { root: "/project", ...brief(), brief: args[2] }
+    else {
+      await more.onAnswer?.()
+      const sent = JSON.parse(e.init?.stdin ?? e.stdin); did.saves.push(sent)
+      out = more.answers?.shift()
+      if (!out) { revision += 1; open = open.filter(id => id !== sent.answers[0].id); out = { root: "/project", saved: [sent.answers[0].id], ...brief(), brief: args[2] } }
+    }
+    return { value: { exitCode: 0, stdout: JSON.stringify(out), stderr: "", isStdoutTruncated: false, isStderrTruncated: false } }
+  })
+  on("ui.open", async (_: any, e: any) => { did.opened += 1; return { value: { isPlaced: true, origin: { kind: "plugin" }, ...(e.wait ? { value: await closed } : {}) } } })
+  on("ui.close", (_: any, e: any) => { if (more.isStopped) return { value: undefined }; release(e.value); closed = new Promise(r => { release = r }); return { value: undefined } })
+  await $.session.start({ cwd: "/project", surface, isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface })
+  // find() waits for the drawing after a change of state.
+  const press = async (key: string) => { await ui.find({ key }); return $.ui.press({ plugin: "joycraft", key }) }
+  const type = async (key: string, text: string) => { await ui.find({ key }); return $.ui.input({ plugin: "joycraft", key, text }) }
+  const shows = async (text: RegExp) => Boolean(await ui.find({ type: "Text", text }))
+  const command = () => $.command.run({ command: "joycraft", args: "" })
+  const ask = (brief = BRIEF) => $.tool.run({ tool: "mcp__joycraft__ask_decisions", brief })
+  const settle = (id: string) => { open = open.filter(x => x !== id); revision += 1 }
+  return { settle, did, ui, press, type, shows, command, ask }
+}
+const tick = () => new Promise(r => setTimeout(r, 40))
+
+
+const has=async(p:any,re:RegExp)=>{try{return Boolean(await p.shows(re))}catch{return false}}
+const none={problem:"No Joycraft in this folder."}, typo={problem:"There is no folder typo in /project."}, empty={root:"/project/b",briefs:[],problems:[],councils:[]}
+for (const [name,other,want] of [["a folder with no Joycraft",none,/No Joycraft in this folder/],["a folder that is not there",typo,/There is no folder typo/],["another project with no question",empty,/Nothing needs you/]] as const)
+test(`/joycraft <folder> after a project with open questions: ${name}`, async($:any,on:any)=>{const p=await setup($,on,"desktop",{other} as any);await p.command();expect(await p.shows(/Which storage/)).toBe(true);await $.command.run({command:"joycraft",args:"x"});await tick()
+ expect({saysSo:await has(p,want),showsTheOtherProjectsQuestion:await has(p,/Which storage/)}).toEqual({saysSo:true,showsTheOtherProjectsQuestion:false});await p.ui.unmount()})
+test("an answer changed after Later is told to the agent", async($:any,on:any)=>{const p=await setup($,on,"desktop");await p.command();await p.press("o-storage-file");await p.press("answer");await p.press("later");expect(p.did.prompts.length).toBe(1)
+ await p.command();await p.press("back");await p.press("o-storage-sqlite");await p.press("answer");expect(p.did.saves[1].answers[0]).toEqual({id:"storage",answer:"sqlite",change:true});await p.press("later");expect(p.did.prompts.length).toBe(2);await p.ui.unmount()})
+for (const onMap of [false,true]) test("the rest was settled in another place, so /joycraft tells the agent what was saved here"+(onMap?", with the Map tab open (reading it takes 0.3 s)":""), async($:any,on:any)=>{const p=await setup($,on,"desktop",{real:true} as any);await p.command();await p.press("o-storage-file");await p.press("answer");if(onMap)await p.press("tab-map");p.settle("shelf");await p.command();await new Promise(r=>setTimeout(r,500));await p.command();await new Promise(r=>setTimeout(r,500));expect(p.did.prompts).toEqual([`Answers saved in ${BRIEF}: storage. Read the brief again and go on.`]);await p.ui.unmount()})
+test("that question answered elsewhere: true notice", async($:any,on:any)=>{const p=await setup($,on,"desktop",{answers:[{root:"/project",problem:"Brief changed. Reload before choosing."}]});await p.command();await p.press("o-storage-file");p.settle("storage");await p.press("answer");expect(await p.shows(/that question was answered in another place/)).toBe(true);expect(await p.shows(/Which shelf/)).toBe(true);await p.ui.unmount()})
+test("a pick is kept when /joycraft is typed again", async($:any,on:any)=>{const p=await setup($,on,"desktop");await p.command();await p.press("o-storage-file");await p.type("n-storage","half");await p.command();await p.press("answer");expect(p.did.saves[0].answers).toEqual([{id:"storage",answer:"file",note:"half"}]);await p.ui.unmount()})
+for (const surface of ["desktop","terminal"] as const) {
+for (const [name,page] of Object.entries({crlf:"---\r\nstatus: x\r\n---\r\n# B\r\n",esc:"log \u001b[31mred\u001b[0m",osc:"a\u001b]8;;http://x\u0007l\u001b]8;;\u0007",ff:"a\fb",nul:"a\u0000b",c1:"a\u009bb",sep:"a\u2028b\u202ec",empty:"",lone:"a\ud83d",fmOnly:"---\na: b\n---\n"})) test("page "+name+" "+surface, async($:any,on:any)=>{const p=await setup($,on,surface,{page} as any);await p.command();await p.press("tab-map");await p.press("m-ctx/billing.md");expect(Boolean(await p.ui.find({key:"map-back"}))).toBe(true);await p.ui.unmount()})
+for (const n of [9,12]) test(n+" options "+surface, async($:any,on:any)=>{const options=Array.from({length:n},(_,i)=>({value:"v"+i,label:"L"+i}));const p=await setup($,on,surface,{question:{options}});await p.command();await p.press("o-storage-v"+(n-1));await p.press("answer");expect(p.did.saves[0].answers[0].answer).toBe("v"+(n-1));await p.ui.unmount()})
+}
+
+test("/joycraft <folder that is not there> with the Map tab open says so", async($:any,on:any)=>{const p=await setup($,on,"desktop",{other:typo} as any);await p.command();await p.press("tab-map");await $.command.run({command:"joycraft",args:"typo"});await tick();expect({saysSo:await has(p,/There is no folder typo/),showsAnotherMap:await has(p,/Changing prices/)}).toEqual({saysSo:true,showsAnotherMap:false});await p.ui.unmount()})
+test("Councils tab after a folder with no Joycraft says so", async($:any,on:any)=>{const p=await setup($,on,"desktop",{other:none} as any);await p.command();await $.command.run({command:"joycraft",args:"x"});await p.press("tab-councils");expect(await has(p,/No Joycraft in this folder/)).toBe(true);await p.ui.unmount()})
+test("/council after a folder that is not there", async($:any,on:any)=>{const p=await setup($,on,"desktop",{other:typo} as any);await $.command.run({command:"joycraft",args:"typo"});const g:any=await $.command.run({command:"council",args:"release-panel x"});await tick();expect(p.did.prompts.length).toBe(1);await p.ui.unmount()})

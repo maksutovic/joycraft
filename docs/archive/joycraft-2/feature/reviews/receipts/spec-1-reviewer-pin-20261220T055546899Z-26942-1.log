@@ -1,0 +1,2 @@
+payload/PIN matches payload/.
+joycraft-evidence: {"wallMs":87,"load":[312.2421875,312.2421875],"cores":14,"loaded":true,"argv":["node","scripts/pin-payload.mjs","--check"],"exitCode":0,"timedOut":false,"revision":"b48f3d5f61b5709fb125ca91dd04d00bbb801d56","dirty":true}

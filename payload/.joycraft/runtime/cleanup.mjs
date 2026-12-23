@@ -1,12 +1,14 @@
+import { isMainModule, projectEnv } from './main.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { parseYaml, readConfig } from './config.mjs';
+import { isDate, parseYaml, readConfig, readOnlyRefusal, readOnlyRoot } from './config.mjs';
 import { isObject, parseJson, requireValue } from './identity.mjs';
 import { namesCommand } from './queue-check.mjs';
+import { reviewLoopRange } from './review-tools.mjs';
 import { projectStatus } from './status.mjs';
-import { managedClose, managedOpen, managedState } from './wiring.mjs';
+import { blockFinding, managedState } from './wiring.mjs';
 import { listWorktrees } from './worktrees.mjs';
 
 // A sweep for stale project knowledge. Every check is deterministic: files,
@@ -39,9 +41,11 @@ function markdownFiles(root, folder, skip = []) {
 function ownText(text) {
   const lines = text.split('\n');
   const cut = (start, end) => { if (start !== -1 && end > start) lines.splice(start, end - start + 1); };
-  cut(lines.findIndex(line => line.trim() === managedOpen), lines.findIndex(line => line.trim() === managedClose));
-  const heading = lines.findIndex(line => line.trim() === '## Review loop');
-  cut(heading, lines.findIndex((line, index) => index > heading && /^<!-- joycraft:review-loop v\d+ /.test(line.trim())));
+  const { range } = managedState(text);
+  if (range) cut(range.open, range.close);
+  // The same range review-tools.mjs writes: an owner's own section, or one in a code fence, stays.
+  const loop = reviewLoopRange(lines.join('\n'));
+  if (loop.state === 'owned') cut(loop.start, loop.end);
   return lines.join('\n');
 }
 
@@ -75,7 +79,7 @@ function filesNamed(root, names) {
 // A fence opens with three or more backticks or tildes at any indent (list items
 // indent theirs) and closes on a line of the same character, at least as long.
 // An unclosed fence runs to the end of the file, as in CommonMark.
-function blankFences(text) {
+export function blankFences(text) {
   let fence = null;
   return text.split('\n').map(line => {
     const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
@@ -173,7 +177,13 @@ export function references(file, text) {
   }
   // Single-backtick spans on one line; fenced blocks are already blank.
   const spans = [];
-  for (const match of text.matchAll(/(?<!`)`([^`\n]+)`(?!`)/g)) spans.push({ span: match[1], line: lineOf(match.index) });
+  for (const match of text.matchAll(/(?<!`)`([^`\n]+)`(?!`)/g)) {
+    const line = lineOf(match.index);
+    // `before` is the text that leads to the span, from the line above when a sentence wraps.
+    const own = text.slice(starts[line - 1], match.index);
+    const above = line > 1 && !/^\s*(?:[-*+>|#]|\d+[.)])/.test(own) ? text.slice(starts[line - 2], starts[line - 1]).trimEnd() : '';
+    spans.push({ span: match[1], line, before: above ? `${above} ${own.trimStart()}` : own });
+  }
   return { links, mentions, nearby, imports, importLines, spans };
 }
 
@@ -190,6 +200,28 @@ function historyPage(file, text) {
   const type = frontmatter(text)?.type;
   return type === 'log' || type === 'history';
 }
+
+// A section headed Proposed, Deferred, Accepted or Open (`## Open / Proposed`, `## Deferred: billing`)
+// holds plans, not claims about the code. `## Open the app` is not one.
+const planLabel = '(?:proposed|deferred|accepted|open)';
+const planHeading = new RegExp(`^${planLabel}(?:\\s*(?:/|,|&|\\band\\b|\\bor\\b)\\s*${planLabel})*(?:\\s+(?:questions?|items?|work|changes?|decisions?|ideas?|issues?|paths?|plans?|proposals?|features?|designs?))?(?:\\s*[:(].*|\\s+[–—-]\\s.*)?\\s*$`, 'i');
+
+/** For each line of `text`, the heading of the plan section it sits in, or null. Subsections count. */
+function planSections(text) {
+  let label = null, level = 0;
+  return blankFences(text).split('\n').map(line => {
+    const heading = /^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$/.exec(line);
+    if (!heading) return label;
+    if (label === null || heading[1].length <= level) {
+      const title = heading[2].replace(/[*_`]/g, '').trim();
+      [label, level] = planHeading.test(title) ? [title, heading[1].length] : [null, 0];
+    }
+    return label;
+  });
+}
+
+/** True when the words before a path on its line forbid making it: ``Do not create `docs/x/` ``. A new clause ends that. */
+const forbidsMaking = before => /\b(?:do not|don['’]t|never|must not|may not|cannot|no longer)\s+(?:\w+\s+)?(?:re-?)?(?:create|make|add|restore|reintroduce)\b(?:(?!\b(?:to|in|into|use|see|read|put|but|instead)\b)[^.;:])*$/i.test(before.replace(/`[^`]*`/g, ''));
 
 const inside = (file, folder) => file === folder || file.startsWith(`${folder}/`);
 /** A backlog file, by its path under the docs root: a `backlog` folder on the way, or a name that starts with `backlog` in any case. */
@@ -233,6 +265,18 @@ function gitIgnored(root, paths) {
   return ignored;
 }
 
+/** The folders among `folders` that no commit ever touched. Without the whole Git history none can be told apart, so none is left out. */
+function neverHere(root, folders) {
+  if (!folders.length) return new Set();
+  let touched;
+  try {
+    git(root, ['rev-parse', '--verify', 'HEAD']);
+    if (git(root, ['rev-parse', '--is-shallow-repository']) === 'true') return new Set();
+    touched = git(root, ['log', '--no-renames', '--format=', '--name-only', '--relative', '--', ...folders.map(folder => `:(literal)${folder}`)]).split('\n');
+  } catch { return new Set(); }
+  return new Set(folders.filter(folder => !touched.some(file => file.startsWith(folder))));
+}
+
 // `raw` keeps leading spaces, which `git status --porcelain` output needs.
 function git(root, args, { raw = false, env } = {}) {
   const out = execFileSync('git', gitArgs(args), { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], ...gitOptions, ...(env ? { env } : {}) });
@@ -268,13 +312,16 @@ export const checkList = [
   ['deprecated-link', 'report', 'A link to a page marked status: deprecated'],
   ['broken-link', 'report', 'A Markdown link to a file that does not exist'],
   ['missing-path', 'mechanical', 'A backticked project path that does not exist and Git does not ignore (fixed when Git shows one rename)'],
-  ['unmapped', 'report', 'A context page that only other context pages mention'],
+  ['unmapped', 'report', 'A context page that other context pages mention but no link reaches from an entry file'],
   ['entry-size', 'report', "An entry file whose own text (not Joycraft's block or review-loop section) is over cleanup.entryWords words (default 1000)"],
   ['temporal', 'report', 'A date (YYYY-MM-DD) or a link to a dated file in an entry file, outside code spans'],
   ['script-name', 'report', 'A package script that an entry file names and no package.json defines'],
   ['gate-rule', 'report', 'An entry-file line outside a table that names the recorded tests.gate or tests.full command'],
   ['codex-bytes', 'report', 'AGENTS.md files from the root to one folder over 32,768 bytes, the Codex limit'],
   ['managed-block', 'mechanical', "Joycraft's AGENTS.md block differs from entry-check.mjs block"],
+  ['loose-joycraft-lines', 'mechanical', "Joycraft 1.x's own lines in AGENTS.md with no markers"],
+  ['entry-file-linked', 'report', "AGENTS.md is a symbolic link and Joycraft's lines in it are not current; the owner decides"],
+  ['managed-block-ambiguous', 'report', "Joycraft's AGENTS.md markers cannot be edited safely; the owner decides"],
   ['import', 'report', 'An @path line in an entry file (not @AGENTS.md in CLAUDE.md), or AGENTS.override.md'],
   ['orphan', 'report', 'A context page that nothing links to'],
   ['impact-drift', 'report', 'A page in cleanup.impact whose mapped code changed after the page last changed'],
@@ -293,8 +340,9 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
   const findings = [], skipped = [];
 
   const status = projectStatus({ root });
-  for (const item of status.readyToArchive) {
-    findings.push({ check: 'unarchived', path: item.folder, detail: `Every spec is done, but the feature is still in ${features}.${item.openDecisions.length ? ` Open decisions: ${item.openDecisions.join(', ')}.` : ''}`, fix: 'Archive it at session end (archive.mjs), after carrying durable facts into the context home.' });
+  for (const item of [...status.readyToArchive, ...(status.notReadyToArchive ?? [])]) {
+    const blocked = item.blockers?.length ? ` Before the archive: ${item.blockers.join('; ')}.` : '';
+    findings.push({ check: 'unarchived', path: item.folder, detail: `Every spec is done, but the feature is still in ${features}.${blocked}`, fix: 'Archive it at session end (archive.mjs), after carrying durable facts into the context home.' });
   }
   for (const item of status.drift) findings.push({ check: 'status-drift', path: item.file, detail: `Queue says ${item.queue}, frontmatter says ${item.frontmatter}.`, fix: item.fixable ? 'Run status.mjs --fix.' : item.reason });
 
@@ -339,23 +387,28 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
   for (const file of authorities) {
     const { text, spans } = parsed.get(file);
     if (historyPage(file, text)) continue;
-    const lines = file === 'AGENTS.md' ? text.split(/\r?\n/).map(line => line.trimEnd()) : [];
-    const open = lines.indexOf(managedOpen), close = lines.indexOf(managedClose);
-    const managed = line => open !== -1 && close > open && line > open + 1 && line < close + 1;
+    const range = file === 'AGENTS.md' && managedState(text).range;
+    const managed = line => range && line > range.open + 1 && line < range.close + 1;
     const seen = new Set();
-    for (const { span, line } of spans) {
-      if (managed(line)) continue;
+    // A plan or a "do not create" rule rightly names a path that is not there. An Accepted section may be built, so it is read.
+    const plans = planSections(text);
+    for (const { span, line, before } of spans) {
+      if (managed(line) || (plans[line - 1] && !/^accepted\b/i.test(plans[line - 1])) || forbidsMaking(before)) continue;
       const target = projectPath(span, exists);
       if (!target || seen.has(target)) continue;
       seen.add(target);
       const local = path.posix.normalize(path.posix.join(path.posix.dirname(file), target));
-      if (!exists(target) && !exists(local)) missing.push({ file, line, target });
+      if (exists(target) || exists(local)) continue;
+      const top = target.split('/')[0];
+      missing.push({ file, line, target, local, elsewhere: target.endsWith('/') && !exists(top) && !exists(path.posix.join(path.posix.dirname(file), top)) });
     }
   }
   // A path that Git ignores is local or made at run time: its absence here says nothing.
   const ignored = gitIgnored(root, [...new Set(missing.map(item => item.target))]);
-  for (const { file, line, target } of missing) {
-    if (!ignored.has(target)) findings.push({ check: 'missing-path', path: file, line, detail: `Names ${target}, which does not exist.`, fix: 'Point it at the current path, or remove the line if the thing is gone.' });
+  // A folder that this project never had is someone else's: a drive, a bucket, an archive that the page describes.
+  const never = neverHere(root, [...new Set(missing.filter(item => item.elsewhere && !ignored.has(item.target)).flatMap(item => [item.target, item.local]))]);
+  for (const { file, line, target, local } of missing) {
+    if (!ignored.has(target) && !(never.has(target) && never.has(local))) findings.push({ check: 'missing-path', path: file, line, detail: `Names ${target}, which does not exist.`, fix: 'Point it at the current path, or remove the line if the thing is gone.' });
   }
   // unmapped: a context page that only other context pages reference. An entry
   // file must link, name or @-import it, or agents reach it only by chance. Pages nothing
@@ -365,10 +418,16 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
     const { links, mentions, imports } = parsed.get(file);
     for (const ref of [...links, ...mentions, ...imports]) mapped.add(ref.target);
   }
+  // Follow Markdown links on from a mapped page: a hub page maps the pages it links.
+  for (const file of mapped) {
+    if (!file.endsWith('.md') || inside(file, features) || inside(file, archive)) continue;
+    const text = parsed.has(file) ? null : readText(root, file);
+    for (const ref of (parsed.get(file) ?? (text === null ? { links: [] } : references(file, text))).links) mapped.add(ref.target);
+  }
   // History is kept for lookup and needs no row. A log has a row in the records part of the map.
   const record = page => frontmatter(parsed.get(page).text)?.type === 'history';
   for (const page of pages) {
-    if (referenced.has(page) && !mapped.has(page) && !record(page)) findings.push({ check: 'unmapped', path: page, detail: `Only other ${context}/ pages mention this page; ${entryFiles.join(' and ')} do not, so agents may not know when to read it.`, fix: 'Add a context-map row with a "read when", or merge it into a mapped page.' });
+    if (referenced.has(page) && !mapped.has(page) && !record(page)) findings.push({ check: 'unmapped', path: page, detail: `Only other ${context}/ pages mention this page, and no link leads to it from ${entryFiles.join(' or ')}, so agents may not know when to read it.`, fix: 'Add a context-map row with a "read when", link it from a mapped page, or merge it into one.' });
   }
   // entry-size: entry files load into every session; keep them within budget.
   const entries = authorities.filter(file => entryFiles.includes(file));
@@ -405,10 +464,15 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
   }
   // gate-rule: a rule line that names the recorded gate or full command makes
   // every agent run it after every change. The Commands table row is where it belongs.
+  // Only a line that says when to run it is a rule (after each change, always, before a merge or
+  // commit); a bare mention is not. The owner's recorded `kept` answer is final.
   const gates = [...new Set([config.tests.gate, config.tests.full].filter(Boolean))];
-  if (gates.length) for (const file of entries) {
+  const when = /\b(?:after (?:every|each|any) (?:change|edit|step|commit)|every (?:change|edit|time)|each time|whenever|always|before (?:merg|commit|push|finish|you finish|handing|opening|done|any|each|every)\w*)/i;
+  let kept = false;
+  try { kept = gates.length > 0 && gateRulePreference({ root }) === 'kept'; } catch { /* unreadable preferences: report as before */ }
+  if (gates.length && !kept) for (const file of entries) {
     blankFences(parsed.get(file).text).split('\n').forEach((line, index) => {
-      if (line.trim().startsWith('|')) return;
+      if (line.trim().startsWith('|') || !when.test(line)) return;
       const command = gates.find(gate => namesCommand(line, gate));
       if (command) findings.push({ check: 'gate-rule', path: file, line: index + 1, command, detail: `Names the project gate \`${command}\` in a rule, so every agent runs it after each change.`, fix: 'Keep the command in the Commands table and say when it runs: once per spec at review or once per wave, not after every change.' });
     });
@@ -430,11 +494,8 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
   // managed-block: Joycraft's own lines in AGENTS.md are the block that this version generates.
   // A file with no Joycraft line at all is the wiring check's finding.
   if (parsed.has('AGENTS.md')) {
-    const block = managedState(parsed.get('AGENTS.md').text);
-    const command = '`node .joycraft/runtime/entry-check.mjs block`';
-    if (block.state === 'changed') findings.push({ check: 'managed-block', path: 'AGENTS.md', line: block.line, detail: "Joycraft's block differs from the one this version generates.", fix: `Replace the block with the output of ${command}.` });
-    if (block.state === 'block' && block.loose) findings.push({ check: 'managed-block', path: 'AGENTS.md', line: block.loose, detail: "An older Joycraft line is beside the managed block.", fix: 'Remove the older line; the block replaces it.' });
-    if (block.state === 'loose') findings.push({ check: 'managed-block', path: 'AGENTS.md', line: block.line, detail: "Joycraft's lines are loose text, not the managed block.", fix: `Replace those lines with the output of ${command}.` });
+    const block = blockFinding(root, parsed.get('AGENTS.md').text);
+    if (block && !block.advice) findings.push(block.finding);
   }
   // import: `@path` imports and AGENTS.override.md work in one host only.
   for (const file of entries) {
@@ -449,23 +510,50 @@ export function cleanupReport({ root = process.cwd(), now = Date.now() } = {}) {
     findings.push({ check: 'import', path: file, detail: 'AGENTS.override.md replaces AGENTS.md in Codex only, so hosts get different instructions.', fix: 'Move its text into AGENTS.md and remove the file.' });
   }
   for (const page of pages) {
-    if (!referenced.has(page) && !record(page)) findings.push({ check: 'orphan', path: page, detail: `Nothing in ${entryFiles.join(', ')} or ${context}/ links to this page, so agents may never read it.`, fix: 'Add it to the context map with a "read when", or merge it into a linked page.' });
+    if (!referenced.has(page) && !mapped.has(page) && !record(page)) findings.push({ check: 'orphan', path: page, detail: `Nothing in ${entryFiles.join(', ')} or ${context}/ links to this page, so agents may never read it.`, fix: 'Add it to the context map with a "read when", or merge it into a linked page.' });
   }
 
   impactDrift(root, config.cleanup.impact, findings, skipped);
 
   try {
-    for (const tree of listWorktrees({ root, sizes: false }).trees.filter(tree => tree.owner !== 'joycraft')) {
-      findings.push({ check: 'unknown-worktree', path: tree.path, detail: `A linked worktree${tree.branch ? ` on ${tree.branch}` : ''} that worktrees.mjs did not create.`, fix: 'Check it for unmerged work, then remove it with git worktree remove.' });
+    for (const tree of listWorktrees({ root, sizes: false }).trees.filter(tree => tree.owner !== 'joycraft' && !tree.kept)) {
+      findings.push({ check: 'unknown-worktree', path: tree.path, detail: `A linked worktree${tree.branch ? ` on ${tree.branch}` : ''} that worktrees.mjs did not create.`, fix: 'Ask whether it is kept on purpose: then add it to cleanup.keepWorktrees in joycraft.yaml. Else check it for unmerged work and remove it with git worktree remove.' });
     }
   } catch { skipped.push({ check: 'unknown-worktree', reason: 'Not a Git repository.' }); }
 
+  markReadOnly(root, findings, config.paths);
   const counts = Object.fromEntries([...new Set(findings.map(item => item.check))].map(check => [check, findings.filter(item => item.check === check).length]));
   return { config: config.source ?? 'defaults', paths: config.paths, counts, findings, skipped };
 }
 
+/**
+ * A finding in a read-only folder (paths.readOnly) is the owner's to fix: it is
+ * never fixable by an agent, and its fix says to report it.
+ */
+function markReadOnly(root, findings, paths) {
+  for (const item of findings) {
+    const folder = item.path && readOnlyRoot(paths, item.path, root);
+    if (!folder) continue;
+    item.readOnly = true;
+    if ('fixable' in item) item.fixable = false;
+    item.fix = readOnlyRefusal(item.path, folder);
+  }
+  return findings;
+}
+
+/** Pages in read-only folders that an entry file links or names: mapped, so tidy reads them for drift. */
+function readOnlyMapped(root, paths) {
+  if (!paths.readOnly?.length) return [];
+  const pages = new Set();
+  for (const file of entryNames.filter(name => existsSync(path.join(root, name)))) {
+    const { links, mentions } = references(file, readText(root, file) ?? '');
+    for (const ref of [...links, ...mentions]) if (ref.target.endsWith('.md') && readOnlyRoot(paths, ref.target, root) && existsSync(path.join(root, ref.target))) pages.add(ref.target);
+  }
+  return [...pages];
+}
+
 // tidy: drift that a stateless Git range caused, so session end can clean it.
-const emptyTree = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
+const emptyTree = head => (head.length === 64 ? '6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321' : '4b825dc642cb6eb9a060e54bf8d69288fbee4904');
 const tryGit = (root, args) => { try { return git(root, args); } catch { return null; } };
 
 /** The common parent of the work folders: where docs live. */
@@ -501,7 +589,7 @@ export function tidyRange(root, { base, now = Date.now() } = {}) {
   const since = Math.floor((now - 7 * 24 * 3600 * 1000) / 1000);
   const recent = git(root, ['rev-list', '--first-parent', '--max-count=100', `--since=${since}`, 'HEAD']).split('\n').filter(Boolean);
   if (recent.length === 0) return { base: head, head, approximate: true };
-  return { base: tryGit(root, ['rev-parse', '--verify', '--quiet', `${recent.at(-1)}^`]) ?? emptyTree, head, approximate: true };
+  return { base: tryGit(root, ['rev-parse', '--verify', '--quiet', `${recent.at(-1)}^`]) ?? emptyTree(head), head, approximate: true };
 }
 
 // A generic identifier: 3+ word characters with a letter, in any language.
@@ -518,16 +606,20 @@ const lockfiles = ['package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml',
 const codeShaped = (word, span) => !/^[A-Z]{1,4}$/.test(word)
   && (/[_\d]/.test(word) || /[A-Z]/.test(word.slice(1)) || new RegExp(`(?<![A-Za-z0-9_])${word}\\s*\\(`).test(span));
 
-/** Map-reached pages: the entry files and the context pages. */
-function mappedPages(root, { features, archive, context }) {
-  return [...entryNames.filter(file => existsSync(path.join(root, file))), ...markdownFiles(root, context, [features, archive])];
+/** Map-reached pages: the entry files, the context pages and the mapped pages of read-only folders. */
+function mappedPages(root, paths) {
+  const { features, archive, context } = paths;
+  return [...entryNames.filter(file => existsSync(path.join(root, file))), ...markdownFiles(root, context, [features, archive]), ...readOnlyMapped(root, paths)];
 }
 
 /**
  * gone-symbol: identifiers on code lines the range removed that a mapped page
- * still names in backticks, and that no code at HEAD has (one git grep -F -w).
+ * still names in backticks, and that no code at HEAD has. One `git grep -q` per
+ * symbol: it stops at the first hit, where listing every hit took minutes in a
+ * repository with large one-line data files. A symbol not looked up within
+ * `budget` milliseconds gives no finding.
  */
-function goneSymbols(root, config, range, read) {
+function goneSymbols(root, config, range, read, budget) {
   // Binary files give one "Binary files differ" line, never their bytes.
   const diff = git(root, ['diff', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', range.base, range.head, ...notMarkdown, ...lockfiles]);
   const removed = new Set(diff.split('\n').filter(line => line.startsWith('-') && !line.startsWith('---')).flatMap(line => identifiers(line.slice(1))));
@@ -536,28 +628,34 @@ function goneSymbols(root, config, range, read) {
   for (const file of mappedPages(root, config.paths)) {
     const text = read(file);
     if (text == null || historyPage(file, text)) continue;
+    const plans = planSections(text);
     for (const { span, line } of references(file, text).spans) {
       if (/[\s/]/.test(span.trim())) continue;
-      for (const symbol of new Set(identifiers(span))) if (removed.has(symbol) && codeShaped(symbol, span)) named.push({ file, line, symbol });
+      for (const symbol of new Set(identifiers(span))) if (removed.has(symbol) && codeShaped(symbol, span)) named.push({ file, line, symbol, plan: plans[line - 1] });
     }
   }
   if (named.length === 0) return [];
-  const symbols = [...new Set(named.map(item => item.symbol))];
-  const hits = spawnSync('git', gitArgs(['grep', '-F', '-w', '-o', '-h', '-I', '-f', '-', range.head, ...notMarkdown]), { cwd: root, input: `${symbols.join('\n')}\n`, ...gitOptions });
-  requireValue(hits.status === 0 || hits.status === 1, `git grep failed: ${hits.stderr}`);
-  const alive = new Set(hits.stdout.split('\n'));
-  return named.filter(item => !alive.has(item.symbol)).map(({ file, line, symbol }) => ({
-    check: 'gone-symbol', path: file, line, symbol, fixable: !isEntry(file),
+  const gone = new Set(), end = Date.now() + budget;
+  for (const symbol of new Set(named.map(item => item.symbol))) {
+    const left = end - Date.now();
+    if (left <= 0) break;
+    const hit = spawnSync('git', gitArgs(['grep', '-F', '-w', '-q', '-I', '-e', symbol, range.head, ...notMarkdown]), { cwd: root, timeout: left, ...gitOptions });
+    if (hit.error?.code === 'ETIMEDOUT') break;
+    requireValue(hit.status === 0 || hit.status === 1, `git grep failed: ${hit.stderr}`);
+    if (hit.status === 1) gone.add(symbol);
+  }
+  return markReadOnly(root, named.filter(item => gone.has(item.symbol)).map(({ file, line, symbol, plan }) => ({
+    check: 'gone-symbol', path: file, line, symbol, fixable: !isEntry(file) && !plan,
     detail: `Names ${symbol}, which this range removed from the code; no code at ${range.head.slice(0, 7)} has it.`,
-    fix: isEntry(file) ? 'Report it: tidy never edits an entry file.' : 'Fix this line to name the current code, or remove it.',
-  }));
+    fix: isEntry(file) ? 'Report it: tidy never edits an entry file.' : plan ? `Report it: this line is in the section "${plan}", a plan that the owner keeps.` : 'Fix this line to name the current code, or remove it.',
+  })), config.paths);
 }
 
 /** Findings the range caused. `read(file)` gives a page's text (the working tree by default). */
-function rangeFindings(root, config, range, read = file => readText(root, file)) {
+function rangeFindings(root, config, range, read = file => readText(root, file), budget = 60_000) {
   const { features, archive } = config.paths;
   const docs = docsRoot(config.paths);
-  const findings = goneSymbols(root, config, range, read);
+  const findings = goneSymbols(root, config, range, read, budget);
   // new-doc: Markdown the range added under the docs root, outside the work folders and the backlog,
   // that no entry file names (a page the map names already has its home).
   // Read the entry files as unmapped does: links (anchor and ./ stripped), backticked paths and @-imports.
@@ -567,7 +665,7 @@ function rangeFindings(root, config, range, read = file => readText(root, file))
   }));
   const entryNamed = file => named.has(file);
   const added = git(root, ['diff', '--name-only', '--diff-filter=A', '-z', range.base, range.head, '--', docs]).split('\0')
-    .filter(file => file.endsWith('.md') && !inside(file, features) && !inside(file, archive)
+    .filter(file => file.endsWith('.md') && !inside(file, features) && !inside(file, archive) && !readOnlyRoot(config.paths, file, root)
       && !backlogFile(docs === '.' ? file : file.slice(docs.length + 1)) && !entryNamed(file));
   const groups = new Map();
   for (const file of added) { const folder = path.posix.dirname(file); groups.set(folder, [...(groups.get(folder) ?? []), file]); }
@@ -577,20 +675,39 @@ function rangeFindings(root, config, range, read = file => readText(root, file))
   return findings;
 }
 
-// Runs one check command in its own process group, so a timeout stops the
-// whole pipeline (a shell does not pass the kill on). Exit 124 is the timeout.
+// Runs one check command in its own process group and ends everything it started: when it is
+// done, at the timeout (exit 124) and when this run is stopped. A shell does not pass a kill on, and
+// a database or server leaves the group, so a mark in the environment finds it too. Each process gets
+// up to two seconds to end by itself.
 const runner = `
 const { spawn, spawnSync } = require('node:child_process');
-const [run, ms] = [process.argv[1], Number(process.argv[2])];
-const child = spawn(run, { shell: true, detached: process.platform !== 'win32', stdio: 'inherit' });
-const timer = setTimeout(() => {
-  if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
-  else { try { process.kill(-child.pid, 'SIGKILL'); } catch { child.kill('SIGKILL'); } }
-  process.stderr.write('\\0joycraft-timeout\\n');
-  process.exit(124);
-}, ms);
+const [run, ms, slow] = [process.argv[1], Number(process.argv[2]), process.argv[3]];
+const windows = process.platform === 'win32', parent = process.ppid;
+const mark = 'JOYCRAFT_RUN=' + require('node:crypto').randomUUID();
+const child = spawn(run, { shell: true, detached: !windows, stdio: 'inherit', env: { ...process.env, JOYCRAFT_RUN: mark.slice(13) } });
+const send = (pids, signal) => pids.filter(pid => { try { return process.kill(pid, signal); } catch { return false; } });
+const started = () => {
+  const list = spawnSync('ps', ['xeww', '-o', 'pid=,command='], { encoding: 'utf8', timeout: 9000, maxBuffer: 2 ** 28 }).stdout ?? '';
+  return [-child.pid, ...list.split('\\n').filter(line => line.includes(mark)).map(line => parseInt(line, 10))];
+};
+let ending = false;
+const finish = code => {
+  if (ending) return;
+  ending = true;
+  if (windows) { if (child.exitCode === null) spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' }); process.exit(code); }
+  const pids = send(started(), 'SIGTERM'), last = Date.now() + 2000;
+  const wait = () => {
+    if (send(pids, 0).length) { if (Date.now() < last) return setTimeout(wait, 50); send(pids, 'SIGKILL'); }
+    process.exit(code);
+  };
+  wait();
+};
+if (slow) setTimeout(() => { if (!ending) try { require('node:fs').writeSync(3, slow + '\\n'); } catch { /* nobody reads it */ } }, 2000);
+setTimeout(() => { if (!ending) process.stderr.write('\\0joycraft-timeout\\n'); finish(124); }, ms);
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => finish(130));
+setInterval(() => { if (process.ppid !== parent) finish(130); }, 500);
 child.on('error', () => process.exit(127));
-child.on('exit', code => { clearTimeout(timer); process.exit(code ?? 1); });
+child.on('exit', code => finish(code ?? 1));
 `;
 
 // `path:line: message`. The path starts with no space and holds none (a
@@ -618,7 +735,7 @@ export function checkFinding(text, root) {
 const notFound = /^[^\s:]+:(?: (?:line )?\d+:)? (?:([^:\n]+): (?:command )?not found|command not found: (.+?))\s*$/gm;
 const baseWord = word => path.posix.basename(word.replace(/^['"]|['"]$/g, '').replaceAll('\\', '/'));
 /** A not-found line on stderr that names a word of `run` (by basename), so the missing tool is the check's own. */
-function ownNotFound(stderr, run) {
+export function ownNotFound(stderr, run) {
   const words = new Set(String(run).split(/[\s|&;()<>]+/).filter(Boolean).map(baseWord));
   return [...String(stderr).matchAll(notFound)].some(match => words.has(baseWord((match[1] ?? match[2]).trim())));
 }
@@ -653,17 +770,18 @@ function customChecks(root, checks, skipped) {
 /**
  * Run one check command from the project root. `skip` is set when the command
  * is not found or runs past `timeout` seconds; otherwise `result` is the run.
+ * `slow` is a line for the person who waits, printed after two seconds.
  */
-function runCheck(root, run, timeout) {
-  const result = spawnSync(process.execPath, ['-e', runner, run, String(timeout * 1000)],
-    { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: (timeout + 30) * 1000, maxBuffer: 64 * 1024 * 1024 });
+function runCheck(root, run, timeout, slow = '') {
+  const result = spawnSync(process.execPath, ['-e', runner, run, String(timeout * 1000), slow],
+    { cwd: root, env: projectEnv(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe', 2], timeout: (timeout + 30) * 1000, maxBuffer: 64 * 1024 * 1024 });
   if (result.error?.code === 'ETIMEDOUT' || (result.status === 124 && (result.stderr ?? '').includes('\0joycraft-timeout'))) return { result, skip: `timed out after ${timeout}s` };
   if (result.error?.code === 'ENOENT' || result.status === 127 || /is not recognized as an internal or external command/.test(result.stderr ?? '')) return { result, skip: `Command not found: ${run}` };
   return { result, skip: null };
 }
 
 /** The cells of one Markdown table row; `\\|` and a `|` inside a code span stay in the cell. */
-function tableCells(line) {
+export function tableCells(line) {
   const cells = [];
   let cell = '', code = false;
   const text = line.trim().replace(/^\|/, '').replace(/\|$/, '');
@@ -679,63 +797,94 @@ function tableCells(line) {
 }
 
 /**
- * The rows of the first `| Promise | Check | Why |` table on the promises page
- * (`<paths.context>/promises.md`), outside fenced code: `{ line, promise, command }`, command null
- * when the Check cell holds no backticked command. No page gives no rows.
+ * The rows of the promises page (`<paths.context>/promises.md`), outside fenced code:
+ * `{ line, promise, command, why }`. Command is null when the Check cell holds no backticked command or
+ * more than one, or when the row stands below no table: nothing is run on a guess. No page gives no rows.
+ * `unread` holds the header line of each other table with a command in it.
  */
 export function promiseRows(root, context) {
   const page = path.posix.join(context, 'promises.md');
-  let text;
-  try { if (!statSync(path.join(root, page)).isFile()) return { page, rows: [] }; text = readFileSync(path.join(root, page), 'utf8'); } catch { return { page, rows: [] }; }
-  // A fenced format example is not the table: blank it, keeping line numbers.
-  const lines = blankFences(text.replace(/\r\n/g, '\n')).split('\n');
-  const header = lines.findIndex(line => /^\|?\s*Promise\s*\|\s*Check\s*\|\s*Why\s*\|?\s*$/i.test(line.trim()));
-  if (header === -1) return { page, rows: [] };
-  const rows = [];
-  for (let at = header + 1; at < lines.length && lines[at].trim().startsWith('|'); at += 1) {
-    const cells = tableCells(lines[at]);
-    if (cells.every(cell => /^:?-+:?$/.test(cell))) continue;
-    const command = /`([^`]+)`/.exec(cells[1] ?? '')?.[1].trim() || null;
-    rows.push({ line: at + 1, promise: cells[0] ?? '', command });
-  }
-  return { page, rows };
+  const unread = new Set();
+  try { return { page, rows: statSync(path.join(root, page)).isFile() ? pageRows(readFileSync(path.join(root, page), 'utf8'), unread) : [], unread: [...unread] }; } catch { return { page, rows: [], unread: [] }; }
 }
 
-/**
- * Run each promise on the promises page through the `customChecks` runner. A
- * non-zero exit is one finding at its row; a command not found or past
- * `timeout` seconds is skipped with the promise text.
- */
-export function promiseChecks(root, context, skipped, { timeout = 120 } = {}) {
+/** The rows in the text of a promises page, as `promiseRows` gives them: every table with a Promise and a Check column. */
+export function pageRows(text, unread = new Set()) {
+  // A fenced format example or a comment is no table: blank it, keeping line numbers.
+  const lines = blankFences(text.replace(/\r\n/g, '\n')).replace(/^[ \t]*<!--[\s\S]*?-->/gm, comment => comment.replace(/[^\n]/g, ' ')).split('\n').map(line => line.trim());
+  // A table in a quote is an example: it is not run, only named.
+  const quote = lines.map(line => line.startsWith('>'));
+  quote.forEach((is, at) => { if (is) lines[at] = lines[at].replace(/^[>\s]+/, ''); });
+  const dashes = line => /^[\s|:-]*-[\s|:-]*$/.test(line ?? ''), row = line => (line ?? '').includes('|');
+  const rows = [];
+  // Where the columns of the last table are: null below no table, false for a table of something else.
+  let columns = null, header = 0, agreed = false;
+  lines.forEach((line, at) => {
+    if (/^#/.test(line)) agreed = /agreed changes/i.test(line);
+    // An empty line ends a table for Markdown, not for a person who adds a row below it.
+    if (!line || dashes(line)) return;
+    const ruled = dashes(lines[at + 1]) && row(lines[at + 1]); // `---` alone is a line across the page.
+    if (agreed || !row(line) || (!lines[at - 1] && !line.startsWith('|') && !ruled)) { columns = null; return; }
+    const cells = tableCells(line), names = cells.map(cell => cell.replace(/[*_`]|\(.*?\)/g, '').trim());
+    const promise = names.findIndex(name => /^promises?$/i.test(name)), check = names.findIndex(name => /^(?:checks?|(?:check )?commands?)$/i.test(name));
+    if (promise !== -1 && check !== -1 && !quote[at]) { columns = { promise, check }; return; }
+    if (ruled && (quote[at] || !row(lines[at - 1]))) { columns = false; header = at + 1; return; }
+    if (columns === false && /`[^`]+`/.test(line)) unread.add(header);
+    if (columns === false || quote[at] || (!columns && !(line.startsWith('|') && line.includes('`')))) return;
+    const own = columns ?? { promise: 0, check: -1 };
+    const commands = [...(cells[own.check] ?? '').matchAll(/(`+)(.+?)\1(?!`)/g)].map(match => match[2].trim()).filter(Boolean);
+    const why = cells.filter((_, index) => index !== own.check && index !== own.promise).join(' ');
+    rows.push({ line: at + 1, promise: cells[own.promise] ?? '', command: commands.length === 1 ? commands[0] : null, why });
+  });
+  return rows;
+}
+
+/** Run one check command as the promises page and the standing check do: `{ ok, why }`. One that cannot run or runs out of time is not ok. */
+export function runCommand(root, command, timeout = 300, slow = '') {
+  const { result, skip } = runCheck(root, command, timeout, slow);
+  const output = `${result.stderr ?? ''}\n${result.stdout ?? ''}`.replace('\0joycraft-timeout\n', '');
+  if (skip) return { ok: false, why: skip.replace(/^timed(.*)/, 'Timed$1; a check that needs longer: raise standing.timeout in joycraft.yaml'), output };
+  if (result.status !== 0) return { ok: false, why: `${command} exit ${result.status ?? result.signal}`, output };
+  return ownNotFound(result.stderr ?? '', command) ? { ok: false, why: `Command not found: ${command}` } : { ok: true, why: null };
+}
+
+/** Run each promise on the promises page. One that fails, cannot run or runs past `timeout` seconds (standing.timeout) is one finding at its row. */
+export function promiseChecks(root, context, { timeout = readConfig(root).standing.timeout } = {}) {
   const { page, rows } = promiseRows(root, context);
   const findings = [];
   const fix = 'Fix it in one more spec, change or remove the promise, or open the PR anyway.';
-  for (const { line, promise, command } of rows) {
-    if (!command) { findings.push({ check: 'promise', path: page, line, detail: `Promise has no command: ${promise}`, fix: 'Put one backticked command in the Check cell.', fixable: false }); continue; }
-    const { result, skip } = runCheck(root, command, timeout);
-    if (skip || (result.status === 0 && ownNotFound(result.stderr ?? '', command))) {
-      skipped.push({ check: 'promise', promise, reason: skip ?? `Command not found: ${command}` }); continue;
-    }
-    if (result.status !== 0) findings.push({ check: 'promise', path: page, line, detail: `Promise broke: ${promise} (${command} exit ${result.status ?? result.signal})`, fix, fixable: false });
+  for (const { line, promise, command, why: note } of rows) {
+    if (knownUntil(note)) continue; // The standing check holds this row to its date.
+    if (!command) { findings.push({ check: 'promise', path: page, line, detail: `Promise has no command that can be read: ${promise}`, fix: 'Give each check its own row, with one backticked command in the Check cell.', fixable: false }); continue; }
+    const { ok, why } = runCommand(root, command, timeout);
+    if (!ok) findings.push({ check: 'promise', path: page, line, detail: `Promise broke: ${promise} (${why})`, fix, fixable: false });
   }
   return findings;
 }
+
+/** The date in a Why cell that says `Known problem until 2027-01-31`, or null. A date that does not exist is none. */
+export const knownUntil = why => { const date = /\bknown problem until (\d{4}-\d\d-\d\d)\b/i.exec(why ?? '')?.[1]; return date && isDate(date) ? date : null; };
 
 /**
  * The tidy report: range findings, context pages first, at most `limit` of them.
  * `quick` (start advice) skips the project's own checkers, the promises and the standing count.
  */
-export function tidyReport({ root = process.cwd(), base, now = Date.now(), limit = 10, quick = false, promiseTimeout = 120 } = {}) {
+export function tidyReport({ root = process.cwd(), base, now = Date.now(), limit = 10, quick = false, promiseTimeout } = {}) {
   const config = readConfig(root);
   const range = tidyRange(root, { base, now });
-  const out = { base: range.base ?? null, head: range.head ?? null, approximate: range.approximate ?? false, findings: [], more: 0, standing: 0, skipped: [] };
-  const all = quick ? [] : [...customChecks(root, config.checks, out.skipped), ...promiseChecks(root, config.paths.context, out.skipped, { timeout: promiseTimeout })];
+  const out = { base: range.base ?? null, head: range.head ?? null, approximate: range.approximate ?? false, findings: [], more: 0, moreByCheck: {}, standing: 0, skipped: [] };
+  const all = quick ? [] : [...customChecks(root, config.checks, out.skipped), ...promiseChecks(root, config.paths.context, { timeout: promiseTimeout })];
   if (range.skipped) out.skipped.push({ check: 'tidy', reason: range.skipped });
-  else all.push(...rangeFindings(root, config, range));
+  else all.push(...rangeFindings(root, config, range, undefined, quick ? 3000 : undefined));
+  markReadOnly(root, all, config.paths);
   const rank = item => (inside(item.path, config.paths.context) ? 0 : 1);
   all.sort((a, b) => rank(a) - rank(b) || a.path.localeCompare(b.path) || (a.line ?? 0) - (b.line ?? 0));
   out.findings = all.slice(0, limit);
   out.more = all.length - out.findings.length;
+  // Per check, so one noisy check does not hide another.
+  const count = {};
+  for (const item of all.slice(limit)) count[item.check] = (count[item.check] ?? 0) + 1;
+  out.moreByCheck = count;
   out.all = all;
   if (range.skipped || quick) return out;
   // Findings that the range did not cause fold into one count.
@@ -847,6 +996,8 @@ export function tidyVerify({ root = process.cwd(), base, now = Date.now() } = {}
   let lines = 0;
   for (const file of changed) {
     if (isEntry(file)) { out.refused.push({ path: file, reason: 'An entry file: tidy never edits one.' }); continue; }
+    const folder = readOnlyRoot(config.paths, file, root);
+    if (folder) { out.refused.push({ path: file, reason: readOnlyRefusal(file, folder) }); continue; }
     if (!named.has(file)) { out.refused.push({ path: file, reason: 'No fixable tidy finding names this file.' }); continue; }
     // Nothing staged, or all of it: then git commit -a and a staged commit hold the verified working tree.
     const [diff, staged] = [rawDiff(root, file, false), rawDiff(root, file, true)];
@@ -964,7 +1115,7 @@ export function ageOut({ root = process.cwd(), days, apply = false, now = Date.n
     const name = path.posix.basename(file);
     return file.endsWith('.md') && !entryNames.includes(name) && name !== 'CLAUDE.local.md' && !projectFiles.test(name)
       && !under(file).split('/').some(part => part.startsWith('.')) && !installed.has(file)
-      && ![features, archive, context].some(folder => inside(file, folder)) && !reached.has(file)
+      && ![features, archive, context].some(folder => inside(file, folder)) && !readOnlyRoot(paths, file, root) && !reached.has(file)
       && !backlogFile(under(file));
   };
   const tracked = entries.filter(({ file }) => working(file));
@@ -1094,6 +1245,6 @@ export async function main(argv = process.argv.slice(2)) {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   main().catch(error => { process.stderr.write(`Cleanup stopped: ${error.message}\n`); process.exitCode = 1; });
 }

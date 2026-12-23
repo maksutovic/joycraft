@@ -1,0 +1,16 @@
+Negative control only. The scratch copy kept the current tests and payload. Restored four sources from c07de2d97836be345a121157fad21779ad5ef088.
+src/cli.ts 31e7acc1fa544f5101ceb63cda347bc173b1f87d1aedc083d9c331ae841c2c6a
+src/install-v1.ts 8b2fe94d8b12ea72f878b986f2d503139c6c9c84c68b509b8cba5b379b71feb4
+src/legacy-07.ts 935bfbae3d6e010d6ad5ef764fcc5f3dab635de3aeb406a287ee9e0ddb4737ae
+src/rollback.ts 588d8bd7ac5e2d08a5f8e1fcd7e8f144945387f85f1390ab72c755dec80dde0f
+tests/install-v1.test.ts 5ee07355bd9c6c83c22b8f00265329d47bf52499570d467d918073be639f2cd0
+pnpm --silent run test tests/install-v1.test.ts --reporter=tap --no-cache --maxWorkers=1 --minWorkers=1 exit 1 timeout false
+Unfiltered transcript held locally because the runner prints machine-specific stack frames. .joycraft/local/v2loop/r7-rec/fault/.joycraft/local/recovery-fault.log 0787f9be24f852069268c83b1043a5d6ebf9e8a31864718cd4470255b9550c33
+not ok 7 - [AC:upgrade] neither order of plan and recover applies an interrupted update # time=79.13ms
+not ok 8 - [AC:upgrade] preflights all recovery paths before restoring or removing any file # time=78.63ms
+not ok 9 - [AC:upgrade] keeps an unexpected project entry in a migration backup out of rollback # time=122.03ms
+Each new test rejected the old zero exit status at tests/install-v1.test.ts lines 465, 492 and 519. The unchanged implementation passes these same assertions.
+Initial independent probe diagnostics only. A recursive filesystem listing in the probe followed its test symlink. A directory walk using lstat fixed this in the probe. The final restore probe passed.
+.joycraft/local/v2loop/r7-rec/diagnostic.log 52142967028214bb8d11b7b8d658412bd33c1d07de568b99e95941586499f611 probe exit 1
+.joycraft/local/v2loop/r7-rec/diagnostic2.log 6af513072afac4da399f4cca0c3b5a4ac23df17d456ee22520465d22ded10eab probe exit 1
+joycraft-evidence: {"wallMs":74,"load":[30.70263671875,30.70263671875],"cores":14,"loaded":true,"argv":["node",".joycraft/local/v2loop/r7-rec/fault-index.mjs"],"exitCode":0,"timedOut":false,"revision":"70ec70074bce6c35cd943a550d23d9fac393d009","dirty":true}

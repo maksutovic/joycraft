@@ -1,37 +1,37 @@
 {
-  "textSha256": "2bee1d2feeab62a2d350d773e9414948d3f63d666705a9dc88092fe2a7b7f1a3",
+  "textSha256": "80be974ace417c76c0929baf9c4c2664a02c1ba35b394376966c827270d8790d",
   "baselineRef": "origin/main",
-  "baselineSha256": "7bbdde61a3804b04cbac701c590680ea57dad672afa7a0306f7eb19d63dbc5b0",
-  "model": "claude-opus-5-5",
+  "baselineSha256": "2bee1d2feeab62a2d350d773e9414948d3f63d666705a9dc88092fe2a7b7f1a3",
+  "model": "claude-opus-5-6",
   "effort": "medium",
   "scorerSha256": "281feb433cca66c242ecb81e74e04934a29770b1655fedef55fe75107171541b",
   "attempts": 1,
-  "date": "2026-11-29",
+  "date": "2026-12-23",
   "reps": 3,
   "replay": {
     "candidate": {
-      "caught": 3,
+      "caught": 15,
       "of": 18
     },
     "baseline": {
-      "caught": 4,
+      "caught": 13,
       "of": 18
     }
   },
   "r6": {
     "of": 8,
     "candidate": [
-      5,
-      5,
-      5
+      6,
+      6,
+      6
     ],
     "baseline": [
-      5,
-      4,
-      5
+      6,
+      6,
+      6
     ],
-    "spread": 1,
-    "tolerance": 1,
+    "spread": 0,
+    "tolerance": 0.33,
     "holds": true,
     "gain": false
   },
@@ -54,16 +54,16 @@
   "vacuous": {
     "of": 20,
     "candidate": [
-      0,
-      0,
-      1
+      11,
+      14,
+      15
     ],
     "baseline": [
-      1,
-      0,
-      1
+      16,
+      16,
+      16
     ],
-    "spread": 1,
+    "spread": 0,
     "tolerance": 3,
     "holds": true,
     "gain": false

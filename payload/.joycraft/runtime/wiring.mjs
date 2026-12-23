@@ -1,4 +1,5 @@
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { isMainModule } from './main.mjs';
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { workPaths } from './config.mjs';
@@ -8,29 +9,23 @@ import { workPaths } from './config.mjs';
 // Claude Code is installed) a CLAUDE.md that imports AGENTS.md, unless AGENTS.md
 // itself imports CLAUDE.md. It never edits a file; the agent writes the missing
 // pieces after talking with the person. `findings` decide the exit code;
-// `advice` (areas setup has not mapped yet; at session start, tidy and no-git) never does.
+// `advice` (areas setup has not mapped yet; at session start, tidy, waiting-question and no-git) never does.
 const read = (root, file) => { try { return readFileSync(path.join(root, file), 'utf8'); } catch { return null; } };
 
 // Joycraft's own lines in AGENTS.md: one block between markers, the same for
 // every project. This is the one definition. The runtime prints it
 // (entry-check.mjs block) and checks it; the agent places it. A release that
 // changes Joycraft's lines changes this text and nothing else in the file.
-// An entry can hold indented sub-items on its own lines (the `Work` line).
 export const managedOpen = '<!-- joycraft:managed -->';
 export const managedClose = '<!-- /joycraft:managed -->';
 const managedLines = [
-  'First action in each session: run `node .joycraft/runtime/update-check.mjs check`. If it prints one line, end your next reply with it. If it prints JSON, follow `.joycraft/references/update.md`.',
-  'Ask a person to choose between options only through Joycraft\'s decision artifact (`node .joycraft/runtime/artifacts/cli.mjs`, see `.joycraft/references/artifacts.md#asking-questions`), in the project\'s question style. Plain chat with no decision is only for one quick yes/no or an open question with no options. Every page that shows a person a document, a question or a decision comes from that engine: never write your own HTML page for one. Show every other document a person must read (a plan, spec set, report or review) as an engine page (`--doc`), never only as Markdown in chat, where the person works (see `.joycraft/references/artifacts.md#showing-a-page`), and say where it is.',
-  'A Context Map row that matches your next step binds: read that page first, and again after a compaction or in a new agent. A record (a log or history) is an audit trail: search it to learn why or when; do not read it at the start.',
-  'When a fact here disagrees with the code, trust the code and report it. A rule holds even when the code breaks it.',
-  'Search the mapped pages first. A doc that no map row reaches is working material, not current truth.',
-  [
-    'Work: first, before any question, page or edit, say `Path: small job` or `Path: feature`.',
-    '  - Small job: it fits one session (several goals can), every open choice has a safe default (`Assumed:` line, never ask), and has no auth, payment, deploy or data-migration change. With no Git commit, first commit what is there as `chore: set up Joycraft`. Write brief.md in a slug folder under `paths.features` in `joycraft.yaml` (default docs/features): the user\'s request word for word, then a "Done when" list with one group per goal. Each line: a state or input, its expected result and its check (`test: <file>` or `seen: <render>`). Write one line per thing the user asked for, in their words, and one for a missing input. The first line gives the screen\'s or output\'s one answer, also in each repeated item there, when its inputs disagree. Every other statement there is a reason. Answers name the hours, days or items covered, with no gap. Skip these rules and the look when no output a person reads changes (a refactor, a flag with no output change): write `Look: not needed: <why>`. Test an outside source through its caller, network stubbed, for a good and a failed reply. Build no page for this brief. Build and check each line.',
-    '  - Look, before you close: give a fresh agent (Claude Code: agent type `joycraft-look`) only the user\'s words and renders (under `.joycraft/local/looks/`) of the default state and one where the first line\'s inputs disagree. A switch that fakes data says so on screen. Give it no brief or code. Ask: "Quote any two statements on this screen that disagree about the main answer, or reply OK. At most 8 lines." Two such quotes block the close: fix, then look again once. With no separate agent, read the renders yourself and say it was not independent.',
-    '  - Close: mark each line `test: <file>`, `seen: <render>` or `not checked: <why>`, and add a `Look:` line with the result. Update what the change makes stale, here and in the mapped page, with how to run and look at the result. Add a trap (it cost you a retry) to the map\'s troubleshooting page, else make one (traps.md in `paths.context`, default docs/context) with a map row. Put a standing instruction from the user under `## Rules` in their words. Stage your work, then run `node .joycraft/runtime/close.mjs <slug> -m "<message>"`, which runs the `test:` files, archives the brief and commits. Final message, at most 120 words: how to run the result, each guess that changes the answer, then the line the command printed.',
-    '  - Feature: all other work, or when the user asks for the full loop: use the `joycraft-entry` skill. A small job becomes a feature when a choice has no safe default, meets one of those changes, or fails the same check twice: keep the brief and add specs.',
-  ].join('\n'),
+  "First action in each session: run `node .joycraft/runtime/update-check.mjs check`. If it prints one line, end your next reply with it. If it prints JSON, follow `.joycraft/references/update.md`.",
+  "Search the mapped pages first. A doc that no map row reaches is working material, not current truth.",
+  "Reread matching Context Map pages after a handoff or compaction. When code contradicts a fact, trust the code and report it. A rule holds even when the code breaks it.",
+  "Do directly: work that fits one session. Add no Joycraft brief, agent, commit or close unless asked or project rules require it. Keep read-only work read-only.",
+  "Before building a feature, even when told to do everything, read the code, send one message and wait: how each number and state users see is worked out, and questions with suggested answers. Records repeat, change, move, disappear, lack values: ask. Fix mapped facts you make stale.",
+  "Use `joycraft-entry` for setup, queues, multi-session work, repeated failed checks, changes to auth, payment, deployment, live data or services. Unsure and risky: use it. Never infer authorization from routing.",
+  "Get the user's yes before changing a live database, deploy or external API you did not create, unless project rules differ."
 ];
 export const managedBlock = [managedOpen, ...managedLines.map(line => `- ${line}`), managedClose].join('\n');
 
@@ -46,9 +41,9 @@ const pageSpans = text => [...text.matchAll(/`([^`\s]+)`/g)].map(match => match[
  * 1-based line in `text`. A guard against a block that names a fixed page.
  */
 export function missingBlockPages(root, text = managedBlock) {
-  const lines = proseLines(text).map(line => line.trimEnd());
-  const open = lines.indexOf(managedOpen), close = lines.indexOf(managedClose);
-  if (open === -1 || close <= open) return [];
+  const { range } = managedState(text);
+  if (!range) return [];
+  const { lines, open, close } = range;
   const missing = [];
   for (let index = open + 1; index < close; index += 1) {
     for (const page of pageSpans(lines[index])) {
@@ -57,10 +52,10 @@ export function missingBlockPages(root, text = managedBlock) {
   }
   return missing;
 }
-// The command that every version of Joycraft's first-action line names.
-const firstAction = 'update-check.mjs check';
-// Words of the older loose lines that the block replaced.
-const olderLines = [firstAction, 'never only as Markdown in chat'];
+// Joycraft 1.0 to 1.5 wrote its lines with no markers. Its first one always began like this, with the
+// command on the same line or the next. An owner's own sentence about update-check does not.
+const firstAction = (lines, index) => /^[\s>*+-]*first action in each session: run\b/i.test(lines[index])
+  && `${lines[index]} ${lines[index + 1] ?? ''}`.includes('update-check.mjs check');
 
 function claudeInstalled(root, hosts) {
   if (Array.isArray(hosts)) return hosts.includes('claude');
@@ -73,22 +68,148 @@ function claudeInstalled(root, hosts) {
   } catch { return false; }
 }
 
-// Lines outside fenced code, so an example in a fence is not read as the map.
-export function proseLines(text) {
-  let fence = null;
-  return text.split(/\r?\n/).map(line => {
-    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
-    if (!fence) {
-      if (!marker || (marker[0] === '`' && line.trimStart().slice(marker.length).includes('`'))) return line;
-      fence = marker;
-    } else if (marker && marker[0] === fence[0] && marker.length >= fence.length && /^\s*[`~]+\s*$/.test(line)) fence = null;
-    return '';
-  });
+const fenceRun = /`{3}|~{3}/;
+const markerText = /<!--\s*\/?\s*joycraft[\W_]*managed/i;
+
+// A whole HTML element on one line (`<p align="center"><img src="logo.png"></p>`),
+// a void tag or an autolink cannot hide the lines after it.
+// The tail alternatives cannot overlap, so the match stays linear on long lines.
+const oneLineHtmlShape = /^\s*(<([a-z][\w-]*)\b[^>]*>.*<\/\2>|<(img|br|hr|source|meta|link|input)\b[^>]*\/?>|<[a-z][a-z0-9+.-]*:[^\s<>]*>)(?:<[^>]*>|[^<])*$/i;
+// CommonMark: only these names, or a tag alone on its line, start an HTML block. Any other tag with
+// text after it (`- <folder>/ is read-only`) is part of its paragraph, so it hides no later line.
+const blockTag = /^(?:pre|script|style|textarea|address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|template|tfoot|th|thead|title|tr|track|ul)$/i;
+
+/** Tag names that a line closes and did not open: such a tag can hold the lines between (`<example>`). */
+function spanningTags(raw) {
+  const names = new Set();
+  for (const line of raw) {
+    const open = new Map();
+    for (const [, slash, tag] of line.matchAll(/<(\/?)([a-z][\w-]*)\b[^<>]*>/gi)) {
+      const name = tag.toLowerCase(), count = open.get(name) ?? 0;
+      if (!slash) open.set(name, count + 1);
+      else if (count) open.set(name, count - 1);
+      else names.add(name);
+    }
+  }
+  return names;
 }
 
+/**
+ * The line that closes a fence indented four or more spaces, or -1. In a list item it is a fence
+ * and elsewhere it is indented code. Both end at the same line when every line between keeps the
+ * indentation and no line with another indentation could close it.
+ */
+function deepFenceEnd(raw, index) {
+  const open = /^( {4,})(`{3,}|~{3,})(.*)$/.exec(raw[index]);
+  if (!open || (open[2][0] === '`' && open[3].includes('`'))) return -1;
+  for (let at = index + 1; at < raw.length; at += 1) {
+    if (!raw[at].trim()) continue;
+    if (!raw[at].startsWith(open[1])) return -1;
+    const close = /^(\s*)(`{3,}|~{3,})\s*$/.exec(raw[at]);
+    if (close && close[2][0] === open[2][0] && close[2].length >= open[2].length) return close[1] === open[1] ? at : -1;
+  }
+  return -1;
+}
+
+const oneLineHtml = { test: line => !/<(pre|script|style|textarea)\b/i.test(line) && oneLineHtmlShape.test(line) };
+
+function scanProse(text) {
+  let fence = null;
+  let fenceIndent = null;
+  let fenceUncertain = false;
+  let fenceBroken = false;
+  let uncertainFrom = Infinity;
+  let uncertainWhy = null;
+  // An HTML block (CommonMark): `end` tells where it stops, `from` where it started.
+  let htmlBlock = null;
+  const doubt = (index, why) => { if (index < uncertainFrom) { uncertainFrom = index; uncertainWhy = why; } };
+  // A file signature is not indentation. Keep physical line numbers for the updater.
+  const raw = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+  const spanning = spanningTags(raw);
+  const inHtml = new Set();
+  let deepEnd = -1;
+  const lines = raw.map((line, index) => {
+    if (index <= deepEnd) return '';
+    if (htmlBlock) {
+      // Readers can disagree on a fence or a marker inside raw HTML: doubt it.
+      if (htmlBlock.end === 'blank' && !line.trim()) { htmlBlock = null; return line; }
+      inHtml.add(index);
+      if (markerText.test(line) || fenceRun.test(line)) doubt(htmlBlock.from, htmlBlock.why);
+      if (htmlBlock.end !== 'blank' && htmlBlock.end.test(line)) htmlBlock = null;
+      return '';
+    }
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    // A one-line element hides nothing only when a blank line or the end follows:
+    // CommonMark runs an HTML block to the next blank line.
+    const loneHtml = oneLineHtml.test(line) && !(raw[index + 1] ?? '').trim();
+    if (!fence && !loneHtml && !/^ {0,3}<!--.*-->\s*$/.test(line)) {
+      // HTML at the left margin follows CommonMark: a comment or a pre, script, style
+      // or textarea element runs to its closing text, other HTML to the next blank line.
+      const start = /^ {0,3}<(!--|(pre|script|style|textarea)\b|[a-z][\w-]*|\/[a-z])/i.exec(line);
+      if (start) {
+        const end = start[1] === '!--' ? /-->/ : start[2] ? new RegExp(`</${start[2]}>`, 'i') : 'blank';
+        const why = start[1] === '!--' ? 'an HTML comment that never closes' : 'a block of raw HTML that never closes';
+        if (end === 'blank' || !end.test(line.slice(start[0].length))) {
+          htmlBlock = { end, from: index, why: end === 'blank' ? 'a block of raw HTML with a code fence or marker in it' : `${why}, or holds a code fence or marker` };
+          if (start[1] === '!--' && markerText.test(line)) doubt(index, 'a Joycraft marker inside an HTML comment');
+        }
+        return start[1] === '!--' ? '' : line;
+      }
+    }
+    if (!fence && uncertainFrom === Infinity) {
+      deepEnd = deepFenceEnd(raw, index);
+      if (deepEnd !== -1) return '';
+    }
+    if (!fence) {
+      const opens = marker && (marker[0] !== '`' || !line.trimStart().slice(marker.length).includes('`'));
+      // For edits, trust only column-one fences with unambiguous info strings.
+      // Lists, quotes, indents and raw HTML can change which later lines are
+      // examples. Once uncertain, never use another delimiter to resynchronize,
+      // except that an indented fence (spaces only before it) closed at exactly its
+      // own indentation reads the same either way.
+      // Three backticks inside a sentence are never a fence; at a line, list or
+      // quote start they may be.
+      const inlineOnly = fenceRun.test(line) && !/^[\s>+*\d.)-]*(`{3}|~{3})/.test(line);
+      const uncertainFence = fenceRun.test(line) && !inlineOnly && (!opens || !line.startsWith(marker));
+      const tag = /^[\s>+*\d.)-]*<([a-z][\w-]*)(?: [^<>]*)?>\s*\S/i.exec(line)?.[1];
+      const inlineTag = tag && !blockTag.test(tag) && !spanning.has(tag.toLowerCase()) && !/<!--|<\?|<!\[/.test(line);
+      const html = /^[\s>+*\d.)-]*</.test(line) && !inlineTag && !(line.trim().startsWith('<!--') && line.trim().endsWith('-->')) && !loneHtml;
+      if ((uncertainFence || html) && index < uncertainFrom) {
+        uncertainFrom = index;
+        uncertainWhy = uncertainFence ? 'an indented or inline code fence' : 'a line of raw HTML';
+        fenceUncertain = Boolean(opens) && /^ {1,3}$/.test(line.slice(0, line.indexOf(marker)));
+        fenceBroken = false;
+      }
+      if (!opens) return line;
+      fence = marker;
+      fenceIndent = line.slice(0, line.indexOf(marker));
+    } else if (marker && marker[0] === fence[0] && marker.length >= fence.length && /^[ \t]*$/.test(line.trimStart().slice(marker.length))) {
+      if (fenceUncertain) {
+        // Closed at its own indentation: the only uncertainty so far is resolved.
+        // A less-indented line inside can end a list item and the fence with it.
+        if (!fenceBroken && line.slice(0, line.indexOf(marker)) === fenceIndent) { uncertainFrom = Infinity; uncertainWhy = null; }
+        fenceUncertain = false;
+      }
+      fence = null;
+    } else if (fenceUncertain && line.trim() && (!line.startsWith(fenceIndent) || /^\s*(?:`{3,}|~{3,})\s*$/.test(line))) fenceBroken = true;
+    return '';
+  });
+  // Past a doubt a line hidden as fenced may be live text. A reader that only reports takes it as live;
+  // a writer uses `lines`.
+  const readable = lines.map((line, index) => index >= uncertainFrom && !inHtml.has(index) ? raw[index] : line);
+  return { raw, lines, readable, uncertainFrom, uncertainWhy };
+}
+
+// Lines outside fenced code, so an example in a fence is not read as the map.
+export function proseLines(text) {
+  return scanProse(text).lines;
+}
+
+export const readableLines = text => scanProse(text).readable;
+
 /** The lines under the context map heading, up to the next heading of the same or a higher level; null when there is none. */
-function contextMap(text) {
-  const lines = proseLines(text);
+export function contextMap(text) {
+  const lines = readableLines(text);
   // Any heading whose text starts with "context map": `## Context Map (read only what you need)`.
   const start = lines.findIndex(line => /^ {0,3}#{1,6}\s+context map\b/i.test(line));
   if (start === -1) return null;
@@ -98,7 +219,7 @@ function contextMap(text) {
 }
 
 /** Reference-link definitions (`[label]: target`) outside code, keyed by lowercased label. */
-function linkDefinitions(lines) {
+export function linkDefinitions(lines) {
   const out = new Map();
   for (const line of lines) {
     const match = /^ {0,3}\[([^\]]+)\]:\s+(?:<([^>]+)>|(\S+))/.exec(line);
@@ -113,7 +234,7 @@ function linkDefinitions(lines) {
  * reference links (`[p][ref]`, `[p][]`) and backticked paths. A leading `/` means
  * the project root.
  */
-function rowTargets(row, definitions = new Map()) {
+export function rowTargets(row, definitions = new Map()) {
   const raw = [
     ...[...row.matchAll(/\[[^\]]*\]\((?:<([^>]+)>|([^)\s]+))[^)]*\)/g)].map(match => match[1] ?? match[2]),
     ...[...row.matchAll(/\[([^\]]*)\]\[([^\]]*)\]/g)].map(match => definitions.get((match[2] || match[1]).trim().toLowerCase())).filter(Boolean),
@@ -130,22 +251,44 @@ function rowTargets(row, definitions = new Map()) {
  * Where Joycraft's lines are in an entry file: `block` (the exact block),
  * `changed` (markers with other text between them, or one marker), `loose`
  * (the older lines with no markers) or `none`. `line` is the 1-based line of
- * the opening marker or of the loose first-action line.
+ * the opening marker or of the loose first-action line. A `block` with `doubt` is the
+ * exact block below an unclear layout: nothing to write, but it may sit in an example.
  */
 export function managedState(text) {
-  const lines = proseLines(text ?? '').map(line => line.trimEnd());
-  const open = lines.indexOf(managedOpen), close = lines.indexOf(managedClose);
-  if (open !== -1 || close !== -1) {
-    const exact = open !== -1 && close > open && lines.slice(open, close + 1).join('\n') === managedBlock;
-    // An older loose line outside the markers says the same thing twice.
-    const beside = lines.findIndex((line, index) => (index < open || index > close) && olderLines.some(words => line.includes(words)));
-    return { state: exact ? 'block' : 'changed', line: (open === -1 ? close : open) + 1, ...(beside === -1 ? {} : { loose: beside + 1 }) };
+  const { raw, lines, readable, uncertainFrom, uncertainWhy } = scanProse(text ?? '');
+  // Inspect physical markers first. A missed fence could hide even a duplicate
+  // from the prose scan, and the writer cannot index bare CR line endings.
+  // A marker quoted in inline code (`<!-- joycraft:managed -->`) is a mention, not a marker.
+  const candidates = raw.flatMap((line, index) => markerText.test(line.replace(/`+[^`]*`+/g, '')) ? [index] : []);
+  const ambiguous = (line, reason) => ({ state: 'changed', line, ambiguous: true, reason });
+  if (candidates.length && /\r(?!\n)/.test(text)) return ambiguous(candidates[0] + 1, 'the file uses bare carriage-return line endings');
+  // One pair holding exactly the current block needs no write, so no doubt can make it unsafe.
+  if (candidates.length === 2 && readable[candidates[0]] && readable[candidates[1]] && raw.slice(candidates[0], candidates[1] + 1).map(line => line.trimEnd()).join('\n') === managedBlock) {
+    return { state: 'block', line: candidates[0] + 1, range: { open: candidates[0], close: candidates[1], lines: readable },
+      ...(candidates[1] < uncertainFrom ? {} : { doubt: `line ${uncertainFrom + 1} has ${uncertainWhy}` }) };
   }
-  const loose = lines.findIndex(line => line.includes(firstAction));
+  if (candidates.length && candidates.at(-1) >= uncertainFrom) {
+    return ambiguous(candidates[0] + 1, `line ${uncertainFrom + 1} has ${uncertainWhy}, so a marker below it may be an example`);
+  }
+  const markers = candidates.filter(index => lines[index]);
+  if (markers.length) {
+    const [open, close] = markers;
+    // A replacement cannot cross a fence or another comment, even a damaged
+    // boundary. Check the original lines, including those hidden as examples.
+    if (markers.length !== 2 || lines[open].trimEnd() !== managedOpen || lines[close].trimEnd() !== managedClose) {
+      return ambiguous(open + 1, markers.length !== 2 ? `the file has ${markers.length} Joycraft marker lines, not one pair` : 'a Joycraft marker line has extra text');
+    }
+    if (raw.slice(open + 1, close).some(line => fenceRun.test(line) || /<!--|-->/.test(line))) {
+      return ambiguous(open + 1, 'a code fence or HTML comment sits between the markers');
+    }
+    const exact = [managedOpen, ...lines.slice(open + 1, close), managedClose].join('\n') === managedBlock;
+    return { state: exact ? 'block' : 'changed', line: open + 1, range: { open, close, lines } };
+  }
+  const loose = lines.findIndex((_, index) => firstAction(lines, index));
   return loose === -1 ? { state: 'none', line: null } : { state: 'loose', line: loose + 1 };
 }
 
-const imports = (text, file) => text !== null && proseLines(text).some(line => new RegExp(`^\\s*@(\\./)?${file.replace('.', '\\.')}\\s*$`).test(line));
+const imports = (text, file) => text !== null && readableLines(text).some(line => new RegExp(`^\\s*@(\\./)?${file.replace('.', '\\.')}\\s*$`).test(line));
 
 /** True when AGENTS.md is CLAUDE.md (a symlink) or imports it, so Claude Code reads both without a reciprocal import. */
 function agentsDefersToClaude(root, agents) {
@@ -170,19 +313,42 @@ export function unmappedAreas(text) {
 }
 
 function contextPage(root) {
-  try { return `${workPaths(root).context}/project.md`; } catch { return 'docs/context/project.md'; }
+  try { return `${workPaths(root).context}/project.md`; } catch { return 'joycraft/context/project.md'; }
 }
 
 const outsideJoycraft = target => target !== '.joycraft' && !target.startsWith('.joycraft/') && !target.startsWith('../');
 
+/**
+ * What is wrong with Joycraft's block in `text`, the project's AGENTS.md: `{ finding }`, or null for
+ * the current block or no Joycraft line. `advice` marks one that needs no change. The wiring check
+ * and cleanup.mjs both read it here, so they never disagree on who may edit the file.
+ */
+export function blockFinding(root, text) {
+  const block = managedState(text);
+  const command = '`node .joycraft/runtime/entry-check.mjs block`';
+  const show = `Show the owner the current block and the output of ${command}, and replace it only on their yes.`;
+  const found = (check, detail, fix) => ({ finding: { check, path: 'AGENTS.md', line: block.line, detail, fix } });
+  if (block.doubt) return { ...found('managed-block-doubt', `Joycraft's block in AGENTS.md is current, but ${block.doubt}, so the block may be part of an example.`, 'Nothing to change when the block is live text.'), advice: true };
+  if (block.state !== 'changed' && block.state !== 'loose') return null;
+  let linked = false;
+  try { linked = lstatSync(path.join(root, 'AGENTS.md')).isSymbolicLink(); } catch { /* the caller read it */ }
+  if (linked) return found('entry-file-linked', "AGENTS.md is a symbolic link, so update leaves Joycraft's lines in it unchanged.", `Do not edit it unattended. ${show}`);
+  if (block.state === 'loose') return found('loose-joycraft-lines', "AGENTS.md has Joycraft's lines as loose text, not the marked block, so updates cannot refresh them.", `Replace only those lines with the output of ${command}.`);
+  if (block.ambiguous) return found('managed-block-ambiguous', `Update does not change Joycraft's block in AGENTS.md: ${block.reason}.`, `Do not edit the markers unattended. ${show}`);
+  return found('managed-block', "Joycraft's block in AGENTS.md differs from this version.", `Replace the block with the output of ${command}.`);
+}
+
 /** Report what is missing for the project to be wired up. Reads files only. */
 export function checkWiring(root, { hosts } = {}) {
   const findings = [];
+  const advice = [];
   const agents = read(root, 'AGENTS.md');
   if (agents === null) {
     findings.push({ check: 'no-agents-md', path: 'AGENTS.md', detail: 'The project has no AGENTS.md, so agents get no Joycraft lines and no context map.', fix: "Ask the agent to set up Joycraft's context map (see .joycraft/references/setup.md)." });
   } else {
-    if (managedState(agents).state === 'none') {
+    const block = blockFinding(root, agents);
+    if (block) (block.advice ? advice : findings).push(block.finding);
+    else if (managedState(agents).state === 'none') {
       findings.push({ check: 'no-joycraft-lines', path: 'AGENTS.md', detail: "AGENTS.md has no Joycraft block, so sessions do not start with Joycraft.", fix: 'Put the output of `node .joycraft/runtime/entry-check.mjs block` in AGENTS.md with a targeted edit.' });
     }
     const map = contextMap(agents);
@@ -190,7 +356,7 @@ export function checkWiring(root, { hosts } = {}) {
       findings.push({ check: 'no-context-map', path: 'AGENTS.md', detail: 'AGENTS.md has no `## Context Map` heading, so agents cannot find project knowledge.', fix: 'Add a context map table that links project documents, each with a "read when".' });
     } else {
       const rows = map.filter(line => /^\s*\|/.test(line));
-      const definitions = linkDefinitions(proseLines(agents));
+      const definitions = linkDefinitions(readableLines(agents));
       if (!rows.some(row => rowTargets(row, definitions).some(outsideJoycraft))) {
         findings.push({ check: 'empty-context-map', path: 'AGENTS.md', detail: 'The context map has no row that points to a project document outside .joycraft/.', fix: 'Add rows for the project documents agents should read, each with a "read when".' });
       }
@@ -203,7 +369,6 @@ export function checkWiring(root, { hosts } = {}) {
       findings.push({ check: 'no-claude-import', path: 'CLAUDE.md', detail: claude === null ? 'Claude Code is installed, but there is no CLAUDE.md, so Claude Code does not read AGENTS.md.' : 'Claude Code is installed, but CLAUDE.md has no `@AGENTS.md` line, so Claude Code does not read AGENTS.md.', fix: 'Add a line `@AGENTS.md` to CLAUDE.md, creating the file if needed.' });
     }
   }
-  const advice = [];
   const page = contextPage(root);
   const areas = unmappedAreas(read(root, page));
   if (areas.length) {
@@ -213,6 +378,15 @@ export function checkWiring(root, { hosts } = {}) {
 }
 
 const noGitRule = /^\s*[-*] No Git\b/m;
+
+/** The open brief decisions of features in work, so a new session sees that the user's message can answer one. */
+function waitingQuestions(root, { briefDecisionRecords, readLocal }) {
+  const { features } = workPaths(root);
+  return readdirSync(path.join(root, features), { withFileTypes: true }).filter(entry => entry.isDirectory()).flatMap(entry => {
+    const brief = `${features}/${entry.name}/brief.md`;
+    try { return briefDecisionRecords(readLocal(root, brief), brief).filter(record => record?.status === 'open').map(({ id, question }) => ({ brief, id, question })); } catch { return []; }
+  });
+}
 
 export async function main(argv = process.argv.slice(2)) {
   const index = argv.indexOf('--root');
@@ -226,6 +400,11 @@ export async function main(argv = process.argv.slice(2)) {
     const tidy = tidyAdvice({ root });
     if (tidy) result.advice.push(tidy);
   } catch { /* no tidy advice */ }
+  try {
+    const questions = waitingQuestions(root, await import('./identity.mjs'));
+    if (questions.length) result.advice.unshift({ check: 'waiting-question', path: questions[0].brief, questions, detail: `${questions.length === 1 ? 'A question waits' : `${questions.length} questions wait`} for the user's answer.`,
+      fix: "When the user's message answers one, also in other words or outside its options: save the answer in that brief, set the status to clarified and continue that feature with joycraft-implement. Do not start a new feature for it or ask again. When it answers none, go on with the request." });
+  } catch { /* no feature folder */ }
   // Git advice: submit and the small-job close need a commit. Advice only, never a finding.
   // A `- No Git` line in AGENTS.md records the user's no, so the advice stops.
   try {
@@ -237,6 +416,6 @@ export async function main(argv = process.argv.slice(2)) {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   main().catch(error => { process.stderr.write(`Wiring check stopped: ${error.message}\n`); process.exitCode = 1; });
 }

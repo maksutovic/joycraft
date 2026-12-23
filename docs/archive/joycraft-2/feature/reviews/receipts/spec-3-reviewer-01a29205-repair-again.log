@@ -1,0 +1,39 @@
+Wrong theorem exit 1
+FAIL docs/features/bounded/reviews/receipts/r1-lean.log: Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+FAIL <stdin>:6:0: error: wrong goal
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+FAIL <stdin>:6:0: error: wrong goal
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+joycraft-evidence: {"wallMs":1339,"load":[69.84765625,69.84765625],"cores":14,"loaded":true,"proofBinding":"14a5d8f71b99bc5a7952dabf079f4f000e339e2846b8e70962372fd20b77d5bc","argv":["node",".joycraft/runtime/proof.mjs","lean","--queue","docs/features/bounded/specs/.joycraft-spec-queue.json","--spec","1","--criterion","twice","--receipt","docs/features/bounded/reviews/receipts/r1"],"exitCode":1,"timedOut":false,"revision":"525181fe492119169c20292113c1d1f74b0118a5","dirty":true}
+
+Defective implementation exit 1
+FAIL docs/features/bounded/reviews/receipts/r2-bridge.log: wrong result 9 9
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS twiceWorks: ∀ n : Nat, twice n = n + n
+joycraft-evidence: {"wallMs":619,"load":[69.84765625,69.84765625],"cores":14,"loaded":true,"proofBinding":"cbbd2bea6e7a8ad7f45e876ad02b7c968e29b69ea67da9a18ffb31c6bfecd4a9","argv":["node",".joycraft/runtime/proof.mjs","lean","--queue","docs/features/bounded/specs/.joycraft-spec-queue.json","--spec","1","--criterion","twice","--receipt","docs/features/bounded/reviews/receipts/r2"],"exitCode":0,"timedOut":false,"revision":"525181fe492119169c20292113c1d1f74b0118a5","dirty":true}
+
+Corrected implementation exit 0
+{"observations":[{"command":{"argv":["node",".joycraft/runtime/proof.mjs","lean","--queue","docs/features/bounded/specs/.joycraft-spec-queue.json","--spec","1","--criterion","twice","--receipt","docs/features/bounded/reviews/receipts/r3"],"exitCode":0},"receipts":[{"path":"docs/features/bounded/reviews/receipts/r3-lean.log","sha256":"3b6d50c494bfc858ab7ce619360341ee4bed20722b25fb6f8e554ec4b90fa837"}],"result":"PASS","kind":"structural","method":"command","actual":"Lean checked twiceWorks: ∀ n : Nat, twice n = n + n"},{"command":{"argv":["node","app.test.mjs"],"exitCode":0},"receipts":[{"path":"docs/features/bounded/reviews/receipts/r3-bridge.log","sha256":"2083d23d543ecc29ace0c59f0a20b91b7979331fe87d254e7a3230f8820bc2ee"}],"result":"PASS","kind":"runtime","method":"test","executions":2,"actual":"app.mjs bridge reported 2 successful calls for twice"}]}
+Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS twiceWorks: ∀ n : Nat, twice n = n + n
+joycraft-evidence: {"wallMs":629,"load":[69.84765625,69.84765625],"cores":14,"loaded":true,"proofBinding":"1d3b7862e12ceae4e5d77efc06bda24fb2a185fdccc9cf7f33a87d65f9304d77","argv":["node",".joycraft/runtime/proof.mjs","lean","--queue","docs/features/bounded/specs/.joycraft-spec-queue.json","--spec","1","--criterion","twice","--receipt","docs/features/bounded/reviews/receipts/r3"],"exitCode":0,"timedOut":false,"revision":"525181fe492119169c20292113c1d1f74b0118a5","dirty":true}
+
+joycraft-count: {"id":"twice","executions":2}
+joycraft-evidence: {"wallMs":62,"load":[69.84765625,69.84765625],"cores":14,"loaded":true,"proofBinding":"1d3b7862e12ceae4e5d77efc06bda24fb2a185fdccc9cf7f33a87d65f9304d77","argv":["node","app.test.mjs"],"exitCode":0,"timedOut":false,"revision":"525181fe492119169c20292113c1d1f74b0118a5","dirty":true}
+
+current pair exit 0
+{
+  "ok": true,
+  "acceptedReport": {
+    "path": "docs/features/bounded/specs/review-1.report.json",
+    "sha256": "e0ddc3d0b0551639c7ac7d0b9e0ddea5e948be475f1d6943e67a74bb061c1713"
+  }
+}
+stale application exit 2
+Dispatch stopped: twice needs both current proof.mjs captures from one review attempt under docs/features/bounded/reviews/receipts.
+stale theorem exit 2
+Dispatch stopped: twice needs both current proof.mjs captures from one review attempt under docs/features/bounded/reviews/receipts.
+joycraft-evidence: {"wallMs":4236,"load":[69.84765625,69.84765625],"cores":14,"loaded":true,"argv":["node",".joycraft/local/inspect-proof-01a29205/repair.mjs","repair"],"exitCode":0,"timedOut":false,"revision":"b48f3d5f61b5709fb125ca91dd04d00bbb801d56","dirty":true}

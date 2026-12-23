@@ -19,15 +19,15 @@ Read [cleanup reference](../../../.joycraft/references/cleanup.md) first.
 - **A person asks for a cleanup.** Do the
   [one pass](../../../.joycraft/references/cleanup.md#one-pass): the entry
   files and every page behind the map, together. When the person is away
-  before the answers, leave the questions and the recommendations as a page
+  before the answers, leave the questions and recommendations as a page
   and stop. After the pass, offer the opt-in
   [test review](../../../.joycraft/references/testing-review.md); when the
   person asks only about tests, do only that.
 - **Session end calls this skill, or nobody asked** (a queue, a hook). Run
   `node .joycraft/runtime/cleanup.mjs`. Fix only what a script can check:
-  replace Joycraft's block with the output of
-  `node .joycraft/runtime/entry-check.mjs block` and remove an older Joycraft
-  line beside it, and re-point a dead path that has one unique Git rename.
+  leave ambiguous markers untouched. Replace a single intact Joycraft block with
+  `node .joycraft/runtime/entry-check.mjs block`, and re-point a dead path
+  that has one unique Git rename.
   Put the other findings on the session-end page in one list. Change no rule
   and no other line, a `gate-rule` line included, and do not start the pass.
 - **"Tidy now".** Run `node .joycraft/runtime/cleanup.mjs tidy` and do the
@@ -37,9 +37,10 @@ Read [cleanup reference](../../../.joycraft/references/cleanup.md) first.
 
 ## The pass
 
-Follow the reference: the steps, in order. Code proves what is implemented,
+Follow the reference's steps in order. Code proves what is implemented,
 not what was intended. Never delete a context page to clear a finding; merge
-or redirect it.
+or redirect it. Keep sections headed Proposed, Deferred or Accepted. A `readOnly` finding (`paths.readOnly`) is the owner's: never
+edit, move or delete that page; list it for the owner.
 
 ## Gate lines
 
@@ -50,7 +51,6 @@ only on the owner's yes; never unattended.
 
 ## Hand off
 
-Report the changed files, archive mappings, the ledger, what the project's
-gates said, and the findings that remain with their reasons. Approval to edit
-is not approval to commit: offer one commit with a specific message, and commit
-when the user says yes.
+Report the changed files, archive mappings, the ledger, the project's gate
+results, and each remaining finding with its reason. Approval to edit
+is not approval to commit: offer one commit with its message, and wait for a yes.

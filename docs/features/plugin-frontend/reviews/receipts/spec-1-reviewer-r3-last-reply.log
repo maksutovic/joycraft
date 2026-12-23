@@ -1,0 +1,7 @@
+0 POST head 200 141 | POST body 202 | GET ok 537 exit 0 ended 2279
+1 POST head 200 203 | POST body 239 | GET ok 724 exit 0 ended 1947
+2 POST head 200 266 | POST body 368 | GET ok 775 exit 0 ended 2569
+3 POST head 200 228 | POST body 439 | GET ok 551 exit 0 ended 1831
+4 POST head 200 124 | POST body 162 | GET ok 250 exit 0 ended 1785
+5 POST head 200 1192 | POST body 1237 | GET ok 1459 exit 0 ended 3083
+joycraft-evidence: {"wallMs":32794,"load":[254.634765625,245.84033203125],"cores":14,"loaded":true,"argv":["node","/private/tmp/claude-501/s/513536523511/scratchpad/rv1/race.mjs","big","6"],"exitCode":0,"timedOut":false,"revision":"ba72450d5d64e294f5b32e722f49b7dc3c576892","dirty":true}

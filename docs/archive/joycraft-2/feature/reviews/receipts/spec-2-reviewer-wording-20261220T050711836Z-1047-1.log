@@ -1,0 +1,6 @@
+expected /kind` is one\s+of four words: `requirement` \(brief, spec\), `code`, `check` \(test,\s+configuration\) or `fixture`/
+supplied kind` is one
+of four words: `requirement` (brief, spec), `code`, `check` (runnable test files)
+or `fixture` (including test configuration). Write each spec
+wording matches false
+joycraft-evidence: {"wallMs":61,"load":[10.51171875,10.51171875],"cores":14,"loaded":false,"argv":["node","--input-type=module","-e","import { readFileSync } from 'node:fs'\nconst assertion=readFileSync('tests/runtime-queue-check-gate.test.ts','utf8').split('\\n').find(s=>s.includes('expect(skill).toMatch(/kind'))\nconst regexp=new RegExp(assertion.split('toMatch(/')[1].split('/);')[0])\nconst skill=readFileSync('payload/.agents/skills/joycraft-decompose/SKILL.md','utf8')\nconsole.log('expected',regexp.toString())\nconsole.log('supplied',skill.match(/kind. is one[^]*?Write each spec/)[0])\nconsole.log('wording matches',regexp.test(skill))\nif (!regexp.test(skill))process.exitCode=1"],"exitCode":1,"timedOut":false,"revision":"93866bfd0573b8a96df4e3ddfb117920b276dc26","dirty":true}

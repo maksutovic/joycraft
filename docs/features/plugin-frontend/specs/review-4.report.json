@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "10dc0eb124a537c99175735d06751434c17dbe3d",
+    "queuePath": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+    "specId": 4,
+    "specPath": "docs/features/plugin-frontend/specs/04-context-map.md",
+    "criteria": [
+      {
+        "id": "map-data",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/04-context-map.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "map-tab",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/04-context-map.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "map-look",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/04-context-map.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "visual"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/plugin-frontend/brief.md",
+        "kind": "requirement",
+        "sha256": "f4f4369c930498ffe303392beb8b362e0ebc830c1de62e262a7c2c5640425ef9",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "47598c8e1875ebff1fdf9202648cb4b280c67a557ac139f069799d5c4357287e",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/04-context-map.md",
+        "kind": "requirement",
+        "sha256": "bcdb72247b18a92fa34e7b7c3efec75b3f7bd849633202f05cc162f797f140d7",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.joycraft/runtime/map-view.mjs",
+        "kind": "code",
+        "sha256": "75d14aa35c1a8e9edc9e303cb71320e12bf3806a46514b4cdcfc4ec670abab09",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/bridge.mjs",
+        "kind": "code",
+        "sha256": "cbd48dca817f690aef8fe296dc3f55687c90dba8cefe57106085580fa81ba15d",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/hooks/panel.test.tsx",
+        "kind": "check",
+        "sha256": "cddeae85266ac19f43c8e13e4bb2df4c8179a2ca6e0fc4a00264a1665b416729",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/hooks/register.tsx",
+        "kind": "code",
+        "sha256": "947a8ccbe8e9d846f2c91d7f8c13f3dbc03375d3dc47bf036242a9b18ce78807",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/types/index.d.ts",
+        "kind": "code",
+        "sha256": "6a0556dff9c323e928076619349cf0f0acccfa185706b115b5a34ec2bf5fa61d",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/claude-plugin.test.ts",
+        "kind": "check",
+        "sha256": "5adffca4e613f367519dd103f833f2962aaa34cb475f6b92d027b979354deb4d",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-map-view.test.ts",
+        "kind": "check",
+        "sha256": "a17b90927a10abc5ad9d69edf65ec37c8d786a66d7d2a1e9d4cd4bf7d894dda5",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "governing": []
+    },
+    "identity": "935f73451db864cb64a689bd587a94f28aacda15feb6db749cf5d208120ef1b5"
+  },
+  "implementerSessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "agentId": "main"
+  },
+  "reviewer": {
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "actor": {
+      "host": "claude",
+      "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+      "agentId": "a6a5e81c63e873a84"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "map-data",
+      "criteria": [
+        "map-data"
+      ],
+      "representativeInput": "Maps with a good page, a broken link, a missing page, a folder, a pattern, rows and links that lead out, a \"when\" column first, CRLF, umlauts; no Git, no map, no AGENTS.md, a broken joycraft.yaml, a project inside a larger repository.",
+      "expected": "The first three acceptance bullets of spec 4.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "10 of 10 map and bridge cases pass.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-4-reviewer-focused.log",
+              "sha256": "7ae5e21940964df66097ce81cf1ecb9603a4108a8f4594550609ddc37d6cf175"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-map-view.test.ts",
+              "tests/claude-plugin.test.ts"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Each page has its row text, title, words, last change and findings. A missing page and a row or link out of the project say so. --page gives AGENTS.md and mapped pages, and refuses joycraft.yaml, an unmapped page, a link out, /etc/hosts and ../ paths. With no AGENTS.md it says what to ask the agent. A broken joycraft.yaml keeps the pages and names the problem.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-4-reviewer-map-probe.log",
+              "sha256": "4df9dcbe392880a2732bf5c80fc86852443e03bc215583c73c80373e828aefa4"
+            }
+          ],
+          "command": {
+            "argv": [
+              "bash",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r34c/map4.sh"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The same through the panel's bridge, also without Git, in a subfolder of a repository, and with a runtime that has no map. The findings are those of cleanup.mjs.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-4-reviewer-bridge.log",
+              "sha256": "c81cc480708827b5aabc52e65768e02e25e95034adabaf633fc2471e60c1d897"
+            }
+          ],
+          "command": {
+            "argv": [
+              "bash",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r34c/bridge4.sh",
+              "/Users/compiler/Developer/Joycraft/projects/joycraft-panel",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r34c"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Red run in a scratch copy: with nothing undone the tests pass; 7 behaviors undone one at a time each make a case fail.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-4-reviewer-red.log",
+              "sha256": "f22fcca84ff04baca9d938bcc9e26b7a38c2556b8175ca754f878340d78b954e"
+            }
+          ],
+          "command": {
+            "argv": [
+              "python3",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r34c/red4.py"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "The computer was loaded, so a few extra failures in the red run can be slow Git calls and not the undone line.",
+        "Gate not run by the reviewer."
+      ],
+      "subjectIdentity": "935f73451db864cb64a689bd587a94f28aacda15feb6db749cf5d208120ef1b5"
+    },
+    {
+      "id": "map-tab",
+      "criteria": [
+        "map-tab"
+      ],
+      "representativeInput": "The map on both forms, one page with and without findings, an unchecked map, a project below the session, page texts with control characters.",
+      "expected": "The Map tab shows and sends what the spec says, and reads only after a press.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "41 of 41 panel cases pass, with the map cases on both forms.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-4-reviewer-panel-2.log",
+              "sha256": "526034b53cbe924167917b29bfbd30ca3e6508285e6661924bd9cab7facde93a"
+            }
+          ],
+          "command": {
+            "argv": [
+              "claude",
+              "plugin",
+              "test",
+              "plugins/claude"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "33 of 33 of the reviewer's own cases pass. The map cases: odd page texts draw; a message holds only the path, the project folder and the person's words, also with page text and findings on screen; an unchecked map says so.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r3-probe.log",
+              "sha256": "2dc94347a39010e09023e01b1992c2cca519a50ab2b9701be8698fa76de9040d"
+            },
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r3-probe-source.txt",
+              "sha256": "9eeb5389e94e7f720a10fa21f6cf86f09e7c8268fae8b74b282a6fcce981d455"
+            }
+          ],
+          "command": {
+            "argv": [
+              "claude",
+              "plugin",
+              "test",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r34c/claude"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Finding text in the message, reading the map when the agent asks, and hiding a wrong folder each make a case fail.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r3-red.log",
+              "sha256": "e4ada0fdbaee8689f91acae1deae455e7ea360cdd281cfca1ffb643bdad0bcd7"
+            }
+          ],
+          "command": {
+            "argv": [
+              "python3",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r34c/red3.py"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "Mock engine of Claude Code 2.1.354; the reviewer drove no live session."
+      ],
+      "subjectIdentity": "935f73451db864cb64a689bd587a94f28aacda15feb6db749cf5d208120ef1b5"
+    },
+    {
+      "id": "map-look",
+      "criteria": [
+        "map-look"
+      ],
+      "representativeInput": "The builder's renders of a demo project at this code.",
+      "expected": "The map and one page can be read in the real terminal.",
+      "observations": [
+        {
+          "kind": "visual",
+          "method": "manual",
+          "result": "PASS",
+          "actual": "What agents read in every session comes first, then the groups. Each card has its title, \"When: …\", path and size, with \"2 to check\" or \"Not there\" in color. The demo project has no commit, so no last change shows.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-4-look-map.png",
+              "sha256": "5cfc346a70b8ac4e2e58d4714575a4269c49b6f454d2b55e6a071b4cfbed36f5"
+            }
+          ],
+          "visual": {
+            "route": "/joycraft in a terminal session of Claude Code 2.1.354",
+            "state": "the Map tab",
+            "viewport": {
+              "width": 200,
+              "height": 56
+            },
+            "inspected": true,
+            "interactions": [
+              "Pressed Map: the pages came in their groups"
+            ]
+          }
+        },
+        {
+          "kind": "visual",
+          "method": "manual",
+          "result": "PASS",
+          "actual": "One page: title, path, size, when to read it, two findings with lines, the field, the button, then the text with its table drawn.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-4-look-page.png",
+              "sha256": "3c1f809be7eb13bd9b79b27972c5e1eefa59371513a51889def1f3635a2637e7"
+            }
+          ],
+          "visual": {
+            "route": "/joycraft in a terminal session of Claude Code 2.1.354",
+            "state": "one page open",
+            "viewport": {
+              "width": 200,
+              "height": 56
+            },
+            "inspected": true,
+            "interactions": [
+              "Pressed a page card: its findings and text showed"
+            ]
+          }
+        }
+      ],
+      "limits": [
+        "The reviewer inspected the builder's renders and did not drive the terminal.",
+        "No render shows a last change; the tests and the map output do.",
+        "The Claude desktop app was not looked at."
+      ],
+      "subjectIdentity": "935f73451db864cb64a689bd587a94f28aacda15feb6db749cf5d208120ef1b5"
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "other-columns-in-when",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "map-data",
+      "at": "payload/.joycraft/runtime/map-view.mjs:46",
+      "summary": "With a third column, its text is part of \"When\". | page | Prices and tiers | Changing prices | shows \"When: Prices and tiers Changing prices\", and an Owner column shows \"When: Ana\". When a header names the \"when\" column, show only that cell.",
+      "assumption": "Joycraft's own maps have two columns, and the spec does not say what happens to others. The reason to read the page is still in the text."
+    },
+    {
+      "id": "check-without-findings",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "map-tab",
+      "at": "plugins/claude/hooks/register.tsx",
+      "summary": "The one-press check shows only on a page with findings. For a page without one, or one that is not there, the person types the wish.",
+      "assumption": "The message says that cleanup.mjs has findings, so the button fits only such a page; words cover the rest."
+    },
+    {
+      "id": "slow-machine-test",
+      "class": "note",
+      "origin": "new",
+      "criterion": "map-tab",
+      "at": "docs/features/plugin-frontend/reviews/receipts/spec-4-reviewer-panel.log",
+      "summary": "One panel run of three failed at load 200 to 250: \"while an answer saves nothing closes, and a new question waits its turn\" timed out. The fault is in the test: it calls go() 40 ms after the press, and does nothing when the save has not begun by then, so the save never ends. Calling go() at once gives the same timeout each time. Wait for the save to begin instead; \"the agent asks about the same brief while an answer saves\" has the same pattern."
+    },
+    {
+      "id": "untraced-look",
+      "class": "note",
+      "origin": "new",
+      "criterion": "map-look",
+      "at": "tests/claude-plugin.test.ts",
+      "summary": "No test carries the map-look tag; its evidence is the renders."
+    }
+  ],
+  "createdAt": "2026-12-23T03:09:40.000Z"
+}

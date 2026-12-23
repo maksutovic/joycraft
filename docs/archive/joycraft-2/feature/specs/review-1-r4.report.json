@@ -1,0 +1,624 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+    "queuePath": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+    "specId": 1,
+    "specPath": "docs/features/joycraft-2/specs/01-native.md",
+    "criteria": [
+      {
+        "id": "native",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/01-native.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "choice",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/01-native.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "structural"
+        ]
+      },
+      {
+        "id": "upgrade",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/01-native.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "major",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/01-native.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/joycraft-2/brief.md",
+        "kind": "requirement",
+        "sha256": "84dfd4e5ccb35dbcd6787ff1b97f60ff680811aae3be9080c51745894b675351",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "fb4c5368e127316594de2bfff356b21de950dfe29d67bf74c8c923a07c3d209a",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/joycraft-2/specs/01-native.md",
+        "kind": "requirement",
+        "sha256": "7c19c14ac7e2483eacceca471c2950ed5d9e572031263b044b6a751e981b1dbb",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "package.json",
+        "kind": "code",
+        "sha256": "f54b9620c9f824f2c1098bac5bc8f1bdedc6a960b506f09237980b080b31905c",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-entry/SKILL.md",
+        "kind": "code",
+        "sha256": "a2b1af3e4240502a30ec7f8ccd2e8e28ff625165276023d5963877a64a522771",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-implement/SKILL.md",
+        "kind": "code",
+        "sha256": "3258149755e4a896e8f8a2f46b5e2e2a74fd0297a336fc7d216c309af7c114c4",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.claude/agents/joycraft-implementer.md",
+        "kind": "code",
+        "sha256": "8d2b9238f0ef759b69abdb77f1ab71ae5e1f22de5b0d5b972fc141045158fb6f",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/setup.md",
+        "kind": "code",
+        "sha256": "28c5f2a7b917ae7c7cc417d71e2a0edd1e2cd4f365f403843bba21272f5ea513",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/update.md",
+        "kind": "code",
+        "sha256": "0dfeb1bd191552dd30c112f4c50d7723e4667292e9a3829f17e4b88382250da0",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/cleanup.mjs",
+        "kind": "code",
+        "sha256": "83e503481e26584500367c35f826688ba0bda12141496b462217d3476985f086",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/entry-check.mjs",
+        "kind": "code",
+        "sha256": "be376385558c0207deb883564eb3ca45191a466d41bf205ce09bcac607f74639",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/wiring.mjs",
+        "kind": "code",
+        "sha256": "ad78a1045d4ed0908781021ffb5aa396b2c41810223063d7a84c8357ddeb8aa7",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/templates/project-context.md",
+        "kind": "code",
+        "sha256": "63b58f91dbf165e6075c8a662266b06cc22cc8fd47c035f4b6ad15629f9e6c62",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/templates/recorded-job.md",
+        "kind": "code",
+        "sha256": "734d983767a678a22db9d0b368cffd86fb293eb17c02d029a7b05dac3b0c9995",
+        "normalization": "none"
+      },
+      {
+        "path": "scripts/trial/look-eval.mjs",
+        "kind": "code",
+        "sha256": "194052ef92bf0e125da9895457845225f5cbdd8f00401c47046734d877bd348d",
+        "normalization": "none"
+      },
+      {
+        "path": "src/cli.ts",
+        "kind": "code",
+        "sha256": "31e7acc1fa544f5101ceb63cda347bc173b1f87d1aedc083d9c331ae841c2c6a",
+        "normalization": "none"
+      },
+      {
+        "path": "src/install-v1.ts",
+        "kind": "code",
+        "sha256": "cce83f01c48d077174d42ec727077cdf219afd049d982cdad88137cf05bdbc7e",
+        "normalization": "none"
+      },
+      {
+        "path": "src/joycraft-release.json",
+        "kind": "code",
+        "sha256": "1b6739b22b0181ec88a6a83a68e19af501f0a5f93352bb2adff020ab527c4838",
+        "normalization": "none"
+      },
+      {
+        "path": "src/legacy-07.ts",
+        "kind": "code",
+        "sha256": "935bfbae3d6e010d6ad5ef764fcc5f3dab635de3aeb406a287ee9e0ddb4737ae",
+        "normalization": "none"
+      },
+      {
+        "path": "src/legacy-guard.ts",
+        "kind": "code",
+        "sha256": "bbbf4f21574734abe79c50a9cc2a39ef6b417cd11c5dbbb63572d3a2f9728327",
+        "normalization": "none"
+      },
+      {
+        "path": "src/rollback.ts",
+        "kind": "code",
+        "sha256": "588d8bd7ac5e2d08a5f8e1fcd7e8f144945387f85f1390ab72c755dec80dde0f",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/install-v1.test.ts",
+        "kind": "check",
+        "sha256": "e584bc5b13d664c357feb4810bcb9d1e602b9632d5eb180c11d92ff48d3b67c0",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/legacy-guard.test.ts",
+        "kind": "check",
+        "sha256": "c9d1c4873f36b678e256b06e5c628f285d3825fffd657161c2fa559aaa88b1ec",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/payload-entry-check.test.ts",
+        "kind": "check",
+        "sha256": "d425119de6085445ea5fe756a319ddc9374cd147fd4b9a0282c117b8153391c5",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/payload-guard.test.ts",
+        "kind": "check",
+        "sha256": "ce946f413bae5831664c7074f4e710d7975e54763758a61ff8b0b39ab62de8bc",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/public-docs.test.ts",
+        "kind": "check",
+        "sha256": "a203e737e2aebe2bf56c39f46d8674f2faf44a00101511f3f979b4a1fc6b894a",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-cleanup-checks.test.ts",
+        "kind": "check",
+        "sha256": "8d2332e62e15ee8abf2b30343404da190b23f4404b635c0920ec3d7f41d8f9d2",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-close.test.ts",
+        "kind": "check",
+        "sha256": "ad4162b8c87529f7edbb68ffbe25b1b36abf0237a46155cd63c03ece97648a42",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-property-invariants.test.ts",
+        "kind": "check",
+        "sha256": "7be2515b824cc8f7551c1e23586471f06d76d00475903ccdbe24e405928fbadf",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-trust-sentence.test.ts",
+        "kind": "check",
+        "sha256": "e8a9ad65276cf8fbeb2e8620449d8a2bdad9be81b7b65e70504f27abfdfe606f",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-update-check.test.ts",
+        "kind": "check",
+        "sha256": "f8a8b8706dc90e61db9e2d149383f608666a01d702aa2f377fac1197e68917e7",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-ask-rule.test.ts",
+        "kind": "check",
+        "sha256": "3656e0bc9e765d06dffafdadc35a080e62def385367517ad8ae5be06d0415546",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-dead-pointers.test.ts",
+        "kind": "check",
+        "sha256": "f421265619afcb0af5daafce93e609a733a4e320ec48964c227cfd8f0775113e",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-owner-gate-lines.test.ts",
+        "kind": "check",
+        "sha256": "5c1033621c57e0b4e41f1eede7b0f6ee83e6f287822425c0de1f9c8f07cd845b",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-restate.test.ts",
+        "kind": "check",
+        "sha256": "693f5deeab9c79c98198bea03480149ea00cc050831b612c114a719dca126e0f",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-small-job.test.ts",
+        "kind": "check",
+        "sha256": "7a08626f2734a58f7f0cfbc32a747aea8d60015a0dc9f04c80854cc0956871df",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-worker-commands.test.ts",
+        "kind": "check",
+        "sha256": "cf2af1c13be4b062d7fe7fe91770c32c25fd303b841a54375dce271219aa02ac",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-worker-start.test.ts",
+        "kind": "check",
+        "sha256": "67be6efbcde5225e8dba6e18059d05003aab5e0cb6124295ad4fc1d61c59e6f9",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/update-open-queue.test.ts",
+        "kind": "check",
+        "sha256": "420e1c8165fb7646a409df5a4a75949fe6707e98f8bb4518b9ed3609292cff8f",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/v1-install.test.ts",
+        "kind": "check",
+        "sha256": "546851e4f83bb1a9faf7446ca3601b6830eb98fed56a5f09510286cd4e0cada3",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1
+        ]
+      },
+      "governing": []
+    },
+    "identity": "fb69d7c7f4cc723a5a0d74a53d3ae21c38bb4567763426dd0c630e64624b70e5"
+  },
+  "implementerSessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+  "implementerActor": {
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+    "host": "codex"
+  },
+  "reviewer": {
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+    "actor": {
+      "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+      "host": "codex",
+      "agentId": "01a29204-ea59-7c70-884c-a19fd45d8c39"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "FAIL",
+  "unresolved": [
+    "The ordinary inventory removal path can delete project instructions before the managed-block check."
+  ],
+  "flows": [
+    {
+      "id": "focused",
+      "subjectIdentity": "fb69d7c7f4cc723a5a0d74a53d3ae21c38bb4567763426dd0c630e64624b70e5",
+      "criteria": [
+        "native",
+        "major",
+        "upgrade"
+      ],
+      "representativeInput": "All 19 files named for this spec, including old queues, 0.7 fixtures, updates, metadata, stale instructions and fresh installs.",
+      "expected": "Preserve project guidance and existing queues. Require explicit major upgrades and keep migration and rollback separate.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "All 19 files passed with one worker. Fixtures exercised the 0.7 migration, explicit guard choices, rollback with byte comparisons and read-only queues. Public notes and descriptors agree on 2.0.0 and manifest schema 1, and both automatic update flags are false. The tagged checks do not cover the incorrect inventory below.",
+          "command": {
+            "argv": [
+              "pnpm",
+              "--silent",
+              "run",
+              "test",
+              "tests/text-small-job.test.ts",
+              "tests/text-ask-rule.test.ts",
+              "tests/text-restate.test.ts",
+              "tests/payload-entry-check.test.ts",
+              "tests/runtime-trust-sentence.test.ts",
+              "tests/install-v1.test.ts",
+              "tests/public-docs.test.ts",
+              "tests/payload-guard.test.ts",
+              "tests/text-worker-commands.test.ts",
+              "tests/legacy-guard.test.ts",
+              "tests/update-open-queue.test.ts",
+              "tests/v1-install.test.ts",
+              "tests/text-owner-gate-lines.test.ts",
+              "tests/runtime-update-check.test.ts",
+              "tests/text-dead-pointers.test.ts",
+              "tests/runtime-close.test.ts",
+              "tests/text-worker-start.test.ts",
+              "tests/runtime-cleanup-checks.test.ts",
+              "tests/runtime-property-invariants.test.ts",
+              "--reporter=tap",
+              "--no-cache",
+              "--maxWorkers=1",
+              "--minWorkers=1"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T055546899Z-26942-1.log",
+              "sha256": "4bb35058f92dc5a33b6e7b63ee191b3962320829906ea8b918a421f6838bf5d7"
+            }
+          ],
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": false
+          }
+        },
+        {
+          "kind": "structural",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The generated pin check exited 0.",
+          "command": {
+            "argv": [
+              "node",
+              "scripts/pin-payload.mjs",
+              "--check"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T055546899Z-26942-1.log",
+              "sha256": "eaaa9b530462e3c3d077927c31bfcd7106a5ee54488e6b7e1df27d1c4c209019"
+            }
+          ],
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        }
+      ],
+      "limits": [
+        "Focused local checks only. The coordinator owns the gate. No publication or CI run."
+      ]
+    },
+    {
+      "id": "entry",
+      "subjectIdentity": "fb69d7c7f4cc723a5a0d74a53d3ae21c38bb4567763426dd0c630e64624b70e5",
+      "criteria": [
+        "choice"
+      ],
+      "representativeInput": "Entry, recorded-job and project templates, implementer guidance for both hosts, setup and updates.",
+      "expected": "Leave ordinary edits native. Preserve the explicit recorded job, feature decisions and document pages, kickoff handoff and worker Look checks.",
+      "observations": [
+        {
+          "kind": "structural",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Entry skips native questions and changes, points recorded jobs to the template and directs queues to implementation. Formal proof, risk, ambiguity and repeat failures route to feature work. It retains update checks at entry, conditional restatement, decisions and document pages. It does not favor waves. Both implementer instructions name the Look bullet in the recorded-job template before submission. Setup step 7 routes reversible changes to native work.",
+          "command": {
+            "argv": [
+              "cat",
+              "payload/.agents/skills/joycraft-entry/SKILL.md",
+              "payload/.joycraft/templates/recorded-job.md",
+              "payload/.joycraft/templates/project-context.md",
+              "payload/.agents/skills/joycraft-implement/SKILL.md",
+              "payload/.claude/agents/joycraft-implementer.md",
+              "payload/.joycraft/references/setup.md",
+              "payload/.joycraft/references/update.md"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-reading-20261220T055546899Z-26942-1.log",
+              "sha256": "dd91d6d94b0bcfd8d7f3f49cd8218a9428a73442a30fecd524ea62c8dfeb1720"
+            }
+          ],
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        }
+      ],
+      "limits": [
+        "This checks shipped wording and references. It cannot establish how every host will behave."
+      ]
+    },
+    {
+      "id": "installed",
+      "subjectIdentity": "fb69d7c7f4cc723a5a0d74a53d3ae21c38bb4567763426dd0c630e64624b70e5",
+      "criteria": [
+        "native",
+        "major",
+        "upgrade"
+      ],
+      "representativeInput": "A disposable project copied from this checkout’s verified 1.14.3 installation, with a stale block, mixed line endings, a byte order mark, Unicode text, and an independent CLAUDE.md.",
+      "expected": "Show an accurate read-only plan, update and back up only the stale range, retain all other text, and install the short native route.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The old block matched this checkout. The plan left every file hash and path intact. The CLI upgraded to 2.0.0 with schema 1, used the planned lines, backed up the entire original entry file and preserved all surrounding bytes and CLAUDE.md. A second plan proposed no block change. The installed block has 181 words and five bullets. It leads with mapped context, protects read-only work and skips automatic startup, briefing, agents, commits and close for reversible edits. It calls for a focused check and routes formal proof, risk, queues and repeated failures to entry.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import * as fs from \"node:fs\";\nimport {spawnSync} from \"node:child_process\";\nimport {tmpdir} from \"node:os\";\nimport {join,resolve,dirname} from \"node:path\";\nimport {createHash} from \"node:crypto\";\nconst dir=fs.mkdtempSync(join(tmpdir(),\"jc-entry-review-\"));\nconst read=p=>fs.readFileSync(join(dir,p),\"utf8\");\nconst write=(p,t)=>{fs.mkdirSync(dirname(join(dir,p)),{recursive:true});fs.writeFileSync(join(dir,p),t)};\nconst digest=s=>createHash(\"sha256\").update(s).digest(\"hex\");\nconst cli=(...args)=>{const r=spawnSync(process.execPath,[resolve(\"dist/cli.js\"),...args,\"--json\"],{cwd:dir,encoding:\"utf8\",input:\"\"}); console.log(args.join(\" \"),\"--json exit\",r.status); if(r.status!==0)throw Error(\"CLI stopped\");return JSON.parse(r.stdout)};\nconst markers=[\"<!-- joycraft:managed -->\",\"<!-- /joycraft:managed -->\"];\nconst block=s=>[markers[0],s,markers[1]].join(\"\\n\");\nconst manifest=\".joycraft/installation.json\";\nconst owner=\"AGENTS.md\";\nconst claude=\"CLAUDE.md\";\ntry{\nconst current=JSON.parse(fs.readFileSync(manifest,\"utf8\"));\nfor(const {path,sha256} of current.files) {\n const bytes=fs.readFileSync(path);\n if(digest(bytes)!==sha256)throw Error(\"Changed installed input\");\n write(path,bytes);\n}\nwrite(manifest,JSON.stringify(current));\nconst entry=\".joycraft/runtime/entry-check.mjs\";\nconst runBlock=()=>spawnSync(process.execPath,[entry,\"block\"],{cwd:dir,encoding:\"utf8\"}).stdout.trimEnd();\nconst old=runBlock();\nconst prefix=\"\\uFEFF# Owner’s rules 🌻\\r\\n\\r\\n\";\nconst suffix=\"\\n## Context Map\\n\\n| Read | When |\\n|---|---|\\n| `docs/project.md` | Doing work |\\nPreserve tabs\\t🌼 \\n\";\nconst before=prefix+old.replaceAll(\"\\n\",\"\\r\\n\")+suffix;\nconst checkout=fs.readFileSync(owner,\"utf8\");\nconst instructions=\"@AGENTS.md\\nKeep my writing rules.\\n\";\nwrite(owner,before);write(claude,instructions);\nconst files=()=>fs.readdirSync(dir,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>[join(f.parentPath,f.name),digest(fs.readFileSync(join(f.parentPath,f.name)))]).sort();\nconst initial=files();\nconst plan=cli(\"update\",\".\",\"--plan\");\nconst readOnly=JSON.stringify(initial)===JSON.stringify(files());\nconst update=cli(\"update\",\".\",\"--yes\");\nconst now=runBlock();\nconst meta=JSON.parse(read(manifest));\nconst exactBackup=read(join(update.managedBlock.backup,\"files\",owner))===before;\nconst preserved=read(owner)===prefix+now.replaceAll(\"\\n\",\"\\r\\n\")+suffix&&read(claude)===instructions;\nconst again=cli(\"update\",\".\",\"--plan\");\nconst words=now.split(/\\s+/).length, bullets=now.match(/^- /gm)?.length;\nconsole.log({old:current.joycraft,checkoutMatchesInstalled:checkout.includes(old),new:meta.joycraft,schema:meta.schemaVersion,oldBlockDetected:plan.managedBlock.updated,readOnly,applied:update.managedBlock.updated,lineAgreement:JSON.stringify(plan.managedBlock.lines)===JSON.stringify(update.managedBlock.lines),exactBackup,preserved,nextUpdate:again.managedBlock.updated,words,bullets});\nconsole.log(now);\nif(!checkout.includes(old)||meta.joycraft!==\"2.0.0\"||meta.schemaVersion!==1||!readOnly||!exactBackup||!preserved||!update.managedBlock.updated||!plan.managedBlock.updated||again.managedBlock.updated||words>185||bullets!==5)process.exitCode=1;\n}finally{fs.rmSync(dir,{recursive:true,force:true})}"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-upgrade-20261220T055546899Z-26942-1.log",
+              "sha256": "190d899b976c48d4dcecf7c803845427b68ee23465200ed99227414856b2ea90"
+            }
+          ],
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        }
+      ],
+      "limits": [
+        "Local built CLI and clean installation inventory. No network upgrade."
+      ]
+    },
+    {
+      "id": "ambiguity",
+      "subjectIdentity": "fb69d7c7f4cc723a5a0d74a53d3ae21c38bb4567763426dd0c630e64624b70e5",
+      "criteria": [
+        "upgrade"
+      ],
+      "representativeInput": "Bullet, ordered and continued lists, tilde and backtick examples with and without a real block, indented duplicates, reversed or missing markers, a bare carriage return, a byte order mark, an invalid closer and an unclosed block at the budget boundary.",
+      "expected": "Keep ambiguous examples intact, warn in both the CLI and the installed checker, and count all words of an unclosed block.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Every case preserved its entry text after both plan and update and produced no backup. All eight list cases and the ambiguous markers showed manual inspection advice in both surfaces. Ordinary fenced samples stayed untouched. The entry checker reported no size warning at 1,000 words and exactly 1,001 at the next word.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import * as fs from \"node:fs\";\nimport {spawnSync} from \"node:child_process\";\nimport {tmpdir} from \"node:os\";\nimport {join,resolve,dirname} from \"node:path\";\nimport {createHash} from \"node:crypto\";\nconst dir=fs.mkdtempSync(join(tmpdir(),\"jc-entry-review-\"));\nconst read=p=>fs.readFileSync(join(dir,p),\"utf8\");\nconst write=(p,t)=>{fs.mkdirSync(dirname(join(dir,p)),{recursive:true});fs.writeFileSync(join(dir,p),t)};\nconst digest=s=>createHash(\"sha256\").update(s).digest(\"hex\");\nconst cli=(...args)=>{const r=spawnSync(process.execPath,[resolve(\"dist/cli.js\"),...args,\"--json\"],{cwd:dir,encoding:\"utf8\",input:\"\"}); console.log(args.join(\" \"),\"--json exit\",r.status); if(r.status!==0)throw Error(\"CLI stopped\");return JSON.parse(r.stdout)};\nconst markers=[\"<!-- joycraft:managed -->\",\"<!-- /joycraft:managed -->\"];\nconst block=s=>[markers[0],s,markers[1]].join(\"\\n\");\nconst manifest=\".joycraft/installation.json\";\nconst owner=\"AGENTS.md\";\nconst claude=\"CLAUDE.md\";\ntry{\n const original=\"My project text\\n\";write(owner,original);\n cli(\"init\",\".\",\"--harness\",\"codex\",\"--yes\");\n if(read(owner)!==original)throw Error(\"init changed owner file\");\n const backtick=String.fromCharCode(96).repeat(3);\n const example=block(\"Owner rule goes here\");\n const stale=block(\"- Earlier release\");\n const check=()=>{const r=spawnSync(process.execPath,[\".joycraft/runtime/entry-check.mjs\"],{cwd:dir,encoding:\"utf8\"});return JSON.parse(r.stdout||'{\"findings\":[]}').findings};\n const trial=(label,source,manual=true)=>{\n  write(owner,source);\n  const decisions=[];\n  for(const flag of [\"--plan\",\"--yes\"]){\n   const data=cli(\"update\",\".\",flag);\n   const instruction=data.wiring.findings.find(f=>f.check===\"managed-block\")?.fix;\n   const same=read(owner)===source, rerouted=instruction?.includes(\"manually\")||false;\n   decisions.push({flag,changed:data.managedBlock.updated,same,rerouted});\n   if(data.managedBlock.updated||!same||(manual&&!rerouted))process.exitCode=1;\n  }\n  const checked=check().some(f=>f.check===\"managed-block\"&&f.fix.includes(\"manually\"));\n  console.log(label,{decisions,checkerManual:checked});\n  if(manual&&!checked)process.exitCode=1;\n };\n for(const [name,pattern,fence] of [\n [\"bullet\",\"- ~~~sh\\n  make verify\\n  ~~~\",\"~~~\"],\n [\"ordered\",\"1. ~~~sh\\n   make verify\\n   ~~~\",\"~~~\"],\n [\"continuation\",\"- Run tests\\n\\n    ~~~sh\\n    make verify\\n  ~~~\",\"~~~\"],\n [\"backticks\",\"- ~~~sh\\n  make verify\\n  ~~~\",backtick]\n ])for(const real of [false,true]){\n   const prefix=pattern.replaceAll(\"~~~\",fence);\n   const source=[prefix,\"\",\"Canonical example\",\"\",fence,example,fence,\"\",real?stale:\"\"].join(\"\\n\");\n   trial(name+\" realBlock=\"+real,source);\n }\n trial(\"indented extra\",markers[0]+\"\\nOwner note\\n\\t\"+stale);\n trial(\"reversed\",markers[1]+\"\\nKeep me\\n\"+markers[0]);\n trial(\"incomplete\",markers[0]+\"\\nKeep me\\n\");\n trial(\"bare carriage return\",\"# Example\\r~~~md\\n\"+example+\"\\n~~~\");\n trial(\"BOM at fence\",\"\\uFEFF~~~md\\n\"+example+\"\\n~~~\",false);\n trial(\"invalid closer\",\"~~~md\\n    ~~~\\n\"+example+\"\\n~~~\",false);\n const current=spawnSync(process.execPath,[\".joycraft/runtime/entry-check.mjs\",\"block\"],{cwd:dir,encoding:\"utf8\"}).stdout;\n const incomplete=current.split(markers[1])[0];\n for(const count of [1000,1001]){\n  write(owner,incomplete+\"word \".repeat(count-incomplete.trim().split(/\\s+/).length));\n  const words=check().find(f=>f.check===\"entry-size\")?.words;\n  console.log({count,reported:words??null});\n  if((count===1000&&words!==undefined)||(count===1001&&words!==count))process.exitCode=1;\n }\n const backups=fs.existsSync(join(dir,\".joycraft-backups\"));\n console.log({backups});if(backups)process.exitCode=1;\n}finally{fs.rmSync(dir,{recursive:true,force:true})}"
+            ],
+            "exitCode": 0
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-markers-20261220T055546899Z-26942-1.log",
+              "sha256": "8aca132bad933f7797518024833d7029ba4d5739536b883acd6f05b69e57d81f"
+            }
+          ],
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        }
+      ],
+      "limits": [
+        "These examples cover the previous findings and representative inputs, not every Markdown construct."
+      ]
+    },
+    {
+      "id": "inventory",
+      "subjectIdentity": "fb69d7c7f4cc723a5a0d74a53d3ae21c38bb4567763426dd0c630e64624b70e5",
+      "criteria": [
+        "upgrade"
+      ],
+      "representativeInput": "I added stale records for AGENTS.md and CLAUDE.md with matching content hashes to a disposable project’s schema-1 installation inventory. Neither file contained managed markers.",
+      "expected": "Owner guidance remains intact even if the previous installed-file list incorrectly includes it.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "FAIL",
+          "actual": "The plan marked both files for removal. Update exited 0 and removed both project files. Backups were present. The preservation assertion exited 1. The general removal loop precedes the marker check, so the new marker protections cannot intervene.",
+          "command": {
+            "argv": [
+              "node",
+              "--input-type=module",
+              "-e",
+              "import * as fs from \"node:fs\";\nimport {spawnSync} from \"node:child_process\";\nimport {tmpdir} from \"node:os\";\nimport {join,resolve,dirname} from \"node:path\";\nimport {createHash} from \"node:crypto\";\nconst dir=fs.mkdtempSync(join(tmpdir(),\"jc-entry-review-\"));\nconst read=p=>fs.readFileSync(join(dir,p),\"utf8\");\nconst write=(p,t)=>{fs.mkdirSync(dirname(join(dir,p)),{recursive:true});fs.writeFileSync(join(dir,p),t)};\nconst digest=s=>createHash(\"sha256\").update(s).digest(\"hex\");\nconst cli=(...args)=>{const r=spawnSync(process.execPath,[resolve(\"dist/cli.js\"),...args,\"--json\"],{cwd:dir,encoding:\"utf8\",input:\"\"}); console.log(args.join(\" \"),\"--json exit\",r.status); if(r.status!==0)throw Error(\"CLI stopped\");return JSON.parse(r.stdout)};\nconst markers=[\"<!-- joycraft:managed -->\",\"<!-- /joycraft:managed -->\"];\nconst block=s=>[markers[0],s,markers[1]].join(\"\\n\");\nconst manifest=\".joycraft/installation.json\";\nconst owner=\"AGENTS.md\";\nconst claude=\"CLAUDE.md\";\ntry {\nconst instructions={ [owner]:\"# Billing app\\nKeep our project rules\\n\", [claude]:\"@AGENTS.md\\nKeep our style\\n\" };\nfor(const [path,content] of Object.entries(instructions)) write(path,content);\ncli(\"init\",\".\",\"--harness\",\"codex,claude\",\"--yes\");\nconst old=JSON.parse(read(manifest));\nfor(const [path,content] of Object.entries(instructions))old.files.push({path,sha256:digest(content)});\nwrite(manifest,JSON.stringify(old));\nconst plan=cli(\"update\",\".\",\"--plan\");\nconsole.log(\"Stale inventory lists both project files. Planned actions:\",plan.actions.filter(a=>Object.hasOwn(instructions,a.path)));\nconst apply=cli(\"update\",\".\",\"--yes\");\nfor(const [path,content] of Object.entries(instructions)){\n const preserved=fs.existsSync(join(dir,path)) && read(path)===content;\n console.log({path,preserved,removed:apply.removed?.includes(path),backup:apply.backup ? fs.existsSync(join(dir,apply.backup,\"files\",path)) : false});\n if(!preserved) process.exitCode=1;\n}\n}finally{fs.rmSync(dir,{recursive:true,force:true})}"
+            ],
+            "exitCode": 1
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-ownership-20261220T055546899Z-26942-1.log",
+              "sha256": "3c42cdd600f8d6a43b930a688ddb69ca85e372ace5ddea388e18a4def8c1dd94"
+            }
+          ],
+          "revision": {
+            "commit": "b48f3d5f61b5709fb125ca91dd04d00bbb801d56",
+            "dirty": true
+          }
+        }
+      ],
+      "limits": [
+        "This requires an incorrect manifest. A normal 1.14.3 manifest did not contain these entries."
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "inventory-owner-removal",
+      "class": "blocking",
+      "origin": "pre-existing",
+      "criterion": "upgrade",
+      "at": "src/install-v1.ts:115",
+      "summary": "With AGENTS.md and CLAUDE.md incorrectly listed in the installation manifest, update --plan proposed two removals and update --yes deleted both, exit 0. The files had no markers. Backups do not preserve the active instructions. Protect project files in the ordinary payload plan and apply paths, including repeat init, and leave the single-block update to the dedicated writer. See docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-ownership-20261220T055546899Z-26942-1.log."
+    },
+    {
+      "id": "prior-fixes",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-markers-20261220T055546899Z-26942-1.log",
+      "summary": "The earlier marker and fence cases now preserve the examples. Ambiguous list examples trigger manual inspection even when a real block follows.",
+      "criterion": "upgrade"
+    },
+    {
+      "id": "test-review",
+      "class": "note",
+      "origin": "new",
+      "at": "tests/install-v1.test.ts:320",
+      "summary": "The only changed test in scope adds class 1 coverage for ambiguous markers, split ranges, raw HTML, escaped backticks, list and quote fences, backup absence and manual advice. It removes no assertions and introduces no skip. All four criteria have tags.",
+      "criterion": "upgrade"
+    },
+    {
+      "id": "fault",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-20261220T055546899Z-26942-1.log",
+      "summary": "Removing only the uncertainFrom condition in a disposable source copy made all seven new fence cases fail assertions. Vitest exited 1 with no unhandled errors. Receipt SHA-256 222ee0699f72a27cd1cc0fc858a401111058c7e5fc6021fb4d5c077323981f22.",
+      "criterion": "upgrade"
+    },
+    {
+      "id": "queue",
+      "class": "note",
+      "origin": "new",
+      "at": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json:5",
+      "summary": "The queue is bound separately and supplies the reviewed criteria and exact inputs."
+    },
+    {
+      "id": "pin",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/PIN:1",
+      "summary": "The generated payload pin is outside the declared inputs and matches the shipped tree."
+    }
+  ],
+  "createdAt": "2026-12-20T05:59:47.203Z"
+}

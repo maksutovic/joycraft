@@ -95,6 +95,10 @@ html[data-jca-theme] body { margin: 0; background: var(--canvas); color: var(--i
 .jca-option-recommended { border-color: var(--accent); }
 .jca-context { margin: .8rem 0 0; }
 .jca-context p { margin: .55rem 0; }
+.jca-context ul, .jca-context ol, .jca-details ul, .jca-details ol { margin: .55rem 0; padding-left: 1.5rem; }
+.jca-context li, .jca-details li { margin: .2rem 0; }
+.jca-question code { padding: .1em .32em; border-radius: 4px; background: var(--surface); font: .88em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.jca-option:has(input:checked) code, .jca-recommendation code { background: var(--paper); }
 .jca-recommendation { margin: 0 0 1rem; padding: .7rem .8rem; border-left: 3px solid var(--accent); background: var(--accent-soft); }
 .jca-note-label { display: block; margin-bottom: .35rem; font-size: .88rem; font-weight: 700; }
 .jca-note { display: block; width: 100%; resize: vertical; border: 1px solid var(--control-line); border-radius: 8px; padding: .7rem; color: var(--ink); background: var(--input); font: inherit; }
@@ -116,7 +120,11 @@ html[data-jca-theme] body { margin: 0; background: var(--canvas); color: var(--i
 .jca-footer { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
 .jca-copy-fallback { width: 100%; min-height: 10rem; margin-top: 1rem; padding: .75rem; border: 2px solid var(--accent); border-radius: 8px; color: var(--ink); background: var(--input); font-family: ui-monospace, monospace; font-size: .78rem; }
 /* A document rendered from Markdown. With decisions on the same page, it comes before them. */
-html[data-jca-theme] body > .jca-doc + main > .joycraft-artifact { margin-top: 0; }
+html[data-jca-theme] body > .jca-reading + main > .joycraft-artifact { margin-top: 0; }
+/* A long document hides the questions below it, so the way to them stays in view while reading. */
+.jca-jump { position: sticky; top: 0; z-index: 1; padding: .55rem 1rem; border-bottom: 1px solid var(--line); background: var(--paper); font: 600 .9rem/1.4 ui-sans-serif, system-ui, sans-serif; text-align: center; }
+.jca-jump a { color: var(--accent); }
+.jca-jump a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .jca-doc-body { overflow-wrap: anywhere; }
 .jca-doc-body h1 { max-width: none; }
 .jca-doc-body h2 { margin: 2rem 0 .7rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: clamp(1.3rem, 3vw, 1.7rem); }

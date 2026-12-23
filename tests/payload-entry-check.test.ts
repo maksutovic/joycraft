@@ -75,19 +75,27 @@ describe('shipped entry check', () => {
     expect([result.status, result.stderr]).toEqual([0, '']);
     const lines = result.stdout.trimEnd().split('\n');
     expect([lines[0], lines.at(-1)]).toEqual(['<!-- joycraft:managed -->', '<!-- /joycraft:managed -->']);
-    // Six entries; the sixth (the Work line) has four indented sub-items.
-    expect(lines).toHaveLength(12);
-    expect(lines[1]).toMatch(/First action in each session: run `node \.joycraft\/runtime\/update-check\.mjs check`/);
-    // sl2-04: a one-line notice goes at the end of the next reply; JSON still opens update.md.
-    expect(lines[1]).toMatch(/check`\. If it prints one line, end your next reply with it\. If it prints JSON, follow `\.joycraft\/references\/update\.md`\.$/);
-    expect(lines[2]).toMatch(/as an engine page \(`--doc`\)/);
-    expect(lines[3]).toMatch(/A Context Map row that matches your next step binds/);
-    expect(lines[4]).toMatch(/trust the code and report it\. A rule holds even when the code breaks it\.$/);
-    expect(lines[5]).toMatch(/^- Search the mapped pages first\. A doc that no map row reaches is working material, not current truth\.$/);
-    expect(lines[6]).toBe('- Work: first, before any question, page or edit, say `Path: small job` or `Path: feature`.');
-    expect(lines.slice(7, 11).map(line => /^  - (\w+(?: \w+)?)/.exec(line)?.[1])).toEqual(['Small job', 'Look', 'Close', 'Feature']);
-    // [AC:sl3-01-block-current] the close runs the recorded tests.
-    expect(lines[9]).toContain('which runs the `test:` files, archives the brief and commits.');
+    expect(lines).toHaveLength(9);
+    expect(lines[1]).toMatch(/^- First action in each session: run `node \.joycraft\/runtime\/update-check\.mjs check`\./);
+    lines.splice(1, 1);
+    expect(lines.slice(1, 7).every(line => line.startsWith('- '))).toBe(true);
+    expect(lines[1]).toMatch(/^- Search the mapped pages first\. A doc that no map row reaches is working material, not current truth\.$/);
+    expect(lines[2]).toContain('Reread matching Context Map pages after a handoff or compaction');
+    expect(lines[2]).toMatch(/trust the code and report it\. A rule holds even when the code breaks it\.$/);
+    expect(lines[3]).toContain('Add no Joycraft brief, agent, commit or close unless asked or project rules require it.');
+    // Outcome trials of 2026-12-22: agents that asked first avoided a double count that agents that built at once all made.
+    expect(lines[4]).toContain('even when told to do everything, read the code, send one message and wait: how each number and state users see is worked out, and questions with suggested answers');
+    expect(lines[4]).toContain('Records repeat, change, move, disappear, lack values: ask.');
+    // Routing is an explicit list (OpenSpec-style); trials saw risky requests asked about in chat instead.
+    expect(lines[5]).toContain('changes to auth, payment, deployment, live data or services. Unsure and risky: use it.');
+    expect(lines[5]).toContain('queues');
+    // Trial T-R1/T-R2: agents ran migrations and SQL against databases they found. One plain line asks first.
+    // The project's own rules (for example, hosted migrations without asking) win over this default.
+    expect(lines[6]).toBe("- Get the user's yes before changing a live database, deploy or external API you did not create, unless project rules differ.");
+    const entry = readFileSync(join(payloadDir, '.agents/skills/joycraft-entry/SKILL.md'), 'utf8').replace(/\s+/g, ' ');
+    expect(entry).toContain('Run `node .joycraft/runtime/update-check.mjs check` first, once per session.');
+    expect(entry).toContain('If it prints one line, end your next reply with it. If it prints JSON, follow');
+    expect(readFileSync(join(payloadDir, '.joycraft/templates/recorded-job.md'), 'utf8')).toContain('which runs the `test:` files, archives the brief and commits.');
   });
 
   it('[AC:payload-entry-check] the exact block is clean; a block with one changed word is one advisory and --ci exits 0', () => {

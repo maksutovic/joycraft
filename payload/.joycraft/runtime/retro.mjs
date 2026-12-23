@@ -1,7 +1,10 @@
+import { isMainModule } from './main.mjs';
 import { readFile, lstat, mkdir, writeFile, rename, chmod, rm } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { TextDecoder } from 'node:util';
+import { projectRoot } from './cleanup.mjs';
+import { requireWritable } from './config.mjs';
 import { redact } from './redact.mjs';
 
 const PREVIEW_BYTES = 1_024;
@@ -128,6 +131,7 @@ export async function prepareRetro({ source, out, fromLine = 1, toLine } = {}) {
   if (typeof source !== 'string' || typeof out !== 'string' || !source || !out) throw new Error('source-and-out-required');
   const sourcePath = resolve(source); const outPath = resolve(out); if (sourcePath === outPath) throw new Error('output-must-not-be-source');
   const stat = await lstat(sourcePath); if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('invalid-source');
+  requireWritable(projectRoot(), outPath, 'Use another --out path. ');
   await refusePath(outPath, 'output');
   const parent = dirname(outPath); const parentStat = await lstat(parent); if (!parentStat.isDirectory() || parentStat.isSymbolicLink()) throw new Error('invalid-output-parent');
   const sourceBytes = await readFile(sourcePath); let sourceText;
@@ -143,9 +147,9 @@ export async function prepareRetro({ source, out, fromLine = 1, toLine } = {}) {
   return { out: outPath, ...prepared };
 }
 
-function cli(argv) {
+async function cli(argv) {
   const [command, ...parts] = argv; if (command !== 'prepare') throw new Error('Usage: retro.mjs prepare --source <jsonl> --out <new-directory> [--from-line N --to-line N]');
   const flags = {}; for (let index = 0; index < parts.length; index += 2) { if (!['--source', '--out', '--from-line', '--to-line'].includes(parts[index]) || flags[parts[index]] !== undefined || parts[index + 1] === undefined) throw new Error('invalid-arguments'); flags[parts[index]] = parts[index + 1]; }
   return prepareRetro({ source: flags['--source'], out: flags['--out'], fromLine: flags['--from-line'] === undefined ? 1 : Number(flags['--from-line']), toLine: flags['--to-line'] === undefined ? undefined : Number(flags['--to-line']) });
 }
-if (import.meta.url === new URL(process.argv[1], 'file:').href) cli(process.argv.slice(2)).then(result => process.stdout.write(`${JSON.stringify({ out: result.out, coverage: result.coverage })}\n`)).catch(error => { process.stderr.write(`${error.message}\n`); process.exitCode = 1; });
+if (isMainModule(import.meta.url)) cli(process.argv.slice(2)).then(result => process.stdout.write(`${JSON.stringify({ out: result.out, coverage: result.coverage })}\n`)).catch(error => { process.stderr.write(`${error.message}\n`); process.exitCode = 1; });

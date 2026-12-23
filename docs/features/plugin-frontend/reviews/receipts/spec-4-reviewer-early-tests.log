@@ -1,0 +1,18 @@
+
+> joycraft@2.0.0 test /Users/compiler/Developer/Joycraft/projects/joycraft-panel
+> vitest tests/runtime-map-view.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/projects/joycraft-panel[39m
+
+ [32m✓[39m tests/runtime-map-view.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 5090[2mms[22m[39m
+   [33m[2m✓[22m[39m the Context Map as data[2m > [22m[AC:map-data] gives each page its title, size, last change and findings, and says which page is not there [33m 1567[2mms[22m[39m
+   [33m[2m✓[22m[39m the Context Map as data[2m > [22m[AC:map-data] works without Git and without a map, and says what to do with no AGENTS.md [33m 1030[2mms[22m[39m
+   [33m[2m✓[22m[39m the Context Map as data[2m > [22m[AC:map-data] shows the text of a mapped page and of no other file [33m 2488[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 18:34:06
+[2m   Duration [22m 5.83s[2m (transform 250ms, setup 0ms, collect 452ms, tests 5.09s, environment 0ms, prepare 98ms)[22m
+
+joycraft-evidence: {"wallMs":8737,"load":[449.47705078125,459.95703125],"cores":14,"loaded":true,"argv":["pnpm","test","tests/runtime-map-view.test.ts"],"exitCode":0,"timedOut":false,"revision":"f9d9a4684b97aa547d97639fca90b4b9aff3ba68","dirty":true}

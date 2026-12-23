@@ -1,0 +1,241 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "6ff3027b3e6e02232a45b1841a5a9ca5c6d7776f",
+    "queuePath": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+    "specId": 2,
+    "specPath": "docs/features/plugin-frontend/specs/02-saved-councils.md",
+    "criteria": [
+      {
+        "id": "saved-council",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/02-saved-councils.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/plugin-frontend/brief.md",
+        "kind": "requirement",
+        "sha256": "7de584ab3139b10370b18fcaf929ff412987278da895da2c6169a582494b064a",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "9b358dded3bfc33255bc13231a7bd91294ae76d3597cc5780ad37fce9e18fa3a",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/02-saved-councils.md",
+        "kind": "requirement",
+        "sha256": "9ffd1416568145a88c60d1aa912d35bc2f4c466172527f19da2b1619db38e13a",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.joycraft/references/council.md",
+        "kind": "code",
+        "sha256": "2cd7b939045c18a0251630a0490a2861fd9da92317f740bb37d098d589114c2d",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/council-config.mjs",
+        "kind": "code",
+        "sha256": "f5dfc90743b4033eac5780b4359a651f76755b74821853969d89e4db4f282b90",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/council.mjs",
+        "kind": "code",
+        "sha256": "38b4d94f2cdbe77a2dcdb3bf2f743246f58cd10ef66a8ec2985e8f24d9612551",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-council.test.ts",
+        "kind": "check",
+        "sha256": "76e0eca13313b3c5576dccd996b03e6d754af5dcececef0ffb4caf9e94bd9ae4",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          2
+        ]
+      },
+      "governing": []
+    },
+    "identity": "667f782ddbadbf46e96dc98c4833d0c55869b6f2dc5961e0395e37ae4c353110"
+  },
+  "implementerSessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "agentId": "main"
+  },
+  "reviewer": {
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "actor": {
+      "host": "claude",
+      "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+      "agentId": "review-spec-2"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "FAIL",
+  "flows": [
+    {
+      "id": "saved-council",
+      "subjectIdentity": "667f782ddbadbf46e96dc98c4833d0c55869b6f2dc5961e0395e37ae4c353110",
+      "criteria": [
+        "saved-council"
+      ],
+      "representativeInput": "A joycraft.yaml with council.members skeptic, quick, codex, agy and saved councils release-panel, hosts, cup, named; fake CLIs on PATH.",
+      "expected": "Saved councils read back, list and prepare; each flag wins over the saved value; council.md describes commands that work.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "72 passed, 1 skipped. The tagged cases do not cover --members with a member outside the saved list, nor --saved with --diff alone.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-2-reviewer-focused-20261223T013252947Z-60302-1.log",
+              "sha256": "98f59d13abaefa7cb5f9ebf3e895d0e7ac559cbffedc21fb889351d6cbadb24c"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-council.test.ts"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "FAIL",
+          "actual": "The probe script exits 0; inside it, two prepare commands exit 1: --saved release-panel --members agy (\"agy is not a council member in joycraft.yaml\", though council.members lists agy) and --saved release-panel --diff HEAD (\"Nothing to review\"), which council.md tells the agent to run. The other listed cases behave as the spec says, and run asked for consent (exit 3).",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-2-reviewer-probe-1.log",
+              "sha256": "f9da2ea3189b71c1be7cfd47fe947dd31393b2f4d05c83d35f5312f61ff93567"
+            }
+          ],
+          "command": {
+            "argv": [
+              "bash",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r2/probe.sh",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r2"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "No outside model CLI was started; run was tried only up to the consent stop."
+      ]
+    }
+  ],
+  "unresolved": [
+    "members-flag-refused",
+    "diff-alone-refused"
+  ],
+  "findings": [
+    {
+      "id": "members-flag-refused",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "saved-council",
+      "at": "payload/.joycraft/runtime/council.mjs:548",
+      "summary": "prepare --saved replaces council.members with the saved list before pickMembers, so --members cannot name a configured member outside the saved list. With agy in council.members and saved members [skeptic, codex], `prepare --saved release-panel --members agy --files src/a.ts` exits 1 with \"agy is not a council member in joycraft.yaml (members: skeptic, codex)\". The same flag without --saved works. The spec says a flag wins; the error is also false."
+    },
+    {
+      "id": "diff-alone-refused",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "saved-council",
+      "at": "payload/.joycraft/references/council.md:40",
+      "summary": "council.md says to run prepare --saved <name> with its --files, --diff or --queue. With --diff alone the command exits 1: \"Nothing to review: pass --queue, --files or --contestant\" (council.mjs:565). The rule in prepare is older; the false line is new. Accept --diff alone, or correct the line."
+    },
+    {
+      "id": "unknown-member-error",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "saved-council",
+      "at": "payload/.joycraft/runtime/council-config.mjs:55",
+      "summary": "A misspelled member name in a saved council gives \"members item 1.host must be one of claude, codex, ..., not \\\"skeptik\\\"\". It does not say that names from council.members are allowed, or list them.",
+      "assumption": "The error names its setting, so the criterion holds."
+    },
+    {
+      "id": "host-name-picks-first",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "saved-council",
+      "at": "payload/.joycraft/runtime/council-config.mjs:51",
+      "summary": "A host name in a saved council silently becomes the first council.members entry of that host: members: [claude] gave skeptic (Opus, high effort) while quick (Haiku) was also configured. council.md does not say this.",
+      "assumption": "Same rule as --members, so accepted; it should be documented or refused when ambiguous."
+    },
+    {
+      "id": "seat-hides-host",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "saved-council",
+      "at": "payload/.joycraft/runtime/council.mjs:523",
+      "summary": "A named member with no model is listed only by its name: { host: codex, name: outsider } prints \"outsider\", so the list does not show which tool or vendor sits there. The plan does show it before anything is sent.",
+      "assumption": "One readable line per member is met; the vendor is a useful addition."
+    },
+    {
+      "id": "unused-tournament-values",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "saved-council",
+      "at": "payload/.joycraft/runtime/council-config.mjs:84",
+      "summary": "contestants, bracket and judge are accepted on a spec or code council and then ignored with no message (stage: code with contestants: 7 validates and prepares).",
+      "assumption": "The spec lists these keys as optional for every stage."
+    },
+    {
+      "id": "save-without-asking",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "saved-council",
+      "at": "payload/.joycraft/references/council.md:26",
+      "summary": "council.md tells the agent to write joycraft.yaml when the person describes the same council twice, without asking. The spec covers only a request to keep one.",
+      "assumption": "The requested case is documented, so the criterion holds."
+    },
+    {
+      "id": "example-count",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "saved-council",
+      "at": "payload/.joycraft/references/council.md:33",
+      "summary": "The example says \"Three reviewers\" and lists two members.",
+      "assumption": "Example text, not a behavior claim."
+    },
+    {
+      "id": "red-run",
+      "class": "note",
+      "origin": "new",
+      "criterion": "saved-council",
+      "at": "docs/features/plugin-frontend/reviews/receipts/spec-2-reviewer-red-1.log",
+      "summary": "In a scratch copy, letting the saved value win over the flag made the prepare test fail (contestants 5, expected 3; exit 1), so that test can fail."
+    },
+    {
+      "id": "template-not-bound",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/templates/joycraft.yaml:76",
+      "summary": "The settings template also documents council.saved but is not a declared input of this spec. Its new lines match the code."
+    }
+  ],
+  "createdAt": "2026-12-23T01:36:35.049Z"
+}

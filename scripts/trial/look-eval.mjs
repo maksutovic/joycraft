@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Offline check of the small-job look (sl1-02, sl2-02). Not shipped: package
 // `files` is `dist` and `payload`. It runs the exact Look question from the
-// managed block, through the joycraft-look agent text, on each labelled screen.
+// recorded-job template, through the joycraft-look agent text, on each labelled screen.
 //
 // sl2-02 runs one model in four cells: the full render or its parts ("crop"),
 // with agent wording (a) or (b). A crop cuts a screen into parts about one
@@ -23,7 +23,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const agentFile = path.join(repo, 'payload/.claude/agents/joycraft-look.md');
@@ -114,11 +114,11 @@ export const NOTES = {
   Q2: [{ kind: 'missing', note: 'El Nino is not on the screen.', match: /ni[nñ]o/i }],
 };
 
-/** The Look question, word for word from the managed block. */
+/** The Look question, word for word from the recorded-job template. */
 export async function lookQuestion() {
-  const { managedBlock } = await import(pathToFileURL(path.join(repo, 'payload/.joycraft/runtime/wiring.mjs')).href);
-  const question = /Ask: "([^"]+)"/.exec(managedBlock)?.[1];
-  if (!question) throw new Error('The managed block has no Look question.');
+  const template = readFileSync(path.join(repo, 'payload/.joycraft/templates/recorded-job.md'), 'utf8');
+  const question = /Ask: "([^"]+)"/.exec(template)?.[1];
+  if (!question) throw new Error('The recorded-job template has no Look question.');
   return question;
 }
 

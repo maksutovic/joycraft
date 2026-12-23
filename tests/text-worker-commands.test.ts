@@ -95,7 +95,7 @@ describe('field follow-up text (1.9.4)', () => {
   it('[AC:spec-3-1] the implement skill names the agent-type frontmatter, the focused rerun after an integration edit, and reopen', () => {
     expect(implement).toContain('an agent type without `isolation` frontmatter');
     expect(implement).toContain('In `checkpoint`, commit each finished spec, integrate it, rerun its focused tests after any integration edit, and review the integrated bytes before continuing.');
-    expect(implement).toContain("When `submit` warns that a done spec's accepted input changed, run the printed `completion.mjs reopen` for that spec and review it again.");
+    expect(implement).toContain("When `submit` warns of a done spec's changed input, finish the queue, then run its printed `completion.mjs reopen` once and review it again.");
   });
 
   it('[AC:spec-3-2] completion, dispatch and update references describe reopen, the report path and when to update', () => {
@@ -119,7 +119,7 @@ describe('reviewer reading (sl2-06b)', () => {
 describe('look before submit (sl2-06d)', () => {
   it('[AC:sl2-06d-look] the implement skill runs the Look bullet before submit on a spec that changes what a user sees', () => {
     const implement = read('.agents', 'skills', 'joycraft-implement', 'SKILL.md');
-    expect(implement).toContain('Before `submit` on a spec that changes what a user sees, run the Look bullet in `AGENTS.md`. When the implementation is finished, set it `in-review`');
+    expect(implement).toContain('Before `submit` on a spec that changes what a user sees, run the Look bullet in `.joycraft/templates/recorded-job.md`. When the implementation is finished, set it `in-review`');
   });
 });
 
@@ -134,8 +134,8 @@ describe('reviewer checks (sl3-07)', () => {
     expect(verify).toContain('Try it tampered on the real surface.');
   });
 
-  it('[AC:sl3-07-can-fail] the verify skill reverts the change in a scratch copy and sees the test fail', () => {
-    expect(verify).toContain('revert the change (or its key line) in a scratch copy and run its test. Record the red run. A test that stays green is `blocking`.');
+  it('[AC:sl3-07-can-fail] the verify skill reverts the change in the scratch copy and sees the test fail', () => {
+    expect(verify).toContain('revert the change (or its key line) in the scratch copy and run its test. Record the red run. A test that stays green is `blocking`.');
   });
 
   it('[AC:sl3-07-docs] the verify skill checks changed doc lines against the code', () => {
@@ -143,7 +143,7 @@ describe('reviewer checks (sl3-07)', () => {
   });
 
   it('[AC:sl3-07-reproduced] a reproduced defect blocks and is never a follow-up', () => {
-    expect(verify).toContain('that you reproduced (command, exit status, what you saw). A reproduced defect is never a `follow-up`.');
+    expect(verify).toContain('that you reproduced (command, exit status, what you saw). A reproduced defect is never a `follow-up`, with one exception: a security or data-loss problem outside the changed code is always a `follow-up`, never a `note`, with its danger in `summary`.');
     expect(verify).toContain("A defect inside a criterion's scope that a user would hit blocks the spec");
     expect(verify).not.toContain('A probe outside the named checks');
   });

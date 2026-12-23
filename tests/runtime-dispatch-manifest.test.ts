@@ -25,6 +25,8 @@ function project(edit: (root: string) => void = () => {}) {
   applyInstall(planInstall(root, ['claude', 'codex']));
   copyFileSync(join(root, '.joycraft/installation.json'), join(pinned, 'installation.json'));
   put(join(root, '.gitignore'), '.joycraft/local/\n');
+  // Install and update always record the three folders; without them the settings reader looks at the manifest too.
+  put(join(root, 'joycraft.yaml'), 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n');
   put(join(root, folder, 'brief.md'), '# Brief\n\n## Goal\n\nText.\n');
   const spec = `${folder}/specs/01-a.md`;
   put(join(root, spec), '---\nid: 1\nstatus: todo\n---\n# A\n\n## acceptance\n\n- It works. Check: the test passes.\n');

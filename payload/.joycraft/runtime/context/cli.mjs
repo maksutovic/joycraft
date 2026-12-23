@@ -1,12 +1,15 @@
+import { isMainModule } from '../main.mjs';
 import { constants } from 'node:fs';
 import { lstat, open, readFile, realpath } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { rankContext } from './index.mjs';
 import { safeRelativePath } from './search.mjs';
+import { requireWritable } from '../config.mjs';
 
 async function saveReport(report, path, root) {
   if (!safeRelativePath(path)) throw new Error('invalid-output-path: use a project-relative new file');
+  requireWritable(root, path, 'invalid-output-path: ');
   const project = await realpath(root);
   const parts = path.split('/');
   for (let index = 1; index < parts.length; index += 1) {
@@ -65,7 +68,7 @@ export async function runCli(args, options = {}) {
   return out ? saveReport(report, out, options.root ?? process.cwd()) : report;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   try { console.log(JSON.stringify(await runCli(process.argv.slice(2)), null, 2)); }
   catch (error) {
     const safe = /^(invalid-query|invalid-paths|invalid-arguments|invalid-context-config|invalid-keychain-service|invalid-output-path|inventory-unavailable)(:|$)/.test(error.message);

@@ -1,0 +1,63 @@
+Testing the mod in /private/tmp/claude-501/s/513536523511/scratchpad/r34b/claude
+
+hooks/panel.test.tsx:
+(fail) /joycraft <folder> after a project with open questions: a folder with no Joycraft [638.84ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: { saysSo: true, showsTheOtherProjectsQuestion: false }
+  Received: { saysSo: false, showsTheOtherProjectsQuestion: true }
+(fail) /joycraft <folder> after a project with open questions: a folder that is not there [474.24ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: { saysSo: true, showsTheOtherProjectsQuestion: false }
+  Received: { saysSo: false, showsTheOtherProjectsQuestion: true }
+(fail) /joycraft <folder> after a project with open questions: another project with no question [677.10ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: { saysSo: true, showsTheOtherProjectsQuestion: false }
+  Received: { saysSo: false, showsTheOtherProjectsQuestion: true }
+(fail) an answer changed after Later is told to the agent [678.06ms]
+  AssertionError: expect(received).toBe()
+  
+  Expected: 2
+  Received: 1
+(pass) the rest was settled in another place, so /joycraft tells the agent what was saved here [1466.69ms]
+(pass) the rest was settled in another place, so /joycraft tells the agent what was saved here, with the Map tab open (reading it takes 0.3 s) [1459.16ms]
+(pass) that question answered elsewhere: true notice [121.73ms]
+(pass) a pick is kept when /joycraft is typed again [44.57ms]
+(pass) page crlf desktop [286.78ms]
+(pass) page esc desktop [432.63ms]
+(pass) page osc desktop [485.94ms]
+(pass) page ff desktop [250.93ms]
+(pass) page nul desktop [429.90ms]
+(pass) page c1 desktop [408.99ms]
+(pass) page sep desktop [347.35ms]
+(pass) page empty desktop [285.92ms]
+(pass) page lone desktop [510.27ms]
+(pass) page fmOnly desktop [344.80ms]
+(pass) 9 options desktop [426.47ms]
+(pass) 12 options desktop [664.27ms]
+(pass) page crlf terminal [435.63ms]
+(pass) page esc terminal [90.93ms]
+(pass) page osc terminal [474.58ms]
+(pass) page ff terminal [286.33ms]
+(pass) page nul terminal [488.86ms]
+(pass) page c1 terminal [450.22ms]
+(pass) page sep terminal [327.28ms]
+(pass) page empty terminal [323.09ms]
+(pass) page lone terminal [147.95ms]
+(pass) page fmOnly terminal [559.53ms]
+(pass) 9 options terminal [286.40ms]
+(pass) 12 options terminal [322.34ms]
+(fail) /joycraft <folder that is not there> with the Map tab open says so [256.49ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: { saysSo: true, showsAnotherMap: false }
+  Received: { saysSo: false, showsAnotherMap: true }
+(pass) Councils tab after a folder with no Joycraft says so [284.53ms]
+(pass) /council after a folder that is not there [165.49ms]
+
+ 30 pass
+ 5 fail
+Ran 35 tests across 1 file. [16.37s]
+joycraft-evidence: {"wallMs":16912,"load":[400.52880859375,372.4677734375],"cores":14,"loaded":true,"argv":["claude","plugin","test","/private/tmp/claude-501/s/513536523511/scratchpad/r34b/claude"],"exitCode":1,"timedOut":false,"revision":"f9d9a4684b97aa547d97639fca90b4b9aff3ba68","dirty":true}

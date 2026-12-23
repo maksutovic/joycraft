@@ -1,11 +1,14 @@
+import { isMainModule } from './main.mjs';
 import { closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { readConfig } from './config.mjs';
+import { commandArgv, ignoreRule, measuredCount, receiptFooter } from './evidence.mjs';
+import { readConfig, requireWritable, workPaths } from './config.mjs';
 import { changedSinceBase, nextCommand } from './coordinator.mjs';
 import { gitState, noGitCommit } from './kickoff.mjs';
-import { briefDecisionRecords, canonical, isObject, isSha256, localPath, nonempty, parseJson, readLocal, readQueue, relativePath, requireValue, sha256, snapshot, subjectIdentity, validateIndependentReview, validateNativeActor } from './identity.mjs';
+import { briefDecisionRecords, canonical, isObject, isSha256, localPath, nonempty, parseJson, readLocal, readQueue, relativePath, requireValue, sameDigest, sha256, snapshot, subjectIdentity, validateIndependentReview, validateNativeActor } from './identity.mjs';
 
 export { snapshot } from './identity.mjs';
 
@@ -27,6 +30,7 @@ function saveExclusive(file, bytes) {
 }
 
 function replaceFile(root, relative, bytes) {
+  requireWritable(root, relative);
   const file = localPath(root, relative);
   const temporary = `${file}.joycraft-${randomUUID()}.tmp`;
   try {
@@ -60,22 +64,86 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
   const current = snapshot({ root, queuePath: state.queuePath, specId: state.spec.id, implementationRevision: subject.implementationRevision, bindingVersion: subject.binding === undefined ? 0 : 1, artifactPaths: [reportPath, journalPath(state.queuePath), ...artifactPaths, ...receiptPaths] });
   requireValue(canonical(subject) === canonical(current), 'Stale report: current code, requirements, checks, fixtures or verification scope differ from the reviewed subject');
   requireValue(!subject.inputs.some(input => input.path === reportPath), 'Report cannot be a bound verification input');
+  // A report accepted before stays valid as it was accepted; a new claim follows today's rules.
+  const fresh = state.spec.status !== 'done';
+  const cited = [];
   for (const flow of report.flows) {
     requireValue(isObject(flow) && flow.subjectIdentity === subject.identity && Array.isArray(flow.observations), 'Flow evidence must match the reviewed subject');
     for (const observation of flow.observations) {
       requireValue(isObject(observation) && Array.isArray(observation.receipts), 'Observation needs receipt references');
+      const footers = [];
       for (const receipt of observation.receipts) {
         requireValue(isObject(receipt) && isSha256(receipt.sha256), 'Invalid receipt digest');
         const receiptPath = relativePath(receipt.path);
         requireValue(receiptPath !== state.queuePath && receiptPath !== state.specPath && receiptPath !== reportPath, 'Receipt must be separate from report and completion metadata');
         if (subject.binding !== undefined) requireValue(!subject.inputs.some(input => input.path === receiptPath), `Receipt must be an independent captured output, not a mutable verification input: ${receiptPath}`);
-        requireValue(sha256(readLocal(root, receiptPath)) === receipt.sha256, `Receipt is missing or changed: ${receiptPath}`);
+        const bytes = readLocal(root, receiptPath);
+        requireValue(sha256(bytes) === receipt.sha256, `Receipt is missing or changed: ${receiptPath}`);
+        if (observation.result === 'PASS') {
+          const footer = receiptFooter(bytes);
+          if (footer !== null) footers.push({ run: footer, bytes, receiptPath });
+        }
+      }
+      // Extra red fault receipts are useful, but at least one captured run must back the claim.
+      if (observation.result !== 'PASS') continue;
+      const argv = observation.command?.argv;
+      // A test or command claim stands only on a run that evidence.mjs captured: its footer is the receipt's last line.
+      const ran = observation.method === 'test' || observation.method === 'command' || observation.command !== undefined;
+      if (ran && !footers.some(({ run }) => run)) throw refused(new Error(`Flow ${flow.id} needs a receipt that ends with its joycraft-evidence footer: capture the run with node .joycraft/runtime/evidence.mjs run --receipt <path>.log -- <command>.`));
+      // Every log a captured claim cites must be a captured run at the reviewed commit or later; a render image carries no footer.
+      for (const receipt of ran ? observation.receipts : []) {
+        const receiptPath = relativePath(receipt.path);
+        if (/\.(png|jpe?g|webp|gif)$/i.test(receiptPath)) continue;
+        const run = footers.find(item => item.receiptPath === receiptPath)?.run;
+        if (!run) throw refused(new Error(`Flow ${flow.id} cites ${receiptPath}, which does not end with a joycraft-evidence footer. Capture it with node .joycraft/runtime/evidence.mjs run --receipt <path>.log -- <command>, or take it out of the observation.`));
+        if (run.revision === undefined && fresh) throw refused(new Error(`Flow ${flow.id} cites ${receiptPath}, whose footer names no revision, so it cannot show which code ran. Capture the run again with node .joycraft/runtime/evidence.mjs run --receipt <path>.log -- <command>.`));
+        cited.push({ run, receiptPath });
+        if (run.revision !== undefined && !reviewedRevision(root, subject.implementationRevision, run.revision)) {
+          throw refused(new Error(`Flow ${flow.id} cites ${receiptPath}, which was run before the reviewed revision ${subject.implementationRevision}; rerun the command.`));
+        }
+      }
+      const green = footers.filter(({ run }) => run && run.exitCode === 0 && run.timedOut === false
+        && run.patch === undefined && canonical(run.argv) === canonical(argv));
+      const matches = green.filter(({ run }) => run.revision === undefined || reviewedRevision(root, subject.implementationRevision, run.revision));
+      if (footers.length) {
+        if (!commandArgv(argv)) throw refused(new Error(`Flow ${flow.id} needs the executed command argv.`));
+        if (!green.length) throw refused(new Error(`Flow ${flow.id} needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.`));
+        if (!matches.length) throw refused(new Error(`Flow ${flow.id} needs a receipt run at the reviewed revision ${subject.implementationRevision} or a later commit; rerun the command.`));
+      }
+      for (const criterion of subject.criteria) {
+        if (!Array.isArray(flow.criteria) || !flow.criteria.includes(criterion.id)) continue;
+        if (observation.kind !== 'runtime' || !criterion.minExecutions) continue;
+        const minimum = criterion.minExecutions;
+        if (flow.criteria.length !== 1 || !Number.isSafeInteger(observation.executions) || observation.executions < minimum
+          || matches.length !== 1 || measuredCount(matches[0].bytes, criterion.id) !== observation.executions) {
+          throw refused(new Error(`${criterion.id} needs executions >= ${minimum} matching one captured joycraft-count line for that path.`));
+        }
       }
     }
+  }
+  if (fresh && report.verdict === 'PASS') refuseContradiction(cited);
+}
+
+/** One command that failed and passed on the same code proves nothing. A timeout is not a failure (it is run once more). */
+function refuseContradiction(cited) {
+  const plain = cited.filter(({ run }) => run.patch === undefined && run.timedOut !== true);
+  const sameRun = (red, green) => canonical(red.argv) === canonical(green.argv) && red.revision === green.revision
+    // A reverted line in a scratch copy is other code: `changes` differs. A footer without it (1.x) can say only `dirty`.
+    && (red.changes && green.changes ? red.changes === green.changes : red.dirty !== true);
+  for (const red of plain.filter(({ run }) => run.exitCode !== 0)) {
+    const green = plain.find(({ run }) => run.exitCode === 0 && sameRun(red.run, run));
+    if (green) throw refused(new Error(`The report cites a failing run (${red.receiptPath}) and a passing run (${green.receiptPath}) of the same command on the same code: ${red.run.argv.join(' ')}. A pass after a failure is FLAKY, not PASS: find the cause, or report the check as UNVERIFIED. If the failure was a deliberate fault, capture that run again with evidence.mjs run --patch <fault>.diff.`));
   }
 }
 
 const refused = error => Object.assign(error, { exitCode: 2 });
+
+/** Whether a footer's revision is the reviewed commit or a later one: an older, unknown or missing commit is stale. */
+function reviewedRevision(root, reviewed, revision) {
+  if (typeof revision !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(revision)) return false;
+  if (revision === reviewed) return true;
+  try { execFileSync('git', ['merge-base', '--is-ancestor', reviewed, revision], { cwd: root, stdio: 'ignore' }); return true; } catch { return false; }
+}
 const findingClasses = ['blocking', 'decision-needed', 'follow-up', 'note'];
 const findingOrigins = ['new', 'pre-existing', 'unknown'];
 const findingFields = ['id', 'class', 'origin', 'criterion', 'at', 'summary', 'assumption'];
@@ -182,7 +250,7 @@ function commandParts(text) {
 /** A spec review runs the spec's own tests; the recorded gate and full commands
  * run at the review boundary or wave end. A report that ran one, or one part of a
  * chained one, is refused (exit 2). */
-function refuseGateRuns(root, report) {
+export function refuseGateRuns(root, report) {
   let tests;
   // A joycraft.yaml that does not parse never passes: the gate it records is unknown.
   try { tests = readConfig(root).tests; } catch (error) { throw refused(new Error(`joycraft.yaml does not parse, so the recorded tests.gate is unknown; fix joycraft.yaml and check the report again (${error.message})`)); }
@@ -281,6 +349,8 @@ async function writeCompletion({ root, queuePath, specId, state, status = 'done'
       { path: queuePath, before: state.queueBytes, after: Buffer.from(`${JSON.stringify(updatedQueue, null, 2)}\n`) },
     ].map(file => ({ path: file.path, before: { sha256: sha256(file.before), base64: file.before.toString('base64') }, after: { sha256: sha256(file.after), base64: file.after.toString('base64') } })),
   };
+  // An explicit --queue can name any folder.
+  for (const file of journal.files) requireWritable(root, file.path, 'Nothing was changed. ');
   const pendingFile = localPath(root, journalPath(queuePath), true);
   try { saveExclusive(pendingFile, `${JSON.stringify(journal, null, 2)}\n`); } catch (error) {
     throw new Error(`${error.message}. ${recoveryHint(queuePath)}`);
@@ -404,7 +474,8 @@ export async function submit({ root = process.cwd(), queuePath, specId }) {
     queuePath = relativePath(queuePath);
     assertNoJournal(root, queuePath);
     const state = readQueue({ root, queuePath, specId });
-    if (state.spec.status === 'in-review') return { status: 'in-review', unchanged: true, untraced: [] };
+    // A repeated submit still names every accepted spec that needs repair, so an interrupted agent sees it again.
+    if (state.spec.status === 'in-review') return { status: 'in-review', unchanged: true, untraced: [], acceptedInputsChanged: acceptedInputsChanged({ root, queuePath, queue: state.queue, except: specId }) };
     requireValue(state.spec.status === 'todo', `Spec ${specId} is done; submit moves only a todo spec to in-review`);
     const requireDependencies = current => {
       const unmet = current.spec.depends_on.filter(id => current.queue.specs.find(spec => spec.id === id).status !== 'done');
@@ -425,36 +496,61 @@ export async function submit({ root = process.cwd(), queuePath, specId }) {
   } catch (error) { throw refused(error); }
 }
 
-/** The code, check and fixture inputs of a done spec's accepted report whose
- * bytes differ now. Requirements are left out: archive and review own them. */
-function acceptedReportOf(root, spec) {
-  try { return parseJson(readLocal(root, relativePath(spec.acceptedReport.path)), spec.acceptedReport.path); } catch { return null; }
+/** What to tell the user when Git ignores this feature's test receipts (a common `*.log` rule), or null. */
+function ignoredReceipts(root, queuePath) {
+  const folder = path.posix.dirname(path.posix.dirname(relativePath(queuePath)));
+  const found = ignoreRule(root, `${folder}/receipts/spec.log`);
+  if (!found) return null;
+  const start = `Git ignores this feature's test receipts (${found.rule}), so a commit leaves them out and the close stops later.`;
+  // A rule for the whole folder cannot be undone file by file.
+  if (ignoreRule(root, `${folder}/receipts/spec`)) return `${start} Change that rule so Git keeps ${folder}/.`;
+  const { features, archive } = workPaths(root);
+  return `${start} Add these two lines at the end of the project's .gitignore, then commit the receipts with the spec:\n!${features}/**/*.log\n!${archive}/**/*.log`;
+}
+
+/**
+ * The one reader of a done spec's accepted report, for submit, reopen, status and the gate.
+ * `state` is `none` (no accepted report), `missing` (absent or not JSON), `changed` (its
+ * bytes differ from the digest recorded at acceptance) or `ok` with the parsed `report`.
+ */
+export function readAcceptedReport({ root, spec }) {
+  if (!isObject(spec.acceptedReport)) return { state: 'none' };
+  const file = spec.acceptedReport.path;
+  let bytes, report;
+  try { bytes = readLocal(root, relativePath(file)); report = parseJson(bytes, file); } catch { return { state: 'missing', path: file }; }
+  if (isSha256(spec.acceptedReport.sha256) && !sameDigest(bytes, spec.acceptedReport.sha256)) return { state: 'changed', path: file };
+  return { state: 'ok', path: file, report };
 }
 
 /** The accepted report path of a done PASS spec when that file is missing or unreadable, else null. */
 export function missingAcceptedReport({ root, spec }) {
-  if (spec.status !== 'done' || !isObject(spec.acceptedReport)) return null;
-  return acceptedReportOf(root, spec) === null ? spec.acceptedReport.path : null;
+  if (spec.status !== 'done') return null;
+  return readAcceptedReport({ root, spec }).state === 'missing' ? spec.acceptedReport.path : null;
 }
 
+/** The code, check and fixture inputs of a done spec's accepted report whose
+ * bytes differ now. Requirements are left out: archive and review own them. */
 export function changedAcceptedInputs({ root, spec }) {
-  if (spec.status !== 'done' || !isObject(spec.acceptedReport)) return [];
-  const report = acceptedReportOf(root, spec);
-  if (report === null) return [];
+  if (spec.status !== 'done') return [];
+  const { state, report } = readAcceptedReport({ root, spec });
+  if (state !== 'ok') return [];
   const inputs = Array.isArray(report?.subject?.inputs) ? report.subject.inputs : [];
   return inputs.filter(input => isObject(input) && ['code', 'check', 'fixture'].includes(input.kind) && isSha256(input.sha256)).filter(input => {
     const file = localPath(root, relativePath(input.path), true);
     if (input.normalization === 'absent') return existsSync(file);
     if (input.normalization !== undefined && input.normalization !== 'none') return false;
-    return !existsSync(file) || sha256(readFileSync(file)) !== input.sha256;
+    return !existsSync(file) || !sameDigest(readFileSync(file), input.sha256);
   }).map(input => input.path);
 }
 
-/** Every other done spec whose accepted code, check or fixture input changed, or whose accepted report is missing. */
+/** Every other done spec whose accepted code, check or fixture input changed, or whose accepted report is missing or changed. */
 export function acceptedInputsChanged({ root, queuePath, queue, except }) {
   return queue.specs.filter(spec => spec.id !== except).flatMap(spec => {
     const missing = missingAcceptedReport({ root, spec });
     if (missing !== null) return [{ specId: spec.id, paths: [], reportMissing: missing, next: `git checkout HEAD -- ${missing}` }];
+    const read = spec.status === 'done' ? readAcceptedReport({ root, spec }) : { state: 'none' };
+    // An edited report is not restored blindly: compare it with Git first, then restore the accepted bytes or ask the user.
+    if (read.state === 'changed') return [{ specId: spec.id, paths: [], reportChanged: read.path, next: `git diff HEAD -- ${read.path}` }];
     const paths = changedAcceptedInputs({ root, spec });
     return paths.length ? [{ specId: spec.id, paths, next: `node .joycraft/runtime/completion.mjs reopen --queue ${queuePath} --spec ${spec.id} --reason <why it changed>` }] : [];
   });
@@ -476,6 +572,8 @@ export async function reopen({ root = process.cwd(), queuePath, specId, reason }
     requireValue(isObject(state.spec.acceptedReport), `Spec ${specId} was accepted by an owner acceptance or waiver, not a PASS review; reopen does not apply`);
     const missing = missingAcceptedReport({ root, spec: state.spec });
     requireValue(missing === null, `Accepted report ${missing} of spec ${specId} is missing or unreadable, so its inputs cannot be compared; restore it from Git (git checkout HEAD -- ${missing}) before reopen`);
+    const read = readAcceptedReport({ root, spec: state.spec });
+    requireValue(read.state !== 'changed', `Accepted report ${read.path} of spec ${specId} changed since its acceptance, so its inputs cannot be trusted; compare it with Git (git diff HEAD -- ${read.path}), restore the accepted bytes if the edit was not meant, or stop and tell the user, before reopen`);
     const changed = changedAcceptedInputs({ root, spec: state.spec });
     requireValue(changed.length > 0, `No code, check or fixture input of spec ${specId} changed since its acceptance; nothing to review again`);
     const entry = { at: new Date().toISOString(), reason, report: state.spec.acceptedReport, changed };
@@ -852,6 +950,7 @@ export async function main(argv = process.argv.slice(2)) {
     assertNoJournal(root, queuePath);
     result = snapshot({ root, queuePath, specId: Number(flags['--spec']) });
     const outPath = relativePath(flags['--out']);
+    requireWritable(root, outPath, 'Use another --out path. ');
     requireValue(!result.inputs.some(input => input.path === outPath), 'Snapshot output cannot replace a verification input');
     const out = localPath(root, outPath, true);
     mkdirSync(path.dirname(out), { recursive: true });
@@ -862,8 +961,11 @@ export async function main(argv = process.argv.slice(2)) {
     result = { queuePath: current.queuePath, specId: current.specId, changeScope: current.binding?.changeScope ?? null };
   } else if (command === 'submit') {
     result = await submit({ root, queuePath, specId: Number(flags['--spec']) });
+    const receipts = ignoredReceipts(root, queuePath);
+    if (receipts) process.stderr.write(`Warning: ${receipts}\n`);
     for (const id of result.untraced) process.stderr.write(`Warning: criterion ${id} has no [AC:${id}] test in the spec's check inputs\n`);
     for (const item of result.acceptedInputsChanged ?? []) if (item.reportMissing) process.stderr.write(`Warning: done spec ${item.specId}'s accepted report ${item.reportMissing} is missing or unreadable; restore it from Git: ${item.next}\n`);
+    else if (item.reportChanged) process.stderr.write(`Warning: done spec ${item.specId}'s accepted report ${item.reportChanged} changed since its acceptance; compare it with Git (${item.next}), restore the accepted bytes if the edit was not meant, or stop and tell the user. Do this before any other step.\n`);
     else process.stderr.write(`Warning: done spec ${item.specId}'s accepted input changed: ${item.paths.join(', ')}; its acceptance no longer covers these bytes. Reopen it for a fresh review: ${item.next}\n`);
   } else if (command === 'reopen') {
     result = await reopen({ root, queuePath, specId: Number(flags['--spec']), reason: flags['--reason'] });
@@ -875,7 +977,9 @@ export async function main(argv = process.argv.slice(2)) {
   else result = await complete({ root, queuePath, specId: Number(flags['--spec']), reportPath: flags['--report'], reviewerAgent: flags['--reviewer-agent'] });
   // submit, complete and finalize-review print the short form with the next command; --json prints all of it.
   if (['submit', 'complete', 'finalize-review'].includes(command)) {
-    const next = nextCommand({ root, queuePath, prefer: Number(flags['--spec']) });
+    // An accepted spec that needs repair comes before new work.
+    const repair = (result.acceptedInputsChanged ?? []).find(item => item.reportMissing || item.reportChanged)?.next;
+    const next = repair ?? nextCommand({ root, queuePath, prefer: Number(flags['--spec']) });
     result = { ...result, ready: true, next };
     if (!json) {
       const { status, unchanged, changed, acceptedInputsChanged: reopen, ready } = result;
@@ -887,6 +991,6 @@ export async function main(argv = process.argv.slice(2)) {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   main().catch(error => { process.stderr.write(`Completion stopped: ${error.message}\n`); process.exitCode = error.exitCode ?? 1; });
 }

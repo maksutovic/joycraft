@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { join, posix } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { payloadRoot } from './payload.js';
 
@@ -8,27 +8,32 @@ export interface OpenQueue { feature: string; notDone: number }
 
 const QUEUE = join('specs', '.joycraft-spec-queue.json');
 
-/** The project's features folder: joycraft.yaml `paths.features`, read by this package's own config reader; else the default. */
-async function featuresFolder(root: string): Promise<string> {
+const LEGACY_FEATURES = 'docs/features';
+
+/** The project's features folder: joycraft.yaml `paths.features`, read by this package's own config reader. With a mistake elsewhere in the file, the folder it names still counts. */
+export async function featuresFolder(root: string): Promise<string> {
+  const config = await import(pathToFileURL(join(payloadRoot(), '.joycraft', 'runtime', 'config.mjs')).href);
+  try { return config.readConfig(root).paths.features; } catch { /* read the one setting */ }
   try {
-    const config = await import(pathToFileURL(join(payloadRoot(), '.joycraft', 'runtime', 'config.mjs')).href);
-    return config.readConfig(root).paths.features;
-  } catch {
-    return 'docs/features';
-  }
+    const named = config.parseYaml(readFileSync(join(root, 'joycraft.yaml'), 'utf8')).paths?.features;
+    if (typeof named === 'string' && !named.split('/').includes('..')) return posix.normalize(named);
+  } catch { /* the 1.x default */ }
+  return LEGACY_FEATURES;
 }
 
 /**
  * Features whose queue has a spec not `done` (`todo` or `in-review`). Read only;
  * an unreadable queue is skipped. Updating now would make the rest of such a
- * queue follow the new rules.
+ * queue follow the new rules. status.mjs also reads the 1.x folder docs/features, so a queue there counts too.
  */
 export async function openQueues(root: string): Promise<OpenQueue[]> {
-  const home = join(root, await featuresFolder(root));
-  if (!existsSync(home)) return [];
+  // Two names can lead to one folder.
+  const homes = new Set([await featuresFolder(root), LEGACY_FEATURES].map((folder) => join(root, folder))
+    .filter((home) => statSync(home, { throwIfNoEntry: false })?.isDirectory()).map((home) => realpathSync.native(home)));
   const open: OpenQueue[] = [];
-  for (const entry of readdirSync(home, { withFileTypes: true }).filter((item) => item.isDirectory()).sort((a, b) => a.name.localeCompare(b.name))) {
-    const file = join(home, entry.name, QUEUE);
+  const entries = [...homes].flatMap((home) => readdirSync(home, { withFileTypes: true }).filter((item) => item.isDirectory()).map(({ name }) => ({ home, name })));
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const file = join(entry.home, entry.name, QUEUE);
     if (!existsSync(file)) continue;
     try {
       const queue = JSON.parse(readFileSync(file, 'utf8'));
@@ -40,5 +45,8 @@ export async function openQueues(root: string): Promise<OpenQueue[]> {
 }
 
 export function openQueueLines(open: readonly OpenQueue[], version: string): string[] {
-  return open.map(({ feature, notDone }) => `${notDone} specs in ${feature} are not done. If you update now, they follow Joycraft ${version} rules. You can update after the queue.`);
+  if (!open.length) return [];
+  const shown = open.slice(0, 5).map(({ feature, notDone }) => `${feature} (${notDone})`).join(', ');
+  const more = open.length > 5 ? ` and ${open.length - 5} more` : '';
+  return [`Specs not done in ${open.length} ${open.length === 1 ? 'feature' : 'features'}: ${shown}${more}. If you update now, they follow Joycraft ${version} rules. You can update after the queue. If the user already said to update now, do not ask again.`];
 }

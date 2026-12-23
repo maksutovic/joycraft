@@ -1,0 +1,229 @@
+TAP version 13
+1..8
+ok 1 - tests/payload-guard.test.ts # time=2240.08ms {
+    1..1
+    ok 1 - shipped payload text # time=2239.76ms {
+        1..16
+        ok 1 - [AC:vendored-field-19] ships the gate check and the gates reference # time=3.19ms
+        ok 2 - [AC:vendored-runtime-owned-steps] pins the payload and ships submit, evidence run and the queue check # time=227.94ms
+        ok 3 - [AC:vendored-open-issues] evidence run exits 1 when the command fails, writes the receipt and keeps the real exit code in command.exitCode # time=235.59ms
+        ok 4 - [AC:vendored-open-issues] hook --on refuses over an unaccepted done spec, exits 2 and writes nothing # time=128.41ms
+        ok 5 - [AC:vendored-legacy-acceptance] hook --plan asks one question about done specs with no acceptance # time=133.92ms
+        ok 6 - [AC:vendored-legacy-acceptance] accept-owner --legacy accepts done specs on a decision file, and then the gates turn on # time=443.40ms
+        ok 7 - [AC:vendored-legacy-acceptance] accept-owner --legacy refuses a spec submitted for review and writes nothing # time=150.59ms
+        ok 8 - [AC:vendored-archive-dated-folder] a dated folder with an undated queue feature archives by the feature name, and replays by either name # time=703.47ms
+        ok 9 - [AC:vendored-archive-dated-folder] queue-check reports a folder that is not named for its queue feature # time=147.09ms
+        ok 10 - [AC:spec-1-1] [AC:spec-7-1] lists every-spec files that exist, and the two groups cover exactly the payload text # time=3.49ms
+        ok 11 - [AC:spec-1-2] [AC:spec-7-2] [AC:spec-2-4] every-spec and on-demand words stay under their own caps # time=16.90ms
+        ok 12 - [AC:spec-1-3] 200 more words in the implement skill break the every-spec cap; 600 more in the test review do not # time=31.75ms
+        ok 13 - [AC:spec-1-4] the duplicate worktree and acceptance-test paragraphs are cut, and worktrees.md keeps its copy # time=2.74ms
+        ok 14 - every relative link and named reference or runtime path is shipped # time=4.00ms
+        ok 15 - describes no unshipped hook, routing or ranker part # time=5.40ms
+        ok 16 - finds a dead link, a dead named path and an unshipped term # time=0.19ms
+    }
+}
+ok 2 - tests/public-docs.test.ts # time=62.99ms {
+    1..6
+    ok 1 - README.md — 1.0 prompt-first structure # time=8.19ms {
+        1..5
+        ok 1 - opens with a paste-into-your-agent install prompt that plans first # time=0.76ms
+        ok 2 - has an upgrading-from-0.7 box near the top # time=1.36ms
+        ok 3 - says what Joycraft is and lists every host with its evidence # time=0.77ms
+        ok 4 - names no Jev, no prototype and no absolute path # time=4.67ms
+        ok 5 - links SECURITY.md # time=0.20ms
+    }
+    ok 2 - 1.0 guides # time=34.98ms {
+        1..2
+        ok 1 - every prompt plans before it applies and asks for no keys, commits or publishing # time=0.39ms
+        ok 2 - the migration guide's kept list matches the migration code # time=34.56ms
+    }
+    ok 3 - 1.0 release notes # time=7.19ms {
+        1..3
+        ok 1 - [AC:release-fields] [AC:spec-9-1] [AC:spec-8-1] [AC:spec-6-1] [AC:spec-3-1] [AC:spec-4-1] [AC:spec-7-1] the published summary belongs to this version and is one short line # time=0.72ms
+        ok 2 - [AC:release-fields] [AC:spec-9-1] [AC:spec-8-1] [AC:spec-6-1] [AC:spec-3-1] [AC:spec-4-1] [AC:spec-7-1] [AC:spec-7-2] the release descriptor, changelog entry and payload tag agree # time=4.45ms
+        ok 3 - the changelog has a Breaking section and the feedback channel exists # time=1.50ms
+    }
+    ok 4 - SECURITY.md # time=5.09ms {
+        1..5
+        ok 1 - exists at the repo root # time=0.52ms
+        ok 2 - states the execution model, how the agent is kept in bounds, and reporting # time=1.55ms
+        ok 3 - names only skills that ship # time=1.74ms
+        ok 4 - links to Claude Code documentation at the stable docs root # time=0.32ms
+        ok 5 - stays thin # time=0.89ms
+    }
+    ok 5 - intra-repo links resolve # time=6.52ms {
+        1..3
+        ok 1 - README.md relative links all point at files that exist # time=0.97ms
+        ok 2 - SECURITY.md relative links all point at files that exist # time=0.37ms
+        ok 3 - every guide and reference page links to files that exist # time=5.15ms
+    }
+    ok 6 - [AC:major] keeps the native workflow release opt-in across major updates # time=0.66ms
+}
+ok 3 - tests/runtime-dispatch-commands.test.ts # time=33683.96ms {
+    1..6
+    ok 1 - task startup commands # time=15132.11ms {
+        1..12
+        ok 1 - [AC:spec-5-1] implementer and reviewer startup print the focused command built from the check inputs # time=1293.65ms
+        ok 2 - [AC:spec-5-2] each step is one plain command with literal paths # time=1072.63ms
+        ok 3 - [AC:spec-5-3] without tests.focused or without check inputs, focused is null with a note and startup succeeds # time=844.92ms
+        ok 4 - [review-5-1] printed commands run as printed through /bin/sh with a space in the worker root or a check path # time=3247.29ms
+        ok 5 - [review-5-2] {files} inside a word is replaced in place and quoted template arguments stay whole # time=1187.99ms
+        ok 6 - [review-5-3] two startups in the same second print different receipt paths # time=508.17ms
+        ok 7 - [review-5-4] reviewer receipts go to reviews/receipts and implementer receipts to receipts # time=991.94ms
+        ok 8 - [AC:spec-29-1] a check path holding the literal {files} is never expanded again # time=403.23ms
+        ok 9 - [AC:spec-29-2] an unclosed quote in tests.focused gives focused null with a note, and startup exits 0 # time=1012.64ms
+        ok 10 - [AC:spec-29-3] a focused command with shell syntax runs as sh -c under evidence # time=3675.18ms
+        ok 11 - [AC:spec-4-1] --help prints the ready-to-run startup with placeholders and exits 0 # time=451.11ms
+        ok 12 - [AC:spec-7-1] implementer startup prints its own queue entry and no other spec entry # time=442.83ms
+    }
+    ok 2 - no Git: early plain refusal (sl1-03) # time=440.17ms {
+        1..3
+        ok 1 - [AC:sl1-03-submit] submit exits 1 with the plain message and leaves the spec todo # time=119.50ms
+        ok 2 - [AC:sl1-03-submit] a repository with no commit gets the same refusal # time=166.02ms
+        ok 3 - [AC:sl1-03-start] task startup with no Git says the same instead of the ignore message # time=154.59ms
+    }
+    ok 3 - packet readFirst (sl1-05) # time=801.72ms {
+        1..1
+        ok 1 - [AC:sl1-05-readfirst] each packet lists AGENTS.md and the role skill only, with no runtime .mjs # time=801.68ms
+    }
+    ok 4 - startup flag defaults (sl2-06a) # time=4779.05ms {
+        1..6
+        ok 1 - [AC:sl2-06a-defaults] on a claimed queue, queue, spec, role and coordinator session are enough for both roles # time=1438.43ms
+        ok 2 - [AC:spec-10-1] in a linked worktree whose main checkout has no install, startup pins this tree's manifest # time=906.40ms
+        ok 3 - [AC:spec-11-1] the expected manifest default takes this tree's worker record first, then the lease root, then this tree # time=771.72ms
+        ok 4 - [AC:sl2-06a-one-refusal] one refusal lists every missing flag # time=479.28ms
+        ok 5 - [AC:sl2-06a-explicit-wins] explicit flags win, and --coordinator-session stays explicit # time=862.19ms
+        ok 6 - [AC:sl2-06a-help] --help names each default and says the capabilities default is a claim # time=320.95ms
+    }
+    ok 5 - reviewer agent ID bound at finish (sl2-06c) # time=7937.68ms {
+        1..8
+        ok 1 - [AC:sl2-06c-check] check-report skips only the child-ID check in agent-at-finish mode # time=678.22ms
+        ok 2 - [AC:sl2-06c-finish] finalize-review writes the launch-result ID into the report, then checks and hashes it # time=785.21ms
+        ok 3 - [AC:sl2-06c-distinct] the distinct-actor check stays: the implementer's own ID or a different recorded ID is refused # time=1557.85ms
+        ok 4 - [AC:sl2-06c-unchanged] a refused finalize leaves the report bytes unchanged, and the correct ID is accepted afterwards # time=746.77ms
+        ok 5 - [AC:sl2-06c-owner] a FAIL report from the agent-at-finish flow takes its ID with bind-reviewer, then accept-owner accepts it # time=1233.61ms
+        ok 6 - [AC:sl2-06c-waiver] an UNVERIFIED tool-break report from the agent-at-finish flow takes its ID with bind-reviewer, then accept-waiver --report accepts it # time=746.21ms
+        ok 7 - [AC:sl2-06c-no-actor] a same-session report with no actor records fails agent-at-finish check-report and says what to write # time=639.01ms
+        ok 8 - [AC:sl2-06c-commands] a same-session reviewer with no agent ID gets check-report in agent-at-finish mode and no finalize step # time=1550.68ms
+    }
+    ok 6 - the runtime prints the next command (sl3-04) # time=4592.85ms {
+        1..3
+        ok 1 - [AC:sl3-04-base] a first claim records HEAD as baseRevision; a renewal and a take-over keep it # time=1374.56ms
+        ok 2 - [AC:sl3-04-next] claim, implementer startup, submit and finalize-review each print a next command that runs unchanged # time=2061.52ms
+        ok 3 - [AC:sl3-04-changed] submit lists a changed file the inputs do not name and exits 0; reviewer startup notes it as scope # time=1156.69ms
+    }
+}
+ok 4 - tests/runtime-evidence-receipt.test.ts # time=2867.73ms {
+    1..4
+    ok 1 - evidence.mjs run receipts # time=884.40ms {
+        1..4
+        ok 1 - [AC:receipt-refuses-json] refuses a .json or .jsonl receipt with exit 2 and writes nothing # time=226.36ms
+        ok 2 - [AC:receipt-usage-log] usage text names a .log receipt # time=65.80ms
+        ok 3 - [AC:receipt-revision] a run prints the HEAD commit and a dirty flag # time=442.90ms
+        ok 4 - [AC:receipt-revision-outside-git] outside Git the commit is null # time=149.05ms
+    }
+    ok 2 - evidence.mjs receipt tail and long footer (spec 27) # time=498.23ms {
+        1..1
+        ok 1 - [AC:spec-27-5] readFooter returns a footer longer than 64 KiB; the failing tail starts at a line start # time=498.20ms
+    }
+    ok 3 - report receipt refusal (1.9.3) # time=9.39ms {
+        1..1
+        ok 1 - [AC:spec-4-2] an observation without receipts is refused with the field to add and its shape # time=9.35ms
+    }
+    ok 4 - report argv as evidence.mjs emits it (sl1-05) # time=1475.42ms {
+        1..2
+        ok 1 - [AC:sl1-05-argv] an emitted argv with an empty word passes check-report # time=506.11ms
+        ok 2 - [AC:sl1-05-argv] argv [] and a blank first word are still refused # time=969.25ms
+    }
+}
+ok 5 - tests/runtime-proof.test.ts # time=22376.91ms {
+    1..5
+    ok 1 - [AC:select] gives both roles the proof command only on selected criteria # time=977.30ms
+    ok 2 - [AC:prove] unavailable Lean never passes or starts the bridge # time=512.09ms
+    ok 3 - [AC:prove] rejects substitute, unproved and admitted claims and retries a real proof # time=7417.50ms
+    ok 4 - [AC:connect] requires the live bridge and binds both runs to the exact reviewed inputs # time=8987.13ms
+    ok 5 - [AC:connect] permits its own new receipts under strict change scope # time=4481.74ms
+}
+ok 6 - tests/runtime-report-gate.test.ts # time=19057.48ms {
+    1..5
+    ok 1 - check-report refuses a report that ran the gate # time=1644.83ms {
+        1..2
+        ok 1 - [AC:spec-6-1] a report whose observation ran the recorded gate is refused, also in a shell form # time=802.49ms
+        ok 2 - [AC:spec-6-2] a report that ran only focused commands passes, and a project with no gate is not checked # time=841.99ms
+    }
+    ok 2 - report gate wrappers and a broken joycraft.yaml (spec 27) # time=3080.93ms {
+        1..1
+        ok 1 - [AC:spec-27-3] each shell or env wrapper of the gate is refused; more arguments pass; a broken joycraft.yaml refuses # time=3080.90ms
+    }
+    ok 3 - report gate runner aliases and a done spec re-check (1.9.1 spec 2) # time=2557.17ms {
+        1..2
+        ok 1 - [AC:spec-2-1] npx, pnpm exec and the run of pnpm run name the same gate; a focused npx run passes # time=1672.58ms
+        ok 2 - [AC:spec-2-2] a done spec re-checked with its accepted report is unchanged after tests.gate is recorded; an in-review one is refused # time=884.52ms
+    }
+    ok 4 - report gate parts of a chained gate (1.9.2 spec 1) # time=4590.50ms {
+        1..2
+        ok 1 - [AC:spec-1-1] [AC:spec-10-1] one part of a chained gate is refused like the whole gate; focused runs and a one-part gate are unchanged # time=4021.91ms
+        ok 2 - [AC:spec-1-2] a done spec re-checked with a report that ran a gate part stays done; gateRuns still turns the check off # time=568.51ms
+    }
+    ok 5 - evidence for the claimed path # time=7183.63ms {
+        1..2
+        ok 1 - [AC:measure] [AC:actual-exercise] a fallback cannot supply the live count, even with one shared green test run # time=3679.09ms
+        ok 2 - [AC:command-match] correlates argv and result with captured output, allowing supporting fault evidence # time=3504.48ms
+    }
+}
+ok 7 - tests/text-spec-tier.test.ts # time=485.03ms {
+    1..3
+    ok 1 - spec tier text # time=480.67ms {
+        1..4
+        ok 1 - [AC:spec-14-1] the spec template and decompose ask each Check: for the spec's own test file, never the gate # time=3.52ms
+        ok 2 - [AC:spec-14-2] [AC:spec-28-5] [AC:sl3-07-reproduced] verify takes runtime evidence from the startup output's commands.focused; the implementer never runs the gate one time # time=0.58ms
+        ok 3 - [AC:spec-14-3] testing-review recommends test selection from declared test files # time=0.42ms
+        ok 4 - [AC:spec-14-4] setup records tests.focused, tests.gate, tests.full and gateRuns; settings documents tests:, and config reads it # time=475.45ms
+    }
+    ok 2 - [AC:independent-outcomes] the template and decomposition ask for distinct outcomes and proof of actual use # time=1.97ms
+    ok 3 - [AC:targeted] gives the stronger check a limited scope and a focused handoff # time=1.94ms
+}
+ok 8 - tests/text-worker-commands.test.ts # time=356.20ms {
+    1..7
+    ok 1 - worker commands text # time=352.25ms {
+        1..2
+        ok 1 - [AC:spec-23-1] both agent files and dispatch.md name heredoc, source and cd out as forbidden and point to the printed commands # time=0.66ms
+        ok 2 - [AC:spec-23-2] attended setup sends a runner worker variable to the machine-local evidence-env.json, which evidence applies # time=351.29ms
+    }
+    ok 2 - one worker home (1.9.3) # time=0.54ms {
+        1..3
+        ok 1 - [AC:spec-2-1] parallel workers get a worktrees.mjs tree on every host and never the host isolation as well # time=0.36ms
+        ok 2 - [AC:spec-2-2] the implementer runs each command in a named worker root with one cd prefix # time=0.07ms
+        ok 3 - [AC:spec-2-3] each stage update is said once, not again after the dispatch # time=0.06ms
+    }
+    ok 3 - reviewer start text (1.9.3) # time=0.12ms {
+        1..1
+        ok 1 - [AC:spec-4-3] [AC:sl2-06c-text] the reviewer gets the start command, --help, the worker-root cd form, and the coordinator binds its agent ID at finish # time=0.10ms
+    }
+    ok 4 - field follow-up text (1.9.4) # time=0.24ms {
+        1..2
+        ok 1 - [AC:spec-3-1] the implement skill names the agent-type frontmatter, the focused rerun after an integration edit, and reopen # time=0.10ms
+        ok 2 - [AC:spec-3-2] completion, dispatch and update references describe reopen, the report path and when to update # time=0.12ms
+    }
+    ok 5 - reviewer reading (sl2-06b) # time=0.20ms {
+        1..1
+        ok 1 - [AC:sl2-06b-reading] the reviewer reads AGENTS.md, the matching map pages and the verify skill only, and skips the update check # time=0.18ms
+    }
+    ok 6 - look before submit (sl2-06d) # time=0.25ms {
+        1..1
+        ok 1 - [AC:sl2-06d-look] the implement skill runs the Look bullet before submit on a spec that changes what a user sees # time=0.23ms
+    }
+    ok 7 - reviewer checks (sl3-07) # time=2.30ms {
+        1..9
+        ok 1 - [AC:sl3-07-probe] the verify skill probes one trusted input on the real surface # time=0.09ms
+        ok 2 - [AC:sl3-07-can-fail] the verify skill reverts the change in a scratch copy and sees the test fail # time=0.03ms
+        ok 3 - [AC:sl3-07-docs] the verify skill checks changed doc lines against the code # time=0.03ms
+        ok 4 - [AC:sl3-07-reproduced] a reproduced defect blocks and is never a follow-up # time=0.05ms
+        ok 5 - [AC:sl3-07-fix-round] the verify skill reads a fix diff for new defects # time=0.03ms
+        ok 6 - [AC:sl3-07-style] green tagged tests alone pass nothing, and style is skipped # time=0.03ms
+        ok 7 - [AC:sl3-07-agent] the reviewer agent runs the four checks, blocks on reproduced defects and names no trace # time=0.06ms
+        ok 8 - [AC:sl3-07-words] the verify skill and the reviewer agent stay under their own caps # time=1.84ms
+        ok 9 - [AC:spec-7-1] dispatch.md gives the cd form with the reason the implementer agent gives # time=0.08ms
+    }
+}
+joycraft-evidence: {"wallMs":84506,"load":[300.88037109375,120.09423828125],"cores":14,"loaded":true,"argv":["pnpm","--silent","run","test","tests/runtime-proof.test.ts","tests/runtime-report-gate.test.ts","tests/runtime-evidence-receipt.test.ts","tests/runtime-dispatch-commands.test.ts","tests/payload-guard.test.ts","tests/text-worker-commands.test.ts","tests/text-spec-tier.test.ts","tests/public-docs.test.ts","--no-cache","--reporter=tap","--maxWorkers=1","--minWorkers=1"],"exitCode":0,"timedOut":false,"revision":"40fbe6ba72c226807a4afd2c911f15387f88b9ab","dirty":true}

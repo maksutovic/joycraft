@@ -1,10 +1,12 @@
+import { isMainModule } from './main.mjs';
 import { accessSync, existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { constants } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { canonical, isObject, isSha256, nonempty, parseJson, readLocal, readQueue, relativePath, requireAbsent, requireValue, sha256, snapshot, validateNativeActor, validateQueue } from './identity.mjs';
+import { canonical, isObject, isSha256, nonempty, parseJson, readLocal, readQueue, relativePath, requireAbsent, requireValue, sameDigest, sha256, snapshot, validateNativeActor, validateQueue } from './identity.mjs';
 import { assertReviewAllowed, checkReport } from './completion.mjs';
+import { requireWritable } from './config.mjs';
 import { reviewLoopSection } from './review-tools.mjs';
 
 const unknown = 'unknown';
@@ -249,9 +251,7 @@ export function readInstallationManifest(root, manifestPath = '.joycraft/install
 function verifyInstalledFiles(root, manifest, files) {
   for (const file of files) {
     const bytes = readLocal(root, file);
-    const expected = manifest.files.get(file);
-    const matches = sha256(bytes) === expected || (bytes.includes(13) && sha256(Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'), 'utf8')) === expected);
-    requireValue(matches, `Installed file differs from manifest: ${file}`);
+    requireValue(sameDigest(bytes, manifest.files.get(file)), `Installed file differs from manifest: ${file}`);
   }
 }
 
@@ -403,11 +403,14 @@ function rolePaths(role, manifest) {
   requireValue(matches.length === 1, `Installation manifest must contain exactly one ${suffix}`);
   const testing = pick('joycraft-testing/SKILL.md');
   requireValue(testing.length === 1, 'Installation manifest must contain exactly one joycraft-testing skill');
+  // A worker on another host reads the other tree: verify every installed copy.
+  const copies = [suffix, 'joycraft-testing/SKILL.md'].flatMap(name => [...manifest.files.keys()].filter(file => file.endsWith(name)))
+    .filter(file => file !== matches[0] && file !== testing[0]);
   return {
     name: role,
     skillPath: matches[0],
-    referencePaths: [testing[0], '.joycraft/references/testing.md', '.joycraft/references/completion.md', '.joycraft/references/dispatch.md', '.joycraft/references/worktrees.md', '.joycraft/contracts/types.d.ts'],
-    runtimePaths: ['.joycraft/runtime/completion.mjs', '.joycraft/runtime/identity.mjs', '.joycraft/runtime/evidence.mjs', '.joycraft/runtime/dispatch-preflight.mjs', '.joycraft/runtime/dispatch-start.mjs', '.joycraft/runtime/scope.mjs'],
+    referencePaths: [testing[0], ...copies, '.joycraft/references/testing.md', '.joycraft/references/completion.md', '.joycraft/references/dispatch.md', '.joycraft/references/worktrees.md', '.joycraft/contracts/types.d.ts'],
+    runtimePaths: ['.joycraft/runtime/completion.mjs', '.joycraft/runtime/identity.mjs', '.joycraft/runtime/evidence.mjs', '.joycraft/runtime/dispatch-preflight.mjs', '.joycraft/runtime/dispatch-start.mjs', '.joycraft/runtime/scope.mjs', '.joycraft/runtime/main.mjs'],
     requiredCapabilities: role === 'reviewer' ? ['agent:separate-context'] : [],
   };
 }
@@ -501,6 +504,7 @@ export function prepareDispatch({ workerRoot, coordinatorRoot, parallel, access,
   packet.hookSourceViewHash = sha256(canonical(packet.hookSourceView));
   if (outPath !== undefined) {
     const output = path.resolve(outPath);
+    requireWritable(root, output, 'Use another --out path. ');
     requireValue(!existsSync(output), `Packet output already exists: ${output}`);
     writeFileSync(output, `${JSON.stringify(packet, null, 2)}\n`, { flag: 'wx' });
   }
@@ -563,6 +567,6 @@ export async function main(argv = process.argv.slice(2)) {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   main().catch(error => { process.stderr.write(`Dispatch stopped: ${error.message}\n`); process.exitCode = error.exitCode ?? 1; });
 }

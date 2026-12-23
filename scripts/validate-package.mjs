@@ -220,6 +220,15 @@ async function runCompatibilityCheck({ executable, root, fixturesRoot, os, node,
   } else if (existsSync(join(projectRoot, '.agents', 'agents'))) {
     throw new Error(`Harness selection ${selection} unexpectedly created .agents/agents`);
   }
+  // Copilot CLI loads .claude/agents/ and refuses `model: inherit` as an unknown model.
+  if (expectedHarnesses.includes('copilot') && expectedHarnesses.includes('claude')) {
+    for (const agent of expectedAgents) {
+      const file = join(projectRoot, '.claude', 'agents', agent);
+      if (!existsSync(file) || /^model: inherit$/m.test(readFileSync(file, 'utf8'))) {
+        throw new Error(`Harness selection ${selection} needs .claude/agents/${agent} without model: inherit`);
+      }
+    }
+  }
   const afterInitTree = readTree(projectRoot);
   const updateOutcome = await runCli(executable, ['update', projectRoot, ...common], root);
   assertCliOutcome(updateOutcome, 'update', expectedHarnesses, version);

@@ -1,13 +1,15 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { applyInstall, doctor, planInstall, readManifest } from '../src/install-v1.js';
-import { detectLegacy, migrateLegacy, planLegacy, recoverLegacy } from '../src/legacy-07.js';
-import { applyRollback, formatRollback, GATE_HOOK_COMMAND, planRollback } from '../src/rollback.js';
+import { detectLegacy, GATE_HOOK_COMMAND, migrateLegacy, planLegacy, recoverLegacy } from '../src/legacy-07.js';
+// @ts-expect-error the runtime is plain JavaScript
+import { currentHost } from '../payload/.joycraft/runtime/host.mjs';
 import { detectHost, filesForHosts, parseHosts, renderAntigravityAgent, type Host } from '../src/payload.js';
+import { withoutRouteHook } from '../src/route-hook.js';
 
 const repo = join(__dirname, '..');
 // Its own build folder, so packaging tests that read dist/ never see a partial build.
@@ -93,7 +95,7 @@ describe('spec 12: install and update from the payload', () => {
     expect(planInstall(dir, ['claude']).actions.some((action) => action.path === user)).toBe(false);
   });
 
-  it('AC2: init and update never change the bytes of AGENTS.md, CLAUDE.md or the user settings', () => {
+  it('AC2: init and update never change the bytes of AGENTS.md, CLAUDE.md or the user settings, except Joycraft\'s prompt hook entry', () => {
     const dir = stack('node');
     const user = {
       'AGENTS.md': '# My project\n\nMy own rules.\n',
@@ -104,10 +106,12 @@ describe('spec 12: install and update from the payload', () => {
     for (const [path, text] of Object.entries(user)) writeFileSync(join(dir, path), text);
     const init = run(dir, 'init', '.', '--harness', 'claude,codex', '--yes');
     expect(init.status, init.stderr).toBe(0);
-    for (const [path, text] of Object.entries(user)) expect(readFileSync(join(dir, path), 'utf8'), path).toBe(text);
+    // The settings gain only Joycraft's prompt hook; without it, every byte is the user's.
+    const unhooked = (path: string) => { const text = readFileSync(join(dir, path), 'utf8'); return path.endsWith('settings.json') ? withoutRouteHook(text) : text; };
+    for (const [path, text] of Object.entries(user)) expect(unhooked(path), path).toBe(text);
     const update = run(dir, 'update', '.', '--yes');
     expect(update.status, update.stderr).toBe(0);
-    for (const [path, text] of Object.entries(user)) expect(readFileSync(join(dir, path), 'utf8'), path).toBe(text);
+    for (const [path, text] of Object.entries(user)) expect(unhooked(path), path).toBe(text);
   });
 
   it('AC3: the host choice is recorded and reused', () => {
@@ -132,11 +136,20 @@ describe('spec 12: install and update from the payload', () => {
 
   it('AC5: the host running the CLI is detected from its environment', () => {
     expect(detectHost({ CLAUDECODE: '1' })).toBe('claude');
+    expect(detectHost({ CLAUDECODE: '1', OMPCODE: '1' })).toBe('omp');
     expect(detectHost({ CODEX_THREAD_ID: 'x' })).toBe('codex');
     expect(detectHost({ OPENCODE: '1' })).toBe('opencode');
+    // CODEX_HOME is a user's setting, there in every shell.
+    expect(detectHost({ CODEX_HOME: '/x' })).toBe(null);
+    expect(detectHost({ CODEX_HOME: '/x', OPENCODE: '1' })).toBe('opencode');
     expect(detectHost({ ANTIGRAVITY_AGENT: '1' })).toBe('antigravity');
     expect(detectHost({ ANTIGRAVITY_CONVERSATION_ID: 'x' })).toBe('antigravity');
     expect(detectHost({})).toBe(null);
+    // The installed runtime reads the same variables.
+    for (const env of [{ CLAUDECODE: '1' }, { CODEX_THREAD_ID: 'x' }, { CODEX_HOME: '/x' }, { OPENCODE: '1' }, { COPILOT_CLI: '1' }, { OMP_CODING_AGENT: '1' }, { OMPCODE: '1', CLAUDECODE: '1' }, { OMP_NUM_THREADS: '8' }, { PI_CODING_AGENT: '1' }, { ANTIGRAVITY_AGENT: '1' }, {}]) expect(currentHost(env as NodeJS.ProcessEnv), JSON.stringify(env)).toBe(detectHost(env as NodeJS.ProcessEnv));
+    // OpenMP's variables are not Oh My Pi's.
+    expect(detectHost({ OMP_NUM_THREADS: '8', OMP_SCHEDULE: 'static' })).toBe(null);
+    expect(detectHost({ OMP_NUM_THREADS: '8', OMP_PROFILE: 'work' })).toBe('omp');
   });
 
   it('antigravity host alias and install layout use .agents/skills, .agents/agents, and wave-ctl.mjs without .claude/', () => {
@@ -149,10 +162,10 @@ describe('spec 12: install and update from the payload', () => {
     expect(existsSync(join(dir, '.agents/skills/joycraft-entry/SKILL.md'))).toBe(true);
     expect(existsSync(join(dir, '.agents/skills/joycraft-wave/SKILL.md'))).toBe(true);
     expect(existsSync(join(dir, '.joycraft/runtime/wave-ctl.mjs'))).toBe(true);
-    expect(existsSync(join(dir, '.agents/agents/joycraft-implementer.md'))).toBe(true);
-    expect(existsSync(join(dir, '.agents/agents/joycraft-reviewer.md'))).toBe(true);
-    expect(existsSync(join(dir, '.agents/agents/joycraft-reviewer-deep.md'))).toBe(true);
-    expect(existsSync(join(dir, '.agents/agents/joycraft-look.md'))).toBe(true);
+    for (const name of ['joycraft-implementer', 'joycraft-reviewer', 'joycraft-look', 'joycraft-wave-implementer', 'joycraft-wave-reviewer', 'joycraft-wave-reviewer-deep']) {
+      expect(existsSync(join(dir, `.agents/agents/${name}.md`)), name).toBe(true);
+    }
+    expect(existsSync(join(dir, '.agents/agents/joycraft-reviewer-deep.md'))).toBe(false);
     expect(existsSync(join(dir, '.joycraft/installation.json'))).toBe(true);
     expect(existsSync(join(dir, '.claude'))).toBe(false);
     expect(readManifest(dir)?.hosts).toEqual(['antigravity']);
@@ -160,34 +173,51 @@ describe('spec 12: install and update from the payload', () => {
     const expectedImplTools = 'tools:\n  - read_file\n  - edit_file\n  - write_file\n  - run_command\n  - send_message';
     const expectedReviewerTools = 'tools:\n  - read_file\n  - run_command\n  - send_message';
 
+    // The default agents follow the queue rules, like Claude Code's.
     const reviewer = readFileSync(join(dir, '.agents/agents/joycraft-reviewer.md'), 'utf8');
     expect(reviewer).toMatch(/^name: joycraft-reviewer$/m);
-    expect(reviewer).toMatch(/^model: flash$/m);
     expect(reviewer).toMatch(/^subagent: true$/m);
     expect(reviewer).toMatch(/^mainAgent: false$/m);
     expect(reviewer).not.toMatch(/^effort:/m);
-    expect(reviewer).toContain(expectedReviewerTools);
-    expect(reviewer).not.toContain('write_file');
-    expect(reviewer).not.toContain('edit_file');
-    expect(reviewer).toContain('wave-ctl.mjs verify');
+    expect(reviewer).toContain('dispatch-start.mjs');
+    expect(reviewer).toContain('.agents/skills/joycraft-verify/SKILL.md');
+    expect(reviewer).not.toContain('wave-ctl');
+    expect(reviewer).not.toMatch(/never re-run/i);
     expect(reviewer).not.toContain('.claude/skills/');
-
-    const deepReviewer = readFileSync(join(dir, '.agents/agents/joycraft-reviewer-deep.md'), 'utf8');
-    expect(deepReviewer).toMatch(/^name: joycraft-reviewer-deep$/m);
-    expect(deepReviewer).not.toMatch(/^model:/m);
-    expect(deepReviewer).toMatch(/^subagent: true$/m);
-    expect(deepReviewer).toMatch(/^mainAgent: false$/m);
-    expect(deepReviewer).toContain(expectedReviewerTools);
-    expect(deepReviewer).not.toContain('write_file');
-    expect(deepReviewer).not.toContain('edit_file');
-    expect(deepReviewer).toContain('wave-ctl.mjs verify');
-
     const implementer = readFileSync(join(dir, '.agents/agents/joycraft-implementer.md'), 'utf8');
     expect(implementer).toMatch(/^name: joycraft-implementer$/m);
     expect(implementer).toMatch(/^model: inherit$/m);
-    expect(implementer).toMatch(/^subagent: true$/m);
-    expect(implementer).toMatch(/^mainAgent: false$/m);
     expect(implementer).toContain(expectedImplTools);
+    expect(implementer).toContain('dispatch-start.mjs');
+    expect(implementer).toContain('completion.mjs submit');
+    expect(implementer).not.toContain('wave-ctl');
+
+    // The wave agents have their own names, and only the wave skill names them.
+    const waveReviewer = readFileSync(join(dir, '.agents/agents/joycraft-wave-reviewer.md'), 'utf8');
+    expect(waveReviewer).toMatch(/^name: joycraft-wave-reviewer$/m);
+    expect(waveReviewer).toMatch(/^model: flash$/m);
+    expect(waveReviewer).toContain(expectedReviewerTools);
+    expect(waveReviewer).not.toContain('write_file');
+    expect(waveReviewer).not.toContain('edit_file');
+    expect(waveReviewer).toContain('wave-ctl.mjs verify');
+    const deepReviewer = readFileSync(join(dir, '.agents/agents/joycraft-wave-reviewer-deep.md'), 'utf8');
+    expect(deepReviewer).toMatch(/^name: joycraft-wave-reviewer-deep$/m);
+    expect(deepReviewer).not.toMatch(/^model:/m);
+    expect(deepReviewer).toContain(expectedReviewerTools);
+    expect(deepReviewer).not.toContain('write_file');
+    expect(deepReviewer).toContain('wave-ctl.mjs verify');
+    const waveImplementer = readFileSync(join(dir, '.agents/agents/joycraft-wave-implementer.md'), 'utf8');
+    expect(waveImplementer).toMatch(/^name: joycraft-wave-implementer$/m);
+    expect(waveImplementer).toMatch(/^model: inherit$/m);
+    expect(waveImplementer).toContain(expectedImplTools);
+    const waveSkill = readFileSync(join(dir, '.agents/skills/joycraft-wave/SKILL.md'), 'utf8');
+    for (const name of ['joycraft-wave-implementer', 'joycraft-wave-reviewer', 'joycraft-wave-reviewer-deep']) expect(waveSkill).toContain(`\`${name}\``);
+    expect(waveSkill).not.toMatch(/`joycraft-(?:implementer|reviewer)`/);
+    expect(waveSkill).toContain('--receipt');
+    for (const skill of readdirSync(join(dir, '.agents/skills')).filter((name) => name !== 'joycraft-wave')) {
+      const text = readFileSync(join(dir, '.agents/skills', skill, 'SKILL.md'), 'utf8');
+      expect(text, skill).not.toMatch(/joycraft-wave-(?:implementer|reviewer)/);
+    }
 
     const look = readFileSync(join(dir, '.agents/agents/joycraft-look.md'), 'utf8');
     expect(look).toMatch(/^name: joycraft-look$/m);
@@ -199,11 +229,17 @@ describe('spec 12: install and update from the payload', () => {
     expect(look).not.toContain('model: haiku');
   });
 
-  it('non-antigravity hosts omit .agents/agents, while claude,antigravity receives both layouts', () => {
+  it('non-antigravity hosts omit .agents/agents and the wave files, while claude,antigravity receives both layouts', () => {
+    const wave = (path: string) => /^\.(?:agents|claude)\/skills\/joycraft-wave\/|^\.joycraft\/runtime\/wave-ctl\.mjs$|^\.joycraft\/templates\/antigravity\//.test(path);
     for (const host of ['codex', 'pi', 'omp', 'copilot', 'opencode', 'claude'] as Host[]) {
       const paths = filesForHosts([host]).map((file) => file.path);
       expect(paths.some((path) => path.startsWith('.agents/agents/')), host).toBe(false);
+      expect(paths.filter(wave), host).toEqual([]);
     }
+    const both = filesForHosts(['claude', 'antigravity']).map((file) => file.path);
+    expect(both).toContain('.agents/skills/joycraft-wave/SKILL.md');
+    expect(both).toContain('.joycraft/runtime/wave-ctl.mjs');
+    expect(both.some((path) => path.startsWith('.claude/skills/joycraft-wave/'))).toBe(false);
 
     const mixed = stack('node');
     const result = run(mixed, 'init', '.', '--harness', 'claude,antigravity', '--yes');
@@ -216,6 +252,51 @@ describe('spec 12: install and update from the payload', () => {
     expect(claudeLook).toContain('model: haiku');
     expect(agyLook).toContain('tools:\n  - read_file');
     expect(agyLook).toContain('model: flash');
+  });
+
+  it('update removes the wave files from a non-Antigravity install and backs up an edited one', () => {
+    const dir = stack('node');
+    applyInstall(planInstall(dir, ['codex']));
+    const manifest = readManifest(dir)!;
+    // An older release installed the wave files for every host.
+    const ctl = '.joycraft/runtime/wave-ctl.mjs';
+    const skill = '.agents/skills/joycraft-wave/SKILL.md';
+    mkdirSync(join(dir, '.agents/skills/joycraft-wave'), { recursive: true });
+    writeFileSync(join(dir, ctl), 'old wave-ctl\n');
+    writeFileSync(join(dir, skill), 'my edits\n');
+    const old = { ...manifest, files: [...manifest.files,
+      { path: ctl, sha256: createHash('sha256').update('old wave-ctl\n').digest('hex') },
+      { path: skill, sha256: createHash('sha256').update('shipped\n').digest('hex') }] };
+    writeFileSync(join(dir, '.joycraft/installation.json'), JSON.stringify(old));
+    const plan = planInstall(dir, ['codex']);
+    expect(plan.actions).toEqual(expect.arrayContaining([{ kind: 'remove', path: ctl, edited: false }, { kind: 'remove', path: skill, edited: true }]));
+    const result = applyInstall(plan);
+    expect(existsSync(join(dir, ctl))).toBe(false);
+    expect(existsSync(join(dir, skill))).toBe(false);
+    expect(readFileSync(join(dir, result.backup!, 'files', skill), 'utf8')).toBe('my edits\n');
+    expect(readManifest(dir)!.files.some((file) => file.path === ctl || file.path === skill)).toBe(false);
+    expect(doctor(dir).ok).toBe(true);
+  });
+
+  it('with Copilot chosen, .claude/agents/ omits `model: inherit`, which Copilot rejects as an unknown model', () => {
+    // Group A trial F14: Copilot's task call failed with "400 The requested model is not supported"
+    // (modelSelectionSource agent_definition_default) until `model: inherit` was deleted.
+    const agentFiles = (hosts: Host[]) => new Map(filesForHosts(hosts)
+      .filter((file) => file.path.startsWith('.claude/agents/')).map((file) => [file.path, file.bytes.toString('utf8')]));
+    const claude = agentFiles(['claude']);
+    expect(claude.get('.claude/agents/joycraft-reviewer.md')).toMatch(/^model: inherit$/m);
+    for (const hosts of [['claude', 'copilot'], ['claude', 'copilot', 'antigravity']] as Host[][]) {
+      const files = agentFiles(hosts);
+      expect([...files.keys()], hosts.join()).toEqual([...claude.keys()]);
+      for (const [path, text] of files) {
+        expect(text, path).not.toMatch(/^model: inherit$/m);
+        expect(text.replace(/^model: inherit\n/m, ''), path).toBe(text);
+        expect(text, path).toBe(claude.get(path)!.replace(/^model: inherit\n/m, ''));
+      }
+      expect(files.get('.claude/agents/joycraft-reviewer.md')).toMatch(/^name: joycraft-reviewer$/m);
+    }
+    // Copilot alone installs no agent files, as before.
+    expect(agentFiles(['copilot']).size).toBe(0);
   });
 
   it('renderAntigravityAgent rejects missing frontmatter and unmapped tools or models', () => {
@@ -272,7 +353,7 @@ describe('spec 14: migrate from 0.7', () => {
     const overlapping = '.claude/skills/joycraft-implement/SKILL.md'; // 1.0 installs here
     for (const path of [kept, overlapping]) writeFileSync(join(dir, path), 'customized\n');
     const plan = planLegacy(dir);
-    expect(plan.customized.sort()).toEqual([overlapping, kept].sort());
+    expect([plan.customized, plan.replaced]).toEqual([[kept], [overlapping]]);
     const result = migrateLegacy(plan, { keep: [kept, overlapping] });
     expect(readFileSync(join(dir, kept), 'utf8')).toBe('customized\n');
     expect(readFileSync(join(dir, result.backup, 'archive', overlapping), 'utf8')).toBe('customized\n');
@@ -298,74 +379,13 @@ describe('spec 14: migrate from 0.7', () => {
     expect(() => migrateLegacy(plan)).toThrow();
     chmodSync(join(dir, '.claude/agents'), 0o700);
     rmdirSync(join(dir, '.claude/agents'));
-    expect(recoverLegacy(dir)).toBe(true);
+    expect(recoverLegacy(dir)).toMatchObject({ finished: false, kept: [], blocked: [], saved: [] });
     expect(treeHash(dir, /^(\.joycraft-backups|\.joycraft)(\/|$)/)).toBe(before);
     expect(detectLegacy(dir)).not.toBe(null);
   });
 });
 
-describe('spec 15: rollback', () => {
-  it.each(versions)('AC1: migrate then roll back %s restores the tree byte for byte', (version) => {
-    const dir = fixture07(version);
-    const before = treeHash(dir);
-    migrateLegacy(planLegacy(dir));
-    expect(treeHash(dir)).not.toBe(before);
-    applyRollback(planRollback(dir));
-    expect(treeHash(dir)).toBe(before);
-    expect(readdirSync(join(dir, '.joycraft-backups')).some((name) => name.startsWith('migrate-'))).toBe(true);
-  });
-
-  it('AC2/AC3: without --yes nothing changes; a 1.0 file edited after the migration is kept unless forced', () => {
-    const dir = fixture07('0.7.17');
-    migrateLegacy(planLegacy(dir));
-    const edited = '.joycraft/runtime/scope.mjs';
-    writeFileSync(join(dir, edited), '// my change\n');
-    const before = treeHash(dir);
-    const dry = run(dir, 'rollback');
-    expect(dry.stdout).toContain(`kept, edited after the migration (use --force to remove): ${edited}`);
-    expect(treeHash(dir)).toBe(before);
-    applyRollback(planRollback(dir));
-    expect(readFileSync(join(dir, edited), 'utf8')).toBe('// my change\n');
-  });
-
-  const gate = (dir: string, flag: string) => spawnSync(process.execPath, ['.joycraft/runtime/gate.mjs', 'hook', flag], { cwd: dir, encoding: 'utf8' });
-  const userSettings = '{\n  "model": "opus",\n  "hooks": {\n    "Stop": [\n      { "hooks": [ { "type": "command", "command": "echo my-own-stop" } ] }\n    ]\n  },\n  "permissions": { "allow": ["Bash(ls)"] }\n}\n';
-
-  it('the rollback rule for the gate hook is the one gate.mjs writes', async () => {
-    const mod = await import(join(repo, 'payload/.joycraft/runtime/gate.mjs'));
-    expect(GATE_HOOK_COMMAND).toBe(mod.hookCommand);
-  });
-
-  it('gates on with no settings backup: rollback removes only the gate Stop hook', () => {
-    const dir = fixture07('0.7.17');
-    // Settings without 0.7 hooks: the migration leaves them alone and keeps no backup.
-    writeFileSync(join(dir, '.claude/settings.json'), userSettings);
-    migrateLegacy(planLegacy(dir));
-    expect(gate(dir, '--on').status).toBe(0);
-    const on = readFileSync(join(dir, '.claude/settings.json'), 'utf8');
-    expect(on).toContain(JSON.stringify(GATE_HOOK_COMMAND));
-    const plan = planRollback(dir);
-    expect(formatRollback(plan)).toContain("remove Joycraft's gate Stop hook from .claude/settings.json");
-    applyRollback(plan);
-    const after = readFileSync(join(dir, '.claude/settings.json'), 'utf8');
-    expect(after).not.toContain('gate.mjs');
-    expect(after).toBe(userSettings);
-    expect(JSON.parse(after).hooks.Stop[0].hooks[0].command).toBe('echo my-own-stop');
-    expect(existsSync(join(dir, '.joycraft/runtime/gate.mjs'))).toBe(false);
-  });
-
-  it('gates on with no settings backup and no state record: the hook is cut, other bytes stay', () => {
-    const dir = fixture07('0.7.17');
-    writeFileSync(join(dir, '.claude/settings.json'), userSettings);
-    migrateLegacy(planLegacy(dir));
-    expect(gate(dir, '--on').status).toBe(0);
-    rmSync(join(dir, '.joycraft/local/gate-hook.json'));
-    applyRollback(planRollback(dir));
-    const after = readFileSync(join(dir, '.claude/settings.json'), 'utf8');
-    expect(after).not.toContain('gate.mjs');
-    expect(JSON.parse(after)).toEqual(JSON.parse(userSettings));
-  });
-
+describe('the migration and Joycraft\'s own hooks', () => {
   it('every module gate.mjs loads, directly or not, is in .joycraft/runtime/', () => {
     const runtime = join(repo, 'payload/.joycraft/runtime');
     const seen = new Set<string>(); const queue = ['gate.mjs'];
@@ -383,41 +403,36 @@ describe('spec 15: rollback', () => {
     expect(seen.size).toBeGreaterThan(1);
   });
 
-  it('gates on, gate.mjs edited and kept: rollback still removes the hook, since its imports go', () => {
-    const dir = fixture07('0.7.17');
-    writeFileSync(join(dir, '.claude/settings.json'), userSettings);
-    migrateLegacy(planLegacy(dir));
-    expect(gate(dir, '--on').status).toBe(0);
-    const gateFile = join(dir, '.joycraft/runtime/gate.mjs');
-    writeFileSync(gateFile, `${readFileSync(gateFile, 'utf8')}\n// my change\n`);
-    const plan = planRollback(dir);
-    expect(plan.edited).toContain('.joycraft/runtime/gate.mjs');
-    expect(plan.remove).toContain('.joycraft/runtime/identity.mjs');
-    expect(formatRollback(plan)).toContain("remove Joycraft's gate Stop hook from .claude/settings.json");
-    applyRollback(plan);
-    expect(readFileSync(join(dir, '.claude/settings.json'), 'utf8')).toBe(userSettings);
-    expect(readFileSync(gateFile, 'utf8')).toContain('// my change');
+  it('GATE_HOOK_COMMAND is the command gate.mjs writes', () => {
+    expect(readFileSync(join(repo, 'payload/.joycraft/runtime/gate.mjs'), 'utf8')).toContain(`export const hookCommand = '${GATE_HOOK_COMMAND}';`);
   });
 
-  it('gates on with a settings backup: rollback restores the backup as before', () => {
+  it('a linked settings file that the migration must edit is refused before any file moves', () => {
     const dir = fixture07('0.7.17');
-    const original = readFileSync(join(dir, '.claude/settings.json'), 'utf8');
-    migrateLegacy(planLegacy(dir));
-    expect(gate(dir, '--on').status).toBe(0);
-    const plan = planRollback(dir);
-    expect(plan.gateHook).toBe(false);
-    expect(formatRollback(plan)).not.toContain('gate Stop hook');
-    applyRollback(plan);
-    expect(readFileSync(join(dir, '.claude/settings.json'), 'utf8')).toBe(original);
+    const settings = join(dir, '.claude/settings.json');
+    writeFileSync(join(dir, 'shared.json'), readFileSync(settings));
+    rmSync(settings);
+    symlinkSync('../shared.json', settings);
+    const before = treeHash(dir);
+    expect(() => migrateLegacy(planLegacy(dir))).toThrow(/symbolic link/);
+    expect(treeHash(dir)).toBe(before);
   });
 
-  it('no settings file: rollback runs without error and writes none', () => {
+  it('an interrupted migration keeps a hook the user added after it', () => {
     const dir = fixture07('0.7.17');
-    rmSync(join(dir, '.claude/settings.json'));
-    migrateLegacy(planLegacy(dir));
-    const plan = planRollback(dir);
-    expect(plan.gateHook).toBe(false);
-    expect(() => applyRollback(plan)).not.toThrow();
-    expect(existsSync(join(dir, '.claude/settings.json'))).toBe(false);
+    const plan = planLegacy(dir);
+    // The 1.0 install fails part way, after every 0.7 file has moved.
+    mkdirSync(join(dir, '.claude/agents'), { recursive: true });
+    chmodSync(join(dir, '.claude/agents'), 0o500);
+    expect(() => migrateLegacy(plan)).toThrow(/update \. --recover/);
+    chmodSync(join(dir, '.claude/agents'), 0o700);
+    const settings = JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8'));
+    settings.env = { MINE: '1' };
+    writeFileSync(join(dir, '.claude/settings.json'), JSON.stringify(settings, null, 2));
+
+    const { kept } = recoverLegacy(dir)!;
+    expect(kept).toEqual(['.claude/settings.json']);
+    expect(JSON.parse(readFileSync(join(dir, '.claude/settings.json'), 'utf8')).env).toEqual({ MINE: '1' });
   });
+
 });

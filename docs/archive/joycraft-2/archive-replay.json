@@ -1,0 +1,1115 @@
+{
+  "schemaVersion": 1,
+  "kind": "joycraft-archive-replay",
+  "feature": "joycraft-2",
+  "archivedAt": "2026-12-20T06:27:13.679Z",
+  "phase": "session-end",
+  "source": "docs/features/joycraft-2",
+  "evidence": [
+    {
+      "kind": "accepted-report",
+      "path": "docs/features/joycraft-2/specs/review-1-r7.report.json",
+      "sha256": "4f241844eeb12e6fb07b07e122510458826e2541bb30ba78f7a2b510f7039fda",
+      "report": {
+        "path": "docs/features/joycraft-2/specs/review-1-r7.report.json",
+        "sha256": "4f241844eeb12e6fb07b07e122510458826e2541bb30ba78f7a2b510f7039fda",
+        "verdict": "PASS"
+      },
+      "receipts": [
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-routing-20261220T062018701Z-25860-1.log",
+          "sha256": "86bc3a3b9102106a40406035100fd80949e1754bfb591233c0008ba3aac1399b"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pack-install-20261220T062018701Z-25860-1.log",
+          "sha256": "7b7f64b2487461cf3e98213693fbc3b53b8daf17e87e8847788872b4ecc6c681"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T062018701Z-25860-1.log",
+          "sha256": "70bae117571599b61762e793e7a7b006a5ed8b320c0d9f4801d930206cdd10b7"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-restore-20261220T062018701Z-25860-1.log",
+          "sha256": "d51ea8a38ef1a2f6d6b8ff26301f64b44ee433c178e597986e4d610ec1f97c5f"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T062018701Z-25860-1.log",
+          "sha256": "c95a690d6f4f733a57c048e0b7e4056c9defe8558cb3f050fc7445b74a5defcf"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-index-20261220T062018701Z-25860-1.log",
+          "sha256": "11693d1638e045a804de0d94d4128887ccacdc146d43462b45dddcd96fd0b05f"
+        }
+      ],
+      "limitations": []
+    },
+    {
+      "kind": "accepted-report",
+      "path": "docs/features/joycraft-2/specs/review-2-r6.report.json",
+      "sha256": "3327591b02b9756a8e76de80fb8ead79d53a8f3b92f8c40c3243b3c03440b861",
+      "report": {
+        "path": "docs/features/joycraft-2/specs/review-2-r6.report.json",
+        "sha256": "3327591b02b9756a8e76de80fb8ead79d53a8f3b92f8c40c3243b3c03440b861",
+        "verdict": "PASS"
+      },
+      "receipts": [
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-tap-20261220T061311487Z-4940-1.log",
+          "sha256": "54dc4f9e929391074bb1d830713c88aac8dc42bb1eeac300aa369115e8908003"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-index-20261220T061311487Z-4940-1.log",
+          "sha256": "0ee6ea31ae3da8294db8ef230c214caa5b5e9636c4200da6e9bd78470bceb769"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T061311487Z-4940-1.log",
+          "sha256": "e701633e3eb50096bc4ce15ddb02d905e7f7548f593c354529f80c6ed1ada2f6"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-20261220T061311487Z-4940-1.log",
+          "sha256": "2dec43f7ca3144d6fff84c3d8d326f560f6646f3efc008479bc0485e40f71e05"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-1-20261220T061311487Z-4940-1.log",
+          "sha256": "8a895646f9e732b4527d80c693076753745113917c1b9e2a4305fa33a1994738"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-2-20261220T061311487Z-4940-1.log",
+          "sha256": "fb15e2315aa7ded6286fb2658d85b578bf52c22bcd05e38a755744511cfd76ea"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-3-20261220T061311487Z-4940-1.log",
+          "sha256": "44152f6698822d76226ce16e53b503f9d3a9505d7a486ad0658d9f61db0b8df7"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-4-20261220T061311487Z-4940-1.log",
+          "sha256": "4ec3e6ba449a84e7b13041dd45f8cf2bfdb44bc1cdf4ce8ab5ce4eb2c4c57c9c"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-coverage-20261220T061311487Z-4940-1.log",
+          "sha256": "86588d4139e39f7ffde51760697309aceeb7f69e0e19243d00574312c55a6f60"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-guidance-20261220T061311487Z-4940-1.log",
+          "sha256": "8d7c5cda331a40fc791b81d27662e137d0bc49a3212b3bf7bec105d9abb1ae2a"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-pin-20261220T061311487Z-4940-1.log",
+          "sha256": "5a89e797d38f6b152701133883d710a6b65b75c2964397c70d84efa32099313c"
+        }
+      ],
+      "limitations": []
+    },
+    {
+      "kind": "accepted-report",
+      "path": "docs/features/joycraft-2/specs/review-3-r3.report.json",
+      "sha256": "9b45d184a9061dd7d588d71c666deb671a3e1662dc5baf0ec5a4bec4006449a1",
+      "report": {
+        "path": "docs/features/joycraft-2/specs/review-3-r3.report.json",
+        "sha256": "9b45d184a9061dd7d588d71c666deb671a3e1662dc5baf0ec5a4bec4006449a1",
+        "verdict": "PASS"
+      },
+      "receipts": [
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-guidance-20261220T061319294Z-10492-1.log",
+          "sha256": "7293925276803c5bdb13e7fc562d943c27dc632d8a22e833be66bacb09cd5d53"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-help-20261220T061319294Z-10492-1.log",
+          "sha256": "43f30bbc178ed703b716d0c935155fc34824af04bc8f73a7c669c8cfc7dc01a5"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-selection-20261220T061319294Z-10492-1.log",
+          "sha256": "0a87909465ed2a070eb4f46727b0cb44130651715ccccbf726deded2d541359f"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-repair-20261220T061319294Z-10492-1.log",
+          "sha256": "3210125826f176405b622008beb20ec788034f3dec03d0c3a8585acc1568ce77"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-live-20261220T061319294Z-10492-1.log",
+          "sha256": "62a8e079f2d488bcdfc62a9a81ced3dc8fb37bc99cee600808d1e60542b887eb"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-counted-20261220T061319294Z-10492-1.log",
+          "sha256": "9860c976f5ee2da21769c2c4ba8615ab9f9a720d69c43e7d27e22d586222e567"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-fault-index-20261220T061319294Z-10492-1.log",
+          "sha256": "35d7e0713881c5e0903b2a2b385a5f7711cc3ea9f7576d0570ecf5ce4fbfe851"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T061319294Z-10492-1.log",
+          "sha256": "7bec138e02c86ae57f599217c29734463dea2dc3419a2715296517fb29e16dc5"
+        },
+        {
+          "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-pin-20261220T061319294Z-10492-1.log",
+          "sha256": "64f5d5de6bd4ba5e54948e25230c41e5550ef486204e3a90b0117f1fe3e568cb"
+        }
+      ],
+      "limitations": []
+    }
+  ],
+  "durableContext": {
+    "carried": true,
+    "references": [
+      "docs/context/architecture.md",
+      "docs/context/dangerous-assumptions.md"
+    ]
+  },
+  "hostSession": "01a28f84-4167-73c2-a0c4-493573293397",
+  "historical": {
+    "codeInputHashesAreHistorical": true,
+    "currentAcceptanceRenewed": false
+  },
+  "files": [
+    {
+      "originalPath": "docs/features/joycraft-2/brief.md",
+      "archivedPath": "docs/archive/joycraft-2/feature/brief.md",
+      "sha256": "84dfd4e5ccb35dbcd6787ff1b97f60ff680811aae3be9080c51745894b675351",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/fixture.md",
+      "archivedPath": "docs/archive/joycraft-2/feature/fixture.md",
+      "sha256": "6f43f78abf0ac36f4695f9ef9dbbfea56c01ada0070eea97636a877f7ef3c94a",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-01a29214-fault-index.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-01a29214-fault-index.log",
+      "sha256": "991f6ed113087ba1dbe5142680c9852870e3f3ba008e9e4673aa29466ba9e63a",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-01a29214-guide.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-01a29214-guide.log",
+      "sha256": "6debba6c7a40f88990e5cef2bcd0387e528563875279582b57df7b639b7367cd",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-01a29214-markers.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-01a29214-markers.log",
+      "sha256": "77751ca9077b9512ce95eba47228e411dfb2aa3747bc88d0d2db313efae1adb9",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-01a29214-owners.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-01a29214-owners.log",
+      "sha256": "34da2e64c838ecb92ab2b817d428b904c68bda3bbc0506db327fde58e1007d5a",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-01a29214-pin.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-01a29214-pin.log",
+      "sha256": "a2f543c1304f55bb514870e1222e5074cce190de5645e5c355f6dc98addd7a95",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-01a29214-recover-owners.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-01a29214-recover-owners.log",
+      "sha256": "650389b77c9dd6604a829ae6838390d838c2491e79793da6d6cfb5ade1c3be48",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-01a29214-recover-plan.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-01a29214-recover-plan.log",
+      "sha256": "e0cb0837984aeab2084a0c5d8efc57450ea82cb018bfd81d3a72eb54cf4099db",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-01a29214-upgrade.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-01a29214-upgrade.log",
+      "sha256": "188f71b0d57f8891ab4889d0aec6416bb7017aff888c9eb46bad787c0c1becce",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-20261220T045012373Z-77767-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-fault-20261220T045012373Z-77767-1.log",
+      "sha256": "c0fa26c7396ad2bb9644a06acbfd0ca7a17eaed33d2129f057196aeee16241ac",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-20261220T045528250Z-4086-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-fault-20261220T045528250Z-4086-1.log",
+      "sha256": "f4a564c1907c0b6067e3d52e2f42238b1cefeda6b158ca3f6d723cc804b322f6",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-20261220T045942000Z-18774-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-fault-20261220T045942000Z-18774-1.log",
+      "sha256": "96074cf447c9c04169c2c1d8eb8b31253c2ed1ce8d7aaa7d3f5b782881125e9c",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-20261220T055546899Z-26942-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-fault-20261220T055546899Z-26942-1.log",
+      "sha256": "222ee0699f72a27cd1cc0fc858a401111058c7e5fc6021fb4d5c077323981f22",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-20261220T060411991Z-57742-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-fault-20261220T060411991Z-57742-1.log",
+      "sha256": "ff1fd8f204f5d370df941f8a4a4c46eae2c1b2dfe0e41d84e953c66355c472be",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-index-20261220T062018701Z-25860-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-fault-index-20261220T062018701Z-25860-1.log",
+      "sha256": "11693d1638e045a804de0d94d4128887ccacdc146d43462b45dddcd96fd0b05f",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T045012373Z-77767-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-focused-20261220T045012373Z-77767-1.log",
+      "sha256": "f2c1e47e6ce823be6d501a72fd250b239e3a35e1c149621f205600ac2fda9e0d",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T045528250Z-4086-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-focused-20261220T045528250Z-4086-1.log",
+      "sha256": "96bfb6630dfb55232be195c3db268fce0a9edc22bbca798d78a991de7a323374",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T045942000Z-18774-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-focused-20261220T045942000Z-18774-1.log",
+      "sha256": "1e16c6a13d93b5cb5dcd3a838d08b655935f4b62b5d576032b1b710bf73bb1f1",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T055546899Z-26942-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-focused-20261220T055546899Z-26942-1.log",
+      "sha256": "4bb35058f92dc5a33b6e7b63ee191b3962320829906ea8b918a421f6838bf5d7",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T060411991Z-57742-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-focused-20261220T060411991Z-57742-1.log",
+      "sha256": "aa170ccbb749f6218bf9dd43651da5f11e9447669442f95e246dff0bba082b07",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T061257277Z-94307-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-focused-20261220T061257277Z-94307-1.log",
+      "sha256": "322ddd820c78ea284d28a9d0468ed9bb312dcce7bb5952429f8a541cf84b64cf",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T062018701Z-25860-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-focused-20261220T062018701Z-25860-1.log",
+      "sha256": "c95a690d6f4f733a57c048e0b7e4056c9defe8558cb3f050fc7445b74a5defcf",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-tap-20261220T045012373Z-77767-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-focused-tap-20261220T045012373Z-77767-1.log",
+      "sha256": "deb6ff6381b65ffc1d55e9976abaee8fc23936baea43ac098c48149972e8b4f5",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-guidance-20261220T060411991Z-57742-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-guidance-20261220T060411991Z-57742-1.log",
+      "sha256": "31e7551d19174f123d3007f95a5615f01a033bd4c390e112c9e8bf093cbd8e3b",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-list-fences-20261220T045942000Z-18774-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-list-fences-20261220T045942000Z-18774-1.log",
+      "sha256": "5802d4868543b1ccc80c53e118d723eca2634ed84438d93313b48896345fb913",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-markers-20261220T045012373Z-77767-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-markers-20261220T045012373Z-77767-1.log",
+      "sha256": "e88e07200ddb74608894ee9b35be3db3fa65c50dc17adf5770857d608dd661ab",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-markers-20261220T045528250Z-4086-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-markers-20261220T045528250Z-4086-1.log",
+      "sha256": "2080d5891b9b39daba2f633715da97b8bd741a433f7856c18c3de05a5bf3dae6",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-markers-20261220T045942000Z-18774-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-markers-20261220T045942000Z-18774-1.log",
+      "sha256": "39216b992c6c8b6c98a89fded9756659d3417b2d7953279b27e8a4d8c1cc9fb5",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-markers-20261220T055546899Z-26942-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-markers-20261220T055546899Z-26942-1.log",
+      "sha256": "8aca132bad933f7797518024833d7029ba4d5739536b883acd6f05b69e57d81f",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-matrix-20261220T060411991Z-57742-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-matrix-20261220T060411991Z-57742-1.log",
+      "sha256": "f6e0f679c50f22e13fb40cd57428c5fb802d95ae19a5db0c524d86f76b4ccb4a",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-owner-20261220T060411991Z-57742-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-owner-20261220T060411991Z-57742-1.log",
+      "sha256": "7a788db21e1db9e72440b07fac37994e3b9505e9c855db1c11895007286b2ef0",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-ownership-20261220T055546899Z-26942-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-ownership-20261220T055546899Z-26942-1.log",
+      "sha256": "3c42cdd600f8d6a43b930a688ddb69ca85e372ace5ddea388e18a4def8c1dd94",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pack-install-20261220T062018701Z-25860-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-pack-install-20261220T062018701Z-25860-1.log",
+      "sha256": "7b7f64b2487461cf3e98213693fbc3b53b8daf17e87e8847788872b4ecc6c681",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T045012373Z-77767-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-pin-20261220T045012373Z-77767-1.log",
+      "sha256": "9128dd722e324ddd9fd14cbef153810f490bee120d6e65ce786445fd90865365",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T045528250Z-4086-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-pin-20261220T045528250Z-4086-1.log",
+      "sha256": "63fbdff8771534e337d6d07df002d351e230f843bdcd79e487535f987b583568",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T045942000Z-18774-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-pin-20261220T045942000Z-18774-1.log",
+      "sha256": "807c3ce0d0312deeef78d2e24d22335c607d1ca5cfef73784c084a9fd956ee94",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T055546899Z-26942-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-pin-20261220T055546899Z-26942-1.log",
+      "sha256": "eaaa9b530462e3c3d077927c31bfcd7106a5ee54488e6b7e1df27d1c4c209019",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T060411991Z-57742-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-pin-20261220T060411991Z-57742-1.log",
+      "sha256": "b11c302b7cee6944cdd19f0d2eb69ad9fd215b6253180d25adf07d60810c7f42",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T062018701Z-25860-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-pin-20261220T062018701Z-25860-1.log",
+      "sha256": "70bae117571599b61762e793e7a7b006a5ed8b320c0d9f4801d930206cdd10b7",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-reading-20261220T045012373Z-77767-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-reading-20261220T045012373Z-77767-1.log",
+      "sha256": "a91d4d6ae1fac986c6a6ee052edf1f4dc58a07f21fb2b25413912c0663ef7b36",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-reading-20261220T045528250Z-4086-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-reading-20261220T045528250Z-4086-1.log",
+      "sha256": "bf3c434a6f92e354777e61e7f4d627214a62469766d56a4a5a4c92d9c94ef570",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-reading-20261220T045942000Z-18774-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-reading-20261220T045942000Z-18774-1.log",
+      "sha256": "4a7807c47012698c8b92bcad2eb6aeeeeb216da6c496d1d77bd26abefbc315f9",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-reading-20261220T055546899Z-26942-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-reading-20261220T055546899Z-26942-1.log",
+      "sha256": "dd91d6d94b0bcfd8d7f3f49cd8218a9428a73442a30fecd524ea62c8dfeb1720",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-restore-20261220T062018701Z-25860-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-restore-20261220T062018701Z-25860-1.log",
+      "sha256": "d51ea8a38ef1a2f6d6b8ff26301f64b44ee433c178e597986e4d610ec1f97c5f",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-routing-20261220T062018701Z-25860-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-routing-20261220T062018701Z-25860-1.log",
+      "sha256": "86bc3a3b9102106a40406035100fd80949e1754bfb591233c0008ba3aac1399b",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-unicode-20261220T045528250Z-4086-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-unicode-20261220T045528250Z-4086-1.log",
+      "sha256": "e6be17e7f9ed72e20497ae399201b10d69144cf55da680f9f17153c51450ad96",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-upgrade-20261220T045012373Z-77767-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-upgrade-20261220T045012373Z-77767-1.log",
+      "sha256": "2759a680f28756cee4ab2d98a758c856c226f5bdf63039d03fcb48a16f0e3139",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-upgrade-20261220T045528250Z-4086-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-upgrade-20261220T045528250Z-4086-1.log",
+      "sha256": "396ab6f3d4baf20610200f33e8565e99ee9c758ceedcc5d589417d5fe02569f2",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-upgrade-20261220T045942000Z-18774-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-upgrade-20261220T045942000Z-18774-1.log",
+      "sha256": "02d8f6e07130b9ca5cbd6d68c58d97f7b8eb90731395a58ef498b4b78667ee44",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-upgrade-20261220T055546899Z-26942-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-upgrade-20261220T055546899Z-26942-1.log",
+      "sha256": "190d899b976c48d4dcecf7c803845427b68ee23465200ed99227414856b2ea90",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-upgrade-20261220T060411991Z-57742-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-1-reviewer-upgrade-20261220T060411991Z-57742-1.log",
+      "sha256": "e80d85b102d07e3ce19dd4272e33de4011829e80dc37ab9f3fed7e71ccca4ae5",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-capture-20261220T051613008Z-36360-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-capture-20261220T051613008Z-36360-1.log",
+      "sha256": "05db5ad617c7ff32e3c0f65f7484bc48e453708bb2c07e9b4bc7b3251899a361",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-closure-20261220T050711836Z-1047-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-closure-20261220T050711836Z-1047-1.log",
+      "sha256": "139c22f2de13c4b3409c4eba4e5d7ed1269fd10dc35bf1a79364a7c8e945fc1c",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-closure-20261220T051613008Z-36360-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-closure-20261220T051613008Z-36360-1.log",
+      "sha256": "152db6ad6c02941509c232de62c8e95d3cde6b7c38d06416a0b1e500af62b0e8",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-closure-20261220T052306981Z-17230-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-closure-20261220T052306981Z-17230-1.log",
+      "sha256": "43124cd933bda2f8898f9ac707f5b1470e60f56907d8a5b6710969269c3104ce",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-closure-20261220T055556005Z-27392-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-closure-20261220T055556005Z-27392-1.log",
+      "sha256": "592137d94d08e3b2fcca856bf457426243655f9ab778749a4039516949dfc7ec",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-command-20261220T052306981Z-17230-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-command-20261220T052306981Z-17230-1.log",
+      "sha256": "7c4e0a882389d32569f96632cf76163b18217de79410a97af7907f476a8faf62",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-control-20261220T055556005Z-27392-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-control-20261220T055556005Z-27392-1.log",
+      "sha256": "ac96d6b92075896fb0a123c89300a6835e191f44320f3e256bf61a35bdc533ff",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-controls-20261220T060428646Z-62609-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-controls-20261220T060428646Z-62609-1.log",
+      "sha256": "e971ccd28a416060d036311ecd47c5362d3e42767f158d0788e03086d31b22f5",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-coverage-20261220T061311487Z-4940-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-coverage-20261220T061311487Z-4940-1.log",
+      "sha256": "86588d4139e39f7ffde51760697309aceeb7f69e0e19243d00574312c55a6f60",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-20261220T050711836Z-1047-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-delivery-20261220T050711836Z-1047-1.log",
+      "sha256": "84668b591920966e0fccf70f2975dbef70cba15dcf8e854d57e1e93cad2f3f0c",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-20261220T052306981Z-17230-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-delivery-20261220T052306981Z-17230-1.log",
+      "sha256": "4db6b7f55885dcfc4a9f001327c23d361ffa6a15a8ca222bc67c0908ea490bf9",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-20261220T055556005Z-27392-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-delivery-20261220T055556005Z-27392-1.log",
+      "sha256": "c838457878387b8b8aff8475117c6038c8133edd18c6ca0599b1ed1bf5aa2a58",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-20261220T060428646Z-62609-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-delivery-20261220T060428646Z-62609-1.log",
+      "sha256": "290d99ada1d4d4829479ab2ce21b2e2e304a421c3be064840a086e09c9c98946",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-20261220T061311487Z-4940-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-delivery-20261220T061311487Z-4940-1.log",
+      "sha256": "2dec43f7ca3144d6fff84c3d8d326f560f6646f3efc008479bc0485e40f71e05",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-local-20261220T051613008Z-36360-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-delivery-local-20261220T051613008Z-36360-1.log",
+      "sha256": "21c9ab933a8125f3ee4f61d814420bd150b5e248334da065d254af8651b41ad2",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-20261220T051613008Z-36360-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-fault-20261220T051613008Z-36360-1.log",
+      "sha256": "bb656c04662c6e35fb48992b8db507337ca4ab2cf8a81ad7c27aba450fbeca91",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-20261220T052306981Z-17230-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-fault-20261220T052306981Z-17230-1.log",
+      "sha256": "265499287d73e518c35f25912246c593a884c2e11b3a86b6ff2cac7fda2fc107",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-20261220T060428646Z-62609-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-fault-20261220T060428646Z-62609-1.log",
+      "sha256": "7c012420557a0595191e354278e05e08b8106b40cbba56f2dd59259e5131ec12",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-assertions-20261220T050711836Z-1047-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-fault-assertions-20261220T050711836Z-1047-1.log",
+      "sha256": "cd663db43f559bbbd5c06568a2dbea6682200a2baff80e7044f4029c1185558d",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-assertions-20261220T055556005Z-27392-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-fault-assertions-20261220T055556005Z-27392-1.log",
+      "sha256": "6ebe00f4d6d881a38d69ed96dc34990f455828f7e91208113f9903a2389c8d55",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-index-20261220T061311487Z-4940-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-fault-index-20261220T061311487Z-4940-1.log",
+      "sha256": "0ee6ea31ae3da8294db8ef230c214caa5b5e9636c4200da6e9bd78470bceb769",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T050711836Z-1047-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-focused-20261220T050711836Z-1047-1.log",
+      "sha256": "817bd52e7ff76deddd21846fac821b09f0e42aeac8e717c35403fb933816c8c0",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T051613008Z-36360-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-focused-20261220T051613008Z-36360-1.log",
+      "sha256": "f081341b8f08e82a7083400d2a4a631d01d3fb2d63e8b324f328b75b60b09902",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T052306981Z-17230-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-focused-20261220T052306981Z-17230-1.log",
+      "sha256": "75fb44789b4065fba707b23fad46c60abcb577949cb96b10963056219653fb76",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T055556005Z-27392-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-focused-20261220T055556005Z-27392-1.log",
+      "sha256": "5320e16223304f8bdac5cfd6f120ba026fe32cc3e6a60b98eef11f8cc8d60c03",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T060428646Z-62609-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-focused-20261220T060428646Z-62609-1.log",
+      "sha256": "e38b3b2470e0900f76ba72189e13ba763b5984478f0a98fcec41a08bbd2b0268",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T061311487Z-4940-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-focused-20261220T061311487Z-4940-1.log",
+      "sha256": "e701633e3eb50096bc4ce15ddb02d905e7f7548f593c354529f80c6ed1ada2f6",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-retry-20261220T052306981Z-17230-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-focused-retry-20261220T052306981Z-17230-1.log",
+      "sha256": "8d98a3e75b001850cd40f6f342d2fee6d5edf5fe5a78673584acfa510d9e3de0",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-retry-20261220T055556005Z-27392-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-focused-retry-20261220T055556005Z-27392-1.log",
+      "sha256": "0b541c89fcfcf2bd341e5e3bec772ad521aaedffed1f82e0d24b98341cbb185c",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-guidance-20261220T055556005Z-27392-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-guidance-20261220T055556005Z-27392-1.log",
+      "sha256": "54b462f9b3212d49378021cc7d75023c6d9636b2680a0b9541fd4016f657cece",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-guidance-20261220T060428646Z-62609-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-guidance-20261220T060428646Z-62609-1.log",
+      "sha256": "941bf4e890822a4a172f695b543a5f898fb460a0d9e5f734b14c27c6486c95c9",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-guidance-20261220T061311487Z-4940-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-guidance-20261220T061311487Z-4940-1.log",
+      "sha256": "8d7c5cda331a40fc791b81d27662e137d0bc49a3212b3bf7bec105d9abb1ae2a",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-handoff-20261220T060428646Z-62609-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-handoff-20261220T060428646Z-62609-1.log",
+      "sha256": "6c7bb6317ad8f8b68e6be795f499bc43b5633f88a5ddc101b2bf9d12f0847908",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-joined-20261220T055556005Z-27392-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-joined-20261220T055556005Z-27392-1.log",
+      "sha256": "e11c8b552551b4b0b9bd18f4ba276959d70a1577149eda8c81f2897b945dbcff",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-legacy-20261220T050711836Z-1047-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-legacy-20261220T050711836Z-1047-1.log",
+      "sha256": "69d22ee2de1131c12bbf07d00ca65f81a19007ae671b0ca0dd9d6237cc59b472",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-legacy-20261220T051613008Z-36360-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-legacy-20261220T051613008Z-36360-1.log",
+      "sha256": "d6a61fa297ba19b9e28920c7b4758046a368263acad929d1cf3f6463094da816",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-legacy-20261220T052306981Z-17230-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-legacy-20261220T052306981Z-17230-1.log",
+      "sha256": "90b736bd9befc37d4292f3889ae002c90ec3537ffa698ca7138421f16ba18216",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-manual-root-20261220T050711836Z-1047-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-manual-root-20261220T050711836Z-1047-1.log",
+      "sha256": "a72a8b67261bfd20fdd66fb2fd1a3bbdcb898d6d6c586210baf48edeeec57e56",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-multi-20261220T055556005Z-27392-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-multi-20261220T055556005Z-27392-1.log",
+      "sha256": "f2e06d0c0b142cc362e2352b0d721a6a7401d20e49cfe1ee0438cb99a9870180",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-pin-20261220T050711836Z-1047-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-pin-20261220T050711836Z-1047-1.log",
+      "sha256": "49625bf79a09d2e049f281aa2d15e40ca3f12e29e1b321bc90c521fd7e0a29ab",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-pin-20261220T051613008Z-36360-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-pin-20261220T051613008Z-36360-1.log",
+      "sha256": "eb1d72edc63b580211751e3567045cab977362e7d5e79e04473da6041bdc553b",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-pin-20261220T052306981Z-17230-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-pin-20261220T052306981Z-17230-1.log",
+      "sha256": "a19edfbdb7ead4201cb6c61e020d2e36bb442ea6a59521ed3229bcac367bc8f8",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-pin-20261220T055556005Z-27392-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-pin-20261220T055556005Z-27392-1.log",
+      "sha256": "924d5653ef6e71306c62b81ac3f1f8e8ab2007d996ae2fdd1eeb6640e145852f",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-pin-20261220T060428646Z-62609-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-pin-20261220T060428646Z-62609-1.log",
+      "sha256": "4bccbd953fca3eda3a596c92304a427b3abf977c468f933b125ef0a2a6de646a",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-pin-20261220T061311487Z-4940-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-pin-20261220T061311487Z-4940-1.log",
+      "sha256": "5a89e797d38f6b152701133883d710a6b65b75c2964397c70d84efa32099313c",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-reading-20261220T050711836Z-1047-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-reading-20261220T050711836Z-1047-1.log",
+      "sha256": "bb37f0f2b3dd5cae063f1a7a8ee45ff70d208aec9ee81ab6c332fb3a1b231cd4",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-reading-20261220T051613008Z-36360-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-reading-20261220T051613008Z-36360-1.log",
+      "sha256": "75b123091fdd2fdcc82fb7cc531803a8208907d0712efc6e7121dfcd34ea1d1f",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-reading-20261220T052306981Z-17230-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-reading-20261220T052306981Z-17230-1.log",
+      "sha256": "32f3cc1064fd847a0348ad8f3842afc727d30b9066703993cef8501cae0b9c6b",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-status-20261220T052306981Z-17230-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-status-20261220T052306981Z-17230-1.log",
+      "sha256": "ebd973b9724fe606952d3ea39f797ab9e8ac40c64f35825bdeeee5062f113fbe",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-tap-20261220T060428646Z-62609-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-tap-20261220T060428646Z-62609-1.log",
+      "sha256": "c1904a79c530fb7bc6f8f51ee387770fa72247274bc68fd3b53014448a2528b6",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-tap-20261220T061311487Z-4940-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-tap-20261220T061311487Z-4940-1.log",
+      "sha256": "54dc4f9e929391074bb1d830713c88aac8dc42bb1eeac300aa369115e8908003",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-unavailable-20261220T052306981Z-17230-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-unavailable-20261220T052306981Z-17230-1.log",
+      "sha256": "795bc3e6672c180a62aaa3f29f9ca894101887daf3e7c027dd1de2f3e97b7a89",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-1-20261220T061311487Z-4940-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-wave-1-20261220T061311487Z-4940-1.log",
+      "sha256": "8a895646f9e732b4527d80c693076753745113917c1b9e2a4305fa33a1994738",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-2-20261220T061311487Z-4940-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-wave-2-20261220T061311487Z-4940-1.log",
+      "sha256": "fb15e2315aa7ded6286fb2658d85b578bf52c22bcd05e38a755744511cfd76ea",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-20261220T060428646Z-62609-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-wave-20261220T060428646Z-62609-1.log",
+      "sha256": "2eba75687da518ecf7c1eab5f99d6839d7df8b18f9c5704df82fc4c0adb66e7f",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-3-20261220T061311487Z-4940-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-wave-3-20261220T061311487Z-4940-1.log",
+      "sha256": "44152f6698822d76226ce16e53b503f9d3a9505d7a486ad0658d9f61db0b8df7",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-4-20261220T061311487Z-4940-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-wave-4-20261220T061311487Z-4940-1.log",
+      "sha256": "4ec3e6ba449a84e7b13041dd45f8cf2bfdb44bc1cdf4ce8ab5ce4eb2c4c57c9c",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wave-retry-20261220T060428646Z-62609-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-wave-retry-20261220T060428646Z-62609-1.log",
+      "sha256": "a8d897d2452bcdd1403727d265497280722785cc0c43eb6c57a4365a37861bde",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-wording-20261220T050711836Z-1047-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-2-reviewer-wording-20261220T050711836Z-1047-1.log",
+      "sha256": "8b8ac72d6301f09479682c318eca6f078b06c71f4c0da128ce706b72859e6de7",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-counts.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a29205-counts.log",
+      "sha256": "d0ff82e1398aa9931003d4af62c9e694dc0851ec49f9b5190400f9603937b823",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-dispatch.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a29205-dispatch.log",
+      "sha256": "2b64826b31d5d4f127e1ba3294544596540121b312b58489822de8fffa1e3a6b",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-fault-index.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a29205-fault-index.log",
+      "sha256": "d30d2635a863002de547bb7373a0905da37e74cd7e97278e471b0d894d5c229d",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-fixture.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a29205-fixture.log",
+      "sha256": "08f857c88312bb36255ec4c077a323d6e38cc12886cf34f6b54eadbecd1bdbb9",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-pair.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a29205-pair.log",
+      "sha256": "f73cfe7291c8634d15b776f243945405a8b285fcc5bbd8b37be7b51f1ea03231",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-repair-again.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a29205-repair-again.log",
+      "sha256": "81f5da35ffef3dc6b65e22a6e0dbafe3ead93e29347af352101ba93b3485871c",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-counts-retry.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a2920c-counts-retry.log",
+      "sha256": "d0b1b103d8acdb4081d7078452e4f6bffc0a8526c9aa4562f5820aebd768face",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-example.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a2920c-example.log",
+      "sha256": "3143d5b76f6b8cb56744154e14e3818761ec62a9e7c4e7008d161a5f35aa3eaa",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-fault-index.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a2920c-fault-index.log",
+      "sha256": "c63947f0a2b3547040ba34e65b2553039bcd2b633fa8e06808403576cf972c5b",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-help.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a2920c-help.log",
+      "sha256": "e89009828282910a9bf9a6fec29dbde2dae13ca7c38ba3017c1e1ca590301bb3",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-live-retry.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a2920c-live-retry.log",
+      "sha256": "e3665a3fbdf3be517cdb2092946be8cf1a9ec370297c92f4cb881534eea610c9",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-live-source.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a2920c-live-source.log",
+      "sha256": "2ca52ca9c5ce007def99c8036d3c732251110f0153b46c4f59567a9e0b8603e5",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-pairs-retry.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a2920c-pairs-retry.log",
+      "sha256": "d3412f14b15644d2719d5754b8291a5839496105ac2e4f1f3701ca11ee32259e",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-pin.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a2920c-pin.log",
+      "sha256": "f60c21274608f03cde8148b64aefcc0daae9aaf21a409e449e048e7c1cd90365",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-repair-retry.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a2920c-repair-retry.log",
+      "sha256": "f98ae1cf2e4ef3a97988225a678f8fcc9b42023060be5632ccc38a2e773d9f27",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-startup-retry.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-01a2920c-startup-retry.log",
+      "sha256": "5c1fa6c13040ceacb4ad3733a598cfadabe670daae3844dd1328f6a33e33aad3",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-counted-20261220T061319294Z-10492-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-counted-20261220T061319294Z-10492-1.log",
+      "sha256": "9860c976f5ee2da21769c2c4ba8615ab9f9a720d69c43e7d27e22d586222e567",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-fault-index-20261220T061319294Z-10492-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-fault-index-20261220T061319294Z-10492-1.log",
+      "sha256": "35d7e0713881c5e0903b2a2b385a5f7711cc3ea9f7576d0570ecf5ce4fbfe851",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T055617372Z-32708-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-focused-20261220T055617372Z-32708-1.log",
+      "sha256": "5e40a984c5573a353c8122c9928f193b6a229c8572299590da3fb369d54ae4aa",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T060414579Z-58564-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-focused-20261220T060414579Z-58564-1.log",
+      "sha256": "0394654053f53a85eac9bc9783bf3ca9f5f2a3f69a77096cf75b8861f5570856",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T061319294Z-10492-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-focused-20261220T061319294Z-10492-1.log",
+      "sha256": "7bec138e02c86ae57f599217c29734463dea2dc3419a2715296517fb29e16dc5",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-guidance-20261220T061319294Z-10492-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-guidance-20261220T061319294Z-10492-1.log",
+      "sha256": "7293925276803c5bdb13e7fc562d943c27dc632d8a22e833be66bacb09cd5d53",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-help-20261220T061319294Z-10492-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-help-20261220T061319294Z-10492-1.log",
+      "sha256": "43f30bbc178ed703b716d0c935155fc34824af04bc8f73a7c669c8cfc7dc01a5",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-live-20261220T061319294Z-10492-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-live-20261220T061319294Z-10492-1.log",
+      "sha256": "62a8e079f2d488bcdfc62a9a81ced3dc8fb37bc99cee600808d1e60542b887eb",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-pin-20261220T061319294Z-10492-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-pin-20261220T061319294Z-10492-1.log",
+      "sha256": "64f5d5de6bd4ba5e54948e25230c41e5550ef486204e3a90b0117f1fe3e568cb",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-repair-20261220T061319294Z-10492-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-repair-20261220T061319294Z-10492-1.log",
+      "sha256": "3210125826f176405b622008beb20ec788034f3dec03d0c3a8585acc1568ce77",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-selection-20261220T061319294Z-10492-1.log",
+      "archivedPath": "docs/archive/joycraft-2/feature/reviews/receipts/spec-3-reviewer-selection-20261220T061319294Z-10492-1.log",
+      "sha256": "0a87909465ed2a070eb4f46727b0cb44130651715ccccbf726deded2d541359f",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/.joycraft-spec-queue.json",
+      "sha256": "03141391b6de32d62b459b19b13b6fc2de726f0aeb9d90356cc81aa1e8f8cfe1",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/01-native.md",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/01-native.md",
+      "sha256": "e23dd16e17b88f832995f23e5bbfdd44e4f4c699d5074829a1c04587be566255",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/02-handoff.md",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/02-handoff.md",
+      "sha256": "6961c344dee0701304b302a8d0bdf12307f71e3cb9e5ba2d083950913c0c79d1",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/03-proof.md",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/03-proof.md",
+      "sha256": "2a6fb1e4424e6f77282ea5a6a32b27710a0c6403fe5b3929617c18cf78cd1e58",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-1-r2.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-1-r2.report.json",
+      "sha256": "33a22b53ba8b939ccebb72e0e3f245ae6d0b08d4d87bcc23fcd95c75c7248db4",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-1-r3.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-1-r3.report.json",
+      "sha256": "d154ef97cdd3394deb6e80796e8e0f6da702f4ac4a789ecf7d3341278b6b2a3c",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-1-r4.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-1-r4.report.json",
+      "sha256": "f278bb1eb844176718ba12309fd5e842989141f123bbcf9de8ddc62d30b8097d",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-1-r5.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-1-r5.report.json",
+      "sha256": "53c1af9eaccf0f2dca14107c0f0d52a0b994ed72900188d7b3d987320c7688fd",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-1-r6.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-1-r6.report.json",
+      "sha256": "6ec1ee6e3f41222e21c573dbb0e265ff5ff2fd40c63a1bb2fe21324128066f36",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-1-r7.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-1-r7.report.json",
+      "sha256": "4f241844eeb12e6fb07b07e122510458826e2541bb30ba78f7a2b510f7039fda",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-1.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-1.report.json",
+      "sha256": "cb1cccf5127418126eebef89072863ae6f78c1a0145ad91bbce36b6f3e1541b4",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-2-r2.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-2-r2.report.json",
+      "sha256": "5d31069fd2419a4f045f434732ed53b08ad42c03a2e9964a45c999259bd99040",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-2-r3.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-2-r3.report.json",
+      "sha256": "5482eded16feaf92629485ef06d187ba13b93ed3353c60b4e37724d33a315d81",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-2-r4.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-2-r4.report.json",
+      "sha256": "3220fdf48bb60e4a32db11e2fd2cb012bab7956e0180f6c1ef1221f03ca8c7d4",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-2-r5.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-2-r5.report.json",
+      "sha256": "61ae9257e0c491a01b6738b527306afb420770e94144d43efbdeec9666116fcf",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-2-r6.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-2-r6.report.json",
+      "sha256": "3327591b02b9756a8e76de80fb8ead79d53a8f3b92f8c40c3243b3c03440b861",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-2.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-2.report.json",
+      "sha256": "2922458afb1ef83210e0f9ac69fd81d69bb2cf4d57810c1383ad4383dad13ecb",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-3-r2.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-3-r2.report.json",
+      "sha256": "9fb148860a22ac083878cff6a95a8d943bae48a0f0551014cf2b9a414b1cec12",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-3-r3.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-3-r3.report.json",
+      "sha256": "9b45d184a9061dd7d588d71c666deb671a3e1662dc5baf0ec5a4bec4006449a1",
+      "operation": "moved"
+    },
+    {
+      "originalPath": "docs/features/joycraft-2/specs/review-3.report.json",
+      "archivedPath": "docs/archive/joycraft-2/feature/specs/review-3.report.json",
+      "sha256": "93eeaf6f256a695fa5d3df9d3acc8904027f000f9abb82722fc97ce1bf07e74c",
+      "operation": "moved"
+    }
+  ]
+}

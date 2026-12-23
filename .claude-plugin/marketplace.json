@@ -1,0 +1,12 @@
+{
+  "name": "joycraft",
+  "owner": { "name": "Joycraft" },
+  "metadata": { "description": "Joycraft for Claude: the panel beside the chat" },
+  "plugins": [
+    {
+      "name": "joycraft",
+      "source": "./plugins/claude",
+      "description": "Answer your agent's questions and start your saved councils in a panel beside the chat."
+    }
+  ]
+}

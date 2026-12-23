@@ -35,13 +35,17 @@ As the dispatched reviewer, review directly; do not dispatch another. Read the p
 
 Read the diff of each changed test file and judge it by [test changes](../../../.joycraft/references/testing-review.md#test-changes), test-only specs by [fault proof](../../../.joycraft/references/testing-review.md#test-only-specs).
 
+Break and probe only in a scratch copy: `node .joycraft/runtime/scratch.mjs take <feature>`
+prints its path (packages included). Use only that folder. When done, move
+receipts to the project and run `scratch.mjs release <path>`.
+
 Green tagged tests alone pass no criterion. For each spec, also:
 
 - **Probe:** name one input that a user or an outsider can change and the code
   trusts (an argument, a path, a link, a stored file). Try it tampered on the
   real surface.
 - **Can the test fail?** For the key criterion, revert the change (or its key
-  line) in a scratch copy and run its test. Record the red run. A test that stays green is `blocking`.
+  line) in the scratch copy and run its test. Record the red run. A test that stays green is `blocking`.
 - **Docs against code:** check each changed doc line that states behavior
   against the code it describes. A false line is `blocking`.
 - **Fix round:** read the fix diff for new defects, not only whether each open
@@ -49,13 +53,13 @@ Green tagged tests alone pass no criterion. For each spec, also:
 
 Skip style.
 
-Review scope as well as behavior: determine whether the listed inputs and criteria cover the requested work, including relevant newly changed files. For a cross-boundary change, inspect the combined observable behavior across the relevant producer, consumer, state or storage boundary; separate green helpers, snapshots, or assertion counts do not establish that behavior. If a material counterpart or owning decision/context source was omitted, report the scope gap and require its exact path to be added before a fresh current review subject is prepared. Preserve the snapshot's implementation revision as provenance while checking its current bound inputs. A changed, missing, or renamed input makes the subject stale; do not substitute a newer HEAD as its identity.
+Review scope as well as behavior: determine whether the listed inputs and criteria cover the requested work, including relevant newly changed files. For a cross-boundary change, inspect the combined observable behavior across the relevant producer, consumer, state or storage boundary; separate green helpers or snapshots do not establish it. If a material counterpart or owning decision/context source was omitted, report the scope gap and require its exact path before a fresh subject is prepared. Preserve the snapshot's implementation revision as provenance while checking its bound inputs. A changed, missing, or renamed input makes the subject stale; do not substitute a newer HEAD.
 
-Create a schema-v1 verification report tied to that subject, using the shared fields in [.joycraft/contracts/types.d.ts](../../../.joycraft/contracts/types.d.ts). For every declared criterion, provide PASS observations for its required evidence kinds. Keep unfiltered command output and its real exit status in hashed, project-relative receipts. A source scan supports only structural observations. Visual observations require a reviewer-inspected render plus route, state, viewport, interactions, and outcomes. Take runtime evidence once from the spec's own tests (the startup output's `commands.focused`), never the project gate ([running tests](../../../.joycraft/references/testing.md#running-tests)); in wave mode, state "gate not run; due at wave end"; other evidence with the package's recorded tool, start command and evidence command from the packet's `reviewLoop` (`section`: the `Review loop` section of `AGENTS.md`; `local`: this machine's host tools), within that tool's `canShow`. A claim beyond `canShow`, or in a package the user skipped, is an agreed limit, not `UNVERIFIED`: check what the agreed tool can show, say in plain words how you checked, and leave what is left to the parent agent. A picture-only tool gives `interactions: []`. `UNVERIFIED` means a check that should have run and did not: the tool broke, the app did not start, or a render was saved but not inspected. On a tool break, first repair with what the user agreed to: restart the dev server, free the port, relaunch the browser or simulator, retry once. A repair never installs, upgrades or reconfigures anything. If it still fails, record `UNVERIFIED` with `cause: 'tool-break'` and the reason. Mark a failing result or an unresolved concern `FAIL` or `UNVERIFIED`
+Create a schema-v1 verification report tied to that subject, using the fields in [.joycraft/contracts/types.d.ts](../../../.joycraft/contracts/types.d.ts). For every declared criterion, provide PASS observations for its required evidence kinds. Keep unfiltered command output and its real exit status in hashed, project-relative receipts. A source scan supports only structural observations. Visual observations require a reviewer-inspected render plus route, state, viewport, interactions, and outcomes. Take runtime evidence once from the spec's own tests (the startup output's `commands.focused`), never the project gate ([running tests](../../../.joycraft/references/testing.md#running-tests)); in wave mode, state "gate not run; due at wave end"; other evidence with the package's recorded tool, start command and evidence command from the packet's `reviewLoop` (`section`: the `Review loop` section of `AGENTS.md`; `local`: this machine's host tools), within that tool's `canShow`. A claim beyond `canShow`, or in a package the user skipped, is an agreed limit, not `UNVERIFIED`: check what the agreed tool can show, say in plain words how you checked, and leave what is left to the parent agent. A picture-only tool gives `interactions: []`. `UNVERIFIED` means a check that should have run and did not: the tool broke, the app did not start, or a render was saved but not inspected. On a tool break, first repair with what the user agreed to: restart the dev server, free the port, relaunch the browser or simulator, retry once. A repair never installs, upgrades or reconfigures anything. If it still fails, record `UNVERIFIED` with `cause: 'tool-break'` and the reason. Mark a failing result or an unresolved concern `FAIL` or `UNVERIFIED`
 truthfully, with its receipt; an unresolved hang is `UNVERIFIED` with its receipt, never `FAIL`.
 
 Run the dispatch helper's `check-report` before completion. If
-it rejects a packaging or report problem, return the correction to this same
+it rejects the report, return the correction to this same
 reviewer; do not invent observations or replace the independent identity.
 
 Items under a spec's "Deferred until deploy" section are not criteria; each is a
@@ -64,7 +68,9 @@ Items under a spec's "Deferred until deploy" section are not criteria; each is a
 Findings rule: give each `findings` entry its `class`, `origin`, and `criterion`
 or `at` (file:line or receipt). `blocking` is only a failing stated criterion,
 a test you showed cannot fail, or a defect or regression in the changed code that you reproduced (command, exit
-status, what you saw). A reproduced defect is never a `follow-up`. A defect
+status, what you saw). A reproduced defect is never a `follow-up`, with
+one exception: a security or data-loss problem outside the changed code is always a `follow-up`,
+never a `note`, with its danger in `summary`. A defect
 inside a criterion's scope that a user would hit blocks the spec: reproduce it.
 A case the spec does not decide is a `follow-up`: take the reading closest to
 the brief's intent, recorded as `assumption`. `decision-needed` is only for two readings that give

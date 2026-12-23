@@ -3,17 +3,24 @@ name: joycraft-decompose
 description: Convert understood, authorized goals in a feature brief into small implementation specs and a verification-scoped queue while preserving unresolved decisions.
 ---
 
-Read the brief, relevant existing context and current decision states. Preserve
-all requested goals, including repairs mixed with new behavior. Resolve factual
-questions from code before asking the user. Missing or malformed decision states
-block affected commitment; do not turn silence or a rendered example into consent.
+Read the brief, context and decisions. Keep repairs and new behavior. Check
+facts in code first. Silence and examples never grant consent.
 
-Follow `.joycraft/references/workflow.md#commitment-and-queue`. Commit
-only understood authorized scope. An open material decision blocks dependent
-production specs, while disjoint work can enter the queue and proceed. Assigned
-decisions need an answer or explicit permission to proceed around the uncertainty.
-Backlogged/discarded work stays out of current scope. Do not introduce another
-decision status or ask for approval again when the session already supplies it.
+Follow `.joycraft/references/workflow.md#commitment-and-queue`. Queue only
+authorized work. Missing, malformed or open decisions block dependent specs.
+Continue independent work. Assigned decisions need an answer or explicit
+permission to proceed around uncertainty. Exclude backlogged/discarded work.
+Never add statuses or request existing approval.
+
+Split outcomes that fail independently. Choose a case where a plausible shortcut
+gives the wrong answer. For language, reserve an ordinary positive phrased by
+the reviewer. For journeys, require a connected check through the critical
+intermediate state and any promised persistence or recovery. When a fallback
+can hide zero use of a required capability, separate the two criteria.
+Give the live criterion `minExecutions: 1` or the agreed higher minimum.
+For consequential universal rules, isolate the invariant and use a property or
+bounded test.
+Surface unsupported requests.
 
 Use `.joycraft/templates/spec.md` and `queue.json` as small starting
 points. Keep each spec independently testable and put requirement text in stable
@@ -29,50 +36,49 @@ relevant code, test/configuration and fixture paths as verification inputs,
 updated as implementation reveals more. Each `Check:` names the spec's own test
 file or filter, never the project gate or full suite. Each input `kind` is one
 of four words: `requirement` (brief, spec), `code`, `check` (test,
-configuration) or `fixture`. Write each spec's
+configuration) or `fixture`. The focused runner receives all present `check`
+paths. Use `check` (runnable test files) for arguments it accepts and
+`fixture` for passive configuration. Write each spec's
 `## Test changes` section ([test changes](../../../.joycraft/references/testing-review.md#test-changes));
 when a brief's "no weakened tests" contradicts the feature, ask once.
-Declare a deletion only as an explicit
-non-requirement input with `state: 'absent'`; a rename needs the old absent input
-and the new present one. Change scope is opt-in:
-add `verification.changeScope` only when a spec needs a scope check, with an
-explicit full base SHA recorded before implementation. Give any unrelated changed
-path a narrow path-and-reason exclusion; do not turn a broad branch or directory
-into an exclusion.
-If parallel specs allocate a shared namespace, such as numbered migrations,
-reserve their concrete paths through the project's owning allocator before
-dispatch. Include those paths and coupled inputs in ownership planning; a
-shared resource or invariant is not independent merely because outputs differ.
+Mark deletions as explicit non-requirement inputs with `state: 'absent'`. Include
+both old absent and new present paths for renames. For optional
+`verification.changeScope`, record the full base SHA before implementation.
+Exclude unrelated changes only by exact path and reason.
+Reserve shared names (e.g. numbered migrations) through the project's allocator
+before dispatch. Include reservations, coupled inputs and shared invariants in
+ownership planning.
 
-When independent specs may mutate a project concurrently, make their ownership
-and integration seams explicit so the coordinator can schedule them in separate
-worker trees. Set `execution: { "parallel": true }` on each spec in that
-independent wave; omit it for legacy serial behavior. Read [worker
-isolation](../../../.joycraft/references/worktrees.md) for the
-conditional execution detail.
+For concurrent edits, define ownership and integration boundaries across worker
+trees. Set `execution: { "parallel": true }` on independent specs only. Omit for
+serial work. Set `tools` on each spec: the CLIs, MCP servers and variables it
+cannot work without, named as in `<paths.context>/preflight.md`; `[]` for none.
+See [worker isolation](../../../.joycraft/references/worktrees.md).
 
 For a change that crosses an unclear state, data, or responsibility seam, name
 the owning source and actual counterpart sources in the spec and reviewer
 inputs. Add one discriminating observable scenario that would expose a mismatch
 between the intended behavior and the coupled path. Use
 `.joycraft/references/architecture.md` for the conditional discovery
-check; omit this detail for a simple local edit. It does not replace the brief as
-the authority for product behavior.
+check; omit this detail for a simple local edit.
 
 Before handing the queue on, run
 `node .joycraft/runtime/queue-check.mjs --queue <queue>` and act on each gap it
-names. Then check what it cannot; a failing spec goes back to the brief as an
+names. With `council:` in `joycraft.yaml`, run `node .joycraft/runtime/council.mjs check --stage spec --queue <queue>` and follow its `then`. Then check what it cannot; a failing spec goes back to the brief as an
 open decision: open-input rules name their check set, costlier error and
 threshold; no criterion depends on an unbuilt spec; runtime and visual criteria
 carry their environment recipe or are deferred; settled rulings are quoted with
 their ID. Check coverage against the original request and
-resolved answers, not just the spec list. Retain visible pending choices and dependencies. Pass the ready queue
+resolved answers, not just the spec list.
+Then tell the user in plain words what each spec builds, and list every rule,
+limit, value or service that you chose and they did not. Ask first about one that
+costs money, changes how they ship, or can hide or block finished work.
+Pass the ready queue
 to `joycraft-implement`, which continues authorized work without per-spec approval.
-For native execution, hand off raw sources and the selected queue/spec to the
-host. The host launches a child, and that child bootstraps then starts its own
-implementer dispatch with its actual native identity before task edits. Do not
-have the coordinator pre-bind a child using the coordinator's identity.
+For native execution, hand the raw sources and selected queue/spec to the
+host. Its child bootstraps, then starts its own implementer dispatch with its
+native identity before any edit; the coordinator pre-binds none.
 Worker finish is `in-review`; only independent current evidence through the
-completion helper can make it `done`. Decomposition cannot certify completion.
+completion helper can make it `done`.
 Dependent waves wait for `done`, including any explicit owner-acceptance limits;
 an implementation merge is not the dependency boundary.

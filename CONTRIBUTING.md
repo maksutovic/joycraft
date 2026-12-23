@@ -59,12 +59,12 @@ Look for issues labeled [`good first issue`](https://github.com/maksutovic/joycr
 
 ```
 src/
-  cli.ts              # CLI entry point (commander): init, update, rollback, doctor
+  cli.ts              # CLI entry point (commander): init, update, doctor
   install-v1.ts       # install/update plan and apply, manifest, doctor
   payload.ts          # the payload, its PIN and the host mapping
   legacy-07.ts        # detect and migrate a 0.7 install
   legacy-guard.ts     # the old 0.7 shell guard: remove or keep
-  rollback.ts         # undo a 0.7 → 1.x migration
+  route-hook.ts       # the optional prompt hook
   data/install-inventory.json  # hashes of every file a published 0.7 release wrote
 
 payload/              # the skills, runtime and references that ship (source)
@@ -76,7 +76,7 @@ tests/                # Vitest tests; tests/fixtures/v07 holds real 0.7 installs
 
 1. **`payload/` is the source of what users get.** Edit it there, then run `node scripts/pin-payload.mjs` to rewrite `payload/PIN`.
 
-2. **User files are never replaced.** `init` and `update` never change `AGENTS.md`, `CLAUDE.md` or settings; an edited Joycraft file is backed up before it is replaced.
+2. **User files are never replaced.** `init` and `update` write only the marked block in `AGENTS.md`, missing settings in `joycraft.yaml`, and a hook the user asked for; an edited Joycraft file is backed up before it is replaced.
 
 3. **The 0.7 migration depends on `src/data/install-inventory.json`.** It is built from the published npm tarballs by `scripts/build-install-inventory.mjs`; never edit it by hand.
 

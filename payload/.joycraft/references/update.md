@@ -1,8 +1,8 @@
 # Updates
 
 `node .joycraft/runtime/update-check.mjs check` tells you if a newer Joycraft
-exists. It reads npm once a day at most, sends no project data, and stops after
-two seconds. If it prints nothing, say nothing and continue.
+exists. It reads npm daily (hourly after a failure), sends no project data, and stops
+after two seconds. If it prints nothing, say nothing and continue.
 
 If it prints one line, end your next reply with that line, however short or
 off-topic. Do not ask anything. It stays quiet about that version for seven days.
@@ -37,20 +37,22 @@ These choices stay in `.joycraft/local/preferences.json`, on this machine.
 
 Use the version that the line or `latest` names:
 
-1. Run `npx joycraft@<latest> update . --plan --json`. Show the user the plan in
-   short lists: files changed and files backed up. With `apply`, skip this display.
-   When the plan's `openQueues` is not empty, a feature queue has specs that are not
-   done, and they would follow the new rules. Name each feature and ask once: update
-   now, or after the queue. With `apply`, do not ask: wait until the queue ends, then
-   update.
-2. Run `npx joycraft@<latest> update . --yes`. If `kind` is `migration`, this prints a
-   migration plan and stops: show the plan and follow its steps with the user. Never
-   apply a migration without the user's yes.
-3. Run `npx joycraft@<latest> doctor .`, then `node .joycraft/runtime/entry-check.mjs`.
-   The update rewrote the text between Joycraft's markers in `AGENTS.md` and
-   printed its backup. When `entry-check.mjs` still reports `managed-block`, the
-   lines are loose: replace them with the output of `entry-check.mjs block`. This is the one entry-file edit that an unattended run
-   makes, besides a path with one unique Git rename.
+1. Run `npx joycraft@<latest> update . --plan --json`. Show the plan briefly:
+   files changed and files backed up. With `apply`, skip this display.
+   When `openQueues` is not empty, its specs would follow the new rules: name each
+   feature and ask once, update now or after the queue, unless the user said now.
+   Write nothing before the answer. With `apply`, wait until the queue ends.
+   `init` on an installed project is this update.
+2. Run `npx joycraft@<latest> update . --yes`. A major update stops and prints its
+   changes and a pinned `--major` command: run it if the user already said yes to this
+   major update (a yes to its notice counts), else show the changes and ask.
+   Only 0.7 needs a separate migration plan and approval.
+3. Run `npx joycraft@<latest> doctor .`, then `wiring.mjs` and `entry-check.mjs` in `.joycraft/runtime/`.
+   Update backs up and rewrites one intact marked block in `AGENTS.md`.
+   If `managed-block` remains, inspect it. For `managed-block-ambiguous` or
+   `entry-file-linked`, edit nothing unattended: show the owner the block and
+   `entry-check.mjs block` output, and replace it only on their yes. Replace
+   only identifiable loose Joycraft lines with `entry-check.mjs block` output.
    After a rewrite, run the project gate and read the new block against the
    Context Map. When it names a page that the project lacks (`block-page`), map
    it to the project's page for that kind, or make the page with a map row,
@@ -66,7 +68,8 @@ Use the version that the line or `latest` names:
    `--record kept`, so no later update asks again.
 4. Tell the user in plain words what is different now. For a `minor` or
    `migration`, name what the user can now do or say, one line per release since
-   the old version, from the listed release summaries and the changelog when you can read it. When
+   the old version, from the listed release summaries and the changelog; for a
+   major, every line of `major.changes`. When
    `node .joycraft/runtime/artifacts/cli.mjs questions` prints `unset: true`,
    ask for the question style now, as [setup](setup.md) step 2 says.
 5. Run the review-loop plan
@@ -77,5 +80,5 @@ Use the version that the line or `latest` names:
    When it reports `recorded with v1; re-record to keep it`, confirm the table with the
    user and run record again, repeating any `--choose` or `--skip` the table shows.
 
-If the update fails, run `npx joycraft@<latest> update . --recover`, tell the user
-that the files are back as they were, and continue your work.
+If the update fails, run `npx joycraft@<latest> update . --recover`. Check its
+output and `git status`, then tell the user what is back or not.

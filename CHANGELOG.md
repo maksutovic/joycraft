@@ -7,7 +7,341 @@ claim that a release has shipped.
 
 ---
 
-## Unreleased — Tunable & risk-escalated Antigravity reviewer (`joycraft.yaml` `review:`, `joycraft-reviewer-deep`)
+## 2.0.0 — Project context with native everyday work
+
+Earlier versions asked for a brief and close even on a small repair. Ordinary
+questions and reversible edits now use the host, the project map and focused
+checks. Ask for a recorded small job to keep the earlier brief and close workflow.
+Multi-session, sensitive and queued changes keep independent review.
+
+Separate live use from fallback in a spec and set a minimum execution count
+when it matters. Captured passes need a matching, successful unpatched command.
+Status and feature close flag earlier evidence when its inputs change. The
+original acceptance stays in the record. A recorded job that becomes a queued
+feature now requires feature closure.
+
+Counted live paths require a `joycraft-count` line from the captured run. An
+unreadable decision file now leaves other handoff warnings visible and withholds
+archive readiness.
+
+### What's new
+
+- **Betas.** `npx joycraft@beta update .` installs the next version before it is final. A
+  beta adds one skill: say "Joycraft problem: ..." and the agent keeps a note on your
+  computer. `npx joycraft@beta beta status` lists every beta project on your computer with
+  its version and notes, and `beta report` prints all notes. `beta leave` puts back the
+  stable version you had (a project that had none gets the newest stable one). It shows a
+  plan first, and when it was cut short, the same command finishes it. Only a project on a beta hears about newer betas. Nothing is sent.
+- **The standing check.** `node .joycraft/runtime/standing.mjs` is one command for CI,
+  before a deploy and at push. It also sees work that never used Joycraft. It stops
+  when a row of the promises page fails, runs out of time or cannot run; when its
+  command was changed or removed since the work started, without your words on that page; when a spec says done with
+  no review; when a brief states a limit that no check keeps; and when a known problem
+  is past its date. Its guide tells the agent how to write one test that opens every
+  screen and counts outside calls, writes and database statements. Set `standing.stage`
+  to `building` and it only warns; `released`, the default, stops. Nothing runs it until
+  you add it to CI, the deploy or a hook; setup offers that. When a
+  test file changed, it shows the changed lines and does not stop. A failed check shows the
+  sentences that its test wrote. `standing.timeout` is the seconds one check may take (300);
+  what a check started, such as a database or a server, is stopped when the check ends. Work
+  added before the check came is not held against you. Without a readable Git history it stops,
+  because it cannot see a removed check. It cannot see what no check covers, such as a slow browser.
+- **Review copies go when the queue is done.** A reviewer breaks the code in a copy of the
+  project. Now `node .joycraft/runtime/scratch.mjs take <feature>` gives it one: your current
+  files, without ignored ones such as `.env`, and the installed JavaScript packages, so
+  nothing is installed again. Each reviewer gets a new copy and removes it with
+  `scratch.mjs release <path>`. The end of a feature or a small job removes what was
+  forgotten. When a queue stopped halfway, a later session names copies older than a day and
+  the command that removes them (`scratch.mjs clean --stale`). Only folders that Joycraft
+  made for this project are removed.
+- **Known problems have a date.** A promise row with `Known problem until <date>` and your
+  words stays open until that date. Each session starts with one line that names it.
+- **Someone uses the product before you do.** When a finished feature changes what people
+  see or do, a fresh agent uses it as a person would, with its own words and with older
+  data. Then the agent checks the work against every request you made. The final message
+  says what is done, what nobody tried and what it needs from you.
+- **You see the choices the agent made for you.** Before a queue starts, the agent lists each
+  rule, limit, value or service that it chose and you did not. The final message lists them again.
+- **Fewer stops while you are away.** A second failed review on the same point stopped a
+  spec, also when it found a new, small defect. Now a new defect gets a normal fix. A spec
+  stops when the same defect comes back or the review limit is reached.
+- **You set the review limit.** Say "allow ten reviews per spec" (`review.rounds`). When
+  your `AGENTS.md` says what to do after the last failed review, the agent does that and
+  does not stop to ask.
+- **No long wait at session start in large repositories.** The check for docs that name
+  removed code took minutes in a repository with large data files. It now takes seconds.
+- **One line for open features.** An update no longer repeats the same warning for each
+  feature with open specs.
+- **Preflight.** Before a queue starts, the agent tries each tool, MCP server, sign-in and
+  variable that the specs need, while you are still there. If all work, you get one line:
+  "Preflight: 9 of 9 work. You can walk away." If not, one message says what is broken,
+  which spec waits for it, the one thing to do, and what runs meanwhile. Only a spec that
+  names the broken tool waits. It also looks at disk space, sleep (on a Mac) and permission prompts,
+  and at files of yours that are not committed: it says how many, where they are, and that the
+  feature cannot be closed before they are saved. The agent starts the free spec in the background
+  and ends its turn with the message, so that you see it. The end of the queue repeats what is still broken.
+  The checks are rows of `preflight.md` in your context folder; setup writes a first version, and
+  a small job tries only the tools it uses. The agent sees which commands ran; no output and no
+  value of a variable is shown. An open question that holds a spec is in the same message.
+  Without the page, or with a row that cannot be read, it does not say that you can walk away:
+  the agent writes or corrects the page first. An existing project gets the page when its next
+  queue starts. The result stays on your computer, in `.joycraft/local/preflight/`.
+- **Council (experimental).** A panel of model CLIs (for example claude, codex and agy) can
+  review specs before implementation, review a spec's change, and judge UI
+  tournaments. Set it in `joycraft.yaml` under `council:`: members, each stage
+  `off`, `high-risk` or `always`, and the number of failed reviews after which
+  the council runs (default 2). It is off until you add members. Setup offers
+  it once, with the CLIs it found.
+- **Councils on the models of the app you are in.** Say "run a council on this change"
+  in any app, with nothing set up: three subagents of that app review it, on its own
+  models. With members set, `council.seats: { spec: native, code: native, ui: all }`
+  lets the app you work in review specs and code with its own configured model, and
+  keeps every member for tournaments and for when you name them.
+- **Right in every app.** Pages are Claude artifacts only in Claude Code, and local
+  pages elsewhere. The drafted `preflight.md` says which app has each MCP server, leaves
+  out one that is turned off, and names Antigravity's servers too. Another app skips a
+  row that it cannot have.
+- **Fewer false alarms in a cleanup.** A folder that your project never had, such as one on
+  an external drive, is no missing path. `cleanup.keepWorktrees` names the worktrees that
+  you keep on purpose.
+- **Your answer starts the agent again.** You no longer say "I answered". A
+  local page (`serve --wait`) ends when its last question is answered, and a page
+  published as a Claude artifact sends Claude a comment. The message holds no
+  answer: the agent reads the brief.
+- **A panel for Claude (first version).** `/plugin install joycraft --marketplace
+  maksutovic/joycraft` adds a panel beside the chat, in the desktop app and the
+  terminal: your waiting questions, your saved councils with a Start button, and
+  your context map with what is wrong in each page. The same view for the ChatGPT
+  and Antigravity desktop apps is in `plugins/desktop` (experimental).
+- **Saved councils and tournaments.** Say "save this council". Later, start it by
+  name with what is different this time: `/council release-panel only the login page`
+  in the panel's terminal or app, or the same words to any agent. It is kept as
+  `council.saved` in `joycraft.yaml`. A code review now needs only `--diff`.
+- **Spec review against your own rules.** The council checks a spec against the
+  design rules your project states, not against general practice, so an
+  unusual design on purpose is not "fixed" back to the common one.
+- **UI tournaments.** Members build several versions of one screen; the council
+  scores them in a single-elimination or round-robin bracket, and one decision
+  page shows them side by side with the ranking. The judge is the council then
+  you (default), you alone, or the council alone for unattended runs. Say
+  "tournament: 4 contestants, round robin" to change the defaults for one run.
+- **Isolated outside members.** Only Claude Code, Codex and Antigravity can join
+  from outside, and only on macOS. Elsewhere, subagents of the agent you are in
+  stand in, and Joycraft says why. Before anything is sent, Joycraft prints each
+  member's CLI, model, effort and vendor, and asks once per project for each vendor.
+  A yes covers only the vendors that question named. It names the files it sends and new files Git does not track. Each member
+  works on a copy with a temporary home folder and no MCP servers or connectors.
+  Files with a name that looks like a secret are left out and named. [Security](SECURITY.md#the-council)
+  says what a member can still reach.
+- **A missing member never counts as agreement.** The council's result is then
+  `INCOMPLETE`, and the headline names who is missing.
+
+- **See which context pages agents use.** `node .joycraft/runtime/map-use.mjs`
+  counts, from the Claude Code and Codex logs on your computer, how often agents
+  opened each page that the Context Map names, and whether they opened it before
+  they changed a file the page names. It prints counts and dates, sends nothing
+  and changes nothing. `joycraft-cleanup` uses it to propose rows to cut.
+
+### What changes for 1.x projects
+
+- A promise that cannot run or runs out of time now holds the push at feature close, as a
+  broken one does. Before, close only noted it.
+- Everyday questions and reversible edits no longer get a brief, an independent
+  look or a close. Say "recorded job" to keep the earlier small-job record.
+- The decision-page rule applies inside features and recorded jobs. Everyday
+  questions go to chat. Antigravity no longer prefers `joycraft-wave` by default.
+- Update and doctor refuse install paths that pass through a symbolic link, such
+  as a linked `.claude` or `.agents` folder, and name the link.
+- `update --yes` across a major version prints the plan and these changes and
+  stops. Rerun with `--major` after the user agrees. `--recover` refuses `--plan`.
+- Update rewrites the marked block in `AGENTS.md` after a backup. The plan names
+  each line in it that is not in the installed version's block. It leaves a
+  block it cannot place safely, says why, and the agent asks before replacing it.
+- A prompt hook for Claude Code and Codex is available, off by default. When a request
+  names auth, payments, deployment, data migration, data deletion or an external API,
+  the agent gets one line that names `joycraft-entry`. It never blocks a prompt, sends
+  nothing and writes nothing. Say "Turn on Joycraft's prompt hook", or run
+  `npx joycraft@latest update . --prompt-hook`. It adds one entry to
+  `.claude/settings.json` or `.codex/hooks.json` and keeps your other hooks. Codex runs
+  it after you trust it in `/hooks`. To turn it off, delete the entry.
+- The `AGENTS.md` block now routes by an explicit list. Do directly: any work that
+  fits one session, a new table or migration file included. Use `joycraft-entry`:
+  setup, queues, multi-session work, and changes to auth, payment, deployment, live
+  data or services.
+- Before it builds a feature, the agent sends one message and waits: how each number
+  and state you will see is worked out, and its questions with a suggested answer. It
+  asks about records that repeat, change, move, disappear or lack a value. Earlier
+  versions told it to assume and never ask.
+- The rule to ask before a live database, deploy or external API change now
+  yields to the project's own rules in `AGENTS.md`.
+- `init` on an installed project works as `update`, with the same stop. No
+  install writes anything before the user agrees. The printed `--major` command
+  names the version the plan showed. A `--harness` list that drops an installed
+  host stops under `--yes` unless `--remove-hosts` is given.
+- `joycraft-wave` and `wave-ctl.mjs` install only for Antigravity. Its wave
+  agents are now `joycraft-wave-implementer`, `joycraft-wave-reviewer` and
+  `joycraft-wave-reviewer-deep`; its default implementer and reviewer follow the
+  queue. `wave-ctl finalize` needs `--receipt` from verify, commits only the
+  reviewed files, and refuses a slug in use or with capital letters.
+- A recorded close counts a line only with passing tests or an existing render,
+  and stops before any move on an archive path Git ignores. It stops once on
+  unstaged changes, because they can be the user's; `--accept` closes without them.
+  Review tools are recorded only inside their marked section of `AGENTS.md`.
+- Before the first push or pull request, the agent asks once unless the project's
+  rules already answer it.
+- An approved queue commits its own files on the feature branch without asking.
+  A reviewer follow-up outside the spec, or whose recommended answer keeps the
+  request, is recorded with `follow-ups.mjs --deferred` and does not hold the
+  queue.
+- **An open question holds the feature.** `close` and the normal archive stop while the
+  brief has an open decision, and `close` prints the question and its options for the
+  agent's final message. An answer that comes later asks the agent to build the change, or
+  to record that none is needed.
+- A new session sees each question that still waits for you. When your message answers one,
+  the agent continues that feature and does not start a new one.
+- Recording a question or its answer in the brief needs no amendment record. A changed
+  answer or other changed text still does. Answer before you squash-merge the branch: a
+  squash drops the reviewed brief from the history.
+- **A security or data-loss finding is fixed, not put off.** `--deferred` and
+  `--dismissed` need `--risk`, and refuse `security` and `data-loss`, also for a problem that was there
+  before the feature. The agent adds a fix spec to the queue. When no fix is safe
+  without you, it asks, and the feature stays open until you answer. `close` names each
+  finding with what became of it: fixed, decided, dismissed or not fixed.
+- In a headless run (`CI`, `CODEX_CI=1`, `CLAUDE_CODE_SESSION_ATTENDED=0` or
+  `JOYCRAFT_HEADLESS=1`), `artifacts serve` writes the page file and prints its path.
+  A tool that shows the page itself, such as an editor panel, adds `--force-serve`
+  to serve anyway. `serve --json` prints one JSON line: `{"url","port"}`, or
+  `{"file"}` when it wrote a page file. `serve --port <n>` sets the port.
+- `update-check.mjs status --json` reports the installed version, the cached
+  latest version, whether an update or a new major is available and when the
+  cache was checked. It writes no file.
+- New guide for tool and plugin authors: `docs/guides/tool-integration.md` lists
+  the stable files and JSON commands that a tool can read.
+- When `update --yes` stops at a major, it prints the pinned `--major` command
+  for an agent that already has the user's yes; a bare `--yes` never applies a
+  major. The plan also says `joycraft-wave` installs only for Antigravity.
+- A PASS test or command observation reaches `done` only when its receipt ends
+  with the `joycraft-evidence:` footer of a green, unpatched run at the reviewed
+  commit or later. Every other log the observation cites needs a footer at that
+  commit or later too; the refusal names the receipt. Receipts captured without
+  a footer must be run again. For a spec that is not done, each footer needs a
+  `revision`. A report that cites both a failed and a passed run of one command on the same code is
+  refused, unless the failed run is the deliberate one (`--patch`).
+- An open-queue line and the major stop say that a user who already said to
+  update now is not asked again. `doctor` says when the entry files are not
+  wired up instead of a plain `ok`, and names `wiring.mjs`.
+- The `AGENTS.md` block adds one line: get the user's yes before changing a live
+  database, deploy or external API the agent did not create. Update, init and
+  doctor report loose 1.x Joycraft lines as not wired up, and the agent that ran
+  the update replaces them with the block as part of the approved update.
+- GitHub Copilot CLI can start Joycraft's subagents when Claude Code is installed too: the
+  agent files then leave out `model: inherit`. On Antigravity, the queue coordinator
+  waits for each subagent's reply.
+  A headless `agy` queue needs a long timeout: a 2-spec queue took about
+  13 minutes in trials.
+- `update --recover` keeps what you changed in a settings file after
+  the install, and take out only Joycraft's part. `--recover` also covers
+  `AGENTS.md` and `joycraft.yaml`. It first copies each file that changed in a way
+  it does not recognize, and names the copies. It stops before any change when a file is
+  missing from the backup or a folder it must change is in `paths.readOnly`.
+- `init` and `update` stop before any write when `joycraft.yaml` is not valid or
+  cannot be edited, when a file they must change is in a `paths.readOnly` folder, when
+  a file of yours is in the place of a Joycraft runtime script, when another run or an
+  interrupted one is open, and when anything in the plan changed before your yes.
+  A file of yours that you save while an update runs is not overwritten: the update stops
+  and names the recovery command.
+  They also stop when an older 2.x command runs in a project that a newer Joycraft
+  installed. The message names what to change.
+- `joycraft rollback` is gone. It only undid the move from 0.7. That move is now one way:
+  the 0.7 files stay in `.joycraft-backups/`, and `update --recover` still puts back a
+  migration that stopped partway.
+- The folder move stops in a sparse checkout that leaves its folders off the disk, and
+  names the command that brings them back.
+- `doctor --json` has a `newer` field when a newer Joycraft installed the project.
+- Files that are not UTF-8 are edited without a change to your other bytes, or left
+  alone with a message.
+- When a later spec changes a file that an accepted spec declared, the agent finishes
+  the queue first and reopens that spec once at the end.
+- Close stops before the archive when a file changed while its checks ran.
+- In a read-only folder, `status.mjs --fix` reports the drift and writes nothing.
+- Closing a feature prints each deferred reviewer finding in full, and
+  counts them in its first line. It names specs accepted without a PASS review.
+  A finding you accepted with a spec, or one from before a reopen, prints as
+  `Open at review`, because Joycraft does not record whether a later spec fixed it.
+- The push check no longer refuses a line of `=` signs, or comments in `tsconfig.json`,
+  `jsconfig.json` and `.vscode/` files.
+- A changed review report in another feature is a note at close, not a stop. A report
+  whose only change is Windows line endings still counts as accepted.
+- A `seen:` line counts only for an image, PDF or HTML file. Close names new files it
+  left out and files you had already staged.
+- `doctor` fails when `joycraft.yaml` is not valid. On an older major version it
+  checks the files and names `update`. It no longer calls files edited when only
+  their line endings changed.
+- `init` and `update` stop in your home folder, unless Joycraft is installed there.
+- A crafted link in Markdown can no longer run a script in a page Joycraft builds.
+- With `--json`, `init` and `update` print one JSON object for every stop, with
+  `status` and `exitCode`.
+- A new install keeps Joycraft's working files in `joycraft/features`,
+  `joycraft/archive` and `joycraft/context`, not in `docs/`. Install writes
+  these three paths in `joycraft.yaml`, so other tools that read the file find them.
+- Update moves no file. When `joycraft.yaml` has no paths, update writes the
+  folders the project uses now (for a 1.x project, `docs/features`,
+  `docs/archive` and `docs/context`), with a backup. A project with no
+  `joycraft.yaml` and these `docs/` folders keeps them.
+- The update plan offers the move to `joycraft/` as a separate step. It lists the
+  `git mv` commands and the files it rewrites: `joycraft.yaml`, the lines in
+  `AGENTS.md` and `CLAUDE.md` that name the folders, and links in the context
+  pages. After an applied update, the output ends with one question about the
+  move, for the agent to ask word for word. `layout.mjs move --yes` moves;
+  `layout.mjs move --decline` stops the offer. The move refuses while a feature
+  has a spec queue, here or on an unmerged branch. Update does not offer it while this checkout has one. The preview also lists
+  the other files that name the old folders, for example tests and tool
+  settings. The move does not change those files. In the context pages that move,
+  relative links to pages that stay are updated.
+- The move checks everything before it writes. It refuses, and says why, when a
+  destination is taken, a folder on the path is linked or is its own Git
+  repository, a file it must edit is linked or is not UTF-8, or a read-only
+  folder overlaps, or a link such as `AGENTS.md` points into a folder that moves. A
+  failure on the way is undone, and so is a move after which a Context Map link no
+  longer resolves. Paths with backslashes are listed for you, not rewritten.
+- Cleanup has fewer false alarms. A page that a mapped page links to counts as
+  mapped. `missing-path` skips a "do not create" rule and sections headed Proposed,
+  Deferred or Open. Tidy reports a finding in a section headed Proposed, Deferred
+  or Accepted and does not edit it. Tidy shows how many findings it left out, for
+  each check.
+- For scripts that read finding ids: a linked `AGENTS.md` is `entry-file-linked`,
+  and loose 1.x lines are `loose-joycraft-lines`. Both were `managed-block`.
+- `paths.readOnly` in `joycraft.yaml` lists folders that people keep by hand,
+  for example `[Wiki]`. It cannot name `.joycraft-backups`. Joycraft reads and maps their pages. It never edits,
+  moves or deletes them: tidy and cleanup report a stale page there for the
+  owner, `tidy --verify` refuses an edit there, close refuses a staged one and
+  names a queue commit that has one, no Joycraft script writes its output there, age-out and archive
+  links skip them, and the context helper marks their results and writes no
+  report there. `config.mjs --writable <path>` tells an agent if it may edit a page.
+  Links and letter case are followed. A hard link to such a page is not detected.
+- The context skill writes a decision you state at once and says where. Before, it
+  showed a diff and asked first, and a decision was lost when you moved on. Facts from
+  notes and screenshots still wait for your yes.
+- Decision pages show paragraphs, lists, `code` and bold text in a question's
+  context. A page with a long document keeps a link to its questions in view.
+- `wave-ctl verify` runs the project's recorded test command, and stops when there
+  is none. It no longer assumes Vitest.
+- Setup asks once whether the project has a folder of hand-kept docs and records
+  it in `paths.readOnly`. Setup creates `project.md` only when `AGENTS.md` or a
+  read-only page does not already state the project's purpose.
+- To go back, take `paths.readOnly` and any `council:` or `standing:` section out of
+  `joycraft.yaml`, because the 1.14.3 scripts stop on them. They also stop on a `deferred` entry in the
+  `follow-ups.json` of an open feature: close the feature first. With a customized 0.7
+  skill kept by `--keep-custom`, move that skill away first. Then run
+  `npx joycraft@1.14.3 update . --yes`. If you turned on the prompt hook, delete the entry that names `route-hint.mjs`. 1.x receives no more releases.
+  In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
+  `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.
+- To stay on 1.x with no notice, say "Turn off Joycraft update checks". With "Stay on
+  this version", 1.14.3 still names 2.0 in each session.
+
+Only 0.7 needs migration.
+
+## 1.14.3 — Tunable & risk-escalated Antigravity reviewer (`joycraft.yaml` `review:`, `joycraft-reviewer-deep`)
 
 ### Added
 - **Per-repo reviewer configuration (`joycraft.yaml` `review:`).** Projects can set `review.model` (`auto` | `flash` | `inherit` | `pro`, default `auto`), `review.escalateTo` (`inherit` | `pro`, default `inherit`), and `review.highRiskPaths` globs validated by `.joycraft/runtime/config.mjs`.
@@ -15,7 +349,7 @@ claim that a release has shipped.
 
 ---
 
-## Unreleased — Antigravity native wave execution and read-only flash reviewer
+## 1.14.2 — Antigravity native wave execution and read-only flash reviewer
 
 ### Added & Changed
 - **Antigravity wave runtime and skill (`wave-ctl.mjs`, `joycraft-wave`).** Single-session Antigravity features can now run `node .joycraft/runtime/wave-ctl.mjs` (`init`, `verify` with deterministic typecheck/build/test/security/anti-tautology/mutation checks + `--delta`, and `finalize` with `Joycraft-Wave` and `Joycraft-Receipt` git trailers) alongside `joycraft-wave` parallel worker orchestration.
@@ -23,7 +357,7 @@ claim that a release has shipped.
 
 ---
 
-## Unreleased — Antigravity custom subagent write and shell tools
+## 1.14.1 — Antigravity custom subagent write and shell tools
 
 Antigravity custom subagents under `.agents/agents/*.md` default to read-only permissions when the `tools` frontmatter field is omitted, so `joycraft-implementer` and `joycraft-reviewer` installed by `1.14.0` lacked file-write and shell-execution tools and forced the coordinator to redefine them at runtime. `joycraft init`, `joycraft update`, and `payload/scripts/export.mjs` for `antigravity` now emit explicit `tools` (`read_file`, `edit_file`, `write_file`, `run_command`, `send_message`) on agents without a restricted tool list, while keeping `joycraft-look` restricted to `read_file`. Existing installs for other hosts do not change.
 
@@ -51,7 +385,7 @@ Antigravity custom subagents under `.agents/agents/*.md` default to read-only pe
 
 ---
 
-## Unreleased — Harden runtime YAML, redaction, artifact emphasis, and brief parsing
+## By 1.14.0 — Harden runtime YAML, redaction, artifact emphasis, and brief parsing
 
 - `config.mjs`: handle backslash escapes (`\"`) and doubled single quotes (`''`) inside YAML flow lists (`splitFlow`) and comment stripping (`stripComment`), and define map keys with `Object.defineProperty` so `__proto__` keys do not mutate object prototypes.
 - `redact.mjs`: redact `Authorization` headers inside JSON/quoted strings (in addition to raw headers) idempotently.
@@ -60,13 +394,13 @@ Antigravity custom subagents under `.agents/agents/*.md` default to read-only pe
 
 ---
 
-## Unreleased — Antigravity custom subagents
+## 1.13.4 — Antigravity custom subagents
 
 `joycraft init --harness antigravity` previously installed `.agents/skills/` and `.joycraft/`, while exporting the `joycraft-implementer`, `joycraft-reviewer`, and `joycraft-look` custom subagents only for Claude Code under `.claude/agents/`. Antigravity discovers custom subagents under `.agents/agents/`, so Antigravity sessions did not receive Joycraft's built-in implementer, reviewer, or look subagent definitions. `joycraft init`, `joycraft update`, and `payload/scripts/export.mjs` for `antigravity` now also install translated custom subagents into `.agents/agents/joycraft-{implementer,reviewer,look}.md` with Antigravity YAML frontmatter (`subagent: true`, `mainAgent: false`, `read_file` tool mapping, `flash` model mapping for `joycraft-look`, and `.agents/skills/` paths). Existing installs for other hosts do not change.
 
 ---
 
-## Unreleased — Antigravity host support
+## 1.13.2 — Antigravity host support
 
 Running `joycraft init` inside Antigravity previously rejected `--harness antigravity` and fell back to `claude` when no `--harness` flag was passed, installing skills into `.claude/skills/` where Antigravity does not discover them. Joycraft now registers `antigravity` (with alias `agy`) as a first-class host, auto-detects it from `ANTIGRAVITY_*` environment variables, and installs skills into `.agents/skills/` alongside `.joycraft/`. No existing host installs change.
 
@@ -1551,7 +1885,7 @@ replaces the 0.7 skill set.
 
 ---
 
-## Unreleased — Upgrades that just upgrade
+## Before 1.0.0 — Upgrades that just upgrade
 
 `npx joycraft@latest upgrade` used to end with `Joycraft update: conflict.` and
 exit code 2 whenever a file differed from what Joycraft expected, and it did
@@ -1577,7 +1911,7 @@ reports exit 0. It never loses an edit.
   update needs your review.`, instead of a bare status word. "Preserved
   customizations" is now "Kept your versions".
 
-## Unreleased — Interactive checkpoints
+## Before 1.0.0 — Interactive checkpoints
 
 Gate questions can now be answered on one web page instead of one chat prompt
 at a time. A gate skill renders
@@ -1604,7 +1938,7 @@ Claude reads the answers back with the artifact data tool before stamping.
   the checkpoint is the capture surface for two or more questions, and the
   AskUserQuestion tool remains the surface for one question and the re-prompt.
 
-## Unreleased — Fable-native SDLC harness
+## Before 1.0.0 — Fable-native SDLC harness
 
 Joycraft now steers Claude Fable 5.1 through one model-profile reference doc,
 `docs/templates/reference/model-profile-claude-fable-5-1.md`. It carries the
@@ -1638,7 +1972,7 @@ block name instead of copying their prose.
   installed model profile contradicts, as advisory RETIRE or PROBATION rows.
   `/joycraft-tune`'s roadmap tells users with a pre-Fable memory file to run it.
 
-## Unreleased — Recover publication verification
+## Before 1.0.0 — Recover publication verification
 
 A successful npm publication no longer fails verification after one stale `latest`
 lookup. The workflow polls registry metadata within a five-minute deadline and
@@ -1646,7 +1980,7 @@ reports the expected and observed state. It still stops on conflicting package
 identity or a newer release. Retrying a failed publish job reuses the retained
 tarball and a validated compatibility report from the successful producer attempt.
 
-## Unreleased — Restore automatic releases
+## Before 1.0.0 — Restore automatic releases
 
 - Fix release upgrade verification for 0.7.13, whose init command predates the non-interactive flag.
 
@@ -1655,7 +1989,7 @@ release PR and separate promotion-token requirement have been removed. CI still
 verifies the exact retained package with fresh install/update checks and the full
 required compatibility matrix before publishing it to `latest` through OIDC.
 
-## Unreleased — Reliable updates
+## Before 1.0.0 — Reliable updates
 
 Windows installs and updates now flush transaction files through writable handles. Compatibility failures retain the CLI diagnostic, and all platform lanes finish even when another lane fails.
 
@@ -1695,7 +2029,7 @@ See [Installing and updating](docs/guides/upgrading.md) and [Releasing](docs/gui
 
 ---
 
-## Unreleased — omp Support
+## Before 1.0.0 — omp Support
 
 Joycraft installed to four harnesses: Claude Code, Codex, Pi, and GitHub
 Copilot. A developer working in omp got nothing from `npx joycraft init`. omp

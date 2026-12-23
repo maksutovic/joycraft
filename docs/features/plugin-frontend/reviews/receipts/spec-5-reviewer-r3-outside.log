@@ -1,0 +1,15 @@
+ok   the asked brief is first 
+press o-file ok
+press tab-councils ok
+press tab-questions ok
+ok   it stays after a tab change 
+ok   with the pick and the note
+ok   a second question of the agent comes first 
+ok   a wrong folder is named, the begun brief stays 
+ok   with the pick and the note
+ok   back in the project 
+press answer ok
+press tab-councils ok
+press tab-questions ok
+ok   one message
+joycraft-evidence: {"wallMs":29915,"load":[566.2060546875,721.08251953125],"cores":14,"loaded":true,"argv":["/private/tmp/claude-501/s/513536523511/scratchpad/r5c/run.sh","/Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop","/private/tmp/claude-501/s/513536523511/scratchpad/r5c/p1","steps-outside.mjs"],"exitCode":0,"timedOut":false,"revision":"10dc0eb124a537c99175735d06751434c17dbe3d","dirty":true}

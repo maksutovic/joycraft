@@ -1,0 +1,39 @@
+Testing the mod in /Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/claude
+
+hooks/panel.test.tsx:
+(pass) a waiting call gets the result, each answer saves at once, no words leak: desktop [816.69ms]
+(pass) without a waiting call the last answer starts a turn: desktop [380.91ms]
+(pass) a waiting call gets the result, each answer saves at once, no words leak: terminal [761.94ms]
+(pass) without a waiting call the last answer starts a turn: terminal [282.00ms]
+(pass) when the person stopped the turn that waited, the last answer starts a new one [290.92ms]
+(pass) Later keeps the saved answer and says what is still open [224.17ms]
+(pass) Back changes an answer that this panel saved, and says so to the brief [57.54ms]
+(pass) a brief that changed under the panel saves nothing, shows it again and keeps the pick [137.22ms]
+(pass) answers that this panel saved are not forgotten when the brief changes [217.60ms]
+(pass) a save that cannot run says so, and the button comes back [294.96ms]
+(pass) while an answer saves nothing closes, and a new question waits its turn [509.91ms]
+(pass) a second question for the same brief keeps the pick and the note [304.20ms]
+(pass) two calls that wait each get their own result [405.50ms]
+(pass) many options and color codes in the text still draw [106.58ms]
+(pass) Later tells the agent once [227.81ms]
+(pass) a brief outside the features folder stays when the panel opens again [332.28ms]
+(pass) a brief that cannot be read is named [104.07ms]
+(pass) a save that fails keeps the question, the words and the button [80.45ms]
+(pass) Start sends one message with the command and the person's words [236.84ms]
+(pass) says so when there is nothing waits [368.80ms]
+(pass) says so when there is no council [46.35ms]
+(pass) says so when there is no Joycraft [320.16ms]
+(pass) says so when there is an old Joycraft [136.65ms]
+(pass) /joycraft with a folder shows the project in it [48.99ms]
+(pass) /council starts a saved council with the person's words, without the panel [407.46ms]
+(pass) /council with a name that is not saved starts nothing and keeps the words [152.47ms]
+(pass) a saved tournament says how it ends [308.19ms]
+(pass) the map shows what agents read and when, and one page: desktop [34.03ms]
+(pass) the map shows what agents read and when, and one page: terminal [135.74ms]
+(pass) words about a page go to the agent, and the panel writes nothing [159.03ms]
+(pass) a project with no map says what to ask for [32.58ms]
+
+ 31 pass
+ 0 fail
+Ran 31 tests across 1 file. [8.21s]
+joycraft-evidence: {"wallMs":8892,"load":[376.0009765625,387.69189453125],"cores":14,"loaded":true,"argv":["claude","plugin","test","plugins/claude"],"exitCode":0,"timedOut":false,"revision":"f9d9a4684b97aa547d97639fca90b4b9aff3ba68","dirty":true}

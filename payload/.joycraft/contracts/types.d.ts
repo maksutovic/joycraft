@@ -42,6 +42,8 @@ export interface Criterion {
   id: string;
   requirement: { path: string; anchor: string };
   requiredKinds: EvidenceKind[];
+  /** Optional positive minimum for the live path in one runtime observation. */
+  minExecutions?: number;
 }
 export interface VerificationInput {
   path: string;
@@ -59,6 +61,8 @@ export interface QueueSpec {
   mode: 'batch' | 'checkpoint' | 'isolated';
   /** Concurrent mutable work requires a linked worker worktree; absent means legacy serial. */
   execution?: { parallel: boolean };
+  /** The tools, MCP servers and variables this spec needs, by their names in the preflight page; [] for none, absent when unknown. */
+  tools?: string[];
   verification: {
     inputs: VerificationInput[];
     criteria: Criterion[];
@@ -106,6 +110,8 @@ export interface Observation {
   method: 'test' | 'command' | 'browser' | 'manual' | 'source';
   result: Result;
   actual: string;
+  /** Successful exercises of the named capability, excluding fallbacks and skips. */
+  executions?: number;
   receipts: Receipt[];
   /** Set only on an UNVERIFIED observation whose recorded tool did not work during the run. */
   cause?: 'tool-break';

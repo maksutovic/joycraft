@@ -1,0 +1,814 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "40fbe6ba72c226807a4afd2c911f15387f88b9ab",
+    "queuePath": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+    "specId": 3,
+    "specPath": "docs/features/joycraft-2/specs/03-proof.md",
+    "criteria": [
+      {
+        "id": "select",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/03-proof.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "prove",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/03-proof.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "connect",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/03-proof.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "measure",
+        "requirement": {
+          "path": "docs/features/joycraft-2/specs/03-proof.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "CHANGELOG.md",
+        "kind": "code",
+        "sha256": "7ae46921eca206c93f1fc1ef21ace23a900077014696c2b08d197b19ecf5a599",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/joycraft-2/brief.md",
+        "kind": "requirement",
+        "sha256": "84dfd4e5ccb35dbcd6787ff1b97f60ff680811aae3be9080c51745894b675351",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "d94238fbb3be0cea8e22328237014b3b4577a75f90172a9714fc6f6d987e606f",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/joycraft-2/specs/03-proof.md",
+        "kind": "requirement",
+        "sha256": "609c0f3b3e928d300d50ff4d53c085425df7c66a3898cbfeb088a43919872d27",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.agents/skills/joycraft-decompose/SKILL.md",
+        "kind": "code",
+        "sha256": "c7c332601af982ce7e5f493abb36d5881245bfa0589b92cf73d587f975fc3fbb",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/contracts/types.d.ts",
+        "kind": "code",
+        "sha256": "95341904086c2c988cfcf85630c7fca0165cd46f14755f3fb07bf013f8d105e1",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/completion.md",
+        "kind": "code",
+        "sha256": "eb35f147a19c4fa99d86ce61ed2a81532ea0153b98f33a01d5fd9dfe831d26e9",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/completion.mjs",
+        "kind": "code",
+        "sha256": "ea92554a87e3bc8a47a6d0b616c95a20ee7ed8fdddb5aa367b2055d7833c3ed4",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/dispatch-start.mjs",
+        "kind": "code",
+        "sha256": "da9873cc2816dcc95602864c17597eb95775c801bf544525978a58216cac444b",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/evidence.mjs",
+        "kind": "code",
+        "sha256": "68ac04ae532b6363da540ad515828d06c26b8aa0d37e08d599c27ab5b60c8d04",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/identity.mjs",
+        "kind": "code",
+        "sha256": "b3987200dbda1e88b57b84f3b9d4d8a2faf9d80599620aed17db727f0d574835",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/proof.mjs",
+        "kind": "code",
+        "sha256": "977392bfce3ea8568d3f800eb723de6ae32de8e0f8d9356f3bc5a2b5744a38d3",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/templates/spec.md",
+        "kind": "code",
+        "sha256": "de4b47c7b8d5e3070a1d4baec1bccfef08590883e49248bb19219ea7ca172b4f",
+        "normalization": "none"
+      },
+      {
+        "path": "README.md",
+        "kind": "code",
+        "sha256": "eb431c72646b5a3f54b0e3af4e093a035da03b8865f7065624e6a0cce4a6d622",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/payload-guard.test.ts",
+        "kind": "check",
+        "sha256": "ce946f413bae5831664c7074f4e710d7975e54763758a61ff8b0b39ab62de8bc",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/public-docs.test.ts",
+        "kind": "check",
+        "sha256": "a203e737e2aebe2bf56c39f46d8674f2faf44a00101511f3f979b4a1fc6b894a",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-dispatch-commands.test.ts",
+        "kind": "check",
+        "sha256": "ad9651d766b9ebc9a35043303938e795ec82113def05e5948f2bd07e192e2da3",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-evidence-receipt.test.ts",
+        "kind": "check",
+        "sha256": "77c46c0ecbf90181eef7c6d10e3c241419a028b3a0e05781ed5ff0b448d510fd",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-proof.test.ts",
+        "kind": "check",
+        "sha256": "9026eb82a956028f1024096588d5156ed1532b5d215c528537109a117b0785fc",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-report-gate.test.ts",
+        "kind": "check",
+        "sha256": "c82b19620c066eb41a91b66d7f84e6ad64a85313694e9bac825c4bc6c43fde6c",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-spec-tier.test.ts",
+        "kind": "check",
+        "sha256": "14f51a4132037259d8c94a242e4f6ac856d26f6bc5095d08c96aab389ef9a2ad",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/text-worker-commands.test.ts",
+        "kind": "check",
+        "sha256": "cf2af1c13be4b062d7fe7fe91770c32c25fd303b841a54375dce271219aa02ac",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          3
+        ]
+      },
+      "governing": []
+    },
+    "identity": "66a03ecf094cd5d4c9014ac5f1c2a09d9794e2c5b6e39d9081ac542722714171"
+  },
+  "implementerSessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+  "implementerActor": {
+    "host": "codex",
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397"
+  },
+  "reviewer": {
+    "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+    "actor": {
+      "host": "codex",
+      "sessionId": "01a28f84-4167-73c2-a0c4-493573293397",
+      "agentId": "01a2920c-ad6d-7012-a13f-5c7b1c10952c"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "focused",
+      "subjectIdentity": "66a03ecf094cd5d4c9014ac5f1c2a09d9794e2c5b6e39d9081ac542722714171",
+      "criteria": [
+        "select",
+        "prove",
+        "connect",
+        "measure"
+      ],
+      "representativeInput": "The eight check inputs in the captured subject. Lean 4.37.1 was installed.",
+      "expected": "Every focused file passes, including the live proof checks.",
+      "limits": [
+        "The coordinator owns the project gate. The focused run used a single worker and no persistent test cache."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "All eight files passed with no skips. Both live proof cases and the strict scope check ran. The missing-tool case prevented the bridge from starting. Report checks covered offline counts and inconsistent captures.",
+          "command": {
+            "argv": [
+              "pnpm",
+              "--silent",
+              "run",
+              "test",
+              "tests/runtime-proof.test.ts",
+              "tests/runtime-report-gate.test.ts",
+              "tests/runtime-evidence-receipt.test.ts",
+              "tests/runtime-dispatch-commands.test.ts",
+              "tests/payload-guard.test.ts",
+              "tests/text-worker-commands.test.ts",
+              "tests/text-spec-tier.test.ts",
+              "tests/public-docs.test.ts",
+              "--no-cache",
+              "--reporter=tap",
+              "--maxWorkers=1",
+              "--minWorkers=1"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "40fbe6ba72c226807a4afd2c911f15387f88b9ab",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T060414579Z-58564-1.log",
+              "sha256": "0394654053f53a85eac9bc9783bf3ca9f5f2a3f69a77096cf75b8861f5570856"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "selection",
+      "subjectIdentity": "66a03ecf094cd5d4c9014ac5f1c2a09d9794e2c5b6e39d9081ac542722714171",
+      "criteria": [
+        "select"
+      ],
+      "representativeInput": "An ordinary criterion and a selected growth invariant in a fresh Codex install. Start each role and follow its startup command.",
+      "expected": "Only the selected invariant gives both workers a runnable proof command. Review requires the reviewer’s own captures.",
+      "limits": [
+        "The planner guidance is a written instruction. I tested the command and dispatch behavior on a synthetic queue."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Both ordinary starts omitted commands.proofs. Both selected starts supplied it. Running each command completed both checks. The reviewer report refused implementer evidence with exit 2 and accepted the reviewer pair with exit 0.",
+          "command": {
+            "argv": [
+              "node",
+              ".joycraft/local/verify-proof-01a2920c/check.mjs",
+              "startup"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "40fbe6ba72c226807a4afd2c911f15387f88b9ab",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-startup-retry.log",
+              "sha256": "5c1fa6c13040ceacb4ad3733a598cfadabe670daae3844dd1328f6a33e33aad3"
+            }
+          ]
+        },
+        {
+          "kind": "structural",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The CLI gives the theorem, statement, file roles, bridge argv, measurement format and repair instructions. It distinguishes a model theorem from the tested application inputs.",
+          "command": {
+            "argv": [
+              "node",
+              "payload/.joycraft/runtime/proof.mjs",
+              "--help"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "40fbe6ba72c226807a4afd2c911f15387f88b9ab",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-help.log",
+              "sha256": "e89009828282910a9bf9a6fec29dbde2dae13ca7c38ba3017c1e1ca590301bb3"
+            }
+          ]
+        },
+        {
+          "kind": "structural",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The payload pin matched the files installed in the example.",
+          "command": {
+            "argv": [
+              "node",
+              "scripts/pin-payload.mjs",
+              "--check"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "40fbe6ba72c226807a4afd2c911f15387f88b9ab",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-pin.log",
+              "sha256": "f60c21274608f03cde8148b64aefcc0daae9aaf21a409e449e048e7c1cd90365"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "growth",
+      "subjectIdentity": "66a03ecf094cd5d4c9014ac5f1c2a09d9794e2c5b6e39d9081ac542722714171",
+      "criteria": [
+        "prove",
+        "connect"
+      ],
+      "representativeInput": "A Lean theorem that every natural number increases under grow, with a separate JavaScript test for 0, 1 and 17. Try missing and defective declarations, break the application, then repair both.",
+      "expected": "Reject an invalid proof or missing live exercise. Give useful feedback. A fresh run after repair should check both sides.",
+      "limits": [
+        "The model uses natural numbers. The application uses small exact JavaScript integers. This check cannot establish behavior near the limit of safe integer precision."
+      ],
+      "observations": [
+        {
+          "kind": "structural",
+          "method": "source",
+          "result": "PASS",
+          "actual": "The example compares the installed runtime with the reviewed source, pins the growth proposition and counts successful assertions after calling the application.",
+          "command": {
+            "argv": [
+              "cat",
+              ".joycraft/local/verify-proof-01a2920c/check.mjs"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "40fbe6ba72c226807a4afd2c911f15387f88b9ab",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-example.log",
+              "sha256": "3143d5b76f6b8cb56744154e14e3818761ec62a9e7c4e7008d161a5f35aa3eaa"
+            }
+          ]
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Lean 4.37.1 refused the missing theorem, a proof of True, sorry, a custom axiom and a type error. The proof passed while an identity implementation failed at zero. Omitting the measurement returned UNVERIFIED. A fresh attempt with the corrected implementation measured three calls and passed check-report.",
+          "command": {
+            "argv": [
+              "node",
+              ".joycraft/local/verify-proof-01a2920c/check.mjs",
+              "repair"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "40fbe6ba72c226807a4afd2c911f15387f88b9ab",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-repair-retry.log",
+              "sha256": "f98ae1cf2e4ef3a97988225a678f8fcc9b42023060be5632ccc38a2e773d9f27"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paired-evidence",
+      "subjectIdentity": "66a03ecf094cd5d4c9014ac5f1c2a09d9794e2c5b6e39d9081ac542722714171",
+      "criteria": [
+        "connect"
+      ],
+      "representativeInput": "Submit two independent attempts, missing halves, a changed command, an inflated count and changed bytes for each of the three application inputs.",
+      "expected": "Require a model check and a measured bridge from the same attempt against the declared inputs.",
+      "limits": [
+        "The check validates the captured evidence. The reviewer still has to inspect the bridge and its assumptions."
+      ],
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Splitting duplicates across two flows, mixing attempts within one flow, omitting either observation, misreporting argv or count and changing any of the model, application or test each returned exit 2. The matched pair passed in reverse order and the second pair passed after restoring the inputs.",
+          "command": {
+            "argv": [
+              "node",
+              ".joycraft/local/verify-proof-01a2920c/check.mjs",
+              "pairs"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "40fbe6ba72c226807a4afd2c911f15387f88b9ab",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-pairs-retry.log",
+              "sha256": "d3412f14b15644d2719d5754b8291a5839496105ac2e4f1f3701ca11ee32259e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "measurement",
+      "subjectIdentity": "66a03ecf094cd5d4c9014ac5f1c2a09d9794e2c5b6e39d9081ac542722714171",
+      "criteria": [
+        "measure"
+      ],
+      "representativeInput": "Run a counted and an uncounted criterion, then challenge the real parser and report checker with conflicting counters and joined receipts.",
+      "expected": "Require one measurement for the counted path that matches the claim, preserving uncounted checks.",
+      "limits": [
+        "The producer must emit an honest count. I inspected the loop that increments after successful calls."
+      ],
+      "observations": [
+        {
+          "kind": "structural",
+          "method": "source",
+          "result": "PASS",
+          "actual": "The additional cases use the same setup and send function as the growth fixture with a separate measured criterion and a control without a minimum.",
+          "command": {
+            "argv": [
+              "tail",
+              "-n",
+              "+54",
+              ".joycraft/local/verify-proof-01a2920c/live.mjs"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "40fbe6ba72c226807a4afd2c911f15387f88b9ab",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-live-source.log",
+              "sha256": "2ca52ca9c5ce007def99c8036d3c732251110f0153b46c4f59567a9e0b8603e5"
+            }
+          ]
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Without proof selection, the uncounted control passed. Missing, offline-only, conflicting and overstated measurements returned exit 2. Three reported successful calls matched the captured result and passed.",
+          "command": {
+            "argv": [
+              "node",
+              ".joycraft/local/verify-proof-01a2920c/live.mjs"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "40fbe6ba72c226807a4afd2c911f15387f88b9ab",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-live-retry.log",
+              "sha256": "e3665a3fbdf3be517cdb2092946be8cf1a9ec370297c92f4cb881534eea610c9"
+            }
+          ]
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The proof runner refused repeated execution fields, repeated IDs, escaped duplicate keys and two conflicting lines. With fresh receipt digests, check-report also rejected repeated counts, escaped duplicate IDs, joined logs and duplicate exit status. The original capture passed.",
+          "command": {
+            "argv": [
+              "node",
+              ".joycraft/local/verify-proof-01a2920c/check.mjs",
+              "counts"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "40fbe6ba72c226807a4afd2c911f15387f88b9ab",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-counts-retry.log",
+              "sha256": "d0b1b103d8acdb4081d7078452e4f6bffc0a8526c9aa4562f5820aebd768face"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-faults",
+      "subjectIdentity": "66a03ecf094cd5d4c9014ac5f1c2a09d9794e2c5b6e39d9081ac542722714171",
+      "criteria": [
+        "connect",
+        "measure"
+      ],
+      "representativeInput": "In a scratch copy, remove the pair guard and the repeated key guard. Re-pin that copy and run the two affected tests unchanged.",
+      "expected": "Each test must fail at the assertion restored by the repair.",
+      "limits": [
+        "The unfiltered red receipt is local because its stack includes machine paths. The attached index checks the source changes, test bytes, failure locations, exit code and digest."
+      ],
+      "observations": [
+        {
+          "kind": "structural",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The scratch run exited 1 without timing out. The split pair passed unexpectedly at runtime-proof.test.ts line 139 and the conflicting execution fields passed unexpectedly at runtime-report-gate.test.ts line 214. Both tests failed on those outcomes.",
+          "command": {
+            "argv": [
+              "node",
+              "-e",
+              "\nconst fs=require(\"node:fs\"), assert=require(\"node:assert/strict\"), hash=bytes=>require(\"node:crypto\").createHash(\"sha256\").update(bytes).digest(\"hex\"), read=path=>fs.readFileSync(path,\"utf8\");\nconst base=\".joycraft/local/verify-proof-01a2920c/\",scratch=base+\"fault/\";\nconst faults=[[\"completion\",\"|| !flow.observations.some(item => item?.kind\"],[\"evidence\",\"if (scopes.at(-1).has(key)) return false;\"]];\nfor(const [stem,guard] of faults){\n const name=\"payload/.joycraft/runtime/\"+stem+\".mjs\",before=read(name),after=read(scratch+name);\n assert.equal(before.split(guard).length,2);assert.equal(after,before.split(\"\\n\").filter(line=>!line.includes(guard)).join(\"\\n\"));\n console.log(name,\"removed\",before.split(\"\\n\").find(line=>line.includes(guard)).trim());\n}\nfor(const test of [\"tests/runtime-proof.test.ts\",\"tests/runtime-report-gate.test.ts\"]){assert.equal(read(test),read(scratch+test));console.log(\"unchanged\",test,hash(read(test)))}\nconst path=base+\"fault-retry.log\",body=read(path),footer=JSON.parse(body.trimEnd().split(\"\\n\").at(-1).slice(\"joycraft-evidence: \".length));\nassert.equal(footer.exitCode,1);assert.equal(footer.timedOut,false);\nfor(const text of [\"tests/runtime-proof.test.ts:139:87\",\"tests/runtime-report-gate.test.ts:214:46\",\"expected +0 not to be +0\"]){assert.ok(body.includes(text));console.log(\"Failure\",text)}\nconsole.log(JSON.stringify({path,sha256:hash(body),footer}));"
+            ],
+            "exitCode": 0
+          },
+          "revision": {
+            "commit": "40fbe6ba72c226807a4afd2c911f15387f88b9ab",
+            "dirty": true
+          },
+          "receipts": [
+            {
+              "path": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-fault-index.log",
+              "sha256": "c63947f0a2b3547040ba34e65b2553039bcd2b633fa8e06808403576cf972c5b"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "startup-doc",
+      "at": "README.md:389",
+      "summary": "The corrected reference to commands.proofs agrees with worker startup, the planner, template and runtime help.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "class-one-proof",
+      "at": "tests/runtime-proof.test.ts:139",
+      "summary": "The class 1 repair adds distinct split and mixed attempt cases required by connect. The feature path in the test belongs to a generated fixture.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "class-one-counts",
+      "at": "tests/runtime-report-gate.test.ts:207",
+      "summary": "The class 1 repair adds conflicting count and capture cases required by measure. The test creates its own queue.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "fixture-setup",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a2920c-example.log",
+      "summary": "Early probe setup used a relative worker root and an offline substitution that changed the diagnostic instead of the ID. I corrected these fixture errors and exposed the existing test runner to the scratch copy. The reviewed source stayed fixed.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-1",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-fault-20261220T055546899Z-26942-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-2",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-focused-20261220T055546899Z-26942-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-3",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-markers-20261220T055546899Z-26942-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-4",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-ownership-20261220T055546899Z-26942-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-5",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-pin-20261220T055546899Z-26942-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-6",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-reading-20261220T055546899Z-26942-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-7",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-1-reviewer-upgrade-20261220T055546899Z-26942-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-8",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-closure-20261220T055556005Z-27392-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-9",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-control-20261220T055556005Z-27392-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-10",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-delivery-20261220T055556005Z-27392-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-11",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-fault-assertions-20261220T055556005Z-27392-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-12",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-20261220T055556005Z-27392-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-13",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-focused-retry-20261220T055556005Z-27392-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-14",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-guidance-20261220T055556005Z-27392-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-15",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-joined-20261220T055556005Z-27392-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-16",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-multi-20261220T055556005Z-27392-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-17",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-2-reviewer-pin-20261220T055556005Z-27392-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-18",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-counts.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-19",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-dispatch.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-20",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-fault-index.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-21",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-fixture.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-22",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-pair.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-23",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-01a29205-repair-again.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-24",
+      "at": "docs/features/joycraft-2/reviews/receipts/spec-3-reviewer-focused-20261220T055617372Z-32708-1.log",
+      "summary": "Output from an earlier review retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-25",
+      "at": "docs/features/joycraft-2/specs/.joycraft-spec-queue.json",
+      "summary": "The startup snapshot includes this queue through its normalized selection.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-26",
+      "at": "docs/features/joycraft-2/specs/review-1-r4.report.json",
+      "summary": "An earlier review report retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-27",
+      "at": "docs/features/joycraft-2/specs/review-2-r4.report.json",
+      "summary": "An earlier review report retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-28",
+      "at": "docs/features/joycraft-2/specs/review-3.report.json",
+      "summary": "An earlier review report retained for audit.",
+      "class": "note",
+      "origin": "new"
+    },
+    {
+      "id": "scope-29",
+      "at": "payload/PIN",
+      "summary": "Generated manifest verified with the pin check.",
+      "class": "note",
+      "origin": "new"
+    }
+  ],
+  "unresolved": [],
+  "createdAt": "2026-12-20T06:08:53.333Z"
+}

@@ -65,23 +65,15 @@ describe('tidy runs the promises page', () => {
     expect(existsSync(join(root, 'example-ran.txt'))).toBe(false);
   });
 
-  it('[AC:spec-1-3] missing tool is skipped, and so is a command past its timeout', () => {
-    const root = project(['| Lint is clean | `definitely-not-a-tool-xyz --check` | Style |']);
-    const out = tidy(root);
-    expect(promises(out.findings)).toEqual([]);
-    const skipped = promises(out.skipped);
-    expect(skipped).toHaveLength(1);
-    expect(JSON.stringify(skipped[0])).toContain('Lint is clean');
-
-    const slow = project(['| It answers | `sleep 5` | Users wait |']);
+  it('[AC:spec-1-3] a promise whose tool is missing or that runs past its timeout is broken, not skipped', () => {
+    const root = project(['| Lint is clean | `definitely-not-a-tool-xyz --check` | Style |', '| It answers | `sleep 90` | Users wait |', '| Slow today | `false` | Known problem until 2999-01-01: "later" |']);
     const started = Date.now();
-    const report = tidyReport({ root: slow, promiseTimeout: 1 });
-    expect(Date.now() - started).toBeLessThan(4500);
-    expect(promises(report.findings)).toEqual([]);
-    expect(promises(report.skipped)).toHaveLength(1);
-    expect(JSON.stringify(promises(report.skipped)[0])).toContain('It answers');
-    expect(promises(report.skipped)[0].reason).toMatch(/timed out after 1s/);
-  }, 20000);
+    const report = tidyReport({ root, promiseTimeout: 1 });
+    expect(Date.now() - started).toBeLessThan(60_000);
+    expect(promises(report.findings).map(item => item.detail)).toEqual([
+      'Promise broke: Lint is clean (Command not found: definitely-not-a-tool-xyz --check)', 'Promise broke: It answers (Timed out after 1s; a check that needs longer: raise standing.timeout in joycraft.yaml)']);
+    expect(promises(report.skipped)).toEqual([]);
+  }, 90_000);
 
   it('[AC:spec-1-4] a promise runs from the project root', () => {
     const root = project(['| The flag is set | `grep -q yes data/flag.txt` | Root-relative |']);
@@ -104,7 +96,7 @@ describe('tidy runs the promises page', () => {
     const withHistory = node(root, ['tidy']).stdout;
     expect(withHistory).not.toContain('promise');
     expect(before).not.toContain('promise');
-    expect(Object.keys(JSON.parse(before))).toEqual(['base', 'head', 'approximate', 'findings', 'more', 'standing', 'skipped']);
+    expect(Object.keys(JSON.parse(before))).toEqual(['base', 'head', 'approximate', 'findings', 'more', 'moreByCheck', 'standing', 'skipped']);
     // The same project with the page does change: the check reads only that page.
     put(root, PAGE, page(['| Never | `exit 1` | x |']));
     git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'page');
