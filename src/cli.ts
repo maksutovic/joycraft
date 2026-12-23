@@ -7,7 +7,8 @@ import { createInterface } from 'node:readline/promises';
 import { applyInstall, CHANGED, checkWiring, doctor, formatManagedBlock, formatPlan, formatWiring, forTarget, heldStop, INTERRUPTED, interrupted, MANIFEST_PATH, oldFileLines, planManagedBlock, WIRING_SENTENCE, planInstall, planStop, readManifest, recordedHosts, recoverInstall, samePlan, staleRecord, type Plan, type PlanStop, type UserWrite } from './install-v1.js';
 import { detectLegacy, formatLegacyPlan, legacyStop, migrateLegacy, planLegacy, recoverLegacy, recoveryPaths } from './legacy-07.js';
 import { GUARD_FLAG_HINT, guardQuestion, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
-import { detectHost, HOST_LABELS, HOSTS, parseHosts, type Host } from './payload.js';
+import { betaProjects, formatLeave, formatReport, formatStatus, leaveBeta, newer, newestFor, npmTags, planLeave, trackBeta } from './beta.js';
+import { cliName, detectHost, HOST_LABELS, HOSTS, isBeta, parseHosts, type Host } from './payload.js';
 import { openQueueLines, openQueues } from './open-queues.js';
 import { askMove, checkConfig, formatPaths, moveOffer, neverHadJoycraft, planPaths, quoted, runtimeCommand, type PathsPlan } from './layout.js';
 
@@ -27,6 +28,7 @@ interface InstallOptions {
   legacyGuard?: string;
   removeHosts?: boolean;
   promptHook?: boolean;
+  back?: boolean;
 }
 
 const interactive = () => Boolean(process.stdin.isTTY && process.stdout.isTTY);
@@ -34,7 +36,7 @@ const interactive = () => Boolean(process.stdin.isTTY && process.stdout.isTTY);
 const interactiveConsent = (opts: InstallOptions) => !opts.yes && !opts.json && interactive();
 
 /** The way back from 2.x: the last 1.x release updates the install back to itself. */
-const backTo1x = (dir: string): string => `npx joycraft@1.14.3 update ${quoted(dir)} --yes (in a project whose package.json sets devEngines.packageManager, use pnpm dlx joycraft@1.14.3 update ${quoted(dir)} --yes). First take \`paths.readOnly\` and any \`council:\` section out of joycraft.yaml, because its scripts stop on them. Finish and archive each open feature with a \`deferred\` entry in its follow-ups.json, because they stop on that too. Move a 0.7 skill you kept with --keep-custom out of the project, because the update stops on it.`;
+const backTo1x = (dir: string): string => `npx joycraft@1.14.3 update ${quoted(dir)} --yes (in a project whose package.json sets devEngines.packageManager, use pnpm dlx joycraft@1.14.3 update ${quoted(dir)} --yes). First take \`paths.readOnly\` and any \`council:\` or \`standing:\` section out of joycraft.yaml, because its scripts stop on them. Finish and archive each open feature with a \`deferred\` entry in its follow-ups.json, because they stop on that too. Move a 0.7 skill you kept with --keep-custom out of the project, because the update stops on it.`;
 
 /** What a project from the previous major version loses or must decide. Shown before a major update. */
 const majorChanges = (dir: string): string[] => [
@@ -43,16 +45,8 @@ const majorChanges = (dir: string): string[] => [
   'Antigravity no longer prefers `joycraft-wave` by default; `joycraft-wave` now installs only for Antigravity.',
   'New projects keep Joycraft\'s work in joycraft/, not docs/. Yours stays where it is: joycraft.yaml records the folders you use now, and nothing moves without your yes.',
   'Update and doctor refuse install paths that pass through a symbolic link (for example a linked .claude or .agents folder).',
-  `To go back: ${backTo1x(dir)}.`,
+  isBeta(pkg.version) ? `To go back, run \`npx joycraft@beta beta leave ${quoted(dir)}\`.` : `To go back: ${backTo1x(dir)}.`,
 ];
-
-/** True when Joycraft version `a` is newer than `b`. A release is newer than its own prereleases. */
-function newer(a: string, b: string): boolean {
-  const [x, y] = [a, b].map((version) => { const [core, pre] = version.split(/-(.*)/); return { core: core.split('.').map(Number), pre }; });
-  for (let i = 0; i < 3; i += 1) if (x.core[i] !== y.core[i]) return x.core[i] > y.core[i];
-  if (!x.pre || !y.pre) return !x.pre && Boolean(y.pre);
-  return x.pre.localeCompare(y.pre, 'en', { numeric: true }) > 0;
-}
 
 async function ask(question: string): Promise<string> {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -161,8 +155,9 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
 
   // A project with an install record is updated, also when it still holds 0.7 skills its owner kept.
   const installed = readManifest(root);
-  if (installed && newer(String(installed.joycraft), pkg.version)) {
-    stop(opts, 'newer', `This project runs Joycraft ${installed.joycraft}, and this command is the older Joycraft ${pkg.version}. Nothing changed. Run: npx joycraft@latest update ${quoted(dir)}`);
+  if (installed && !opts.back && newer(String(installed.joycraft), pkg.version)) {
+    const next = isBeta(installed.joycraft) ? `Run: npx joycraft@beta update ${quoted(dir)}. To go back to an older version, run: npx joycraft@beta beta leave ${quoted(dir)}` : `Run: npx joycraft@latest update ${quoted(dir)}`;
+    stop(opts, 'newer', `This project runs Joycraft ${installed.joycraft}, and this command is the older Joycraft ${pkg.version}. Nothing changed. ${next}`);
     return;
   }
   // Here the prompt hook would run in every project of this user.
@@ -172,7 +167,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   }
   const legacy = installed ? null : detectLegacy(root);
   if (legacy) {
-    if (opts.promptHook) { stop(opts, 'usage', `--prompt-hook does not go with a migration. Migrate first, then run: npx joycraft@latest update ${quoted(dir)} --prompt-hook`); return; }
+    if (opts.promptHook) { stop(opts, 'usage', `--prompt-hook does not go with a migration. Migrate first, then run: npx ${cliName()} update ${quoted(dir)} --prompt-hook`); return; }
     const hosts = opts.harness ? parseHosts(opts.harness) : legacy.hosts;
     const look = async () => {
       const config = await checkConfig(root);
@@ -210,6 +205,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     const now = await look();
     if (now.config.error || JSON.stringify(now.detail) !== JSON.stringify(detail)) throw new Error(CHANGED);
     const result = migrateLegacy(now.plan, { keep, guardAnswer });
+    trackBeta(root);
     const wiring = await checkWiring(root);
     out(opts.json, { status: 'migrated', exitCode: 0, ...result, hooks: plan.install.hooks, wiring }, [
       `Migrated to Joycraft ${plan.install.to.joycraft}. ${result.archived.length} 0.7 file(s) archived in ${result.backup}/.`,
@@ -223,7 +219,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   }
 
   if (mode === 'update' && !installed) {
-    stop(opts, 'not-installed', `Joycraft is not installed here. Install it with: npx joycraft@latest init${dir === '.' ? '' : ` ${quoted(dir)}`}`);
+    stop(opts, 'not-installed', `Joycraft is not installed here. Install it with: npx ${cliName()} init${dir === '.' ? '' : ` ${quoted(dir)}`}`);
     return;
   }
   const hosts = await chooseHosts(root, opts);
@@ -316,6 +312,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     if (now.text !== seen.text || !samePlan(now.plan, plan)) throw new Error(CHANGED);
     const { block } = now;
     const result = applyInstall(now.plan, { files: now.files });
+    trackBeta(root);
     const managedBlock = block && { ...block.result, ...(block.result.updated ? { backup: result.backup } : {}) };
     return { result, managedBlock };
   };
@@ -348,6 +345,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     ...oldFileLines(plan),
     ...hookLines(plan),
     ...pathsDone(pathsWrite),
+    ...(isBeta(plan.to.joycraft) ? [`This is a beta. Tell your agent "Joycraft problem: ..." when something goes wrong, and it keeps a note on this machine. Say "leave the Joycraft beta" to go back.`] : []),
     ...(installed || wiring?.findings.length ? [] : ['Next: open your coding agent here and say what you want to build. Joycraft sets up the rest.']),
     ...formatWiring(wiring, '', { dir }),
     ...askMove(moveLines, dir),
@@ -408,6 +406,7 @@ const installCommand = (name: 'init' | 'update', description: string) => program
   .option('--major', 'Apply an update to a new major version without asking (after the user agreed)')
   .option('--remove-hosts', 'With --yes: let --harness remove installed hosts it leaves out (their Joycraft files go)')
   .option('--prompt-hook', 'Also add the optional prompt hook for Claude Code and Codex (off by default)')
+  .option('--back', 'Allow an update to an older version than the installed one (used by `beta leave`)')
   .option('--legacy-guard <answer>', 'The old 0.7 shell guard: remove (backed up) or keep')
   .action(async (dir: string, opts: InstallOptions) => {
     // `--harness --json` takes the flag as its value.
@@ -445,7 +444,7 @@ program
     // An older major version passed its own checks: this version's rules apply only after an update.
     const older = version && Number.parseInt(version, 10) < Number.parseInt(pkg.version, 10) ? version : null;
     const ahead = version && newer(version, pkg.version) ? version : null;
-    const aheadLine = `This project runs Joycraft ${ahead}, and this command is the older Joycraft ${pkg.version}. For a full check, run: npx joycraft@latest doctor ${quoted(dir)}`;
+    const aheadLine = `This project runs Joycraft ${ahead}, and this command is the older Joycraft ${pkg.version}. For a full check, run: npx ${ahead && isBeta(ahead) ? 'joycraft@beta' : 'joycraft@latest'} doctor ${quoted(dir)}`;
     const wiring = result.installed && !older && !ahead ? await checkWiring(dir) : null;
     const configError = result.installed && !older && !ahead ? (await checkConfig(dir)).error : null;
     if (configError) result.ok = false;
@@ -454,12 +453,65 @@ program
       : [`Joycraft ${result.tag}: ${!result.ok ? 'needs attention' : wiring?.findings.length ? 'files ok, entry files not wired up' : 'ok'}`, ...(configError ? [`  ${configError}`] : []), ...pendingLines, ...result.missing.map((path) => `  missing: ${path}`),
         ...result.notInstalled.map((path) => `  not installed, because the project has its own file there: ${path}. Move that file, then run update`),
         ...result.edited.map((path) => `  edited: ${path}`),
-        ...(older ? [`  This project runs Joycraft ${older}, and this command is Joycraft ${pkg.version}. To see what an update changes, run: npx joycraft@latest update ${quoted(dir)} --plan`] : []),
+        ...(older ? [`  This project runs Joycraft ${older}, and this command is Joycraft ${pkg.version}. To see what an update changes, run: npx ${cliName()} update ${quoted(dir)} --plan`] : []),
         ...(ahead ? [`  ${aheadLine}`] : []),
         ...(wiring?.findings ?? []).map((finding) => `  advice (${finding.path}): ${finding.detail}`),
         ...(wiring?.findings.length ? [`  To wire it up, tell your agent: "${WIRING_SENTENCE}"`, `  An agent runs \`${runtimeCommand(dir, 'wiring.mjs')} --root ${quoted(dir)}\` and follows its output.`] : [])].join('\n'));
     if (!result.ok) process.exitCode = 1;
   });
+
+const beta = program.command('beta').description('Joycraft betas: see them, report on them, or go back');
+
+/** Run one beta command; an error is one line, or one JSON object for --json. */
+async function betaRun(opts: { json?: boolean }, work: () => Promise<void>): Promise<void> {
+  try { await work(); } catch (error) {
+    const message = (error as Error).message;
+    if (opts.json) console.log(JSON.stringify({ status: 'error', exitCode: 1, error: message }, null, 2));
+    console.error(`Error: ${message}`);
+    process.exitCode = 1;
+  }
+}
+
+beta.command('status')
+  .description('Every beta project on this machine: version, notes and newer versions')
+  .argument('[dir]', 'Project directory', '.')
+  .option('--json', 'Print machine-readable output')
+  .action((dir: string, opts: { json?: boolean }) => betaRun(opts, async () => {
+    const [projects, tags] = await Promise.all([betaProjects(dir), npmTags()]);
+    out(opts.json, { npm: tags, projects: projects.map((item) => ({ ...item, available: item.installed && !item.ended ? newestFor(item.installed, tags) : null })) }, formatStatus(projects, tags));
+  }));
+
+beta.command('report')
+  .description('All problem notes from the beta projects on this machine, as Markdown')
+  .argument('[dir]', 'Project directory', '.')
+  .option('--json', 'Print machine-readable output')
+  .action((dir: string, opts: { json?: boolean }) => betaRun(opts, async () => {
+    const projects = await betaProjects(dir);
+    out(opts.json, { projects }, formatReport(projects));
+  }));
+
+beta.command('leave')
+  .description('Go back to the version from before the beta, or to --to')
+  .argument('[dir]', 'Project directory', '.')
+  .option('--to <version>', 'The older version to go back to, such as 2.0.0-beta.1')
+  .option('--plan', 'Show what would change and exit; writes nothing')
+  .option('--yes', 'Apply without asking')
+  .option('--json', 'Print machine-readable output')
+  .action((dir: string, opts: { to?: string; plan?: boolean; yes?: boolean; json?: boolean }) => betaRun(opts, async () => {
+    const plan = await planLeave(dir, opts.to);
+    const text = formatLeave(plan);
+    const { edits, ...shown } = plan;
+    const detail = { ...shown, changes: edits.map((edit) => edit.path) };
+    if (opts.plan) { out(opts.json, { status: 'plan', exitCode: 0, ...detail }, text); return; }
+    if (!(await approved(opts, text, `Go back to Joycraft ${plan.to}?`, detail))) return;
+    const { output, ...result } = await leaveBeta(plan);
+    out(opts.json, { status: 'left', exitCode: 0, ...result }, [
+      output,
+      `Back on Joycraft ${result.to}. Nothing is committed: check it with git status.`,
+      ...(result.backup ? [`The files this changed are in ${result.backup}/.`] : []),
+      ...(result.config ? [`Joycraft ${result.to} cannot read joycraft.yaml: ${result.config}. Fix that line first.`] : []),
+    ].join('\n'));
+  }));
 
 if (process.argv.length <= 2) {
   program.outputHelp();

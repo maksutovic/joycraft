@@ -647,6 +647,10 @@ An approved update backs up a changed, marked Joycraft block in `AGENTS.md`
 before replacing it. Your rules and map remain. Resolve ambiguous markers by
 hand. No legacy migration flag is needed for 1.x.
 
+**Betas.** [Try the beta](docs/prompts.md#try-the-beta) installs the next version before
+it is final. Say "Joycraft problem: ..." and the agent keeps a note on your computer. Say
+"Leave the Joycraft beta" and you are back on the version you had.
+
 At the start of a session, your agent checks for a newer Joycraft. It asks npm
 once a day, or again after an hour when the request fails. The check sends no
 project data. For a new patch or minor release, the agent

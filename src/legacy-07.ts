@@ -5,7 +5,7 @@ import { claimFile, inside, readText, removeTemps, writeFile, type Locked } from
 import { applyInstall, BACKUP_ROOT, CHANGED, formatPlan, INTERRUPTED, JOURNAL_PATH, MIGRATE_JOURNAL, planInstall, planStop, readManifest, recoverInstall, recoveryCopies, type ApplyResult, type Plan, type PlanStop } from './install-v1.js';
 import { withoutGuard, withOldHooks, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { quoted } from './layout.js';
-import { sha256, type Host } from './payload.js';
+import { cliName, sha256, type Host } from './payload.js';
 import { saveCopy } from './user-files.js';
 import { emptyContainer, withoutHook, withoutRouteHook, type EmptyContainer } from './route-hook.js';
 
@@ -185,7 +185,7 @@ export function formatLegacyPlan(plan: LegacyPlan, nextStep = true, dir = '.'): 
   ];
   if (nextStep) {
     lines.push('', 'Choose one:',
-      `  Migrate:   npx joycraft@latest update --migrate${target}   (add --keep-custom or --archive-custom to skip the questions)`,
+      `  Migrate:   npx ${cliName()} update --migrate${target}   (add --keep-custom or --archive-custom to skip the questions)`,
       `  Stay:      ${STAY_COMMAND}${target}`,
       `  Read:      ${GUIDE_URL}`);
   }

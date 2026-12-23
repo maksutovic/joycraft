@@ -41,6 +41,15 @@ export function readPin(root = payloadRoot()): Pin {
   return pin;
 }
 
+/** This package's own version. */
+export const packageVersion = (): string => String(JSON.parse(readFileSync(join(payloadRoot(), '..', 'package.json'), 'utf8')).version);
+
+/** True for a beta version such as 2.0.0-beta.1. */
+export const isBeta = (version: string): boolean => version.includes('-');
+
+/** How a message names this package for npx. While a beta runs, npm's `latest` is the older stable version. */
+export const cliName = (): string => (isBeta(packageVersion()) ? 'joycraft@beta' : 'joycraft@latest');
+
 export interface PlannedFile { path: string; source: string; bytes: Buffer }
 
 const CLAUDE_TO_ANTIGRAVITY_TOOLS: Record<string, string> = {
@@ -131,6 +140,9 @@ export function renderCopilotAgent(content: string): string {
 /** Antigravity's optional wave loop: its skill, controller and wave agents. No other host installs them. */
 const ANTIGRAVITY_ONLY = /^(?:\.agents\/skills\/joycraft-wave\/|\.joycraft\/runtime\/wave-ctl\.mjs$|\.joycraft\/templates\/antigravity\/)/;
 
+/** The beta skill and its script. Only a beta installs them, so the first stable update removes them. */
+const BETA_ONLY = /^(?:\.agents\/skills\/joycraft-beta\/|\.joycraft\/runtime\/beta\.mjs$)/;
+
 /**
  * Where each payload file goes for the chosen hosts. Every host but Claude Code
  * reads `.agents/skills/`; Claude Code reads `.claude/skills/` and its agents;
@@ -138,7 +150,7 @@ const ANTIGRAVITY_ONLY = /^(?:\.agents\/skills\/joycraft-wave\/|\.joycraft\/runt
  * Antigravity also receives translated custom subagents in `.agents/agents/`
  * and the wave files.
  */
-export function filesForHosts(hosts: readonly Host[], root = payloadRoot(), pin = readPin(root)): PlannedFile[] {
+export function filesForHosts(hosts: readonly Host[], root = payloadRoot(), pin = readPin(root), beta = isBeta(packageVersion())): PlannedFile[] {
   const claude = hosts.includes('claude');
   const antigravity = hosts.includes('antigravity');
   // Copilot CLI also loads the custom agents that Claude Code's install writes to `.claude/agents/`.
@@ -148,7 +160,10 @@ export function filesForHosts(hosts: readonly Host[], root = payloadRoot(), pin 
   const out: PlannedFile[] = [];
   for (const source of Object.keys(pin.files).sort()) {
     if (!antigravity && ANTIGRAVITY_ONLY.test(source)) continue;
-    const bytes = readFileSync(join(root, source));
+    if (!beta && BETA_ONLY.test(source)) continue;
+    // In a beta project, `joycraft@latest` in a shipped page would install the older stable version.
+    const own = readFileSync(join(root, source));
+    const bytes = beta && source.endsWith('.md') ? Buffer.from(own.toString('utf8').replaceAll('joycraft@latest', 'joycraft@beta')) : own;
     if (source.startsWith('.joycraft/')) out.push({ path: source, source, bytes });
     else if (source.startsWith('.agents/skills/')) {
       if (shared) out.push({ path: source, source, bytes });

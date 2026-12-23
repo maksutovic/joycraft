@@ -19,6 +19,9 @@ const snoozeFor = 7 * day;
 const lockFor = 10_000;
 const deadline = 2_000;
 const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+// A beta such as 2.0.0-beta.1, on npm's `beta` tag. Only a project that runs a beta hears about betas.
+const betaVersion = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-beta\.(0|[1-9]\d*)$/;
+const isVersion = value => typeof value === 'string' && (stable.test(value) || betaVersion.test(value));
 const policies = ['notify', 'auto-safe', 'off'];
 
 const readJson = path => {
@@ -71,13 +74,17 @@ function writeLocal(root, name, value) {
 }
 
 export function isNewer(candidate, installed) {
-  const a = candidate.match(stable), b = installed.match(stable);
+  const parts = version => version.match(stable) ?? version.match(betaVersion);
+  const a = parts(candidate), b = parts(installed);
   if (!a || !b) return false;
   for (let i = 1; i <= 3; i += 1) if (BigInt(a[i]) !== BigInt(b[i])) return BigInt(a[i]) > BigInt(b[i]);
-  return false;
+  // A release is newer than its own betas.
+  if (a[4] === undefined || b[4] === undefined) return a[4] === undefined && b[4] !== undefined;
+  return BigInt(a[4]) > BigInt(b[4]);
 }
 
 export function updateKind(latest, installed) {
+  if (betaVersion.test(latest)) return 'beta';
   const [major, minor] = latest.split('.'), [fromMajor, fromMinor] = installed.split('.');
   if (BigInt(major) !== BigInt(fromMajor)) return 'migration';
   return BigInt(minor) === BigInt(fromMinor) ? 'patch' : 'minor';
@@ -114,7 +121,9 @@ async function latestRelease(root, { fetcher, now }) {
       .sort((a, b) => isNewer(a, b) ? 1 : isNewer(b, a) ? -1 : 0)
       .map(key => ({ version: key, summary: oneLine(notesOf(key).summary) }));
     const notes = notesOf(version);
-    const fresh = { fetchedAt: now, version, summary: oneLine(notes.summary), autoSafeEligible: notes.autoSafeEligible === true, releases };
+    const beta = packument['dist-tags'].beta;
+    const fresh = { fetchedAt: now, version, summary: oneLine(notes.summary), autoSafeEligible: notes.autoSafeEligible === true, releases,
+      ...(typeof beta === 'string' && betaVersion.test(beta) && versions[beta] ? { beta: { version: beta, summary: oneLine(notesOf(beta).summary) } } : {}) };
     writeLocal(root, 'update-check.json', fresh);
     return fresh;
   } catch {
@@ -125,20 +134,27 @@ async function latestRelease(root, { fetcher, now }) {
 
 export async function check(root, { fetcher = fetch, now = Date.now(), base = sharedRoot(root) } = {}) {
   const installed = readJson(join(root, '.joycraft/installation.json')).joycraft;
-  if (typeof installed !== 'string' || !stable.test(installed)) return null;
+  if (!isVersion(installed)) return null;
   const { update, snoozes } = updateSettings(root, base);
   const policy = policies.includes(update.policy) ? update.policy : 'notify';
   if (policy === 'off') return null;
   const cache = await latestRelease(base, { fetcher, now });
-  const latest = cache?.version;
+  const { version: latest, summary: about } = newest(cache, installed);
   if (typeof latest !== 'string' || !isNewer(latest, installed)) return null;
   if (snoozes.some(snoozed => snoozed?.version === latest && now < snoozed.until)) return null;
   const kind = updateKind(latest, installed);
-  const summary = cache.summary || 'See the changelog for what changed.';
+  const summary = about || 'See the changelog for what changed.';
   if (update.pin === true) return { action: 'note', installed, latest, kind, message: `Joycraft ${latest} is available. This project stays on ${installed} by choice.` };
-  const releases = sinceInstalled(cache, installed, latest);
+  const releases = kind === 'beta' ? [{ version: latest, summary: oneLine(about) }] : sinceInstalled(cache, installed, latest);
   const action = policy === 'auto-safe' && kind === 'patch' && cache.autoSafeEligible === true ? 'apply' : 'ask';
   return { action, installed, latest, kind, summary, releases, changelog, message: `Joycraft ${latest} is available (you have ${installed}; ${kind}). ${describe(releases)} Changelog: ${changelog}` };
+}
+
+/** The release to offer: npm's latest, or for a project on a beta the newer of latest and the newest beta. */
+function newest(cache, installed) {
+  const release = { version: cache?.version, summary: cache?.summary };
+  if (!betaVersion.test(installed) || !betaVersion.test(cache?.beta?.version ?? '')) return release;
+  return typeof release.version === 'string' && isNewer(release.version, cache.beta.version) ? release : cache.beta;
 }
 
 /** Releases after the installed one up to latest, newest first. A cache from before release lists holds only latest. */
@@ -176,7 +192,7 @@ function savePreference(root, change) {
 }
 
 export const snooze = (root, version, now = Date.now(), base = sharedRoot(root)) => {
-  if (!stable.test(version ?? '')) throw new Error('Snooze needs a version');
+  if (!isVersion(version)) throw new Error('Snooze needs a version');
   return savePreference(base, update => ({ ...update, snoozed: { version, until: now + snoozeFor } }));
 };
 
@@ -193,6 +209,7 @@ export function notice(result) {
   // A pinned project hears of a new major once in seven days too, not in every session.
   if (result.action === 'note') return result.message;
   if (result.kind === 'migration') return null;
+  if (betaVersion.test(result.installed)) return `Joycraft ${result.latest} is available (this project tests ${result.installed}). Say "update Joycraft" to update, or "leave the Joycraft beta" to go back.`;
   return `Joycraft ${result.latest} is available (you have ${result.installed}). Say "update Joycraft" to update, or "no Joycraft updates" to turn this off.`;
 }
 
@@ -205,8 +222,9 @@ export async function status(root, { refresh = false, fetcher = fetch, now = Dat
   const installed = readJson(join(root, '.joycraft/installation.json')).joycraft;
   const { update, snoozes } = updateSettings(root, base);
   const cache = refresh ? (await latestRelease(base, { fetcher, now }) ?? {}) : readJson(join(base, '.joycraft/local/update-check.json'));
-  const valid = typeof installed === 'string' && stable.test(installed);
-  const latest = typeof cache.version === 'string' && stable.test(cache.version) ? cache.version : null;
+  const valid = isVersion(installed);
+  const offer = newest(cache, valid ? installed : '');
+  const latest = isVersion(offer.version) ? offer.version : null;
   const updateAvailable = Boolean(valid && latest && isNewer(latest, installed));
   const kind = updateAvailable ? updateKind(latest, installed) : null;
   const snoozed = snoozes.find(entry => entry?.version === latest && now < entry.until);
@@ -217,7 +235,7 @@ export async function status(root, { refresh = false, fetcher = fetch, now = Dat
     updateAvailable,
     kind,
     major: kind === 'migration',
-    summary: updateAvailable ? oneLine(cache.summary) || null : null,
+    summary: updateAvailable ? oneLine(offer.summary) || null : null,
     checkedAt: typeof cache.fetchedAt === 'number' ? new Date(cache.fetchedAt).toISOString() : null,
     policy: policies.includes(update.policy) ? update.policy : 'notify',
     pinned: update.pin === true,

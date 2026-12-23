@@ -3,7 +3,7 @@ import { dirname, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { claimFile, inside, matches, pruneFolders, readBytes, readText, removeTemps, writeFile, type Locked } from './files.js';
 import { GUARD_FILES, detectGuard, guardLocked, withoutGuard, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
-import { filesForHosts, HOST_LABELS, HOSTS, payloadRoot, readPin, sha256, type Host } from './payload.js';
+import { cliName, filesForHosts, HOST_LABELS, HOSTS, isBeta, packageVersion, payloadRoot, readPin, sha256, type Host } from './payload.js';
 import { planRouteHooks, ROUTE_HOOK_PATHS, ROUTE_HOOK_SCRIPT, ROUTE_HOOK_TARGETS, withoutRouteHook, withRouteHook, type EmptyContainer, type HookPlan } from './route-hook.js';
 import { quoted, runtimeCommand } from './layout.js';
 import { IGNORE_LINES, saveCopy, undoEdit, USER_FILES, type UserEdit } from './user-files.js';
@@ -30,6 +30,23 @@ export interface InstalledManifest {
   routeHooks?: string[];
   /** Empty hook containers that were in those files before; removing the hook leaves them. */
   emptyHooks?: Record<string, EmptyContainer>;
+  /** Only while a beta is installed: the stable version before it (null for none), and each beta with its date. */
+  beta?: BetaRecord;
+}
+
+export interface BetaRecord { from: string | null; since: string; versions: { version: string; at: string }[] }
+
+/** The beta record of an install that goes from `previous` to `version`; none for a stable version. */
+export function betaRecord(previous: InstalledManifest | null, version: string, now = new Date()): BetaRecord | undefined {
+  if (!isBeta(version)) return undefined;
+  const at = now.toISOString();
+  const before = previous && isBeta(previous.joycraft) ? previous.beta : undefined;
+  const versions = before?.versions ?? [];
+  return {
+    from: before ? before.from : previous && !isBeta(previous.joycraft) ? previous.joycraft : null,
+    since: before?.since ?? at,
+    versions: versions.at(-1)?.version === version ? versions : [...versions, { version, at }],
+  };
 }
 
 export type Action =
@@ -89,7 +106,7 @@ export function planStop(plan: Plan, moves: readonly string[] = []): PlanStop | 
 
 /** True when an update or a migration is running, or stopped partway. */
 export const interrupted = (dir: string): boolean => [JOURNAL_PATH, MIGRATE_JOURNAL].some((path) => existsSync(join(resolve(dir), path)));
-export const INTERRUPTED = 'A Joycraft update or migration stopped partway here, or is still running. If none is running, put the files back with: npx joycraft@latest update . --recover';
+export const INTERRUPTED = 'A Joycraft update or migration stopped partway here, or is still running. If none is running, put the files back with: npx ' + cliName() + ' update . --recover';
 /** A message whose commands name the folder the run was given, in place of `.`. */
 export const forTarget = (message: string, dir: string): string => message.replace(/(joycraft@\S+ (?:update|doctor)) \.(?=\s|$)/g, (_, command) => `${command} ${quoted(dir)}`);
 
@@ -127,11 +144,6 @@ export function staleRecord(root: string, version: string, hosts: readonly Host[
   if (!manifest) return null;
   if (manifest.joycraft !== version || !manifest.files.every(payloadEntry)) return version;
   return JSON.stringify([...(manifest.hosts ?? [])].sort()) === JSON.stringify([...hosts].sort()) ? null : `${version} for ${hosts.join(', ')}`;
-}
-
-function packageVersion(): string {
-  const pkg = JSON.parse(readFileSync(join(payloadRoot(), '..', 'package.json'), 'utf8'));
-  return String(pkg.version);
 }
 
 /**
@@ -277,7 +289,7 @@ export function applyInstall(plan: Plan, { backupName = `update-${stamp()}`, fil
     return result;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT' && !existsSync(join(root, JOURNAL_PATH))) {
-      throw new Error('Another Joycraft run changed this project at the same time and has finished. Check the result with: npx joycraft@latest doctor .');
+      throw new Error(`Another Joycraft run changed this project at the same time and has finished. Check the result with: npx ${cliName()} doctor .`);
     }
     throw new Error(`${(error as Error).message.replace(/\.$/, '')}. Joycraft stopped partway. To put the files back, run: npx joycraft@${plan.to.joycraft} update . --recover`);
   }
@@ -319,7 +331,7 @@ function writePlan(plan: Plan, writes: ReturnType<typeof userWrites>, byPath: Ma
   const written: string[] = []; const removed: string[] = [];
   for (const action of plan.actions) {
     if (action.kind === 'conflict') continue;
-    if (action.kind === 'remove') { rmSync(inside(root, action.path)); removed.push(action.path); continue; }
+    if (action.kind === 'remove') { rmSync(inside(root, action.path)); pruneFolders(root, action.path); removed.push(action.path); continue; }
     writeFile(root, action.path, byPath.get(action.path)!.bytes);
     written.push(action.path);
   }
@@ -335,12 +347,14 @@ function writePlan(plan: Plan, writes: ReturnType<typeof userWrites>, byPath: Ma
   const files = [...byPath.values()]
     .filter((file) => !plan.actions.some((action) => action.kind === 'conflict' && action.path === file.path))
     .map((file) => ({ path: file.path, sha256: sha256(file.bytes) }));
+  const beta = betaRecord(previousManifest, plan.to.joycraft);
   const manifest: InstalledManifest = {
     schemaVersion: 1, joycraft: plan.to.joycraft, tag: pin.tag, sourceRevision: pin.commit,
     harness: plan.hosts.includes('claude') ? 'claude' : plan.hosts[0], hosts: plan.hosts, files,
     ...(plan.guardAnswer === 'keep' || (!plan.guard && previousManifest?.legacyGuard === 'kept') ? { legacyGuard: 'kept' as const } : {}),
     ...(plan.hooks.paths.length ? { routeHooks: plan.hooks.paths } : {}),
     ...(plan.hooks.empty ? { emptyHooks: plan.hooks.empty } : {}),
+    ...(beta ? { beta } : {}),
   };
   writeFile(root, MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);
   return { written, removed, conflicts: plan.actions.filter((action) => action.kind === 'conflict').map((action) => action.path) };

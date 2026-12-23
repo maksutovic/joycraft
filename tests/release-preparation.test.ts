@@ -436,7 +436,7 @@ describe('production workflow contracts', () => {
   const publish = readFileSync(join(ROOT, '.github/workflows/publish.yml'), 'utf8');
 
   it('releases main pushes automatically without a release PR', () => {
-    expect(publish).toMatch(/on:\s*\n\s+push:\s*\n\s+branches: \[main\]/);
+    expect(publish).toMatch(/on:\s*\n\s+push:\s*\n\s+branches: \[main, beta\]/);
     expect(publish).not.toContain('pull_request');
     expect(publish).not.toContain('release/joycraft');
     expect(publish).toContain('node scripts/automatic-release.mjs');
@@ -454,7 +454,9 @@ describe('production workflow contracts', () => {
     expect(publish).toContain('version: 10.19.0');
     expect(publish).toContain('steps.artifact.outputs.tarball');
     expect(publish).toContain('uses: ./.github/workflows/test.yml');
-    expect(publish).toContain('--tag latest');
+    // The version decides the npm tag: a beta never becomes latest.
+    expect(publish).toContain('TAG=latest; if [[ "$VERSION" == *-* ]]; then TAG=beta; fi');
+    expect(publish).toContain('--tag "$TAG"');
     expect(publish).toContain('needs: [pack, compatibility]');
     expect(publish).not.toContain('JOYCRAFT_NPM_PROMOTION_TOKEN');
     expect(publish).not.toContain('git push origin main');

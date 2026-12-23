@@ -1,14 +1,16 @@
 # Every main merge publishes automatically after packaged verification.
+# A push to `beta` publishes the next beta of the version in package.json the same way,
+# to npm's `beta` tag. The version decides the tag, so a beta never becomes `latest`.
 # Source is pinned to the event SHA; version metadata is prepared in the runner.
 name: Verify and publish npm release
 
 on:
   push:
-    branches: [main]
+    branches: [main, beta]
   workflow_dispatch:
     inputs:
       release_sha:
-        description: 'Immutable main commit SHA for a retained-artifact retry'
+        description: 'Immutable commit SHA on this branch for a retained-artifact retry'
         required: true
         type: string
       version:
@@ -41,7 +43,7 @@ jobs:
     outputs:
       should_publish: ${{ steps.gate.outputs.should_publish }}
     steps:
-      - name: Checkout immutable main commit
+      - name: Checkout immutable release commit
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.release_sha || github.sha }}
@@ -60,7 +62,7 @@ jobs:
             echo 'should_publish=true' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          node scripts/release-preparation.mjs publish-gate --current-sha "$RELEASE_SHA" > publish-gate.json
+          node scripts/release-preparation.mjs publish-gate --current-sha "$RELEASE_SHA" --branch "$GITHUB_REF_NAME" > publish-gate.json
           cat publish-gate.json
           echo "should_publish=$(node -p "require('./publish-gate.json').shouldPublish")" >> "$GITHUB_OUTPUT"
 
@@ -72,15 +74,15 @@ jobs:
       contents: read
       actions: read
     steps:
-      - name: Checkout immutable main commit
+      - name: Checkout immutable release commit
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.release_sha || github.sha }}
           fetch-depth: 0
-      - name: Verify source is merged into main
+      - name: Verify source is on the release branch
         env:
           RELEASE_SHA: ${{ inputs.release_sha || github.sha }}
-        run: node scripts/release-preparation.mjs verify-commit --release-sha "$RELEASE_SHA"
+        run: node scripts/release-preparation.mjs verify-commit --release-sha "$RELEASE_SHA" --branch "$GITHUB_REF_NAME"
       - name: Download retained artifact for retry
         if: inputs.artifact_run_id != '' || github.run_attempt > 1
         uses: actions/download-artifact@v4
@@ -111,20 +113,35 @@ jobs:
       - name: Pin npm
         run: npm install --global npm@11.19.0
 
-      - name: Prepare automatic release metadata
-        if: inputs.artifact_run_id == '' && github.run_attempt == 1
-        id: version
-        run: |
-          node scripts/automatic-release.mjs > automatic-release.json
-          echo "version=$(node -p "require('./automatic-release.json').version")" >> "$GITHUB_OUTPUT"
-
-      - name: Install and verify reviewed release
-        if: inputs.artifact_run_id == '' && github.run_attempt == 1
+      # The tests pin messages of the version in package.json, so a beta's source is
+      # tested before the beta version is set. The packed tarball is checked below.
+      - name: Test the source of a beta
+        if: inputs.artifact_run_id == '' && github.run_attempt == 1 && github.ref_name == 'beta'
         run: |
           pnpm install --frozen-lockfile
           pnpm build
           pnpm test
           pnpm typecheck
+
+      - name: Prepare automatic release metadata
+        if: inputs.artifact_run_id == '' && github.run_attempt == 1
+        id: version
+        run: |
+          BETA=''; if [[ "$GITHUB_REF_NAME" == beta ]]; then BETA=--beta; fi
+          node scripts/automatic-release.mjs $BETA > automatic-release.json
+          echo "version=$(node -p "require('./automatic-release.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Install and verify reviewed release
+        if: inputs.artifact_run_id == '' && github.run_attempt == 1 && github.ref_name != 'beta'
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm test
+          pnpm typecheck
+
+      - name: Build the beta with its version
+        if: inputs.artifact_run_id == '' && github.run_attempt == 1 && github.ref_name == 'beta'
+        run: pnpm build
 
       - name: Pack once and retain integrity manifest
         if: inputs.artifact_run_id == '' && github.run_attempt == 1
@@ -141,6 +158,10 @@ jobs:
           TARBALL=$(node -e "const fs=require('fs'); const path=require('path'); const dir=path.resolve('release-artifact'); const m=JSON.parse(fs.readFileSync(path.join(dir,'release-artifact.json'),'utf8')); if (!m.tarball || path.basename(m.tarball)!==m.tarball || !m.tarball.endsWith('.tgz')) throw new Error('unsafe retained tarball filename'); process.stdout.write(path.join(dir,m.tarball));")
           [[ -f "$TARBALL" ]] || { echo 'retained tarball is missing' >&2; exit 1; }
           echo "tarball=$TARBALL" >> "$GITHUB_OUTPUT"
+
+      - name: Release gates on the beta tarball
+        if: inputs.artifact_run_id == '' && github.run_attempt == 1 && github.ref_name == 'beta'
+        run: node scripts/release-gates.mjs --tarball "${{ steps.artifact.outputs.tarball }}"
 
       - name: Upload durable release artifact
         if: inputs.artifact_run_id == '' && github.run_attempt == 1
@@ -198,7 +219,7 @@ jobs:
       actions: read
       id-token: write
     steps:
-      - name: Checkout immutable main commit
+      - name: Checkout immutable release commit
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.release_sha || github.sha }}
@@ -238,7 +259,7 @@ jobs:
           resolveRequiredValidationReport({ root: 'required-validation', expected: artifact, requiredChecks: checks.requiredChecks });
           appendFileSync(process.env.GITHUB_OUTPUT, `tarball=${artifact.tarball}\nversion=${artifact.version}\n`);
           JS
-      - name: Publish verified tarball to latest using OIDC
+      - name: Publish verified tarball using OIDC
         env:
           TARBALL: ${{ steps.artifact.outputs.tarball }}
           VERSION: ${{ steps.artifact.outputs.version }}
@@ -257,7 +278,8 @@ jobs:
             EXISTING=$(node -e 'process.stdout.write(JSON.parse(process.argv[1]))' "$EXISTING")
             [[ "$EXISTING" == "$RETAINED" ]] || { echo 'Published version differs from retained artifact' >&2; exit 1; }
           else
-            npm publish "$TARBALL" --access public --tag latest
+            TAG=latest; if [[ "$VERSION" == *-* ]]; then TAG=beta; fi
+            npm publish "$TARBALL" --access public --tag "$TAG"
           fi
           node scripts/verify-publication.mjs --manifest release-artifact/release-artifact.json
       - name: Create GitHub release for the published source
@@ -267,5 +289,6 @@ jobs:
           RELEASE_SHA: ${{ inputs.release_sha || github.sha }}
         run: |
           if ! gh release view "v$VERSION" >/dev/null 2>&1; then
-            gh release create "v$VERSION" --target "$RELEASE_SHA" --title "v$VERSION" --generate-notes --latest
+            KIND=--latest; if [[ "$VERSION" == *-* ]]; then KIND=--prerelease; fi
+            gh release create "v$VERSION" --target "$RELEASE_SHA" --title "v$VERSION" --generate-notes "$KIND"
           fi

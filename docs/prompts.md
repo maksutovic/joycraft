@@ -69,6 +69,30 @@ Do not commit, publish, or ask me for API keys.
 To stop or change the daily update check, say "Turn off Joycraft update checks",
 "Update Joycraft patches automatically" or "Stay on this Joycraft version".
 
+## Try the beta
+
+A beta is a version that is not final yet. It installs like any other version, keeps a
+note of each problem on your computer, and goes back when you say so.
+
+```text
+Put this project on the Joycraft beta.
+1. Run `git status`. If there are uncommitted changes, tell me and stop.
+2. Run `npx joycraft@beta update . --plan` (`init` in place of `update` in a project
+   without Joycraft). Show me what changes. If npm has no beta, say so and stop.
+3. On my yes, run the command that the plan names, and `npx joycraft@beta doctor .`.
+Do not commit, publish, or ask me for API keys.
+```
+
+After that, use these words:
+
+- "Joycraft problem: it stopped on a docs edit." The agent writes a note.
+- "Show my Joycraft betas." Every beta project on this computer: version, notes and
+  whether a newer one is available.
+- "Make a Joycraft beta report." All notes of all these projects in one text. Nothing is
+  sent; you decide where it goes.
+- "Leave the Joycraft beta." The agent shows a plan and, on your yes, puts back the
+  version you had. Your code, briefs, archive, context pages and notes stay.
+
 ## Check the install
 
 ```text

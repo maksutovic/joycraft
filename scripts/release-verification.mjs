@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
-import { resolveRetainedArtifact } from './release-preparation.mjs';
+import { releaseVersion, resolveRetainedArtifact } from './release-preparation.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -314,7 +314,7 @@ export async function verifyConsumerInstallations({
   // for; without it the update stops. The fixture holds only generated files.
   updateArgs = ['update', '.', '--migrate', '--archive-custom', '--yes', '--major'],
 } = {}) {
-  if (!packageName || !stableVersion(version) || !tarball || !previousTarball) throw new Error('Consumer verification requires package, candidate, and previous-version tarballs');
+  if (!packageName || !releaseVersion(version) || !tarball || !previousTarball) throw new Error('Consumer verification requires package, candidate, and previous-version tarballs');
   const base = resolve(root ?? process.cwd());
   const freshRoot = join(base, 'consumer-fresh');
   const updateRoot = join(base, 'consumer-update');

@@ -26,6 +26,12 @@ archive readiness.
 
 ### What's new
 
+- **Betas.** `npx joycraft@beta update .` installs the next version before it is final. A
+  beta adds one skill: say "Joycraft problem: ..." and the agent keeps a note on your
+  computer. `npx joycraft@beta beta status` lists every beta project on your computer with
+  its version and notes, and `beta report` prints all notes. `beta leave` puts back the
+  version you had: it shows a plan first, and when a step fails the project stays as it
+  was. Only a project on a beta hears about newer betas. Nothing is sent.
 - **The standing check.** `node .joycraft/runtime/standing.mjs` is one command for CI,
   before a deploy and at push. It also sees work that never used Joycraft. It stops
   when a row of the promises page fails, runs out of time or cannot run; when its
@@ -295,7 +301,7 @@ archive readiness.
 - Setup asks once whether the project has a folder of hand-kept docs and records
   it in `paths.readOnly`. Setup creates `project.md` only when `AGENTS.md` or a
   read-only page does not already state the project's purpose.
-- To go back, take `paths.readOnly` and any `council:` section out of
+- To go back, take `paths.readOnly` and any `council:` or `standing:` section out of
   `joycraft.yaml`, because the 1.14.3 scripts stop on them. They also stop on a `deferred` entry in the
   `follow-ups.json` of an open feature: close the feature first. With a customized 0.7
   skill kept by `--keep-custom`, move that skill away first. Then run

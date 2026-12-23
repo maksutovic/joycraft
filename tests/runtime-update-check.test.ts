@@ -368,3 +368,21 @@ describe('update-check status --json', () => {
     expect(existsSync(join(root, '.joycraft', 'local', 'preferences.json'))).toBe(false);
   });
 });
+
+describe('a project that tests a beta', () => {
+  const tags = (latest: string, beta: string) => (async () => ({ ok: true, status: 200, json: async () => ({ 'dist-tags': { latest, beta },
+    versions: Object.fromEntries([latest, beta].map((version) => [version, { joycraft: { release: version, summary: `About ${version}.` } }])) }) })) as unknown as typeof fetch;
+  it.each([
+    ['2.0.0-beta.2', '1.14.3', '2.0.0-beta.10', '2.0.0-beta.10'],
+    ['2.0.0-beta.2', '2.0.0', '2.0.0-beta.2', '2.0.0'],
+    ['2.0.0-beta.2', '1.14.3', '2.0.0-beta.2', null],
+    ['1.14.3', '1.14.3', '2.0.0-beta.2', null],
+  ])('%s with latest %s and beta %s hears of %s', async (installed, latest, beta, told) => {
+    const { check, notice, status } = await import(modulePath);
+    const root = project(installed), options = { fetcher: tags(latest, beta), now: start };
+    const result = await check(root, options);
+    expect(result?.latest ?? null).toBe(told);
+    if (told) expect(notice(result)).toBe(`Joycraft ${told} is available (this project tests ${installed}). Say "update Joycraft" to update, or "leave the Joycraft beta" to go back.`);
+    expect(await status(root, options)).toMatchObject({ installed, updateAvailable: told !== null });
+  });
+});

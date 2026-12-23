@@ -33,6 +33,7 @@ const wikiFiles = (root: string) => readdirSync(join(root, 'Wiki'), { recursive:
 const own = 'writes only in .joycraft/';
 const writers: Record<string, [number, string]> = {
   'archive.mjs': [18, 'the feature comes from paths.features and goes to paths.archive; relinkLive skips read-only pages; .ignore must be a plain root file'],
+  'beta.mjs': [2, own],
   'artifacts/model.mjs': [9, 'checked'],
   'artifacts/preferences.mjs': [5, own],
   'cleanup.mjs': [6, 'age-out moves to the archive and skips read-only pages; preferences are in .joycraft/'],

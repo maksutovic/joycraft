@@ -15,6 +15,22 @@ describe('automatic release metadata', () => {
       expect(JSON.parse(readFileSync(join(cwd, 'src/joycraft-release.json'), 'utf8')).releaseVersion).toBe('0.7.15');
     } finally { rmSync(cwd, { recursive: true, force: true }); }
   });
+  it('a beta takes the next number of the version in package.json and keeps its notes and the changelog', async () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'auto-release-'));
+    try {
+      const source = { name: 'joycraft', version: '2.0.0', joycraft: { release: '2.0.0', summary: 'What 2.0 brings.', autoSafeEligible: false } };
+      writeFileSync(join(cwd, 'package.json'), JSON.stringify(source));
+      writeFileSync(join(cwd, 'CHANGELOG.md'), '# Changelog\n\n## 2.0.0 — Two\n');
+      const beta = (versions: string[]) => prepareAutomaticRelease({ cwd, beta: true, registryLookup: async () => versions });
+      expect((await beta(['1.14.3'])).version).toBe('2.0.0-beta.1');
+      expect(JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'))).toMatchObject({ version: '2.0.0-beta.1', joycraft: { release: '2.0.0-beta.1', summary: 'What 2.0 brings.' } });
+      expect(readFileSync(join(cwd, 'CHANGELOG.md'), 'utf8')).toBe('# Changelog\n\n## 2.0.0 — Two\n');
+      writeFileSync(join(cwd, 'package.json'), JSON.stringify(source));
+      expect((await beta(['1.14.3', '2.0.0-beta.9', '2.0.0-beta.10', '2.1.0-beta.40'])).version).toBe('2.0.0-beta.11');
+      writeFileSync(join(cwd, 'package.json'), JSON.stringify(source));
+      await expect(beta(['2.0.0'])).rejects.toThrow('npm already has 2.0.0');
+    } finally { rmSync(cwd, { recursive: true, force: true }); }
+  });
   it('promotes an Unreleased changelog entry into joycraft.release, joycraft.summary, and CHANGELOG.md on auto-bump', async () => {
     const cwd = mkdtempSync(join(tmpdir(), 'auto-release-'));
     try {

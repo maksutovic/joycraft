@@ -51,7 +51,7 @@ fs.writeFileSync(path, JSON.stringify(state));
 `);
     chmodSync(npm, 0o755);
     const workflow = readFileSync('.github/workflows/publish.yml', 'utf8');
-    const step = workflow.split('      - name: Publish verified tarball to latest using OIDC\n')[1].split('\n      - name:')[0];
+    const step = workflow.split('      - name: Publish verified tarball using OIDC\n')[1].split('\n      - name:')[0];
     const script = step.split('        run: |\n')[1].split('\n').map(line => line.replace(/^ {10}/, '')).join('\n');
     const options = { cwd: root, env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, PUBLICATION_FIXTURE_STATE: state, VERSION: '0.7.14', TARBALL: join(root, 'retained.tgz') }, timeout: 25_000 };
 
@@ -66,6 +66,29 @@ fs.writeFileSync(path, JSON.stringify(state));
     await exec('bash', ['-e', '-o', 'pipefail', '-c', script], options);
     expect(JSON.parse(readFileSync(state, 'utf8'))).toMatchObject({ published: true, publications: 1 });
   }, 30_000);
+});
+
+describe('the publish step', () => {
+  it.each([['2.0.0-beta.3', 'beta'], ['2.0.0', 'latest']])('publishes %s to %s and waits for that tag', async (version, tag) => {
+    const root = mkdtempSync(join(tmpdir(), 'joycraft-publish-tag-'));
+    roots.push(root);
+    for (const dir of ['bin', 'release-artifact', 'scripts']) mkdirSync(join(root, dir));
+    for (const name of ['verify-publication.mjs', 'release-verification.mjs', 'release-preparation.mjs']) copyFileSync(join('scripts', name), join(root, 'scripts', name));
+    const integrity = `sha512-${Buffer.alloc(64, 1).toString('base64')}`;
+    writeFileSync(join(root, 'release-artifact/release-artifact.json'), JSON.stringify({ packageName: 'joycraft', version, integrity }));
+    writeFileSync(join(root, 'bin/npm'), `#!/usr/bin/env node
+const fs = require('node:fs'); const args = process.argv.slice(2);
+if (args[0] === 'publish') fs.writeFileSync('tag.txt', args[args.indexOf('--tag') + 1]);
+else if (args[2] === 'dist.integrity') { console.error('E404 Not Found'); process.exit(1); }
+else { const field = args.find(arg => arg.startsWith('dist-tags.')); console.log(JSON.stringify({ name: 'joycraft', version: '${version}', 'dist.integrity': '${integrity}', [field]: fs.readFileSync('tag.txt', 'utf8') === field.slice(10) ? '${version}' : '1.14.3' })); }
+`);
+    chmodSync(join(root, 'bin/npm'), 0o755);
+    const step = readFileSync('.github/workflows/publish.yml', 'utf8').split('      - name: Publish verified tarball using OIDC\n')[1].split('\n      - name:')[0];
+    const script = step.split('        run: |\n')[1].split('\n').map(line => line.replace(/^ {10}/, '')).join('\n');
+    const { stdout } = await exec('bash', ['-e', '-o', 'pipefail', '-c', script], { cwd: root, env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}`, VERSION: version, TARBALL: 'x.tgz' }, timeout: 25_000 });
+    expect(readFileSync(join(root, 'tag.txt'), 'utf8')).toBe(tag);
+    expect(stdout).toContain(`with the retained integrity is ${tag}.`);
+  });
 });
 
 describe('main\'s release gates on a 2.0 tarball', () => {

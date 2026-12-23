@@ -1,3 +1,4 @@
+import { releaseVersion } from './release-preparation.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -15,10 +16,6 @@ export const REQUIRED_RUNTIME_LANES = Object.freeze([
   Object.freeze({ os: 'windows', runner: 'windows-latest', node: '24.20.0' }),
 ]);
 
-function stableVersion(value) {
-  return typeof value === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value);
-}
-
 function validSha512Integrity(value) {
   if (typeof value !== 'string' || !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(value)) return false;
   const encoded = value.slice('sha512-'.length);
@@ -28,7 +25,7 @@ function validSha512Integrity(value) {
 
 function validateIdentity(identity = {}) {
   if (!/^[0-9a-f]{40}$/.test(String(identity.releaseSha ?? ''))) throw new Error('Required validation needs a full release SHA');
-  if (!stableVersion(identity.version)) throw new Error('Required validation needs a stable package version');
+  if (!releaseVersion(identity.version)) throw new Error('Required validation needs a stable or beta package version');
   if (!validSha512Integrity(identity.integrity)) throw new Error('Required validation needs canonical SHA-512 integrity');
   return { releaseSha: identity.releaseSha, version: identity.version, integrity: identity.integrity };
 }

@@ -35,6 +35,16 @@ function stableVersion(value) {
   return typeof value === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(value);
 }
 
+/** A beta such as 2.0.0-beta.1. Only the `beta` branch publishes one, and only to npm's `beta` tag. */
+export function betaVersion(value) {
+  return typeof value === 'string' && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-beta\.[1-9]\d*$/.test(value);
+}
+
+export const releaseVersion = value => stableVersion(value) || betaVersion(value);
+
+/** The npm tag for a version. The version decides it, so a beta can never become `latest`. */
+export const distTag = version => (betaVersion(version) ? 'beta' : 'latest');
+
 function versionParts(value) {
   if (!stableVersion(value)) throw new Error(`Expected a stable semver version, received ${String(value)}`);
   return value.split('.').map(Number);
@@ -59,7 +69,7 @@ function readJson(path) {
 }
 
 function descriptorForVersion(version) {
-  if (!stableVersion(version)) throw new Error(`A stable descriptor version is required, received ${String(version)}`);
+  if (!releaseVersion(version)) throw new Error(`A stable or beta descriptor version is required, received ${String(version)}`);
   return { schemaVersion: 1, releaseVersion: version, manifestSchemas: [1], autoSafeEligible: false };
 }
 
@@ -107,6 +117,8 @@ function syncAutoBumpReleaseNotes({ root, packageJson, version }) {
   if (!packageJson.joycraft || typeof packageJson.joycraft !== 'object') return;
   if (packageJson.joycraft.release === version) return;
   packageJson.joycraft.release = version;
+  // A beta carries the notes of the release it leads to.
+  if (betaVersion(version)) return;
   const changelogPath = join(root, CHANGELOG);
   if (!existsSync(changelogPath)) {
     if (!packageJson.joycraft.summary) packageJson.joycraft.summary = MAINTENANCE_SUMMARY;
@@ -140,7 +152,7 @@ export function prepareReleaseFiles({ cwd = process.cwd(), version } = {}) {
   const packagePath = join(root, PACKAGE_JSON);
   const descriptorPath = join(root, DESCRIPTOR_SOURCE);
   const packageJson = readJson(packagePath);
-  if (!stableVersion(version)) throw new Error(`A stable release version is required, received ${String(version)}`);
+  if (!releaseVersion(version)) throw new Error(`A stable or beta release version is required, received ${String(version)}`);
   const descriptor = descriptorForVersion(version);
   if (existsSync(descriptorPath)) validateDescriptorShape(readJson(descriptorPath));
   packageJson.version = version;
@@ -180,12 +192,14 @@ export function isProductPath(file) {
  * Decide whether a main push publishes: only when a product path differs from
  * the newest v* release tag in its history. Comparing with the last release,
  * not the previous push, keeps an unpublished product change publishable.
+ * On main a beta tag does not count: the stable release still has to publish what the
+ * betas already had. A push to `beta` does count them.
  */
-export async function resolvePublishGate({ cwd = process.cwd(), currentSha = 'HEAD', run = defaultRun } = {}) {
+export async function resolvePublishGate({ cwd = process.cwd(), currentSha = 'HEAD', beta = false, run = defaultRun } = {}) {
   const options = { cwd: resolve(cwd) };
   let baseline;
   try {
-    baseline = String((await run('git', ['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*.[0-9]*.[0-9]*', currentSha], options)).stdout ?? '').trim();
+    baseline = String((await run('git', ['describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*.[0-9]*.[0-9]*', ...(beta ? [] : ['--exclude', '*-*']), currentSha], options)).stdout ?? '').trim();
   } catch {
     baseline = '';
   }
@@ -258,17 +272,19 @@ async function defaultRun(command, args, options = {}) {
 export async function verifyReleaseCommit({
   cwd = process.cwd(),
   releaseSha,
+  branch = 'main',
   run = defaultRun,
 } = {}) {
+  if (!['main', 'beta'].includes(branch)) throw new Error(`Releases come from main or beta, not ${branch}`);
   if (!/^[0-9a-f]{40}$/.test(String(releaseSha ?? ''))) throw new Error('Release SHA must be a full immutable commit SHA');
   const options = { cwd: resolve(cwd) };
   const actual = String((await run('git', ['rev-parse', 'HEAD'], options)).stdout ?? '').trim();
   if (actual !== releaseSha) throw new Error(`Checked-out release SHA ${actual} does not match ${releaseSha}`);
-  await run('git', ['fetch', 'origin', 'main'], options);
+  await run('git', ['fetch', 'origin', branch], options);
   try {
-    await run('git', ['merge-base', '--is-ancestor', releaseSha, 'origin/main'], options);
+    await run('git', ['merge-base', '--is-ancestor', releaseSha, `origin/${branch}`], options);
   } catch {
-    throw new Error(`Release SHA ${releaseSha} is not merged into origin/main`);
+    throw new Error(`Release SHA ${releaseSha} is not merged into origin/${branch}`);
   }
   return { releaseSha, actual };
 }
@@ -573,6 +589,26 @@ export async function resolveReleaseVersion({
   }
 }
 
+/**
+ * The next beta of the version in package.json: 2.0.0 gives 2.0.0-beta.1, then -beta.2.
+ * It needs a version that npm does not have as a stable release yet.
+ */
+export async function resolveBetaVersion({ packageName = 'joycraft', localVersion, registryLookup = () => defaultVersions(packageName) } = {}) {
+  if (!stableVersion(localVersion)) throw new Error(`Invalid local package version: ${String(localVersion)}`);
+  const versions = await registryLookup(packageName);
+  const stable = versions.filter(stableVersion);
+  if (!stable.length) throw new Error(`Registry returned no stable versions for ${packageName}`);
+  const highest = stable.reduce((best, version) => compareVersions(version, best) > 0 ? version : best);
+  if (compareVersions(localVersion, highest) <= 0) throw new Error(`package.json is ${localVersion}, and npm already has ${highest}. Set the version the beta leads to first`);
+  const numbers = versions.filter(version => betaVersion(version) && version.startsWith(`${localVersion}-beta.`)).map(version => Number(version.split('-beta.')[1]));
+  return `${localVersion}-beta.${Math.max(0, ...numbers) + 1}`;
+}
+
+async function defaultVersions(packageName, { run = defaultRun } = {}) {
+  const versions = JSON.parse(String((await run('npm', ['view', packageName, 'versions', '--json', '--prefer-online'])).stdout));
+  return Array.isArray(versions) ? versions : [versions];
+}
+
 function sha512(buffer) {
   const digest = createHash('sha512').update(buffer).digest();
   return {
@@ -699,7 +735,7 @@ export async function resolveRetainedArtifact({ manifestPath, expected = {} } = 
   }
   if (manifest.artifactSchemaVersion !== 1
     || typeof manifest.packageName !== 'string'
-    || !stableVersion(manifest.version)
+    || !releaseVersion(manifest.version)
     || typeof manifest.releaseSha !== 'string'
     || typeof manifest.integrity !== 'string'
     || typeof manifest.sha512 !== 'string'
@@ -765,11 +801,11 @@ async function main() {
     return;
   }
   if (command === 'verify-commit') {
-    console.log(JSON.stringify(await verifyReleaseCommit({ releaseSha: readOption(args, '--release-sha') }), null, 2));
+    console.log(JSON.stringify(await verifyReleaseCommit({ releaseSha: readOption(args, '--release-sha'), branch: readOption(args, '--branch') ?? 'main' }), null, 2));
     return;
   }
   if (command === 'publish-gate') {
-    console.log(JSON.stringify(await resolvePublishGate({ currentSha: readOption(args, '--current-sha') ?? 'HEAD' }), null, 2));
+    console.log(JSON.stringify(await resolvePublishGate({ currentSha: readOption(args, '--current-sha') ?? 'HEAD', beta: readOption(args, '--branch') === 'beta' }), null, 2));
     return;
   }
   if (command === 'is-release-merge') {
