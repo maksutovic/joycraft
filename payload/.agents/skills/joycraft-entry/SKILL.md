@@ -127,9 +127,9 @@ theme stays on the render command.
 
 Choose the next action from what is missing: inspect code for facts, use
 `joycraft-ui-slice` for a consequential visual doubt, or `joycraft-decompose`
-for understood authorized work. Before the brief is final, send the one
-question message that `AGENTS.md` describes, for the whole feature. Do not ask
-again about settled intent or routine implementation detail.
+for understood authorized work. Before the brief is final, send the
+question message from `AGENTS.md` for the whole feature. Do not ask
+again about settled intent or implementation detail.
 
 Use `joycraft-context` to find files beyond the context map; read each source
 before you rely on it.
