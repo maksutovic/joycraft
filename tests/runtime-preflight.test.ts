@@ -5,9 +5,11 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 // @ts-expect-error: the runtime is plain JavaScript with no type declarations.
-import { draft, preflight, preflightDue, report, sleepMinutes, userMessage } from '../payload/.joycraft/runtime/preflight.mjs';
+import { draft, preflight, report, sleepMinutes, userMessage } from '../payload/.joycraft/runtime/preflight.mjs';
 // @ts-expect-error: the runtime is plain JavaScript with no type declarations.
 import { claim, nextCommand } from '../payload/.joycraft/runtime/coordinator.mjs';
+// @ts-expect-error: the runtime is plain JavaScript with no type declarations.
+import { preflightDue } from '../payload/.joycraft/runtime/preflight-record.mjs';
 
 const command = join(__dirname, '..', 'payload', '.joycraft', 'runtime', 'preflight.mjs');
 const QUEUE = 'docs/features/shop/specs/.joycraft-spec-queue.json';

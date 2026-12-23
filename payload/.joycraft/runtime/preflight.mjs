@@ -5,8 +5,9 @@ import net from 'node:net';
 import path from 'node:path';
 import { blankFences, ownNotFound, tableCells } from './cleanup.mjs';
 import { readConfig, requireWritable } from './config.mjs';
-import { nextCommand, readLease, shellQuote } from './coordinator.mjs';
+import { nextCommand, preflightCommand, readLease, shellQuote } from './coordinator.mjs';
 import { localPath, nonempty, parseJson, readLocal, relativePath, requireValue, validateQueue } from './identity.mjs';
+import { recordFile, runsOf } from './preflight-record.mjs';
 import { redact } from './redact.mjs';
 import { recordedReviewTools } from './review-tools.mjs';
 
@@ -125,22 +126,6 @@ async function commonRows(root, limit, machine) {
   rows.push({ tool: permission, fix: 'Allow it for this project.', risk: true,
     step: 'do one small thing of each kind this work needs (a file edit under .joycraft/local/, the test command, `git commit --dry-run`), so that the host asks for permission now and not later' });
   return rows;
-}
-
-const recordFile = queuePath => path.posix.join(path.posix.dirname(path.posix.dirname(queuePath)), 'preflight.json');
-const runsOf = (root, queuePath) => { try { return JSON.parse(read(path.join(root, recordFile(queuePath)))).runs ?? []; } catch { return []; } };
-
-/** The specs that the last preflight of this queue left waiting for a broken tool. */
-export const waitingSpecs = (root, queuePath) => runsOf(root, relativePath(queuePath)).at(-1)?.waiting ?? [];
-
-export const preflightCommand = queuePath => ['node', '.joycraft/runtime/preflight.mjs', '--queue', queuePath].map(shellQuote).join(' ');
-
-/** True when a queue with work to start has no finished preflight from this session in the last 12 hours. */
-export function preflightDue(root, queuePath, session, now = Date.now()) {
-  const queue = parseJson(readLocal(root, queuePath), queuePath);
-  const last = runsOf(root, queuePath).at(-1);
-  return queue.specs.some(spec => spec.status === 'todo')
-    && !(last && last.session === session && now - Date.parse(last.at) < 12 * 3600_000 && !last.rows.some(row => row.result === 'untried'));
 }
 
 const touches = (spec, scope) => (spec.verification?.inputs ?? []).some(input => input.kind !== 'requirement' && input.path?.startsWith(`${scope}/`));

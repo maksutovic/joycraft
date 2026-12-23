@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readConfig } from './config.mjs';
 import { isObject, nonempty, parseJson, readLocal, relativePath, requireValue, validateQueue } from './identity.mjs';
-import { preflightCommand, preflightDue, waitingSpecs } from './preflight.mjs';
+import { preflightDue, waitingSpecs } from './preflight-record.mjs';
 import { decisionHolds } from './queue-check.mjs';
 
 // One session coordinates a queue at a time. The lease is a coordination record
@@ -108,6 +108,8 @@ export function shellQuote(word) {
   const text = String(word);
   return /^[A-Za-z0-9_./:=@%+,-]+$/.test(text) ? text : `'${text.replace(/'/g, "'\\''")}'`;
 }
+
+export const preflightCommand = queuePath => ['node', '.joycraft/runtime/preflight.mjs', '--queue', queuePath].map(shellQuote).join(' ');
 
 /** HEAD of root, or null in a folder with no commit. */
 function headRevision(root) {
