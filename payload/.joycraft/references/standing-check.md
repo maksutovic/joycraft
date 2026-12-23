@@ -5,28 +5,29 @@ damage. It is red when:
 
 - a row of the promises page (`<paths.context>/promises.md`, see
   [knowledge.md](knowledge.md)) fails, runs out of time or cannot run;
-- a row's command was changed or removed without the user's words on that page;
-- a spec says done with no review, or a brief states a limit that no check keeps;
+- a row's command changed or went since the work started, without the user's
+  words on that page;
+- a spec says done with no review, or a brief states a limit that no check keeps
+  (a reminder: it knows common wordings only);
 - a known problem is past its date.
 
-It also shows the changed lines of the test file, and never stops for that.
+It also shows the test file's changed lines, and never stops for that.
 
 ## Where it runs
 
 The same command, on the full Git history. In `joycraft.yaml`,
 `standing.stage: building` (no users yet) only warns; `released`, the default,
-stops. Paperwork older than `standing.since` is left alone. A check may take
-`standing.timeout` seconds (300).
+stops. Work added before the check, or up to `standing.since`, is left
+alone. A check may take `standing.timeout` seconds (300).
 
 - **CI:** each pull request and the main branch (`--base <commit before the
-  push>`). When a push to main deploys by itself, CI goes red beside the deploy:
-  let main take only pull requests with a green check, or run the command in the
-  host's build command.
+  push>`). When a push to main deploys by itself, let main take only pull
+  requests with a green check, or run it in the host's build.
 - **Any other deploy:** in the deploy command.
-- **Before a push, on the user's yes:** a hook in a tracked folder. A fresh clone
-  has no active hook: the install script runs `git config core.hooksPath
-  <folder>`, or use the project's hook tool. It checks the files, not the
-  commit: commit first.
+- **Before a push, on the user's yes:** a hook in a tracked folder, with `--push`.
+  A fresh clone has none active: let the install script run `git config
+  core.hooksPath <folder>`, or use the project's hook tool. It checks the files:
+  commit first.
 
 A problem the user accepts for now keeps its row, with the Why
 `Known problem until <YYYY-MM-DD>: "<the user's words>"`.
@@ -36,8 +37,7 @@ A problem the user accepts for now keeps its row, with the Why
 One test, in the project's own test tool, opens every screen: a page, an
 endpoint, a read command.
 
-1. **Take the list from the code**. A screen that the test
-   cannot open fails it.
+1. **Take the list from the code.** A screen that the test cannot open fails it.
 2. **Run the real app on test data and count outside its code.** Count requests
    where they arrive: at a fake outside service that the test starts. Count
    statements and writes at the database driver, never in the app's own client.

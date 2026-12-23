@@ -51,6 +51,15 @@ describe('delivery lock holder', () => {
     expect(existsSync(`${lock}.takeover`)).toBe(false);
   });
 
+  it('[AC:2.0-hook-env] keeps the Git variables of a hook away from the verifier', async () => {
+    const { root, first, lock } = fixture();
+    rmSync(lock, { recursive: true });
+    const seen = join(root, '..', 'seen.txt');
+    process.env.GIT_DIR = join(root, '.git');
+    try { expect((await push(root, first, [process.execPath, '-e', `require('fs').writeFileSync(${JSON.stringify(seen)}, String(process.env.GIT_DIR))`])).ok).toBe(true); } finally { delete process.env.GIT_DIR; }
+    expect(readFileSync(seen, 'utf8')).toBe('undefined');
+  });
+
   it('[AC:r4-delivery-links] a tracked link to a folder or to nothing, and a submodule, do not stop a push', async () => {
     const { root, first, lock } = fixture();
     rmSync(lock, { recursive: true });

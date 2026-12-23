@@ -1,9 +1,9 @@
-import { isMainModule } from './main.mjs';
+import { isMainModule, projectEnv } from './main.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { parseYaml, readConfig, readOnlyRefusal, readOnlyRoot } from './config.mjs';
+import { isDate, parseYaml, readConfig, readOnlyRefusal, readOnlyRoot } from './config.mjs';
 import { isObject, parseJson, requireValue } from './identity.mjs';
 import { namesCommand } from './queue-check.mjs';
 import { reviewLoopRange } from './review-tools.mjs';
@@ -651,35 +651,39 @@ function rangeFindings(root, config, range, read = file => readText(root, file))
   return findings;
 }
 
-// Runs one check command in its own process group, so a timeout stops the
-// whole pipeline (a shell does not pass the kill on). A database or server that the
-// command started leaves the group, so a mark in the environment finds it too. Each
-// gets up to two seconds to end by itself. Exit 124 is the timeout.
+// Runs one check command in its own process group and ends everything it started: when it is
+// done, at the timeout (exit 124) and when this run is stopped. A shell does not pass a kill on, and
+// a database or server leaves the group, so a mark in the environment finds it too. Each process gets
+// up to two seconds to end by itself.
 const runner = `
 const { spawn, spawnSync } = require('node:child_process');
-const [run, ms] = [process.argv[1], Number(process.argv[2])];
+const [run, ms, slow] = [process.argv[1], Number(process.argv[2]), process.argv[3]];
+const windows = process.platform === 'win32', parent = process.ppid;
 const mark = 'JOYCRAFT_RUN=' + require('node:crypto').randomUUID();
-const child = spawn(run, { shell: true, detached: process.platform !== 'win32', stdio: 'inherit', env: { ...process.env, JOYCRAFT_RUN: mark.slice(13) } });
-let late = false;
+const child = spawn(run, { shell: true, detached: !windows, stdio: 'inherit', env: { ...process.env, JOYCRAFT_RUN: mark.slice(13) } });
 const send = (pids, signal) => pids.filter(pid => { try { return process.kill(pid, signal); } catch { return false; } });
 const started = () => {
   const list = spawnSync('ps', ['xeww', '-o', 'pid=,command='], { encoding: 'utf8', timeout: 9000, maxBuffer: 2 ** 28 }).stdout ?? '';
   return [-child.pid, ...list.split('\\n').filter(line => line.includes(mark)).map(line => parseInt(line, 10))];
 };
-const stop = () => { process.stderr.write('\\0joycraft-timeout\\n'); process.exit(124); };
-const timer = setTimeout(() => {
-  late = true;
-  if (process.platform === 'win32') { spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' }); return stop(); }
+let ending = false;
+const finish = code => {
+  if (ending) return;
+  ending = true;
+  if (windows) { if (child.exitCode === null) spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' }); process.exit(code); }
   const pids = send(started(), 'SIGTERM'), last = Date.now() + 2000;
   const wait = () => {
-    if (!send(pids, 0).length) return stop();
-    if (Date.now() < last) return setTimeout(wait, 50);
-    send(pids, 'SIGKILL'); stop();
+    if (send(pids, 0).length) { if (Date.now() < last) return setTimeout(wait, 50); send(pids, 'SIGKILL'); }
+    process.exit(code);
   };
   wait();
-}, ms);
+};
+if (slow) setTimeout(() => { if (!ending) try { require('node:fs').writeSync(3, slow + '\\n'); } catch { /* nobody reads it */ } }, 2000);
+setTimeout(() => { if (!ending) process.stderr.write('\\0joycraft-timeout\\n'); finish(124); }, ms);
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => finish(130));
+setInterval(() => { if (process.ppid !== parent) finish(130); }, 500);
 child.on('error', () => process.exit(127));
-child.on('exit', code => { if (late) return; clearTimeout(timer); process.exit(code ?? 1); });
+child.on('exit', code => finish(code ?? 1));
 `;
 
 // `path:line: message`. The path starts with no space and holds none (a
@@ -742,10 +746,11 @@ function customChecks(root, checks, skipped) {
 /**
  * Run one check command from the project root. `skip` is set when the command
  * is not found or runs past `timeout` seconds; otherwise `result` is the run.
+ * `slow` is a line for the person who waits, printed after two seconds.
  */
-function runCheck(root, run, timeout) {
-  const result = spawnSync(process.execPath, ['-e', runner, run, String(timeout * 1000)],
-    { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: (timeout + 30) * 1000, maxBuffer: 64 * 1024 * 1024 });
+function runCheck(root, run, timeout, slow = '') {
+  const result = spawnSync(process.execPath, ['-e', runner, run, String(timeout * 1000), slow],
+    { cwd: root, env: projectEnv(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe', 2], timeout: (timeout + 30) * 1000, maxBuffer: 64 * 1024 * 1024 });
   if (result.error?.code === 'ETIMEDOUT' || (result.status === 124 && (result.stderr ?? '').includes('\0joycraft-timeout'))) return { result, skip: `timed out after ${timeout}s` };
   if (result.error?.code === 'ENOENT' || result.status === 127 || /is not recognized as an internal or external command/.test(result.stderr ?? '')) return { result, skip: `Command not found: ${run}` };
   return { result, skip: null };
@@ -768,31 +773,45 @@ export function tableCells(line) {
 }
 
 /**
- * The rows of the first `| Promise | Check | Why |` table on the promises page
- * (`<paths.context>/promises.md`), outside fenced code: `{ line, promise, command, why }`, command null
- * when the Check cell holds no backticked command. No page gives no rows.
+ * The rows of the promises page (`<paths.context>/promises.md`), outside fenced code:
+ * `{ line, promise, command, why }`. Command is null when the Check cell holds no backticked command or
+ * more than one, or when the row stands below no table: nothing is run on a guess. No page gives no rows.
  */
 export function promiseRows(root, context) {
   const page = path.posix.join(context, 'promises.md');
-  let text;
-  try { if (!statSync(path.join(root, page)).isFile()) return { page, rows: [] }; text = readFileSync(path.join(root, page), 'utf8'); } catch { return { page, rows: [] }; }
-  // A fenced format example is not the table: blank it, keeping line numbers.
-  const lines = blankFences(text.replace(/\r\n/g, '\n')).split('\n');
-  const header = lines.findIndex(line => /^\|?\s*Promise\s*\|\s*Check\s*\|\s*Why\s*\|?\s*$/i.test(line.trim()));
-  if (header === -1) return { page, rows: [] };
+  try { return { page, rows: statSync(path.join(root, page)).isFile() ? pageRows(readFileSync(path.join(root, page), 'utf8')) : [] }; } catch { return { page, rows: [] }; }
+}
+
+/** The rows in the text of a promises page, as `promiseRows` gives them: every table with a Promise and a Check column. */
+export function pageRows(text) {
+  // A fenced format example or a comment is no table: blank it, keeping line numbers.
+  const lines = blankFences(text.replace(/\r\n/g, '\n')).replace(/^[ \t]*<!--[\s\S]*?-->/gm, comment => comment.replace(/[^\n]/g, ' ')).split('\n').map(line => line.trim());
+  const dashes = line => /^[\s|:-]*-[\s|:-]*$/.test(line ?? ''), row = line => (line ?? '').includes('|');
   const rows = [];
-  for (let at = header + 1; at < lines.length && lines[at].trim().startsWith('|'); at += 1) {
-    const cells = tableCells(lines[at]);
-    if (cells.every(cell => /^:?-+:?$/.test(cell))) continue;
-    const command = /`([^`]+)`/.exec(cells[1] ?? '')?.[1].trim() || null;
-    rows.push({ line: at + 1, promise: cells[0] ?? '', command, why: cells[2] ?? '' });
-  }
-  return { page, rows };
+  // Where the columns of the last table are: null below no table, false for a table of something else.
+  let columns = null, agreed = false;
+  lines.forEach((line, at) => {
+    if (/^#/.test(line)) agreed = /agreed changes/i.test(line);
+    // An empty line ends a table for Markdown, not for a person who adds a row below it.
+    if (!line || dashes(line)) return;
+    const ruled = dashes(lines[at + 1]) && row(lines[at + 1]); // `---` alone is a line across the page.
+    if (agreed || !row(line) || (!lines[at - 1] && !line.startsWith('|') && !ruled)) { columns = null; return; }
+    const cells = tableCells(line), names = cells.map(cell => cell.replace(/[*_`]|\(.*?\)/g, '').trim());
+    const promise = names.findIndex(name => /^promises?$/i.test(name)), check = names.findIndex(name => /^(?:checks?|(?:check )?commands?)$/i.test(name));
+    if (promise !== -1 && check !== -1) { columns = { promise, check }; return; }
+    if (ruled && !row(lines[at - 1])) { columns = false; return; }
+    if (columns === false || (!columns && !(line.startsWith('|') && line.includes('`')))) return;
+    const own = columns ?? { promise: 0, check: -1 };
+    const commands = [...(cells[own.check] ?? '').matchAll(/(`+)(.+?)\1(?!`)/g)].map(match => match[2].trim()).filter(Boolean);
+    const why = cells.filter((_, index) => index !== own.check && index !== own.promise).join(' ');
+    rows.push({ line: at + 1, promise: cells[own.promise] ?? '', command: commands.length === 1 ? commands[0] : null, why });
+  });
+  return rows;
 }
 
 /** Run one check command as the promises page and the standing check do: `{ ok, why }`. One that cannot run or runs out of time is not ok. */
-export function runCommand(root, command, timeout = 300) {
-  const { result, skip } = runCheck(root, command, timeout);
+export function runCommand(root, command, timeout = 300, slow = '') {
+  const { result, skip } = runCheck(root, command, timeout, slow);
   const output = `${result.stderr ?? ''}\n${result.stdout ?? ''}`.replace('\0joycraft-timeout\n', '');
   if (skip) return { ok: false, why: skip.replace(/^timed(.*)/, 'Timed$1; a check that needs longer: raise standing.timeout in joycraft.yaml'), output };
   if (result.status !== 0) return { ok: false, why: `${command} exit ${result.status ?? result.signal}`, output };
@@ -806,15 +825,15 @@ export function promiseChecks(root, context, { timeout = readConfig(root).standi
   const fix = 'Fix it in one more spec, change or remove the promise, or open the PR anyway.';
   for (const { line, promise, command, why: note } of rows) {
     if (knownUntil(note)) continue; // The standing check holds this row to its date.
-    if (!command) { findings.push({ check: 'promise', path: page, line, detail: `Promise has no command: ${promise}`, fix: 'Put one backticked command in the Check cell.', fixable: false }); continue; }
+    if (!command) { findings.push({ check: 'promise', path: page, line, detail: `Promise has no command that can be read: ${promise}`, fix: 'Give each check its own row, with one backticked command in the Check cell.', fixable: false }); continue; }
     const { ok, why } = runCommand(root, command, timeout);
     if (!ok) findings.push({ check: 'promise', path: page, line, detail: `Promise broke: ${promise} (${why})`, fix, fixable: false });
   }
   return findings;
 }
 
-/** The date in a Why cell that says `Known problem until 2027-01-31`, or null. */
-export const knownUntil = why => /\bknown problem until (\d{4}-\d\d-\d\d)\b/i.exec(why ?? '')?.[1] ?? null;
+/** The date in a Why cell that says `Known problem until 2027-01-31`, or null. A date that does not exist is none. */
+export const knownUntil = why => { const date = /\bknown problem until (\d{4}-\d\d-\d\d)\b/i.exec(why ?? '')?.[1]; return date && isDate(date) ? date : null; };
 
 /**
  * The tidy report: range findings, context pages first, at most `limit` of them.

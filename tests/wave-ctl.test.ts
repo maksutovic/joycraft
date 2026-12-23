@@ -41,6 +41,15 @@ const head = (dir: string) => execFileSync('git', ['rev-parse', 'HEAD'], { cwd: 
 const committed = (dir: string) => execFileSync('git', ['show', '--name-only', '--format=', 'HEAD'], { cwd: dir, encoding: 'utf8' }).split('\n').filter(Boolean).sort();
 
 describe('wave-ctl.mjs', () => {
+  it('[AC:2.0-hook-env] keeps the Git variables of a hook away from the wave\'s checks', () => {
+    const dir = makeProject();
+    writeFileSync(join(dir, 'tests/env.test.mjs'), "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\ntest('env', () => assert.equal(process.env.GIT_DIR, undefined));\n");
+    expect(ctl(dir)(['init', '--slug', 'env', '--mode', 'wave', '--modules', 'a']).status).toBe(0);
+    const result = spawnSync(process.execPath, ['.joycraft/runtime/wave-ctl.mjs', 'verify', '--slug', 'env', '--delta'], { cwd: dir, encoding: 'utf8', env: { ...process.env, GIT_DIR: join(dir, '.git') } });
+    expect(result.status, result.stdout + result.stderr).toBe(0);
+    expect(JSON.parse(result.stdout).ok).toBe(true);
+  });
+
   it('init returns repoFiles and contextSlice, verify generates SHA-256 receipt and scans security/tautology, and finalize archives with git trailers', () => {
     const dir = makeProject();
     const runCtl = (args: string[]) => spawnSync(process.execPath, ['.joycraft/runtime/wave-ctl.mjs', ...args], { cwd: dir, encoding: 'utf8' });

@@ -29,7 +29,7 @@ archive readiness.
 - **The standing check.** `node .joycraft/runtime/standing.mjs` is one command for CI,
   before a deploy and at push. It also sees work that never used Joycraft. It stops
   when a row of the promises page fails, runs out of time or cannot run; when its
-  command was changed or removed without your words on that page; when a spec says done with
+  command was changed or removed since the work started, without your words on that page; when a spec says done with
   no review; when a brief states a limit that no check keeps; and when a known problem
   is past its date. Its guide tells the agent how to write one test that opens every
   screen and counts outside calls, writes and database statements. Set `standing.stage`
@@ -37,8 +37,9 @@ archive readiness.
   you add it to CI, the deploy or a hook; setup offers that. When a
   test file changed, it shows the changed lines and does not stop. A failed check shows the
   sentences that its test wrote. `standing.timeout` is the seconds one check may take (300);
-  when they are over, the check's database and servers are stopped too. It cannot see what no
-  check covers, such as a slow browser.
+  what a check started, such as a database or a server, is stopped when the check ends. Work
+  added before the check came is not held against you. Without a readable Git history it stops,
+  because it cannot see a removed check. It cannot see what no check covers, such as a slow browser.
 - **Review copies go when the queue is done.** A reviewer breaks the code in a copy of the
   project. Now `node .joycraft/runtime/scratch.mjs take <feature>` gives it one: your current
   files, without ignored ones such as `.env`, and the installed JavaScript packages, so
