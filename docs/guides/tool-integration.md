@@ -228,7 +228,8 @@ prints counts and dates, keeps no text, and sends nothing. It can take a minute.
 `names` counts the project files that the page names. `changedItsFiles` counts
 the sessions that edited one of them, and `hadReadIt` those that had opened the
 page first. A proposal (`never-opened`, `too-long`, `changed-unread`) is a
-question for a person, never an order. The counts are a floor.
+question for a person, never an order. The counts are a floor. When no edit was
+seen, the counts about edits are `null`: the report cannot tell.
 
 ### Update status
 
