@@ -161,7 +161,7 @@
         1,
         2
       ],
-      "status": "todo",
+      "status": "in-review",
       "mode": "checkpoint",
       "verification": {
         "inputs": [
@@ -228,6 +228,9 @@
             ]
           }
         ]
+      },
+      "submitted": {
+        "at": "2026-12-23T02:16:37.078Z"
       }
     },
     {
@@ -315,7 +318,7 @@
       "id": 5,
       "file": "05-desktop-apps.md",
       "depends_on": [],
-      "status": "todo",
+      "status": "in-review",
       "mode": "checkpoint",
       "verification": {
         "inputs": [
@@ -400,6 +403,9 @@
             ]
           }
         ]
+      },
+      "submitted": {
+        "at": "2026-12-23T02:16:38.269Z"
       }
     }
   ]
