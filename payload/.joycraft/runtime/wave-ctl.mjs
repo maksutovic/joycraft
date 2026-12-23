@@ -4,6 +4,7 @@ import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { projectEnv } from './main.mjs';
 import { globToRegExp, readConfig, readOnlyChange, requireWritable } from './config.mjs';
 
 // The wave path is Antigravity's optional fast loop. Every write it makes is
@@ -81,6 +82,7 @@ function runShell(command, cwd, timeoutMs = 120_000) {
   try {
     const out = execSync(command, {
       cwd,
+      env: projectEnv(),
       encoding: 'utf8',
       timeout: timeoutMs,
       stdio: ['ignore', 'pipe', 'pipe'],

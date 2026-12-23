@@ -42,6 +42,17 @@ function fixture() {
 const archive = (root: string, ...flags: string[]) => spawnSync(process.execPath, [runtime, 'archive', '--feature', 'x', '--phase', 'session-end', '--attestation', '.joycraft/local/attest.json', ...flags], { cwd: root, encoding: 'utf8' });
 
 describe('archive as is', () => {
+  it('[AC:2.0-hook-env] keeps the Git variables of a hook away from hooks.afterArchive', () => {
+    const { root } = fixture();
+    put(join(root, 'joycraft.yaml'), 'hooks:\n  afterArchive: node after.cjs\n');
+    put(join(root, 'after.cjs'), 'console.log(String(process.env.GIT_DIR), process.env.JOYCRAFT_FEATURE);\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'hook');
+    const result = spawnSync(process.execPath, [runtime, 'archive', '--feature', 'x', '--phase', 'session-end', '--attestation', '.joycraft/local/attest.json', '--as-is', '--owner-instruction', instruction, '--apply'],
+      { cwd: root, encoding: 'utf8', env: { ...process.env, GIT_DIR: join(root, '.git') } });
+    expect([result.status, result.stderr]).toEqual([0, '']);
+    expect(JSON.parse(result.stdout).afterArchive).toMatchObject({ ok: true, stdout: 'undefined x' });
+  });
+
   it('[AC:spec-8-1] a feature with one in-review spec is refused by default and archived with --as-is --owner-instruction', () => {
     const { root } = fixture();
     const refused = archive(root, '--apply');

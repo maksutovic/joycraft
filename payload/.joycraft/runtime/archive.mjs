@@ -1,4 +1,4 @@
-import { isMainModule } from './main.mjs';
+import { isMainModule, projectEnv } from './main.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -828,7 +828,7 @@ function runAfterArchive(root, plan) {
   if (!command) return null;
   const result = spawnSync(command, {
     cwd: root, shell: true, encoding: 'utf8', timeout: 600_000, maxBuffer: 16 * 1024 * 1024,
-    env: { ...process.env, JOYCRAFT_FEATURE: plan.feature, JOYCRAFT_ARCHIVE_PATH: plan.destination, JOYCRAFT_SOURCE_PATH: plan.source },
+    env: { ...projectEnv(), JOYCRAFT_FEATURE: plan.feature, JOYCRAFT_ARCHIVE_PATH: plan.destination, JOYCRAFT_SOURCE_PATH: plan.source },
   });
   const tail = text => (text ?? '').split('\n').slice(-20).join('\n').trim();
   return { ran: true, command, exitCode: result.status, ok: result.status === 0 && !result.error,

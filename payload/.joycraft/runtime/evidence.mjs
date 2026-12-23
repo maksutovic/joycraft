@@ -4,6 +4,7 @@ import { appendFileSync, closeSync, createReadStream, existsSync, readFileSync, 
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { projectEnv } from './main.mjs';
 
 const kinds = new Set(['runtime', 'visual', 'structural']);
 const methods = new Set(['test', 'command', 'browser', 'manual', 'source']);
@@ -447,7 +448,7 @@ function readEnvMap(root) {
 }
 
 /** The environment of every Joycraft test run: the machine-local map, then CI=1 and JOYCRAFT_EVIDENCE=1. Refuses as readEnvMap does. */
-export function evidenceEnv(root, base = process.env) {
+export function evidenceEnv(root, base = projectEnv()) {
   return { ...base, ...(readEnvMap(root) ?? {}), CI: '1', JOYCRAFT_EVIDENCE: '1' };
 }
 
@@ -550,7 +551,7 @@ export async function runEvidence({ root = process.cwd(), receipt, timeoutMs = d
     }
     try {
       const start = commandSpawn(argv, { cwd: root });
-      child = spawn(start.command, start.args, { ...start.options, cwd: root, env: { ...process.env, ...envMap, CI: '1', JOYCRAFT_EVIDENCE: '1' }, stdio: ['ignore', fd, fd], detached: posix, windowsHide: true });
+      child = spawn(start.command, start.args, { ...start.options, cwd: root, env: { ...projectEnv(), ...envMap, CI: '1', JOYCRAFT_EVIDENCE: '1' }, stdio: ['ignore', fd, fd], detached: posix, windowsHide: true });
       await new Promise((resolve, reject) => { child.once('spawn', resolve); child.once('error', reject); });
     } catch (error) {
       closeSync(fd);

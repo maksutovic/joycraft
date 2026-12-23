@@ -197,6 +197,17 @@ describe('close.mjs runs the recorded tests (sl3-01)', () => {
     expect(rows(root).at(-1)).toMatchObject({ event: 'closed', tests: 'passed', testFiles: 1 });
   });
 
+  it('[AC:2.0-hook-env] keeps the Git variables of a hook away from the focused tests', () => {
+    const root = project();
+    focused(root);
+    put(join(root, 'tests/env.test.mjs'), "import test from 'node:test';\nimport assert from 'node:assert';\ntest('env', () => { assert.equal(process.env.GIT_DIR, undefined); });\n");
+    git(root, 'add', 'tests/env.test.mjs');
+    put(join(root, 'docs/features/title/brief.md'), brief(['The page shows the title. test: tests/env.test.mjs']));
+    const result = spawnSync(process.execPath, [close, 'title', '-m', 'feat: x', '--root', root], { cwd: root, env: { ...env, GIT_DIR: join(root, '.git') }, encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('Tests: 1 file passed.');
+  });
+
   it('[AC:sl3-01-close-red] a failing test file: exit 2 names the command and status and moves nothing; --accept closes', () => {
     const root = project();
     focused(root);

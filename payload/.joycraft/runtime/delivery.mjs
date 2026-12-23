@@ -1,4 +1,4 @@
-import { isMainModule } from './main.mjs';
+import { isMainModule, projectEnv } from './main.mjs';
 /**
  * A deliberately small, optional last-mile delivery guard.  It observes a
  * committed Git snapshot; it does not review code, authorize a remote, or
@@ -109,7 +109,7 @@ function streamReceipt(stream) {
 async function invoke(argv, root) {
   assertion(Array.isArray(argv) && argv.length && argv.every(value => typeof value === 'string' && value), 'verifier-required');
   return new Promise((resolveRun, reject) => {
-    const child = spawn(argv[0], argv.slice(1), { cwd: root, shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(argv[0], argv.slice(1), { cwd: root, env: projectEnv(), shell: false, stdio: ['ignore', 'pipe', 'pipe'] });
     // Drain without retaining potentially private verifier output. Close fires
     // after the pipe closes, so the receipts include all observed bytes.
     const stdout = streamReceipt(child.stdout); const stderr = streamReceipt(child.stderr);
