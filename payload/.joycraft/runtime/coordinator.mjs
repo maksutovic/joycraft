@@ -5,6 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readConfig } from './config.mjs';
 import { isObject, nonempty, parseJson, readLocal, relativePath, requireValue, validateQueue } from './identity.mjs';
+import { preflightCommand, preflightDue, waitingSpecs } from './preflight.mjs';
 import { decisionHolds } from './queue-check.mjs';
 
 // One session coordinates a queue at a time. The lease is a coordination record
@@ -126,7 +127,11 @@ export function nextCommand({ root = process.cwd(), queuePath, prefer }) {
   const review = reviewing.find(spec => spec.id === prefer) ?? reviewing[0];
   // A todo spec an open brief decision holds is not ready: start independent work first.
   const held = new Set(queue.specs.some(spec => spec.status === 'todo') ? decisionHolds({ root, queuePath }).map(item => item.specId) : []);
-  const ready = queue.specs.find(spec => spec.status === 'todo' && !held.has(spec.id) && (spec.depends_on ?? []).every(id => done.has(id)));
+  const waiting = waitingSpecs(root, queuePath);
+  const startable = queue.specs.filter(spec => spec.status === 'todo' && !held.has(spec.id) && (spec.depends_on ?? []).every(id => done.has(id)));
+  const ready = startable.find(spec => !waiting.includes(spec.id));
+  // Only a broken tool holds what is left: try it again, the user may have repaired it.
+  if (!review && !ready && startable.length) return preflightCommand(queuePath);
   const [spec, role] = review ? [review, 'reviewer'] : ready ? [ready, 'implementer'] : [];
   if (!spec) return line(['node', '.joycraft/runtime/status.mjs', '--queue', queuePath]);
   const lease = readLease(root, queue.feature);
@@ -274,7 +279,7 @@ export async function main(argv = process.argv.slice(2)) {
     result = claim({ ...options, host: flags['--host'], takeOver: flags['--take-over'] === true });
     const { lease } = result;
     // The default output is the short form; --json prints the whole lease.
-    const next = nextCommand({ root, queuePath: lease.queuePath });
+    const next = preflightDue(root, lease.queuePath, lease.sessionId) ? preflightCommand(lease.queuePath) : nextCommand({ root, queuePath: lease.queuePath });
     // Antigravity's subagent call returns before the subagent finishes; a coordinator that
     // ends its turn then leaves the spec unreviewed and uncommitted.
     const wait = flags['--host'] === 'antigravity' ? { waitForSubagents: antigravityWait } : {};

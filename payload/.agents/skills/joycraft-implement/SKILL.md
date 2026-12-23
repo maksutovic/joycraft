@@ -34,6 +34,10 @@ If another session holds the queue, stop and report the holder; `--take-over`
 only when the user says that session has ended. Then run
 `node .joycraft/runtime/queue-check.mjs --queue <queue>`; act on each gap.
 
+`claim` then names the preflight: `node .joycraft/runtime/preflight.mjs --queue <queue>`
+tries each tool the specs need, before the user walks away. Follow what it
+prints: send its message at once, then start the specs it leaves free.
+
 For a spec marked `execution.parallel: true`, give each concurrent mutator its
 own tree and build/cache state, on every host:
 `node .joycraft/runtime/worktrees.mjs create --queue <queue> --spec <id> --session <your-session-id>`.
@@ -64,8 +68,8 @@ When `submit` warns of a done spec's changed input, finish the queue, then run
 its printed `completion.mjs reopen` once and review it again.
 Without a separate review context, leave the spec `in-review`; invent no ID.
 
-When a recorded tool breaks mid-run, repair and record it as
-`$joycraft-verify` says, leave that spec `in-review`, and continue with
+When a tool breaks mid-run, repair and record it as `$joycraft-verify` says,
+add its missing row to `<paths.context>/preflight.md`, leave that spec `in-review`, and continue with
 specs that do not depend on it. At the first hold, tell the user the spec,
 tool, cause and repair tried.
 

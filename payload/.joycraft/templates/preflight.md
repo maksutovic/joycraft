@@ -1,0 +1,19 @@
+# Preflight
+
+What the work needs, tried before a spec or queue starts, while the user is still
+there. Git, the test command, disk space, sleep, permission prompts and the recorded
+review tools are tried without a row.
+
+- Queue: `node .joycraft/runtime/preflight.mjs --queue <queue>`.
+- Small job that uses a tool below: `node .joycraft/runtime/preflight.mjs --tools <a,b>`.
+- A tool failed in the middle of work: add or correct its row here.
+
+A check only reads: it never sends, writes, pays, deploys or installs, and holds no
+secret. One code span runs in a shell. `env NAME` looks whether a variable is set, here
+or in a `.env` file of the root or the row's package, and never shows it. `port 3000` looks whether a port is free. Other
+text is a step for the agent: an MCP server, a browser, a simulator. Add a `Package`
+column (`apps/web`) when only one package needs a row.
+
+| Tool | For | Check | When it fails |
+|---|---|---|---|
+| gh | pull requests | `gh auth status` | Run `gh auth login`. |

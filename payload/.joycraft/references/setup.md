@@ -29,8 +29,7 @@ render nothing, ask nothing: a repeated setup must leave the project unchanged.
    establish the stack and real commands; a declared command is unrun until
    executed. In a large repo, read the entry docs and their pointers first,
    then one area at a time; propose each area you did not read as an item of
-   a `## Not yet mapped` list in `<paths.context>/project.md` (current areas
-   only, no history), so a later session maps it when work reaches it. Do
+   a `## Not yet mapped` list in `<paths.context>/project.md`, so a later session maps it when work reaches it. Do
    not scan neighboring projects or credential files, and do not run
    installs, deployments or destructive commands.
 2. **Interview.** Ask only what the repository cannot tell you: purpose, users,
@@ -100,6 +99,9 @@ render nothing, ask nothing: a repeated setup must leave the project unchanged.
      before you propose it, and drop one that fails or needs local env or
      gitignored files; write the promises page and its map row only on a yes;
      with none left, propose none and say nothing about promises.
+   - **Preflight**: from `node .joycraft/runtime/preflight.mjs draft` and what you
+     read, `<paths.context>/preflight.md`: one harmless check per tool, MCP server and
+     needed variable. Map row: "Before starting a spec or queue, or when a tool fails".
    - **Test commands**: beside the `AGENTS.md` Commands table, write
      `tests.focused` (with `{files}`), `tests.gate` and `tests.full` to
      `joycraft.yaml`. Time the gate once: over about 60 s, record
@@ -111,9 +113,9 @@ render nothing, ask nothing: a repeated setup must leave the project unchanged.
    - **Machine load**, when several agents will test on this machine: offer a
      worker cap in the project's own runner config, keyed on
      `JOYCRAFT_EVIDENCE` (set on every Joycraft test run), never on `CI`,
-     which teammates and CI also set. Explain why in the same step: an
-     overloaded machine makes slow and flaky runs that agents then rerun, and
-     the reruns cost more time than the cap. The order is: run less (each
+     which teammates and CI also set. Say why: an
+     overloaded machine makes slow, flaky runs, and rerunning them costs more
+     time than the cap. The order is: run less (each
      spec runs its own tests), then cap workers per run (cores ÷ agents, computed from the core count at
      run time, never this machine's number), then
      a project-owned slot for broad runs, which Joycraft does not ship. When the runner
@@ -214,16 +216,15 @@ one table and at most one question. It never installs. When it prints
 with none and no root manifest, from the manifests below the root that git does
 not ignore. When it prints `No packages found`, ask the user once which folders
 hold the apps and pass them as `--packages <dir,dir>` to `plan`, `install` and
-`record`. When the user says there is no app to review (for example one script
-with no manifest), record their words with `record --none "<reason>"`; a
+`record`. When the user says there is no app to review, record their words with `record --none "<reason>"`; a
 repeated setup then prints `Review loop unchanged.` and asks nothing.
 
-Show the table: what the plan found per package. Ask the user to confirm it or
+Show the table. Ask the user to confirm it or
 name a tool the plan missed, together with its one question. For a gap, say
 plainly that automated review of that package needs a tool that can show the
 work. Recommend one from the hint list (`review-tools.json`), with its
-trade-offs: size, what it can show, cost and licence. Say you are happy to
-research other options. Explain what the install runs and where, then wait for
+trade-offs: size, what it can show, cost and licence. Offer to
+research others. Explain what the install runs and where, then wait for
 the user's yes in this conversation before you run
 `review-tools.mjs install --root . --yes` (add `--tools <ids>` for a per-tool
 choice or a hint the user picked). It adds project-local tools with the
@@ -303,15 +304,14 @@ checks and more ([settings](settings.md)); `node .joycraft/runtime/config.mjs`
 prints them. Only the context homes and read-only pages are current knowledge;
 features and the archive are working material and history, never current truth.
 
-The brief retains decision authority under `workflow.md`; the context document
-and decision log must not become competing answer stores. Later accepted facts
-update their existing home; [knowledge.md](knowledge.md) owns how each fact is
-routed, changed in place and kept current.
+The brief retains decision authority under `workflow.md`;
+[knowledge.md](knowledge.md) owns how each later fact is routed to its home,
+changed in place and kept current.
 
 Outside setup's interview, ask only for missing human knowledge that materially
 changes the next action: one short question; continue other work meanwhile.
 
-Use the project’s existing interaction home for a choice. Ask a question with
+Ask a question with
 options in the user's question style ([asking questions](artifacts.md#asking-questions)),
 in the decision artifact or in chat. Retain a chat answer in
 the owning brief and do not ask it again.

@@ -143,8 +143,8 @@ function startCommand(dir, root, categories) {
 }
 
 /** Read-only probe: run a version or list command with no shell. Never installs. */
-export function defaultRun(command, args) {
-  try { return { ok: true, stdout: execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 10000 }) }; }
+export function defaultRun(command, args, timeout = 10000) {
+  try { return { ok: true, stdout: execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout }) }; }
   catch { return { ok: false, stdout: '' }; }
 }
 
@@ -697,6 +697,32 @@ export function recordedChoices(root) {
   if (!before || before.version < 2) return {};
   return Object.fromEntries(Object.entries(before.packages ?? {})
     .map(([pkg, entry]) => [pkg, (entry.chosen ?? []).filter(item => item.picked)]).filter(([, picks]) => picks.length));
+}
+
+/**
+ * For the preflight: whether each review tool the project recorded still answers, one row per tool of the
+ * packages `touched(folder)` names. A tool the host brings has a `step`: only the agent can try it.
+ */
+export function recordedReviewTools(root, { host = null, touched = () => true, run = (command, args) => defaultRun(command, args, 5000), ...options } = {}) {
+  const before = recorded(root);
+  const packages = Object.keys(before?.packages ?? {}).filter(dir => (dir === '.' || touched(dir)) && existsSync(path.join(root, dir)));
+  if (!packages.length) return [];
+  const local = json(read(path.join(root, localFile)))?.hosts ?? {};
+  const hostTools = (local[host]?.tools ?? []).map(tool => tool.name);
+  const rows = [];
+  const add = row => { if (!rows.some(other => other.label === row.label && other.scope === row.scope)) rows.push(row); };
+  for (const entry of reviewLoopPlan(root, { ...options, run, hostTools, packages }).packages) {
+    const scope = entry.path === '.' ? null : entry.path;
+    for (const tool of entry.tools) if (tool.host) add({ label: `Host ${tool.host}`, step: `open one page or screen with the host's ${tool.host}`, scope });
+    for (const { id, label } of before.packages[entry.path].chosen ?? []) {
+      const found = entry.tools.find(tool => tool.id === id && !tool.host), hint = hints.get(id);
+      // The test command has its own row, and a tool outside the hint list has no known probe.
+      if (hint?.detect.testCommand || (!found && !hint?.detect.commands?.length)) continue;
+      const ok = found ? found.status === 'present' : hint.detect.commands.some(([command, ...args]) => run(command, args).ok);
+      add({ label: label ?? hintLabel(id), scope, ok, ...(ok ? {} : { why: found?.note ?? 'not found on this machine' }) });
+    }
+  }
+  return rows;
 }
 
 /** Differences between this detection and the recorded Review loop; null when nothing is recorded. */

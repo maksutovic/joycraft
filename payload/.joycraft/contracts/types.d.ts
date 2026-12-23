@@ -61,6 +61,8 @@ export interface QueueSpec {
   mode: 'batch' | 'checkpoint' | 'isolated';
   /** Concurrent mutable work requires a linked worker worktree; absent means legacy serial. */
   execution?: { parallel: boolean };
+  /** The tools, MCP servers and variables this spec needs, by their names in the preflight page; [] for none, absent when unknown. */
+  tools?: string[];
   verification: {
     inputs: VerificationInput[];
     criteria: Criterion[];

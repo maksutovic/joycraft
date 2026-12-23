@@ -41,6 +41,7 @@ the map has no home for it.
 | Decision | explanation | Current choice in the home that owns that area; reason and rejected options in the decision log |
 | Trap (something that misleads or breaks, and how to avoid it) | how-to | The troubleshooting page, default `joycraft/context/traps.md` |
 | Reference (where something lives, how to run or look it up) | reference | A reference page the map links |
+| Tool, MCP server, sign-in or variable the work needs | reference | `<paths.context>/preflight.md` (from `.joycraft/templates/preflight.md`) |
 | Production fact (deploy, environments, data, external services) | reference | The production page, default `joycraft/context/production.md` |
 | Feature intent and product choices for live work | | The feature brief; do not copy them into a context home |
 | Promise: a standing guarantee about the product and the command that checks it | reference | The promises page, default `<paths.context>/promises.md` |
