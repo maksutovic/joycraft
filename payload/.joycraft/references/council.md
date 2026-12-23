@@ -17,6 +17,7 @@ node .joycraft/runtime/council.mjs prepare --stage spec|code|ui|build --host <th
 
 Before a tournament, say in two lines what the versions may change (look, layout
 or how it works) and what stays, and wait for a yes.
+When they are away or already said it, state your assumption and go on.
 
 Show the printed `plan` (members, models, files), then follow `next`.
 If subagents stand in, or `run` exits 3, tell the person; on their yes, run

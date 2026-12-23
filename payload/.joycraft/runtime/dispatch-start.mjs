@@ -220,18 +220,19 @@ export async function startDispatch(options, nativeEvent) {
   const coordinator = lease ? { sessionId: lease.sessionId, ...(lease.host ? { host: lease.host } : {}) } : null;
   // A spec gets at most `review.rounds` reviews (3 by default). A done spec keeps its earlier behavior, and
   // a no-review waiver keeps its own refusal, so both are checked first.
-  const reviewLimit = readConfig(root).review.rounds;
-  let rounds;
+  // The coordinator's tree holds the current setting: a worker tree can be older than a change to it.
+  let rounds, reviewLimit;
   if (options.role === 'reviewer' && spec.status !== 'done') {
     const roots = [root];
     if (options.coordinatorRoot !== undefined && existsSync(options.coordinatorRoot)) {
       const coordinatorRoot = realpathSync(options.coordinatorRoot);
       if (coordinatorRoot !== root) roots.push(coordinatorRoot);
     }
+    reviewLimit = readConfig(roots.at(-1)).review.rounds;
     for (const each of roots) assertReviewAllowed({ root: each, queuePath });
     rounds = earlierReviews({ roots, queuePath, spec });
     if (rounds.size > reviewLimit || (rounds.size === reviewLimit && !rounds.has(reviewRoundKey(snapshot({ root, queuePath, specId: spec.id }))))) {
-      throw new ReviewLimitError(`Review limit reached: ${queue.feature} spec ${spec.id} (${specPath}) has had ${rounds.size} reviews of different reviewed inputs (${[...rounds.values()].flat().join(', ')}); the limit is ${reviewLimit}. Do not start another review. When AGENTS.md says what to do after the last failed review, do that. Otherwise record the open findings under "## Decision needed" in ${specPath}, leave the spec in-review, and continue with independent ready work.`);
+      throw new ReviewLimitError(`Review limit reached: ${queue.feature} spec ${spec.id} (${specPath}) has had ${rounds.size} reviews of different reviewed inputs (${[...rounds.values()].flat().join(', ')}); the limit is ${reviewLimit}. Do not start another review. When AGENTS.md says what to do after the last failed review, do that; a fix made then still needs a review, so only the user can raise review.rounds in joycraft.yaml or accept the findings. Otherwise record the open findings under "## Decision needed" in ${specPath}, leave the spec in-review, and continue with independent ready work.`);
     }
   }
   // Change scope is opt-in per spec: startup never writes it, and a reviewer

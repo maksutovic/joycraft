@@ -157,12 +157,22 @@ describe('reopen a done spec (1.9.4)', () => {
       '--capabilities', 'filesystem:read,filesystem:write-report,agent:separate-context', '--native-session', 'review-4'], { cwd: root, encoding: 'utf8' });
     const refused = start();
     expect(refused.status).toBe(2);
-    expect(refused.stderr).toContain('the limit is 3. Do not start another review. When AGENTS.md says what to do after the last failed review, do that. Otherwise record');
+    expect(refused.stderr).toContain('the limit is 3. Do not start another review. When AGENTS.md says what to do after the last failed review, do that; a fix made then still needs a review');
     put(join(root, 'joycraft.yaml'), 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\nreview:\n  rounds: 4\n');
     git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'four rounds');
     const allowed = start();
     expect(allowed.status, allowed.stderr).toBe(0);
     expect(JSON.parse(allowed.stdout)).toMatchObject({ reviewRound: 4, reviewLimit: 4 });
+    // A worker tree made before the change follows the coordinator's current setting.
+    const worker = join(pinned, 'worker');
+    git(root, 'worktree', 'add', '-q', worker, 'HEAD~1');
+    const args = (coordinator: string[]) => [join(worker, '.joycraft/runtime/dispatch-start.mjs'), '--worker-root', worker, '--expected-manifest', join(pinned, 'installation.json'),
+      '--queue', queuePath, '--spec', '1', '--role', 'reviewer', '--implementer-session', 'impl-1', '--out', `.joycraft/local/packets/${Math.random().toString(36).slice(2)}.json`,
+      '--capabilities', 'filesystem:read,filesystem:write-report,agent:separate-context', '--native-session', 'review-4', ...coordinator];
+    for (const round of [1, 2, 3]) copyFileSync(join(root, `${folder}/specs/review-1-old${round}.report.json`), join(worker, `${folder}/specs/review-1-old${round}.report.json`));
+    const linked = spawnSync(process.execPath, args(['--coordinator', root, '--parallel', 'true', '--access', 'mutating']), { cwd: worker, encoding: 'utf8' });
+    expect(linked.status, linked.stderr).toBe(0);
+    expect(JSON.parse(linked.stdout)).toMatchObject({ reviewRound: 4, reviewLimit: 4 });
   }, 60000);
 
   // Spec: docs/archive/2026-11-22-fixes-1-9-4/feature/specs/05-missing-report.md

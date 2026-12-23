@@ -60,8 +60,7 @@ the owning source and actual counterpart sources in the spec and reviewer
 inputs. Add one discriminating observable scenario that would expose a mismatch
 between the intended behavior and the coupled path. Use
 `.joycraft/references/architecture.md` for the conditional discovery
-check; omit this detail for a simple local edit. It does not replace the brief as
-the authority for product behavior.
+check; omit this detail for a simple local edit.
 
 Before handing the queue on, run
 `node .joycraft/runtime/queue-check.mjs --queue <queue>` and act on each gap it
@@ -70,12 +69,16 @@ open decision: open-input rules name their check set, costlier error and
 threshold; no criterion depends on an unbuilt spec; runtime and visual criteria
 carry their environment recipe or are deferred; settled rulings are quoted with
 their ID. Check coverage against the original request and
-resolved answers, not just the spec list. Retain visible pending choices and dependencies. Pass the ready queue
+resolved answers, not just the spec list.
+Then tell the user in plain words what each spec builds, and list every rule,
+limit, value or service that you chose and they did not. Ask first about one that
+costs money, changes how they ship, or can hide or block finished work.
+Pass the ready queue
 to `joycraft-implement`, which continues authorized work without per-spec approval.
 For native execution, hand the raw sources and selected queue/spec to the
 host. Its child bootstraps, then starts its own implementer dispatch with its
 native identity before any edit; the coordinator pre-binds none.
 Worker finish is `in-review`; only independent current evidence through the
-completion helper can make it `done`. Decomposition cannot certify completion.
+completion helper can make it `done`.
 Dependent waves wait for `done`, including any explicit owner-acceptance limits;
 an implementation merge is not the dependency boundary.

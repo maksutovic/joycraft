@@ -12,8 +12,7 @@ Before changing code, read `AGENTS.md`, each page whose context-map row matches 
 
 For a change across state, data or producer/consumer boundaries, inspect the
 counterpart code and owning decisions, and add them to the exact verification
-inputs before review ([focused discovery](../../../.joycraft/references/architecture.md));
-a local repair needs none.
+inputs before review ([focused discovery](../../../.joycraft/references/architecture.md)).
 
 Work the ready authorized queue autonomously. A `todo` spec is ready when every
 dependency is `done`; a merge or `in-review` status is insufficient.
@@ -83,8 +82,9 @@ straightforward failures within existing authorization and get a fresh
 review. With `council:` in `joycraft.yaml`, run `node .joycraft/runtime/council.mjs check`
 (`--stage spec` before dispatch, `--stage code` per spec) and, after
 each FAIL, `escalate`; follow each `then`. A spec gets at most `review.rounds` reviews (default 3); reviewer startup
-refuses more. If it refuses, or a second FAIL on the same criterion occurs,
-follow the rule for that in `AGENTS.md`. Without one, send no fix and never amend acceptance:
+refuses more; never raise it yourself. If it refuses, or a second FAIL on the same
+criterion occurs with no `review.rounds` set, follow the rule for that in
+`AGENTS.md`. Without one, send no fix, never amend acceptance,
 note it under `## Decision needed` in the spec, leave it `in-review`,
 and continue independent work. Treat a held `decision-needed` finding
 (`$joycraft-verify`) the same, without the note: `status.mjs` lists it. An owner can explicitly accept the
@@ -121,7 +121,7 @@ Tell the user each security problem's danger, also when fixed; end by asking eac
 
 After review and completion, continue with the next ready authorized spec.
 When no spec can start (each held or waiting on a held spec), run `$joycraft-session-end` without waiting for the user.
-Report blockers and the next action first, then progress. When a run
+Report blockers first. When a run
 stops or skips work, say why and what state is kept. Give each concise stage
 update once; never repeat pre-dispatch text after the dispatch. Never describe unavailable,
 failed, or uninspected evidence as passing.

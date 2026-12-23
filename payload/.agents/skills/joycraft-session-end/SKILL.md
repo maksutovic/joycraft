@@ -9,7 +9,7 @@ compatibility: Requires Node.js 22+ and the installed .joycraft runtime for the 
 Start with the clean-tree check: run `git status --porcelain`. The approved
 queue's own files are not the user's: its approval covers their local commits,
 so commit them by file name, with no question. When anything else remains, the tree holds the user's work: report what the steps below find, fix
-nothing, commit nothing of the user's and push nothing. Run each step in its
+nothing, commit nothing of the user's and push nothing. Add no spec. Run each step in its
 read-only form: `status.mjs` without `--fix`, `cleanup.mjs tidy` to report,
 the prune preview without `--apply`, the archive preview without `--apply`.
 Gate messages, cleanup fixes and the lease release also wait.
@@ -20,23 +20,24 @@ should keep holding, propose one promise row with its command and the measured v
 yes. With no such line, ask no question.
 
 Before closing a finished queue, run `node .joycraft/runtime/status.mjs`.
-For `recheck`, rerun affected checks or report what remains unverified.
+For `recheck`, rerun affected checks or report them unverified.
 
 ## Use it, then check every request
 
 When every spec is done, before the close:
 
 1. **Use it.** When a person sees or uses the result, give one fresh agent only
-   the user's goals and the start command. It does each main journey in the
-   running product, on test data only, as that person: own words, two requests at once, a wrong
-   entry, data saved before this change. Reproduce each break it reports; one that
-   stops a goal gets a fix spec, then one more use.
+   the user's goals and the start command. On test data only (else skip, and say
+   so), it does each main journey as that person: own words, two requests at once,
+   a wrong entry, data saved before this change. Reproduce each break. One that
+   stops a goal gets a fix spec, then use it again.
 2. **Every request.** List each thing the user asked for since the feature began
-   (chat, briefs, page notes). Finish what is missing and in scope.
+   (chat, briefs, page notes). A missing one in scope gets a reviewed fix spec.
 
 The final message starts with the result, then: each request as done, not done or
-changed, and why; what nobody tried; `Needs you:` each action with its reason and
-link or exact text, or "nothing"; the next step. No IDs, hashes or report paths.
+changed, and why; held specs; each choice you made for them; what nobody tried;
+`Needs you:` each action with its reason and link or exact text, or "nothing"; the
+next step. No IDs, hashes or report paths.
 
 When every spec of the queue is done, run `node .joycraft/runtime/close.mjs --feature <slug> --session <id> --context <pages>`
 and act on what it prints. Use the steps below only when it refuses or the queue
@@ -44,7 +45,7 @@ is not finished.
 
 Completion needs an accepted PASS receipt or an owner-acceptance record
 bound to current findings. Commits, command results and implementer claims
-alone never suffice. Name blocked dependencies.
+alone never suffice.
 
 Release only leases and locks you own; never force a remote tip.
 
@@ -70,7 +71,7 @@ archive a feature whose question the user asked to wait.
 When an `UNVERIFIED` review names only an environment condition, record it and
 arrange a fresh review once it is fixed; make no unchanged-code fix round.
 
-Route each reusable fact the session established to its one home, as [knowledge guidance](../../../.joycraft/references/knowledge.md) says. Leave feature intent in the brief.
+Route each reusable fact the session established to its one home, as [knowledge guidance](../../../.joycraft/references/knowledge.md) says.
 
 Write nothing temporal into an entry file or a guide: a date, a status or a hand-off goes to its record, as the [cleanup reference](../../../.joycraft/references/cleanup.md#what-to-find-on-each-page) says.
 
@@ -82,7 +83,7 @@ record cannot ride in the tidy commit. With no record or fix written, skip it.
 
 ## One tidy commit
 
-Tidy without being asked. Run `node .joycraft/runtime/cleanup.mjs tidy` and fix
+Run `node .joycraft/runtime/cleanup.mjs tidy` and fix
 only the lines its `fixable: true` findings name, never an entry file or rule
 text. When `cleanup.mjs tidy --verify` passes, make one commit with the message it
 prints; it carries only the tidy fixes. With no fix, it prints no message:
