@@ -62,11 +62,10 @@ describe('close.mjs --feature', () => {
       expect(result.status, result.stderr).toBe(0);
       return result.stdout.trim();
     };
-    // One reviewer released its copy, one forgot to.
-    const released = run('scratch.mjs', 'take', 'x'), other = run('scratch.mjs', 'take', 'y'), forgotten = run('scratch.mjs', 'take', 'x');
-    run('scratch.mjs', 'release', released);
+    // Two reviewers forgot to release their copy.
+    const forgotten = [run('scratch.mjs', 'take', 'x'), run('scratch.mjs', 'take', 'x')], other = run('scratch.mjs', 'take', 'y');
     expect(run('close.mjs', '--feature', 'x', '--session', 's1', '--context', context, '--root', root)).toMatch(/^Note: Removed 2 review copies, /m);
-    expect([released, forgotten, other].map(copy => existsSync(copy))).toEqual([false, false, true]);
+    expect([...forgotten, other].map(copy => existsSync(copy))).toEqual([false, false, true]);
   });
 
   // Spec: docs/features/2026-11-29-promises-trial-fixes/specs/02-hold-order.md

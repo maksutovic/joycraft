@@ -1,18 +1,16 @@
-import { type ChildProcess, execFileSync, spawn, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-// Review copies live in one place, are used again and go when the queue is done (scratch.mjs).
+// Review copies live in one place, are new each time and go when they are released or the queue is done (scratch.mjs).
 // Each test has its own system temp folder, so it never sees or removes a real copy.
 const runtime = join(__dirname, '..', 'payload', '.joycraft', 'runtime');
 const scratch = join(runtime, 'scratch.mjs');
 const dirs: string[] = [];
-const agents: ChildProcess[] = [];
 afterEach(() => {
-  for (const agent of agents.splice(0)) agent.kill('SIGKILL');
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 const put = (file: string, body: string) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, body); };
@@ -46,14 +44,13 @@ function project() {
   return { root, temp, env, run, ok };
 }
 
-/** Another agent: a process that stays alive and runs one command at a time. */
-function agent({ root, env }: ReturnType<typeof project>) {
-  const child = spawn(process.execPath, ['-e', `process.on('message', args => { const r = require('node:child_process').spawnSync(process.execPath, args, { encoding: 'utf8' }); process.send(r.status === 0 ? r.stdout.trim() : 'failed: ' + r.stderr); });`], { cwd: root, env, stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
-  agents.push(child);
-  return {
-    take: async (slug: string): Promise<string> => { child.send([scratch, 'take', slug]); return (await once(child, 'message'))[0]; },
-    kill: async () => { child.kill('SIGKILL'); await once(child, 'close'); },
-  };
+/** Make every record of the project's copies two days old. */
+function age(root: string) {
+  const dir = join(root, '.joycraft/local/copies');
+  for (const name of readdirSync(dir)) {
+    const record = JSON.parse(readFileSync(join(dir, name), 'utf8'));
+    writeFileSync(join(dir, name), JSON.stringify({ ...record, takenAt: new Date(Date.now() - 2 * 86_400_000).toISOString() }));
+  }
 }
 
 describe('scratch.mjs', () => {
@@ -61,7 +58,7 @@ describe('scratch.mjs', () => {
     const { root, temp, ok } = project();
     put(join(root, 'src/price.js'), 'edited\n');
     const copy = ok(['take', 'shop']);
-    expect(copy).toMatch(new RegExp(`^${join(temp, 'joycraft')}/shop-[0-9a-f]{10}/shop/1$`));
+    expect(copy).toMatch(new RegExp(`^${temp}/joycraft-${process.getuid?.() ?? 'user'}/r-\\w{6}/shop$`));
     expect(readFileSync(join(copy, 'src/price.js'), 'utf8')).toBe('edited\n');
     expect(readFileSync(join(copy, 'src/new.js'), 'utf8')).toBe('new\n');
     // A link in the packages stays a link inside the copy, not a way back to the project.
@@ -75,73 +72,128 @@ describe('scratch.mjs', () => {
     expect(git(root, 'status', '--porcelain').split('\n').map(line => line.trim())).toEqual(['M src/price.js', '?? src/new.js']);
   });
 
-  it('gives a released copy again: files set back, packages kept, and copied anew only after an install', () => {
-    const { root, ok } = project();
-    const copy = ok(['take', 'shop']);
-    put(join(copy, 'src/price.js'), 'broken\n');
-    put(join(copy, 'src/probe.js'), 'probe\n');
-    rmSync(join(copy, 'src/new.js'));
-    // Only a second copy of the packages would lose this mark.
-    put(join(copy, 'node_modules/dep/mark'), 'first copy\n');
-    ok(['release', copy]);
-    put(join(root, 'src/later.js'), 'later\n');
-    expect(ok(['take', 'shop'])).toBe(copy);
-    expect(readdirSync(join(copy, 'src')).sort()).toEqual(['later.js', 'new.js', 'price.js']);
-    expect(readFileSync(join(copy, 'src/price.js'), 'utf8')).toBe('good\n');
-    expect(existsSync(join(copy, 'node_modules/dep/mark'))).toBe(true);
-
-    ok(['release', copy]);
-    put(join(root, 'node_modules/added/index.js'), 'added\n');
-    expect(ok(['take', 'shop'])).toBe(copy);
-    expect(existsSync(join(copy, 'node_modules/added/index.js'))).toBe(true);
-    expect(existsSync(join(copy, 'node_modules/dep/mark'))).toBe(false);
+  it('makes a new copy each time: nothing of the last reviewer and no old package comes back', () => {
+    const { root, temp, ok } = project();
+    put(join(root, 'node_modules/.client/index.js'), 'client 1\n');
+    const first = ok(['take', 'shop']);
+    put(join(first, 'node_modules/dep/index.js'), 'broken by a reviewer\n');
+    ok(['release', first]);
+    // Released: the whole folder is gone at once, and only the empty home is left.
+    expect(readdirSync(join(temp, readdirSync(temp)[0]))).toEqual([]);
+    // A generated package changes without an install.
+    put(join(root, 'node_modules/.client/index.js'), 'client 2\n');
+    const second = ok(['take', 'shop']), third = ok(['take', 'shop']);
+    expect(new Set([first, second, third]).size).toBe(3);
+    for (const copy of [second, third]) {
+      expect(readFileSync(join(copy, 'node_modules/dep/index.js'), 'utf8')).toBe('dep\n');
+      expect(readFileSync(join(copy, 'node_modules/.client/index.js'), 'utf8')).toBe('client 2\n');
+    }
   });
 
-  it('two reviewers at the same time get two copies', async () => {
-    const at = project();
-    const copies = await Promise.all([agent(at).take('shop'), agent(at).take('shop')]);
-    expect(copies.map(copy => copy.slice(-2)).sort()).toEqual(['/1', '/2']);
-    for (const copy of copies) expect(readFileSync(join(copy, 'node_modules/dep/index.js'), 'utf8')).toBe('dep\n');
-  });
-
-  it('clean removes only our own free copies, from any worktree: a copy in use, a foreign folder, a link and another project stay', async () => {
-    const at = project(), other = agent(at);
-    const linked = join(dirname(at.root), 'linked');
-    git(at.root, 'worktree', 'add', '-q', '-b', 'side', linked);
-    const held = await other.take('shop');
-    const mine = at.ok(['take', 'shop'], linked);
-    expect(dirname(mine)).toBe(dirname(held));
-    // Beside ours: a folder with no owner file, one whose owner file names another project, and a link to work.
-    const home = dirname(held), work = join(dirname(at.root), 'work');
-    put(join(home, 'theirs/keep.txt'), 'keep\n');
-    put(join(home, '7/keep.txt'), 'keep\n');
-    put(join(home, '7.json'), JSON.stringify({ ...JSON.parse(readFileSync(`${held}.json`, 'utf8')), repository: '/another/project' }));
+  it('never follows a link that took the place of a copy', () => {
+    const { root, ok, run } = project();
+    const work = join(dirname(root), 'work');
     put(join(work, 'keep.txt'), 'keep\n');
-    symlinkSync(work, join(home, 'link'));
-    const lines = at.ok(['clean', 'shop']).split('\n');
-    expect(lines[0]).toMatch(/^Removed 1 review copy, /);
-    expect(lines.filter(line => line.startsWith('Kept: '))).toEqual([expect.stringMatching(new RegExp(`^Kept: ${held} is in use by process \\d+\\.$`))]);
-    expect(lines.filter(line => line.startsWith('Left alone: '))).toHaveLength(4);
-    expect(existsSync(mine)).toBe(false);
-    expect(existsSync(join(held, 'src/price.js'))).toBe(true);
-    for (const kept of [join(home, 'theirs/keep.txt'), join(home, '7/keep.txt'), join(home, 'link'), join(work, 'keep.txt')]) expect(existsSync(kept), kept).toBe(true);
+    // The folder of the copy itself, with a copied owner file behind the link, and the project folder in it.
+    const outer = ok(['take', 'shop']), inner = ok(['take', 'shop']);
+    writeFileSync(join(work, '.joycraft-copy.json'), readFileSync(join(dirname(outer), '.joycraft-copy.json')));
+    rmSync(dirname(outer), { recursive: true });
+    symlinkSync(work, dirname(outer));
+    rmSync(inner, { recursive: true });
+    symlinkSync(work, inner);
+    expect(run('scratch.mjs', ['release', outer]).status).toBe(1);
+    ok(['take', 'shop']);
+    expect(ok(['clean', 'shop'])).toMatch(/^Removed 2 review copies, .*\nLeft alone: /);
+    expect(readdirSync(work).sort()).toEqual(['.joycraft-copy.json', 'keep.txt']);
+    expect(existsSync(dirname(inner))).toBe(false);
   });
 
-  it('--stale leaves a running queue alone and finds the copies of a killed run and of a finished queue', async () => {
-    const at = project(), other = agent(at);
-    const copy = await other.take('shop');
-    expect(at.ok(['clean', '--stale'])).toMatch(/^Removed 0 review copies/);
-    expect(at.ok(['list'])).toMatch(new RegExp(`^${copy}  1 MB  0 min  in use by process \\d+$`));
-    await other.kill();
-    expect(at.ok(['list'])).toMatch(/ old$/);
-    expect(at.ok(['clean', '--stale'])).toMatch(/^Removed 1 review copy, /);
-    expect(existsSync(copy)).toBe(false);
+  it('clean finds the copies from a linked worktree and with another TMPDIR, and removes only our own', () => {
+    const { root, temp, env, ok } = project();
+    const linked = join(dirname(root), 'linked'), elsewhere = join(dirname(root), 'tmp2');
+    mkdirSync(elsewhere);
+    git(root, 'worktree', 'add', '-q', '-b', 'side', linked);
+    const mine = [ok(['take', 'shop']), ok(['take', 'shop'], linked)], other = ok(['take', 'other-job']), foreign = ok(['take', 'shop']);
+    // One folder now belongs to another project, and one was never ours.
+    const owner = join(dirname(foreign), '.joycraft-copy.json');
+    writeFileSync(owner, JSON.stringify({ ...JSON.parse(readFileSync(owner, 'utf8')), project: '/another/project' }));
+    put(join(temp, 'theirs/keep.txt'), 'keep\n');
+    put(join(root, '.joycraft/local/copies/theirs.json'), JSON.stringify({ folder: join(temp, 'theirs'), slug: 'shop', takenAt: new Date().toISOString() }));
+    const result = spawnSync(process.execPath, [scratch, 'clean', 'shop'], { cwd: linked, env: { ...env, TMPDIR: elsewhere, TEMP: elsewhere, TMP: elsewhere }, encoding: 'utf8' });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toMatch(/^Removed 2 review copies, /);
+    expect(result.stdout.match(/^Left alone: /gm)).toHaveLength(2);
+    expect(mine.map(copy => existsSync(dirname(copy)))).toEqual([false, false]);
+    for (const kept of [other, foreign, join(temp, 'theirs/keep.txt')]) expect(existsSync(kept), kept).toBe(true);
+    // Git ignores the records.
+    expect(git(root, 'status', '--porcelain')).toBe('?? src/new.js');
+  });
 
-    const free = at.ok(['take', 'shop']);
-    at.ok(['release', free]);
-    expect(at.ok(['clean', '--stale'])).toMatch(/^Removed 0 /);
-    put(join(at.root, 'docs/features/shop/specs/.joycraft-spec-queue.json'), JSON.stringify({ specs: [{ id: 1, status: 'done' }] }));
-    expect(at.ok(['clean', '--stale'])).toMatch(/^Removed 1 /);
+  it('a killed take leaves a copy that clean finds', async () => {
+    const { root, temp, env, ok } = project();
+    const bin = join(dirname(root), 'bin'), pid = join(bin, 'pid');
+    const real = execFileSync('/bin/sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+    // This git waits at the step after the files are copied.
+    put(join(bin, 'git'), `#!/bin/sh\nif [ "$1" = init ]; then echo $$ > '${pid}.new'; mv '${pid}.new' '${pid}'; exec sleep 60; fi\nexec '${real}' "$@"\n`);
+    chmodSync(join(bin, 'git'), 0o755);
+    const child = spawn(process.execPath, [scratch, 'take', 'shop'], { cwd: root, env: { ...env, PATH: `${bin}:${env.PATH}` }, stdio: 'ignore' });
+    const ended = once(child, 'exit');
+    try { await expect.poll(() => existsSync(pid), { timeout: 15_000 }).toBe(true); } finally {
+      child.kill('SIGKILL');
+      if (existsSync(pid)) process.kill(Number(readFileSync(pid, 'utf8')), 'SIGKILL');
+    }
+    await ended;
+    const home = join(temp, readdirSync(temp)[0]);
+    expect(readdirSync(home)).toHaveLength(1);
+    expect(ok(['clean', 'shop'])).toMatch(/^Removed 1 review copy, /);
+    expect(readdirSync(home)).toEqual([]);
+  });
+
+  it('--stale removes only copies older than a day', () => {
+    const { root, ok } = project();
+    const old = ok(['take', 'shop']);
+    age(root);
+    const fresh = ok(['take', 'shop']);
+    expect(ok(['clean', '--stale'])).toMatch(/^Removed 1 review copy, /);
+    expect([old, fresh].map(copy => existsSync(copy))).toEqual([false, true]);
+  });
+
+  it('copies a tracked folder that is now a link as that link', () => {
+    const { root, ok } = project();
+    put(join(root, 'assets/logo.txt'), 'logo\n');
+    git(root, 'add', 'assets');
+    git(root, 'commit', '-q', '-m', 'assets');
+    rmSync(join(root, 'assets'), { recursive: true });
+    symlinkSync('src', join(root, 'assets'));
+    const copy = ok(['take', 'shop']);
+    expect(readlinkSync(join(copy, 'assets'))).toBe('src');
+    expect(readdirSync(join(copy, 'src')).sort()).toEqual(['new.js', 'price.js']);
+  });
+
+  it('prints only the path, and beside it what the copy lacks and how to run tests without an install', () => {
+    const { root, run } = project();
+    expect(run('scratch.mjs', ['take', 'shop']).stderr).toBe('');
+    put(join(root, 'pnpm-lock.yaml'), "lockfileVersion: '9.0'\n");
+    git(root, 'update-index', '--add', '--cacheinfo', `160000,${git(root, 'rev-parse', 'HEAD')},libs/engine`);
+    const result = run('scratch.mjs', ['take', 'shop']);
+    expect(result.status, result.stderr).toBe(0);
+    expect(existsSync(result.stdout.trim())).toBe(true);
+    expect(result.stderr).toContain('Not in the copy: the Git submodules libs/engine.');
+    expect(result.stderr).toContain('pnpm_config_verify_deps_before_run=false pnpm test');
+  });
+
+  it('refuses a slug that is a path, and says what to do in a project without Git', () => {
+    const { root, temp, run } = project();
+    for (const slug of ['2026-12-23-..', '..', 'a/b', '--stale']) {
+      const result = run('scratch.mjs', ['take', slug]);
+      expect(result.status, slug).toBe(1);
+      expect(result.stderr).toContain(`Not a slug: ${slug}`);
+    }
+    rmSync(join(root, '.git'), { recursive: true });
+    const result = run('scratch.mjs', ['take', 'shop']);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/^Scratch stopped: This project has no Git, .* Run git init .*\n$/);
+    expect(readdirSync(temp)).toEqual([]);
   });
 
   it('the close of a small job removes its copies, and only a line says so when it cannot', () => {
@@ -164,16 +216,16 @@ describe('scratch.mjs', () => {
     } finally { chmodSync(stuck, 0o755); }
   });
 
-  it('the start of a session names old copies once, and says nothing without one', async () => {
-    const at = project(), other = agent(at);
+  it('the start of a session names copies older than a day once, and says nothing without one', () => {
+    const at = project();
     put(join(at.root, '.joycraft/installation.json'), JSON.stringify({ joycraft: '2.0.0' }));
     // Updates off: no network, and the line about copies still comes.
     put(join(at.root, '.joycraft/local/preferences.json'), JSON.stringify({ update: { policy: 'off' } }));
     const start = () => { const result = at.run('update-check.mjs', ['check']); expect(result.status, result.stderr).toBe(0); return result.stdout; };
     expect(start()).toBe('');
-    await other.take('shop');
+    at.ok(['take', 'shop']);
     expect(start()).toBe('');
-    await other.kill();
+    age(at.root);
     expect(start()).toBe('1 old review copy, 1 MB: node .joycraft/runtime/scratch.mjs clean --stale\n');
     expect(start()).toBe('');
   });

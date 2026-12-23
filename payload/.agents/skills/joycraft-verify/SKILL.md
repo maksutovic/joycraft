@@ -36,7 +36,7 @@ As the dispatched reviewer, review directly; do not dispatch another. Read the p
 Read the diff of each changed test file and judge it by [test changes](../../../.joycraft/references/testing-review.md#test-changes), test-only specs by [fault proof](../../../.joycraft/references/testing-review.md#test-only-specs).
 
 Break and probe only in a scratch copy: `node .joycraft/runtime/scratch.mjs take <feature>`
-prints its path (packages included). Make no other copy. When done, move
+prints its path (packages included). Use only that folder. When done, move
 receipts to the project and run `scratch.mjs release <path>`.
 
 Green tagged tests alone pass no criterion. For each spec, also:

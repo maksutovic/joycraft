@@ -42,10 +42,11 @@ archive readiness.
 - **Review copies go when the queue is done.** A reviewer breaks the code in a copy of the
   project. Now `node .joycraft/runtime/scratch.mjs take <feature>` gives it one: your current
   files, without ignored ones such as `.env`, and the installed JavaScript packages, so
-  nothing is installed again. The next reviewer gets the same copy, set back. The end of a feature or a small job
-  removes its copies. When a queue stopped halfway, the next session names what is left and
-  the command that removes it (`scratch.mjs clean --stale`). Only folders that Joycraft made
-  for this project are removed, never one that another running agent holds.
+  nothing is installed again. Each reviewer gets a new copy and removes it with
+  `scratch.mjs release <path>`. The end of a feature or a small job removes what was
+  forgotten. When a queue stopped halfway, a later session names copies older than a day and
+  the command that removes them (`scratch.mjs clean --stale`). Only folders that Joycraft
+  made for this project are removed.
 - **Known problems have a date.** A promise row with `Known problem until <date>` and your
   words stays open until that date. Each session starts with one line that names it.
 - **Council (experimental).** A panel of model CLIs (for example claude, codex and agy) can
