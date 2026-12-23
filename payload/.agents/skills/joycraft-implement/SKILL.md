@@ -34,8 +34,8 @@ If another session holds the queue, stop and report the holder; `--take-over`
 only when the user says that session has ended. Then run
 `node .joycraft/runtime/queue-check.mjs --queue <queue>`; act on each gap.
 
-Then run the preflight that `claim` names. Send the user its message at
-once; start the specs it leaves free.
+Run the preflight that `claim` names. Write its message to the user
+at once; start the specs it leaves free.
 
 For a spec marked `execution.parallel: true`, give each concurrent mutator its
 own tree and build/cache state, on every host:

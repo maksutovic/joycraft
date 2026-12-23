@@ -150,6 +150,10 @@ describe('what only the agent can try', () => {
     const second = await run(root, { queuePath: QUEUE, results: [prompts, { tool: 'Tracker MCP', ok: false, why: 'sign-in expired' }] });
     expect(second.waiting).toEqual([1]);
     expect(userMessage(second)).toContain('- Tracker MCP (issues): sign-in expired. Spec 1 (cart) waits for it. To do: Connect it again.');
+    // An agent that only reads the message has told nobody.
+    const told = report(second, { root, queuePath: QUEUE, again: '' });
+    expect(told).toContain('The user does not see this output. Before your next tool call, write this message to them');
+    expect(told).toContain(userMessage(second));
     // The second run finishes the first, and is kept for later as one run.
     expect(recorded(root)).toHaveLength(1);
     expect(recorded(root)[0]).toMatchObject({ waiting: [1], rows: expect.arrayContaining([expect.objectContaining({ tool: 'Tracker MCP', result: 'fails', why: 'sign-in expired', specs: [1] })]) });

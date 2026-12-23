@@ -51,6 +51,7 @@ describe('wave-ctl.mjs', () => {
     expect(initJson.ok).toBe(true);
     expect(initJson.reviewConfig).toEqual({ model: 'auto', escalateTo: 'inherit', highRiskPaths: [] });
     expect(initJson.repoFiles).toContain('package.json');
+    expect(initJson.preflight).toBe('node .joycraft/runtime/preflight.mjs');
     expect(initJson.contextSlice[0].path).toBe('docs/context/project.md');
     expect(existsSync(join(dir, 'docs/features/webhook-wave/brief.md'))).toBe(true);
 

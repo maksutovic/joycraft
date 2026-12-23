@@ -49,6 +49,7 @@ const writers: Record<string, [number, string]> = {
   'gate.mjs': [11, 'checked'],
   'kickoff.mjs': [6, 'checked'],
   'layout.mjs': [10, 'planMove refuses a read-only target or edit; preferences are in .joycraft/'],
+  'preflight.mjs': [1, 'checked'],
   'retro.mjs': [6, 'checked'],
   'review-tools.mjs': [6, 'checked'],
   'status.mjs': [1, 'checked by readOnlyRoot: it reports the drift and does not write'],

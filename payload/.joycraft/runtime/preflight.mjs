@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync, statfsSync, writeFileSync } from
 import net from 'node:net';
 import path from 'node:path';
 import { blankFences, ownNotFound, tableCells } from './cleanup.mjs';
-import { readConfig } from './config.mjs';
+import { readConfig, requireWritable } from './config.mjs';
 import { nextCommand, readLease, shellQuote } from './coordinator.mjs';
 import { localPath, nonempty, parseJson, readLocal, relativePath, requireValue, validateQueue } from './identity.mjs';
 import { redact } from './redact.mjs';
@@ -198,6 +198,7 @@ export async function preflight({ root = process.cwd(), queuePath = null, tools 
     const runs = runsOf(root, queuePath);
     // The run that this one finishes is not a run of its own.
     if (last && last.session === session && last.rows.some(row => row.result === 'untried')) runs.pop();
+    requireWritable(root, recordFile(queuePath));
     writeFileSync(localPath(root, recordFile(queuePath), true), `${JSON.stringify({ schemaVersion: 1, runs: [...runs, run].slice(-20) }, null, 2)}\n`);
   }
   return { page: page !== null, rows: tried, open, waiting, behind: [...behind], small: tools !== null };
@@ -239,10 +240,10 @@ export function report(result, { root, queuePath, again }) {
     return out.join('\n');
   }
   if (result.small && !waiting.length && !rows.some(row => row.result === 'fails')) return [...out, 'All work. Go on; the user needs no message.'].join('\n');
-  out.push('Send the user this message now, before the first spec:', '', message);
+  out.push('The user does not see this output. Before your next tool call, write this message to them as normal text, word for word; a thought or a progress line is not enough:', '', message);
   if (queuePath) {
     const next = nextCommand({ root, queuePath });
-    out.push('', next === preflightCommand(queuePath) ? 'Next: no other spec can start. Wait for the user, or end the session as joycraft-session-end says.' : `Next: do not wait for an answer: ${next}`);
+    out.push('', next === preflightCommand(queuePath) ? 'After that message: no other spec can start. Wait for the user, or end the session as joycraft-session-end says.' : `After that message, do not wait for an answer. Next: ${next}`);
   }
   return out.join('\n');
 }
