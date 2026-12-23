@@ -526,6 +526,35 @@ keeps your other answers. In chat or on the page, the answers go into the brief,
 the agent does not ask again. If a question is not clear, say "wait, what?" and the
 agent explains it again with more context.
 
+You do not have to tell the agent that you answered. A saved answer starts it again.
+If nothing happens, send any message: the agent looks for your answer first.
+
+### The Claude panel
+
+A panel beside the chat in Claude Code, in the desktop app and in the terminal. It
+shows the questions that wait for you, and the councils that you saved, each with a
+Start button. Questions that belong to a document stay on a page with that document.
+
+Install it once, in a terminal session of Claude Code:
+
+```text
+/plugin install joycraft --marketplace maksutovic/joycraft
+```
+
+In the desktop app: **+** beside the message box, **Plugins**, **Add marketplace**,
+`maksutovic/joycraft`, then add `joycraft`. Then type `/joycraft`, or say "open the
+Joycraft panel". The project needs Joycraft 2.0 or later.
+
+To fill the Councils tab, tell the agent after a council that you like:
+
+```text
+Save this council as release-panel.
+```
+
+The panel runs the Joycraft in your project, and only after you open it or the agent
+asks you something. An answer settles its own question. It never approves a push, a
+payment or a deletion.
+
 **One engine for every page.** Each page that shows you a document, a question or a
 decision comes from Joycraft's artifact engine. The agent does not write its own
 HTML page. A report, a plan, a spec set or a setup diff is a Markdown file that the

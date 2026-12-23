@@ -219,7 +219,7 @@ are for a screen that asks the person, such as the panel, never for you.
 
 `build` writes one HTML file, for a Claude artifact (`--mode claude`) or a
 download (`--mode portable`). It publishes nothing and never overwrites a file.
-Keep these files in the project-local artifact home.
+Keep them in the project-local artifact home.
 
 For a detached artifact, export the responses and import them deliberately:
 

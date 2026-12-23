@@ -1,0 +1,175 @@
+import { expect, test } from "claude-code/testing"
+
+// Run with `claude plugin test plugins/claude`. A stand-in project answers the bridge; the real
+// bridge and runtime are tested in tests/claude-plugin.test.ts.
+const PANE = { plugin: "joycraft", component: "Pane", requestId: "joycraft", props: { title: "Joycraft", isFocused: true, bodyColumns: 72, placement: "dock", scroll: { offset: 0, bodyRows: 34 }, view: {} } } as const
+const BRIEF = "joycraft/features/reading/brief.md"
+const q = (id: string) => ({ id, status: "open", question: `Which ${id}?`, context: "We are **here**.", recommendation: "It is simple.", affected: [], answer: null, options: [
+  { value: "file", label: "One file", description: "A file beside the app.", example: "books.json", tradeoff: "Slow when it is large.", recommended: true }, { value: "sqlite", label: "A database" }, { value: "custom", label: "Something else" }] })
+const COUNCIL = { name: "release-panel", about: "Three reviewers", stage: "code", question: "What breaks?", members: ["codex", "skeptic, high effort"] }
+
+/** The engine beneath the panel: one project in memory, and everything the panel does to the outside. */
+async function setup($: any, on: any, surface: string, more: { state?: object; answers?: object[]; isStopped?: boolean } = {}) {
+  const did = { ran: [] as string[][], saves: [] as any[], prompts: [] as any[], opened: 0 }
+  let open = ["storage", "shelf"], revision = 1
+  let release: (v: unknown) => void = () => {}
+  let closed = new Promise(r => { release = r })
+  on("tool.register", (_: any, e: any) => ({ value: { tool: "mcp__joycraft__" + e.name } }))
+  on("command.register", () => ({ value: { command: "joycraft" } }))
+  on("session.root", () => ({ value: "/project" }))
+  on("session.start", (_: any, e: any) => ({ cwd: e.cwd }))
+  on("clock.sleep", () => ({ value: undefined }))
+  on("prompt.submit", (_: any, e: any) => { did.prompts.push(e.text); return { value: undefined, text: e.text } })
+  on("process.run", (_: any, e: any) => {
+    const args = e.argv.slice(2); did.ran.push(args)
+    const brief = () => ({ brief: BRIEF, revision: `r${revision}`, questions: open.map(q) })
+    let out: any
+    if (args[0] === "state") out = more.state ?? { root: "/project", briefs: open.length ? [brief()] : [], problems: [], councils: [COUNCIL] }
+    else if (args[0] === "load") out = { root: "/project", ...brief() }
+    else {
+      const sent = JSON.parse(e.init?.stdin ?? e.stdin); did.saves.push(sent)
+      out = more.answers?.shift()
+      if (!out) { revision += 1; open = open.filter(id => id !== sent.answers[0].id); out = { root: "/project", saved: [sent.answers[0].id], ...brief() } }
+    }
+    return { value: { exitCode: 0, stdout: JSON.stringify(out), stderr: "", isStdoutTruncated: false, isStderrTruncated: false } }
+  })
+  on("ui.open", async (_: any, e: any) => { did.opened += 1; return { value: { isPlaced: true, origin: { kind: "plugin" }, ...(e.wait ? { value: await closed } : {}) } } })
+  on("ui.close", (_: any, e: any) => { if (more.isStopped) return { value: undefined }; release(e.value); closed = new Promise(r => { release = r }); return { value: undefined } })
+  await $.session.start({ cwd: "/project", surface, isInteractive: true })
+  const ui = await $.ui.mount({ ...PANE, surface })
+  // find() waits for the drawing after a change of state.
+  const press = async (key: string) => { await ui.find({ key }); return $.ui.press({ plugin: "joycraft", key }) }
+  const type = async (key: string, text: string) => { await ui.find({ key }); return $.ui.input({ plugin: "joycraft", key, text }) }
+  const shows = async (text: RegExp) => Boolean(await ui.find({ type: "Text", text }))
+  const command = () => $.command.run({ command: "joycraft", args: "" })
+  const ask = () => $.tool.run({ tool: "mcp__joycraft__ask_decisions", brief: BRIEF })
+  return { did, ui, press, type, shows, command, ask }
+}
+const tick = () => new Promise(r => setTimeout(r, 40))
+
+for (const surface of ["desktop", "terminal"] as const) {
+  test(`a waiting call gets the result, each answer saves at once, no words leak: ${surface}`, async ($: any, on: any) => {
+    const p = await setup($, on, surface)
+    expect(p.did.ran.length).toBe(0) // no project code when a session starts
+    const call = p.ask()
+    await tick()
+    expect(await p.shows(/Which storage/)).toBe(true)
+    await p.press("o-storage-file")
+    expect(await p.shows(/Example: books.json/)).toBe(true)
+    await p.type("n-storage", "my secret words")
+    await p.press("answer")
+    expect(p.did.saves).toEqual([{ revision: "r1", answers: [{ id: "storage", answer: "file", note: "my secret words" }] }])
+    expect(await p.shows(/Which shelf/)).toBe(true)
+    await p.press("o-shelf-custom")
+    expect(Boolean(await p.ui.find({ key: "answer" }))).toBe(false) // "Something else" needs words
+    await p.type("n-shelf", "A second shelf")
+    await p.press("answer")
+    const got: any = await call
+    expect(got.result).toBe(`Answers saved in ${BRIEF}: storage, shelf. Read the brief again and go on.`)
+    expect(p.did.prompts).toEqual([])
+    await p.ui.unmount()
+  })
+
+  test(`without a waiting call the last answer starts a turn: ${surface}`, async ($: any, on: any) => {
+    const p = await setup($, on, surface)
+    await p.command()
+    await p.press("o-storage-sqlite")
+    await p.type("n-storage", "my secret words")
+    await p.press("answer")
+    expect(p.did.prompts).toEqual([])
+    await p.press("o-shelf-file")
+    await p.press("answer")
+    expect(p.did.prompts).toEqual([`Answers saved in ${BRIEF}: storage, shelf. Read the brief again and go on.`])
+    expect(await p.shows(/If nothing happens, send any message/)).toBe(true)
+    await p.ui.unmount()
+  })
+}
+
+test("when the person stopped the turn that waited, the last answer starts a new one", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop", { isStopped: true })
+  void p.ask()
+  await tick()
+  for (const id of ["storage", "shelf"]) { await p.press(`o-${id}-file`); await p.press("answer") }
+  expect(p.did.prompts).toEqual([`Answers saved in ${BRIEF}: storage, shelf. Read the brief again and go on.`])
+  await p.ui.unmount()
+})
+
+test("Later keeps the saved answer and says what is still open", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop")
+  const call = p.ask()
+  await tick()
+  await p.press("o-storage-file")
+  await p.press("answer")
+  await p.press("later")
+  expect(((await call) as any).result).toBe(`Answers saved in ${BRIEF}: storage. Still open: shelf. Read the brief again and go on.`)
+  expect(p.did.saves.length).toBe(1)
+  await p.ui.unmount()
+})
+
+test("Back changes an answer that this panel saved, and says so to the brief", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop")
+  await p.command()
+  await p.press("o-storage-file")
+  await p.press("answer")
+  await p.press("back")
+  await p.press("o-storage-sqlite")
+  await p.press("answer")
+  expect(p.did.saves[1]).toEqual({ revision: "r2", answers: [{ id: "storage", answer: "sqlite", change: true }] })
+  expect(await p.shows(/Which shelf/)).toBe(true)
+  await p.ui.unmount()
+})
+
+test("a brief that changed under the panel saves nothing, shows it again and keeps the pick", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop", { answers: [{ root: "/project", problem: "Brief changed. Reload before choosing." }] })
+  await p.command()
+  await p.press("o-storage-file")
+  await p.press("answer")
+  expect(await p.shows(/Not saved: the brief changed/)).toBe(true)
+  await p.press("answer")
+  expect(p.did.saves.length).toBe(2)
+  expect(await p.shows(/Which shelf/)).toBe(true)
+  await p.ui.unmount()
+})
+
+test("a save that fails keeps the question, the words and the button", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop", { answers: [{ root: "/project", problem: "Another answer writer is active." }] })
+  await p.command()
+  await p.press("o-storage-file")
+  await p.press("answer")
+  expect(await p.shows(/Not saved. Another answer writer is active/)).toBe(true)
+  expect(Boolean(await p.ui.find({ key: "answer" }))).toBe(true)
+  await p.ui.unmount()
+})
+
+test("Start sends one message with the command and the person's words", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop")
+  await $.tool.run({ tool: "mcp__joycraft__open_panel", tab: "councils" })
+  expect(p.did.opened).toBe(1)
+  expect(await p.shows(/Three reviewers/)).toBe(true)
+  expect(Boolean(await p.ui.find({ key: "council-start" }))).toBe(false)
+  await p.press("c-release-panel")
+  expect(await p.shows(/skeptic, high effort/)).toBe(true)
+  await p.type("council-words", "Only the login page")
+  await p.press("council-start")
+  expect(p.did.prompts.length).toBe(1)
+  expect(p.did.prompts[0]).toContain("council.mjs prepare --saved release-panel --host claude")
+  expect(p.did.prompts[0]).toContain("Different this time: Only the login page")
+  expect(await p.shows(/was sent to the agent/)).toBe(true)
+  expect(Boolean(await p.ui.find({ key: "council-start" }))).toBe(false) // a second press cannot start it twice
+  await p.ui.unmount()
+})
+
+for (const [name, state, tab, words] of [
+  ["nothing waits", { root: "/project", briefs: [], problems: [], councils: [] }, "questions", /Nothing needs you/],
+  ["no council", { root: "/project", briefs: [], problems: [], councils: [] }, "councils", /save this council/],
+  ["no Joycraft", { problem: "No Joycraft in this folder." }, "questions", /No Joycraft in this folder/],
+  ["an old Joycraft", { root: "/project", briefs: [], problems: [], councils: [], councilProblem: "This project has an older Joycraft." }, "councils", /older Joycraft/],
+] as const) {
+  test(`says so when there is ${name}`, async ($: any, on: any) => {
+    const p = await setup($, on, "desktop", { state })
+    await p.command()
+    await p.press(`tab-${tab}`)
+    expect(await p.shows(words)).toBe(true)
+    await p.ui.unmount()
+  })
+}
