@@ -666,7 +666,8 @@ always your choice.
 This is an instruction the agent follows, so it can forget. To check yourself, ask:
 
 ```text
-Check for a Joycraft update. If there is one, run
+Check for a Joycraft update. If this project runs a Joycraft beta, use the
+joycraft-beta skill and not the next command. If there is an update, run
 `npx joycraft@latest update . --plan --json`, show me what changes, and update on my yes.
 Do not commit, publish, or ask me for API keys.
 ```
