@@ -80,6 +80,12 @@ archive readiness.
 - **A missing member never counts as agreement.** The council's result is then
   `INCOMPLETE`, and the headline names who is missing.
 
+- **See which context pages agents use.** `node .joycraft/runtime/map-use.mjs`
+  counts, from the Claude Code and Codex logs on your computer, how often agents
+  opened each page that the Context Map names, and whether they opened it before
+  they changed a file the page names. It prints counts and dates, sends nothing
+  and changes nothing. `joycraft-cleanup` uses it to propose rows to cut.
+
 ### What changes for 1.x projects
 
 - A promise that cannot run or runs out of time now holds the push at feature close, as a
@@ -102,10 +108,14 @@ archive readiness.
   `npx joycraft@latest update . --prompt-hook`. It adds one entry to
   `.claude/settings.json` or `.codex/hooks.json` and keeps your other hooks. Codex runs
   it after you trust it in `/hooks`. To turn it off, delete the entry.
-- The `AGENTS.md` block now routes by an explicit list. Do directly: questions,
-  local reversible edits, bug fixes, config tweaks. Use `joycraft-entry`:
-  setup, features, queues and any auth, payment, deployment, data-migration,
-  data-deletion or external-API change. Do not ask about such a change in chat instead.
+- The `AGENTS.md` block now routes by an explicit list. Do directly: any work that
+  fits one session, a new table or migration file included. Use `joycraft-entry`:
+  setup, queues, multi-session work, and changes to auth, payment, deployment, live
+  data or services.
+- Before it builds a feature, the agent sends one message and waits: how each number
+  and state you will see is worked out, and its questions with a suggested answer. It
+  asks about records that repeat, change, move, disappear or lack a value. Earlier
+  versions told it to assume and never ask.
 - The rule to ask before a live database, deploy or external API change now
   yields to the project's own rules in `AGENTS.md`.
 - `init` on an installed project works as `update`, with the same stop. No

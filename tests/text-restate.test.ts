@@ -64,7 +64,7 @@ describe('entry restates a long context dump before the brief', () => {
     const record = raw('.joycraft/templates/recorded-job.md');
     expect(block).not.toMatch(/word for word|Done when/);
     expect(record).toContain("the user's request word for word, then a \"Done when\" list with one group per goal.");
-    expect(record).toContain('every open choice has a safe default (`Assumed:` line, never ask)');
+    expect(record).toContain('every open choice is answered or safely assumed (`Assumed:` line)');
     expect(block).not.toMatch(/own words|restate/i);
     expect(raw('.joycraft/runtime/wiring.mjs')).not.toMatch(/own words|restate/i);
   });

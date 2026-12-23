@@ -30,10 +30,9 @@ row names, the context pages with no row, and the nested entry files.
 
 The aim:
 
-- The entry file is light: just enough for an agent to gather the context
-  that its task needs.
+- The entry file is light: just enough to find the context a task needs.
 - Each page is true, holds one topic, and is no longer than its job needs.
-- Stale data goes. Rules that no longer earn their place go.
+- Stale data and rules that no longer earn their place go.
 - Workers and subagents still get enough context for their task. If a light
   entry file or a split page would starve them, say so.
 
@@ -70,7 +69,7 @@ A permission and its limits stay together: both in the entry file, or both on
 one page with one line in the entry file, "Read `<page>` before <action>."
 Write that line for each rule that a worker must obey.
 
-Aim for at most half of the current word count, or fewer when harmless. The target never outranks a rule that must stay in full.
+Aim for at most half the current words, or fewer when harmless. The target never outranks a rule that must stay in full.
 
 ## Kinds of page
 
@@ -142,13 +141,13 @@ is a recommendation: show them as a page that the owner can veto.
 ## The steps
 
 Above about 20,000 words of pages, first state
-the word count and the cost (about 25 tokens for each word). Then split the
-work into parts: the entry files are one part, and the pages are groups of
+the word count and the cost (about 25 tokens a word). Then split: the entry files are one part, and the pages are groups of
 about 20,000 words. One agent does each part, in parallel when the host has
 subagents. A small set is one part. A coordinator, the session
 that talks to the owner, runs the steps.
 
-1. **List.** Each page with its kind and size. Find what parses these files:
+1. **List.** Each page with its kind, size and use (`map-use.mjs`). Cut a
+   `never-opened` row unless it guards rare work. Find what parses these files:
    `git grep -l` each file name in tests, scripts, open specs and queues, and
    read what each one pins. Make no change that breaks one without saying so.
 2. **Analyze, read only.** Run `cleanup.mjs`. Each part's agent finds the
