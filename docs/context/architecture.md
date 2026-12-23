@@ -58,6 +58,7 @@ changes; `tests/tool-integration-doc.test.ts` checks its status words.
 | `scripts/verify-publication.mjs` + `scripts/release-report.mjs` | Registry visibility checks and report reuse across publish attempts |
 | `.claude/skills/release-docs-sync/` + `.agents/skills/release-docs-sync/` | Repo-local maintainer skill, committed by hand (keep both copies identical); never shipped |
 | `payload/.joycraft/runtime/council.mjs` + `council-config.mjs` | Council and UI tournaments: `council:` settings, packets, isolation for claude, codex and agy only (scratch HOME, no MCP; a macOS sandbox for claude and agy, Codex's own sandbox for codex), reports, brackets, tournament view data |
+| `plugins/claude/` + `.claude-plugin/marketplace.json` | The Claude panel. People install it from this repository's default branch, not from npm, so a merge publishes it. `hooks/register.tsx` draws and wakes the agent; `bridge.mjs` runs the project's own `artifacts/cli.mjs open` and `answer` and `council.mjs saved`. Test: `claude plugin test plugins/claude` (needs Claude Code, not in CI) and `tests/claude-plugin.test.ts`. |
 | `.claude/`, `.agents/`, `.joycraft/` | This repo's own Joycraft install, at the newest npm release: `npx joycraft@latest update . --yes` after each release, never the branch build and never by hand |
 | `docs/features/<slug>/specs/` | Atomic specs for building Joycraft itself |
 

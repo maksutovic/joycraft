@@ -32,6 +32,15 @@ archive readiness.
   `off`, `high-risk` or `always`, and the number of failed reviews after which
   the council runs (default 2). It is off until you add members. Setup offers
   it once, with the CLIs it found.
+- **Your answer starts the agent again.** You no longer say "I answered". A
+  local page (`serve --wait`) ends when its last question is answered, and a page
+  published as a Claude artifact sends Claude a comment. The message holds no
+  answer: the agent reads the brief.
+- **A panel for Claude (first version).** `/plugin install joycraft --marketplace
+  maksutovic/joycraft` adds a panel beside the chat, in the desktop app and the
+  terminal: your waiting questions, and your saved councils with a Start button.
+- **Saved councils.** Say "save this council" and start it later by name, with one
+  sentence for what is different this time (`council.saved` in `joycraft.yaml`).
 - **Spec review against your own rules.** The council checks a spec against the
   design rules your project states, not against general practice, so an
   unusual design on purpose is not "fixed" back to the common one.
