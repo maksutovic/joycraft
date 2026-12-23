@@ -183,6 +183,13 @@ for (const [name, state, tab, words] of [
   })
 }
 
+test("/joycraft with a folder shows the project in it", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop")
+  await $.command.run({ command: "joycraft", args: "projects/app" })
+  expect(p.did.ran[0]).toEqual(["state", "/project", "projects/app"])
+  await p.ui.unmount()
+})
+
 test("/council starts a saved council with the person's words, without the panel", async ($: any, on: any) => {
   const p = await setup($, on, "desktop")
   const got: any = await $.command.run({ command: "council", args: "release-panel only the login page" })

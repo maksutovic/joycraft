@@ -12,7 +12,8 @@ Parent: [brief](../brief.md#goals), goals 1 to 3. The map tab is spec 4. Decisio
 - The repository is a plugin marketplace: `.claude-plugin/marketplace.json` lists
   `joycraft` with source `./plugins/claude`, and `claude plugin validate` accepts
   both. Check: the command, and a test of names and paths.
-- `/joycraft` opens the panel. The agent can open it too: `ask_decisions` with a
+- `/joycraft` opens the panel, and `/joycraft <folder>` opens it for a project
+  below the session's folder. The agent can open it too: `ask_decisions` with a
   brief waits for the answers, and `open_panel` shows a tab. Check: each of the
   three opens the pane.
 - **Questions tab.** One question at a time with context, options, the suggested

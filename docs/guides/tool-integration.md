@@ -288,3 +288,21 @@ It exits 1 and saves nothing when the brief changed after `revision`: read it
 again. The answer `custom` needs a note. To replace a saved answer, mark it
 `"change": true` and pass `--change`, only after the person changed it on
 your screen.
+
+### The context map
+
+`node .joycraft/runtime/map-view.mjs` prints the Context Map of `AGENTS.md` for a
+screen that shows it. It only reads:
+
+```json
+{
+  "entry": { "path": "AGENTS.md", "title": "Shop", "words": 640, "changed": "2026-12-01", "findings": [], "hasMap": true },
+  "pages": [{ "path": "docs/context/billing.md", "when": "Changing prices", "title": "Billing", "words": 300, "findings": [{ "check": "broken-link", "detail": "…", "line": 4, "fix": "…" }] }],
+  "others": []
+}
+```
+
+A row can have a `group` (the bold line or heading above its table). A page can
+be `missing` or a `folder`. `others` holds findings for files that no row names.
+`--page <path>` prints `{ "path", "text" }` for `AGENTS.md` or a mapped page, and
+refuses each other file.

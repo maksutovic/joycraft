@@ -34,12 +34,12 @@ const asBoard = (got: any): Board => ({ root: got.root, councils: got.councils ?
 const patch = ($: EngineInterface, change: (s: Sheet) => Sheet) => update($, sheets, list => list.map((s, i) => (i ? s : change(s))))
 
 /** Read the project again. What the person already picked for the same brief stays. */
-async function refresh($: EngineInterface) {
+async function refresh($: EngineInterface, folder = '') {
   const here = await $.session.root()
-  let got = await bridge($, ['state', here])
+  let got = await bridge($, ['state', here, ...(folder ? [folder] : [])])
   // A session above its projects: stay with the project that the agent last asked about.
   const last = (await read($, board)).root
-  if (!got.root && last) got = await bridge($, ['state', last])
+  if (!got.root && last && !folder) got = await bridge($, ['state', last])
   await update($, board, () => asBoard(got))
   await update($, said, () => '')
   await update($, start, s => ({ ...s, started: undefined, notice: undefined }))
@@ -168,7 +168,7 @@ export const register: Register = on => {
       description: 'Open the Joycraft panel beside the chat when the person asks for it: the waiting questions, the saved councils with a Start button, or the context map with its pages. It does not wait.',
       inputSchema: { type: 'object', properties: { tab: { type: 'string', enum: ['questions', 'councils', 'map'] } } },
     })
-    await $.command.register({ name: 'joycraft', description: 'Open the Joycraft panel: waiting questions, saved councils and the context map' })
+    await $.command.register({ name: 'joycraft', description: 'Open the Joycraft panel: waiting questions, saved councils and the context map', argumentHint: '[project folder]' })
     await $.command.register({ name: 'council', description: 'Start a saved council or tournament by name', argumentHint: '<name> <what is different this time>' })
     return next(e)
   })
@@ -202,9 +202,10 @@ export const register: Register = on => {
     return { result: isPlaced ? 'The Joycraft panel is open.' : 'Nothing here can show the panel.' }
   }).catch(($, e, next) => (next.called ? next(e) : { deny: 'The Joycraft panel failed to open.' }))
 
-  on('command.run', { command: 'joycraft' }, async $ => {
-    await refresh($)
+  on('command.run', { command: 'joycraft' }, async ($, e) => {
+    await refresh($, e.args.trim())
     if (!(await read($, sheets)).length && (await read($, board)).councils.length) await update($, tab, () => 'councils' as Tab)
+    if (await read($, tab) === 'map') await loadMap($)
     const { isPlaced } = await $.ui.open(OPEN)
     return { text: isPlaced ? 'The Joycraft panel is open beside the chat.' : 'Nothing here can show the panel.' }
   })

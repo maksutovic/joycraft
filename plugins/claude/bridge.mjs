@@ -1,7 +1,7 @@
 // The panel's only way into a project. It runs the Joycraft that the project installed, so the
 // brief and joycraft.yaml keep one reader and one writer. It starts after a press by the person
 // or a call by the agent, never by itself.
-//   node bridge.mjs state <folder>            open questions and saved councils
+//   node bridge.mjs state <folder> [project]  open questions and saved councils
 //   node bridge.mjs load <folder> <brief>     the open questions of one brief
 //   node bridge.mjs answer <root> <brief>     save the JSON on stdin
 //   node bridge.mjs map <folder>              the Context Map, its pages and what is wrong with them
@@ -13,7 +13,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 
 const [command, folder, asked] = process.argv.slice(2);
 const OLD = 'This project has an older Joycraft. Ask the agent to update it: "update Joycraft".';
-const NONE = 'No Joycraft in this folder. Open a project that has it, or ask the agent to install Joycraft.';
+const NONE = 'No Joycraft in this folder. Is the project in a folder below it? Type /joycraft and its path. Or ask the agent to install Joycraft.';
 
 /** The nearest folder at or above `start` that has Joycraft. */
 function projectRoot(start) {
@@ -33,7 +33,7 @@ function joycraft(root, script, args, input = '') {
 function main() {
   // A page is not looked up from its own folder: the project's map decides which pages can be read.
   const file = asked === undefined || command === 'page' ? null : resolve(folder, asked);
-  const start = file ? dirname(file) : statSync(folder).isDirectory() ? folder : dirname(folder);
+  const start = command === 'state' && file ? file : file ? dirname(file) : statSync(folder).isDirectory() ? folder : dirname(folder);
   const root = projectRoot(start);
   if (!root) return { problem: NONE };
   if (command === 'state') {

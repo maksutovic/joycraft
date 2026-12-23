@@ -532,8 +532,10 @@ If nothing happens, send any message: the agent looks for your answer first.
 ### The Claude panel
 
 A panel beside the chat in Claude Code, in the desktop app and in the terminal. It
-shows the questions that wait for you, and the councils that you saved, each with a
-Start button. Questions that belong to a document stay on a page with that document.
+has three tabs. **Questions** shows what waits for you. **Councils** shows the councils
+and tournaments that you saved, each with a Start button. **Map** shows what agents
+read, when they read it, and what is wrong with those pages. Questions that belong to
+a document stay on a page with that document.
 
 Install it once, in a terminal session of Claude Code:
 
@@ -543,12 +545,19 @@ Install it once, in a terminal session of Claude Code:
 
 In the desktop app: **+** beside the message box, **Plugins**, **Add marketplace**,
 `maksutovic/joycraft`, then add `joycraft`. Then type `/joycraft`, or say "open the
-Joycraft panel". The project needs Joycraft 2.0 or later.
+Joycraft panel". When your session is in a folder above the project, name the project:
+`/joycraft apps/shop`. The project needs Joycraft 2.0 or later.
 
 To fill the Councils tab, tell the agent after a council that you like:
 
 ```text
 Save this council as release-panel.
+```
+
+Next time, start it with one line and say what is different:
+
+```text
+/council release-panel only the update command
 ```
 
 The panel runs the Joycraft in your project, and only after you open it or the agent

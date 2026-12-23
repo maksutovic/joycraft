@@ -38,9 +38,12 @@ archive readiness.
   answer: the agent reads the brief.
 - **A panel for Claude (first version).** `/plugin install joycraft --marketplace
   maksutovic/joycraft` adds a panel beside the chat, in the desktop app and the
-  terminal: your waiting questions, and your saved councils with a Start button.
-- **Saved councils.** Say "save this council" and start it later by name, with one
-  sentence for what is different this time (`council.saved` in `joycraft.yaml`).
+  terminal: your waiting questions, your saved councils with a Start button, and
+  your context map with what is wrong in each page.
+- **Saved councils and tournaments.** Say "save this council". Later, start it by
+  name with what is different this time: `/council release-panel only the login page`
+  in the panel's terminal or app, or the same words to any agent. It is kept as
+  `council.saved` in `joycraft.yaml`. A code review now needs only `--diff`.
 - **Spec review against your own rules.** The council checks a spec against the
   design rules your project states, not against general practice, so an
   unusual design on purpose is not "fixed" back to the common one.
