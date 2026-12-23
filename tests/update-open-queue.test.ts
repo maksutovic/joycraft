@@ -58,7 +58,7 @@ describe('update names unfinished feature queues', () => {
     stale(dir);
     write(dir, 'docs/features/search/specs/.joycraft-spec-queue.json', queue('search', ['done', 'todo']));
     const version = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')).version;
-    const line = `1 specs in search are not done. If you update now, they follow Joycraft ${version} rules. You can update after the queue. If the user already said to update now, do not ask again.`;
+    const line = `Specs not done in 1 feature: search (1). If you update now, they follow Joycraft ${version} rules. You can update after the queue. If the user already said to update now, do not ask again.`;
     expect(openQueueLines([{ feature: 'search', notDone: 1 }], version)).toEqual([line]);
 
     const text = run(dir, 'update', '.', '--plan');
@@ -80,12 +80,12 @@ describe('update names unfinished feature queues', () => {
     write(dir, 'docs/features/search/specs/.joycraft-spec-queue.json', queue('search', ['todo']));
     const refused = run(dir, 'update', '.');
     expect(refused.status).toBe(1);
-    expect(refused.stdout).toContain('1 specs in search are not done.');
+    expect(refused.stdout).toContain('Specs not done in 1 feature: search (1).');
     expect(readFileSync(join(dir, '.joycraft/references/update.md'), 'utf8')).toBe('old text\n');
 
     const applied = run(dir, 'update', '.', '--yes');
     expect(applied.status).toBe(0);
-    expect(applied.stdout).toContain('1 specs in search are not done.');
+    expect(applied.stdout).toContain('Specs not done in 1 feature: search (1).');
     expect(readFileSync(join(dir, '.joycraft/references/update.md'), 'utf8')).not.toBe('old text\n');
 
     // review-3 f1: --json output stays one JSON object, with the facts in openQueues.
@@ -120,4 +120,12 @@ describe('update names unfinished feature queues', () => {
     const entry = changelog.slice(start, changelog.indexOf('\n## ', start + 4));
     expect(entry).toContain('openQueues');
   });
+});
+
+it('many features with open specs give one line, not one line each', async () => {
+  const { openQueueLines } = await import('../src/open-queues');
+  const lines = openQueueLines(Array.from({ length: 16 }, (_, i) => ({ feature: `f${i + 1}`, notDone: i + 1 })), '2.0.0');
+  expect(lines).toHaveLength(1);
+  expect(lines[0]).toContain('Specs not done in 16 features: f1 (1), f2 (2), f3 (3), f4 (4), f5 (5) and 11 more.');
+  expect(openQueueLines([], '2.0.0')).toEqual([]);
 });

@@ -110,7 +110,7 @@ describe('init on an existing install applies the update guards', () => {
     const dir = wired1x();
     const result = run(dir, 'init', '.', '--yes', '--major');
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toContain('1 specs in search are not done.');
+    expect(result.stdout).toContain('Specs not done in 1 feature: search (1).');
     expect(read(dir, 'AGENTS.md')).toBe(`${ABOVE}${currentBlock()}${BELOW}`);
     const backup = /The previous file is in (\S+)\/\./.exec(result.stdout)?.[1];
     expect(backup).toBeTruthy();
@@ -136,7 +136,7 @@ describe('init on an existing install applies the update guards', () => {
     expect(text.status).toBe(0);
     expect(text.stdout).toContain('What changes:');
     expect(text.stdout).toContain("Will update Joycraft's block in AGENTS.md");
-    expect(text.stdout).toContain('1 specs in search are not done.');
+    expect(text.stdout).toContain('Specs not done in 1 feature: search (1).');
     const json = JSON.parse(run(dir, 'init', '.', '--plan', '--json').stdout);
     expect(json.major).toMatchObject({ from: '1.14.3', to: version });
     expect(json.openQueues).toEqual([{ feature: 'search', notDone: 1 }]);

@@ -56,6 +56,10 @@ archive readiness.
   made for this project are removed.
 - **Known problems have a date.** A promise row with `Known problem until <date>` and your
   words stays open until that date. Each session starts with one line that names it.
+- **No long wait at session start in large repositories.** The check for docs that name
+  removed code took minutes in a repository with large data files. It now takes seconds.
+- **One line for open features.** An update no longer repeats the same warning for each
+  feature with open specs.
 - **Preflight.** Before a queue starts, the agent tries each tool, MCP server, sign-in and
   variable that the specs need, while you are still there. If all work, you get one line:
   "Preflight: 9 of 9 work. You can walk away." If not, one message says what is broken,

@@ -45,5 +45,8 @@ export async function openQueues(root: string): Promise<OpenQueue[]> {
 }
 
 export function openQueueLines(open: readonly OpenQueue[], version: string): string[] {
-  return open.map(({ feature, notDone }) => `${notDone} specs in ${feature} are not done. If you update now, they follow Joycraft ${version} rules. You can update after the queue. If the user already said to update now, do not ask again.`);
+  if (!open.length) return [];
+  const shown = open.slice(0, 5).map(({ feature, notDone }) => `${feature} (${notDone})`).join(', ');
+  const more = open.length > 5 ? ` and ${open.length - 5} more` : '';
+  return [`Specs not done in ${open.length} ${open.length === 1 ? 'feature' : 'features'}: ${shown}${more}. If you update now, they follow Joycraft ${version} rules. You can update after the queue. If the user already said to update now, do not ask again.`];
 }

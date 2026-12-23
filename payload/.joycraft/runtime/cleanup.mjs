@@ -598,9 +598,12 @@ function mappedPages(root, paths) {
 
 /**
  * gone-symbol: identifiers on code lines the range removed that a mapped page
- * still names in backticks, and that no code at HEAD has (one git grep -F -w).
+ * still names in backticks, and that no code at HEAD has. One `git grep -q` per
+ * symbol: it stops at the first hit, where listing every hit took minutes in a
+ * repository with large one-line data files. A symbol not looked up within
+ * `budget` milliseconds gives no finding.
  */
-function goneSymbols(root, config, range, read) {
+function goneSymbols(root, config, range, read, budget) {
   // Binary files give one "Binary files differ" line, never their bytes.
   const diff = git(root, ['diff', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', range.base, range.head, ...notMarkdown, ...lockfiles]);
   const removed = new Set(diff.split('\n').filter(line => line.startsWith('-') && !line.startsWith('---')).flatMap(line => identifiers(line.slice(1))));
@@ -616,11 +619,16 @@ function goneSymbols(root, config, range, read) {
     }
   }
   if (named.length === 0) return [];
-  const symbols = [...new Set(named.map(item => item.symbol))];
-  const hits = spawnSync('git', gitArgs(['grep', '-F', '-w', '-o', '-h', '-I', '-f', '-', range.head, ...notMarkdown]), { cwd: root, input: `${symbols.join('\n')}\n`, ...gitOptions });
-  requireValue(hits.status === 0 || hits.status === 1, `git grep failed: ${hits.stderr}`);
-  const alive = new Set(hits.stdout.split('\n'));
-  return markReadOnly(root, named.filter(item => !alive.has(item.symbol)).map(({ file, line, symbol, plan }) => ({
+  const gone = new Set(), end = Date.now() + budget;
+  for (const symbol of new Set(named.map(item => item.symbol))) {
+    const left = end - Date.now();
+    if (left <= 0) break;
+    const hit = spawnSync('git', gitArgs(['grep', '-F', '-w', '-q', '-I', '-e', symbol, range.head, ...notMarkdown]), { cwd: root, timeout: left, ...gitOptions });
+    if (hit.error?.code === 'ETIMEDOUT') break;
+    requireValue(hit.status === 0 || hit.status === 1, `git grep failed: ${hit.stderr}`);
+    if (hit.status === 1) gone.add(symbol);
+  }
+  return markReadOnly(root, named.filter(item => gone.has(item.symbol)).map(({ file, line, symbol, plan }) => ({
     check: 'gone-symbol', path: file, line, symbol, fixable: !isEntry(file) && !plan,
     detail: `Names ${symbol}, which this range removed from the code; no code at ${range.head.slice(0, 7)} has it.`,
     fix: isEntry(file) ? 'Report it: tidy never edits an entry file.' : plan ? `Report it: this line is in the section "${plan}", a plan that the owner keeps.` : 'Fix this line to name the current code, or remove it.',
@@ -628,10 +636,10 @@ function goneSymbols(root, config, range, read) {
 }
 
 /** Findings the range caused. `read(file)` gives a page's text (the working tree by default). */
-function rangeFindings(root, config, range, read = file => readText(root, file)) {
+function rangeFindings(root, config, range, read = file => readText(root, file), budget = 60_000) {
   const { features, archive } = config.paths;
   const docs = docsRoot(config.paths);
-  const findings = goneSymbols(root, config, range, read);
+  const findings = goneSymbols(root, config, range, read, budget);
   // new-doc: Markdown the range added under the docs root, outside the work folders and the backlog,
   // that no entry file names (a page the map names already has its home).
   // Read the entry files as unmapped does: links (anchor and ./ stripped), backticked paths and @-imports.
@@ -851,7 +859,7 @@ export function tidyReport({ root = process.cwd(), base, now = Date.now(), limit
   const out = { base: range.base ?? null, head: range.head ?? null, approximate: range.approximate ?? false, findings: [], more: 0, moreByCheck: {}, standing: 0, skipped: [] };
   const all = quick ? [] : [...customChecks(root, config.checks, out.skipped), ...promiseChecks(root, config.paths.context, { timeout: promiseTimeout })];
   if (range.skipped) out.skipped.push({ check: 'tidy', reason: range.skipped });
-  else all.push(...rangeFindings(root, config, range));
+  else all.push(...rangeFindings(root, config, range, undefined, quick ? 3000 : undefined));
   markReadOnly(root, all, config.paths);
   const rank = item => (inside(item.path, config.paths.context) ? 0 : 1);
   all.sort((a, b) => rank(a) - rank(b) || a.path.localeCompare(b.path) || (a.line ?? 0) - (b.line ?? 0));
