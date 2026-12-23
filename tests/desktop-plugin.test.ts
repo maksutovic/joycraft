@@ -93,6 +93,13 @@ describe('the desktop plugin', () => {
     await call('panel_answer', { project: root, brief: BRIEF, revision: saved.revision, answers: [{ id: 'shelf', answer: 'file' }] });
     expect((await call('ask_decisions', { brief: join(root, BRIEF) })).content[0].text).toMatch(/^No open question/);
     expect(await call('ask_decisions', { brief: 'brief.md' })).toMatchObject({ isError: true });
+    // A brief outside the features folder shows too, and stays when the page reads the project again.
+    const other = 'docs/old/brief.md';
+    put(root, other, `---\nfeature: old\ndecisions: ${JSON.stringify([question('colour')])}\n---\n`);
+    put(root, 'joycraft/features/next/brief.md', `---\nfeature: next\ndecisions: ${JSON.stringify([question('size')])}\n---\n`);
+    const outside = (await call('ask_decisions', { brief: join(root, other) })).structuredContent;
+    expect([outside.first, outside.briefs.map((item: any) => item.brief).sort()]).toEqual([other, [other, 'joycraft/features/next/brief.md']]);
+    expect((await call('panel_state', { project: root, briefs: [other, BRIEF] })).structuredContent.briefs.map((item: any) => item.brief).sort()).toEqual([other, 'joycraft/features/next/brief.md']);
     expect((await call('panel_map', { project: root })).structuredContent.pages[0].path).toBe('joycraft/context/a.md');
     expect((await call('panel_page', { project: root, page: 'joycraft/context/a.md' })).structuredContent.text).toBe('# A page\n');
   });

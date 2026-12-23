@@ -1,0 +1,42 @@
+--- load /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app docs/features/a/brief.md
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app","brief":"docs/features/a/brief.md","revision":"cad5c5e76a6adb98df2162371101a364ac2793b4726f47fcb07716513512e0a5","questions":[]}
+--- state /private/tmp/claude-501/s/513536523511/scratchpad/r34/p my app
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app","briefs":[{"brief":"docs/features/nine/brief.md","revision":"670eb5dfbe65537705089206bf3dbb64e05f8e70d8ad9b044f9dad6783d132d2","questions":[{"id":"city","question":"Which region?","options":[{"value":"a","label":"A"},{"value":"b","label":"B"},{"value":"c","label":"C"},{"value":"d","label":"D"},{"value":"e","label":"E"},{"value":"f","label":"F"},{"value":"g","label":"G"},{"value":"h","label":"H"},{"value":"i","label":"I"},{"value":"custom","label":"Something else","description":"Describe what you want instead.","requiresNote":true}],"affected":["y"],"status":"open","answer":null}]}],"problems":[],"councils":[{"name":"release-panel","stage":"code","members":["codex"]}]}
+--- load /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app docs/features/nine/brief.md
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app","brief":"docs/features/nine/brief.md","revision":"670eb5dfbe65537705089206bf3dbb64e05f8e70d8ad9b044f9dad6783d132d2","questions":[{"id":"city","question":"Which region?","options":[{"value":"a","label":"A"},{"value":"b","label":"B"},{"value":"c","label":"C"},{"value":"d","label":"D"},{"value":"e","label":"E"},{"value":"f","label":"F"},{"value":"g","label":"G"},{"value":"h","label":"H"},{"value":"i","label":"I"},{"value":"custom","label":"Something else","description":"Describe what you want instead.","requiresNote":true}],"affected":["y"],"status":"open","answer":null}]}
+--- load /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app ../outside.md
+{"problem":"No Joycraft in this folder. Is the project in a folder below it? Open the panel with its path: in Claude, type /joycraft and the path. Or ask the agent to install Joycraft."}
+--- load /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app /etc/hosts
+{"problem":"No Joycraft in this folder. Is the project in a folder below it? Open the panel with its path: in Claude, type /joycraft and the path. Or ask the agent to install Joycraft."}
+--- load /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app docs/features/a
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app","problem":"Expected a plain project file: docs/features/a"}
+--- state /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app joycraft.yaml
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app","briefs":[{"brief":"docs/features/nine/brief.md","revision":"670eb5dfbe65537705089206bf3dbb64e05f8e70d8ad9b044f9dad6783d132d2","questions":[{"id":"city","question":"Which region?","options":[{"value":"a","label":"A"},{"value":"b","label":"B"},{"value":"c","label":"C"},{"value":"d","label":"D"},{"value":"e","label":"E"},{"value":"f","label":"F"},{"value":"g","label":"G"},{"value":"h","label":"H"},{"value":"i","label":"I"},{"value":"custom","label":"Something else","description":"Describe what you want instead.","requiresNote":true}],"affected":["y"],"status":"open","answer":null}]}],"problems":[],"councils":[{"name":"release-panel","stage":"code","members":["codex"]}]}
+--- map /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app","problem":"Map view stopped: This project has no AGENTS.md, so agents get no map. Ask the agent: \"set up Joycraft's context map\"."}
+--- answer bad json
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app","problem":"answer reads one JSON object on stdin: {\"revision\", \"answers\": [{\"id\", \"answer\", \"note\"}]}"}
+--- answer unknown option
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/my app","problem":"Unknown choice"}
+=== v1.13.0
+--- state /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old","briefs":[],"problems":[],"councils":[],"problem":"This project has an older Joycraft. Ask the agent to update it: \"update Joycraft\".","councilProblem":"This project has an older Joycraft. Ask the agent to update it: \"update Joycraft\"."}
+--- map /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old","problem":"This project has an older Joycraft. Ask the agent to update it: \"update Joycraft\"."}
+--- load /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old docs/x/brief.md
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old","problem":"This project has an older Joycraft. Ask the agent to update it: \"update Joycraft\"."}
+=== v1.9.2
+--- state /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old","briefs":[],"problems":[],"councils":[],"problem":"This project has an older Joycraft. Ask the agent to update it: \"update Joycraft\".","councilProblem":"This project has an older Joycraft. Ask the agent to update it: \"update Joycraft\"."}
+--- map /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old","problem":"This project has an older Joycraft. Ask the agent to update it: \"update Joycraft\"."}
+--- load /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old docs/x/brief.md
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old","problem":"This project has an older Joycraft. Ask the agent to update it: \"update Joycraft\"."}
+=== v1.0.0
+--- state /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old","briefs":[],"problems":[],"councils":[],"problem":"This project has an older Joycraft. Ask the agent to update it: \"update Joycraft\".","councilProblem":"This project has an older Joycraft. Ask the agent to update it: \"update Joycraft\"."}
+--- map /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old","problem":"This project has an older Joycraft. Ask the agent to update it: \"update Joycraft\"."}
+--- load /private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old docs/x/brief.md
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34/p/old","problem":"This project has an older Joycraft. Ask the agent to update it: \"update Joycraft\"."}
+joycraft-evidence: {"wallMs":11541,"load":[312.29931640625,318.341796875],"cores":14,"loaded":true,"argv":["bash","/private/tmp/claude-501/s/513536523511/scratchpad/r34/bridge.sh","/private/tmp/claude-501/s/513536523511/scratchpad/r34"],"exitCode":0,"timedOut":false,"revision":"7b4c7c828b311004db284dffb4b133e1bd4e23d4","dirty":true}

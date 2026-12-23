@@ -38,7 +38,7 @@ function project(git = true) {
   put(root, 'AGENTS.md', MAP);
   put(root, 'joycraft.yaml', 'paths:\n  features: joycraft/features\n  archive: joycraft/archive\n  context: joycraft/context\n');
   put(root, 'joycraft/context/billing.md', '# How billing works\n\nSee [old](missing.md). One two three.\n');
-  put(root, 'joycraft/context/log.md', '# Log\n');
+  put(root, 'joycraft/context/log.md', '---\n# not the title\n---\n# Log\n');
   put(root, 'docs/guide.md', '# Guide\n');
   if (git) for (const args of [['init', '-q'], ['add', '-A'], ['-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-qm', 'x', '--date', '2026-01-02T12:00:00Z']]) {
     expect(spawnSync('git', args, { cwd: root, env: { ...process.env, GIT_COMMITTER_DATE: '2026-01-02T12:00:00Z' } }).status).toBe(0);
@@ -54,6 +54,10 @@ describe('the Context Map as data', () => {
       { path: 'docs/', when: 'Looking for guides' },
       { path: 'joycraft/context/log.md', when: 'You need why', group: 'Records' },
     ]);
+  });
+
+  it('[AC:map-data] a path in the "when" column is not the page, also when that column is first', () => {
+    expect(mapRows('## Context Map\n\n| When | Page |\n|---|---|\n| Changing `docs/pay.md` | `docs/billing.md` |\n')).toEqual([{ path: 'docs/billing.md', when: 'Changing docs/pay.md' }]);
   });
 
   it('[AC:map-data] gives each page its title, size, last change and findings, and says which page is not there', () => {

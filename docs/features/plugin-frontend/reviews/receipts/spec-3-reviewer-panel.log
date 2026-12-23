@@ -1,0 +1,36 @@
+Testing the mod in /Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/claude
+
+hooks/panel.test.tsx:
+(pass) a waiting call gets the result, each answer saves at once, no words leak: desktop [378.79ms]
+(pass) without a waiting call the last answer starts a turn: desktop [31.77ms]
+(pass) a waiting call gets the result, each answer saves at once, no words leak: terminal [237.06ms]
+(pass) without a waiting call the last answer starts a turn: terminal [174.68ms]
+(pass) when the person stopped the turn that waited, the last answer starts a new one [303.31ms]
+(pass) Later keeps the saved answer and says what is still open [233.76ms]
+(pass) Back changes an answer that this panel saved, and says so to the brief [135.82ms]
+(pass) a brief that changed under the panel saves nothing, shows it again and keeps the pick [222.12ms]
+(pass) answers that this panel saved are not forgotten when the brief changes [94.00ms]
+(pass) a save that cannot run says so, and the button comes back [177.07ms]
+(pass) while an answer saves nothing closes, and a new question waits its turn [446.55ms]
+(pass) a second question for the same brief keeps the pick and the note [97.97ms]
+(pass) two calls that wait each get their own result [204.73ms]
+(pass) a brief that cannot be read is named [36.05ms]
+(pass) a save that fails keeps the question, the words and the button [30.50ms]
+(pass) Start sends one message with the command and the person's words [295.21ms]
+(pass) says so when there is nothing waits [56.21ms]
+(pass) says so when there is no council [26.00ms]
+(pass) says so when there is no Joycraft [402.83ms]
+(pass) says so when there is an old Joycraft [21.34ms]
+(pass) /joycraft with a folder shows the project in it [48.81ms]
+(pass) /council starts a saved council with the person's words, without the panel [217.95ms]
+(pass) /council with a name that is not saved starts nothing and keeps the words [111.22ms]
+(pass) a saved tournament says how it ends [216.54ms]
+(pass) the map shows what agents read and when, and one page: desktop [69.92ms]
+(pass) the map shows what agents read and when, and one page: terminal [323.90ms]
+(pass) words about a page go to the agent, and the panel writes nothing [300.23ms]
+(pass) a project with no map says what to ask for [31.73ms]
+
+ 28 pass
+ 0 fail
+Ran 28 tests across 1 file. [5.38s]
+joycraft-evidence: {"wallMs":6095,"load":[304.82666015625,306.1474609375],"cores":14,"loaded":true,"argv":["claude","plugin","test","plugins/claude"],"exitCode":0,"timedOut":false,"revision":"7b4c7c828b311004db284dffb4b133e1bd4e23d4","dirty":true}

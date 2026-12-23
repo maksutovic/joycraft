@@ -5,6 +5,8 @@ export type Sheet = {
   /** The brief as the agent should read it: relative in this session's folder, else absolute. */
   path: string; root: string; brief: string; revision: string; questions: Question[]
   picked: Record<string, string>; notes: Record<string, string>; saved: string[]
+  /** The saved IDs that the agent has heard of. */
+  told?: string[]
   at: number; isWaiting: boolean; isBusy?: boolean; notice?: string
 }
 export type Council = { name: string; about?: string; stage: string; question?: string; members: string[]; contestants?: number; bracket?: string; judge?: string }

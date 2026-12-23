@@ -24,7 +24,7 @@ const tools = [
   { name: 'open_panel', title: 'Joycraft', description: 'Open the Joycraft panel beside the chat when the person asks for it: the waiting questions, the saved councils with a Start button, or the context map with its pages. Give the project folder.',
     inputSchema: object({ project: project_, tab: { type: 'string', enum: ['questions', 'councils', 'map'] } }), annotations: { readOnlyHint: true },
     _meta: { ...panel, 'openai/ui': { entrypoints: [{ type: 'thread' }] }, 'com.google.antigravity/ui': { entrypoints: [{ type: 'aux_pane', title: 'Joycraft' }] } } },
-  { name: 'panel_state', description: 'For the panel: read the project again', inputSchema: object({ project: project_ }, ['project']), annotations: { readOnlyHint: true }, _meta: forPage },
+  { name: 'panel_state', description: 'For the panel: read the project again', inputSchema: object({ project: project_, briefs: { type: 'array', items: { type: 'string' } } }, ['project']), annotations: { readOnlyHint: true }, _meta: forPage },
   { name: 'panel_answer', description: 'For the panel: save an answer that the person gave there', inputSchema: object({ project: project_, brief: { type: 'string' }, revision: { type: 'string' }, answers: { type: 'array', items: { type: 'object' } } }, ['project', 'brief', 'revision', 'answers']), _meta: forPage },
   { name: 'panel_map', description: 'For the panel: read the context map', inputSchema: object({ project: project_ }, ['project']), annotations: { readOnlyHint: true }, _meta: forPage },
   { name: 'panel_page', description: 'For the panel: read one page of the context map', inputSchema: object({ project: project_, page: { type: 'string' } }, ['project', 'page']), annotations: { readOnlyHint: true }, _meta: forPage },
@@ -43,8 +43,8 @@ function bridge(args, input) {
   });
 }
 
-/** The project of a call: the one it names, else the app's folder, else the last one. */
-async function read(folder) {
+/** The project of a call: the one it names, else the app's folder, else the last one. `asked`: briefs that must be in it, also from outside the features folder. */
+async function read(folder, asked = []) {
   const from = (folder ? [folder] : [...roots, project]).filter(Boolean);
   if (!from.length) return { briefs: [], councils: [], problem: 'No project is chosen yet. Ask the agent: "open the Joycraft panel for this project".' };
   if (!isAbsolute(from[0])) return { briefs: [], councils: [], problem: `Give the project as an absolute path, not ${from[0]}` };
@@ -52,7 +52,15 @@ async function read(folder) {
   for (const one of from) {
     const state = await bridge(['state', one]);
     first ??= state;
-    if (state.root) { project = state.root; return { briefs: [], councils: [], ...state }; }
+    if (!state.root) continue;
+    project = state.root;
+    const briefs = state.briefs ?? [];
+    for (const brief of asked) {
+      if (briefs.some(item => item.brief === brief)) continue;
+      const { root: _root, ...got } = await bridge(['load', state.root, brief]);
+      if (got.questions?.length) briefs.push(got);
+    }
+    return { councils: [], ...state, briefs };
   }
   return { briefs: [], councils: [], ...first };
 }
@@ -66,7 +74,7 @@ async function call(name, args) {
     const got = await bridge(['load', '/', String(args.brief)]);
     if (got.problem) return { ...result(`The panel cannot show this brief: ${got.problem}`, { problem: got.problem }), isError: true };
     if (!got.questions.length) return result(`No open question in ${got.brief}.`, { ...await read(got.root), tab: 'questions' });
-    const state = await read(got.root);
+    const state = await read(got.root, [got.brief]);
     return result(`The panel shows ${got.questions.length} open question(s) of ${got.brief}. End your turn now: the last answer starts the next one. Never answer for the person.\nIn a terminal there is no panel: ask these in chat instead.\n${listed(got.questions)}`, { ...state, tab: 'questions', first: got.brief });
   }
   if (name === 'open_panel') {
@@ -74,7 +82,7 @@ async function call(name, args) {
     const count = state.briefs.reduce((sum, brief) => sum + brief.questions.length, 0);
     return result(state.problem ?? `The Joycraft panel shows ${count} open question(s) and ${state.councils.length} saved council(s): ${state.councils.map(council => council.name).join(', ') || 'none'}.`, { ...state, tab: args.tab ?? (count || !state.councils.length ? 'questions' : 'councils') });
   }
-  const data = name === 'panel_state' ? await read(args.project)
+  const data = name === 'panel_state' ? await read(args.project, args.briefs)
     : name === 'panel_answer' ? await bridge(['answer', args.project, args.brief], { revision: args.revision, answers: args.answers })
       : name === 'panel_map' ? await bridge(['map', args.project])
         : name === 'panel_page' ? await bridge(['page', args.project, args.page]) : null;
@@ -87,7 +95,7 @@ const send = message => process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0',
 /** The folders of the app, when it says that it can tell them. */
 function askRoots() {
   const id = `roots-${asked += 1}`;
-  waiting.set(id, reply => { roots = (reply?.roots ?? []).filter(root => String(root.uri).startsWith('file://')).map(root => resolve(fileURLToPath(root.uri))); });
+  waiting.set(id, reply => { roots = (reply?.roots ?? []).flatMap(root => { try { return [resolve(fileURLToPath(root.uri))]; } catch { return []; } }); }); // only folders of this computer
   send({ id, method: 'roots/list' });
 }
 let canTellRoots = false;
@@ -110,6 +118,7 @@ createInterface({ input: process.stdin }).on('line', async line => {
   if (!line.trim()) return;
   let message;
   try { message = JSON.parse(line); } catch { return send({ id: null, error: { code: -32700, message: 'Not JSON' } }); }
+  if (!message || typeof message !== 'object') return send({ id: null, error: { code: -32600, message: 'Not a request' } });
   if (message.method === undefined) { waiting.get(message.id)?.(message.result); waiting.delete(message.id); return; }
   if (message.id === undefined) { if (canTellRoots && /^notifications\/(initialized|roots\/list_changed)$/.test(message.method)) askRoots(); return; }
   try { send({ id: message.id, result: await answer(message) }); }

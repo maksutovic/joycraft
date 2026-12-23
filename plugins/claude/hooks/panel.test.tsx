@@ -15,7 +15,7 @@ const MAP = { root: "/project", entry: { path: "AGENTS.md", title: "App", words:
   { path: "ctx/gone.md", when: "Never", group: "Records", missing: true, findings: [] }] }
 
 /** The engine beneath the panel: one project in memory, and everything the panel does to the outside. */
-async function setup($: any, on: any, surface: string, more: { state?: object; answers?: object[]; map?: object; isStopped?: boolean; onAnswer?: () => Promise<void> } = {}) {
+async function setup($: any, on: any, surface: string, more: { state?: object; question?: object; load?: object; answers?: object[]; map?: object; isStopped?: boolean; onAnswer?: () => Promise<void> } = {}) {
   const did = { ran: [] as string[][], saves: [] as any[], prompts: [] as any[], opened: 0 }
   let open = ["storage", "shelf"], revision = 1
   let release: (v: unknown) => void = () => {}
@@ -29,12 +29,12 @@ async function setup($: any, on: any, surface: string, more: { state?: object; a
   on("prompt.submit", (_: any, e: any) => { did.prompts.push(e.text); return { value: undefined, text: e.text } })
   on("process.run", async (_: any, e: any) => {
     const args = e.argv.slice(2); did.ran.push(args)
-    const brief = () => ({ brief: BRIEF, revision: `r${revision}`, questions: open.map(q) })
+    const brief = () => ({ brief: BRIEF, revision: `r${revision}`, questions: open.map(id => ({ ...q(id), ...more.question })) })
     let out: any
     if (args[0] === "state") out = more.state ?? { root: "/project", briefs: open.length ? [brief()] : [], problems: [], councils: [COUNCIL] }
     else if (args[0] === "map") out = more.map ?? MAP
     else if (args[0] === "page") out = { root: "/project", path: args[2], text: "---\nstatus: current\n---\n# Billing\n\nPrices live in one file." }
-    else if (args[0] === "load") out = { root: "/project", ...brief(), brief: args[2] }
+    else if (args[0] === "load") out = more.load ?? { root: "/project", ...brief(), brief: args[2] }
     else {
       await more.onAnswer?.()
       const sent = JSON.parse(e.init?.stdin ?? e.stdin); did.saves.push(sent)
@@ -65,6 +65,7 @@ for (const surface of ["desktop", "terminal"] as const) {
     const call = p.ask()
     await tick()
     expect(await p.shows(/Which storage/)).toBe(true)
+    expect(p.did.ran.map(args => args[0])).toEqual(["load", "state"]) // the map is not read
     await p.press("o-storage-file")
     expect(await p.shows(/Example: books.json/)).toBe(true)
     await p.type("n-storage", "my secret words")
@@ -215,6 +216,43 @@ test("two calls that wait each get their own result", async ($: any, on: any) =>
   await p.press("later")
   expect(((await first) as any).result).toMatch(/closed the panel without an answer/)
   expect(p.did.prompts).toEqual([])
+  await p.ui.unmount()
+})
+
+test("many options and color codes in the text still draw", async ($: any, on: any) => {
+  const options = Array.from({ length: 11 }, (_, i) => ({ value: `v${i}`, label: `Choice ${i}`, description: "**Bold** \u001b[31mred\u001b[0m\u0007" }))
+  const p = await setup($, on, "desktop", { question: { options, context: "One\u001b[31m red\ttab\nline" } })
+  await p.command()
+  expect(await p.shows(/Choice 10/)).toBe(true)
+  expect(await p.shows(/^Bold red$/)).toBe(true)
+  expect(Boolean(await p.ui.find({ key: "later" }))).toBe(true)
+  await p.ui.unmount()
+})
+
+test("Later tells the agent once", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop")
+  await p.command()
+  await p.press("o-storage-file")
+  await p.press("answer")
+  await p.press("later")
+  await p.command()
+  await p.press("later")
+  expect(p.did.prompts.length).toBe(1)
+  await p.command()
+  await p.press("o-shelf-file")
+  await p.press("answer")
+  expect(p.did.prompts[1]).toBe(`Answers saved in ${BRIEF}: storage, shelf. Read the brief again and go on.`)
+  await p.ui.unmount()
+})
+
+test("a brief outside the features folder stays when the panel opens again", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop", { state: { root: "/project", briefs: [], problems: [], councils: [] } })
+  const call = p.ask("docs/old/brief.md")
+  await tick()
+  await p.press("later")
+  await call
+  await p.command()
+  expect(await p.shows(/old · question/)).toBe(true)
   await p.ui.unmount()
 })
 

@@ -89,11 +89,11 @@ table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(
   function show(got) {
     var data = got && got.structuredContent;
     if (!data) data = { briefs: [], councils: [], problem: got && got.content && got.content[0] ? got.content[0].text : 'Nothing to show.' };
-    take(data); s.tab = data.tab || s.tab; s.said = '';
+    s.said = ''; take(data); s.tab = data.tab || s.tab;
     if (s.tab === 'map') openMap(); else draw();
   }
   function take(data) {
-    var on = sheet(), q = on && on.questions[s.at];
+    var on = sheet(), q = on && on.questions[s.at], old = s.state ? s.state.briefs : [];
     var briefs = (data.briefs || []).map(function (b) { return Object.assign({ root: data.root }, b); });
     // A question that is open in the brief is open here, also when this page had saved it before.
     briefs.forEach(function (b) { b.questions.forEach(function (x) { delete work(b).saved[x.id]; }); });
@@ -102,6 +102,10 @@ table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(
     // Stay on the question that the person was looking at.
     s.at = q && sheet() && isSame(sheet(), on) ? Math.max(0, sheet().questions.findIndex(function (x) { return x.id === q.id; })) : 0;
     s.notice = '';
+    // Answers that were saved here for a brief that is not in the list now: the agent must still hear it.
+    old.forEach(function (b) {
+      if (Object.keys(work(b).saved).length && !briefs.some(function (x) { return isSame(x, b); })) finish(b, 'These questions were answered in another place.', b.root === data.root ? [] : stillOpen(b));
+    });
   }
   function el(tag, props) {
     var node = document.createElement(tag);
@@ -155,6 +159,8 @@ table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(
 
   // ---------- questions ----------
   function sheet() { return s.state && s.state.briefs[0]; }
+  /** Read the project again, with every brief on screen: the agent can ask about one outside the features folder. */
+  function again(root) { return tool('panel_state', { project: root, briefs: s.state.briefs.map(function (b) { return b.brief; }) }); }
   function isSame(a, b) { return a.root === b.root && a.brief === b.brief; }
   /** What the person did for one brief: picks, notes and the answers that this page saved. */
   function work(brief) { var key = brief.root + '/' + brief.brief; return s.work[key] || (s.work[key] = { picked: {}, notes: {}, saved: {} }); }
@@ -167,11 +173,11 @@ table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(
     if (got.problem) {
       if (/Brief changed/.test(got.problem)) {
         // Someone else wrote to the brief. Show it as it is now, with the picks kept.
-        var fresh = await tool('panel_state', { project: brief.root });
+        var fresh = await again(brief.root);
         if (!fresh.problem) {
           take(Object.assign(fresh, { first: brief.brief }));
-          if (sheet() && isSame(sheet(), brief)) { s.notice = 'Not saved: the brief changed while this was open. This is the question as it is now. Press Answer again if you still agree.'; return draw(); }
-          return finish(brief, 'These questions were answered in another place.', []);
+          if (sheet() && isSame(sheet(), brief)) { s.notice = sheet().questions.some(function (x) { return x.id === q.id; }) ? 'Not saved: the brief changed while this was open. This is the question as it is now. Press Answer again if you still agree.' : 'Not saved: that question was answered in another place. This is what is still open.'; return draw(); }
+          s.said = 'These questions were answered in another place.'; return draw();
         }
       }
       s.notice = 'Not saved. ' + got.problem; return draw();
@@ -190,8 +196,9 @@ table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(
     // It names the brief and the questions. It never holds an answer or a note: the brief does.
     var text = 'Answers saved in ' + brief.root + '/' + brief.brief + ': ' + saved.join(', ') + '.' + (left.length ? ' Still open: ' + left.map(function (q) { return q.id; }).join(', ') + '.' : '') + ' Read the brief again and go on.';
     delete s.work[brief.root + '/' + brief.brief];
+    if (sheet() && isSame(sheet(), brief)) { s.at = 0; s.notice = ''; }
     s.state.briefs = s.state.briefs.filter(function (x) { return !isSame(x, brief); });
-    s.at = 0; s.notice = ''; s.said = words; draw();
+    s.said = words; draw();
     if (saved.length && !await tell(text)) { s.said = 'Saved. Send any message, and the agent goes on.'; draw(); }
   }
   function questions() {
@@ -317,7 +324,7 @@ table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(
     // What the agent changed since: read it again. Picks and notes stay.
     var root = s.state.root;
     if (!root || s.busy) return;
-    var fresh = await tool('panel_state', { project: root });
+    var fresh = await again(root);
     if (s.tab === tab && s.state.root === root && !s.busy && !fresh.problem) { var words = s.notice; take(fresh); s.notice = words; draw(); }
   }
 

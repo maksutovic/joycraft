@@ -17,11 +17,17 @@ const atlas = atom({ plugin: 'joycraft', key: 'atlas' } as const, { pages: [], o
 // One drawing holds 100,000 characters.
 const LONGEST = 60_000
 
+// Color codes and control characters: the engine refuses a drawing that holds one.
+const CONTROL = /\u001b\[[0-9;?]*[ -/]*[@-~]|[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g
+const clean = (_: string, value: unknown) => (typeof value === 'string' ? value.replace(CONTROL, '') : value)
+/** Option text is drawn as it is: take the Markdown marks away. */
+const plain = (text: string) => text.replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1')
+
 async function bridge($: EngineInterface, args: string[], stdin?: object): Promise<any> {
   try {
     const ran = await $.process.run(['node', `${$.plugin.root}/bridge.mjs`, ...args], { cwd: await $.session.root(), ...(stdin ? { stdin: JSON.stringify(stdin) } : {}) })
-    try { return JSON.parse(ran.stdout) } catch { return { problem: `Joycraft gave no answer. ${ran.stderr.trim().split('\n').at(-1) ?? ''}`.trim() } }
-  } catch (error) { return { problem: `Joycraft did not run: ${error instanceof Error ? error.message : String(error)}` } }
+    try { return JSON.parse(ran.stdout, clean) } catch { return { problem: `Joycraft gave no answer. ${ran.stderr.replace(CONTROL, '').trim().split('\n').at(-1) ?? ''}`.trim() } }
+  } catch (error) { return { problem: `Joycraft did not run: ${String(error instanceof Error ? error.message : error).replace(CONTROL, '')}` } }
 }
 
 const asSheet = (got: any, here: string, isWaiting = false): Sheet => ({
@@ -36,7 +42,7 @@ const isSame = (a: { root?: string; brief: string }, b: { root?: string; brief: 
 const renew = (got: any, here: string, old?: Sheet): Sheet => {
   if (old && old.revision === got.revision) return { ...old, isBusy: false }
   const now = asSheet(got, here, old?.isWaiting)
-  return old ? { ...now, picked: old.picked, notes: old.notes, saved: old.saved.filter(id => !now.questions.some(q => q.id === id)) } : now
+  return old ? { ...now, picked: old.picked, notes: old.notes, saved: old.saved.filter(id => !now.questions.some(q => q.id === id)), told: old.told } : now
 }
 const stillOpen = (s: Sheet) => s.questions.filter(q => !s.saved.includes(q.id))
 
@@ -55,7 +61,15 @@ async function refresh($: EngineInterface, folder = '') {
   await update($, said, () => '')
   await update($, start, s => ({ ...s, started: undefined, notice: undefined }))
   const before = await read($, sheets)
-  await update($, sheets, () => (got.briefs ?? []).map((b: any) => renew({ ...b, root: got.root }, here, before.find(s => isSame(s, { root: got.root, brief: b.brief })))))
+  const now: Sheet[] = (got.briefs ?? []).map((b: any) => renew({ ...b, root: got.root }, here, before.find(s => isSame(s, { root: got.root, brief: b.brief }))))
+  // The list holds the briefs of the features folder. One that the agent asked about, or that the person began, stays while it is open.
+  for (const s of before.filter(s => !now.some(x => isSame(x, s)))) {
+    const other = await bridge($, ['load', s.root, s.brief])
+    if (!other.problem && other.questions.length) now.push(renew(other, here, s))
+    // Its last questions were settled in another place. The agent still has to hear what was saved here. A command cannot start a turn while it runs.
+    else if (s.saved.some(id => !s.told?.includes(id))) $.clock.after(50, () => void tell($, { ...s, questions: [] }))
+  }
+  await update($, sheets, () => now)
 }
 
 // The wake-up names the brief and the questions. It never holds an answer or a note: the brief does.
@@ -92,7 +106,7 @@ async function answer($: EngineInterface) {
     const fresh = renew(now, await $.session.root(), s)
     if (!fresh.questions.length) return void (await finish($, fresh, 'These questions were answered in another place.'))
     return void (await patch($, s, x => ({ ...fresh, isBusy: false, picked: x.picked, notes: x.notes, at: Math.max(0, fresh.questions.findIndex(x => x.id === q.id)),
-      notice: 'Not saved: the brief changed while this was open. This is the question as it is now. Press Answer again if you still agree.' })))
+      notice: fresh.questions.some(x => x.id === q.id) ? 'Not saved: the brief changed while this was open. This is the question as it is now. Press Answer again if you still agree.' : 'Not saved: that question was answered in another place. This is what is still open.' })))
   }
   const next: Sheet = { ...s, isBusy: false, notice: undefined, revision: got.revision, saved: [...new Set([...s.saved, q.id])] }
   const open = next.questions.findIndex(x => !next.saved.includes(x.id))
@@ -111,11 +125,12 @@ async function later($: EngineInterface) {
   if (s?.isBusy) return
   const before = await read($, heard)
   await $.ui.close({ id: PANE })
-  if (!s?.saved.length) return
+  // Say it once: a second Later with nothing new is silent.
+  if (!s?.saved.some(id => !s.told?.includes(id))) return
   // A call that waits says it. When none takes it, this starts a turn.
   if (s.isWaiting) await $.clock.sleep(1000)
   if (!s.isWaiting || await read($, heard) === before) await $.prompt.submit({ text: wakeText(s) })
-  await patch($, s, x => ({ ...x, isWaiting: false }))
+  await patch($, s, x => ({ ...x, isWaiting: false, told: x.saved }))
 }
 
 async function startCouncil($: EngineInterface, c: Council, words: string) {
@@ -214,7 +229,7 @@ export const register: Register = on => {
     } while (value?.path && value.path !== asSheet(got, here).path && await mine())
     await update($, heard, n => n + 1)
     const left = await mine()
-    if (left) await patch($, left, s => ({ ...s, isWaiting: false }))
+    if (left) await patch($, left, s => ({ ...s, isWaiting: false, told: s.saved }))
     if (value?.text && value.path === asSheet(got, here).path) return { result: value.text }
     return { result: left?.saved.length ? wakeText(left) : 'The person closed the panel without an answer. Go on with work that needs none. They can open it again with /joycraft.' }
   }).catch(($, e, next) => (next.called ? next(e) : { deny: 'The Joycraft panel failed. Ask on a decision page or in chat.' }))
@@ -349,11 +364,11 @@ export const register: Register = on => {
       q.why && prose(q.why),
       <Box flexDirection="column" gap="sm">
         {options.map((o, i) => card(`o-${q.id}-${o.value}`, chosen === o.value, choose(o.value), o.label, o.recommended ? 'Suggested' : undefined, [
-          o.description && <Text dimColor>{o.description}</Text>,
-          chosen === o.value && o.example && <Text>{`Example: ${o.example}`}</Text>,
-          chosen === o.value && o.tradeoff && <Text>{`But: ${o.tradeoff}`}</Text>], String(i + 1)))}
+          o.description && <Text dimColor>{plain(o.description)}</Text>,
+          chosen === o.value && o.example && <Text>{`Example: ${plain(o.example)}`}</Text>,
+          chosen === o.value && o.tradeoff && <Text>{`But: ${plain(o.tradeoff)}`}</Text>], i < 9 ? String(i + 1) : undefined))}
       </Box>,
-      q.recommendation && <Text dimColor>{`Why the suggested one: ${q.recommendation}`}</Text>,
+      q.recommendation && <Text dimColor>{`Why the suggested one: ${plain(q.recommendation)}`}</Text>,
       q.details && prose(q.details),
       <Input key={`n-${q.id}`} placeholder={chosen === 'custom' ? 'What do you want instead?' : 'Add a note'} value={s.notes[q.id] ?? ''} rows={2} submitLabel="keep" onInput={write} onSubmit={write} />,
       s.notice && <Text color="error">{s.notice}</Text>,

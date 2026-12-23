@@ -1,0 +1,410 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "7b4c7c828b311004db284dffb4b133e1bd4e23d4",
+    "queuePath": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+    "specId": 3,
+    "specPath": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+    "criteria": [
+      {
+        "id": "panel-behavior",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "panel-look",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "visual"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": ".claude-plugin/marketplace.json",
+        "kind": "code",
+        "sha256": "6f97984211745b6ca9e5e1852ba1fca0e54f98c567ede1f1bd172c3cecb511da",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/brief.md",
+        "kind": "requirement",
+        "sha256": "f4f4369c930498ffe303392beb8b362e0ebc830c1de62e262a7c2c5640425ef9",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "a41abafc70f21f5fe98547c12b0b47e60b82bc51b04daa2e6519e8547f3cc465",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+        "kind": "requirement",
+        "sha256": "a4563a1cc16580d1cd98d14b3d7533a8719ac0ff1b190ecdbcdc32316dffe880",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "plugins/claude/.claude-plugin/plugin.json",
+        "kind": "code",
+        "sha256": "bdd2601f21f51b1022b24a8b39ac8db8802adf034daeda9420197c430cd253f0",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/bridge.mjs",
+        "kind": "code",
+        "sha256": "2eca32ebc42ff6362ea33eb09e0034b9f1778766d6c3402651d8b3e2952d4d6d",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/hooks/panel.test.tsx",
+        "kind": "check",
+        "sha256": "45916ea3f38b614448e885c5a6a3d8bbc1149484947d00963d6ff30cde59d150",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/hooks/register.tsx",
+        "kind": "code",
+        "sha256": "c72beedfa390dd84cfced0efb5a675d4a0d59667a0627eb88142644cb9885585",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/types/index.d.ts",
+        "kind": "code",
+        "sha256": "bddd487e6264ca0d2202fbdf3d8d9f5931fc302907cea4cd2e58fbca15dde928",
+        "normalization": "none"
+      },
+      {
+        "path": "README.md",
+        "kind": "code",
+        "sha256": "3629fe5f80bb821ad78e9ab8593a572942d52d35c227ad59806336e67b7bc60e",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/claude-plugin.test.ts",
+        "kind": "check",
+        "sha256": "5adffca4e613f367519dd103f833f2962aaa34cb475f6b92d027b979354deb4d",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3
+        ]
+      },
+      "governing": []
+    },
+    "identity": "5f857dcd74a02222ab25773603b7bc9a393e5317cf7976d8adcf0037c3cab6a0"
+  },
+  "implementerSessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "agentId": "main"
+  },
+  "reviewer": {
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "actor": {
+      "host": "claude",
+      "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+      "agentId": "a6a5e81c63e873a84"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "FAIL",
+  "flows": [
+    {
+      "id": "panel-behavior",
+      "subjectIdentity": "5f857dcd74a02222ab25773603b7bc9a393e5317cf7976d8adcf0037c3cab6a0",
+      "criteria": [
+        "panel-behavior"
+      ],
+      "representativeInput": "Questions with 2, 8 and 9 options, color codes, tabs and CRLF; partial answers; changed brief; saved and unsaved council names; real 1.0.0, 1.9.2 and 1.13.0 runtimes; a project folder with a space.",
+      "expected": "Every acceptance bullet of spec 3, for each brief that the runtime accepts.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "4 of 4 bridge and marketplace cases pass.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-focused.log",
+              "sha256": "9f34ca487755bafdcc3fd5699692dba87cc6bd42eade91579a79beab352675d2"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/claude-plugin.test.ts"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "28 of 28 panel cases pass in the mock engine, both forms.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-panel.log",
+              "sha256": "e28ca982de50ae0f7bc5be444852a766abb2309ad3a667c8cee98c4be33b6f0c"
+            }
+          ],
+          "command": {
+            "argv": [
+              "claude",
+              "plugin",
+              "test",
+              "plugins/claude"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The marketplace and the plugin are valid, with a warning about a missing author.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-validate.log",
+              "sha256": "1f1797ea1b8e161e17ab4b74d0ae253057a60a7df831cc7f9459055395be923a"
+            }
+          ],
+          "command": {
+            "argv": [
+              "claude",
+              "plugin",
+              "validate",
+              "."
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "FAIL",
+          "actual": "With 9 options, or a color code in the context or an option, the engine refuses the drawing. The pane is empty: no question, no Later. 8 options, tabs and CRLF draw.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-undrawable.log",
+              "sha256": "81a71ffd293cc016690ad17f1bb7c968e5ad09b1288c91687596cde6b2dc4170"
+            }
+          ],
+          "command": {
+            "argv": [
+              "claude",
+              "plugin",
+              "test",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r34/claude"
+            ],
+            "exitCode": 1
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Bridge: the real runtime gives all 9 options of an open question to the panel. No Joycraft, old Joycraft (three real releases), a file or folder that is not a brief, and an unknown choice each get plain words.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-bridge.log",
+              "sha256": "b15be3ef62d48d95786c218304d83bfe4edfca8a7ee649d9bbaf5b571e8b07d0"
+            }
+          ],
+          "command": {
+            "argv": [
+              "bash",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r34/bridge.sh",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r34"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Red run in a scratch copy: 9 key behaviors undone one at a time. All 7 of spec 3 make cases fail, also a note in the wake text, project code at session start, and an unsaved name that starts a council.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-red.log",
+              "sha256": "fbe856c8354e415dd4795f8f58044fa96e10755deddb5bacc390d245a804752e"
+            }
+          ],
+          "command": {
+            "argv": [
+              "python3",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r34/red.py"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "The mock engine of Claude Code 2.1.354 gave the refusals; they were not repeated in a live session.",
+        "Gate not run by the reviewer."
+      ]
+    },
+    {
+      "id": "panel-look",
+      "subjectIdentity": "5f857dcd74a02222ab25773603b7bc9a393e5317cf7976d8adcf0037c3cab6a0",
+      "criteria": [
+        "panel-look"
+      ],
+      "representativeInput": "The builder's renders of a demo project with three open questions and two saved councils.",
+      "expected": "The panel draws in the real terminal and can be read.",
+      "observations": [
+        {
+          "kind": "visual",
+          "method": "manual",
+          "result": "PASS",
+          "actual": "Tabs, brief name, question, context, three framed options, the suggested one marked, reason, note and Later. Nothing is cut or overlaps.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-look-question.png",
+              "sha256": "c38104ce5c92a1ff432a2da6ee3d3a67cd7ac19fbc77a74d22f20a0a0278d91e"
+            }
+          ],
+          "visual": {
+            "route": "/joycraft in a terminal session of Claude Code 2.1.354",
+            "state": "first open question",
+            "viewport": {
+              "width": 200,
+              "height": 56
+            },
+            "inspected": true,
+            "interactions": [
+              "Typed /joycraft: the panel opened beside the chat"
+            ]
+          }
+        },
+        {
+          "kind": "visual",
+          "method": "manual",
+          "result": "PASS",
+          "actual": "After the last answer of one brief the chat shows a message with the brief and question ID only, and the next brief is on screen.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-look-next-brief.png",
+              "sha256": "43bd08c1d3f2208623c28046455b0c39e79a40b892815ce8e4b4270bcbc490f8"
+            }
+          ],
+          "visual": {
+            "route": "/joycraft in a terminal session of Claude Code 2.1.354",
+            "state": "next brief after an answer",
+            "viewport": {
+              "width": 200,
+              "height": 56
+            },
+            "inspected": true,
+            "interactions": [
+              "Picked an option and pressed Answer: the message was sent and the count went from 3 to 2"
+            ]
+          }
+        },
+        {
+          "kind": "visual",
+          "method": "manual",
+          "result": "PASS",
+          "actual": "The picked council shows its question and members in a colored frame, with the field and Start below.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-look-council.png",
+              "sha256": "2377ff14d28af67f3c25a489db7256b89ca42d6b2d232d9f8c4763dcd26ad5b3"
+            }
+          ],
+          "visual": {
+            "route": "/joycraft in a terminal session of Claude Code 2.1.354",
+            "state": "a council picked",
+            "viewport": {
+              "width": 200,
+              "height": 56
+            },
+            "inspected": true,
+            "interactions": [
+              "Typed /council, then picked release-panel: members, field and Start showed"
+            ]
+          }
+        }
+      ],
+      "limits": [
+        "The reviewer inspected the builder's renders and did not drive the terminal.",
+        "The Claude desktop app was not looked at: the spec leaves it to the owner."
+      ]
+    }
+  ],
+  "unresolved": [
+    "undrawable-question"
+  ],
+  "findings": [
+    {
+      "id": "undrawable-question",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "panel-behavior",
+      "at": "plugins/claude/hooks/register.tsx:354",
+      "summary": "One value that the engine refuses empties the whole pane, and a waiting ask_decisions call then has no Answer or Later. Two cases, both reproduced on both forms (exit 1): (1) a question with 9 or more options, because the tenth card gets hotkey \"10\" (String(i + 1)); the runtime accepts such a brief. (2) a color code or other control character in any drawn text of the question. Give a hotkey only to cards 1 to 9, and strip control characters except tab and newline from project text before it is drawn. Add a case for each. Joycraft's guide asks for 2 to 4 options, and no brief in this repository has more than 4, so this is rare."
+    },
+    {
+      "id": "later-again",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "panel-behavior",
+      "at": "plugins/claude/hooks/register.tsx:117",
+      "summary": "Answer one, Later, /joycraft, Later sends the same message a second time and starts a second turn with nothing new saved.",
+      "assumption": "The spec says that the agent is told, not that it is told once."
+    },
+    {
+      "id": "other-question-notice",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "panel-behavior",
+      "at": "plugins/claude/hooks/register.tsx:95",
+      "summary": "When someone else answered the question on screen, the panel shows the next question under the words \"This is the question as it is now. Press Answer again if you still agree.\"",
+      "assumption": "The bullet asks only that nothing is saved, the brief loads again and the panel says so; that holds."
+    },
+    {
+      "id": "raw-asterisks",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "panel-look",
+      "at": ".joycraft/local/looks/claude/2-picked.txt",
+      "summary": "Markdown in an option shows as typed (\"Example: **Dune**, Frank Herbert\"), while the context above it is formatted.",
+      "assumption": "The spec does not say that option text is Markdown."
+    },
+    {
+      "id": "untraced-look",
+      "class": "note",
+      "origin": "new",
+      "criterion": "panel-look",
+      "summary": "No test carries the panel-look tag; its evidence is the renders."
+    },
+    {
+      "id": "spec-4-early",
+      "class": "note",
+      "origin": "new",
+      "at": "payload/.joycraft/runtime/map-view.mjs:38",
+      "summary": "Seen while probing, for spec 4: a page with a control character empties the Map tab (register.tsx:312); a map table with the \"when\" column first and a path in that cell lists that path as the page and drops the real one; \"Map view stopped:\" reaches the panel (bridge.mjs:29); a comment in frontmatter becomes the title. A scratch copy that reads the map during ask_decisions kept all tests green."
+    }
+  ],
+  "createdAt": "2026-12-23T02:24:33.000Z"
+}

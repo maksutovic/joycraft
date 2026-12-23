@@ -27,15 +27,20 @@ function inProject(root, file) {
 export function mapRows(text) {
   const definitions = linkDefinitions(readableLines(text));
   const rows = [], seen = new Set();
-  let group = '';
+  let group = '', header = null;
   for (const line of contextMap(text) ?? []) {
     if (!/^\s*\|/.test(line)) {
       const title = /^ {0,3}#{1,6}\s+(.+)$/.exec(line)?.[1] ?? /^\s*\*\*(.+?)\*\*/.exec(line)?.[1];
       if (title) group = plain(title).replace(/:$/, '');
+      header = null;
       continue;
     }
     const cells = line.trim().replace(/^\||(?<!\\)\|$/g, '').split(/(?<!\\)\|/);
-    const at = cells.findIndex(cell => rowTargets(cell, definitions).length);
+    header ??= cells;
+    // A path in the "when" column says when to read, not what.
+    const about = header.findIndex(cell => /\bwhen\b/i.test(cell));
+    const named = cells.map(cell => rowTargets(cell, definitions).length > 0);
+    const at = named.findIndex((has, index) => has && index !== about);
     if (at === -1) continue;
     const when = cells.filter((_, index) => index !== at).map(plain).filter(Boolean).join(' ');
     for (const target of new Set(rowTargets(cells[at], definitions))) {
@@ -71,7 +76,7 @@ export function mapView({ root = process.cwd() } = {}) {
     if (!real) return { ...row, missing: true, findings: problems(row.path) };
     if (statSync(real).isDirectory()) return { ...row, folder: true, findings: problems(row.path) };
     const body = readFileSync(real, 'utf8');
-    const title = readableLines(body).map(line => /^#\s+(.+?)\s*#*\s*$/.exec(line)?.[1]).find(Boolean);
+    const title = readableLines(body.replace(/^---\r?\n[\s\S]*?\n---\r?\n/, '')).map(line => /^#\s+(.+?)\s*#*\s*$/.exec(line)?.[1]).find(Boolean);
     return { ...row, ...(title ? { title: plain(title) } : {}), words: words(body), ...(days.has(row.path) ? { changed: days.get(row.path) } : {}), findings: problems(row.path) };
   };
   const pages = rows.map(page);

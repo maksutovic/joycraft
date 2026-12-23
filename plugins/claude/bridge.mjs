@@ -26,7 +26,7 @@ function projectRoot(start) {
 function joycraft(root, script, args, input = '') {
   const ran = spawnSync(process.execPath, [join(root, '.joycraft/runtime', script), ...args], { cwd: root, encoding: 'utf8', input, timeout: 30_000, maxBuffer: 32_000_000 });
   // An older runtime answers an unknown command with its usage text, not with JSON.
-  if (ran.status !== 0) return { problem: /stopped: Use |Unknown or repeated argument|Cannot find module/.test(ran.stderr) ? OLD : ran.stderr.trim().split('\n').at(-1).replace(/^\w+ stopped: /, '') || 'Joycraft gave no answer.' };
+  if (ran.status !== 0) return { problem: /stopped: Use |Unknown or repeated argument|Cannot find module/.test(ran.stderr) ? OLD : ran.stderr.trim().split('\n').at(-1).replace(/^[\w ]+ stopped: /, '') || 'Joycraft gave no answer.' };
   try { return JSON.parse(ran.stdout); } catch { return { problem: OLD }; }
 }
 
