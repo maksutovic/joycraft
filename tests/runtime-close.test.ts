@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { applyInstall, planInstall } from '../src/install-v1.js';
 
 // sl2-01: close.mjs closes a small job in one command. It refuses once and names
@@ -23,6 +23,7 @@ const rows = (root: string) => readFileSync(join(root, '.joycraft/local/small-jo
 
 const dirs: string[] = [home];
 afterEach(() => { for (const dir of dirs.splice(1)) rmSync(dir, { recursive: true, force: true }); });
+afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 const brief = (lines: string[], look = '- Look: OK') => `# Add a title\n\nAdd a title.\n\n## Done when\n\n${lines.map((line, index) => `${index + 1}. ${line}`).join('\n')}\n\n## Assumptions\n\n- Assumed: the title is short.\n\n${look}\n`;
 const marked = ['The page shows the title. test: tests/title.test.ts', 'The title is bold. seen: .tmp/shot.png'];

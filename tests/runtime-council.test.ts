@@ -2,7 +2,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { homedir, tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 // The council runs outside model CLIs. These tests never start one: they check the
@@ -15,7 +15,16 @@ const configPath = join(runtimeDir, 'config.mjs');
 const put = (file: string, body: string | Buffer) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, body); };
 
 const dirs: string[] = [];
-afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
+const runs = '.joycraft/local/council';
+afterEach(() => {
+  // A run that no test cleaned names its temporary folder in the project's run.json.
+  for (const dir of dirs) for (const id of existsSync(join(dir, runs)) ? readdirSync(join(dir, runs)) : []) {
+    const file = join(dir, runs, id, 'run.json');
+    const { tmp } = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {};
+    if (basename(tmp ?? '').startsWith('joycraft-council-')) rmSync(tmp, { recursive: true, force: true });
+  }
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
 const temp = (prefix: string) => { const dir = realpathSync(mkdtempSync(join(tmpdir(), prefix))); dirs.push(dir); return dir; };
 
 const COUNCIL_YAML = `council:
