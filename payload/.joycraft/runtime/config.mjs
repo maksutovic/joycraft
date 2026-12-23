@@ -21,8 +21,9 @@ export const defaults = Object.freeze({
     escalateTo: 'inherit',
     highRiskPaths: Object.freeze([]),
   }),
-  // The standing check: released blocks, building only warns; since leaves older paperwork alone.
-  standing: Object.freeze({ stage: 'released', since: null }),
+  // The standing check: released blocks, building only warns; since leaves older paperwork alone;
+  // timeout is the seconds one check may take.
+  standing: Object.freeze({ stage: 'released', since: null, timeout: 300 }),
   council: councilDefaults,
 });
 
@@ -173,15 +174,16 @@ export function parseYaml(text) {
 }
 
 const known = { paths: ['features', 'archive', 'context', 'readOnly'], hooks: ['afterArchive'], cleanup: ['impact', 'entryWords'], checks: null,
-  tests: ['focused', 'gate', 'full', 'gateRuns'], review: ['model', 'escalateTo', 'highRiskPaths'], standing: ['stage', 'since'], council: null };
+  tests: ['focused', 'gate', 'full', 'gateRuns'], review: ['model', 'escalateTo', 'highRiskPaths'], standing: ['stage', 'since', 'timeout'], council: null };
 const testCommands = ['focused', 'gate', 'full'];
 const reviewModels = ['auto', 'flash', 'inherit', 'pro'];
 const escalateModels = ['inherit', 'pro'];
 
 function readStanding(parsed) {
-  const standing = { stage: parsed?.stage ?? defaults.standing.stage, since: parsed?.since ?? null };
+  const standing = { stage: parsed?.stage ?? defaults.standing.stage, since: parsed?.since ?? null, timeout: parsed?.timeout ?? defaults.standing.timeout };
   requireValue(['building', 'released'].includes(standing.stage), `${configFile}: standing.stage must be building or released, not ${JSON.stringify(standing.stage)}`);
   requireValue(standing.since === null || (typeof standing.since === 'string' && isDate(standing.since)), `${configFile}: standing.since must be a date such as 2027-01-31`);
+  requireValue(Number.isFinite(standing.timeout) && standing.timeout > 0, `${configFile}: standing.timeout must be a number of seconds above 0`);
   return standing;
 }
 

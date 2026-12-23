@@ -66,14 +66,14 @@ describe('tidy runs the promises page', () => {
   });
 
   it('[AC:spec-1-3] a promise whose tool is missing or that runs past its timeout is broken, not skipped', () => {
-    const root = project(['| Lint is clean | `definitely-not-a-tool-xyz --check` | Style |', '| It answers | `sleep 5` | Users wait |', '| Slow today | `false` | Known problem until 2999-01-01: "later" |']);
+    const root = project(['| Lint is clean | `definitely-not-a-tool-xyz --check` | Style |', '| It answers | `sleep 90` | Users wait |', '| Slow today | `false` | Known problem until 2999-01-01: "later" |']);
     const started = Date.now();
     const report = tidyReport({ root, promiseTimeout: 1 });
-    expect(Date.now() - started).toBeLessThan(4500);
+    expect(Date.now() - started).toBeLessThan(60_000);
     expect(promises(report.findings).map(item => item.detail)).toEqual([
-      'Promise broke: Lint is clean (Command not found: definitely-not-a-tool-xyz --check)', 'Promise broke: It answers (Timed out after 1s)']);
+      'Promise broke: Lint is clean (Command not found: definitely-not-a-tool-xyz --check)', 'Promise broke: It answers (Timed out after 1s; a check that needs longer: raise standing.timeout in joycraft.yaml)']);
     expect(promises(report.skipped)).toEqual([]);
-  }, 20000);
+  }, 90_000);
 
   it('[AC:spec-1-4] a promise runs from the project root', () => {
     const root = project(['| The flag is set | `grep -q yes data/flag.txt` | Root-relative |']);

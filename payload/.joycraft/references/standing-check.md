@@ -1,7 +1,7 @@
 # The standing check
 
-`node .joycraft/runtime/standing.mjs` finds slow screens and other quiet damage,
-also in work that never used Joycraft. It is red when:
+`node .joycraft/runtime/standing.mjs` finds slow screens and other quiet
+damage. It is red when:
 
 - a row of the promises page (`<paths.context>/promises.md`, see
   [knowledge.md](knowledge.md)) fails, runs out of time or cannot run;
@@ -9,47 +9,55 @@ also in work that never used Joycraft. It is red when:
 - a spec says done with no review, or a brief states a limit that no check keeps;
 - a known problem is past its date.
 
-It also names a changed test whose earlier version fails, and never stops for
-that. Each line it prints names the next step.
+It also shows the changed lines of the test file, and never stops for that.
 
 ## Where it runs
 
-The same command everywhere, on the full Git history: in CI on each pull request
-and on the main branch (`--base <commit before the push>`), before each deploy
-(in the deploy command itself when CI does not deploy), and, on the user's yes,
-in the project's own pre-push hook. In `joycraft.yaml`, `standing.stage:
-building` (no users yet) only warns; `released`, the default, stops. Paperwork
-older than `standing.since` is left alone.
+The same command, on the full Git history. In `joycraft.yaml`,
+`standing.stage: building` (no users yet) only warns; `released`, the default,
+stops. Paperwork older than `standing.since` is left alone. A check may take
+`standing.timeout` seconds (300).
+
+- **CI:** each pull request and the main branch (`--base <commit before the
+  push>`). When a push to main deploys by itself, CI goes red beside the deploy:
+  let main take only pull requests with a green check, or run the command in the
+  host's build command.
+- **Any other deploy:** in the deploy command.
+- **Before a push, on the user's yes:** a hook in a tracked folder. A fresh clone
+  has no active hook: the install script runs `git config core.hooksPath
+  <folder>`, or use the project's hook tool. It checks the files, not the
+  commit: commit first.
 
 A problem the user accepts for now keeps its row, with the Why
-`Known problem until <YYYY-MM-DD>: "<the user's words>"`. Each session start
-names the first one.
+`Known problem until <YYYY-MM-DD>: "<the user's words>"`.
 
 ## The screens check
 
-Write one test, in the project's own test tool, that opens every screen. A
-screen is anything opened to read: a page, an endpoint, a read command.
+One test, in the project's own test tool, opens every screen: a page, an
+endpoint, a read command.
 
-1. **Take the list from the code** (the route table or command registry). A
-   screen that the test cannot open fails the test.
+1. **Take the list from the code**. A screen that the test
+   cannot open fails it.
 2. **Run the real app on test data and count outside its code.** Count requests
    where they arrive: at a fake outside service that the test starts. Count
-   statements and writes at the database driver. A counter in the app's own
-   client misses code that goes around it. A call to any other address fails.
+   statements and writes at the database driver, never in the app's own client.
+   A call to any other address fails.
 3. **Open the screen once to fill its caches, and wait one second. Then open it
    eight times in the same process** (a command: on the same database), and wait
-   one second more, because work can start after the answer. In that whole time:
+   one second more for work after the answer. In that whole time:
    no outside call, no write, and right answers: look for a few known values,
-   never compare a whole answer or row.
+   never compare a whole answer or row. Calls to the app's own sign-in service
+   are counted apart: the test holds today's number per screen, without the
+   user's words, and a higher number fails.
 4. **Repeat with ten times the rows.** The eight opens must use the same number
    of statements.
-5. **Time the fastest of the eight**, never one open or an average: under one
-   second, or the project's limit. A busy machine slows some opens, not all.
+5. **Time the fastest of the eight**, never an average: under one second, or
+   the project's limit.
 6. **Stop the fake service, let the allowed age pass, and open again.** A screen
    with its data must say that the data is old or the service is down.
 
-**Prove that it can fail.** Put each fault below in the app, see the test fail
-for that reason, and take it out. When one passes, repair the test.
+**Prove that it can fail.** Put each fault in the app, see the test fail for that
+reason, and take it out.
 
 - a direct outside call after the last database read, not through the app's client;
 - a write that starts 300 ms after the answer;
@@ -57,12 +65,12 @@ for that reason, and take it out. When one passes, repair the test.
 - an outside call only from the sixth open on;
 - a new screen in the list.
 
-**Then prove that it stays green** when a screen gets one more column or field, a
-new line of text and one more fixed statement. That is ordinary work.
+**Then prove that it stays green** when a screen gets one more column, a new line
+of text and one more fixed statement.
 
-An exception (a page that must be live, a fault that exists today) is one line
-in the test: the screen, the rule, the number measured and the user's words. A
-higher number fails.
+Each failure is one line: `wrong: <screen> <rule> <numbers>`. Any other
+exception (a live page, a fault of today) is one line in the test: the screen,
+the rule, the number measured and the user's words. A higher number fails.
 
-Add one row to the promises page. Its command runs only this test and names the
-test file.
+Add its row to the promises page. The command runs only this test and names its
+file.

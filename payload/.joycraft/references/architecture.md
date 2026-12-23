@@ -9,8 +9,7 @@ a representation produced and consumed in different languages. Otherwise skip it
 Start with existing context pointers and the actual entry point. Follow callers,
 state owners, services, persisted representations and affected consumers far
 enough to explain the requested behavior. Search for counterpart definitions,
-literals and shapes even when retrieval did not rank them. A TypeScript producer
-and SQL validator, for example, may have different names for the same contract.
+literals and shapes even when retrieval did not rank them.
 Find the currently defining source rather than assuming an old migration is
 still authoritative; source inspection does not prove deployed database state.
 
@@ -18,8 +17,7 @@ For asynchronous editing, distinguish local working edits, the loaded or
 acknowledged baseline, and the latest saved state. Inspect what is sent, retried,
 replaced and adopted when a reply arrives. Do not conflate a successful save with
 permission to replace later typing or another writer's untouched fields. The
-owning product decision determines conflict behavior; it is not a universal merge
-algorithm. Read existing decisions before asking for a missing choice.
+owning product decision determines conflict behavior. Read existing decisions before asking for a missing choice.
 
 Keep three things distinct: observed code behavior, intended behavior in the
 owning brief, and proposed changes. Report a consequential mismatch; do not
