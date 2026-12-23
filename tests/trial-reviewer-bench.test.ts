@@ -517,7 +517,7 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(one.replay.candidate).toEqual({ caught: 1, of: 2 });
     bench(full, { repo, canned, reps: '2' });
     const two = JSON.parse(readFileSync(record, 'utf8'));
-    expect(two).toMatchObject({ verdict: 'FAIL', model: 'claude-opus-5-5', attempts: 2 });
+    expect(two).toMatchObject({ verdict: 'FAIL', model: 'claude-opus-5-6', attempts: 2 });
   });
 
   it('[AC:spec-5-1] by default a run reviews the same subjects with origin/main\'s text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once', () => {
@@ -1198,7 +1198,7 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(record.baselineRef).toEqual(expect.any(String));
     expect(record.baselineSha256).not.toBe(record.textSha256);
     expect(record.reps).toBeGreaterThanOrEqual(2);
-    expect(record.model).toBe('claude-opus-5-5');
+    expect(record.model).toBe('claude-opus-5-6');
     expect(record.scorerSha256).toMatch(/^[0-9a-f]{64}$/);
     for (const name of ['r6', 'controls', 'vacuous']) {
       expect(record[name].candidate).toHaveLength(record.reps);

@@ -113,7 +113,7 @@ its temporary folders and exits 130.
   --baseline <ref>   the Git ref whose reviewer text is the baseline arm, read with git show (default origin/main)
   --reps <n>         runs of r6, controls and vacuous per arm (default 3); the baseline's runs give the spread
   --effort <level>   reviewer effort (default medium)
-  --model <id>       reviewer model (default claude-opus-5-5); scoring stays on the default
+  --model <id>       reviewer model (default claude-opus-5-6); scoring stays on the default
   --reviewer <name>  who reviews (default joycraft). vanilla: Claude Code's built-in /code-review with the
                      request and the diff range only. pstack: /poteto-mode swarm-verify, with pstack's
                      .claude/ copied into each subject from --pstack-from. Subjects, scorer, repro and tagger
@@ -198,7 +198,7 @@ export const REVIEWER_FILES = [
 export const BUDGETS = { review: 3, score: 0.5, repro: 1, level: 0.5 };
 export const LEVELS = ['runtime-command', 'static-check', 'reviewer-prose'];
 export const RECORD_FILE = path.join(repo, 'scripts/trial/reviewer-bench.json');
-const MODEL = 'claude-opus-5-5';
+const MODEL = 'claude-opus-5-6';
 const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'];
 const CALL_TIMEOUT_MS = 30 * 60 * 1000;
 const R6_CHANGE = "-- . ':!docs' ':!.joycraft' ':!.claude' ':!.agents'";
