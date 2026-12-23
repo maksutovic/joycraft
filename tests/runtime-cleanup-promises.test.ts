@@ -65,22 +65,14 @@ describe('tidy runs the promises page', () => {
     expect(existsSync(join(root, 'example-ran.txt'))).toBe(false);
   });
 
-  it('[AC:spec-1-3] missing tool is skipped, and so is a command past its timeout', () => {
-    const root = project(['| Lint is clean | `definitely-not-a-tool-xyz --check` | Style |']);
-    const out = tidy(root);
-    expect(promises(out.findings)).toEqual([]);
-    const skipped = promises(out.skipped);
-    expect(skipped).toHaveLength(1);
-    expect(JSON.stringify(skipped[0])).toContain('Lint is clean');
-
-    const slow = project(['| It answers | `sleep 5` | Users wait |']);
+  it('[AC:spec-1-3] a promise whose tool is missing or that runs past its timeout is broken, not skipped', () => {
+    const root = project(['| Lint is clean | `definitely-not-a-tool-xyz --check` | Style |', '| It answers | `sleep 5` | Users wait |', '| Slow today | `false` | Known problem until 2999-01-01: "later" |']);
     const started = Date.now();
-    const report = tidyReport({ root: slow, promiseTimeout: 1 });
+    const report = tidyReport({ root, promiseTimeout: 1 });
     expect(Date.now() - started).toBeLessThan(4500);
-    expect(promises(report.findings)).toEqual([]);
-    expect(promises(report.skipped)).toHaveLength(1);
-    expect(JSON.stringify(promises(report.skipped)[0])).toContain('It answers');
-    expect(promises(report.skipped)[0].reason).toMatch(/timed out after 1s/);
+    expect(promises(report.findings).map(item => item.detail)).toEqual([
+      'Promise broke: Lint is clean (Command not found: definitely-not-a-tool-xyz --check)', 'Promise broke: It answers (Timed out after 1s)']);
+    expect(promises(report.skipped)).toEqual([]);
   }, 20000);
 
   it('[AC:spec-1-4] a promise runs from the project root', () => {

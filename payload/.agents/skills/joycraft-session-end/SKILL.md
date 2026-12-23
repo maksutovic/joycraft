@@ -61,8 +61,6 @@ Route each reusable fact the session established to its one home, as [knowledge 
 
 Write nothing temporal into an entry file or a guide: a date, a status or a hand-off goes to its record, as the [cleanup reference](../../../.joycraft/references/cleanup.md#what-to-find-on-each-page) says.
 
-When independent reports suggest a reusable failure lesson, follow [recurring failure guidance](../../../.joycraft/references/recurring-failures.md).
-
 Run `joycraft-cleanup` in its session-end mode. Put its other findings on the
 session-end page; with none, say so in one line. Commit the records and
 cleanup's fixes in their own commit, `docs: session-end records`, before tidy:

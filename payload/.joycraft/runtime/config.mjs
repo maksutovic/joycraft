@@ -21,6 +21,8 @@ export const defaults = Object.freeze({
     escalateTo: 'inherit',
     highRiskPaths: Object.freeze([]),
   }),
+  // The standing check: released blocks, building only warns; since leaves older paperwork alone.
+  standing: Object.freeze({ stage: 'released', since: null }),
   council: councilDefaults,
 });
 
@@ -171,10 +173,20 @@ export function parseYaml(text) {
 }
 
 const known = { paths: ['features', 'archive', 'context', 'readOnly'], hooks: ['afterArchive'], cleanup: ['impact', 'entryWords'], checks: null,
-  tests: ['focused', 'gate', 'full', 'gateRuns'], review: ['model', 'escalateTo', 'highRiskPaths'], council: null };
+  tests: ['focused', 'gate', 'full', 'gateRuns'], review: ['model', 'escalateTo', 'highRiskPaths'], standing: ['stage', 'since'], council: null };
 const testCommands = ['focused', 'gate', 'full'];
 const reviewModels = ['auto', 'flash', 'inherit', 'pro'];
 const escalateModels = ['inherit', 'pro'];
+
+function readStanding(parsed) {
+  const standing = { stage: parsed?.stage ?? defaults.standing.stage, since: parsed?.since ?? null };
+  requireValue(['building', 'released'].includes(standing.stage), `${configFile}: standing.stage must be building or released, not ${JSON.stringify(standing.stage)}`);
+  requireValue(standing.since === null || (typeof standing.since === 'string' && isDate(standing.since)), `${configFile}: standing.since must be a date such as 2027-01-31`);
+  return standing;
+}
+
+/** True for a real calendar date written YYYY-MM-DD. */
+export const isDate = text => { const at = new Date(`${text}T00:00:00Z`); return /^\d{4}-\d\d-\d\d$/.test(text) && !Number.isNaN(at.getTime()) && at.toISOString().startsWith(text); };
 
 function readReview(parsed) {
   const review = {
@@ -281,7 +293,7 @@ export function parseConfig(root, text) {
     requireValue(entry.timeout == null || (typeof entry.timeout === 'number' && entry.timeout > 0 && Number.isFinite(entry.timeout)), `${label} (${entry.name}): timeout must be a positive number of seconds`);
   }
   return { source: configFile, paths, hooks, cleanup: { impact: impact.map(entry => ({ source: entry.source, docs: entry.docs.map(relativePath) })), entryWords },
-    checks: checks.map(({ name, run, timeout }) => ({ name, run, ...(timeout == null ? {} : { timeout }) })), tests: readTests(parsed.tests), review: readReview(parsed.review), council: readCouncil(parsed.council) };
+    checks: checks.map(({ name, run, timeout }) => ({ name, run, ...(timeout == null ? {} : { timeout }) })), tests: readTests(parsed.tests), review: readReview(parsed.review), standing: readStanding(parsed.standing), council: readCouncil(parsed.council) };
 }
 
 /** Project-relative work folders for a project. */

@@ -79,7 +79,7 @@ function filesNamed(root, names) {
 // A fence opens with three or more backticks or tildes at any indent (list items
 // indent theirs) and closes on a line of the same character, at least as long.
 // An unclosed fence runs to the end of the file, as in CommonMark.
-function blankFences(text) {
+export function blankFences(text) {
   let fence = null;
   return text.split('\n').map(line => {
     const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
@@ -737,7 +737,7 @@ function runCheck(root, run, timeout) {
 }
 
 /** The cells of one Markdown table row; `\\|` and a `|` inside a code span stay in the cell. */
-function tableCells(line) {
+export function tableCells(line) {
   const cells = [];
   let cell = '', code = false;
   const text = line.trim().replace(/^\|/, '').replace(/\|$/, '');
@@ -754,7 +754,7 @@ function tableCells(line) {
 
 /**
  * The rows of the first `| Promise | Check | Why |` table on the promises page
- * (`<paths.context>/promises.md`), outside fenced code: `{ line, promise, command }`, command null
+ * (`<paths.context>/promises.md`), outside fenced code: `{ line, promise, command, why }`, command null
  * when the Check cell holds no backticked command. No page gives no rows.
  */
 export function promiseRows(root, context) {
@@ -770,30 +770,35 @@ export function promiseRows(root, context) {
     const cells = tableCells(lines[at]);
     if (cells.every(cell => /^:?-+:?$/.test(cell))) continue;
     const command = /`([^`]+)`/.exec(cells[1] ?? '')?.[1].trim() || null;
-    rows.push({ line: at + 1, promise: cells[0] ?? '', command });
+    rows.push({ line: at + 1, promise: cells[0] ?? '', command, why: cells[2] ?? '' });
   }
   return { page, rows };
 }
 
-/**
- * Run each promise on the promises page through the `customChecks` runner. A
- * non-zero exit is one finding at its row; a command not found or past
- * `timeout` seconds is skipped with the promise text.
- */
-export function promiseChecks(root, context, skipped, { timeout = 120 } = {}) {
+/** Run one check command as the promises page and the standing check do: `{ ok, why }`. One that cannot run or runs out of time is not ok. */
+export function runCommand(root, command, timeout = 120) {
+  const { result, skip } = runCheck(root, command, timeout);
+  if (skip) return { ok: false, why: skip.replace(/^timed/, 'Timed') };
+  if (result.status !== 0) return { ok: false, why: `${command} exit ${result.status ?? result.signal}`, output: `${result.stdout ?? ''}\n${result.stderr ?? ''}` };
+  return ownNotFound(result.stderr ?? '', command) ? { ok: false, why: `Command not found: ${command}` } : { ok: true, why: null };
+}
+
+/** Run each promise on the promises page. One that fails, cannot run or runs past `timeout` seconds is one finding at its row. */
+export function promiseChecks(root, context, { timeout = 120 } = {}) {
   const { page, rows } = promiseRows(root, context);
   const findings = [];
   const fix = 'Fix it in one more spec, change or remove the promise, or open the PR anyway.';
-  for (const { line, promise, command } of rows) {
+  for (const { line, promise, command, why: note } of rows) {
+    if (knownUntil(note)) continue; // The standing check holds this row to its date.
     if (!command) { findings.push({ check: 'promise', path: page, line, detail: `Promise has no command: ${promise}`, fix: 'Put one backticked command in the Check cell.', fixable: false }); continue; }
-    const { result, skip } = runCheck(root, command, timeout);
-    if (skip || (result.status === 0 && ownNotFound(result.stderr ?? '', command))) {
-      skipped.push({ check: 'promise', promise, reason: skip ?? `Command not found: ${command}` }); continue;
-    }
-    if (result.status !== 0) findings.push({ check: 'promise', path: page, line, detail: `Promise broke: ${promise} (${command} exit ${result.status ?? result.signal})`, fix, fixable: false });
+    const { ok, why } = runCommand(root, command, timeout);
+    if (!ok) findings.push({ check: 'promise', path: page, line, detail: `Promise broke: ${promise} (${why})`, fix, fixable: false });
   }
   return findings;
 }
+
+/** The date in a Why cell that says `Known problem until 2027-01-31`, or null. */
+export const knownUntil = why => /\bknown problem until (\d{4}-\d\d-\d\d)\b/i.exec(why ?? '')?.[1] ?? null;
 
 /**
  * The tidy report: range findings, context pages first, at most `limit` of them.
@@ -803,7 +808,7 @@ export function tidyReport({ root = process.cwd(), base, now = Date.now(), limit
   const config = readConfig(root);
   const range = tidyRange(root, { base, now });
   const out = { base: range.base ?? null, head: range.head ?? null, approximate: range.approximate ?? false, findings: [], more: 0, moreByCheck: {}, standing: 0, skipped: [] };
-  const all = quick ? [] : [...customChecks(root, config.checks, out.skipped), ...promiseChecks(root, config.paths.context, out.skipped, { timeout: promiseTimeout })];
+  const all = quick ? [] : [...customChecks(root, config.checks, out.skipped), ...promiseChecks(root, config.paths.context, { timeout: promiseTimeout })];
   if (range.skipped) out.skipped.push({ check: 'tidy', reason: range.skipped });
   else all.push(...rangeFindings(root, config, range));
   markReadOnly(root, all, config.paths);
