@@ -26,12 +26,40 @@ archive readiness.
 
 ### What's new
 
+- **The standing check.** `node .joycraft/runtime/standing.mjs` is one command for CI,
+  before a deploy and at push. It also sees work that never used Joycraft. It stops
+  when a row of the promises page fails, runs out of time or cannot run; when its
+  command was changed or removed without your words on that page; when a spec says done with
+  no review; when a brief states a limit that no check keeps; and when a known problem
+  is past its date. Its guide tells the agent how to write one test that opens every
+  screen and counts outside calls, writes and database statements. Set `standing.stage`
+  to `building` and it only warns; `released`, the default, stops. Nothing runs it until
+  you add it to CI, the deploy or a hook; setup offers that. When a
+  test file changed, it shows the changed lines and does not stop. A failed check shows the
+  sentences that its test wrote. `standing.timeout` is the seconds one check may take (300);
+  when they are over, the check's database and servers are stopped too. It cannot see what no
+  check covers, such as a slow browser.
+- **Known problems have a date.** A promise row with `Known problem until <date>` and your
+  words stays open until that date. Each session starts with one line that names it.
 - **Council (experimental).** A panel of model CLIs (for example claude, codex and agy) can
   review specs before implementation, review a spec's change, and judge UI
   tournaments. Set it in `joycraft.yaml` under `council:`: members, each stage
   `off`, `high-risk` or `always`, and the number of failed reviews after which
   the council runs (default 2). It is off until you add members. Setup offers
   it once, with the CLIs it found.
+- **Your answer starts the agent again.** You no longer say "I answered". A
+  local page (`serve --wait`) ends when its last question is answered, and a page
+  published as a Claude artifact sends Claude a comment. The message holds no
+  answer: the agent reads the brief.
+- **A panel for Claude (first version).** `/plugin install joycraft --marketplace
+  maksutovic/joycraft` adds a panel beside the chat, in the desktop app and the
+  terminal: your waiting questions, your saved councils with a Start button, and
+  your context map with what is wrong in each page. The same view for the ChatGPT
+  and Antigravity desktop apps is in `plugins/desktop` (experimental).
+- **Saved councils and tournaments.** Say "save this council". Later, start it by
+  name with what is different this time: `/council release-panel only the login page`
+  in the panel's terminal or app, or the same words to any agent. It is kept as
+  `council.saved` in `joycraft.yaml`. A code review now needs only `--diff`.
 - **Spec review against your own rules.** The council checks a spec against the
   design rules your project states, not against general practice, so an
   unusual design on purpose is not "fixed" back to the common one.
@@ -59,6 +87,8 @@ archive readiness.
 
 ### What changes for 1.x projects
 
+- A promise that cannot run or runs out of time now holds the push at feature close, as a
+  broken one does. Before, close only noted it.
 - Everyday questions and reversible edits no longer get a brief, an independent
   look or a close. Say "recorded job" to keep the earlier small-job record.
 - The decision-page rule applies inside features and recorded jobs. Everyday
@@ -77,10 +107,14 @@ archive readiness.
   `npx joycraft@latest update . --prompt-hook`. It adds one entry to
   `.claude/settings.json` or `.codex/hooks.json` and keeps your other hooks. Codex runs
   it after you trust it in `/hooks`. To turn it off, delete the entry.
-- The `AGENTS.md` block now routes by an explicit list. Do directly: questions,
-  local reversible edits, bug fixes, config tweaks. Use `joycraft-entry`:
-  setup, features, queues and any auth, payment, deployment, data-migration,
-  data-deletion or external-API change. Do not ask about such a change in chat instead.
+- The `AGENTS.md` block now routes by an explicit list. Do directly: any work that
+  fits one session, a new table or migration file included. Use `joycraft-entry`:
+  setup, queues, multi-session work, and changes to auth, payment, deployment, live
+  data or services.
+- Before it builds a feature, the agent sends one message and waits: how each number
+  and state you will see is worked out, and its questions with a suggested answer. It
+  asks about records that repeat, change, move, disappear or lack a value. Earlier
+  versions told it to assume and never ask.
 - The rule to ask before a live database, deploy or external API change now
   yields to the project's own rules in `AGENTS.md`.
 - `init` on an installed project works as `update`, with the same stop. No

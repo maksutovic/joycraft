@@ -51,6 +51,14 @@ cleanup:
 #   highRiskPaths:
 #     - src/auth/**
 
+# standing: the standing check (see .joycraft/references/standing-check.md).
+# building only warns; released, the default, stops with exit 2. Paperwork from
+# before since is left alone. timeout is the seconds one check may take.
+# standing:
+#   stage: released
+#   since: 2027-01-31
+#   timeout: 300
+
 # council: a panel of model CLIs (see .joycraft/references/council.md). Off
 # until you add members. Each stage is off, high-risk or always: spec reviews
 # specs before implementation, code reviews a spec's change, ui runs a UI
@@ -73,6 +81,12 @@ cleanup:
 #     contestants: 3          # 2 to 8
 #     bracket: single         # single or round-robin
 #     judge: council-then-user  # council-then-user, user or council
+#   saved:                    # councils you start by name, or from the Claude panel
+#     release-panel:
+#       about: Two reviewers look for what breaks in an update
+#       stage: code           # spec, code, ui or build
+#       question: Find what fails for a person who updates.
+#       members: [claude, codex]  # no members = council.members
 #   limits:
 #     maxMembers: 5
 #     timeout: 900            # seconds per member

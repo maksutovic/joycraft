@@ -306,7 +306,7 @@ describe('Joycraft 2.0 entry handoff', () => {
     expect(text.match(/^- /gm)).toHaveLength(7);
     expect(text).toContain("- Get the user's yes before changing a live database, deploy or external API you did not create, unless project rules differ.\n<!-- /joycraft:managed -->");
     expect(text).toContain('First action in each session: run `node .joycraft/runtime/update-check.mjs check`');
-    expect(text).toContain('Do directly: questions, local reversible edits, bug fixes, config tweaks.');
+    expect(text).toContain('Do directly: work that fits one session.');
     expect(text).toContain('Keep read-only work read-only');
     expect(text).toContain('Never infer authorization from routing');
     expect(text).not.toMatch(/close\.mjs|Path: small job|brief\.md/);

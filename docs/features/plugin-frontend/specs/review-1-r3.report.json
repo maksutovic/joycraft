@@ -1,0 +1,324 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "ba72450d5d64e294f5b32e722f49b7dc3c576892",
+    "queuePath": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+    "specId": 1,
+    "specPath": "docs/features/plugin-frontend/specs/01-answers-wake-the-agent.md",
+    "criteria": [
+      {
+        "id": "open-answer",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/01-answers-wake-the-agent.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "serve-wait",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/01-answers-wake-the-agent.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "artifact-wake",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/01-answers-wake-the-agent.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/plugin-frontend/brief.md",
+        "kind": "requirement",
+        "sha256": "f4f4369c930498ffe303392beb8b362e0ebc830c1de62e262a7c2c5640425ef9",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "a342f3ca50ee5cc89676a68b20d60e011708f7c1d38c2bbad2eb8dfd23afc78d",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/01-answers-wake-the-agent.md",
+        "kind": "requirement",
+        "sha256": "0f3b5944f418c3f6564f7e2b1dc926e350e048eeecd0a2732edab2de0af634c7",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "docs/guides/tool-integration.md",
+        "kind": "code",
+        "sha256": "e743a2952a856923650b890a0240532db6e1fb35c1584f7e088712726474f657",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/assets/artifacts/kit.js",
+        "kind": "code",
+        "sha256": "03a59dfc9eae054ae1de2f0875c588bb202aed8186b944ae464b33e37467e858",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/assets/artifacts/transports.js",
+        "kind": "code",
+        "sha256": "f5363c95b37fb269e01da04ff8af5eafbc954958771c9f4c96ef93a69ad21845",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/artifacts.md",
+        "kind": "code",
+        "sha256": "1948b6e88bc6238eef1a3f1dcc64809fcbc4ac736e0e949274c6875d2031faa0",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/artifacts/cli.mjs",
+        "kind": "code",
+        "sha256": "f3c3ab122732e213b1887f0a8046621eea95dcbca9e3b4d1577eae21bea94736",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/artifacts/decisions.mjs",
+        "kind": "code",
+        "sha256": "8d701cea7ab3189ed02bcd43845c291a59c028c52c7861679989e319edf4afca",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/artifacts/model.mjs",
+        "kind": "code",
+        "sha256": "562245135b7fcec8cfa8e24e80fbfec1305127d42785a6aef8b72b83a7d38fa6",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/artifacts/server.mjs",
+        "kind": "code",
+        "sha256": "fdf11b2a906d02ec16129836be91ecbb5334f2e909d8df7baee96f1822da9c6f",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-answer-wake.test.ts",
+        "kind": "check",
+        "sha256": "5d3a2a368781c6e9fe907f56c1e3a6c21fdc22f7baf37ee1b8f2ff2c4fb92568",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1
+        ]
+      },
+      "governing": []
+    },
+    "identity": "24d224345a804e64547ba90cd6c2c971570b7a38e4c11d7ff9ac10792e56be6a"
+  },
+  "implementerSessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "agentId": "main"
+  },
+  "reviewer": {
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "actor": {
+      "host": "claude",
+      "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+      "agentId": "review-spec-1"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "open-answer",
+      "subjectIdentity": "24d224345a804e64547ba90cd6c2c971570b7a38e4c11d7ff9ac10792e56be6a",
+      "criteria": [
+        "open-answer"
+      ],
+      "representativeInput": "Two briefs, one broken; one of two questions answered; refusals; answer input without a revision",
+      "expected": "As the spec states",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "12 of 12 tests passed. With the clarified check and the start time of a broken page undone in a scratch copy, four serve-wait tests went red (seen on screen, no receipt). Rounds 1 and 2 hold red-run receipts for the other key lines.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-focused-20261223T020324457Z-33460-1.log",
+              "sha256": "81686f804716c353f1c6c119b3af2ad3716af1311216dbb23eb08818786e1345"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-answer-wake.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "serve-wait",
+      "subjectIdentity": "24d224345a804e64547ba90cd6c2c971570b7a38e4c11d7ff9ac10792e56be6a",
+      "criteria": [
+        "serve-wait"
+      ],
+      "representativeInput": "Real serve --wait processes: a view of one question, a removed view file, a last save with 16 MB of screenshots",
+      "expected": "True IDs and messages; the last reply arrives before the exit; the wait ends when the page can no longer save",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "12 of 12 tests passed. With the clarified check and the start time of a broken page undone in a scratch copy, four serve-wait tests went red (seen on screen, no receipt). Rounds 1 and 2 hold red-run receipts for the other key lines.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-focused-20261223T020324457Z-33460-1.log",
+              "sha256": "81686f804716c353f1c6c119b3af2ad3716af1311216dbb23eb08818786e1345"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-answer-wake.test.ts"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "With shelf open outside the view, the message now speaks of this page. With the view file removed, the wait ended with exit 1 and the reason after 60 s.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-r3-wait-output.log",
+              "sha256": "fbdb1dc284a1c71c5bdcbd4b167946bbe543af25c1c25caf844ccff3884e48ea"
+            }
+          ],
+          "command": {
+            "argv": [
+              "node",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/rv1/r3.mjs"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "16 MB of screenshots, load about 250: 6 of 6 saves and read-backs arrived before the exit.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-r3-last-reply.log",
+              "sha256": "523cff9dd45724ac361c7e432e5ce91f4527308a4abf1a0498a1ad832faceab0"
+            }
+          ],
+          "command": {
+            "argv": [
+              "node",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/rv1/race.mjs",
+              "big",
+              "6"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "artifact-wake",
+      "subjectIdentity": "24d224345a804e64547ba90cd6c2c971570b7a38e4c11d7ff9ac10792e56be6a",
+      "criteria": [
+        "artifact-wake"
+      ],
+      "representativeInput": "The built claude page in a browser with a stand-in host: available, no comments, failing",
+      "expected": "One fixed comment without an answer; otherwise the plain message",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "12 of 12 tests passed. With the clarified check and the start time of a broken page undone in a scratch copy, four serve-wait tests went red (seen on screen, no receipt). Rounds 1 and 2 hold red-run receipts for the other key lines.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-focused-20261223T020324457Z-33460-1.log",
+              "sha256": "81686f804716c353f1c6c119b3af2ad3716af1311216dbb23eb08818786e1345"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-answer-wake.test.ts"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "browser",
+          "result": "PASS",
+          "actual": "The page showed the stated messages in all three cases and sent one comment, which names the brief and holds no answer.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-r3-page.log",
+              "sha256": "03b790afa141ba52ea7d202b86e526e6bf530caa57ab8ac44c1acbf557c31b20"
+            }
+          ]
+        }
+      ],
+      "limits": [
+        "No real published artifact or real comment was tried. The spec leaves that to the live test of spec 3."
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "reopened-same-answer",
+      "class": "follow-up",
+      "origin": "pre-existing",
+      "criterion": "serve-wait",
+      "at": "payload/.joycraft/runtime/artifacts/decisions.mjs:204",
+      "summary": "A question with status open that still holds its old answer cannot be confirmed with the same answer. Nothing is written, the question stays open, answer prints it under saved, and serve --wait goes on waiting (seen for 8 s). saveAnswers skips an equal answer before it sets clarified.",
+      "assumption": "workflow.md says that reopening clears the answer, so a brief that follows it does not reach this case. decisions.mjs did not change in this spec."
+    },
+    {
+      "id": "exit-1-undocumented",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "serve-wait",
+      "at": "docs/guides/tool-integration.md:257",
+      "summary": "The host guide gives only exit 0 for --wait. It does not say that a moved brief or unreadable files end it with exit 1 and no last JSON line.",
+      "assumption": "The guide is incomplete, not false."
+    },
+    {
+      "id": "round-2-closed",
+      "class": "note",
+      "origin": "new",
+      "criterion": "serve-wait",
+      "summary": "The false message and the removed view file of round 2 are closed."
+    }
+  ],
+  "createdAt": "2026-12-23T02:09:02.238Z"
+}

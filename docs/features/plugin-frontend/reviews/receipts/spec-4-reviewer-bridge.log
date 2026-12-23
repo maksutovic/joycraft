@@ -1,0 +1,35 @@
+== no AGENTS.md
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34c/b","problem":"This project has no AGENTS.md, so agents get no map. Ask the agent: \"set up Joycraft's context map\"."}
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34c/b","problem":"This project has no AGENTS.md, so agents get no map. Ask the agent: \"set up Joycraft's context map\"."}
+== no Git
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34c/b","entry":{"path":"AGENTS.md","title":"App","words":55,"findings":[{"check":"missing-path","detail":"Names docs/ctx/gone.md, which does not exist.","line":8,"fix":"Point it at the current path, or remove the line if the thing is gone."},{"check":"missing-path","detail":"Names docs/not.md, which does not exist.","line":16,"fix":"Point it at the current path, or remove the line if the thing is gone."}],"hasMap":true},"pages":[{"path":"docs/ctx/a.md","when":"Changing A | B","title":"A page","words":5,"findings":[{"check":"broken-link","detail":"Links to docs/ctx/missing.md, which does not exist.","line":3,"fix":"Fix the link or remove it."}]},{"path":"docs/ctx/gone.md","when":"Never","missing":true,"findings":[]},{"path":"docs/ctx/ö ü.md","when":"Umlauts","title":"Umlaut","words":2,"findings":[]},{"path":"AGENTS.md","when":"self","title":"App","words":55,"findings":[{"check":"missing-path","detail":"Names docs/ctx/gone.md, which does not exist.","line":8,"fix":"Point it at the current path, or remove the line if the thing is gone."},{"check":"missing-path","detail":"Names docs/not.md, which does not exist.","line":16,"
+== Git, project in a subfolder of the session
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34c/b","entry":{"path":"AGENTS.md","title":"App","words":55,"changed":"2026-12-22","findings":[{"check":"missing-path","detail":"Names docs/ctx/gone.md, which does not exist.","line":8,"fix":"Point it at the current path, or remove the line if the thing is gone."},{"check":"missing-path","detail":"Names docs/not.md, which does not exist.","line":16,"fix":"Point it at the current path, or remove the line if the thing is gone."}],"hasMap":true},"pages":[{"path":"docs/ctx/a.md","when":"Changing A | B","title":"A page","words":5,"changed":"2026-12-22","findings":[{"check":"broken-link","detail":"Links to docs/ctx/missing.md, which does not exist.","line":3,"fix":"Fix the link or remove it."}]},{"path":"docs/ctx/gone.md","when":"Never","missing":true,"findings":[]},{"path":"docs/ctx/ö ü.md","when":"Umlauts","title":"Umlaut","words":2,"changed":"2026-12-22","findings":[]},{"path":"AGENTS.md","when":"self","title":"App","words":55,"changed":"2026-12-22","findings":[{"check":"missing-path","detail":"Names docs/ctx/gone.md, which does not exist.","line":8,"fix":"Point it at the current path, or remove the line if the thing is gon
+== page
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34c/b","path":"docs/ctx/a.md","text":"# A page\r\n\r\nSee [x](missing.md).\r\n"}
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34c/b","problem":"docs/ctx/gone.md is not in this project"}
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34c/b","problem":"docs/ctx/loose.md is not on the Context Map"}
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34c/b","problem":"joycraft.yaml is not on the Context Map"}
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34c/b","problem":"../../etc/hosts is not on the Context Map"}
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34c/b","problem":"This project has an older Joycraft. Ask the agent to update it: \"update Joycraft\"."}
+On branch main
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	app/.joycraft/
+	app/joycraft.yaml
+
+nothing added to commit but untracked files present (use "git add" to track)
+== monorepo
+4
+== runtime without map-view
+{"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r34c/b","problem":"This project has an older Joycraft. Ask the agent to update it: \"update Joycraft\"."}
+== cleanup.mjs says the same
+      "check": "broken-link",
+      "path": "docs/ctx/a.md",
+      "check": "missing-path",
+      "path": "AGENTS.md",
+      "check": "missing-path",
+      "path": "AGENTS.md",
+      "check": "orphan",
+      "path": "docs/ctx/loose.md",
+joycraft-evidence: {"wallMs":14428,"load":[258.78759765625,284.35400390625],"cores":14,"loaded":true,"argv":["bash","/private/tmp/claude-501/s/513536523511/scratchpad/r34c/bridge4.sh","/Users/compiler/Developer/Joycraft/projects/joycraft-panel","/private/tmp/claude-501/s/513536523511/scratchpad/r34c"],"exitCode":0,"timedOut":false,"revision":"10dc0eb124a537c99175735d06751434c17dbe3d","dirty":true}

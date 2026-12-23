@@ -205,6 +205,8 @@
         applyLoaded(result, Boolean(question), answers.map(function (answer) { return answer.id; }));
         if (sourceNotice && sourceNotice.conflict) sourceNotice.saved = true;
         setMessage('success', (result && result.message) || 'Saved in artifact — awaiting brief sync.');
+        var shown = message;
+        if (result && result.followUp) result.followUp.then(function (text) { if (!destroyed && message === shown && text !== shown) { setMessage('success', text); render(); } });
       } catch (error) {
         if (error && error.conflict) await reloadAfterConflict(error);
         else setMessage('error', 'Could not save. Your edits are still here. ' + (error && error.message ? error.message : 'Try refreshing before saving again.'));

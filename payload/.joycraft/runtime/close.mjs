@@ -642,13 +642,11 @@ export function closeFeature(argv) {
   // A broken promise holds the push before the archive: session end asks the person, then closes again.
   const held = [];
   step('promises', () => {
-    const skipped = [];
-    for (const item of promiseChecks(root, paths.context, skipped)) {
+    for (const item of promiseChecks(root, paths.context)) {
       const row = `${item.path}:${item.line}`;
       if (options.acceptPromise.includes(row)) notes.push(`Note: promise accepted: ${row}: ${item.detail}`);
       else held.push(`Hold the push: ${row}: ${item.detail}. Ask the person: fix it in one more spec, change or remove the promise, or open the PR anyway (close again with --accept-promise ${row}).`);
     }
-    for (const item of skipped) notes.push(`Note: promise skipped: ${item.promise} (${item.reason})`);
   });
   const gaps = [[specs.filter(spec => spec.ownerAcceptance), 'accepted by the user without a PASS review'], [specs.filter(spec => spec.waiver), 'done under the user\'s waiver without a PASS review']]
     .filter(([list]) => list.length).map(([list, how]) => `spec ${list.map(spec => spec.id).join(', ')} ${how}`);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { isMainModule } from './main.mjs';
-// Daily check for a newer Joycraft. Prints nothing unless there is something to say,
+// Daily check for a newer Joycraft, and the known problems on the promises page. Prints nothing unless there is something to say,
 // and never fails a session. A release the user only needs to hear about prints one
 // plain line, then stays quiet about that version for seven days. An automatic update
 // or a migration prints JSON for the flow in references/update.md. The one request reads the public package document
@@ -225,15 +225,20 @@ export async function status(root, { refresh = false, fetcher = fetch, now = Dat
   };
 }
 
+/** The line about known problems on the promises page, or null. Runs no check; a page that does not read never stops a session. */
+async function knownProblems(root, now) {
+  try { return (await import('./standing.mjs')).openLine(root, new Date(now).toISOString().slice(0, 10)); } catch { return null; }
+}
+
 export async function main(argv, root = process.cwd(), options = {}) {
   const [command = 'check', value] = argv;
   if (command === 'check') {
     let result = null;
     const base = sharedRoot(root);
     try { result = await check(root, { ...options, base }); } catch { /* a version check never stops a session */ }
-    const line = notice(result);
+    const line = notice(result), open = await knownProblems(root, options.now ?? Date.now());
+    if (open || line) console.log([open, line].filter(Boolean).join(' '));
     if (line) {
-      console.log(line);
       try { snooze(root, result.latest, options.now ?? Date.now(), base); } catch { /* the line still showed */ }
     } else if (result) console.log(JSON.stringify(result, null, 2));
     return result;

@@ -47,7 +47,8 @@ the map has no home for it.
 
 The promises page is one table, `| Promise | Check | Why |`. Each Check is one
 backticked command that runs from the project root. A Check must pass on a
-clean checkout with no local env files. Session end runs every row.
+clean checkout with no local env files. Session end and the
+[standing check](standing-check.md) run every row.
 Its map row reads "Changing anything a promise covers, or adding a promise".
 
 ```md

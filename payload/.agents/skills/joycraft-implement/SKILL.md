@@ -23,8 +23,6 @@ The host launches the worker first. Before any edit, the worker runs
 implementer --coordinator-session <id>` from its root. The coordinator runs it only when it implements the spec itself.
 Use the packet only when `ready` is true.
 
-If reports show a possible recurring failure, follow [recurring failure guidance](../../../.joycraft/references/recurring-failures.md) first.
-
 Before the first dispatch, claim the queue with your host session ID, passed
 as `--coordinator-session` to every startup:
 
