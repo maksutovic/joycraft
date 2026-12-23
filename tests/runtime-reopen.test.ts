@@ -143,6 +143,28 @@ describe('reopen a done spec (1.9.4)', () => {
     expect(existsSync(join(root, `${folder}/specs/review-1.report.json`))).toBe(true);
   }, 60000);
 
+  it('review.rounds in joycraft.yaml sets the review limit; the refusal names the project\'s own rule first', () => {
+    const root = fixture({ install: true });
+    const pinned = realpathSync(mkdtempSync(join(tmpdir(), 'jc-rounds-pin-')));
+    dirs.push(pinned);
+    copyFileSync(join(root, '.joycraft/installation.json'), join(pinned, 'installation.json'));
+    for (const round of [1, 2, 3]) {
+      put(join(root, `${folder}/specs/review-1-old${round}.report.json`), JSON.stringify({ schemaVersion: 1, verdict: 'FAIL', createdAt: '2026-11-22T09:00:00.000Z',
+        subject: { queuePath, specId: 1, inputs: [{ path: `x${round}`, sha256: 'a'.repeat(64) }] } }));
+    }
+    const start = () => spawnSync(process.execPath, [join(root, '.joycraft/runtime/dispatch-start.mjs'), '--worker-root', root, '--expected-manifest', join(pinned, 'installation.json'),
+      '--queue', queuePath, '--spec', '1', '--role', 'reviewer', '--implementer-session', 'impl-1', '--out', `.joycraft/local/packets/${Math.random().toString(36).slice(2)}.json`,
+      '--capabilities', 'filesystem:read,filesystem:write-report,agent:separate-context', '--native-session', 'review-4'], { cwd: root, encoding: 'utf8' });
+    const refused = start();
+    expect(refused.status).toBe(2);
+    expect(refused.stderr).toContain('the limit is 3. Do not start another review. When AGENTS.md says what to do after the last failed review, do that. Otherwise record');
+    put(join(root, 'joycraft.yaml'), 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\nreview:\n  rounds: 4\n');
+    git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'four rounds');
+    const allowed = start();
+    expect(allowed.status, allowed.stderr).toBe(0);
+    expect(JSON.parse(allowed.stdout)).toMatchObject({ reviewRound: 4, reviewLimit: 4 });
+  }, 60000);
+
   // Spec: docs/archive/2026-11-22-fixes-1-9-4/feature/specs/05-missing-report.md
   it('[AC:spec-5-1] reopen and submit say when a done spec\'s accepted report is missing or unreadable', () => {
     const root = acceptedThenChanged();

@@ -20,6 +20,7 @@ export const defaults = Object.freeze({
     model: 'auto',
     escalateTo: 'inherit',
     highRiskPaths: Object.freeze([]),
+    rounds: 3,
   }),
   // The standing check: released blocks, building only warns; since leaves older paperwork alone;
   // timeout is the seconds one check may take.
@@ -174,7 +175,7 @@ export function parseYaml(text) {
 }
 
 const known = { paths: ['features', 'archive', 'context', 'readOnly'], hooks: ['afterArchive'], cleanup: ['impact', 'entryWords'], checks: null,
-  tests: ['focused', 'gate', 'full', 'gateRuns'], review: ['model', 'escalateTo', 'highRiskPaths'], standing: ['stage', 'since', 'timeout'], council: null };
+  tests: ['focused', 'gate', 'full', 'gateRuns'], review: ['model', 'escalateTo', 'highRiskPaths', 'rounds'], standing: ['stage', 'since', 'timeout'], council: null };
 const testCommands = ['focused', 'gate', 'full'];
 const reviewModels = ['auto', 'flash', 'inherit', 'pro'];
 const escalateModels = ['inherit', 'pro'];
@@ -195,6 +196,7 @@ function readReview(parsed) {
     model: defaults.review.model,
     escalateTo: defaults.review.escalateTo,
     highRiskPaths: [],
+    rounds: parsed?.rounds ?? defaults.review.rounds,
   };
   if (parsed?.model != null || Object.hasOwn(parsed ?? {}, 'model')) {
     requireValue(reviewModels.includes(parsed.model), `${configFile}: review.model must be one of ${reviewModels.join(', ')}, not ${JSON.stringify(parsed.model)}`);
@@ -211,6 +213,7 @@ function readReview(parsed) {
       return checkGlob(entry.trim(), `review.highRiskPaths item ${index + 1}`);
     });
   }
+  requireValue(Number.isInteger(review.rounds) && review.rounds >= 1 && review.rounds <= 20, `${configFile}: review.rounds must be a whole number from 1 to 20, not ${JSON.stringify(review.rounds)}`);
   return review;
 }
 

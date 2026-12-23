@@ -14,8 +14,6 @@ import { traceSpec } from './trace.mjs';
 import { readLedger } from './worktrees.mjs';
 import { canonical, isObject, localPath, parseJson, readLocal, readQueue, relativePath, requireValue, sha256, snapshot, validateNativeActor } from './identity.mjs';
 
-export const reviewLimit = 3;
-
 /** A review round is one distinct set of reviewed inputs: each bound input's
  * path and normalized sha256. HEAD is left out (implementationRevision, and so
  * subject.identity), so a commit that changes no input keeps the round. Status
@@ -220,8 +218,9 @@ export async function startDispatch(options, nativeEvent) {
   requireValue(!lease || options.coordinatorSession === lease.sessionId,
     lease && `Queue ${queue.feature} is coordinated by session ${lease.sessionId}${lease.host ? ` on ${lease.host}` : ''}; pass --coordinator-session ${lease.sessionId} only when that session dispatched this task`);
   const coordinator = lease ? { sessionId: lease.sessionId, ...(lease.host ? { host: lease.host } : {}) } : null;
-  // A spec gets at most three reviews. A done spec keeps its earlier behavior, and
+  // A spec gets at most `review.rounds` reviews (3 by default). A done spec keeps its earlier behavior, and
   // a no-review waiver keeps its own refusal, so both are checked first.
+  const reviewLimit = readConfig(root).review.rounds;
   let rounds;
   if (options.role === 'reviewer' && spec.status !== 'done') {
     const roots = [root];
@@ -232,7 +231,7 @@ export async function startDispatch(options, nativeEvent) {
     for (const each of roots) assertReviewAllowed({ root: each, queuePath });
     rounds = earlierReviews({ roots, queuePath, spec });
     if (rounds.size > reviewLimit || (rounds.size === reviewLimit && !rounds.has(reviewRoundKey(snapshot({ root, queuePath, specId: spec.id }))))) {
-      throw new ReviewLimitError(`Review limit reached: ${queue.feature} spec ${spec.id} (${specPath}) has had ${rounds.size} reviews of different reviewed inputs (${[...rounds.values()].flat().join(', ')}); the limit is ${reviewLimit}. Do not start another review. Record the open findings under "## Decision needed" in ${specPath}, leave the spec in-review, and continue with independent ready work.`);
+      throw new ReviewLimitError(`Review limit reached: ${queue.feature} spec ${spec.id} (${specPath}) has had ${rounds.size} reviews of different reviewed inputs (${[...rounds.values()].flat().join(', ')}); the limit is ${reviewLimit}. Do not start another review. When AGENTS.md says what to do after the last failed review, do that. Otherwise record the open findings under "## Decision needed" in ${specPath}, leave the spec in-review, and continue with independent ready work.`);
     }
   }
   // Change scope is opt-in per spec: startup never writes it, and a reviewer

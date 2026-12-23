@@ -237,7 +237,7 @@ function runTests(root, lines) {
   const files = [...new Set(lines.flatMap(line => line.tests))].filter(file => existsSync(path.join(root, file)));
   const template = readConfig(root).tests?.focused;
   if (!template) return { tests: 'not-run', files: 0, segment: 'Tests not run: no test command is recorded.' };
-  if (!files.length) return { tests: 'not-run', files: 0, segment: 'Tests not run: no line names a test file.' };
+  if (!files.length) return { tests: 'not-run', files: 0, segment: 'Tests not run: this command runs only test files that a "Done when" line names.' };
   const argv = templateArgv(template, files);
   let env;
   // The same environment as evidence.mjs: JOYCRAFT_EVIDENCE=1 and the machine-local worker caps.

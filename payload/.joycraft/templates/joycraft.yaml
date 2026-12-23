@@ -45,11 +45,13 @@ cleanup:
 # review: cold-reviewer model tier for Antigravity waves. model is auto
 # (fast flash by default, escalating on high-risk diffs), flash, inherit,
 # or pro. escalateTo is inherit or pro. highRiskPaths adds extra globs.
+# rounds is how many reviews one spec may get, on every agent.
 # review:
 #   model: auto
 #   escalateTo: inherit
 #   highRiskPaths:
 #     - src/auth/**
+#   rounds: 3
 
 # standing: the standing check (see .joycraft/references/standing-check.md).
 # building only warns; released, the default, stops with exit 2. Paperwork added

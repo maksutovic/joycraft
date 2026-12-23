@@ -15,6 +15,9 @@ and print its steps. Run one on request too:
 node .joycraft/runtime/council.mjs prepare --stage spec|code|ui|build --host <this host> [--queue <q> --spec <id>] [--files a,b] [--rules <mapped design pages>] [--diff <base>] [--question "<the person's words>"]
 ```
 
+Before a tournament, say in two lines what the versions may change (look, layout
+or how it works) and what stays, and wait for a yes.
+
 Show the printed `plan` (members, models, files), then follow `next`.
 If subagents stand in, or `run` exits 3, tell the person; on their yes, run
 the consent command it prints. `collect` prints a `headline`: tell it whole. If a

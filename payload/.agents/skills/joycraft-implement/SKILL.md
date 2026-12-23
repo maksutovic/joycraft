@@ -82,16 +82,16 @@ When a current independent review is `FAIL` or `UNVERIFIED`, fix
 straightforward failures within existing authorization and get a fresh
 review. With `council:` in `joycraft.yaml`, run `node .joycraft/runtime/council.mjs check`
 (`--stage spec` before dispatch, `--stage code` per spec) and, after
-each FAIL, `escalate`; follow each `then`. A spec gets at most three reviews: reviewer startup prints
-`reviewRound` and refuses a fourth. If startup refuses a review or a second FAIL
-on the same criterion occurs, send no further fix and never amend acceptance
-yourself: note it under `## Decision needed` in the spec, leave it `in-review`,
-and continue independent ready work. Treat a held `decision-needed` finding
+each FAIL, `escalate`; follow each `then`. A spec gets at most `review.rounds` reviews (default 3); reviewer startup
+refuses more. If it refuses, or a second FAIL on the same criterion occurs,
+follow the rule for that in `AGENTS.md`. Without one, send no fix and never amend acceptance:
+note it under `## Decision needed` in the spec, leave it `in-review`,
+and continue independent work. Treat a held `decision-needed` finding
 (`$joycraft-verify`) the same, without the note: `status.mjs` lists it. An owner can explicitly accept the
 current findings and their stated limits through `accept-owner`: a bounded
 exception, not a PASS or verified result. Ask only when proceeding needs that
 override and no trusted human acceptance of this spec's current findings exists.
-Give one short summary and focused choice, then persist the owner's actual
+Give one short focused choice, then persist the owner's actual
 instruction and nonempty limits in the decision record. A general "continue" or "go," another agent's
 direction, or authorization to add this capability is not acceptance. If the
 owner already explicitly accepted, do not reconfirm. Dependent work continues only within

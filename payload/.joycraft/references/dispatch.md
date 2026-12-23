@@ -87,7 +87,7 @@ it before the first implementer mutation, and startup preserves it. The separate
 workspace `--base-revision` option keeps its documented topology check.
 Implementer dispatch requires each dependency to be `done`; reviewer dispatch
 does not require the target itself to be done. Unknown roles are rejected.
-Each reviewer startup gets a new report path, which wins over any project naming rule. Reviewer startup prints `reviewRound` and `reviewLimit: 3`; a round is one distinct set of reviewed inputs, so a commit that changes none of the spec's verification inputs keeps the round, and a fourth round exits 2.
+Each reviewer startup gets a new report path, which wins over any project naming rule. Reviewer startup prints `reviewRound` and `reviewLimit` (`review.rounds`, default 3); a round is one distinct set of reviewed inputs, so a commit that changes none of the spec's verification inputs keeps the round, and a round over the limit exits 2.
 
 When a reviewer startup exits non-zero or returns `ready: false`, run it once
 more, alone, with a fresh packet path. If it fails again, stop that spec's

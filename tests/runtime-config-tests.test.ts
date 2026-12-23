@@ -74,7 +74,7 @@ describe('joycraft.yaml review section', () => {
   it('returns default review config when omitted and parses custom valid review settings', () => {
     const defRes = run(fixture());
     expect(defRes.status).toBe(0);
-    expect(JSON.parse(defRes.stdout).review).toEqual({ model: 'auto', escalateTo: 'inherit', highRiskPaths: [] });
+    expect(JSON.parse(defRes.stdout).review).toEqual({ model: 'auto', escalateTo: 'inherit', highRiskPaths: [], rounds: 3 });
 
     const customYaml = [
       'review:',
@@ -82,6 +82,7 @@ describe('joycraft.yaml review section', () => {
       '  escalateTo: pro',
       '  highRiskPaths:',
       '    - "src/payments/**"',
+      '  rounds: 10',
     ].join('\n');
     const customRes = run(fixture(customYaml));
     expect(customRes.status, customRes.stderr).toBe(0);
@@ -89,6 +90,7 @@ describe('joycraft.yaml review section', () => {
       model: 'pro',
       escalateTo: 'pro',
       highRiskPaths: ['src/payments/**'],
+      rounds: 10,
     });
   });
 
@@ -98,6 +100,8 @@ describe('joycraft.yaml review section', () => {
       ['review:\n  escalateTo: flash\n', 'review.escalateTo'],
       ['review:\n  highRiskPaths:\n    - "src/[bad]/**"\n', 'review.highRiskPaths item 1'],
       ['review:\n  foo: bar\n', 'review.foo'],
+      ['review:\n  rounds: 0\n', 'review.rounds'],
+      ['review:\n  rounds: many\n', 'review.rounds'],
     ];
     for (const [yaml, needle] of cases) {
       const res = run(fixture(yaml));
@@ -115,6 +119,6 @@ describe('joycraft.yaml review section', () => {
     expect(source).toBe('joycraft.yaml');
     expect(config).toEqual(JSON.parse(JSON.stringify(defaults)));
     expect(body).toContain('# review:');
-    for (const key of ['model', 'escalateTo', 'highRiskPaths']) expect(body).toMatch(new RegExp(`^#\\s+${key}:`, 'm'));
+    for (const key of ['model', 'escalateTo', 'highRiskPaths', 'rounds']) expect(body).toMatch(new RegExp(`^#\\s+${key}:`, 'm'));
   });
 });

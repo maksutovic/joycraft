@@ -56,6 +56,13 @@ archive readiness.
   made for this project are removed.
 - **Known problems have a date.** A promise row with `Known problem until <date>` and your
   words stays open until that date. Each session starts with one line that names it.
+- **Someone uses the product before you do.** When a finished feature changes what people
+  see or do, a fresh agent uses it as a person would, with its own words and with older
+  data. Then the agent checks the work against every request you made. The final message
+  says what is done, what nobody tried and what it needs from you.
+- **You set the review limit.** Say "allow ten reviews per spec" (`review.rounds`). When
+  your `AGENTS.md` says what to do after the last failed review, the agent does that and
+  does not stop to ask.
 - **No long wait at session start in large repositories.** The check for docs that name
   removed code took minutes in a repository with large data files. It now takes seconds.
 - **One line for open features.** An update no longer repeats the same warning for each

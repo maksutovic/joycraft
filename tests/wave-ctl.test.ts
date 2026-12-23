@@ -58,7 +58,7 @@ describe('wave-ctl.mjs', () => {
     expect(initRes.status, initRes.stderr).toBe(0);
     const initJson = JSON.parse(initRes.stdout);
     expect(initJson.ok).toBe(true);
-    expect(initJson.reviewConfig).toEqual({ model: 'auto', escalateTo: 'inherit', highRiskPaths: [] });
+    expect(initJson.reviewConfig).toEqual({ model: 'auto', escalateTo: 'inherit', highRiskPaths: [], rounds: 3 });
     expect(initJson.repoFiles).toContain('package.json');
     expect(initJson.preflight).toBe('node .joycraft/runtime/preflight.mjs');
     expect(readFileSync(join(__dirname, '../payload/.agents/skills/joycraft-wave/SKILL.md'), 'utf8')).toContain('Run its `preflight`; give the user the message.');

@@ -21,25 +21,38 @@ yes. With no such line, ask no question.
 
 Before closing a finished queue, run `node .joycraft/runtime/status.mjs`.
 For `recheck`, rerun affected checks or report what remains unverified.
-Keep historical acceptance.
+
+## Use it, then check every request
+
+When every spec is done, before the close:
+
+1. **Use it.** When a person sees or uses the result, give one fresh agent only
+   the user's goals and the start command. It does each main journey in the
+   running product, on test data only, as that person: own words, two requests at once, a wrong
+   entry, data saved before this change. Reproduce each break it reports; one that
+   stops a goal gets a fix spec, then one more use.
+2. **Every request.** List each thing the user asked for since the feature began
+   (chat, briefs, page notes). Finish what is missing and in scope.
+
+The final message starts with the result, then: each request as done, not done or
+changed, and why; what nobody tried; `Needs you:` each action with its reason and
+link or exact text, or "nothing"; the next step. No IDs, hashes or report paths.
 
 When every spec of the queue is done, run `node .joycraft/runtime/close.mjs --feature <slug> --session <id> --context <pages>`
 and act on what it prints. Use the steps below only when it refuses or the queue
 is not finished.
 
-Report each affected spec's queue state (`todo`, `in-review`, `done`).
 Completion needs an accepted PASS receipt or an owner-acceptance record
 bound to current findings. Commits, command results and implementer claims
-alone never suffice. Name blocked dependencies and independent ready work.
+alone never suffice. Name blocked dependencies.
 
-On concurrent stops or restarts, report coordinator ownership, worker trees,
-leases and locks; release only owned resources; never force a remote tip.
+Release only leases and locks you own; never force a remote tip.
 
-For each completed spec, report the implementation revision, independent reviewer session ID, report and receipt paths, actual commands and outcomes, visual inspection status where required, and known limitations. For owner-accepted work, also report the owner-acceptance record and its inherited limits as `done, owner-accepted with <limits>`; preserve the original `FAIL` or `UNVERIFIED` report rather than calling it PASS or verified. List each spec completed under a feature waiver as `done, waived by the user: "<instruction>"`, with any report's real verdict; never call it reviewed or verified.
+Name owner-accepted work as `done, owner-accepted with <limits>`, never PASS or
+verified, and a spec under a feature waiver as `done, waived by the user:
+"<instruction>"`, never reviewed.
 
-If a completion operation failed or was interrupted, do not declare success or hand-edit statuses. Keep the helper's error and journal, then follow the recovery in [completion guidance](../../../.joycraft/references/completion.md).
-
-Leave resumption paths and actions. Preserve settled decisions.
+If a completion operation failed or was interrupted, never hand-edit statuses: follow the recovery in [completion guidance](../../../.joycraft/references/completion.md).
 
 ## Records
 
@@ -81,8 +94,7 @@ Preview `node .joycraft/runtime/worktrees.mjs prune` and apply it with
 `--apply`: it removes only clean, integrated trees of done specs and keeps the
 rest with their reason. Report kept trees and their size from `list`.
 When this session coordinated a queue and no work on it remains, release the
-lease with `node .joycraft/runtime/coordinator.mjs release --queue <queue> --session <your-session-id>`. See [worker isolation](../../../.joycraft/references/worktrees.md)
-when the session used parallel mutable workers.
+lease with `node .joycraft/runtime/coordinator.mjs release --queue <queue> --session <your-session-id>`.
 
 ## Archive last
 
@@ -97,9 +109,6 @@ Preview first (it names each unmet requirement), then run it again with
 ```sh
 node .joycraft/runtime/archive.mjs archive --feature <slug> --phase session-end --attestation <attestation.json>
 ```
-
-Keep historical reports as they are. Never describe old code hashes as a new
-acceptance.
 
 If queue or spec edits after acceptance block archival, use the
 archive-reconciliation path in the archive guidance when the owner authorized

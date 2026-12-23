@@ -20,25 +20,20 @@ A line range selects one known episode; check coverage before you trust it:
 node .joycraft/runtime/retro.mjs prepare --source /absolute/path/session.jsonl --out /absolute/path/new-retro-episode --from-line 120 --to-line 380
 ```
 
-The helper reads the whole file into memory, even with a line range; for a
-source too large for that, use an existing episode export and keep its source
-references and selection limits.
+The helper reads the whole file into memory; for a too large source, use an
+existing episode export.
 
 Read `coverage.json` first, then `conversation.md` and `tools.jsonl`. The source
 hash and line references lead back to the raw evidence. The conversation keeps
 human and assistant text; tool calls and results stay in the compact ledger,
-with partial previews. Reasoning and transport metadata are marked omitted;
-unsupported or malformed content is reported as a gap. Read the raw lines
+with partial previews. Read the raw lines
 before you conclude that a short preview, missing result or incomplete
 transcript proves a failure.
 
-The helper reads only the given file and writes only the new output folder: no
-discovery, provider call, classification or edit. Keep raw and prepared
-records in a private folder outside tracked documentation. Redaction is a
-precaution, not a guarantee: inspect material before sharing it. Read other
-harness formats directly; never call them normalized. Keep linked worker
-files and review reports as separate sources: one file may not hold every
-worker or continuation.
+The helper reads only the given file and writes only the new output folder. Keep
+both private, outside tracked documentation: redaction is a precaution, not a
+guarantee. Read other harness formats directly. Linked worker files and review
+reports are separate sources.
 
 ## Judge a candidate
 
@@ -57,11 +52,8 @@ skill, find out whether the source was absent, stale, ignored or wrong.
 | Required logs, fixtures or capability were unavailable | The project's bootstrap or evidence access |
 | Intent changed without reaching a worker | Existing brief and source-delivery path |
 
-These are possible remedies, not categories to fill. Missing CI alone is a
-lead: look at the task's real feedback path. Add no test that mirrors the
-implementation and no guard that rejects ordinary authorized work; test a
-control on its motivating failure and on one allowed case. Newer human
-authorization may supersede an older scoped instruction.
+Add no test that mirrors the implementation and no guard that rejects ordinary
+authorized work; test a control on its motivating failure and on one allowed case.
 
 Show the user only the context each candidate needs; keep full evidence behind
 references. A verified repair is a local fact, not proof for other tasks.

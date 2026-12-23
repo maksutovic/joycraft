@@ -248,7 +248,7 @@ describe('close.mjs runs the recorded tests (sl3-01)', () => {
     const result = runClose(root, 'title', '-m', 'feat: x');
     expect(result.status, result.stderr).toBe(0);
     expect(result.stdout.trim().split('\n')[0]).toMatch(linePattern);
-    expect(result.stdout).toContain('Tests not run: no line names a test file.');
+    expect(result.stdout).toContain('Tests not run: this command runs only test files that a "Done when" line names.');
   });
 });
 
