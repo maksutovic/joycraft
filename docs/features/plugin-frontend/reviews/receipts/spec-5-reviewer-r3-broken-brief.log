@@ -1,0 +1,12 @@
+press o-file ok
+press answer ok
+press tab-councils ok
+press tab-questions ok
+These questions were answered in another place. | beta · question 1 of 2 ... joycraft/features/alpha/brief.md cannot be read, so its questions do not show (Malformed decisions array). Ask the agent to repair it. | joycraft/features/broken/brief.md cannot be read, so its questions do not show (Malformed decisions JSON). Ask the agent to repair it.
+SENT [
+  'Answers saved in P/joycraft/features/alpha/brief.md: storage. Read the brief again and go on.'
+]
+press tab-councils ok
+press tab-questions ok
+repaired, header counts: beta · question 1 of 2
+joycraft-evidence: {"wallMs":17564,"load":[581.896484375,444.69580078125],"cores":14,"loaded":true,"argv":["/private/tmp/claude-501/s/513536523511/scratchpad/r5c/run.sh","/Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop","/private/tmp/claude-501/s/513536523511/scratchpad/r5c/p1","s5.mjs"],"exitCode":0,"timedOut":false,"revision":"10dc0eb124a537c99175735d06751434c17dbe3d","dirty":true}

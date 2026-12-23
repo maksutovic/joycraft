@@ -1,0 +1,41 @@
+Testing the mod in /private/tmp/claude-501/s/513536523511/scratchpad/r34c/claude
+
+hooks/panel.test.tsx:
+(pass) /joycraft b: no Joycraft; the question of a was only seen [166.05ms]
+(pass) /joycraft b: no Joycraft; the question of a was begun [156.80ms]
+(pass) /joycraft b: not there; the question of a was only seen [73.15ms]
+(pass) /joycraft b: not there; the question of a was begun [135.03ms]
+(pass) /joycraft b: no question; the question of a was only seen [126.75ms]
+(pass) /joycraft b: no question; the question of a was begun [117.12ms]
+(pass) /joycraft b: its own question; the question of a was only seen [202.15ms]
+(pass) /joycraft b: its own question; the question of a was begun [167.82ms]
+(pass) answer b after a: each save and message names its own brief [95.74ms]
+(pass) two briefs in one project, one after the other [250.29ms]
+(pass) changed after the wait ended with Later: told [323.38ms]
+(pass) ask twice after Later: second call waits and ends [342.86ms]
+(pass) double press saves once [237.54ms]
+(pass) a note typed while the answer saves is still there after Back [172.65ms]
+(pass) page crlf desktop [348.63ms]
+(pass) page osc desktop [1440.97ms]
+(pass) page nul desktop [849.17ms]
+(pass) page empty desktop [249.87ms]
+(pass) page rule desktop [443.11ms]
+(pass) page long desktop [264.91ms]
+(pass) 9 options desktop [273.04ms]
+(pass) 12 options desktop [154.26ms]
+(pass) page crlf terminal [231.94ms]
+(pass) page osc terminal [217.66ms]
+(pass) page nul terminal [323.28ms]
+(pass) page empty terminal [179.61ms]
+(pass) page rule terminal [30.91ms]
+(pass) page long terminal [265.88ms]
+(pass) 9 options terminal [347.99ms]
+(pass) 12 options terminal [102.56ms]
+(pass) a map that could not be checked says so and keeps its pages [50.30ms]
+(pass) words with project text on screen: only path and words go out [197.12ms]
+(pass) the map tab for a project below the session [37.42ms]
+
+ 33 pass
+ 0 fail
+Ran 33 tests across 1 file. [8.84s]
+joycraft-evidence: {"wallMs":9376,"load":[804.1220703125,797.72509765625],"cores":14,"loaded":true,"argv":["claude","plugin","test","/private/tmp/claude-501/s/513536523511/scratchpad/r34c/claude"],"exitCode":0,"timedOut":false,"revision":"10dc0eb124a537c99175735d06751434c17dbe3d","dirty":true}

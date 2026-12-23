@@ -1,0 +1,23 @@
+ask_decisions {"resourceUri":"ui://joycraft/panel"}
+open_panel {"resourceUri":"ui://joycraft/panel"}
+panel_state {"visibility":["app"]}
+panel_answer {"visibility":["app"]}
+panel_map {"visibility":["app"]}
+panel_page {"visibility":["app"]}
+no project {"text":"No project is chosen yet. Ask the agent: \"open the Joycraft panel for this project\".","briefs":[],"problem":"No project is chosen yet. Ask the agent: \"open the Joycraft panel for this proje"}
+relative {"text":"Give the project as an absolute path, not x","briefs":[],"problem":"Give the project as an absolute path, not x"}
+outside {"text":"The panel shows 2 open question(s) of docs/old/brief.md. End your turn now: the last answer starts the next on","briefs":["joycraft/features/alpha/brief.md","joycraft/features/beta/brief.md","docs/old/brief.md"],"first":"docs/old/brief.md"}
+last project {"text":"The Joycraft panel shows 4 open question(s) and 2 saved council(s): release-panel, page-cup.","briefs":["joycraft/features/alpha/brief.md","joycraft/features/beta/brief.md"]}
+typo {"text":"There is no folder P/typo.","briefs":[],"problem":"There is no folder P/typo"}
+ask brief.md {"text":"Give the brief as an absolute path.","err":true}
+ask P/nope/brief.md {"text":"The panel cannot show this brief: ENOENT: no such file or directory, lstat '/private/tmp/claude-501/s/51353652","err":true,"problem":"ENOENT: no such file or directory, lstat '/private/tmp/claude-501/s/513536523511"}
+ask P/joycraft/features/broken/brief.md {"text":"The panel cannot show this brief: Malformed decisions JSON","err":true,"problem":"Malformed decisions JSON"}
+ask /etc/hosts {"text":"The panel cannot show this brief: No Joycraft in this folder. Is the project in a folder below it? Open the pa","err":true,"problem":"No Joycraft in this folder. Is the project in a folder below it? Open the panel "}
+page {"text":"../../../etc/hosts is not on the Context Map","problem":"../../../etc/hosts is not on the Context Map"}
+page {"text":"joycraft/features/alpha/brief.md is not on the Context Map","problem":"joycraft/features/alpha/brief.md is not on the Context Map"}
+refused Not JSON
+refused Not a request
+refused Not a request
+alive {}
+app folder {"text":"The Joycraft panel shows 4 open question(s) and 2 saved council(s): release-panel, page-cup.","briefs":["joycraft/features/alpha/brief.md","joycraft/features/beta/brief.md"]}
+joycraft-evidence: {"wallMs":5605,"load":[732.9541015625,744.32861328125],"cores":14,"loaded":true,"argv":["node","/private/tmp/claude-501/s/513536523511/scratchpad/r5c/probe.mjs","/private/tmp/claude-501/s/513536523511/scratchpad/r5c/p1"],"exitCode":0,"timedOut":false,"revision":"10dc0eb124a537c99175735d06751434c17dbe3d","dirty":true}

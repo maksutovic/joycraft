@@ -161,7 +161,7 @@
         1,
         2
       ],
-      "status": "in-review",
+      "status": "done",
       "mode": "checkpoint",
       "verification": {
         "inputs": [
@@ -231,6 +231,10 @@
       },
       "submitted": {
         "at": "2026-12-23T02:16:37.078Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/plugin-frontend/specs/review-3-r3.report.json",
+        "sha256": "9e0d32e457783f3a112db3b6773a3f55f7b1161a6a93f03b26063a6b4ec76fc3"
       }
     },
     {
@@ -239,7 +243,7 @@
       "depends_on": [
         3
       ],
-      "status": "todo",
+      "status": "done",
       "mode": "checkpoint",
       "verification": {
         "inputs": [
@@ -312,13 +316,20 @@
             ]
           }
         ]
+      },
+      "submitted": {
+        "at": "2026-12-23T03:02:49.255Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/plugin-frontend/specs/review-4.report.json",
+        "sha256": "753d4c4cd9bbc5db6b0141d8c9787951ca122f2ac62e3b6cbe529b0df8aa7d77"
       }
     },
     {
       "id": 5,
       "file": "05-desktop-apps.md",
       "depends_on": [],
-      "status": "in-review",
+      "status": "done",
       "mode": "checkpoint",
       "verification": {
         "inputs": [
@@ -406,6 +417,10 @@
       },
       "submitted": {
         "at": "2026-12-23T02:16:38.269Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/plugin-frontend/specs/review-5-r3.report.json",
+        "sha256": "3e1a5a671c48071b115479f1968ed91028745f6a8821ff09d5973b5f879fa051"
       }
     }
   ]

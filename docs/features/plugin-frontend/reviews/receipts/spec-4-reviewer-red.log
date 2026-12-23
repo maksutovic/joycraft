@@ -1,0 +1,39 @@
+## nothing undone: exit 0
+Tests  6 passed (6)
+## any file can be read: exit 1
+Tests  2 failed | 4 passed (6)
+× the Context Map as data > [AC:map-data] a pattern stands for a folder, and one page that cannot be read does not stop the map 1785ms
+× the Context Map as data > [AC:map-data] shows the text of a mapped page and of no other file 487ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+## a link may lead out of the project: exit 1
+Tests  1 failed | 5 passed (6)
+× the Context Map as data > [AC:map-data] shows the text of a mapped page and of no other file 538ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+## findings are left out: exit 1
+Tests  1 failed | 5 passed (6)
+× the Context Map as data > [AC:map-data] gives each page its title, size, last change and findings, and says which page is not there 2754ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+## a path in the when column is the page: exit 1
+Tests  3 failed | 3 passed (6)
+× the Context Map as data > [AC:map-data] a path in the "when" column is not the page, also when that column is first 7ms
+× the Context Map as data > [AC:map-data] a pattern stands for a folder, and one page that cannot be read does not stop the map 12674ms
+× the Context Map as data > [AC:map-data] shows the text of a mapped page and of no other file 6805ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+## a missing page is not marked: exit 1
+Tests  4 failed | 2 passed (6)
+× the Context Map as data > [AC:map-data] a pattern stands for a folder, and one page that cannot be read does not stop the map 9452ms
+× the Context Map as data > [AC:map-data] gives each page its title, size, last change and findings, and says which page is not there 11624ms
+× the Context Map as data > [AC:map-data] shows the text of a mapped page and of no other file 5199ms
+× the Context Map as data > [AC:map-data] works without Git and without a map, and says what to do with no AGENTS.md 7688ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+## a row outside the project stays in the Git call: exit 1
+Tests  2 failed | 4 passed (6)
+× the Context Map as data > [AC:map-data] a pattern stands for a folder, and one page that cannot be read does not stop the map 5527ms
+× the Context Map as data > [AC:map-data] gives each page its title, size, last change and findings, and says which page is not there 6480ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+## no last change: exit 1
+Tests  2 failed | 4 passed (6)
+× the Context Map as data > [AC:map-data] a pattern stands for a folder, and one page that cannot be read does not stop the map 1998ms
+× the Context Map as data > [AC:map-data] gives each page its title, size, last change and findings, and says which page is not there 2135ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+joycraft-evidence: {"wallMs":230815,"load":[284.35400390625,479.7939453125],"cores":14,"loaded":true,"argv":["python3","/private/tmp/claude-501/s/513536523511/scratchpad/r34c/red4.py"],"exitCode":0,"timedOut":false,"revision":"10dc0eb124a537c99175735d06751434c17dbe3d","dirty":true}
