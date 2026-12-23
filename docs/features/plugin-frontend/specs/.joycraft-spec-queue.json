@@ -49,6 +49,10 @@
           {
             "path": "tests/runtime-answer-wake.test.ts",
             "kind": "check"
+          },
+          {
+            "path": "payload/.joycraft/assets/artifacts/kit.js",
+            "kind": "code"
           }
         ],
         "criteria": [
@@ -119,6 +123,10 @@
           {
             "path": "tests/runtime-council.test.ts",
             "kind": "check"
+          },
+          {
+            "path": "payload/.joycraft/templates/joycraft.yaml",
+            "kind": "code"
           }
         ],
         "criteria": [
@@ -184,6 +192,10 @@
           {
             "path": "tests/claude-plugin.test.ts",
             "kind": "check"
+          },
+          {
+            "path": "plugins/claude/.claude-plugin/plugin.json",
+            "kind": "code"
           }
         ],
         "criteria": [
@@ -201,6 +213,87 @@
             "id": "panel-look",
             "requirement": {
               "path": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "visual"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "file": "04-context-map.md",
+      "depends_on": [
+        3
+      ],
+      "status": "todo",
+      "mode": "checkpoint",
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/plugin-frontend/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/plugin-frontend/specs/04-context-map.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/map-view.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/claude/bridge.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/claude/hooks/register.tsx",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/claude/types/index.d.ts",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-map-view.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/claude-plugin.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "plugins/claude/hooks/panel.test.tsx",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "map-data",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/04-context-map.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "map-tab",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/04-context-map.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "map-look",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/04-context-map.md",
               "anchor": "acceptance"
             },
             "requiredKinds": [

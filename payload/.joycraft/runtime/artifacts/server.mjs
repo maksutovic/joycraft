@@ -1,5 +1,7 @@
 import { createServer } from 'node:http';
 import { randomBytes } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { loadArtifact, localState, openOnPage, saveLocal } from './model.mjs';
 import { renderArtifact } from './render.mjs';
@@ -7,7 +9,7 @@ import { renderArtifact } from './render.mjs';
 export async function startArtifact({ root = process.cwd(), brief, view, docs, theme, wait = false, port = 0 }) {
   const args = { root, brief, view, docs, theme };
   await loadArtifact(args);
-  let lastRequest = 0;
+  let inProgress = 0, lastReply = 0;
   const token = randomBytes(24).toString('hex');
   let url;
   // A save against an older brief or view is a source conflict: say so, with the
@@ -22,7 +24,8 @@ export async function startArtifact({ root = process.cwd(), brief, view, docs, t
     return { error: error.message };
   };
   const server = createServer(async (request, response) => {
-    lastRequest = Date.now();
+    inProgress += 1;
+    response.once('close', () => { inProgress -= 1; lastReply = Date.now(); });
     const send = (status, data, type = 'application/json') => {
       response.writeHead(status, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' });
       response.end(type === 'application/json' ? JSON.stringify(data) : data);
@@ -55,12 +58,15 @@ export async function startArtifact({ root = process.cwd(), brief, view, docs, t
   await new Promise((accept, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', accept); });
   url = `http://127.0.0.1:${server.address().port}`;
   /** Resolve when the page has no open question left, however it was answered. The page reads its
-   * saved answers back after a save, so give that a quiet moment before the caller closes it. */
+   * saved answers back after a save, so wait for each reply to end and then for a quiet moment. */
   const answered = async ({ every = 400, quiet = 1200 } = {}) => {
-    for (;;) {
+    for (let gone = 0; ;) {
+      // Archived or renamed while the page waited: this address never gets an answer.
+      gone = existsSync(resolve(root, brief)) ? 0 : gone + 1;
+      if (gone * every > 5000) throw new Error(`${brief} is no longer there, so this page cannot save an answer`);
       // A brief that is being written, or broken for a moment, is not an answer: look again.
       const model = await loadArtifact(args).then(loaded => loaded.model, () => null);
-      if (model && !openOnPage(model).length && Date.now() - lastRequest >= quiet) return model;
+      if (model && !openOnPage(model).length && !inProgress && Date.now() - lastReply >= quiet) return model;
       await pause(every);
     }
   };

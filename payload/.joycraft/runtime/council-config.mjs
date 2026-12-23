@@ -52,6 +52,7 @@ function readMembers(parsed, label, maxMembers, known = []) {
     const member = saved || (typeof entry === 'string' ? { host: entry } : entry);
     requireValue(isObject(member), `${file}: ${item} must be a host name or a map with host and model`);
     for (const key of Object.keys(member)) requireValue(['host', 'model', 'effort', 'name'].includes(key), `${file}: unknown setting ${item}.${key}; use host, model, effort and name`);
+    requireValue(typeof entry !== 'string' || !label.startsWith('council.saved') || councilHosts.includes(hostName(member.host)), `${file}: ${item} names ${JSON.stringify(entry)}, which is not in council.members (${known.map(memberName).join(', ') || 'none'}) and not a host (${councilHosts.join(', ')})`);
     const host = oneOf(hostName(member.host), councilHosts, `${item}.host`);
     if (member.effort != null) oneOf(member.effort, efforts, `${item}.effort`);
     requireValue(member.model == null || (typeof member.model === 'string' && /^\w[\w./:@-]*$/.test(member.model)), `${file}: ${item}.model must be a model id with no spaces, not ${JSON.stringify(member.model)}`);
@@ -81,6 +82,7 @@ function readSaved(parsed, council) {
     }
     if (entry.members != null) saved.members = readMembers(entry.members, `${label}.members`, council.limits.maxMembers, council.members);
     requireValue(saved.stage === 'build' || (saved.members ?? council.members).length > 0, `${file}: ${label} has no members; add them there or under council.members`);
+    for (const key of ['contestants', 'bracket', 'judge']) requireValue(entry[key] == null || ['ui', 'build'].includes(saved.stage), `${file}: ${label}.${key} works only with stage ui or build`);
     if (entry.contestants != null) saved.contestants = wholeNumber(entry.contestants, `${label}.contestants`, 2, 8);
     if (entry.bracket != null) saved.bracket = oneOf(entry.bracket, brackets, `${label}.bracket`);
     if (entry.judge != null) saved.judge = oneOf(entry.judge, judges, `${label}.judge`);

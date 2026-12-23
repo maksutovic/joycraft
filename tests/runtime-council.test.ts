@@ -135,7 +135,8 @@ describe('saved councils', () => {
     ['    one:\n      about: x\n', /council\.saved\.one\.stage must be one of spec, code, ui, build/],
     ['    one:\n      stage: code\n      rounds: 2\n', /unknown setting council\.saved\.one\.rounds/],
     ['    one:\n      stage: ui\n      contestants: 9\n', /council\.saved\.one\.contestants must be a whole number/],
-    ['    one:\n      stage: code\n      members:\n        - grok\n', /council\.saved\.one\.members item 1\.host must be one of/],
+    ['    one:\n      stage: code\n      members:\n        - grok\n', /council\.saved\.one\.members item 1 names "grok", which is not in council\.members \(.*codex.*\) and not a host/],
+    ['    one:\n      stage: code\n      judge: user\n', /council\.saved\.one\.judge works only with stage ui or build/],
   ])('[AC:saved-council] refuses %j and names the setting', async (body, message) => {
     const { readConfig } = await import(configPath);
     expect(() => readConfig(project(`${COUNCIL_YAML}  saved:\n${body}`))).toThrow(message);
@@ -160,9 +161,26 @@ describe('saved councils', () => {
     const cup = run({ saved: 'ui-cup', contestants: '3', bracket: undefined, members: [], contestantArgs: ['A=src'] });
     expect(JSON.parse(readFileSync(join(root, cup.runDir, 'run.json'), 'utf8')).tournament).toEqual({ contestants: 3, bracket: 'single', judge: 'user' });
     expect(run({ saved: 'release-panel', members: ['skeptic'] }).members.length).toBe(1);
+    // --members reaches past the saved members to everyone in council.members.
+    expect(run({ saved: 'release-panel', members: ['agy'] }).members.map((member: any) => member.name)).toEqual(['agy']);
     expect(() => run({ saved: 'nope' })).toThrow('No saved council nope; saved councils: release-panel, ui-cup');
     const cli = spawnSync(process.execPath, [councilPath, 'prepare', '--saved', 'release-panel', '--host', 'claude', '--members', 'skeptic', '--files', 'src/store.ts'], { cwd: root, encoding: 'utf8' });
     expect(JSON.parse(cli.stdout).stage, cli.stderr).toBe('code');
+  });
+
+  it('[AC:saved-council] a diff is enough to review, and words are enough to build from', async () => {
+    const { prepare } = await import(councilPath);
+    const root = setup(`${SAVED}    page-cup:\n      stage: build\n      contestants: 2\n      members:\n        - host: claude\n`);
+    for (const args of [['add', '-Af'], ['-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-qm', 'base']]) execFileSync('git', args, { cwd: root });
+    const run = (more: object) => prepare({ root, host: 'claude', env: { PATH: fakeBin() }, ...darwin, ...more });
+    expect(() => run({ saved: 'release-panel', diffBase: 'HEAD' })).toThrow(/Nothing to review: no committed or tracked file changed since HEAD/);
+    put(join(root, 'src/store.ts'), 'export const changed = true;\n');
+    expect(run({ saved: 'release-panel', diffBase: 'HEAD' }).changed).toEqual(['src/store.ts']);
+    expect(() => run({ saved: 'release-panel' })).toThrow(/Nothing to review: pass --queue, --files, --diff or --contestant/);
+    expect(() => run({ saved: 'page-cup' })).toThrow(/Nothing to build from/);
+    const cup = run({ saved: 'page-cup', question: 'A settings page.' });
+    expect(cup.members.length).toBe(2);
+    expect(readFileSync(join(root, cup.runDir, 'TASK.md'), 'utf8')).toContain('A settings page.');
   });
 
   it('[AC:saved-council] council.md says when to save one and how to start it', () => {

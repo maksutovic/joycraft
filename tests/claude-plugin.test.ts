@@ -61,6 +61,16 @@ describe('the Claude plugin', () => {
     expect(bridge(temp(), ['load', temp(), join(root, BRIEF)]).root).toBe(root);
   });
 
+  it('[AC:map-tab] the bridge reads the map and one page of it', () => {
+    const root = project();
+    expect(bridge(root, ['map', root]).problem).toMatch(/no AGENTS\.md/);
+    put(root, 'AGENTS.md', '# App\n\n## Context Map\n\n| Page | When |\n|---|---|\n| `joycraft/context/a.md` | Always |\n');
+    put(root, 'joycraft/context/a.md', '# A page\n');
+    expect(bridge(root, ['map', root])).toMatchObject({ root, entry: { path: 'AGENTS.md' }, pages: [{ path: 'joycraft/context/a.md', title: 'A page', when: 'Always' }] });
+    expect(bridge(root, ['page', root, 'joycraft/context/a.md'])).toEqual({ root, path: 'joycraft/context/a.md', text: '# A page\n' });
+    expect(bridge(root, ['page', root, 'joycraft.yaml']).problem).toMatch(/not on the Context Map/);
+  });
+
   it('[AC:panel-behavior] the bridge says in plain words what is missing', () => {
     expect(bridge(temp(), ['state', temp()]).problem).toMatch(/^No Joycraft in this folder/);
     const old = temp();

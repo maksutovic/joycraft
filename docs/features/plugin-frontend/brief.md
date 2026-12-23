@@ -196,10 +196,12 @@ standing check.
 
 1. **Answers move the work.** When the person saves the last open answer, the
    agent goes on. The person types nothing.
-2. **A small Claude panel** beside the chat with two tabs: the waiting questions
-   and the saved councils.
+2. **A small Claude panel** beside the chat with three tabs: the waiting
+   questions, the saved councils and the context map.
 3. **A saved council starts with one press**, with one sentence for what is
-   different this time.
+   different this time, or with one short command.
+4. **The context map is easy to read**: what agents read, when, and what is wrong
+   with it. The panel changes nothing there.
 
 ## Done when {#done-when}
 
@@ -223,5 +225,5 @@ standing check.
 
 ## Later {#later}
 
-Live council state and a stop button, the context view, one page for ChatGPT and
+Live council state and a stop button, the shelves picture of the map, one page for ChatGPT and
 Antigravity, the plugin stores, and a 3D node map for show.

@@ -4,6 +4,8 @@
 //   node bridge.mjs state <folder>            open questions and saved councils
 //   node bridge.mjs load <folder> <brief>     the open questions of one brief
 //   node bridge.mjs answer <root> <brief>     save the JSON on stdin
+//   node bridge.mjs map <folder>              the Context Map, its pages and what is wrong with them
+//   node bridge.mjs page <root> <page>        the text of one mapped page
 // It always prints one JSON object. `problem` says in plain words what went wrong.
 import { spawnSync } from 'node:child_process';
 import { existsSync, realpathSync, statSync } from 'node:fs';
@@ -29,7 +31,8 @@ function joycraft(root, script, args, input = '') {
 }
 
 function main() {
-  const file = asked === undefined ? null : resolve(folder, asked);
+  // A page is not looked up from its own folder: the project's map decides which pages can be read.
+  const file = asked === undefined || command === 'page' ? null : resolve(folder, asked);
   const start = file ? dirname(file) : statSync(folder).isDirectory() ? folder : dirname(folder);
   const root = projectRoot(start);
   if (!root) return { problem: NONE };
@@ -38,6 +41,8 @@ function main() {
     const saved = joycraft(root, 'council.mjs', ['saved']);
     return { root, briefs, problems, councils: saved.councils ?? [], ...(problem ? { problem } : {}), ...(saved.problem ? { councilProblem: saved.problem } : {}) };
   }
+  if (command === 'map') return { root, ...joycraft(root, 'map-view.mjs', []) };
+  if (command === 'page') return { root, ...joycraft(root, 'map-view.mjs', ['--page', asked]) };
   const brief = relative(root, existsSync(file) ? realpathSync(file) : file).split(sep).join('/');
   if (command === 'load') {
     const { briefs, problem } = joycraft(root, 'artifacts/cli.mjs', ['open', '--brief', brief]);

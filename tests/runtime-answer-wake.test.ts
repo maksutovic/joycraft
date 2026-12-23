@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { get } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { runInNewContext } from 'node:vm';
@@ -117,6 +118,46 @@ describe('serve --wait', () => {
     expect(await page.ended).toBe(0);
   });
 
+  it('[AC:serve-wait] a question that was dropped is not called answered', async () => {
+    const root = project();
+    const page = serve(root);
+    await page.url;
+    put(root, BRIEF, text(root).replaceAll('"status": "open"', '"status": "discarded"'));
+    expect(await page.ended).toBe(0);
+    expect(JSON.parse(page.lines().at(-1)!)).toEqual({ brief: BRIEF, answered: [] });
+  });
+
+  it('[AC:serve-wait] a brief that was moved away ends the wait with the reason', async () => {
+    const root = project();
+    const page = serve(root);
+    let problem = '';
+    page.child.stderr.on('data', chunk => { problem += chunk; });
+    await page.url;
+    rmSync(join(root, 'joycraft/features/reading'), { recursive: true });
+    expect(await page.ended).toBe(1);
+    expect(problem).toContain(`${BRIEF} is no longer there`);
+  });
+
+  it('[AC:serve-wait] a reply that the page reads slowly is not cut', async () => {
+    const root = project([question('storage')]);
+    // Pictures make the page larger than what the connection holds, so the reply waits for its reader.
+    for (const name of ['a', 'b', 'c']) writeFileSync(join(root, `${name}.png`), Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(1_900_000)]));
+    put(root, 'look.md', '# Look\n\n![a](a.png)\n\n![b](b.png)\n\n![c](c.png)\n');
+    const { startArtifact } = await import('../payload/.joycraft/runtime/artifacts/server.mjs');
+    const server = await startArtifact({ root, brief: BRIEF, docs: ['look.md'], wait: true });
+    const reply = await new Promise<import('node:http').IncomingMessage>(accept => get(server.url, accept));
+    put(root, BRIEF, text(root).replace('"status": "open"', '"status": "discarded"'));
+    let isOver = false;
+    const over = server.answered({ every: 50, quiet: 100 }).then(() => { isOver = true; });
+    await new Promise(accept => setTimeout(accept, 1500));
+    expect(isOver).toBe(false);
+    let bytes = 0;
+    for await (const part of reply) bytes += part.length;
+    expect(bytes).toBeGreaterThan(7_000_000);
+    await over;
+    await server.close();
+  });
+
   it('[AC:serve-wait] with nothing to ask it ends at once; a headless run still writes the file', () => {
     const settled = project([question('storage', { status: 'clarified', answer: 'file' })]);
     const none = run(settled, ['serve', '--brief', BRIEF, '--wait']);
@@ -149,6 +190,7 @@ describe('a page published as a Claude artifact', () => {
     expect(await last.followUp).toBe('Saved, and Claude was told. If nothing happens, send any message.');
     expect(sent.length).toBe(1);
     expect(JSON.stringify(sent)).not.toContain('secret words');
+    expect(sent[0].text).toContain(BRIEF);
     // A changed note afterwards goes to the same thread.
     await (await save('shelf')).followUp;
     expect(sent[1].threadId).toBe('t1');

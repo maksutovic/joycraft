@@ -22,8 +22,9 @@ Parent: [brief](../brief.md#goals), goal 1. Decisions `first-build` and
   `--change`. Check: each case, brief bytes unchanged on refusal.
 - `serve --wait` serves the page, prints the answered decision IDs and exits 0
   when the brief has no open question left on that page. A backlogged question
-  does not hold it. Check: a real process and a real HTTP save; the page's last
-  reply arrives before the exit.
+  does not hold it. A question that was dropped is not in the printed IDs. A brief
+  that was moved away ends the wait with exit 1. Check: a real process and a real
+  HTTP save; the page's last reply arrives before the exit, also a slow one.
 - `serve --wait` without questions to answer exits 0 at once. A run that looks
   headless writes the file as before. Check: both.
 - A page published as a Claude artifact sends a fixed comment to Claude after the

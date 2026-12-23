@@ -180,7 +180,7 @@
   }
 
   var SEND_ANY = 'Saved. If nothing happens, send any message.';
-  var WAKE_TEXT = 'The answers on this page are saved. Import them from the page storage into the brief, then go on.';
+  function wakeText(model) { return 'The answers for ' + model.source.path + ' are saved on this page. Import them from the page storage into the brief, then go on.'; }
 
   function claude(model, options) {
     validateModel(model);
@@ -219,7 +219,7 @@
         var api = await within(comments(), 2000);
         if (!api || typeof api.sendToClaude !== 'function' || await api.canSendToClaude() !== 'available') return SEND_ANY;
         var target = wakeThread ? { threadId: wakeThread } : { anchor: await api.anchorFor(options.element || global.document.getElementById('artifact')) };
-        var sent = await api.sendToClaude(Object.assign(target, { text: WAKE_TEXT }));
+        var sent = await api.sendToClaude(Object.assign(target, { text: wakeText(model) }));
         wakeThread = sent && sent.threadId;
         return 'Saved, and Claude was told. If nothing happens, send any message.';
       } catch (_) { return SEND_ANY; }

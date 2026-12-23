@@ -23,14 +23,14 @@ Show `council-report.md` as an engine page (`--doc`).
 
 ## Saved councils
 
-When the person wants to keep a council ("save this panel"), or describes the
-same one twice, write it under `council.saved`:
+When the person wants to keep a council ("save this panel"), write it under
+`council.saved`. When they describe the same one twice, offer to:
 
 ```yaml
 council:
   saved:
     release-panel:
-      about: Three reviewers look for what breaks in an update
+      about: Two reviewers look for what breaks in an update
       stage: code   # spec, code, ui, build
       question: Find what fails for a person who updates.
       members: [claude, codex]
@@ -38,8 +38,8 @@ council:
 
 It also takes `contestants`, `bracket` and `judge`. `council.mjs saved` lists
 them. When the person names one, run `prepare --saved <name>` with its
-`--files`, `--diff` or `--queue`. What is different this time goes in the flags,
-which win, or in `--question`.
+`--files`, `--diff` or `--queue`. What differs goes in the flags, which win,
+or in `--question`.
 
 ## Setup
 

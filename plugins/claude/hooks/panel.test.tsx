@@ -8,23 +8,32 @@ const q = (id: string) => ({ id, status: "open", question: `Which ${id}?`, conte
   { value: "file", label: "One file", description: "A file beside the app.", example: "books.json", tradeoff: "Slow when it is large.", recommended: true }, { value: "sqlite", label: "A database" }, { value: "custom", label: "Something else" }] })
 const COUNCIL = { name: "release-panel", about: "Three reviewers", stage: "code", question: "What breaks?", members: ["codex", "skeptic, high effort"] }
 
+const FINDING = { check: "broken-link", detail: "Links to old.md, which does not exist.", line: 4, fix: "Fix it." }
+const MAP = { root: "/project", entry: { path: "AGENTS.md", title: "App", words: 1200, hasMap: true, findings: [] }, others: [{ ...FINDING, path: "docs/loose.md", check: "orphan", detail: "Nothing links to it." }], pages: [
+  { path: "ctx/billing.md", title: "Billing", when: "Changing prices", words: 300, changed: "2026-12-01", findings: [FINDING] },
+  { path: "ctx/log.md", title: "Log", when: "You need why", group: "Records", words: 9000, findings: [] },
+  { path: "ctx/gone.md", when: "Never", group: "Records", missing: true, findings: [] }] }
+
 /** The engine beneath the panel: one project in memory, and everything the panel does to the outside. */
-async function setup($: any, on: any, surface: string, more: { state?: object; answers?: object[]; isStopped?: boolean } = {}) {
+async function setup($: any, on: any, surface: string, more: { state?: object; answers?: object[]; map?: object; isStopped?: boolean } = {}) {
   const did = { ran: [] as string[][], saves: [] as any[], prompts: [] as any[], opened: 0 }
   let open = ["storage", "shelf"], revision = 1
   let release: (v: unknown) => void = () => {}
   let closed = new Promise(r => { release = r })
   on("tool.register", (_: any, e: any) => ({ value: { tool: "mcp__joycraft__" + e.name } }))
-  on("command.register", () => ({ value: { command: "joycraft" } }))
+  on("command.register", (_: any, e: any) => ({ value: { command: e.name } }))
   on("session.root", () => ({ value: "/project" }))
   on("session.start", (_: any, e: any) => ({ cwd: e.cwd }))
   on("clock.sleep", () => ({ value: undefined }))
+  on("clock.after", () => ({ value: undefined }))
   on("prompt.submit", (_: any, e: any) => { did.prompts.push(e.text); return { value: undefined, text: e.text } })
   on("process.run", (_: any, e: any) => {
     const args = e.argv.slice(2); did.ran.push(args)
     const brief = () => ({ brief: BRIEF, revision: `r${revision}`, questions: open.map(q) })
     let out: any
     if (args[0] === "state") out = more.state ?? { root: "/project", briefs: open.length ? [brief()] : [], problems: [], councils: [COUNCIL] }
+    else if (args[0] === "map") out = more.map ?? MAP
+    else if (args[0] === "page") out = { root: "/project", path: args[2], text: "---\nstatus: current\n---\n# Billing\n\nPrices live in one file." }
     else if (args[0] === "load") out = { root: "/project", ...brief() }
     else {
       const sent = JSON.parse(e.init?.stdin ?? e.stdin); did.saves.push(sent)
@@ -87,7 +96,7 @@ for (const surface of ["desktop", "terminal"] as const) {
 
 test("when the person stopped the turn that waited, the last answer starts a new one", async ($: any, on: any) => {
   const p = await setup($, on, "desktop", { isStopped: true })
-  void p.ask()
+  p.ask().catch(() => {}) // the stopped call never gets a result
   await tick()
   for (const id of ["storage", "shelf"]) { await p.press(`o-${id}-file`); await p.press("answer") }
   expect(p.did.prompts).toEqual([`Answers saved in ${BRIEF}: storage, shelf. Read the brief again and go on.`])
@@ -173,3 +182,77 @@ for (const [name, state, tab, words] of [
     await p.ui.unmount()
   })
 }
+
+test("/council starts a saved council with the person's words, without the panel", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop")
+  const got: any = await $.command.run({ command: "council", args: "release-panel only the login page" })
+  expect(got.text).toMatch(/Starting release-panel/)
+  await tick()
+  expect(p.did.opened).toBe(0)
+  expect(p.did.prompts.length).toBe(1)
+  expect(p.did.prompts[0]).toContain("council.mjs prepare --saved release-panel --host claude")
+  expect(p.did.prompts[0]).toContain("Different this time: only the login page")
+  await p.ui.unmount()
+})
+
+test("/council with a name that is not saved starts nothing and keeps the words", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop")
+  const got: any = await $.command.run({ command: "council", args: "four versions of the page" })
+  expect(got.text).toMatch(/Saved councils: release-panel/)
+  expect(p.did.prompts).toEqual([])
+  expect(await p.shows(/No saved council is named "four"/)).toBe(true)
+  await p.press("council-start")
+  expect(p.did.prompts[0]).toContain("Different this time: four versions of the page")
+  await p.ui.unmount()
+})
+
+test("a saved tournament says how it ends", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop", { state: { root: "/project", briefs: [], problems: [], councils: [{ ...COUNCIL, name: "page-cup", stage: "build", contestants: 4 }] } })
+  await $.command.run({ command: "council", args: "page-cup a settings page" })
+  await tick()
+  expect(p.did.prompts[0]).toMatch(/It is a tournament/)
+  await p.ui.unmount()
+})
+
+for (const surface of ["desktop", "terminal"] as const) {
+  test(`the map shows what agents read and when, and one page: ${surface}`, async ($: any, on: any) => {
+    const p = await setup($, on, surface)
+    await p.command()
+    expect(p.did.ran.some(args => args[0] === "map")).toBe(false) // read only when the tab opens
+    await p.press("tab-map")
+    expect(await p.shows(/When: Changing prices/)).toBe(true)
+    expect(await p.shows(/Records/)).toBe(true)
+    expect(await p.shows(/1 to check/)).toBe(true)
+    expect(await p.shows(/This page is not there/)).toBe(true)
+    expect(await p.shows(/docs\/loose.md: Nothing links to it/)).toBe(true)
+    await p.press("m-ctx/billing.md")
+    expect(await p.shows(/Line 4: Links to old.md/)).toBe(true)
+    expect(p.did.ran.at(-1)).toEqual(["page", "/project", "ctx/billing.md"])
+    await p.press("map-tell")
+    expect(p.did.prompts[0]).toContain("Check the context page ctx/billing.md")
+    expect(p.did.prompts[0]).not.toContain("old.md") // project text does not become an instruction
+    await p.press("map-back")
+    expect(await p.shows(/What agents read/)).toBe(true)
+    await p.ui.unmount()
+  })
+}
+
+test("words about a page go to the agent, and the panel writes nothing", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop")
+  await $.tool.run({ tool: "mcp__joycraft__open_panel", tab: "map" })
+  await p.press("m-ctx/log.md")
+  expect(Boolean(await p.ui.find({ key: "map-tell" }))).toBe(false)
+  await p.type("map-words", "The 2025 rows are wrong")
+  await p.press("map-tell")
+  expect(p.did.prompts).toEqual(["About the context page ctx/log.md: The 2025 rows are wrong\nUse the joycraft-context skill."])
+  expect(p.did.saves).toEqual([])
+  await p.ui.unmount()
+})
+
+test("a project with no map says what to ask for", async ($: any, on: any) => {
+  const p = await setup($, on, "desktop", { map: { root: "/project", problem: "This project has no AGENTS.md, so agents get no map." } })
+  await p.command()
+  await p.press("tab-map")
+  expect(await p.shows(/no AGENTS.md/)).toBe(true)
+  await p.ui.unmount()
+})

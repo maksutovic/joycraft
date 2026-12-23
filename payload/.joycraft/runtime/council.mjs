@@ -520,7 +520,7 @@ export function planLine(member) {
 }
 
 /** One line that a person reads: who a member is, with no claim about how it will run. */
-const seat = member => [memberName(member), member.model, member.effort && `${member.effort} effort`].filter((part, index, parts) => part && parts.indexOf(part) === index).join(', ');
+const seat = member => [memberName(member), member.model ?? member.host, member.effort && `${member.effort} effort`].filter((part, index, parts) => part && parts.indexOf(part) === index).join(', ');
 
 /** The councils the person saved under council.saved, for a screen that starts one. */
 export function savedCouncils(root = process.cwd()) {
@@ -545,12 +545,13 @@ function prepareRun({ root = process.cwd(), stage, queuePath, specId, files = []
   host = hostName(host);
   requireValue(stages.includes(stage), `--stage must be one of ${stages.join(', ')}`);
   const config = readConfig(root);
-  const council = { ...config.council, ...(savedMembers ? { members: savedMembers } : {}) };
+  const { council } = config;
   const tournament = { ...council.tournament, ...(contestants ? { contestants: Number(contestants) } : {}), ...(bracket ? { bracket } : {}), ...(judge ? { judge } : {}) };
   requireValue(Number.isInteger(tournament.contestants) && tournament.contestants >= 2 && tournament.contestants <= 8, '--contestants must be 2 to 8');
   requireValue(['single', 'round-robin'].includes(tournament.bracket), '--bracket must be single or round-robin');
   requireValue(['council-then-user', 'user', 'council'].includes(tournament.judge), '--judge must be council-then-user, user or council');
-  const members = pickMembers(council, wanted);
+  // --members picks from the saved council first, then from everyone in council.members.
+  const members = wanted.length ? pickMembers({ members: [...(savedMembers ?? []), ...council.members] }, wanted) : savedMembers ?? council.members;
   requireValue(members.length > 0 || stage === 'build', 'No council members: add council.members to joycraft.yaml (council.md says how)');
 
   const inputs = [...files];
@@ -562,7 +563,9 @@ function prepareRun({ root = process.cwd(), stage, queuePath, specId, files = []
       if (existsSync(path.join(root, input.path))) inputs.push(input.path);
     }
   }
-  requireValue(inputs.length > 0 || contestantArgs.length > 0, 'Nothing to review: pass --queue, --files or --contestant');
+  // A diff is a subject of its own for a code review, and the person's words are enough to build from.
+  const isEnough = inputs.length > 0 || contestantArgs.length > 0 || (stage === 'code' && diffBase) || (stage === 'build' && question);
+  requireValue(isEnough, `Nothing to ${stage === 'build' ? 'build from: pass --question, --queue or --files' : `review: pass --queue, --files${stage === 'code' ? ', --diff' : ''} or --contestant`}`);
   // A CLAUDE.md that links to AGENTS.md is that file: name the file each link points to, once.
   const entries = ['AGENTS.md', 'CLAUDE.md'].filter(file => existsSync(path.join(root, file)))
     .map(file => (lstatSync(path.join(root, file)).isSymbolicLink() ? path.relative(real(root), real(path.join(root, file))) : file)).filter(file => !file.startsWith('..'));
@@ -599,6 +602,7 @@ function prepareRun({ root = process.cwd(), stage, queuePath, specId, files = []
       const { diff } = change;
       changed = change.changed;
       for (const file of change.leftOut) held.add(file);
+      requireValue(inputs.length > 0 || String(diff).trim(), `Nothing to review: no committed or tracked file changed since ${diffBase}. Name a new file with --files.`);
       untracked = change.untracked.filter(file => !existsSync(path.join(packet, 'INPUTS', file)));
       bytes += diff.length;
       writeFileSync(path.join(packet, 'changes.diff'), diff);

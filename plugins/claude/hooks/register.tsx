@@ -1,6 +1,6 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
-import type { Board, Council, Option, Question, Sheet, Start, Tab } from '../types'
+import type { Atlas, Board, Council, Option, Page, Question, Sheet, Start, Tab } from '../types'
 
 const PANE = 'joycraft'
 const OPEN = { id: PANE, title: 'Joycraft', focus: true, columns: 72, rows: 34 } as const
@@ -12,6 +12,10 @@ const start = atom({ plugin: 'joycraft', key: 'start' } as const, { words: '' } 
 const said = atom({ plugin: 'joycraft', key: 'said' } as const, '', { shape: 'said-1' })
 // How often a waiting tool call has taken its result: tells save() if one still listens.
 const heard = atom({ plugin: 'joycraft', key: 'heard' } as const, 0 as number, { shape: 'heard-1' })
+
+const atlas = atom({ plugin: 'joycraft', key: 'atlas' } as const, { pages: [], others: [], words: '' } as Atlas, { shape: 'atlas-1' })
+// One drawing holds 100,000 characters.
+const LONGEST = 60_000
 
 async function bridge($: EngineInterface, args: string[], stdin?: object): Promise<any> {
   const ran = await $.process.run(['node', `${$.plugin.root}/bridge.mjs`, ...args], { cwd: await $.session.root(), ...(stdin ? { stdin: JSON.stringify(stdin) } : {}) })
@@ -38,7 +42,7 @@ async function refresh($: EngineInterface) {
   if (!got.root && last) got = await bridge($, ['state', last])
   await update($, board, () => asBoard(got))
   await update($, said, () => '')
-  await update($, start, s => ({ ...s, started: undefined }))
+  await update($, start, s => ({ ...s, started: undefined, notice: undefined }))
   const before = await read($, sheets)
   await update($, sheets, () => (got.briefs ?? []).map((b: any) => before.find(s => s.root === got.root && s.brief === b.brief && s.revision === b.revision) ?? asSheet({ ...b, root: got.root }, here)))
 }
@@ -98,14 +102,57 @@ async function later($: EngineInterface) {
   await $.ui.close({ id: PANE, ...(s?.isWaiting && s.saved.length ? { value: { text: wakeText(s) } } : {}) })
 }
 
-async function startCouncil($: EngineInterface, c: Council) {
+async function startCouncil($: EngineInterface, c: Council, words: string) {
   const { root } = await read($, board)
-  const { words } = await read($, start)
   await update($, start, () => ({ words: '', started: c.name }))
   const place = root && root !== await $.session.root() ? ` in ${root}` : ''
   await $.prompt.submit({ text: [
     `Start the saved council "${c.name}"${place}: run \`node .joycraft/runtime/council.mjs prepare --saved ${c.name} --host claude\` with the files, diff or queue that it needs, show the plan, then follow \`next\`.`,
+    ...(c.stage === 'build' ? ['It is a tournament: when the versions are built, render them, let the council judge and show them side by side (`council.mjs check --stage ui` and council.md have the steps).'] : []),
     ...(words.trim() ? [`Different this time: ${words.trim()}`] : [])].join('\n') })
+}
+
+/** `/council release-panel only the login page` starts that council. Without a name that is saved, the tab opens. */
+async function councilCommand($: EngineInterface, args: string): Promise<string> {
+  await refresh($)
+  const { councils, problem, councilProblem } = await read($, board)
+  const [name = '', ...rest] = args.trim().split(/\s+/)
+  const named = councils.find(c => c.name === name)
+  if (named) {
+    // A command cannot start a turn while it runs, so the turn starts right after it.
+    $.clock.after(50, () => void startCouncil($, named, args.trim().slice(name.length).trim()))
+    return `Starting ${named.name}. The agent shows the plan first.`
+  }
+  await update($, tab, () => 'councils' as Tab)
+  await update($, start, s => ({ name: councils.length === 1 ? councils[0]!.name : s.name, words: args.trim() || s.words, started: undefined, notice: name && councils.length ? `No saved council is named "${name}". Your words are in the field below: pick a council.` : undefined }))
+  const { isPlaced } = await $.ui.open(OPEN)
+  const list = councils.length ? `Saved councils: ${councils.map(c => c.name).join(', ')}. Start one with /council <name> <what is different>.` : councilProblem ?? problem ?? 'No saved council yet. After a council that you like, tell the agent: "save this council".'
+  return isPlaced && !name ? 'The Joycraft panel is open beside the chat.' : list
+}
+
+/** Read the map of the project that the panel shows. */
+async function loadMap($: EngineInterface) {
+  await update($, atlas, a => ({ ...a, isBusy: true, open: undefined, text: undefined, notice: undefined }))
+  const got = await bridge($, ['map', (await read($, board)).root ?? await $.session.root()])
+  await update($, atlas, a => ({ root: got.root, entry: got.entry, pages: got.pages ?? [], others: got.others ?? [], problem: got.problem, words: a.words }))
+}
+
+async function openPage($: EngineInterface, p: Page) {
+  const { root } = await read($, atlas)
+  await update($, atlas, a => ({ ...a, open: p.path, text: undefined, notice: undefined, words: '' }))
+  if (p.missing || p.folder || !root) return
+  const got = await bridge($, ['page', root, p.path])
+  await update($, atlas, a => (a.open === p.path ? { ...a, text: got.problem ? `This page cannot be shown: ${got.problem}` : got.text } : a))
+}
+
+/** The panel changes no page. The agent does, with the project's own rules for it. */
+async function tellAboutPage($: EngineInterface, p: Page, words: string) {
+  const { root } = await read($, atlas)
+  const place = root && root !== await $.session.root() ? ` in ${root}` : ''
+  await $.prompt.submit({ text: words.trim()
+    ? `About the context page ${p.path}${place}: ${words.trim()}\nUse the joycraft-context skill.`
+    : `Check the context page ${p.path}${place}: \`node .joycraft/runtime/cleanup.mjs\` has findings for it. Use the joycraft-cleanup skill for this page only.` })
+  await update($, atlas, a => ({ ...a, words: '', notice: 'Sent to the agent. Open the map again to see the change.' }))
 }
 
 export const register: Register = on => {
@@ -118,10 +165,11 @@ export const register: Register = on => {
     })
     await $.tool.register({
       name: 'open_panel', isDeferred: true,
-      description: 'Open the Joycraft panel beside the chat when the person asks for it: the waiting questions, or the saved councils with a Start button. It does not wait.',
-      inputSchema: { type: 'object', properties: { tab: { type: 'string', enum: ['questions', 'councils'] } } },
+      description: 'Open the Joycraft panel beside the chat when the person asks for it: the waiting questions, the saved councils with a Start button, or the context map with its pages. It does not wait.',
+      inputSchema: { type: 'object', properties: { tab: { type: 'string', enum: ['questions', 'councils', 'map'] } } },
     })
-    await $.command.register({ name: 'joycraft', description: 'Open the Joycraft panel: waiting questions and saved councils' })
+    await $.command.register({ name: 'joycraft', description: 'Open the Joycraft panel: waiting questions, saved councils and the context map' })
+    await $.command.register({ name: 'council', description: 'Start a saved council or tournament by name', argumentHint: '<name> <what is different this time>' })
     return next(e)
   })
 
@@ -147,7 +195,9 @@ export const register: Register = on => {
 
   on('tool.run', { tool: 'mcp__joycraft__open_panel' }, async ($, e) => {
     await refresh($)
-    await update($, tab, () => ((e as any).tab === 'councils' ? 'councils' : 'questions') as Tab)
+    const asked = (e as any).tab
+    await update($, tab, () => (asked === 'councils' || asked === 'map' ? asked : 'questions') as Tab)
+    if (asked === 'map') await loadMap($)
     const { isPlaced } = await $.ui.open(OPEN)
     return { result: isPlaced ? 'The Joycraft panel is open.' : 'Nothing here can show the panel.' }
   }).catch(($, e, next) => (next.called ? next(e) : { deny: 'The Joycraft panel failed to open.' }))
@@ -159,24 +209,26 @@ export const register: Register = on => {
     return { text: isPlaced ? 'The Joycraft panel is open beside the chat.' : 'Nothing here can show the panel.' }
   })
 
+  on('command.run', { command: 'council' }, async ($, e) => ({ text: await councilCommand($, e.args) }))
+
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button, Input, Markdown }: any = $.ui.resolve(e)
     const list = await read($, sheets)
     const at = await read($, tab)
     const now = await read($, board)
     const waiting = list.reduce((n, s) => n + s.questions.length - s.saved.length, 0)
-    const tabButton = (name: Tab, label: string) => <Button key={`tab-${name}`} variant={at === name ? 'primary' : 'secondary'} label={label} onPress={() => update($, tab, () => name)} />
+    const tabButton = (name: Tab, label: string) => <Button key={`tab-${name}`} variant={at === name ? 'primary' : 'secondary'} label={label} onPress={async () => { await update($, tab, () => name); if (name === 'map') await loadMap($) }} />
     const page = (...body: any[]) => (
       <Box flexDirection="column" gap="lg" padding="sm">
-        <Box gap="sm">{tabButton('questions', waiting ? `Questions ${waiting}` : 'Questions')}{tabButton('councils', 'Councils')}</Box>
+        <Box gap="sm">{tabButton('questions', waiting ? `Questions ${waiting}` : 'Questions')}{tabButton('councils', 'Councils')}{tabButton('map', 'Map')}</Box>
         {body}
       </Box>
     )
     const empty = (title: string, words: string) => <Box flexDirection="column" gap="xs"><Text size="title" weight="bold">{title}</Text><Text dimColor>{words}</Text></Box>
-    const card = (key: string, isOn: boolean, press: () => unknown, title: string, aside: string | undefined, body: any[], hotkey?: string) => (
+    const card = (key: string, isOn: boolean, press: () => unknown, title: string, aside: string | undefined, body: any[], hotkey?: string, mark = isOn ? '● ' : '○ ') => (
       <Button key={key} hotkey={hotkey} plain label={title} onPress={press}>
         <Box flexDirection="column" borderStyle="round" borderColor={isOn ? 'claude' : 'promptBorder'} paddingX="md" paddingY="sm" gap="xs">
-          <Box gap="sm"><Text weight="semibold">{`${isOn ? '● ' : '○ '}${title}`}</Text>{aside && <Text color="claude" size="footnote" weight="semibold">{aside}</Text>}</Box>
+          <Box gap="sm"><Text weight="semibold">{`${mark}${title}`}</Text>{aside && <Text color="claude" size="footnote" weight="semibold">{aside}</Text>}</Box>
           {body}
         </Box>
       </Button>
@@ -189,20 +241,64 @@ export const register: Register = on => {
       return page(
         <Box flexDirection="column" gap="xs"><Text size="title" weight="bold">Your councils</Text><Text dimColor>Pick one, say what is different this time, and start it.</Text></Box>,
         <Box flexDirection="column" gap="sm">
-          {now.councils.map(c => card(`c-${c.name}`, s.name === c.name, () => update($, start, x => ({ ...x, name: c.name, started: undefined })), c.name, undefined, [
+          {now.councils.map(c => card(`c-${c.name}`, s.name === c.name, () => update($, start, x => ({ ...x, name: c.name, started: undefined, notice: undefined })), c.name, undefined, [
             c.about && <Text>{c.about}</Text>,
             <Text dimColor>{[c.stage === 'build' ? 'Builds versions' : c.stage === 'ui' ? 'Judges versions' : `Reviews ${c.stage === 'spec' ? 'a spec' : 'code'}`, c.contestants && `${c.contestants} versions`, c.bracket && `${c.bracket} bracket`].filter(Boolean).join(' · ')}</Text>,
             ...(s.name === c.name ? [c.question && <Text>{c.question}</Text>, ...(c.members.length ? c.members : ['The agent you are in']).map(m => <Text size="footnote">{`• ${m}`}</Text>)] : []),
           ]))}
         </Box>,
+        s.notice && <Text color="error">{s.notice}</Text>,
         s.started && <Text color="claude">{`${s.started} was sent to the agent. It shows the plan in the chat. If nothing happens, send any message.`}</Text>,
         ...now.councils.filter(c => c.name === s.name && !s.started).map(c => (
           <Box flexDirection="column" gap="sm">
             <Input key="council-words" placeholder="What is different this time? For example: only the login page" value={s.words} rows={2} submitLabel="keep"
               onInput={(v: string) => update($, start, x => ({ ...x, words: v }))} onSubmit={(v: string) => update($, start, x => ({ ...x, words: v }))} />
-            <Box><Button key="council-start" hotkey="s" variant="primary" label={`Start ${c.name}`} onPress={() => startCouncil($, c)} /></Box>
+            <Box><Button key="council-start" hotkey="s" variant="primary" label={`Start ${c.name}`} onPress={() => startCouncil($, c, s.words)} /></Box>
           </Box>
         )),
+      )
+    }
+
+    if (at === 'map') {
+      const a = await read($, atlas)
+      if (a.isBusy) return page(empty('The context map', 'Reading the map and checking its pages…'))
+      if (a.problem || !a.entry) return page(empty('No map to show', a.problem ?? 'Press Map again.'))
+      const size = (p: Page) => [p.missing ? 'This page is not there' : p.folder ? 'A folder' : `${(p.words ?? 0).toLocaleString('en')} words`, p.changed && `changed ${p.changed}`].filter(Boolean).join(' · ')
+      const open = [a.entry, ...a.pages].find(p => p.path === a.open)
+      if (open) {
+        const text = (a.text ?? '').replace(/^---\n[\s\S]*?\n---\n/, '')
+        return page(
+          <Box><Button key="map-back" label="Back to the map" onPress={() => update($, atlas, x => ({ ...x, open: undefined, text: undefined, notice: undefined, words: '' }))} /></Box>,
+          <Box flexDirection="column" gap="xs">
+            <Text size="title" weight="bold">{open.title ?? open.path}</Text>
+            <Text size="footnote" dimColor>{`${open.path} · ${size(open)}`}</Text>
+            <Text>{open === a.entry ? 'Agents read this at the start of every session.' : `Agents read this when: ${open.when || 'the row does not say'}`}</Text>
+          </Box>,
+          open.findings.length ? <Box flexDirection="column" gap="xs">
+            <Text weight="semibold">To check</Text>
+            {open.findings.map(f => <Text>{`• ${f.line ? `Line ${f.line}: ` : ''}${f.detail}`}</Text>)}
+          </Box> : undefined,
+          <Input key="map-words" placeholder="Is something wrong or missing? Say it here" value={a.words} rows={2} submitLabel="keep" onInput={(v: string) => update($, atlas, x => ({ ...x, words: v }))} onSubmit={(v: string) => update($, atlas, x => ({ ...x, words: v }))} />,
+          a.words.trim() || (open.findings.length && !a.notice) ? <Box><Button key="map-tell" variant="primary" label={a.words.trim() ? 'Tell the agent' : 'Ask the agent to check this page'} onPress={() => tellAboutPage($, open, a.words)} /></Box> : undefined,
+          a.notice && <Text color="claude">{a.notice}</Text>,
+          open.missing || open.folder ? undefined : a.text === undefined ? <Text dimColor>Reading the page…</Text>
+            : <Box flexDirection="column" borderStyle="round" borderColor="promptBorder" paddingX="md" paddingY="sm">{Markdown ? <Markdown text={text.slice(0, LONGEST)} /> : <Text>{text.slice(0, LONGEST)}</Text>}</Box>,
+          text.length > LONGEST ? <Text dimColor>The rest of this page is too long for the panel. Open the file to read it.</Text> : undefined,
+        )
+      }
+      const pageCard = (p: Page, note: string) => card(`m-${p.path}`, false, () => openPage($, p), p.title ?? p.path, p.missing ? 'Not there' : p.findings.length ? `${p.findings.length} to check` : undefined,
+        [<Text>{note}</Text>, <Text size="footnote" dimColor>{`${p.path} · ${size(p)}`}</Text>], undefined, '')
+      const groups = [...new Set(a.pages.map(p => p.group ?? ''))]
+      return page(
+        <Box flexDirection="column" gap="xs"><Text size="title" weight="bold">What agents read</Text><Text dimColor>Press a page to read it. The panel changes nothing.</Text></Box>,
+        <Box flexDirection="column" gap="sm"><Text weight="semibold">In every session</Text>{pageCard(a.entry, 'The rules, the commands and the map itself.')}</Box>,
+        a.entry.hasMap === false ? <Text>AGENTS.md has no context map yet. Ask the agent: "set up Joycraft's context map".</Text> : undefined,
+        ...groups.map(g => <Box flexDirection="column" gap="sm"><Text weight="semibold">{g || 'When the work needs it'}</Text>{a.pages.filter(p => (p.group ?? '') === g).map(p => pageCard(p, p.when ? `When: ${p.when}` : 'The row does not say when.'))}</Box>),
+        a.others.length ? <Box flexDirection="column" gap="xs">
+          <Text weight="semibold">{`Outside the map: ${a.others.length} to check`}</Text>
+          {a.others.slice(0, 8).map(f => <Text>{`• ${f.path}: ${f.detail}`}</Text>)}
+          {a.others.length > 8 ? <Text dimColor>{`And ${a.others.length - 8} more. Ask the agent: "clean up the docs".`}</Text> : undefined}
+        </Box> : undefined,
       )
     }
 

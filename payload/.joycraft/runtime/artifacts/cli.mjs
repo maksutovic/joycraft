@@ -145,11 +145,12 @@ export async function main(argv, root = process.cwd(), env = process.env) {
     // The end of this command wakes the agent. It names the brief and the questions, never an answer.
     const untilAnswered = async () => {
       if (!wait) return server;
-      await server.answered();
-      server.server.closeAllConnections();
-      await server.close();
-      console.log(json ? JSON.stringify({ brief: options.brief, answered: asked }) : `Answers saved in ${options.brief}: ${asked.join(', ')}. Read the brief again and go on.`);
-      return { answered: asked };
+      let model;
+      try { model = await server.answered(); } finally { server.server.closeAllConnections(); await server.close(); }
+      // A question can also leave the page unanswered: discarded, or moved to later.
+      const answered = asked.filter(id => model.questions.some(question => question.id === id && question.answer !== null));
+      console.log(json ? JSON.stringify({ brief: options.brief, answered }) : `${answered.length ? `Answers saved in ${options.brief}: ${answered.join(', ')}.` : `No open question is left in ${options.brief}, and none was answered here.`} Read the brief again and go on.`);
+      return { answered };
     };
     if (json) {
       console.log(JSON.stringify({ url: server.url, port: server.server.address().port }));

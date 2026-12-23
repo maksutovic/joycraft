@@ -4,7 +4,7 @@ status: todo
 ---
 # The Claude panel
 
-Parent: [brief](../brief.md#goals), goals 1 to 3. Decisions `first-build`,
+Parent: [brief](../brief.md#goals), goals 1 to 3. The map tab is spec 4. Decisions `first-build`,
 `question-place` and `store`.
 
 ## acceptance
@@ -27,6 +27,9 @@ Parent: [brief](../brief.md#goals), goals 1 to 3. Decisions `first-build`,
 - **Councils tab.** Each saved council as a card with its members. The chosen one
   shows a field for what is different this time and Start. Start sends the agent
   one message with the prepare command and those words. Check: the message.
+- **One short command.** `/council <name> <what is different>` starts a saved
+  council or tournament with no other step. With a name that is not saved, nothing
+  starts: the tab opens with the words kept. Check: the message, and no message.
 - With no question, no council, no Joycraft or an old Joycraft in the project, the
   panel says so and what to do. Check: each state.
 - The panel starts no project code when a session starts. Check: no process call
