@@ -49,6 +49,7 @@ const writers: Record<string, [number, string]> = {
   'gate.mjs': [11, 'checked'],
   'kickoff.mjs': [6, 'checked'],
   'layout.mjs': [10, 'planMove refuses a read-only target or edit; preferences are in .joycraft/'],
+  'preflight.mjs': [2, own],
   'retro.mjs': [6, 'checked'],
   'review-tools.mjs': [6, 'checked'],
   'scratch.mjs': [15, 'writes only in its own new folder in the system temp folder, and in .joycraft/local/'],

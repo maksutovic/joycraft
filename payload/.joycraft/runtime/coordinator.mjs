@@ -108,6 +108,34 @@ export function shellQuote(word) {
   return /^[A-Za-z0-9_./:=@%+,-]+$/.test(text) ? text : `'${text.replace(/'/g, "'\\''")}'`;
 }
 
+// What this machine's preflights of a queue found. preflight.mjs writes it; this file only reads it, so the two do not import each other.
+export function preflightRecord(root, feature) {
+  requireValue(isSlug(feature), 'A preflight record needs a queue feature that is a lowercase slug');
+  return path.join(mainTree(root), `.joycraft/local/preflight/${feature}.json`);
+}
+export const preflightRuns = (root, feature) => { try { return JSON.parse(readFileSync(preflightRecord(root, feature), 'utf8')).runs ?? []; } catch { return []; } };
+export const preflightCommand = queuePath => ['node', '.joycraft/runtime/preflight.mjs', '--queue', queuePath].map(shellQuote).join(' ');
+
+/** True when a queue with work to start has no finished preflight from this session in the last 12 hours. */
+export function preflightDue(root, queuePath, session, now = Date.now()) {
+  const queue = parseJson(readLocal(root, queuePath), queuePath), last = preflightRuns(root, queue.feature).at(-1);
+  return queue.specs.some(spec => spec.status === 'todo') && !(last?.finished && last.session === session && now - Date.parse(last.at) < 12 * 3600_000);
+}
+
+/**
+ * The open specs of a queue, and what holds each: the preflight left it waiting for a broken tool, an open
+ * brief decision holds it, or it depends on one of those. `free` is the rest. The next command and the
+ * preflight's message to the user both come from here.
+ */
+export function openWork(root, queuePath, queue = parseJson(readLocal(root, queuePath), queuePath)) {
+  const open = queue.specs.filter(spec => spec.status !== 'done'), todo = open.filter(spec => spec.status === 'todo').map(spec => spec.id);
+  const decisions = todo.length ? decisionHolds({ root, queuePath }).filter(item => todo.includes(item.specId)) : [];
+  const waiting = (preflightRuns(root, queue.feature).at(-1)?.waiting ?? []).filter(id => todo.includes(id));
+  const behind = new Set([...waiting, ...decisions.map(item => item.specId)]);
+  for (let size = -1; size !== behind.size;) { size = behind.size; for (const spec of open) if (todo.includes(spec.id) && (spec.depends_on ?? []).some(id => behind.has(id))) behind.add(spec.id); }
+  return { open, decisions, waiting, free: open.filter(spec => !behind.has(spec.id)) };
+}
+
 /** HEAD of root, or null in a folder with no commit. */
 function headRevision(root) {
   try { return execFileSync('git', ['rev-parse', '--verify', '-q', 'HEAD^{commit}'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null; } catch { return null; }
@@ -124,9 +152,11 @@ export function nextCommand({ root = process.cwd(), queuePath, prefer }) {
   const done = new Set(queue.specs.filter(spec => spec.status === 'done').map(spec => spec.id));
   const reviewing = queue.specs.filter(spec => spec.status === 'in-review');
   const review = reviewing.find(spec => spec.id === prefer) ?? reviewing[0];
-  // A todo spec an open brief decision holds is not ready: start independent work first.
-  const held = new Set(queue.specs.some(spec => spec.status === 'todo') ? decisionHolds({ root, queuePath }).map(item => item.specId) : []);
-  const ready = queue.specs.find(spec => spec.status === 'todo' && !held.has(spec.id) && (spec.depends_on ?? []).every(id => done.has(id)));
+  const { decisions, free } = openWork(root, queuePath, queue);
+  const startable = queue.specs.filter(spec => spec.status === 'todo' && !decisions.some(item => item.specId === spec.id) && (spec.depends_on ?? []).every(id => done.has(id)));
+  const ready = startable.find(spec => free.includes(spec));
+  // Only a broken tool holds what is left: try it again, the user may have repaired it.
+  if (!review && !ready && startable.length) return preflightCommand(queuePath);
   const [spec, role] = review ? [review, 'reviewer'] : ready ? [ready, 'implementer'] : [];
   if (!spec) return line(['node', '.joycraft/runtime/status.mjs', '--queue', queuePath]);
   const lease = readLease(root, queue.feature);
@@ -274,7 +304,7 @@ export async function main(argv = process.argv.slice(2)) {
     result = claim({ ...options, host: flags['--host'], takeOver: flags['--take-over'] === true });
     const { lease } = result;
     // The default output is the short form; --json prints the whole lease.
-    const next = nextCommand({ root, queuePath: lease.queuePath });
+    const next = preflightDue(root, lease.queuePath, lease.sessionId) ? preflightCommand(lease.queuePath) : nextCommand({ root, queuePath: lease.queuePath });
     // Antigravity's subagent call returns before the subagent finishes; a coordinator that
     // ends its turn then leaves the spec unreviewed and uncommitted.
     const wait = flags['--host'] === 'antigravity' ? { waitForSubagents: antigravityWait } : {};

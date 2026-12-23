@@ -209,6 +209,7 @@ export function validateQueue(queue, { select } = {}) {
     if (spec.execution !== undefined) {
       requireValue(isObject(spec.execution) && Object.keys(spec.execution).every(key => key === 'parallel') && typeof spec.execution.parallel === 'boolean', `Invalid execution plan for spec ${spec.id}; parallel must be a boolean`);
     }
+    requireValue(spec.tools === undefined || (Array.isArray(spec.tools) && spec.tools.every(nonempty)), `Invalid tools for spec ${spec.id}; use a list of names, [] for none`);
     requireValue(Array.isArray(spec.depends_on) && spec.depends_on.every(Number.isSafeInteger) && !spec.depends_on.includes(spec.id) && new Set(spec.depends_on).size === spec.depends_on.length, `Invalid dependencies for spec ${spec.id}`);
     requireValue(isObject(spec.verification) && Array.isArray(spec.verification.inputs), `Missing verification scope for spec ${spec.id}`);
     if (!select || select(spec)) validateCriteria(spec.verification.criteria);
@@ -297,6 +298,7 @@ function queueSpecRequirements(spec) {
   delete requirements.status;
   delete requirements.submitted;
   delete requirements.acceptedReport;
+  delete requirements.tools;
   delete requirements.reopened;
   delete requirements.ownerAcceptance;
   delete requirements.waiver;

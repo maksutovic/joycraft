@@ -51,7 +51,9 @@ ownership planning.
 
 For concurrent edits, define ownership and integration boundaries across worker
 trees. Set `execution: { "parallel": true }` on independent specs only. Omit for
-serial work. See [worker isolation](../../../.joycraft/references/worktrees.md).
+serial work. Set `tools` on each spec: the CLIs, MCP servers and variables it
+cannot work without, named as in `<paths.context>/preflight.md`; `[]` for none.
+See [worker isolation](../../../.joycraft/references/worktrees.md).
 
 For a change that crosses an unclear state, data, or responsibility seam, name
 the owning source and actual counterpart sources in the spec and reviewer
