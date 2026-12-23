@@ -139,17 +139,20 @@ function claims(root, features, rows, fresh) {
 }
 
 /** Everything that is wrong (`stop`), every known problem inside its date (`open`), and what a person should see (`look`). `slow` is printed once, when a check takes long. */
-export function standing({ root = process.cwd(), base = null, today = new Date().toISOString().slice(0, 10), timeout, slow = '' } = {}) {
+export function standing({ root = process.cwd(), base = null, today = new Date().toISOString().slice(0, 10), timeout, slow = '', push = false } = {}) {
   const { paths, standing: { since, timeout: most } } = readConfig(root);
-  const { page, rows } = promiseRows(root, paths.context);
+  const { page, rows, unread } = promiseRows(root, paths.context);
   const stop = [], open = [], look = [], ran = new Map();
   const from = baseOf(root, base), { commit } = from;
   // A push sends the commit, and the checks below run on the files.
   const list = (label, ...args) => { const files = (git(root, ...args) ?? '').split('\n').filter(Boolean); return files.length ? ` ${label}: ${files.slice(0, 5).join(', ')}${files.length > 5 ? ` and ${files.length - 5} more` : ''}.` : ''; };
   const left = list('Not committed', 'diff', '--name-only', 'HEAD') + list('Not in Git', 'ls-files', '--others', '--exclude-standard');
   if (left) look.push(`The checks ran on your files, not on the last commit.${left}`);
+  // Nothing is wrong when HEAD is already on the remote, or with the first push of all.
+  const remote = (...args) => git(root, 'for-each-ref', '--count=1', ...args, 'refs/remotes/origin');
   if (base && git(root, 'merge-base', 'HEAD', base) === null) look.push(`The commit to compare with (${base}) is not in this clone, so the last commit that is known was taken.`);
-  else if (!from.far && commit && commit !== git(root, 'rev-parse', 'HEAD')?.trim()) look.push('Found no commit where this work started, so only the last commit was compared: a check removed before it is not seen. Give the commit with --base.');
+  else if (!from.far && commit && commit !== git(root, 'rev-parse', 'HEAD')?.trim() && !remote('--contains', 'HEAD') && !(push && !remote())) look.push('Found no commit where this work started, so only the last commit was compared: a check removed before it is not seen. Give the commit with --base.');
+  for (const line of unread) look.push(`${page}:${line} is a table that is not read. If its commands are checks, it needs the header \`| Promise | Check | Why |\`, outside a quote.`);
   let told = false;
   for (const row of rows) {
     const until = knownUntil(row.why), at = `${page}:${row.line}`;
@@ -219,7 +222,7 @@ export async function main(argv = process.argv.slice(2)) {
   if (all && refs.length && !branches.length) return; // Only a tag, or a branch that is deleted.
   const head = git(root, 'rev-parse', '-q', '--verify', 'HEAD')?.trim();
   const base = hook ? branches.find(([, commit]) => commit === head)?.[3] : rest[1];
-  const { stop, open, look } = standing({ root, base: none(base) || (hook && git(root, 'cat-file', '-e', base) === null) ? null : base, slow: 'The standing check runs the checks of the promises page. This can take minutes.' });
+  const { stop, open, look } = standing({ root, base: none(base) || (hook && git(root, 'cat-file', '-e', base) === null) ? null : base, push: hook, slow: 'The standing check runs the checks of the promises page. This can take minutes.' });
   const warn = readConfig(root).standing.stage === 'building';
   if (stop.length) process.stdout.write(`Standing check: ${stop.length} ${stop.length === 1 ? 'problem' : 'problems'}${warn ? ' (only a warning: standing.stage is building)' : ''}\n${stop.map(line => `- ${line}`).join('\n')}\n`);
   if (open.length) process.stdout.write(`Still open:\n${open.map(line => `- ${line}`).join('\n')}\n`);

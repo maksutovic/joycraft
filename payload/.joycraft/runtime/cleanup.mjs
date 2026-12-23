@@ -776,20 +776,25 @@ export function tableCells(line) {
  * The rows of the promises page (`<paths.context>/promises.md`), outside fenced code:
  * `{ line, promise, command, why }`. Command is null when the Check cell holds no backticked command or
  * more than one, or when the row stands below no table: nothing is run on a guess. No page gives no rows.
+ * `unread` holds the header line of each other table with a command in it.
  */
 export function promiseRows(root, context) {
   const page = path.posix.join(context, 'promises.md');
-  try { return { page, rows: statSync(path.join(root, page)).isFile() ? pageRows(readFileSync(path.join(root, page), 'utf8')) : [] }; } catch { return { page, rows: [] }; }
+  const unread = new Set();
+  try { return { page, rows: statSync(path.join(root, page)).isFile() ? pageRows(readFileSync(path.join(root, page), 'utf8'), unread) : [], unread: [...unread] }; } catch { return { page, rows: [], unread: [] }; }
 }
 
 /** The rows in the text of a promises page, as `promiseRows` gives them: every table with a Promise and a Check column. */
-export function pageRows(text) {
+export function pageRows(text, unread = new Set()) {
   // A fenced format example or a comment is no table: blank it, keeping line numbers.
   const lines = blankFences(text.replace(/\r\n/g, '\n')).replace(/^[ \t]*<!--[\s\S]*?-->/gm, comment => comment.replace(/[^\n]/g, ' ')).split('\n').map(line => line.trim());
+  // A table in a quote is an example: it is not run, only named.
+  const quote = lines.map(line => line.startsWith('>'));
+  quote.forEach((is, at) => { if (is) lines[at] = lines[at].replace(/^[>\s]+/, ''); });
   const dashes = line => /^[\s|:-]*-[\s|:-]*$/.test(line ?? ''), row = line => (line ?? '').includes('|');
   const rows = [];
   // Where the columns of the last table are: null below no table, false for a table of something else.
-  let columns = null, agreed = false;
+  let columns = null, header = 0, agreed = false;
   lines.forEach((line, at) => {
     if (/^#/.test(line)) agreed = /agreed changes/i.test(line);
     // An empty line ends a table for Markdown, not for a person who adds a row below it.
@@ -798,9 +803,10 @@ export function pageRows(text) {
     if (agreed || !row(line) || (!lines[at - 1] && !line.startsWith('|') && !ruled)) { columns = null; return; }
     const cells = tableCells(line), names = cells.map(cell => cell.replace(/[*_`]|\(.*?\)/g, '').trim());
     const promise = names.findIndex(name => /^promises?$/i.test(name)), check = names.findIndex(name => /^(?:checks?|(?:check )?commands?)$/i.test(name));
-    if (promise !== -1 && check !== -1) { columns = { promise, check }; return; }
-    if (ruled && !row(lines[at - 1])) { columns = false; return; }
-    if (columns === false || (!columns && !(line.startsWith('|') && line.includes('`')))) return;
+    if (promise !== -1 && check !== -1 && !quote[at]) { columns = { promise, check }; return; }
+    if (ruled && (quote[at] || !row(lines[at - 1]))) { columns = false; header = at + 1; return; }
+    if (columns === false && /`[^`]+`/.test(line)) unread.add(header);
+    if (columns === false || quote[at] || (!columns && !(line.startsWith('|') && line.includes('`')))) return;
     const own = columns ?? { promise: 0, check: -1 };
     const commands = [...(cells[own.check] ?? '').matchAll(/(`+)(.+?)\1(?!`)/g)].map(match => match[2].trim()).filter(Boolean);
     const why = cells.filter((_, index) => index !== own.check && index !== own.promise).join(' ');

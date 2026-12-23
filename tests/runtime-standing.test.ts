@@ -115,6 +115,17 @@ setInterval(() => {}, 1000);
     expect(stops(project({ [PAGE]: page(['| Fast | `true` | x |'], other) }))).toEqual([]);
   });
 
+  it.each(['Promise | How to check | Why', 'Promise | Checked by | Why', 'Promise | Test | Why', 'Guarantee | Check | Why', 'What we promise | Check | Why', 'Versprechen | Prüfung | Grund'])('names a table it does not read: %s', names => {
+    const table = (cell: string) => page([], `\n| ${names} |\n|---|---|---|\n| Fast | ${cell} | x |\n| Safe | ${cell} | x |\n`);
+    expect(standing({ root: project({ [PAGE]: table('`false`') }) })).toEqual({ stop: [], open: [], look: [expect.stringMatching(/promises\.md:7 is a table that is not read.*\| Promise \| Check \| Why \|/)] });
+    expect(standing({ root: project({ [PAGE]: table('false') }) })).toEqual({ stop: [], open: [], look: [] });
+  });
+
+  it('names a table in a quote and does not run it', () => {
+    const quoted = page(['| Fast | `false` | x |']).replace(/^\|/gm, '> |');
+    expect(standing({ root: project({ [PAGE]: quoted }) })).toEqual({ stop: [], open: [], look: [expect.stringContaining(`${PAGE}:3 is a table that is not read`)] });
+  });
+
   it.each(['---', '-', '|---|---|---|'])('runs the last row of a table also when %s follows it', line => {
     expect(stops(project({ [PAGE]: page(['| Fast | `false` | x |', line]) }))).toEqual([expect.stringContaining(':5 Fast (false exit 1)')]);
   });
@@ -480,8 +491,12 @@ describe('the standing check as a command', () => {
     expect(standing({ root }).look).toEqual([]);
     commit(root, { 'a.txt': '1' });
     expect(standing({ root }).look).toEqual([expect.stringContaining('only the last commit was compared')]);
-    git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD^');
-    expect(standing({ root }).look).toEqual([]);
+    // The first push of all, a commit that is already pushed, and work since the last push.
+    expect(standing({ root, push: true }).look).toEqual([]);
+    for (const pushed of ['HEAD', 'HEAD^']) {
+      git(root, 'update-ref', 'refs/remotes/origin/main', pushed);
+      expect(standing({ root }).look).toEqual([]);
+    }
   });
 
   it('says once that it is running when a check takes more than two seconds', () => {
