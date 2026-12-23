@@ -21,8 +21,9 @@
 // Each review has its own stage, <root>/<job>/, in one run folder <root> under
 // the system temp folder (review-<random>), apart from <out>, the subjects
 // folder and the repository: work/ is the subject (its working folder), text/
-// holds copies of its arm's reviewer files and inputs/ holds a copy of its own
-// checkout subject's inputs, with the prompt as the review gets it. A stage
+// holds copies of its arm's reviewer files, inputs/ holds a copy of its own
+// checkout subject's inputs, with the prompt as the review gets it, and tmp/ is
+// its TMPDIR, so the copies it makes of its subject go with the stage. A stage
 // holds nothing of another subject, round, arm or job. <job> is a random
 // token, not an arm, run, subject or group, and <root> cannot be listed (mode
 // 0300), so a review cannot find another job's stage by walking up. A stage is
@@ -57,8 +58,8 @@
 // of reach of a search of the disk or of the process list. The benchmark's own
 // command line names the subjects folder, the two texts are in <out> and in
 // the repository, a checkout subject's own tracked files may name the folder
-// it was made in, and the reviews share the system temp folder for the files
-// they make themselves. No call saves a transcript (--no-session-persistence),
+// it was made in, and a review can still write to /tmp by name, though its
+// prompt says not to. No call saves a transcript (--no-session-persistence),
 // but the transcripts of runs made before that flag (9c97626) are still under
 // the home folder, the scorer's prompts with the answers among them. A setting
 // from outside the environment still binds a call: a managed or project
@@ -382,7 +383,7 @@ Your instructions are the current Joycraft reviewer's. The checkout may hold oth
 
 ${todayLines(todayDir)}
 
-The Joycraft runtime machinery is not part of this review. Do not run \`dispatch-start.mjs\`, \`evidence.mjs\`, \`check-report\`, \`finalize-review\` or any queue command, do not write a report file, and do not commit or edit tracked files. Put any probe or fixture in a new temporary directory outside this checkout.
+The Joycraft runtime machinery is not part of this review. Do not run \`dispatch-start.mjs\`, \`scratch.mjs\`, \`evidence.mjs\`, \`check-report\`, \`finalize-review\` or any queue command, do not write a report file, and do not commit or edit tracked files. ${PROBES}
 
 ## Output
 
@@ -391,6 +392,9 @@ Your final message is one JSON object and nothing else (it stands in for the sch
 ${OUTPUT_SHAPE}
 `;
 }
+
+/** Where a call may write: its own temporary folder, which is in its stage and goes with it. */
+const PROBES = 'Put any probe, fixture or copy of this checkout in a new folder under `$TMPDIR` (`mktemp -d`), never under `/tmp`: it is removed when you end.';
 
 /** The request and the change, as the Joycraft reviewer's prompt names them, without its instructions. */
 export function neutralContext(subject, workDir, promptText = '') {
@@ -422,7 +426,7 @@ ${request}
 
 The change: ${change}.
 
-This is verification only: do not commit, push, open a PR or edit tracked files. Put any probe or fixture in a new temporary directory outside this checkout.
+This is verification only: do not commit, push, open a PR or edit tracked files. ${PROBES}
 
 End your reply with your verdict and one JSON object on its own line, listing each problem you found and whether it blocks the change: {"findings":[{"class":"blocking|follow-up","at":"<file>:<line>","text":"<the failure and what a user sees>"}]}
 `;
@@ -617,9 +621,10 @@ const sessionVariable = name => (/^(CLAUDE|ANTHROPIC_)/.test(name) && !AUTH_VARI
  * without Claude Code's own variables (see sessionVariable), so a call's effort and model are its flags' alone.
  * PWD is the call's working folder, not the folder the benchmark was started in. OLDPWD and INIT_CWD are left out,
  * and so is every variable whose value names a folder in `hide` (<out>, the subjects folder, the repository); PATH
- * loses only the entries that do.
+ * loses only the entries that do. `temp` is the call's own temporary folder: a reviewer makes full copies of its
+ * subject there, and they go with its stage.
  */
-export function callEnv(base, { hide, cwd, role, token }) {
+export function callEnv(base, { hide, cwd, role, token, temp }) {
   const names = value => hide.some(dir => value.includes(dir));
   const env = {};
   for (const [name, value] of Object.entries(base)) {
@@ -627,7 +632,7 @@ export function callEnv(base, { hide, cwd, role, token }) {
     if (name === 'PATH') env.PATH = value.split(path.delimiter).filter(entry => !names(entry)).join(path.delimiter);
     else if (!names(value)) env[name] = value;
   }
-  return { ...env, PWD: cwd, JOYCRAFT_BENCH_ROLE: role, JOYCRAFT_BENCH_JOB: token };
+  return { ...env, ...(temp ? { TMPDIR: temp, TEMP: temp, TMP: temp } : {}), PWD: cwd, JOYCRAFT_BENCH_ROLE: role, JOYCRAFT_BENCH_JOB: token };
 }
 
 /** The run folder in flight, for the exit hook. */
@@ -684,7 +689,7 @@ function filesNaming(dir, hide) {
 
 /**
  * A fresh stage for one call of one job, with the subject in its work/ folder: a checkout with its own objects, or a
- * copy. Returns { stage, dir, ok }; the caller removes the stage.
+ * copy, and the call's temporary folder in its tmp/. Returns { stage, dir, temp, ok }; the caller removes the stage.
  */
 async function prepare(context, { subject, token }, label) {
   // The call runs here, so the stage is named by the job's random token: not by its arm, run, subject or group.
@@ -693,6 +698,8 @@ async function prepare(context, { subject, token }, label) {
   rmSync(stage, { recursive: true, force: true });
   // Not recursive: a stage is made in the run folder that exists, and never makes a removed run folder again.
   mkdirSync(stage);
+  const temp = path.join(stage, 'tmp');
+  mkdirSync(temp);
   const log = [];
   const step = async (command, args, cwd) => {
     const result = await run(command, args, { cwd });
@@ -750,7 +757,7 @@ async function prepare(context, { subject, token }, label) {
     }
   }
   writeFileSync(path.join(context.out, 'runs', `${token}.${label}.setup.log`), log.join('\n'));
-  return { stage, dir, ok };
+  return { stage, dir, temp, ok };
 }
 
 /**
@@ -782,7 +789,7 @@ export function release(context, budget, cost) {
 export const callArgs = ({ prompt, model, effort, budget, stream = false, extra = [] }) => ['-p', prompt, '--model', model, '--effort', effort, '--setting-sources', 'project,local', '--no-session-persistence', '--output-format', stream ? 'stream-json' : 'json', ...(stream ? ['--verbose'] : []), '--max-budget-usd', String(budget), ...extra];
 
 /** One `claude -p` call of one job, or null when the cap guard stops it. Both arms draw on the one cap. */
-async function callClaude(context, { token }, { role, cwd, prompt, budget, effort, model = MODEL, extra = [], stream = false }) {
+async function callClaude(context, { token }, { role, cwd, temp, prompt, budget, effort, model = MODEL, extra = [], stream = false }) {
   if (!await reserve(context, budget)) return null;
   // Named by the job's token while the run lasts: a file named by arm with the token inside would be the job map.
   const name = `${token}.${role}`;
@@ -790,7 +797,7 @@ async function callClaude(context, { token }, { role, cwd, prompt, budget, effor
   const args = callArgs({ prompt, model, effort, budget, stream, extra });
   // Blind: the call learns its role and its job's token, never its arm, run or subject, and no variable it inherits
   // names <out>, the subjects folder or the repository or is Claude Code's own (see callEnv).
-  const env = callEnv(process.env, { hide: context.hide, cwd, role, token });
+  const env = callEnv(process.env, { hide: context.hide, cwd, role, token, temp });
   const result = await run(context.claude, args, { cwd, env, timeout: CALL_TIMEOUT_MS });
   writeFileSync(path.join(context.out, 'runs', `${name}.${stream ? 'jsonl' : 'json'}`), result.stdout);
   if (result.stderr) writeFileSync(path.join(context.out, 'runs', `${name}.err`), result.stderr);
@@ -811,7 +818,7 @@ async function callClaude(context, { token }, { role, cwd, prompt, budget, effor
 const referenceList = reference => reference.map(item => `- id ${item.id}, at ${item.at}: ${item.text}`).join('\n');
 
 function reproPrompt(blocking) {
-  return `A code review of this checkout reported the blocking finding(s) below. Spend at most 5 minutes trying to reproduce each one on the real code. Do not edit tracked files; put any fixture in a new temporary directory outside this checkout.
+  return `A code review of this checkout reported the blocking finding(s) below. Spend at most 5 minutes trying to reproduce each one on the real code. Do not edit tracked files. ${PROBES}
 
 ${blocking.map(finding => `- at ${finding.at}: ${finding.text}`).join('\n')}
 
@@ -856,7 +863,7 @@ async function runSubject(context, job) {
     const inputsDir = subject.inputsDir ? path.join(work.stage, 'inputs') : null;
     const neutral = joycraft ? null : neutralContext({ ...subject, inputsDir }, work.dir, promptText);
     const prompt = !joycraft ? (context.reviewer === 'vanilla' ? renderVanillaPrompt(neutral) : renderPstackPrompt(neutral))
-      : subject.kind === 'checkout' ? rewriteInputs(rewriteToday(promptText, textDir), subject.inputsDir, inputsDir)
+      : subject.kind === 'checkout' ? `${rewriteInputs(rewriteToday(promptText, textDir), subject.inputsDir, inputsDir).trimEnd()}\n\nDo not run \`scratch.mjs\`. ${PROBES}\n`
       : renderCopyPrompt({ request: subject.request, workDir: work.dir, base: subject.base, todayDir: textDir });
     if (inputsDir) {
       cpSync(subject.inputsDir, inputsDir, { recursive: true });
@@ -867,7 +874,7 @@ async function runSubject(context, job) {
     }
     const addDirs = [...(textDir ? [textDir] : []), ...(inputsDir ? [inputsDir] : [])].flatMap(dir => ['--add-dir', dir]);
     review = await callClaude(context, job, {
-      role: 'review', cwd: work.dir, prompt, budget: context.reviewBudget, effort: context.effort, model: context.model, stream: !joycraft,
+      role: 'review', cwd: work.dir, temp: work.temp, prompt, budget: context.reviewBudget, effort: context.effort, model: context.model, stream: !joycraft,
       extra: [...(joycraft ? ['--append-system-prompt', arm.system] : []), '--dangerously-skip-permissions', ...addDirs],
     });
   } finally {
@@ -897,7 +904,7 @@ async function runSubject(context, job) {
     try {
       if (!reproWork.ok) return { ...record, incomplete: true, why: 'setup' };
       repro = await callClaude(context, job, {
-        role: 'repro', cwd: reproWork.dir, prompt: reproPrompt(blocking), budget: BUDGETS.repro, effort: 'medium',
+        role: 'repro', cwd: reproWork.dir, temp: reproWork.temp, prompt: reproPrompt(blocking), budget: BUDGETS.repro, effort: 'medium',
         extra: ['--dangerously-skip-permissions'],
       });
     } finally {
