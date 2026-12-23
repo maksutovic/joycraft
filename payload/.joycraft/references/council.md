@@ -21,6 +21,26 @@ the consent command it prints. `collect` prints a `headline`: tell it whole. If 
 member is missing, the result is incomplete: ask before going on with fewer.
 Show `council-report.md` as an engine page (`--doc`).
 
+## Saved councils
+
+When the person wants to keep a council ("save this panel"), write it under
+`council.saved`. When they describe the same one twice, offer to:
+
+```yaml
+council:
+  saved:
+    release-panel:
+      about: Two reviewers look for what breaks in an update
+      stage: code   # spec, code, ui, build
+      question: Find what fails for a person who updates.
+      members: [claude, codex]
+```
+
+It also takes `contestants`, `bracket` and `judge`. `council.mjs saved` lists
+them. When the person names one, run `prepare --saved <name>` with its
+`--files`, `--diff` or `--queue`. What differs goes in the flags, which win,
+or in `--question`.
+
 ## Setup
 
 When `council.mjs detect --host <host>` prints `ask: true`, offer the council

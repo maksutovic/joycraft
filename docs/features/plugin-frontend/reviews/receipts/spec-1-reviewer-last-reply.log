@@ -1,0 +1,7 @@
+0 POST head 200 335 | POST body 719 | GET ok 1055 exit 0 ended 2256
+1 POST head 200 1382 | POST body 1594 | GET ok 2008 exit 0 ended 3450
+2 POST head 200 516 | POST body 599 | GET ok 941 exit 0 ended 1998
+3 POST head 200 1507 | PAGE ERROR terminated UND_ERR_SOCKET at 1835 exit 0 ended 2296
+4 POST head 200 372 | POST body 1339 | GET ok 2080 exit 0 ended 2843
+5 POST head 200 3372 | PAGE ERROR terminated UND_ERR_SOCKET at 3982 exit 0 ended 4348
+joycraft-evidence: {"wallMs":46212,"load":[355.22802734375,426.20263671875],"cores":14,"loaded":true,"argv":["node","/private/tmp/claude-501/s/513536523511/scratchpad/rv1/race.mjs","big","6"],"exitCode":0,"timedOut":false,"revision":"820a9c483c7e8534e92882fba3c25007c6fe7205","dirty":true}

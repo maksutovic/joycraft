@@ -1,0 +1,23 @@
+
+> joycraft@2.0.0 test /Users/compiler/Developer/Joycraft/projects/joycraft-panel
+> vitest tests/runtime-answer-wake.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/projects/joycraft-panel[39m
+
+ [32m✓[39m tests/runtime-answer-wake.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 26347[2mms[22m[39m
+   [33m[2m✓[22m[39m open and answer[2m > [22m[AC:open-answer] lists each brief with open questions, and names a broken one without hiding the rest [33m 2395[2mms[22m[39m
+   [33m[2m✓[22m[39m open and answer[2m > [22m[AC:open-answer] saves one answer at once and prints what is still open [33m 5302[2mms[22m[39m
+   [33m[2m✓[22m[39m serve --wait[2m > [22m[AC:serve-wait] ends after the last open answer, not before, and prints IDs without the answers [33m 7133[2mms[22m[39m
+   [33m[2m✓[22m[39m serve --wait[2m > [22m[AC:serve-wait] an answer that reaches the brief another way also ends it [33m 1377[2mms[22m[39m
+   [33m[2m✓[22m[39m serve --wait[2m > [22m[AC:serve-wait] a question that was dropped is not called answered [33m 599[2mms[22m[39m
+   [33m[2m✓[22m[39m serve --wait[2m > [22m[AC:serve-wait] a brief that was moved away ends the wait with the reason [33m 5554[2mms[22m[39m
+   [33m[2m✓[22m[39m serve --wait[2m > [22m[AC:serve-wait] a reply that the page reads slowly is not cut [33m 3165[2mms[22m[39m
+   [33m[2m✓[22m[39m serve --wait[2m > [22m[AC:serve-wait] with nothing to ask it ends at once; a headless run still writes the file [33m 799[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m   Start at [22m 17:49:52
+[2m   Duration [22m 27.60s[2m (transform 445ms, setup 0ms, collect 201ms, tests 26.35s, environment 0ms, prepare 340ms)[22m
+
+joycraft-evidence: {"wallMs":36468,"load":[206.92041015625,271.1357421875],"cores":14,"loaded":true,"argv":["pnpm","test","tests/runtime-answer-wake.test.ts"],"exitCode":0,"timedOut":false,"revision":"238b258f9dfbaef51ba17394901e6334508a05f8","dirty":true}

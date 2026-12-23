@@ -253,3 +253,56 @@ The path is relative to the project root. A host that shows the page itself
 passes `--force-serve`. Always pass it when your environment may look headless
 to `serve`, for example when you start the agent with `CI` or `CODEX_CI` set:
 without it, you get a file and no server.
+
+With `--wait`, the process ends with exit code 0 when no question on the page is
+open. With `--json`, the last line is then:
+
+```json
+{"brief":"docs/features/collection-cards/brief.md","answered":["presentation"]}
+```
+
+`answered` holds decision IDs, never answers: read the brief.
+
+### Open questions and answers
+
+For a host that asks the person on its own screen.
+`node .joycraft/runtime/artifacts/cli.mjs open` prints every feature brief with
+open questions; `--brief <brief>` prints one:
+
+```json
+{
+  "briefs": [{ "brief": "docs/features/collection-cards/brief.md", "revision": "…", "questions": [{ "id": "presentation", "status": "open", "question": "…", "answer": null, "options": [{ "value": "rows", "label": "Compact rows" }], "affected": [] }] }],
+  "problems": [{ "brief": "docs/features/fix-login/brief.md", "problem": "…" }]
+}
+```
+
+`node .joycraft/runtime/artifacts/cli.mjs answer --brief <brief>` reads the
+person's answers on stdin and saves them:
+
+```json
+{ "revision": "…", "answers": [{ "id": "presentation", "answer": "rows", "note": "Their exact words." }] }
+```
+
+It prints `saved` (the IDs), the new `revision` and the `questions` still open.
+It exits 1 and saves nothing when the brief changed after `revision`: read it
+again. The answer `custom` needs a note. To replace a saved answer, mark it
+`"change": true` and pass `--change`, only after the person changed it on
+your screen.
+
+### The context map
+
+`node .joycraft/runtime/map-view.mjs` prints the Context Map of `AGENTS.md` for a
+screen that shows it. It only reads:
+
+```json
+{
+  "entry": { "path": "AGENTS.md", "title": "Shop", "words": 640, "changed": "2026-12-01", "findings": [], "hasMap": true },
+  "pages": [{ "path": "docs/context/billing.md", "when": "Changing prices", "title": "Billing", "words": 300, "findings": [{ "check": "broken-link", "detail": "…", "line": 4, "fix": "…" }] }],
+  "others": []
+}
+```
+
+A row can have a `group` (the bold line or heading above its table). A page can
+be `missing` or a `folder`. `others` holds findings for files that no row names.
+`--page <path>` prints `{ "path", "text" }` for `AGENTS.md` or a mapped page, and
+refuses each other file.

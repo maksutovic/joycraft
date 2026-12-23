@@ -80,6 +80,12 @@ cleanup:
 #     contestants: 3          # 2 to 8
 #     bracket: single         # single or round-robin
 #     judge: council-then-user  # council-then-user, user or council
+#   saved:                    # councils you start by name, or from the Claude panel
+#     release-panel:
+#       about: Two reviewers look for what breaks in an update
+#       stage: code           # spec, code, ui or build
+#       question: Find what fails for a person who updates.
+#       members: [claude, codex]  # no members = council.members
 #   limits:
 #     maxMembers: 5
 #     timeout: 900            # seconds per member
