@@ -14,8 +14,7 @@ files. It never runs your code: no build, test, lint or install of your project.
   own install manifest.
 - It **writes** skills to `.claude/skills/` or `.agents/skills/`, scripts and
   templates to `.joycraft/`, the folder names to `joycraft.yaml`, and lines to
-  `.gitignore`. If you ask for the prompt hook, it adds one entry to
-  `.claude/settings.json` and `.codex/hooks.json`. Your agent, not the CLI, adds the
+  `.gitignore`. Your agent, not the CLI, adds the
   context map to `AGENTS.md` and `CLAUDE.md`, after your yes.
 - In `AGENTS.md`, the text between Joycraft's two markers is Joycraft's. An update
   rewrites it after a backup, and names each line of yours that it removes there. It
@@ -55,9 +54,6 @@ agent's own permission model.
 - **The gate hook.** On Claude Code you can turn on one Stop hook that stops
   the agent while a spec is marked done with no accepted review. A spec that waits for
   review, or for a person's answer, does not stop it.
-- **The prompt hook.** It is off by default. On Claude Code and Codex you can turn on a
-  local script that reads each prompt and adds one line for the agent when the prompt names a sensitive area. It blocks
-  nothing, sends nothing and writes nothing. To turn it off, delete the `route-hint.mjs` entry.
 - **Git authority is yours.** The agent pushes only where your project permits
   it, and Joycraft never merges for you.
 - **Permission modes.** You do not need `--dangerously-skip-permissions` to run

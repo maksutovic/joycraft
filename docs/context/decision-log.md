@@ -1,6 +1,6 @@
 ---
 type: log
-last_updated: 2026-11-29
+last_updated: 2026-12-27
 last_updated_by: Maximilian Maksutovic
 ---
 
@@ -161,6 +161,9 @@ last_updated_by: Maximilian Maksutovic
 | 2026-12-22 | The prompt hook is off by default and added with `--prompt-hook` (`prompt-hook` = `opt-in`; changes the default of 2026-12-21) | Opus 5.6 routed 12 of 12 risky requests with and without it; its word rules gave false alarms in each panel round | Remove it; keep it on | A host or model misses the written list |
 | 2026-12-22 | A security or data-loss finding is fixed with a spec, whatever its origin, and cannot be deferred; the user is asked only when no fix is safe (`security-findings` = `ask`, with the owner's note that the agent should fix it) | A queue could put such a finding off, and one line in the final message was the only notice | Ask about each one; print and close | The extra specs cost more than the problems they fix |
 | 2026-12-22 | `joycraft rollback` is removed: moving from 0.7 is one way. `update --recover` still undoes a move that stopped partway | Nobody asked to go back to 0.7, and the command caused most blockers of three panel rounds | Harden it | |
+| 2026-12-27 | The prompt hook is removed, with `--prompt-hook`; an update takes its entry out of the settings files (replaces both rows above on it) | No trial showed a gain, and it gave false alarms in real sessions | Keep it as an option | A host or model misses the written list |
+| 2026-12-27 | Joycraft gets handover rules, not a testing mode: start the work the user's way, try their examples, say what it cannot do, ask before the approach changes; a close in a worktree notes that the main folder has the old version | A user's first hand tests ran the old version and met limits the agent knew. Two councils rejected a mode as too heavy | A testing phase with its own page and list | In the next ten handovers, the user's first report is still as often something the agent should have known: take the rules out |
+| 2026-12-27 | In a UI tournament the user picks before they see the council's ranking | A ranking seen first decides the pick | Show it beside each version | |
 | 2026-12-22 | One command, `standing.mjs`, checks the product in CI, before a deploy and, on a yes, at push; Joycraft writes no CI file or hook itself. It changes the 1.4.0 choice of no CI check (`when-red` = `custom`: nothing blocks a project without users, `standing.stage: building`; a released one is stopped) | In a field project the slow screens came from work that went around the flow, so no gate at session end could see them | Stop only the deploy; protect main in every project; one paragraph of advice | Agents set it up badly in real projects, or it is red on ordinary days |
 | 2026-12-22 | A promise that cannot run or runs out of time is broken, not skipped; one the user accepts for now needs a date (`Known problem until <date>`) | A skipped check looks like a passed one | Keep it a note | |
 | 2026-12-22 | The standing check shows the changed lines of a changed test file and no longer runs its earlier version | In a real app the earlier run doubled a check of 107 to 296 seconds, blamed a legitimate new screen, and named nothing when a raised limit did not bite yet | Stop the push; keep the second run | |

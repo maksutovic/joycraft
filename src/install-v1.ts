@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { claimFile, inside, matches, pruneFolders, readBytes, readText, removeTemps, writeFile, type Locked } from './files.js';
 import { GUARD_FILES, detectGuard, guardLocked, withoutGuard, type GuardAnswer, type LegacyGuard } from './legacy-guard.js';
 import { cliName, filesForHosts, HOST_LABELS, HOSTS, isBeta, packageVersion, payloadRoot, readPin, sha256, type Host } from './payload.js';
-import { planRouteHooks, ROUTE_HOOK_PATHS, ROUTE_HOOK_SCRIPT, ROUTE_HOOK_TARGETS, withoutRouteHook, withRouteHook, type EmptyContainer, type HookPlan } from './route-hook.js';
+import { planRouteHooks, ROUTE_HOOK_PATHS, withoutRouteHook, type EmptyContainer, type HookPlan } from './route-hook.js';
 import { quoted, runtimeCommand } from './layout.js';
 import { IGNORE_LINES, saveCopy, undoEdit, USER_FILES, type UserEdit } from './user-files.js';
 
@@ -26,9 +26,7 @@ export interface InstalledManifest {
   files: { path: string; sha256: string }[];
   /** The owner chose to keep the 0.7 shell guard; update does not ask again. */
   legacyGuard?: 'kept';
-  /** Settings files where Joycraft added its prompt hook. A hook the user took out stays out. */
-  routeHooks?: string[];
-  /** Empty hook containers that were in those files before; removing the hook leaves them. */
+  /** Only in a 2.0 candidate's record: empty hook containers its prompt hook went into; removing the hook leaves them. */
   emptyHooks?: Record<string, EmptyContainer>;
   /** Only while a beta is installed: the stable version before it (null for none), and each beta with its date. */
   beta?: BetaRecord;
@@ -70,17 +68,15 @@ export interface Plan {
   guardAnswer?: GuardAnswer;
   /** Recorded hosts the chosen hosts leave out: their Joycraft files go. */
   removedHosts: Host[];
-  /** Joycraft's prompt hook in each host's project settings: added, removed or left as it is. */
+  /** The settings files that lose the prompt hook of an earlier 2.0 candidate. */
   hooks: HookPlan;
-  /** The run asked for the optional prompt hook. */
-  promptHook: boolean;
   /** Names the read-only folder (paths.readOnly) that holds a path. The install writes nothing there. */
   locked: Locked;
 }
 
 const RUNTIME = '.joycraft/runtime/';
-/** Every Joycraft command loads files of its runtime folder; only the prompt hook's script is optional. */
-const required = (path: string): boolean => path.startsWith(RUNTIME) && path !== ROUTE_HOOK_SCRIPT;
+/** Every Joycraft command loads files of its runtime folder. */
+const required = (path: string): boolean => path.startsWith(RUNTIME);
 const some = (paths: readonly string[]): string => `${paths.slice(0, 5).join(', ')}${paths.length > 5 ? ` and ${paths.length - 5} more` : ''}`;
 
 export interface PlanStop { status: 'read-only' | 'conflict' | 'legacy-guard'; message: string }
@@ -151,7 +147,7 @@ export function staleRecord(root: string, version: string, hosts: readonly Host[
  * the last install, back up an edited Joycraft file before replacing it, and
  * never replace a file Joycraft did not install (a conflict).
  */
-export function planInstall(dir: string, hosts: readonly Host[], { locked = (() => null) as Locked, promptHook = false } = {}): Plan {
+export function planInstall(dir: string, hosts: readonly Host[], { locked = (() => null) as Locked } = {}): Plan {
   const root = resolve(dir);
   if (!hosts.length) throw new Error('Choose at least one host');
   // The journal and the backups are written first, so a linked folder there is refused in the plan.
@@ -179,11 +175,7 @@ export function planInstall(dir: string, hosts: readonly Host[], { locked = (() 
   const ignore = readBytes(root, '.gitignore')?.toString('utf8') ?? '';
   const present = new Set(ignore.split('\n').map((line) => line.trim()));
   const removedHosts = (installed?.hosts ?? []).filter((host) => (HOSTS as readonly string[]).includes(host) && !hosts.includes(host));
-  const hooks = planRouteHooks((path) => readText(root, path), hosts, removedHosts, {
-    wanted: promptHook,
-    foreign: (host) => [ROUTE_HOOK_SCRIPT, `${host === 'claude' ? '.claude' : '.agents'}/skills/joycraft-entry/SKILL.md`]
-      .find((path) => actions.some((action) => action.kind === 'conflict' && action.path === path)) ?? null, readOnly: ROUTE_HOOK_PATHS.filter((path) => locked(path)), previousEmpty: installed?.emptyHooks,
-  });
+  const hooks = planRouteHooks((path) => readText(root, path), ROUTE_HOOK_PATHS.filter((path) => locked(path)), installed?.emptyHooks);
   return {
     root, hosts: [...hosts],
     from: installed ? { tag: installed.tag, sourceRevision: installed.sourceRevision } : null,
@@ -191,7 +183,7 @@ export function planInstall(dir: string, hosts: readonly Host[], { locked = (() 
     actions, unchanged,
     gitignore: IGNORE_LINES.filter((line) => !present.has(line) && !present.has(`/${line}`)),
     guard: installed?.legacyGuard === 'kept' ? null : detectGuard(root),
-    removedHosts, hooks, promptHook, locked,
+    removedHosts, hooks, locked,
   };
 }
 
@@ -207,9 +199,7 @@ export function formatPlan(plan: Plan): string {
   lines.push(...oldFileLines(plan).map((line) => `  ${line}`));
   if (plan.gitignore.length) lines.push(`  .gitignore gains: ${plan.gitignore.join(' ')}`);
   if (plan.guard) lines.push(`  old 0.7 shell guard (.claude/hooks/joycraft/): you choose remove or keep`);
-  for (const change of plan.hooks.changes) lines.push(change.kind === 'add'
-    ? `  ${change.path} gains Joycraft's prompt hook: it names joycraft-entry when a request touches auth, payments, deployment, data or an external API`
-    : `  ${change.path} loses Joycraft's prompt hook`);
+  for (const change of plan.hooks.changes) lines.push(`  ${change.path} loses Joycraft's prompt hook, which this version does not have (backed up)`);
   for (const item of plan.hooks.skipped) lines.push(`  ${item.path}: ${item.reason}`);
   for (const host of plan.removedHosts) lines.push(`  removes ${HOST_LABELS[host]} (${host}): --harness leaves it out, so its Joycraft files go`);
   return lines.join('\n');
@@ -245,8 +235,7 @@ function userWrites(plan: Plan, files: readonly UserWrite[]): (UserWrite | { pat
   if (plan.guardAnswer === 'remove' && plan.guard?.settingsEntries) settings.set(GUARD_SETTINGS, withoutGuard(current(GUARD_SETTINGS)!));
   for (const change of plan.hooks.changes) {
     const text = current(change.path);
-    if (change.kind === 'add') settings.set(change.path, withRouteHook(text, ROUTE_HOOK_TARGETS[change.host]!.command, change.path));
-    else if (text !== null) settings.set(change.path, withoutRouteHook(text, change.path, change.keep));
+    if (text !== null) settings.set(change.path, withoutRouteHook(text, change.path, change.keep));
   }
   const out: ReturnType<typeof userWrites> = [...settings].map(([path, text]) => ({ path, text: text!, from: from.get(path)! }));
   if (plan.gitignore.length) {
@@ -279,7 +268,7 @@ export function applyInstall(plan: Plan, { backupName = `update-${stamp()}`, fil
   let start: ReturnType<typeof openJournal>;
   try {
     // Another run may have finished since the plan was made.
-    if (!samePlan(planInstall(root, plan.hosts, { locked: plan.locked, promptHook: plan.promptHook }), plan)) throw new Error(CHANGED);
+    if (!samePlan(planInstall(root, plan.hosts, { locked: plan.locked }), plan)) throw new Error(CHANGED);
     start = openJournal(plan, backupName, files);
   } catch (error) { rmSync(join(root, JOURNAL_PATH), { force: true }); pruneFolders(root, JOURNAL_PATH); throw error; }
   const { backup, saved, writes, byPath, removeGuard, previousManifest } = start;
@@ -352,8 +341,6 @@ function writePlan(plan: Plan, writes: ReturnType<typeof userWrites>, byPath: Ma
     schemaVersion: 1, joycraft: plan.to.joycraft, tag: pin.tag, sourceRevision: pin.commit,
     harness: plan.hosts.includes('claude') ? 'claude' : plan.hosts[0], hosts: plan.hosts, files,
     ...(plan.guardAnswer === 'keep' || (!plan.guard && previousManifest?.legacyGuard === 'kept') ? { legacyGuard: 'kept' as const } : {}),
-    ...(plan.hooks.paths.length ? { routeHooks: plan.hooks.paths } : {}),
-    ...(plan.hooks.empty ? { emptyHooks: plan.hooks.empty } : {}),
     ...(beta ? { beta } : {}),
   };
   writeFile(root, MANIFEST_PATH, `${JSON.stringify(manifest, null, 2)}\n`);

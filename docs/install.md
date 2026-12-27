@@ -30,8 +30,8 @@ asks for the same consent.
 | Codex, Pi, Oh My Pi, GitHub Copilot CLI, OpenCode | `.agents/skills/joycraft-*` | Trust the folder when the host asks |
 | All | The runtime in `.joycraft/` and `.joycraft/installation.json` | Commit them with your project |
 
-Joycraft changes no agent settings by default. You can ask for two hooks later: see
-[Optional hooks](../README.md#optional-hooks).
+Joycraft changes no agent settings by default. You can ask for one hook later: see
+[The optional gate hook](../README.md#the-optional-gate-hook).
 
 **If your linter or formatter runs on the whole project** (`eslint .`,
 `prettier --check .`, a format step in a commit hook), add `.joycraft/`,
@@ -107,7 +107,6 @@ Your agent runs these. They are here for reference and for CI:
 | `npx joycraft@latest update . --yes` | Update; backs up files you edited first. A new major version prints its plan and stops |
 | `npx joycraft@<version> update . --yes --major` | Update to a new major version, after you agreed to its plan |
 | `npx joycraft@latest update . --recover` | Put files back after an interrupted update |
-| `npx joycraft@latest update . --prompt-hook --yes` | Turn on the optional prompt hook (Claude Code and Codex) |
 | `npx joycraft@latest doctor .` | Check the install |
 | `npx joycraft@beta update . --plan` | Show what the beta changes; run it with `--yes` (and `--major` when it asks) to install the beta |
 | `npx joycraft@beta beta status` | List the beta projects on this computer: version, problem notes, newer beta |

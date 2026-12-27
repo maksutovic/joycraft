@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { archiveFeature, archivedPaths } from './archive.mjs';
 import { promiseChecks, tidyVerify } from './cleanup.mjs';
 import { configFile, legacyPaths, readConfig, readOnlyChange, readOnlyRefusal, workPaths } from './config.mjs';
-import { readLease, release, shellQuote, stillBroken } from './coordinator.mjs';
+import { oldVersionNote, readLease, release, shellQuote, stillBroken } from './coordinator.mjs';
 import { visibleReports } from './completion.mjs';
 import { templateArgv } from './dispatch-start.mjs';
 import { commandSpawn, evidenceEnv } from './evidence.mjs';
@@ -436,7 +436,7 @@ export function close(argv) {
 
   logRow(root, { event: 'closed', slug: options.slug, briefCreated: created, closedAt: new Date().toISOString(), lines: lines.length, checked, notChecked: notChecked.length, notCheckedLines: notChecked,
     look, tests: found.tests.tests, testFiles: found.tests.files, testNotRunLines: testNotRun, testFailedLines: testFailed, refused: refusedRuns(root, options.slug), accepted: options.accept, commit: hash, firstCommit: git && !born });
-  out.push(...endOfWork(root, options.slug));
+  out.push(...oldVersionNote(root), ...endOfWork(root, options.slug));
   return out.join('\n');
 }
 
@@ -674,7 +674,7 @@ export function closeFeature(argv) {
     const missing = uncommittedArchive(root, archived.destination);
     if (missing.length) throw new Error(`commit ${hash ?? 'HEAD'} does not hold the archive as it is on disk: ${missing.slice(0, 10).join(', ')}${missing.length > 10 ? ` and ${missing.length - 10} more` : ''}. Commit them in a new commit before anyone pulls`);
   }); } catch (error) { throw new Error([error.message, ...notes].join('\n')); }
-  notes.push(...(archived.scratch ?? []));
+  notes.push(...oldVersionNote(root), ...(archived.scratch ?? []));
   notes.push(...stillBroken(root, queue.feature, 'Git'));
   for (const file of namedTests) notes.push(`Note: ${file.path}:${file.line} names ${folder}; if the test reads the folder, change the path to ${archived.destination}/feature, run it, and commit.`);
   if (archived.afterArchive && !archived.afterArchive.ok) notes.push(`Note: the after-archive hook failed (exit ${archived.afterArchive.exitCode}): ${archived.afterArchive.command}`);

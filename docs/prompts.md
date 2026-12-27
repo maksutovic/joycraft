@@ -192,17 +192,6 @@ what it names. Change nothing yet. For each spec it names, tell me what you reco
 Do not commit, publish, or ask me for API keys.
 ```
 
-## Turn on the prompt hook
-
-Optional, for Claude Code and Codex. [What it does](../README.md#optional-hooks).
-
-```text
-Run `npx joycraft@latest update . --prompt-hook --yes`. Tell me which settings file changed.
-If I use Codex, remind me to open /hooks once and trust the hook. My teammates need Node.js
-on their PATH if we commit that file.
-Do not commit, publish, or ask me for API keys.
-```
-
 ## Turn on the gates
 
 With the gates on, Claude Code runs Joycraft's gate check each time the agent tries

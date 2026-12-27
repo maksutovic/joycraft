@@ -7,6 +7,7 @@ import { applyInstall, checkWiring, formatWiring, planInstall, planManagedBlock,
 import { planPaths, type PathsPlan } from '../src/layout.js';
 // @ts-expect-error -- plain JavaScript runtime module
 import { managedBlock } from '../payload/.joycraft/runtime/wiring.mjs';
+import { ROUTE_HOOK_COMMANDS } from '../src/route-hook.js';
 
 // Runs after each file that an in-process install writes, as another program could.
 const onWrite = vi.hoisted(() => ({ run: null as ((path: string) => void) | null }));
@@ -298,17 +299,17 @@ describe('sl3-02: update refreshes the managed block', () => {
 });
 
 describe('Joycraft 2.0 entry handoff', () => {
-  it('[AC:native] installs seven short context-first instructions: the session update check, the live-change yes, and no automatic small-job commands', () => {
+  it('[AC:native] installs eight short context-first instructions: the session update check, the live-change yes, and no automatic small-job commands', () => {
     const dir = project();
     expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
     const text = execFileSync(process.execPath, [join(dir, '.joycraft/runtime/entry-check.mjs'), 'block'], { encoding: 'utf8' });
     expect(text.trim().split(/\s+/).length).toBeLessThanOrEqual(210);
-    expect(text.match(/^- /gm)).toHaveLength(7);
+    expect(text.match(/^- /gm)).toHaveLength(8);
     expect(text).toContain("- Get the user's yes before changing a live database, deploy or external API you did not create, unless project rules differ.\n<!-- /joycraft:managed -->");
     expect(text).toContain('First action in each session: run `node .joycraft/runtime/update-check.mjs check`');
     expect(text).toContain('Do directly: work that fits one session.');
     expect(text).toContain('Keep read-only work read-only');
-    expect(text).toContain('Never infer authorization from routing');
+    expect(text).toContain('Routing is not permission.');
     expect(text).not.toMatch(/close\.mjs|Path: small job|brief\.md/);
     expect(bytes(dir, '.joycraft/templates/recorded-job.md')).toContain('close.mjs');
   });
@@ -595,11 +596,11 @@ describe('a save while the update runs', () => {
     ['.claude/settings.json', '{ "model": "saved-now" }\n'],
     ['.gitignore', 'saved-now/\n'],
   ])('[AC:r6-save] %s keeps a save made between the plan and the write', async (path, mine) => {
-    const dir = project({ 'AGENTS.md': `${ABOVE}${BLOCK_194}${BELOW}`, 'joycraft.yaml': '# mine\n', '.claude/settings.json': '{ "model": "old" }\n', '.gitignore': 'old/\n' });
+    const dir = project({ 'AGENTS.md': `${ABOVE}${BLOCK_194}${BELOW}`, 'joycraft.yaml': '# mine\n', '.claude/settings.json': `${JSON.stringify({ hooks: { UserPromptSubmit: [{ hooks: [{ type: 'command', command: ROUTE_HOOK_COMMANDS['.claude/settings.json'] }] }] } })}\n`, '.gitignore': 'old/\n' });
     const block = await planManagedBlock(dir);
     const paths = await planPaths(dir) as PathsPlan;
     const files = [block.write!, { path: 'joycraft.yaml' as const, text: paths.text, from: paths.from }];
-    const plan = planInstall(dir, ['claude'], { promptHook: true });
+    const plan = planInstall(dir, ['claude']);
     // During the payload writes.
     onWrite.run = (written) => { if (written === '.joycraft/runtime/gate.mjs') writeFileSync(join(dir, path), mine); };
     try { expect(() => applyInstall(plan, { files })).toThrow(`${path} was saved while Joycraft was working, so Joycraft did not write it: your version is still there. Joycraft stopped partway. To put the files back, run:`); }

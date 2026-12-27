@@ -7,7 +7,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 // drift-tidy spec 5: the managed block tells agents which docs to trust.
 const repo = join(__dirname, '..');
 const entryCheck = join(repo, 'payload', '.joycraft', 'runtime', 'entry-check.mjs');
-const sentence = 'Search the mapped pages first. A doc that no map row reaches is working material, not current truth.';
+const sentence = 'Search mapped pages first. Unmapped docs are not current truth.';
+const oldSentence = 'Search the mapped pages first. A doc that no map row reaches is working material, not current truth.';
 const git = (cwd: string, ...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const put = (file: string, body: string) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, body); };
 const run = (...args: string[]) => spawnSync(process.execPath, [entryCheck, ...args], { encoding: 'utf8' });
@@ -25,7 +26,7 @@ const oldBlock = [
 // The five-line block that 1.9.x generated, before the Work line (sl1-01).
 const fiveLineBlock = [
   ...oldBlock.split('\n').slice(0, -1),
-  `- ${sentence}`,
+  `- ${oldSentence}`,
   '<!-- /joycraft:managed -->',
 ].join('\n');
 

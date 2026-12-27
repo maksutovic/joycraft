@@ -64,7 +64,7 @@ src/
   payload.ts          # the payload, its PIN and the host mapping
   legacy-07.ts        # detect and migrate a 0.7 install
   legacy-guard.ts     # the old 0.7 shell guard: remove or keep
-  route-hook.ts       # the optional prompt hook
+  route-hook.ts       # takes out the prompt hook of a 2.0 candidate
   data/install-inventory.json  # hashes of every file a published 0.7 release wrote
 
 payload/              # the skills, runtime and references that ship (source)

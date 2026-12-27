@@ -945,11 +945,14 @@ export function collect({ root = process.cwd(), id }) {
   writeFileSync(path.join(runDir, 'council-report.md'), reportMarkdown(combined));
   // The temporary packet is no longer needed once every member answered.
   if (complete && path.basename(run.tmp).startsWith('joycraft-council-')) rmSync(run.tmp, { recursive: true, force: true });
+  // A ranking seen before the pick decides it: the user's own eye goes first.
+  const userPicks = run.stage === 'ui' && !combined.winner;
   const again = run.members.filter((member, index) => member.runAs === 'cli' && members[index].status !== 'ok').map(member => `node .joycraft/runtime/council.mjs run --run ${run.id} --only ${member.name}`);
   return { headline: combined.headline, report: path.posix.join(runsFolder, run.id, 'council-report.md'), json: path.posix.join(runsFolder, run.id, 'council-report.json'),
     ...(combined.councilVerdict ? { councilVerdict: combined.councilVerdict, consensus: combined.consensus } : {}),
-    ...(combined.ranking ? { ranking: combined.ranking.map(item => item.contestant), winner: combined.winner } : {}), missing,
-    ...(complete ? {} : { next: [`Tell the user who did not answer and why, and ask: try again, or go on with ${ok.length} of ${members.length}?`, ...again] }) };
+    ...(combined.ranking ? { ...(combined.winner ? { ranking: combined.ranking.map(item => item.contestant) } : {}), winner: combined.winner } : {}), missing,
+    ...(complete && !userPicks ? {} : { next: [...(complete ? [] : [`Tell the user who did not answer and why, and ask: try again, or go on with ${ok.length} of ${members.length}?`, ...again]),
+      ...(userPicks ? ['The user picks first. Show the versions with tournament-view, and name no place, score or favorite, and recommend none. After the pick, show the report.'] : [])] }) };
 }
 
 /** The result in one or two sentences, with every missing or replaced member beside it. */
@@ -984,7 +987,10 @@ function reportMarkdown(combined) {
 
 // ---------- tournament page ----------
 
-/** View data for the decision engine: the contestants' renders side by side, with the council's ranking. */
+/**
+ * View data for the decision engine: the contestants' renders side by side. The council's
+ * ranking shows only when the council picked or the user has answered the decision.
+ */
 export function tournamentView({ root = process.cwd(), id, brief, decision, out, recordWinner = false }) {
   const run = loadRun(root, id);
   requireValue(run.stage === 'ui', `Run ${id} is a ${run.stage} run; tournament-view needs the ui run`);
@@ -993,7 +999,9 @@ export function tournamentView({ root = process.cwd(), id, brief, decision, out,
   const briefText = readFileSync(path.join(root, relativePath(brief)), 'utf8');
   const parsedBrief = readBrief(briefText);
   const known = parsedBrief.decisions.find(item => item.id === decision);
-  const place = Object.fromEntries((report.ranking ?? []).map(item => [item.contestant, item]));
+  const ranked = report.ranking?.length > 0;
+  const shown = report.winner || known?.status === 'clarified' ? report.ranking ?? [] : [];
+  const place = Object.fromEntries(shown.map(item => [item.contestant, item]));
   const images = [];
   for (const contestant of run.contestants ?? []) {
     const renders = statSync(path.join(root, contestant.path)).isDirectory()
@@ -1006,14 +1014,15 @@ export function tournamentView({ root = process.cwd(), id, brief, decision, out,
   }
   const comparisons = [];
   for (let i = 0; i < images.length; i += 4) comparisons.push({ title: images.length > 4 ? `Contestants ${i + 1}–${Math.min(i + 4, images.length)}` : 'Contestants', ...(known ? { decisionId: decision } : {}), images: images.slice(i, i + 4) });
-  const ranking = (report.ranking ?? []).map(item => `${item.place}. ${item.contestant}`).join(', ');
+  const ranking = shown.map(item => `${item.place}. ${item.contestant}`).join(', ');
   const view = { schemaVersion: 1, title: `Tournament: ${decision}`,
-    summary: ranking ? `Council ranking (${report.bracket}): ${ranking}.${report.complete ? '' : ` ${report.headline}`}${report.winner ? ` The council picked ${report.winner}.` : ' You pick the winner.'}` : 'No council ranking: you pick the winner.',
+    summary: ranking ? `Council ranking (${report.bracket}): ${ranking}.${report.complete ? '' : ` ${report.headline}`}${report.winner ? ` The council picked ${report.winner}.` : ''}`
+      : ranked ? `You pick the winner. The council's ranking shows after your pick.${report.complete ? '' : ` ${report.headline}`}` : 'No council ranking: you pick the winner.',
     ...(known ? { decisionIds: [decision] } : {}), comparisons };
   requireWritable(root, relativePath(out), 'Use another --out path. ');
   if (recordWinner) requireWritable(root, relativePath(brief), 'The winner was not recorded. ');
   writeFileSync(path.join(root, relativePath(out)), `${JSON.stringify(view, null, 2)}\n`);
-  const top = report.ranking?.[0]?.contestant;
+  const top = shown[0]?.contestant;
   const suggested = known ? null : { id: decision, status: 'open', answer: null, question: 'Which version do we build?',
     options: (run.contestants ?? []).map(contestant => ({ value: contestant.id, label: `Version ${contestant.id}`, ...(place[contestant.id] ? { description: `Council place ${place[contestant.id].place}` } : {}), ...(contestant.id === top ? { recommended: true } : {}) })),
     affected: [decision] };

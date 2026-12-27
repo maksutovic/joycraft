@@ -260,7 +260,7 @@ table{border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(
     var words = s.words.trim();
     s.started = c.name + ' was sent to the agent. It shows the plan in the chat.'; draw();
     var sent = await tell(['Start the saved council "' + c.name + '" in ' + s.state.root + ': run `node .joycraft/runtime/council.mjs prepare --saved ' + c.name + '` with --host and the files, diff or queue that it needs, show the plan, then follow `next`.',
-      c.stage === 'build' ? 'It is a tournament: when the versions are built, render them, let the council judge and show them side by side (council.md has the steps).' : '',
+      c.stage === 'build' ? 'It is a tournament: when the versions are built, render them, let the council score them, then show them side by side; I pick before I hear the ranking (council.md has the steps).' : '',
       words ? 'Different this time: ' + words : ''].filter(Boolean).join('\n'));
     if (sent) s.words = ''; else s.started = 'This app did not take the message. Tell the agent: "start the council ' + c.name + '".';
     draw();

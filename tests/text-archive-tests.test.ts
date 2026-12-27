@@ -49,7 +49,7 @@ describe('archive tests text (spec 24)', () => {
 
   it('[AC:spec-24-2] the session-end skill fixes the listed tests and commits them with the move', () => {
     const text = paragraph(SKILL, 'docs: archive <slug>');
-    expect(text).toMatch(/After `--apply`, fix the tests the preview listed in `namedFiles` \(see the archive guidance\), then commit the move and those edits in their own commit, `docs: archive <slug>`\./);
+    expect(text).toMatch(/After `--apply`, fix the tests the preview listed in `namedFiles` \(see the archive guidance\), then commit the move, the docs it relinked and those edits in their own commit, `docs: archive <slug>`\./);
     expect(text).not.toMatch(/--rewrite/);
   });
 

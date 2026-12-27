@@ -42,8 +42,7 @@ Change it only when the user asks, and keep their comments and order. Map plain 
    again. Tell the user the settings now in effect.
 
 To answer "what are my Joycraft settings?", run `config.mjs` and say what differs
-from the defaults. Prompt hook on (Claude Code, Codex): show, then run
-`npx joycraft@latest update . --prompt-hook` (`--plan`, then `--yes`). Off: remove its `route-hint.mjs` entry.
+from the defaults.
 
 ## A wiki the user keeps
 
@@ -58,7 +57,7 @@ On "uninstall Joycraft" or "remove Joycraft":
 1. Read `.joycraft/installation.json`. Its `files` list holds each installed path
    and the `sha256` it had at install.
 2. Show the user what goes: the listed files, edited ones marked, Joycraft's Stop hook in `.claude/settings.json`
-   when the gates are on, the `route-hint.mjs` entry, and `.joycraft/`
+   when the gates are on, and `.joycraft/`
    itself. Say what stays: `AGENTS.md`,
    `CLAUDE.md`, `docs/`, `joycraft/` and `joycraft.yaml` are theirs.
 3. Offer to remove the Joycraft lines from `AGENTS.md` and `CLAUDE.md` (the managed
@@ -66,4 +65,4 @@ On "uninstall Joycraft" or "remove Joycraft":
    separately.
 4. Stop if `git worktree list` names a tree inside `.joycraft/`: it can hold unsaved
    work. On the user's yes, first run `node .joycraft/runtime/gate.mjs hook --off`. It
-   removes Joycraft's Stop hook. Remove the `route-hint.mjs` entry. Then delete the files, then `.joycraft/`. Do not commit.
+   removes Joycraft's Stop hook. Then delete the files, then `.joycraft/`. Do not commit.

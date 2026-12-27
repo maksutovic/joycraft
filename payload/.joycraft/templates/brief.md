@@ -19,12 +19,18 @@ with the user's corrections in their words. Remove the example decision when no 
 
 ## Goals
 
+- Open each goal with what the person can do or decide once it works. Mark
+  your own guess `Assumed:`.
 - Give each requested outcome a stable heading below and one group of **Done
   when** lines for each goal: inputs or states with expected results. For
   a rule over open-ended input, also name the check set, which error costs more,
   and the pass threshold.
 - Make the first **Done when** line the one answer that the screen or output
   shows, and that each repeated item in it shows, when its inputs disagree.
+
+## The user's examples
+
+Copy each real case they gave, word for word. Make these work before any optional extra.
 
 ## Agent work and pending choices
 

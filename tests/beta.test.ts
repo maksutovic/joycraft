@@ -9,6 +9,7 @@ import { formatLeave, newer, newestFor, planLeave, withoutNewSettings } from '..
 import { betaRecord, type InstalledManifest } from '../src/install-v1.js';
 import { filesForHosts } from '../src/payload.js';
 import { tempDir } from './helpers/temp-dir.js';
+import { ROUTE_HOOK_COMMANDS } from '../src/route-hook.js';
 
 // A beta is a prerelease of this package: these tests run real copies of the package
 // with a beta or an older version in package.json. No test reads npm.
@@ -97,8 +98,9 @@ describe.skipIf(process.platform === 'win32')('a beta from install to going back
     ok('1.99.0', 'init', '.', '--harness', 'claude,codex', '--yes');
     writeFileSync(join(app, 'joycraft.yaml'), 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n');
     const stable = tree(app);
-    ok('2.0.0-beta.1', 'update', '.', '--yes', '--major', '--prompt-hook');
-    expect(readFileSync(join(app, '.claude/settings.json'), 'utf8')).toContain('route-hint.mjs');
+    ok('2.0.0-beta.1', 'update', '.', '--yes', '--major');
+    // An earlier beta's prompt hook goes too.
+    writeFileSync(join(app, '.claude/settings.json'), `{\n  "model": "opus",\n  "hooks": ${JSON.stringify({ UserPromptSubmit: [{ hooks: [{ type: 'command', command: ROUTE_HOOK_COMMANDS['.claude/settings.json'], timeout: 5 }] }] })}\n}\n`);
     writeFileSync(join(app, 'joycraft.yaml'), `${readFileSync(join(app, 'joycraft.yaml'), 'utf8')}  readOnly: [Wiki]\nstanding:\n  stage: building\n`);
     const beta = tree(app);
     const plan = ok('2.0.0-beta.1', 'beta', 'leave', '.', '--plan');
@@ -113,9 +115,6 @@ describe.skipIf(process.platform === 'win32')('a beta from install to going back
     ok('2.0.0-beta.1', 'beta', 'leave', '.', '--yes');
     expect(manifest().joycraft).toBe('1.99.0');
     const back = tree(app);
-    // The real 1.x writes no hook records; this 1.99.0 is 2.0 code and saw the hook.
-    const { emptyHooks: _, routeHooks: __, ...record } = manifest() as InstalledManifest & { emptyHooks?: unknown; routeHooks?: unknown };
-    back['.joycraft/installation.json'] = `${JSON.stringify(record, null, 2)}\n`;
     for (const path of new Set([...Object.keys(stable), ...Object.keys(back)])) expect(back[path], path).toBe(stable[path]);
     expect(existsSync(join(app, '.claude/skills/joycraft-beta'))).toBe(false);
     // The settings that were taken out are in the backup.
@@ -126,7 +125,7 @@ describe.skipIf(process.platform === 'win32')('a beta from install to going back
   it('when the older version stops, every file is as it was and the project is still on the beta', () => {
     const { app, ok, run, manifest } = setup();
     ok('1.99.0', 'init', '.', '--harness', 'claude,codex', '--yes');
-    ok('2.0.0-beta.1', 'update', '.', '--yes', '--major', '--prompt-hook');
+    ok('2.0.0-beta.1', 'update', '.', '--yes', '--major');
     writeFileSync(join(app, 'joycraft.yaml'), `${readFileSync(join(app, 'joycraft.yaml'), 'utf8')}standing:\n  stage: building\n`);
     const before = tree(app);
     const failed = run('2.0.0-beta.1', ['beta', 'leave', '.', '--yes'], { FAIL_UPDATE: '1' });

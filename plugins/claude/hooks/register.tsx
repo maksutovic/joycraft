@@ -174,7 +174,7 @@ async function startCouncil($: EngineInterface, c: Council, words: string) {
   const place = root && root !== await $.session.root() ? ` in ${root}` : ''
   await $.prompt.submit({ text: [
     `Start the saved council "${c.name}"${place}: run \`node .joycraft/runtime/council.mjs prepare --saved ${c.name} --host claude\` with the files, diff or queue that it needs, show the plan, then follow \`next\`.`,
-    ...(c.stage === 'build' ? ['It is a tournament: when the versions are built, render them, let the council judge and show them side by side (`council.mjs check --stage ui` and council.md have the steps).'] : []),
+    ...(c.stage === 'build' ? ['It is a tournament: when the versions are built, render them, let the council score them, then show them side by side; I pick before I hear the ranking (`council.mjs check --stage ui` and council.md have the steps).'] : []),
     ...(words.trim() ? [`Different this time: ${words.trim()}`] : [])].join('\n') })
 }
 

@@ -51,8 +51,8 @@ ownership planning.
 
 For concurrent edits, define ownership and integration boundaries across worker
 trees. Set `execution: { "parallel": true }` on independent specs only. Omit for
-serial work. Set `tools` on each spec: the CLIs, MCP servers and variables it
-cannot work without, named as in `<paths.context>/preflight.md`; `[]` for none.
+serial work. Set `tools` on each spec: the CLIs, MCP servers, devices,
+data and variables it cannot work without, also ones the project lacks, named as in `<paths.context>/preflight.md`; `[]` for none.
 See [worker isolation](../../../.joycraft/references/worktrees.md).
 
 For a change that crosses an unclear state, data, or responsibility seam, name
@@ -78,7 +78,5 @@ to `joycraft-implement`, which continues authorized work without per-spec approv
 For native execution, hand the raw sources and selected queue/spec to the
 host. Its child bootstraps, then starts its own implementer dispatch with its
 native identity before any edit; the coordinator pre-binds none.
-Worker finish is `in-review`; only independent current evidence through the
-completion helper can make it `done`.
 Dependent waves wait for `done`, including any explicit owner-acceptance limits;
 an implementation merge is not the dependency boundary.

@@ -41,7 +41,7 @@ describe('small-job rules in the opt-in template', () => {
     'Write brief.md in a slug folder under `paths.features` in `joycraft.yaml` (default joycraft/features):',
     "the user's request word for word, then a \"Done when\" list with one group per goal.",
     'Each line: a state or input, its expected result and its check (`test: <file>` or `seen: <render>`).',
-    'Write one line per thing the user asked for, in their words, and one for a missing input.',
+    'Write one line per thing the user asked for, in their words, one per example they gave, and one for a missing input.',
     // spec-2: the answer rules and the look hold only for output a person reads.
     // spec-8: the screen, "there" and the reasons scope come back from the 1.11 wording.
     "The first line gives the screen's or output's one answer, also in each repeated item there, when its inputs disagree.",
@@ -57,11 +57,11 @@ describe('small-job rules in the opt-in template', () => {
     'With no separate agent, read the renders yourself and say it was not independent.',
     // Close: marks, docs, traps, rules, close.mjs, final message.
     'Close: mark each line `test: <file>`, `seen: <render>` or `not checked: <why>`, and add a `Look:` line with the result.',
-    'Update what the change makes stale, here and in the mapped page, with how to run and look at the result.',
-    "Add a trap (it cost you a retry) to the map's troubleshooting page, else make one (traps.md in `paths.context`, default joycraft/context) with a map row.",
+    'Update what the change makes stale, here and in the mapped page, with how to run and see it.',
+    "Add a trap (it cost you a retry) to the map's troubleshooting page, else make one (traps.md in `paths.context`) with a map row.",
     'Put a standing instruction from the user under `## Rules` in their words.',
     'Stage your work, then run `node .joycraft/runtime/close.mjs <slug> -m "<message>"`, which runs the `test:` files, archives the brief and commits.',
-    'Final message, at most 120 words: how to run the result, each guess that changes the answer, then the line the command printed.',
+    'Final message, at most 120 words: how to open it their way, what it cannot do, each guess that changes the answer, then the line the command printed.',
     // Feature: the full loop, and when a small job escalates.
     'Feature: all other work, or when the user asks for the full loop: use the `joycraft-entry` skill.',
     'A small job becomes a feature when a choice has no safe default, meets one of those changes, or fails the same check twice: keep the brief and add specs.',
@@ -86,7 +86,7 @@ describe('small-job rules in the opt-in template', () => {
 
   it('[AC:spec-2-1] [AC:spec-2-3] [AC:spec-8-1] a job that changes no output a person reads skips the answer rules and the look', () => {
     const small = workLines.find(line => line.startsWith('  - Small job:')) ?? '';
-    const skip = 'Skip these rules and the look when no output a person reads changes (a refactor, a flag with no output change): write `Look: not needed: <why>`.';
+    const skip = 'Skip these rules and the look when no output a person reads changes (a refactor): write `Look: not needed: <why>`.';
     expect(small).toContain(skip);
     // The skip comes right after the three answer rules that it names.
     expect(small).toContain('with no gap. ' + skip);

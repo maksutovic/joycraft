@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { projectEnv } from './main.mjs';
+import { oldVersionNote } from './coordinator.mjs';
 import { globToRegExp, readConfig, readOnlyChange, requireWritable } from './config.mjs';
 
 // The wave path is Antigravity's optional fast loop. Every write it makes is
@@ -646,6 +647,7 @@ function handleFinalize(cwd, flags) {
   }
   rmSync(join(cwd, where.state), { force: true });
 
+  const started = oldVersionNote(cwd);
   console.log(JSON.stringify({
     ok: true,
     slug,
@@ -653,6 +655,7 @@ function handleFinalize(cwd, flags) {
     receiptSha256,
     archivedBrief: `${where.archive}/brief.md`,
     ...readOnlyNote(readOnly),
+    ...(started.length ? { oldVersion: started[0] } : {}),
   }, null, 2));
 }
 

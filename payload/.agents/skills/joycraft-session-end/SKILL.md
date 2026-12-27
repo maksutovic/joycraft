@@ -27,14 +27,16 @@ For `recheck`, rerun affected checks or report them unverified.
 When every spec is done, before the close:
 
 1. **Use it.** When a person sees or uses the result, give one fresh agent only
-   the user's goals and the start command. On test data only (else skip, and say
-   so), it does each main journey as that person: own words, two requests at once,
-   a wrong entry, data saved before this change. Reproduce each break. One that
+   the user's goals, every example they gave, word for word (chat, briefs, notes),
+   and the way they will start it. On test data only (else skip, and say so), it
+   tries their examples first, then each main journey as that person: own words,
+   two requests at once, a wrong entry, data saved before this change. Reproduce each break. One that
    stops a goal gets a fix spec, then use it again.
 2. **Every request.** List each thing the user asked for since the feature began
    (chat, briefs, page notes). A missing one in scope gets a reviewed fix spec.
 
-The final message starts with the result, then: each request as done, not done or
+The final message starts with the result, how to open it and what it cannot do
+yet, then: each request as done, not done or
 changed, and why; held specs; each choice you made for them; what nobody tried;
 `Needs you:` each action with its reason and link or exact text, or "nothing"; the
 next step. No IDs, hashes or report paths.
@@ -44,8 +46,7 @@ and act on what it prints. Use the steps below only when it refuses or the queue
 is not finished.
 
 Completion needs an accepted PASS receipt or an owner-acceptance record
-bound to current findings. Commits, command results and implementer claims
-alone never suffice.
+bound to current findings.
 
 Release only leases and locks you own; never force a remote tip.
 
@@ -118,9 +119,8 @@ rewrite acceptance hashes, roll back a queue or re-review done work only to
 move a folder. Unresolved product work and corrupt or missing evidence still block closure.
 
 After `--apply`, fix the tests the preview listed in `namedFiles` (see the
-archive guidance), then commit the move and those edits in their own commit,
-`docs: archive <slug>`. That commit takes every archive edit: the move, the live
-docs it relinked and the path edits in the tests the preview listed.
+archive guidance), then commit the move, the docs it relinked and those edits in
+their own commit, `docs: archive <slug>`.
 
 ## One push
 

@@ -27,7 +27,6 @@ interface InstallOptions {
   major?: boolean;
   legacyGuard?: string;
   removeHosts?: boolean;
-  promptHook?: boolean;
   back?: boolean;
 }
 
@@ -160,14 +159,12 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     stop(opts, 'newer', `This project runs Joycraft ${installed.joycraft}, and this command is the older Joycraft ${pkg.version}. Nothing changed. ${next}`);
     return;
   }
-  // Here the prompt hook would run in every project of this user.
   const home = homedir();
   if (!installed && home && existsSync(home) && existsSync(root) && realpathSync(root) === realpathSync(home)) {
     throw new Error('This is your home folder, not a project. Go to the project folder and run the command there. Nothing changed');
   }
   const legacy = installed ? null : detectLegacy(root);
   if (legacy) {
-    if (opts.promptHook) { stop(opts, 'usage', `--prompt-hook does not go with a migration. Migrate first, then run: npx ${cliName()} update ${quoted(dir)} --prompt-hook`); return; }
     const hosts = opts.harness ? parseHosts(opts.harness) : legacy.hosts;
     const look = async () => {
       const config = await checkConfig(root);
@@ -232,7 +229,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     const fresh = neverHadJoycraft(root, upgrade);
     const pathsPlan = await planPaths(root, { fresh });
     const pathsWrite = pathsPlan && !('error' in pathsPlan) ? pathsPlan : null;
-    const plan = planInstall(root, hosts, { locked: (await checkConfig(root, pathsWrite?.text)).locked, promptHook: opts.promptHook });
+    const plan = planInstall(root, hosts, { locked: (await checkConfig(root, pathsWrite?.text)).locked });
     // An unfinished queue would follow the new rules for its remaining specs.
     const open = upgrade ? await openQueues(root) : [];
     const openLines = openQueueLines(open, plan.to.joycraft);
@@ -255,7 +252,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
     ? { from: installed.joycraft, to: plan.to.joycraft, changes: majorChanges(dir) } : null;
   const majorLines = major ? [`Joycraft ${major.to} is a major update from ${major.from}.`, 'What changes:', ...major.changes.map((line) => `  - ${line}`)] : [];
   // The user's yes is for the version in this plan, so the command names it, not @latest.
-  const consent = `npx joycraft@${plan.to.joycraft} update ${quoted(dir)} --yes --major${opts.legacyGuard ? ` --legacy-guard ${opts.legacyGuard}` : ''}${opts.harness ? ` --harness ${hosts.join(',')}` : ''}${opts.removeHosts ? ' --remove-hosts' : ''}${opts.promptHook ? ' --prompt-hook' : ''}`;
+  const consent = `npx joycraft@${plan.to.joycraft} update ${quoted(dir)} --yes --major${opts.legacyGuard ? ` --legacy-guard ${opts.legacyGuard}` : ''}${opts.harness ? ` --harness ${hosts.join(',')}` : ''}${opts.removeHosts ? ' --remove-hosts' : ''}`;
   if (opts.plan) {
     // Nothing records the hosts yet, so the check is told which ones were chosen.
     let wiring = await checkWiring(root, { hosts });
@@ -335,7 +332,7 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
   // Joycraft's markers in AGENTS.md (backed up); the agent wires up the rest.
   const { result, managedBlock } = await apply();
   const wiring = await checkWiring(root);
-  out(opts.json, { status: 'applied', exitCode: 0, ...pathsJson, ...(moveLines.length ? { moveOffer: askMove(moveLines, dir) } : {}), ...skippedHooks, version: plan.to.joycraft, hosts, ...result, wiring, ...(managedBlock ? { managedBlock } : {}), ...(upgrade ? { openQueues: open } : {}), removedHosts: plan.removedHosts }, [
+  out(opts.json, { status: 'applied', exitCode: 0, ...pathsJson, ...(moveLines.length ? { moveOffer: askMove(moveLines, dir) } : {}), ...skippedHooks, ...(plan.hooks.changes.length ? { removedHooks: plan.hooks.changes.map((change) => change.path) } : {}), version: plan.to.joycraft, hosts, ...result, wiring, ...(managedBlock ? { managedBlock } : {}), ...(upgrade ? { openQueues: open } : {}), removedHosts: plan.removedHosts }, [
     `${installed ? 'Updated' : 'Installed'} Joycraft ${plan.to.joycraft} for ${hosts.join(', ')}: ${result.written.length} written, ${result.removed.length} removed.`,
     ...plan.removedHosts.map((host) => `Removed Joycraft for ${HOST_LABELS[host]} (${host}).`),
     ...(result.backup ? [`Previous files are in ${result.backup}/.`] : []),
@@ -353,19 +350,14 @@ async function install(dir: string, opts: InstallOptions, mode: 'init' | 'update
 }
 
 type HookRun = { hooks: Plan['hooks'] };
-/** Why a prompt hook was not added; printed after --yes too, since that run shows no plan. */
+/** A settings file this run could not take the old prompt hook out of; printed after --yes too, since that run shows no plan. */
 const skippedLines = (plan: HookRun): string[] => plan.hooks.skipped.map((item) => `${item.path}: ${item.reason}.`);
 
-/** The prompt hooks this run added or skipped, and what the user does once. */
-function hookLines(plan: HookRun): string[] {
-  const added = plan.hooks.changes.filter((change) => change.kind === 'add');
-  return [
-    ...(added.length ? [`Added Joycraft's prompt hook to ${added.map((change) => change.path).join(' and ')}. Delete the entry to turn it off; updates leave it out then.`] : []),
-    ...(added.some((change) => change.host === 'codex')
-      ? ['Codex runs a project hook only after you trust it. In Codex, open /hooks once and trust Joycraft\'s prompt hook.'] : []),
-    ...skippedLines(plan),
-  ];
-}
+/** The settings files that lost the prompt hook, and those that kept it. */
+const hookLines = (plan: HookRun): string[] => [
+  ...plan.hooks.changes.map((change) => `Took Joycraft's prompt hook out of ${change.path}: this version does not have it.`),
+  ...skippedLines(plan),
+];
 
 /** Why install or update stops on joycraft.yaml. */
 const configStop = (error: string) => `${error.replace(/\.$/, '')}. Joycraft's commands would stop on this, so nothing was installed or updated. Fix joycraft.yaml, then run the command again.`;
@@ -405,7 +397,6 @@ const installCommand = (name: 'init' | 'update', description: string) => program
   .option('--recover', 'Undo an interrupted update or migration')
   .option('--major', 'Apply an update to a new major version without asking (after the user agreed)')
   .option('--remove-hosts', 'With --yes: let --harness remove installed hosts it leaves out (their Joycraft files go)')
-  .option('--prompt-hook', 'Also add the optional prompt hook for Claude Code and Codex (off by default)')
   .addOption(new Option('--back', 'Allow an update to an older version than the installed one (used by `beta leave`)').hideHelp())
   .option('--legacy-guard <answer>', 'The old 0.7 shell guard: remove (backed up) or keep')
   .action(async (dir: string, opts: InstallOptions) => {

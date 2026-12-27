@@ -20,6 +20,23 @@ export function mainTree(root) {
   return first && existsSync(first[1]) ? realpathSync(first[1]) : realpathSync(root);
 }
 
+/**
+ * The note for a commit in a linked worktree that the main folder does not have: an app
+ * started from the main folder is the old version. Empty when both have the commit, in the
+ * main folder itself, and with no Git or a bare main repository.
+ */
+export function oldVersionNote(root) {
+  const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  try {
+    const here = realpathSync(git(root, 'rev-parse', '--show-toplevel')), main = mainTree(root);
+    if (here === main || git(main, 'rev-parse', '--is-inside-work-tree') !== 'true') return [];
+    const [commit, shown] = [git(root, 'rev-parse', 'HEAD'), git(main, 'rev-parse', 'HEAD')];
+    if (git(root, 'merge-base', commit, shown) === commit) return [];
+    const branch = git(root, 'branch', '--show-current');
+    return [`Note: ${main} does not have this work. It is in ${here}${branch ? `, branch ${branch}` : ''}. An app started from ${main} is the old version. Tell the user where to start it, or offer to merge it there.`];
+  } catch { return []; }
+}
+
 const leaseRelative = feature => `.joycraft/local/coordinators/${feature}.json`;
 const isSlug = feature => /^[a-z0-9][a-z0-9-]*$/.test(feature ?? '');
 

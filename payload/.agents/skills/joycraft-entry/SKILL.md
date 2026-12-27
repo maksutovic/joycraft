@@ -61,8 +61,7 @@ behavior in the brief, and record only durable, source-backed navigation in the
 project's existing context homes. A simple local edit gets no architecture stage,
 certification or separate map.
 
-Keep the user's goals together. A request to repair saving and add a collection
-view keeps both goals in one brief, or links their briefs. Do not force
+Keep the user's goals together. Do not force
 the user to choose “bugfix or feature.” Separate what code inspection
 can resolve from decisions that need the user's intent. Continue understood authorized
 work while a disjoint choice is pending.
@@ -128,7 +127,8 @@ theme stays on the render command.
 Choose the next action from what is missing: inspect code for facts, use
 `joycraft-ui-slice` for a consequential visual doubt, or `joycraft-decompose`
 for understood authorized work. Before the brief is final, send the
-question message from `AGENTS.md` for the whole feature. Do not ask
+question message from `AGENTS.md` for the whole feature. Open it with what
+you think the result is for (mark it `Assumed:`), and any better way to get there. Do not ask
 again about settled intent or implementation detail.
 
 Use `joycraft-context` to find files beyond the context map; read each source

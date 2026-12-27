@@ -51,7 +51,7 @@ changes; `tests/tool-integration-doc.test.ts` checks its status words.
 | File | Purpose |
 |------|---------|
 | `src/payload.ts` + `src/install-v1.ts` | The payload, host mapping, install/update plan and apply, doctor |
-| `src/route-hook.ts` | Joycraft's prompt hook entry in `.claude/settings.json` and `.codex/hooks.json`: add, remove, and the manifest's `routeHooks` record. The hook itself is `payload/.joycraft/runtime/route-hint.mjs` |
+| `src/route-hook.ts` | takes the prompt hook of a 2.0 candidate out of `.claude/settings.json` and `.codex/hooks.json`; no version adds it now. `beta leave` and the 0.7 recovery use it too |
 | `src/legacy-07.ts` + `src/legacy-guard.ts` + `src/data/install-inventory.json` | 0.7 detection, migration, and the old shell guard; known 0.7 bytes from every published release (`scripts/build-install-inventory.mjs`) |
 | `scripts/pin-payload.mjs` + `scripts/release-gates.mjs` | Rewrite `payload/PIN` after a payload edit (`--check` verifies it); G10 gates against the packed tarball |
 | `scripts/automatic-release.mjs` + `scripts/release-preparation.mjs` + `scripts/release-verification.mjs` | Version preparation, retained tarball, and consumer verification (the previous version's `init` runs with `--yes`) |

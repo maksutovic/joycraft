@@ -696,8 +696,13 @@ describe('council before and after a run', () => {
     const good = '```json\n{"scores": [{"contestant": "A", "score": 3}, {"contestant": "B", "score": 7}]}\n```';
     const { result, council, root, prepared } = await three({ 'claude-claude-opus-5-6': { text: good }, codex: { text: '```json\n{"scores": {"A": 9}, "findings": 3}\n```' }, agy: { text: '```json\n{"scores": [null, {"contestant": "A", "score": "high"}]}\n```' } },
       'ui', { contestantArgs: ['A=src/store.ts', 'B=AGENTS.md'] });
-    expect(result).toMatchObject({ ranking: ['B', 'A'], winner: null, missing: ['codex: gave no score from 0 to 10 for A, B', 'agy: gave no score from 0 to 10 for A, B'] });
-    expect(() => council.tournamentView({ root, id: prepared.run, brief: 'docs/features/demo/brief.md', decision: 'x', out: 'v.json', recordWinner: true })).toThrow(/a member gave no answer/);
+    expect(JSON.parse(readFileSync(join(root, prepared.runDir, 'council-report.json'), 'utf8')).ranking.map((item: { contestant: string }) => item.contestant)).toEqual(['B', 'A']);
+    expect(result).toMatchObject({ winner: null, missing: ['codex: gave no score from 0 to 10 for A, B', 'agy: gave no score from 0 to 10 for A, B'] });
+    const view = { root, id: prepared.run, brief: 'docs/features/demo/brief.md', decision: 'x', out: 'v.json' };
+    council.tournamentView(view);
+    expect(JSON.parse(readFileSync(join(root, 'v.json'), 'utf8')).summary).toBe(`You pick the winner. The council's ranking shows after your pick. ${result.headline}`);
+    expect(result.headline).toBe('Council ui: INCOMPLETE (1 of 3 members answered). No answer from codex: gave no score from 0 to 10 for A, B; agy: gave no score from 0 to 10 for A, B.');
+    expect(() => council.tournamentView({ ...view, recordWinner: true })).toThrow(/a member gave no answer/);
   });
 
   it('removes each scratch home, with its sign-in, after the run', async () => {
@@ -910,16 +915,32 @@ describe('UI tournaments', () => {
     expect(model.questions.map((question: { id: string }) => question.id)).toEqual(['home-layout']);
   });
 
-  it('suggests the brief decision when it is missing, with the council top pick recommended', async () => {
+  it('hides the council\'s places, scores and favorite until the user has picked', async () => {
     const { prepare, collect, tournamentView } = await import(councilPath);
     const root = project('council:\n  members:\n    - codex\n');
     for (const id of ['A', 'B']) put(join(root, `renders/${id}.png`), Buffer.from([1, 2, 3]));
     const prepared = prepare({ root, stage: 'ui', files: ['docs/features/demo/brief.md'], contestantArgs: ['A=renders/A.png', 'B=renders/B.png'], env: { PATH: fakeBin() }, ...darwin });
     dirs.push(JSON.parse(readFileSync(join(root, prepared.runDir, 'run.json'), 'utf8')).tmp);
     put(join(root, `${prepared.runDir}/members/codex.md`), '```json\n{"scores": [{"contestant": "A", "score": 3}, {"contestant": "B", "score": 7}]}\n```');
-    collect({ root, id: prepared.run });
-    const result = tournamentView({ root, id: prepared.run, brief: 'docs/features/demo/brief.md', decision: 'pick', out: 'view.json' });
-    expect(result.addDecision.options).toEqual([{ value: 'A', label: 'Version A', description: 'Council place 2' }, { value: 'B', label: 'Version B', description: 'Council place 1', recommended: true }]);
+    const collected = collect({ root, id: prepared.run });
+    expect(collected).not.toHaveProperty('ranking');
+    expect(collected.headline).toBe('Council ui: complete (1 of 1 member answered).');
+    expect(collected).toMatchObject({ winner: null, next: [expect.stringMatching(/^The user picks first\..*name no place, score or favorite/)] });
+    const brief = 'docs/features/demo/brief.md';
+    const view = () => { const result = tournamentView({ root, id: prepared.run, brief, decision: 'pick', out: 'view.json' }); return { result, page: JSON.parse(readFileSync(join(root, 'view.json'), 'utf8')) }; };
+    const plain = [['A', undefined], ['B', undefined]];
+    const labels = (page: { comparisons: { images: { label: string; caption?: string }[] }[] }) => page.comparisons[0].images.map(image => [image.label, image.caption]);
+    const first = view();
+    expect(first.result.addDecision.options).toEqual([{ value: 'A', label: 'Version A' }, { value: 'B', label: 'Version B' }]);
+    expect(first.page.summary).toBe("You pick the winner. The council's ranking shows after your pick.");
+    expect(labels(first.page)).toEqual(plain);
+    // The question is open in the brief: still hidden. Answered: the ranking shows.
+    const decide = (answer: string | null) => put(join(root, brief), `---\nfeature: demo\ndecisions: [${JSON.stringify({ ...first.result.addDecision, status: answer ? 'clarified' : 'open', answer })}]\n---\n# Demo\n`);
+    decide(null);
+    expect(labels(view().page)).toEqual(plain);
+    decide('A');
+    expect(view().page.summary).toMatch(/^Council ranking \(.+\): 1\. B, 2\. A\.$/);
+    expect(labels(view().page)[1]).toEqual(['B — #1', expect.stringMatching(/^codex: 7\/10/)]);
   });
 
   it('a build stage gives each member a contestant in turn', async () => {

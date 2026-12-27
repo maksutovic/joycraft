@@ -22,7 +22,7 @@ denials without alternate access routes.
 
 **Tournament.** When the person asks for one ("tournament: 4 contestants"), or
 `council.mjs check --stage ui` says `run`, build several versions and show them
-side by side with the council's ranking: follow
+side by side: follow
 [council](../../../.joycraft/references/council.md).
 
 The optional helper below needs the installed runtime; if it is missing, follow

@@ -645,16 +645,10 @@ network use is the version check below. If you turn on the council, Joycraft sta
 model CLIs that you chose, and they send the review material to their vendors. A command
 after an archive runs only if you asked for one.
 
-### Optional hooks
+### The optional gate hook
 
-Joycraft adds nothing to your agent's settings by default. You can ask for two hooks:
+Joycraft adds nothing to your agent's settings by default. You can ask for one hook:
 
-- **The prompt hook** (Claude Code and Codex). When a prompt names a sensitive area, such
-  as payments or a data migration, a local script adds one line for the agent that points
-  to the full workflow. It blocks nothing, sends nothing and writes nothing. In our
-  trials, Claude and Codex chose the full workflow just as often without it. Say "Turn on
-  Joycraft's prompt hook". In Codex, open `/hooks` once and trust it. To remove it,
-  delete the entry that names `route-hint.mjs`.
 - **The gate hook** (Claude Code). See
   [The gates](#the-gates-no-spec-is-done-without-an-accepted-review).
 
@@ -724,7 +718,6 @@ in [Prompts](docs/prompts.md). A project from 1.x can have `docs/` where these s
 | Clean up | "Clean up the docs and the workspace." |
 | Start a queue and leave | "Build <what you want> with Joycraft. I will be away while the queue runs." |
 | Get the follow-up questions | "Run Joycraft's session end and ask me each follow-up question." |
-| Turn the prompt hook on | "Turn on Joycraft's prompt hook." |
 | Turn the gates on | "Turn on Joycraft's gates." |
 | Turn the gates off | "Turn off Joycraft's gates." |
 | Remove Joycraft | "Remove Joycraft from this project." |

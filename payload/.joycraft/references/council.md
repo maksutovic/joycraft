@@ -28,7 +28,8 @@ Show the printed `plan` (members, models, files), then follow `next`.
 If subagents stand in, or `run` exits 3, tell the person; on their yes, run
 the consent command it prints. `collect` prints a `headline`: tell it whole. If a
 member is missing, the result is incomplete: ask before going on with fewer.
-Show `council-report.md` as an engine page (`--doc`).
+Show `council-report.md` as an engine page (`--doc`). For `ui` the person picks first:
+name no place, score or favorite, and recommend no version, before that.
 
 ## Saved councils
 

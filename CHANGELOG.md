@@ -54,6 +54,13 @@ archive readiness.
   forgotten. When a queue stopped halfway, a later session names copies older than a day and
   the command that removes them (`scratch.mjs clean --stale`). Only folders that Joycraft
   made for this project are removed.
+- **Work you can try at once.** Before you try something, the agent starts it the way you
+  do, runs the examples you gave, and says what it cannot do. A close in a separate
+  worktree says that your main folder still starts the old version. The agent asks before a
+  fix changes the approach.
+- **Each goal says what it is for.** The agent opens the plan with what it thinks you want
+  the result for, so you can correct it early. A spec also names the devices and data it
+  needs, and the preflight check reports a missing one before you leave.
 - **Known problems have a date.** A promise row with `Known problem until <date>` and your
   words stays open until that date. Each session starts with one line that names it.
 - **Someone uses the product before you do.** When a finished feature changes what people
@@ -122,7 +129,8 @@ archive readiness.
   unusual design on purpose is not "fixed" back to the common one.
 - **UI tournaments.** Members build several versions of one screen; the council
   scores them in a single-elimination or round-robin bracket, and one decision
-  page shows them side by side with the ranking. The judge is the council then
+  page shows them side by side. You pick first: the council's ranking stays hidden
+  until then, so it cannot sway you. The judge is the council then
   you (default), you alone, or the council alone for unattended runs. Say
   "tournament: 4 contestants, round robin" to change the defaults for one run.
 - **Isolated outside members.** Only Claude Code, Codex and Antigravity can join
@@ -157,13 +165,6 @@ archive readiness.
 - Update rewrites the marked block in `AGENTS.md` after a backup. The plan names
   each line in it that is not in the installed version's block. It leaves a
   block it cannot place safely, says why, and the agent asks before replacing it.
-- A prompt hook for Claude Code and Codex is available, off by default. When a request
-  names auth, payments, deployment, data migration, data deletion or an external API,
-  the agent gets one line that names `joycraft-entry`. It never blocks a prompt, sends
-  nothing and writes nothing. Say "Turn on Joycraft's prompt hook", or run
-  `npx joycraft@latest update . --prompt-hook`. It adds one entry to
-  `.claude/settings.json` or `.codex/hooks.json` and keeps your other hooks. Codex runs
-  it after you trust it in `/hooks`. To turn it off, delete the entry.
 - The `AGENTS.md` block now routes by an explicit list. Do directly: any work that
   fits one session, a new table or migration file included. Use `joycraft-entry`:
   setup, queues, multi-session work, and changes to auth, payment, deployment, live
@@ -333,7 +334,7 @@ archive readiness.
   `joycraft.yaml`, because the 1.14.3 scripts stop on them. They also stop on a `deferred` entry in the
   `follow-ups.json` of an open feature: close the feature first. With a customized 0.7
   skill kept by `--keep-custom`, move that skill away first. Then run
-  `npx joycraft@1.14.3 update . --yes`. If you turned on the prompt hook, delete the entry that names `route-hint.mjs`. 1.x receives no more releases.
+  `npx joycraft@1.14.3 update . --yes`. 1.x receives no more releases.
   In a project whose `package.json` sets `devEngines.packageManager`, npm 11 refuses
   `npx`: use `pnpm dlx joycraft@1.14.3 update . --yes`.
 - To stay on 1.x with no notice, say "Turn off Joycraft update checks". With "Stay on
