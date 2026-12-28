@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-12-19
+last_updated: 2026-12-28
 last_updated_by: Codex
 ---
 
@@ -30,4 +30,4 @@ last_updated_by: Codex
 | A successful `npm publish` means `npm view joycraft@<version>` sees it seconds later | npm returns before the registry lists the version. The registry recorded 1.5.0 and 1.5.2 7 min 11 s after `+ joycraft@<version>` (packument `time` field); a cache-bypassing read sees nothing sooner | A short verification deadline fails a good release and holds back the GitHub release; `scripts/verify-publication.mjs` waits 20 minutes |
 | A test that names a feature folder only cites it | Some tests read files in the feature folder, so archiving the folder breaks them; the archive preview's `namedFiles` lists them | A session-end archive turns the suite red after the move |
 | `pnpm typecheck` checks the test files | `tsconfig.json` covers only `src/`; vitest does not type-check | Type errors in `tests/` pass the gate unseen |
-| The reviewer bench's vacuous floor (3 per run) still fits the reviewer | It was sized for a vacuous catch rate of 0.8; the 2026-11-29 runs caught 0 to 2 of 20 at medium effort with both texts, so a vacuous drop cannot fail a run today | A reviewer-text change that stops finding vacuous tests passes the bench |
+| The reviewer bench's vacuous floor (3 per run) no longer catches drops at medium effort | That held on 2026-11-29 before `claude-opus-5-6`. In `scripts/trial/reviewer-bench.json` (2026-12-23, `claude-opus-5-6`, `medium`), candidate caught `[11, 14, 15]` of 20 and baseline caught `[16, 16, 16]` of 20 (0.8), so the 3-per-run floor (`VACUOUS_RUNS = 20`) catches drops again | A stale assumption causes future runs to ignore a real vacuous-test regression |

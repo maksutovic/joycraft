@@ -1,5 +1,5 @@
 ---
-last_updated: 2026-11-29
+last_updated: 2026-12-28
 last_updated_by: Maximilian Maksutovic
 ---
 
@@ -17,6 +17,10 @@ last_updated_by: Maximilian Maksutovic
 - A command quoted in `README.md`, `docs/prompts.md` or the guides must also run in `scripts/release-gates.mjs`, or the "Release gates" step of the Test workflow fails ("Documented but never run"). Every `docs/prompts.md` block must say "Do not commit" (or "Do not post") and "API keys" (`tests/public-docs.test.ts`)
 - The gate can go red with every test passing: vitest's `Timeout calling "onTaskUpdate"` worker error appears when the machine is loaded (Spotlight, rsync, other agents; load average over about 15 on 14 cores). It happens on main too. Check the load (`uptime`) and rerun the gate when it drops; it is not a test failure. Spotlight (`mds_stores`) indexing the suite's temp projects can drive the load up during the run itself (7 at start, 35 at the end); excluding the temp folder from Spotlight is the owner's machine setting. Since 1.14.0, `vitest.config.ts` caps `maxWorkers` at 4, which kept the full suite green under that load; with the default (cores minus one) the last files went unreported.
 - A Claude Code session started in the parent `Joycraft/` folder does not load this repo's `.claude/agents/`, so the `joycraft-reviewer` agent type is missing. Launch a general-purpose agent that reads `.claude/agents/joycraft-reviewer.md` first, and pass the agent ID from its launch result as `--reviewer-agent`.
+- PR descriptions, commit messages, and PR comments on this public repository must stay neutral and professional; keep maintainer notes, spend figures, or open questions in a private report artifact rather than GitHub text.
+- Run `joycraft-session-end` automatically when a queue finishes, and prune clean linked worktrees whose branch is fully merged into `main` (verify `git log origin/main..HEAD` and open PRs first).
+- Product design principles: design for the usual user rather than rare edge cases (prefer agent judgment and plain yes/no over rigid guard machinery); never disable an owner-facing check solely because a checkout is a linked Git worktree (identify workers by role, not checkout type); judge changes by built-software outcomes (defects, performance), not bookkeeping; ship no telemetry or field data collection in releases.
+- Harness-aware escalation: escalate stuck specs or reviews at extra-high (`xHigh`) effort on the active harness — Antigravity uses Neon `xHigh`, ChatGPT/Codex uses Astra 6.3 `xHigh`, and Claude uses Opus 5.6 `xHigh`. Never use Fable 5.2.
 
 ## Organizational Constraints
 

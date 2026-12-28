@@ -1,6 +1,6 @@
 ---
 type: log
-last_updated: 2026-12-27
+last_updated: 2026-12-28
 last_updated_by: Maximilian Maksutovic
 ---
 
@@ -171,6 +171,7 @@ last_updated_by: Maximilian Maksutovic
 | 2026-12-22 | `recurring-failures.md` is removed to pay for the standing check's text | It advised against adding a check, and no trial showed that it helps | Raise the word cap | |
 | 2026-12-22 | Preflight: a page of the context map and `preflight.mjs` try what a queue needs before its first spec and in each new session. The claim of a queue names it as the next step. Only a spec that names a broken tool in its `tools` waits; a spec with no `tools` starts, and the message says it may need the tool. Nothing refuses to start a spec. No page and no `tools`, or a row that cannot be read, gives no "you can walk away". The result is a record of this machine, so it stays in `.joycraft/local/preflight/` and not with the feature | The owner leaves while queues run, so a missing sign-in must show before that | A gate in worker startup; hold every spec when a tool is broken; run it inside the claim | Queues still stop on a tool that a check could have found, or agents skip the preflight |
 | 2026-12-23 | Betas: a push to `beta` publishes `X.Y.Z-beta.N` on npm's `beta` tag; the install records the version before it; notes and the project list stay on the user's machine; `beta leave` installs the older version first and then takes out the settings it stops on | Max wants to use 2.0 for some days before the release, with an easy install, tracking and way back. In the other order, a stopped run lost settings without a word | Telemetry; a way back to 0.7; settings first with a restore on failure | When 1.x is no longer a version to go back to |
+| 2026-12-28 | Reconcile Claude auto-memory into Context Map and disable auto-memory (`"autoMemoryEnabled": false` in `.claude/settings.json`; existing memory files stay untouched on disk). Keep `AGENTS.md` push/PR cadence; escalate stuck work at `xHigh` per harness (Antigravity → Neon `xHigh`, ChatGPT/Codex → Astra 6.3 `xHigh`, Claude → Opus 5.6 `xHigh`; retire Fable 5.2). Keep all 5 active holds: 2.0 release held while gathering live project data (`feature/claude-panel` merged in `feature/joycraft-2`, held from `main`), Lean held for 2.1, canonical-docs/wiki waiting on David's report, and 10-handover baseline check. Document both npm `@beta` (external testers) and local dogfooding; agents update `package.json` version in explicit minor/major release PRs while CI auto-bump handles patches. Remove stray iOS `xcodebuild` allowlists from `.claude/settings.json`. | Prevent auto-memory context rot and self-invented rules while keeping the Context Map as the single source of truth for this public repository | Keep auto-memory enabled; delete memory files; release 2.0 now | A host stops honoring `autoMemoryEnabled: false` or live 2.0 field data is ready for release |
 
 ## Principles
 
