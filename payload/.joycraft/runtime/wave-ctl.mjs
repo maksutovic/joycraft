@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { execFileSync, execSync } from 'node:child_process';
+import { execFileSync, execSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
@@ -352,7 +352,100 @@ function scanSecurityAndTautology(cwd, files) {
   return flags;
 }
 
-const MUTANT_RULES = [
+/**
+ * Replace the first call whose prefix (ending at its opening `(`) matches `prefixRegex`,
+ * scanning balanced parentheses while skipping string literals, template literals, and comments.
+ * Returns `src` unchanged if no match exists or parentheses never balance.
+ */
+export function replaceBalancedCall(src, prefixRegex, replacement) {
+  const match = prefixRegex.exec(src);
+  if (!match) return src;
+  const openIndex = match.index + match[0].length - 1;
+  if (src[openIndex] !== '(') return src;
+  let depth = 1;
+  let i = openIndex + 1;
+  // Stack of pending template-literal brace depths (each entry is the brace depth inside a `${...}`).
+  const templateBraces = [];
+  while (i < src.length && depth > 0) {
+    const ch = src[i];
+    const next = src[i + 1];
+    if (ch === "'" || ch === '"') {
+      i += 1;
+      while (i < src.length) {
+        if (src[i] === '\\') { i += 2; continue; }
+        if (src[i] === ch) { i += 1; break; }
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === '`') {
+      i += 1;
+      while (i < src.length) {
+        if (src[i] === '\\') { i += 2; continue; }
+        if (src[i] === '$' && src[i + 1] === '{') {
+          templateBraces.push(1);
+          i += 2;
+          break;
+        }
+        if (src[i] === '`') { i += 1; break; }
+        i += 1;
+      }
+      continue;
+    }
+    if (ch === '/' && next === '/') {
+      i += 2;
+      while (i < src.length && src[i] !== '\n') i += 1;
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      i += 2;
+      while (i < src.length && !(src[i] === '*' && src[i + 1] === '/')) i += 1;
+      i += 2;
+      continue;
+    }
+    if (templateBraces.length) {
+      if (ch === '{') {
+        templateBraces[templateBraces.length - 1] += 1;
+        i += 1;
+        continue;
+      }
+      if (ch === '}') {
+        templateBraces[templateBraces.length - 1] -= 1;
+        i += 1;
+        if (templateBraces[templateBraces.length - 1] === 0) {
+          templateBraces.pop();
+          // Resume scanning the enclosing template literal until its closing backtick or next `${`.
+          while (i < src.length) {
+            if (src[i] === '\\') { i += 2; continue; }
+            if (src[i] === '$' && src[i + 1] === '{') {
+              templateBraces.push(1);
+              i += 2;
+              break;
+            }
+            if (src[i] === '`') { i += 1; break; }
+            i += 1;
+          }
+        }
+        continue;
+      }
+    }
+    if (ch === '(') depth += 1;
+    else if (ch === ')') depth -= 1;
+    if (depth === 0) return `${src.slice(0, match.index)}${replacement}${src.slice(i + 1)}`;
+    i += 1;
+  }
+  return src;
+}
+
+const SYNTAX_ERROR_OUTPUT = /\bSyntaxError:|Unexpected token|Parse error|Transform failed with \d+ error|\bTS10\d\d\b|\bTS1109\b/;
+
+export function isValidMutantFile(filePath) {
+  if (!/\.(js|mjs|cjs)$/.test(filePath)) return true;
+  const check = spawnSync(process.execPath, ['--check', filePath], { encoding: 'utf8', timeout: 10_000 });
+  return check.status === 0;
+}
+
+export const MUTANT_RULES = [
   {
     id: 'drop-redirect-option',
     match: /\bredirect\s*:\s*['"](?:manual|error)['"]/,
@@ -360,13 +453,13 @@ const MUTANT_RULES = [
   },
   {
     id: 'suppress-throw-guard',
-    match: /throw\s+new\s+\w*Error\([^)]*\)/,
-    replace: (src) => src.replace(/throw\s+new\s+\w*Error\([^)]*\)/, '/* mutant suppressed throw */'),
+    match: /\bthrow\s+new\s+\w*Error\s*\(/,
+    replace: (src) => replaceBalancedCall(src, /\bthrow\s+new\s+\w*Error\s*\(/, 'void 0 /* mutant suppressed throw */'),
   },
   {
     id: 'break-min-clamp',
-    match: /Math\.min\([^)]+\)/,
-    replace: (src) => src.replace(/Math\.min\([^)]+\)/, '0 /* mutant clamp */'),
+    match: /\bMath\.min\s*\(/,
+    replace: (src) => replaceBalancedCall(src, /\bMath\.min\s*\(/, '0 /* mutant clamp */'),
   },
   {
     id: 'bypass-void-guard',
@@ -375,7 +468,7 @@ const MUTANT_RULES = [
   },
 ];
 
-function runFastMutationProbes(cwd, files, testCmd) {
+export function runFastMutationProbes(cwd, files, testCmd, rules = MUTANT_RULES) {
   const candidates = files.filter((rel) =>
     /\.(ts|tsx|js|mjs)$/.test(rel)
     && !/\.(test|spec)\./.test(rel)
@@ -394,7 +487,7 @@ function runFastMutationProbes(cwd, files, testCmd) {
     const full = join(cwd, rel);
     const orig = safeRead(full);
     if (!orig) continue;
-    for (const rule of MUTANT_RULES) {
+    for (const rule of rules) {
       if (attempted >= 2) break;
       if (!rule.match.test(orig)) continue;
       const mutated = rule.replace(orig);
@@ -408,14 +501,24 @@ function runFastMutationProbes(cwd, files, testCmd) {
         if (existsSync(srcNm) && !existsSync(join(tmp, 'node_modules'))) {
           symlinkSync(realpathSync(srcNm), join(tmp, 'node_modules'), 'dir');
         }
-        writeFileSync(join(tmp, rel), mutated);
+        const mutatedPath = join(tmp, rel);
+        writeFileSync(mutatedPath, mutated);
+        if (!isValidMutantFile(mutatedPath)) {
+          // An unparseable mutant proves nothing about the tests; never score syntax errors as caught.
+          details.push({ id: rule.id, file: rel, status: 'invalid-syntax' });
+          continue;
+        }
         const res = runShell(testCmd, tmp, 45_000);
         if (res.timedOut) {
           // A slow suite says nothing about the mutant.
           details.push({ id: rule.id, file: rel, status: 'timed-out' });
         } else if (!res.ok) {
-          caught += 1;
-          details.push({ id: rule.id, file: rel, status: 'caught' });
+          if (SYNTAX_ERROR_OUTPUT.test(res.output || '')) {
+            details.push({ id: rule.id, file: rel, status: 'invalid-syntax' });
+          } else {
+            caught += 1;
+            details.push({ id: rule.id, file: rel, status: 'caught' });
+          }
         } else {
           survived += 1;
           details.push({ id: rule.id, file: rel, status: 'survived' });

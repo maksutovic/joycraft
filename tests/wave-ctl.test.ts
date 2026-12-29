@@ -356,4 +356,80 @@ describe('wave-ctl.mjs', () => {
     }
     for (const rel of ['', 'src\\a.js', 'src/a.js', 'distance.js', '.joycraft\\runtime\\x.mjs']) expect(skipInCopy(rel), rel).toBe(false);
   });
+
+  it('mutation probes handle nested parentheses and never score syntax errors as caught', () => {
+    const dir = makeProject();
+    const run = ctl(dir);
+    expect(run(['init', '--slug', 'nested-mut', '--mode', 'direct']).status).toBe(0);
+
+    // Weak test only covers the happy path (x >= 0), so suppressing the throw guard MUST survive, not score as caught via SyntaxError.
+    writeFileSync(join(dir, 'src/guard.mjs'), [
+      'const fmt = (x) => `bad(${x})`;',
+      'export function checkPositive(x) {',
+      '  if (x < 0) throw new Error(fmt(x));',
+      '  return x;',
+      '}',
+    ].join('\n') + '\n');
+    writeFileSync(join(dir, 'tests/guard.test.mjs'), [
+      "import { test } from 'node:test';",
+      "import assert from 'node:assert/strict';",
+      "import { checkPositive } from '../src/guard.mjs';",
+      "test('happy path only', () => assert.equal(checkPositive(5), 5));",
+    ].join('\n') + '\n');
+
+    const res1 = run(['verify', '--slug', 'nested-mut']);
+    expect(res1.status, res1.stderr).toBe(0);
+    const json1 = JSON.parse(res1.stdout);
+    expect(json1.mutationProbes.details).toEqual([
+      { id: 'suppress-throw-guard', file: 'src/guard.mjs', status: 'survived' },
+    ]);
+    expect(json1.mutationProbes.caught).toBe(0);
+    expect(json1.mutationProbes.survived).toBe(1);
+
+    // Same for nested Math.min(a, compute(b)) when the test never tests the clamped branch.
+    rmSync(join(dir, 'src/guard.mjs'));
+    rmSync(join(dir, 'tests/guard.test.mjs'));
+    writeFileSync(join(dir, 'src/clamp.mjs'), [
+      'const compute = (n) => n * 2;',
+      'export function maybeClamp(x, active) {',
+      '  if (!active) return x;',
+      '  return Math.min(10, compute(x));',
+      '}',
+    ].join('\n') + '\n');
+    writeFileSync(join(dir, 'tests/clamp.test.mjs'), [
+      "import { test } from 'node:test';",
+      "import assert from 'node:assert/strict';",
+      "import { maybeClamp } from '../src/clamp.mjs';",
+      "test('inactive only', () => assert.equal(maybeClamp(3, false), 3));",
+    ].join('\n') + '\n');
+
+    const res2 = run(['verify', '--slug', 'nested-mut']);
+    expect(res2.status, res2.stderr).toBe(0);
+    const json2 = JSON.parse(res2.stdout);
+    expect(json2.mutationProbes.details).toEqual([
+      { id: 'break-min-clamp', file: 'src/clamp.mjs', status: 'survived' },
+    ]);
+    expect(json2.mutationProbes.caught).toBe(0);
+    expect(json2.mutationProbes.survived).toBe(1);
+  });
+
+  it('replaceBalancedCall ignores parens in strings/templates/comments and runFastMutationProbes marks unparseable mutants invalid-syntax', async () => {
+    const { replaceBalancedCall, runFastMutationProbes } = await import(join(repo, 'payload/.joycraft/runtime/wave-ctl.mjs'));
+    const withStrings = 'if (x) throw new Error("bad)arg", `val:${fmt(")")}` /* ) */); return 1;';
+    expect(replaceBalancedCall(withStrings, /\bthrow\s+new\s+\w*Error\s*\(/, 'void 0')).toBe('if (x) void 0; return 1;');
+
+    const unbalanced = 'throw new Error(fmt(x;';
+    expect(replaceBalancedCall(unbalanced, /\bthrow\s+new\s+\w*Error\s*\(/, 'void 0')).toBe(unbalanced);
+
+    const dir = makeProject();
+    const brokenRule = [{
+      id: 'intentional-syntax-break',
+      match: /export const add/,
+      replace: () => 'export const add = ((a, b => a + b;\n',
+    }];
+    const res = runFastMutationProbes(dir, ['src/ok.mjs'], 'node --test tests/*.test.mjs', brokenRule);
+    expect(res.caught).toBe(0);
+    expect(res.survived).toBe(0);
+    expect(res.details).toEqual([{ id: 'intentional-syntax-break', file: 'src/ok.mjs', status: 'invalid-syntax' }]);
+  });
 });
