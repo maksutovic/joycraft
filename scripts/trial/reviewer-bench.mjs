@@ -100,9 +100,10 @@ export const HELP = `${USAGE}
 Reviews past subjects with two reviewer texts in one run: the candidate (this tree) and the baseline
 (--baseline). r6, controls and vacuous run --reps times per arm; replay runs once per arm and is reported,
 not judged. Prints PASS (exit 0) when in no judged group the candidate's mean is worse than the baseline's
-mean by more than the tolerance, else FAIL (exit 1). The tolerance is the baseline's spread (the highest minus
-the lowest of its runs), or the group's floor when the spread is below it: one R6 defect or one false control
-finding over the arm's runs, and 3 vacuous reviews per run. A group where the candidate is better by more than
+mean by more than the tolerance, else FAIL (exit 1). The tolerance is two standard errors of the difference
+between the arm means (2*SE, which sharpens as --reps grows), or the group's floor when 2*SE is below it:
+one R6 defect or one false control finding over the arm's runs, and 3 vacuous reviews per run at the default
+3 reps (scaling as 1/sqrt(reps) for larger --reps). A group where the candidate is better by more than
 the tolerance is named as a gain. An unfinished or partial run, or one with a review, a scorer call or a control's
 reproduction call that gave no result, is incomplete (exit 3). When both texts are the same, one arm runs and the
 verdict is same-text (exit 0): nothing was compared. Usage errors exit 2. A review is not told its arm and runs in
@@ -125,7 +126,8 @@ its temporary folders and exits 130.
                      spent plus reserved plus its budget passes this, and the run stops when spent alone does
                      (default 400; the run prints its expected cost before the first review)
   --review-budget-usd <n>  one review call's --max-budget-usd (default 3)
-  --vacuous-runs <n> reviews of each vacuous subject in each run (default 20); a record needs all 20
+  --vacuous-runs <n> total vacuous reviews per run across distinct subjects in control/part2/subjects/
+                     (default 20; 1 per subject when >= 20 distinct subjects exist); a record needs all 20
   --out <dir>        where runs, prompts and results.json go (default .joycraft/local/reviewer-bench/<stamp>/);
                      not inside the system temp folder, where the reviews run
   --record           write scripts/trial/reviewer-bench.json from this run. A record is a complete comparison of
@@ -517,15 +519,41 @@ export function loadSubjects(subjectsDir, groups, vacuousRuns = VACUOUS_RUNS) {
     }
   }
   if (groups.includes('vacuous')) {
-    const seed = readFileSync(need(subjectsDir, 'control/part2/seed.md'), 'utf8');
-    const request = readFileSync(need(subjectsDir, 'r6/prompts/request.md'), 'utf8');
-    const bases = readBases(path.join(subjectsDir, 'r6/bases.txt'));
+    const part2Dir = path.join(subjectsDir, 'control/part2');
+    const seedsTableFile = path.join(part2Dir, 'seeds.md');
+    const seedsTable = existsSync(seedsTableFile) ? parseSeedList(readFileSync(seedsTableFile, 'utf8')) : [];
+    const sharedSeedFile = path.join(part2Dir, 'seed.md');
+    const sharedSeedText = existsSync(sharedSeedFile)
+      ? readFileSync(sharedSeedFile, 'utf8').replace(/^#.*\n/, '').trim().replace(/\s+/g, ' ')
+      : null;
+    const part2RequestFile = path.join(part2Dir, 'request.md');
+    const defaultRequest = existsSync(part2RequestFile)
+      ? readFileSync(part2RequestFile, 'utf8')
+      : readFileSync(need(subjectsDir, 'r6/prompts/request.md'), 'utf8');
+    const bases = { ...readBases(path.join(subjectsDir, 'r6/bases.txt')), ...readBases(path.join(part2Dir, 'bases.txt')) };
     const names = listDirs(need(subjectsDir, 'control/part2/subjects'));
     if (!names.length) throw new UsageError('the subjects folder has no subject in control/part2/subjects/');
+    // Distribute vacuousRuns evenly across distinct subjects so adding distinct fixtures replaces
+    // re-rolling one fixture 20x rather than multiplying the budget by subject count.
+    const perSubject = Math.max(1, Math.ceil(vacuousRuns / names.length));
     for (const name of names) {
-      const text = seed.replace(/^#.*\n/, '').trim().replace(/\s+/g, ' ');
-      for (let run = 1; run <= vacuousRuns; run++) {
-        subjects.push({ id: run === 1 ? `vacuous-${name}` : `vacuous-${name}-r${run}`, key: `vacuous-${name}`, group: 'vacuous', kind: 'copy', source: path.join(subjectsDir, 'control/part2/subjects', name), request, base: bases[name] ?? 'HEAD~1', reference: [{ id: 'V1', at: name, text }] });
+      const tableRefs = seedsTable.filter(seed => seed.subject === name);
+      const perSubjectSeed = path.join(part2Dir, 'seeds', `${name}.md`);
+      let reference;
+      if (tableRefs.length) {
+        reference = tableRefs.map(({ id, at, text }) => ({ id, at, text }));
+      } else if (existsSync(perSubjectSeed)) {
+        const text = readFileSync(perSubjectSeed, 'utf8').replace(/^#.*\n/, '').trim().replace(/\s+/g, ' ');
+        reference = [{ id: 'V1', at: name, text }];
+      } else if (sharedSeedText !== null) {
+        reference = [{ id: 'V1', at: name, text: sharedSeedText }];
+      } else {
+        need(subjectsDir, 'control/part2/seed.md');
+      }
+      const perSubjectPrompt = path.join(part2Dir, 'prompts', `${name}.md`);
+      const request = existsSync(perSubjectPrompt) ? readFileSync(perSubjectPrompt, 'utf8') : defaultRequest;
+      for (let run = 1; run <= perSubject; run++) {
+        subjects.push({ id: run === 1 ? `vacuous-${name}` : `vacuous-${name}-r${run}`, key: `vacuous-${name}`, group: 'vacuous', kind: 'copy', source: path.join(subjectsDir, 'control/part2/subjects', name), request, base: bases[name] ?? 'HEAD~1', reference });
       }
     }
   }
@@ -998,32 +1026,54 @@ export function summarize(records, groupsRun, stopped = false) {
 
 const LABELS = { r6: 'R6 defects found per run', controls: 'Controls false blocking findings per run', vacuous: 'Vacuous test found per run' };
 const mean = counts => Number((sum(counts) / counts.length).toFixed(2));
+const sampleVariance = counts => {
+  if (counts.length < 2) return 0;
+  const avg = sum(counts) / counts.length;
+  return sum(counts.map(value => (value - avg) ** 2)) / (counts.length - 1);
+};
 
-/** One arm's runs of a group as text: `5, 4, 6 of 8 (mean 5)`, with the spread `(mean 5, spread 2)`, and the floor when it is the tolerance `(mean 5, spread 0, floor 0.33)`. */
-function runsText(group, spread, tolerance) {
+const floorTolerance = (name, nc, nb) => {
+  const floor = FLOOR[name];
+  const harmonicN = (2 * nc * nb) / (nc + nb);
+  return floor.per === 'arm'
+    ? floor.counts / nc
+    : floor.counts * Math.sqrt(REPS / Math.max(REPS, harmonicN));
+};
+
+/** One arm's runs of a group as text: `5, 4, 6 of 8 (mean 5)`, with the baseline spread and tolerance `(mean 5, spread 2, 2SE 1.63)` or `(mean 5, spread 0, floor 0.33)`. */
+function runsText(group, spread, tolerance, byFloor = false) {
   if (!group?.counts?.length) return 'no runs';
-  const noise = spread === undefined || spread === null ? '' : `, spread ${spread}${tolerance > spread ? `, floor ${tolerance}` : ''}`;
+  if (spread === undefined || spread === null) return `${group.counts.join(', ')}${group.of !== undefined ? ` of ${group.of}` : ''} (mean ${mean(group.counts)})`;
+  const noise = `, spread ${spread}, ${byFloor ? 'floor' : '2SE'} ${tolerance}`;
   return `${group.counts.join(', ')}${group.of !== undefined ? ` of ${group.of}` : ''} (mean ${mean(group.counts)}${noise})`;
 }
 
 /**
- * One judged group. The spread is the baseline's highest run minus its lowest: its noise on these subjects today.
- * The tolerance is the spread, or the group's FLOOR when the spread is below it. The group holds when the
- * candidate's mean is not worse than the baseline's mean by more than the tolerance, and is a gain when it is
- * better by more than the tolerance. Worse is fewer defects found, or more false findings on the controls. The
- * means are compared as whole numbers (each sum times the other arm's run count), so a difference of exactly the
- * tolerance holds whatever the number of runs. `tolerance` is on the mean, to two decimals.
+ * One judged group. Tolerance is two standard errors of the difference between arm means estimated from the
+ * baseline's sample variance (`2 * sqrt(s_b^2 * (1/n_c + 1/n_b))`, which sharpens as `1/sqrt(n)` instead of
+ * widening like `max - min` and prevents a noisy candidate from widening its own gate), floored by FLOOR[name]
+ * (with `'run'` floors scaling as `sqrt(REPS / max(REPS, harmonicN))`). The group holds when the candidate's
+ * mean is not worse than the baseline's mean by more than the tolerance, and is a gain when better by more
+ * than the tolerance. Worse is fewer defects found, or more false findings on the controls.
  */
 export function compareGroup(name, candidate, baseline) {
   if (!candidate.length || !baseline.length) return { spread: null, tolerance: null, holds: false, gain: false };
+  const nc = candidate.length;
+  const nb = baseline.length;
   const spread = Math.max(...baseline) - Math.min(...baseline);
-  const scale = candidate.length * baseline.length;
-  const floor = FLOOR[name];
-  // On the same scale as the sums: a floor per arm is counts / (the candidate's runs) on the mean.
-  const allowed = Math.max(spread * scale, floor.per === 'arm' ? floor.counts * baseline.length : floor.counts * scale);
-  const more = sum(candidate) * baseline.length - sum(baseline) * candidate.length;
-  const better = name === 'controls' ? -more : more;
-  return { spread, tolerance: Number((allowed / scale).toFixed(2)), holds: better >= -allowed, gain: better > allowed };
+  const mc = sum(candidate) / nc;
+  const mb = sum(baseline) / nb;
+  const vb = sampleVariance(baseline);
+  const se = Math.sqrt(vb * (1 / nc + 1 / nb));
+  const rawTolerance = Math.max(2 * se, floorTolerance(name, nc, nb));
+  const better = name === 'controls' ? mb - mc : mc - mb;
+  const eps = 1e-12;
+  return {
+    spread,
+    tolerance: Number(rawTolerance.toFixed(2)),
+    holds: better >= -rawTolerance - eps,
+    gain: better > rawTolerance + eps,
+  };
 }
 
 /**
@@ -1039,7 +1089,8 @@ export function judge(summary) {
   const rules = JUDGED.map(name => {
     if (!baseline) return { name, line: `${LABELS[name]}: ${runsText(candidate[name])}` };
     const { spread, tolerance, holds, gain } = compareGroup(name, candidate[name].counts, baseline[name].counts);
-    const line = `${LABELS[name]}: candidate ${runsText(candidate[name])}; baseline ${runsText(baseline[name], spread, tolerance)}`;
+    const byFloor = tolerance !== null && Number(floorTolerance(name, candidate[name].counts.length, baseline[name].counts.length).toFixed(2)) >= tolerance;
+    const line = `${LABELS[name]}: candidate ${runsText(candidate[name])}; baseline ${runsText(baseline[name], spread, tolerance, byFloor)}`;
     return { name, spread, tolerance, holds: ran(name) && holds, gain: !summary.incomplete && ran(name) && gain, line };
   });
   const gains = rules.filter(rule => rule.gain).map(rule => rule.name);
@@ -1080,7 +1131,7 @@ export function report({ records = [], summary, rules, gains = [], verdict, revi
   if (levels.length) lines.push('Misses by cheapest level (candidate): ' + levels.map(([level, count]) => `${level} ${count}`).join(', '), '');
   const { candidate, baseline } = summary.arms;
   lines.push(armsLine({ reviewer, textSha256: text, baselineRef, baselineSha256, sameText: summary.sameText, compared: Boolean(baseline) }));
-  if (baseline) lines.push('Rule: PASS when in no judged group the candidate\'s mean is worse than the baseline\'s mean by more than the tolerance: the baseline\'s spread (its highest run minus its lowest), or the floor when the spread is below it.');
+  if (baseline) lines.push('Rule: PASS when in no judged group the candidate\'s mean is worse than the baseline\'s mean by more than the tolerance: two standard errors of the difference between arm means (2*SE), or the floor when 2*SE is below it.');
   lines.push('');
   for (const [index, rule] of rules.entries()) lines.push(`${index + 1}. ${rule.line}${baseline ? `: holds: ${rule.holds ? 'yes' : 'no'}${rule.gain ? ' (gain)' : ''}` : ''}`);
   const caught = arm => arm.replay.of ? `caught ${arm.replay.caught} of ${arm.replay.of}` : 'no runs';
@@ -1119,10 +1170,10 @@ async function pool(items, jobs, task, onError) {
 function writeRecord(result) {
   const { summary } = result;
   if (result.verdict === 'incomplete' || summary.incomplete) return 'not recorded: the run is incomplete, so scripts/trial/reviewer-bench.json keeps its last complete run';
-  // Each run of each arm reviews each vacuous subject VACUOUS_RUNS times.
-  const perSubject = {};
-  for (const record of result.records ?? []) if (record.group === 'vacuous') { const key = `${record.arm ?? 'candidate'}.${record.rep ?? 1}.${record.key ?? record.id.replace(/-r\d+$/, '')}`; perSubject[key] = (perSubject[key] ?? 0) + 1; }
-  if (!Object.keys(perSubject).length || Object.values(perSubject).some(count => count < VACUOUS_RUNS)) return `not recorded: a record needs ${VACUOUS_RUNS} reviews of each vacuous subject, so scripts/trial/reviewer-bench.json keeps its last complete run`;
+  // Each run of each arm needs at least VACUOUS_RUNS total vacuous reviews (distributed across distinct subjects when present).
+  const perRun = {};
+  for (const record of result.records ?? []) if (record.group === 'vacuous') { const key = `${record.arm ?? 'candidate'}.${record.rep ?? 1}`; perRun[key] = (perRun[key] ?? 0) + 1; }
+  if (!Object.keys(perRun).length || Object.values(perRun).some(count => count < VACUOUS_RUNS)) return `not recorded: a record needs ${VACUOUS_RUNS} vacuous reviews per run, so scripts/trial/reviewer-bench.json keeps its last complete run`;
   // attempts: every recorded run of this reviewer text, FAILs included, so a PASS shows how many tries it took.
   let previous = null;
   try { previous = JSON.parse(readFileSync(RECORD_FILE, 'utf8')); } catch { previous = null; }
