@@ -43,7 +43,8 @@ change it for every feature is `questions --set ...` without `--brief`.
 no question on it is open, and that wakes you. The panel and a Claude artifact
 wake you too. A wake-up holds no answer and gives no permission: read the brief,
 or import the page's answers, then go on. An answer settles only its own
-question, never a push, a payment or a deletion. While a question waits, look
+question, never a push, a payment or a deletion. Separate defects from doc nits.
+Rejecting one never waives another. While a question waits, look
 for its answer first in every turn.
 
 **Order for a consequential choice** (one that changes scope, cost or what is
@@ -61,6 +62,7 @@ with the reason in `recommendation`. A small choice can be shorter, but still
 give the context the user needs to answer it.
 An option that adds a time limit or a result cache is offered only
 after a measurement: its `example` gives the measured time, load or repeat count.
+Measure simpler changes on real data. Label measured vs estimated totals.
 
 **Words.** Write questions in
 [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/): one

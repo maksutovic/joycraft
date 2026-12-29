@@ -24,6 +24,8 @@ const substantiveReason = value => {
   const nonSpaceChars = trimmed.replace(/\s+/g, '').length;
   return words.length >= 3 && nonSpaceChars >= 15;
 };
+const normalizeReason = value => String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+const bundledDismissalReason = value => /\b(?:same (?:logic|reason|rationale|argument|as)|by the same|as above|see (?:above|finding|f\d+)|covered by|per (?:earlier|previous|other) dismissal|same as f\d+)\b/i.test(String(value ?? ''));
 
 /** The feature folder of a queue at <folder>/specs/.joycraft-spec-queue.json. */
 export const featureFolderOf = queuePath => path.posix.dirname(path.posix.dirname(queuePath));
@@ -162,6 +164,9 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
       if (!substantiveReason(value)) {
         throw refusal('--owner-false-positive requires a substantive reason (at least 3 words and 15 non-whitespace characters) explaining why the finding is a false positive.');
       }
+      if (bundledDismissalReason(value)) {
+        throw refusal('Each security or data-loss finding needs its own finding-specific owner false-positive reason; never reuse or bundle a dismissal from another finding.');
+      }
       entry.risk = risk;
       entry.classification = 'false-positive';
       entry.dismissedBy = 'owner';
@@ -177,6 +182,18 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
   }
   const current = readLedger(root, queuePath);
   if (current.problem) throw refusal(current.problem);
+  if (outcome === 'dismissed' && risk !== 'none') {
+    const normalized = normalizeReason(value);
+    const duplicate = current.entries.find(item =>
+      String(item.spec) === String(entry.spec)
+      && item.finding !== entry.finding
+      && answersReport(queue, item)
+      && item.outcome === 'dismissed'
+      && normalizeReason(item.reason) === normalized);
+    if (duplicate) {
+      throw refusal(`Each security or data-loss finding needs its own finding-specific owner false-positive reason; "${duplicate.finding}" already used that reason.`);
+    }
+  }
   // A second review can use the same ID for another finding: replace only the entry of this report, or of the same finding.
   const same = item => String(item.spec) === String(entry.spec) && item.finding === entry.finding
     && (answersReport(queue, item) || (nonempty(item.summary) && item.summary === reported.summary?.trim()));

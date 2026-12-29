@@ -571,4 +571,39 @@ describe('follow-ups ledger', () => {
     expect(closed.stdout).toContain(`Dismissed: spec 1 f1: The empty list case is not decided. | ${secReason}`);
     expect(closed.stdout).toContain(`Dismissed: spec 1 f2: The error text names no file. | ${dlReason}`);
   });
+
+  it('refuses bundled or reused reasons for security and data-loss owner false-positive dismissals', async () => {
+    const root = fixture();
+
+    // Bundled cross-finding phrases are refused for both security and data-loss.
+    const bundled = [
+      'Same logic as f1: owner dismissed the earlier objection.',
+      'Covered by previous dismissal of f1 in review.',
+      'See above: owner said not to wait on this.',
+    ];
+    for (const reason of bundled) {
+      for (const risk of ['security', 'data-loss']) {
+        const res = record(root, '--spec', '1', '--finding', 'f2', '--dismissed', reason, '--risk', risk, '--owner-false-positive');
+        expect(res.status, `${risk}: ${reason}`).toBe(2);
+        expect(res.stderr, `${risk}: ${reason}`).toContain('finding-specific owner false-positive reason');
+      }
+    }
+
+    // Reusing the exact normalized reason from sibling f1 (even when f1 was --risk none) is refused for f2 --risk data-loss.
+    const sharedReason = 'Owner confirmed not applicable to this path in review.';
+    const f1None = record(root, '--spec', '1', '--finding', 'f1', '--dismissed', sharedReason, '--risk', 'none');
+    expect(f1None.status, f1None.stderr).toBe(0);
+    const f2Reuse = record(root, '--spec', '1', '--finding', 'f2', '--dismissed', '  owner confirmed   not applicable to this path in review. ', '--risk', 'data-loss', '--owner-false-positive');
+    expect(f2Reuse.status).toBe(2);
+    expect(f2Reuse.stderr).toContain('"f1" already used that reason');
+
+    // Re-recording the same finding (f1) with its own reason remains idempotent.
+    const f1Again = record(root, '--spec', '1', '--finding', 'f1', '--dismissed', sharedReason, '--risk', 'security', '--owner-false-positive');
+    expect(f1Again.status, f1Again.stderr).toBe(0);
+
+    // Distinct finding-specific reasons on f1 and f2 succeed.
+    const f2Distinct = record(root, '--spec', '1', '--finding', 'f2', '--dismissed', 'Owner confirmed write uses atomic temp-file rename with no data loss.', '--risk', 'data-loss', '--owner-false-positive');
+    expect(f2Distinct.status, f2Distinct.stderr).toBe(0);
+    expect((await questionIds(root)).ids).toEqual([]);
+  });
 });
