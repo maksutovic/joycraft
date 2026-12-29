@@ -118,4 +118,40 @@ describe('note findings', () => {
     expect(types).toMatch(/class: 'blocking' \| 'decision-needed' \| 'follow-up' \| 'note';/);
     expect(types).toMatch(/\/\*\*[^\n]*note[^\n]*\*\/\n(?:.*\n)*?\s*class:/);
   });
+
+  it('rejects vague prose or invalid locations in blocking finding .at while accepting valid relative paths, line ranges, and declared receipts', () => {
+    for (const validAt of ['src/a.ts', 'src/a.ts:1', 'src/a.ts:10-25', 'package.json:12', '.joycraft/local/receipt.log']) {
+      const root = fixture([{ id: 'b1', class: 'blocking', origin: 'new', at: validAt, summary: 'Reproduced failure.' }]);
+      const res = checkReport(root);
+      expect(res.status, validAt).toBe(2);
+      expect(res.stderr, validAt).toContain('blocking finding b1');
+      expect(res.stderr, validAt).not.toContain('correct the report');
+    }
+
+    // A blocking finding anchored only by a valid spec criterion (no .at) remains well-formed.
+    const byCriterion = checkReport(fixture([{ id: 'b1', class: 'blocking', origin: 'new', criterion: 'spec-1-1', summary: 'Criterion failed.' }]));
+    expect(byCriterion.status).toBe(2);
+    expect(byCriterion.stderr).toContain('blocking finding b1');
+    expect(byCriterion.stderr).not.toContain('correct the report');
+
+    // Arbitrary prose, bare words, absolute paths, parent traversal, and malformed line numbers fail closed as malformed.
+    for (const badAt of [
+      'the overall architecture seems risky',
+      'somewhere in auth',
+      'architecture',
+      '/etc/passwd:1',
+      '../outside.ts:1',
+      'src/a.ts:0',
+      'src/a.ts:20-10',
+      'src/a.ts:abc',
+      'src\\a.ts:1',
+    ]) {
+      const root = fixture([{ id: 'b1', class: 'blocking', origin: 'new', at: badAt, summary: 'Vague concern.' }]);
+      for (const res of [checkReport(root), finalize(root)]) {
+        expect(res.status, badAt).toBe(2);
+        expect(res.stderr, badAt).toContain('findings[0].at');
+        expect(res.stderr, badAt).toContain('correct the report');
+      }
+    }
+  });
 });

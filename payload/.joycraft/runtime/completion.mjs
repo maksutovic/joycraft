@@ -54,13 +54,13 @@ export function validateReview({ root = process.cwd(), report, state, reportPath
   validateIndependentReview(report, { agentAtFinish });
   requireValue(['PASS', 'FAIL', 'UNVERIFIED'].includes(report.verdict), 'Report verdict must be PASS, FAIL or UNVERIFIED');
   requireValue(Array.isArray(report.unresolved) && report.unresolved.every(nonempty), 'Report unresolved findings must be an array of nonempty strings');
-  validateFindings(report, state.spec.verification.criteria);
+  const receiptPaths = Array.isArray(report.flows) ? report.flows.flatMap(flow => Array.isArray(flow?.observations) ? flow.observations.flatMap(observation => Array.isArray(observation?.receipts) ? observation.receipts.map(receipt => receipt?.path).filter(nonempty) : []) : []) : [];
+  validateFindings(report, state.spec.verification.criteria, { root, receiptPaths });
   requireValue(nonempty(report.createdAt) && Number.isFinite(Date.parse(report.createdAt)), 'Report needs a valid createdAt timestamp');
   requireValue(Array.isArray(report.flows) && report.flows.length > 0, 'Report needs flow evidence');
   const subject = report.subject;
   requireValue(subject.queuePath === state.queuePath && subject.specId === state.spec.id && subject.specPath === state.specPath, 'Report subject does not match this queue/spec');
   requireValue(isSha256(subject.identity) && subjectIdentity(subject) === subject.identity, 'Invalid subject identity');
-  const receiptPaths = report.flows.flatMap(flow => Array.isArray(flow?.observations) ? flow.observations.flatMap(observation => Array.isArray(observation?.receipts) ? observation.receipts.map(receipt => receipt?.path).filter(nonempty) : []) : []);
   const current = snapshot({ root, queuePath: state.queuePath, specId: state.spec.id, implementationRevision: subject.implementationRevision, bindingVersion: subject.binding === undefined ? 0 : 1, artifactPaths: [reportPath, journalPath(state.queuePath), ...artifactPaths, ...receiptPaths] });
   requireValue(canonical(subject) === canonical(current), 'Stale report: current code, requirements, checks, fixtures or verification scope differ from the reviewed subject');
   requireValue(!subject.inputs.some(input => input.path === reportPath), 'Report cannot be a bound verification input');
@@ -149,14 +149,35 @@ const findingOrigins = ['new', 'pre-existing', 'unknown'];
 const findingFields = ['id', 'class', 'origin', 'criterion', 'at', 'summary', 'assumption'];
 
 /**
+ * A blocking finding's `at` must anchor to a valid project-relative file path
+ * (with optional `:line` or `:line-line`) or a declared receipt path, never arbitrary prose.
+ */
+export function isValidBlockingAt(value, receiptPaths = new Set(), root = null) {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed !== value || /\s/.test(trimmed) || /[\x00-\x1f\x7f]/.test(trimmed)) return false;
+  const match = /^([^:]+?)(?::([1-9]\d*)(?:-([1-9]\d*))?)?$/.exec(trimmed);
+  if (!match) return false;
+  const [, rawPath, startStr, endStr] = match;
+  if (endStr !== undefined && Number(endStr) < Number(startStr)) return false;
+  let normalized;
+  try { normalized = relativePath(rawPath); } catch { return false; }
+  if (receiptPaths.has(normalized)) return true;
+  if (normalized.includes('/') || /^[^/]+\.[^/]+$/.test(normalized)) return true;
+  return Boolean(root && existsSync(path.join(root, normalized)));
+}
+
+/**
  * The optional `findings` list keeps the report at schemaVersion 1; a report
  * without it is read as before. A malformed finding is refused with exit 2 and
  * the field named, so the reviewer can correct the report.
  */
-function validateFindings(report, criteria) {
+function validateFindings(report, criteria, { root = null, receiptPaths = [] } = {}) {
   if (report.findings === undefined) return;
   const check = (condition, field, message) => { if (!condition) throw refused(new Error(`Report ${field} ${message}; correct the report and run check-report again`)); };
   check(Array.isArray(report.findings), 'findings', 'must be an array');
+  const normalizedReceipts = new Set();
+  for (const item of receiptPaths) { try { normalizedReceipts.add(relativePath(item)); } catch { /* validated later */ } }
   const ids = new Set();
   report.findings.forEach((finding, index) => {
     const at = `findings[${index}]`;
@@ -170,6 +191,9 @@ function validateFindings(report, criteria) {
     for (const key of ['criterion', 'at', 'assumption']) check(finding[key] === undefined || nonempty(finding[key]), `${at}.${key}`, 'must be a nonempty string when given');
     check(finding.criterion === undefined || criteria.some(item => item.id === finding.criterion), `${at}.criterion`, `names no criterion of this spec: ${finding.criterion}`);
     check(finding.class === 'follow-up' || finding.class === 'note' || finding.criterion !== undefined || finding.at !== undefined, `${at}.criterion`, `or .at is required for a ${finding.class} finding`);
+    if (finding.class === 'blocking' && finding.at !== undefined) {
+      check(isValidBlockingAt(finding.at, normalizedReceipts, root), `${at}.at`, 'must be a project-relative file path (with optional :line or :line-line) or a declared receipt path for a blocking finding');
+    }
   });
 }
 
