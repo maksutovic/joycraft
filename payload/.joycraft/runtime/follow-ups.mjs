@@ -13,9 +13,17 @@ import { briefDecisionRecords, isObject, localPath, nonempty, parseJson, readLoc
 // lists the deferred ones.
 export const ledgerName = 'follow-ups.json';
 const outcomes = ['fixed', 'decided', 'dismissed', 'deferred'];
-// The agent names the risk of each finding it puts off or dismisses. Only a harmless one can go.
+// The agent names the risk of each finding it puts off or dismisses. Harmless ones can go;
+// security or data-loss findings can be dismissed only as an explicit owner false positive with a substantive reason.
 const risks = ['none', 'security', 'data-loss'];
 const refusal = message => Object.assign(new Error(message), { refusal: true });
+const substantiveReason = value => {
+  if (!nonempty(value)) return false;
+  const trimmed = value.trim();
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  const nonSpaceChars = trimmed.replace(/\s+/g, '').length;
+  return words.length >= 3 && nonSpaceChars >= 15;
+};
 
 /** The feature folder of a queue at <folder>/specs/.joycraft-spec-queue.json. */
 export const featureFolderOf = queuePath => path.posix.dirname(path.posix.dirname(queuePath));
@@ -69,7 +77,12 @@ export function handledBy(root, queuePath, queue, entries) {
   if (!entries.length) return () => false;
   const decisions = briefDecisions(root, queuePath);
   const ok = entry => {
-    if (entry.outcome === 'dismissed') return nonempty(entry.reason);
+    if (entry.outcome === 'dismissed') {
+      if (entry.risk === 'security' || entry.risk === 'data-loss') {
+        return entry.classification === 'false-positive' && entry.dismissedBy === 'owner' && substantiveReason(entry.reason);
+      }
+      return nonempty(entry.reason);
+    }
     if (entry.outcome === 'deferred') return nonempty(entry.assumption);
     if (entry.outcome === 'fixed') return queue.specs.some(spec => String(spec.id) === String(entry.by) && spec.status === 'done');
     const decision = decisions.find(record => record.id === entry.by);
@@ -106,7 +119,7 @@ function acceptedFollowUps(root, spec) {
 }
 
 /** Add (or replace) one entry. Returns the entry written. */
-export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, finding, fixed, decided, dismissed, deferred, risk }) {
+export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, finding, fixed, decided, dismissed, deferred, risk, ownerFalsePositive = false }) {
   const given = [['fixed', fixed], ['decided', decided], ['dismissed', dismissed], ['deferred', deferred]].filter(([, value]) => value !== undefined);
   if (given.length !== 1) throw refusal('Give exactly one of --fixed <spec>, --decided <decision>, --dismissed <reason> or --deferred <assumption>.');
   if (!nonempty(queuePath) || !nonempty(String(specId ?? '')) || !nonempty(finding)) throw refusal('Give --queue, --spec and --finding.');
@@ -118,6 +131,9 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
   const reported = findings.find(item => item.id === finding);
   if (!reported) throw refusal(`The accepted report of spec ${spec.id} has no follow-up ${finding}.`);
   const [outcome, value] = given[0];
+  if (ownerFalsePositive && outcome !== 'dismissed') {
+    throw refusal('--owner-false-positive can only be used with --dismissed.');
+  }
   // What was found stays with the answer, so the close can tell the user both.
   const entry = { spec: spec.id, finding, outcome, report: spec.acceptedReport.sha256, ...(nonempty(reported.summary) ? { summary: reported.summary.trim() } : {}) };
   if (outcome === 'fixed') {
@@ -139,9 +155,25 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
   } else {
     if (!nonempty(value)) throw refusal('--dismissed needs a nonempty reason.');
     if (!risks.includes(risk)) throw refusal(`--dismissed needs --risk ${risks.join('|')}: what the finding says can go wrong for a user.`);
-    if (risk !== 'none') throw refusal(`A ${risk} finding is not dismissed, wherever it came from. Append a fix spec to this queue, complete it, then record --fixed <spec>. When you believe that no fix is needed, that is the user's choice: ask with an open brief decision, then record --decided <decision>.`);
-    entry.risk = risk;
-    entry.reason = value.trim();
+    if (risk !== 'none') {
+      if (!ownerFalsePositive) {
+        throw refusal(`A ${risk} finding is not dismissed, wherever it came from. Append a fix spec to this queue, complete it, then record --fixed <spec>. When you believe that no fix is needed, that is the user's choice: ask with an open brief decision, then record --decided <decision>, or record an explicit owner false-positive dismissal with --owner-false-positive and a substantive reason.`);
+      }
+      if (!substantiveReason(value)) {
+        throw refusal('--owner-false-positive requires a substantive reason (at least 3 words and 15 non-whitespace characters) explaining why the finding is a false positive.');
+      }
+      entry.risk = risk;
+      entry.classification = 'false-positive';
+      entry.dismissedBy = 'owner';
+      entry.reason = value.trim();
+    } else {
+      entry.risk = risk;
+      if (ownerFalsePositive) {
+        entry.classification = 'false-positive';
+        entry.dismissedBy = 'owner';
+      }
+      entry.reason = value.trim();
+    }
   }
   const current = readLedger(root, queuePath);
   if (current.problem) throw refusal(current.problem);
@@ -158,21 +190,29 @@ export function recordFollowUp({ root = process.cwd(), queuePath, spec: specId, 
   return { path: current.path, entry, ...(entry.waiting ? { next: `Commit the brief with only this decision added; other new text there needs an amendment record. After the answer: a fix spec and --fixed when it asks for a change, or --decided ${entry.by} again when it asks for none.` } : {}) };
 }
 
-const usage = 'Usage: follow-ups.mjs --queue <queue> --spec <id> --finding <id> (--fixed <spec> | --decided <decision> | (--dismissed <reason> | --deferred <assumption>) --risk <none|security|data-loss>) [--root <project>]';
+const usage = 'Usage: follow-ups.mjs --queue <queue> --spec <id> --finding <id> (--fixed <spec> | --decided <decision> | (--dismissed <reason> [--owner-false-positive] | --deferred <assumption>) --risk <none|security|data-loss>) [--root <project>]';
 
 export function main(argv = process.argv.slice(2)) {
   const flags = {};
-  for (let index = 0; index < argv.length; index += 2) {
+  const valueFlags = ['--queue', '--spec', '--finding', '--fixed', '--decided', '--dismissed', '--deferred', '--risk', '--root'];
+  for (let index = 0; index < argv.length; index += 1) {
     const name = argv[index];
-    if (!['--queue', '--spec', '--finding', '--fixed', '--decided', '--dismissed', '--deferred', '--risk', '--root'].includes(name) || argv[index + 1] === undefined) {
+    if (name === '--owner-false-positive') {
+      if (flags[name] !== undefined) { process.stderr.write(`${name} is given twice. ${usage}\n`); process.exitCode = 2; return null; }
+      flags[name] = true;
+      continue;
+    }
+    if (!valueFlags.includes(name) || argv[index + 1] === undefined) {
       process.stderr.write(`${usage}\n`); process.exitCode = 2; return null;
     }
     if (flags[name] !== undefined) { process.stderr.write(`${name} is given twice. ${usage}\n`); process.exitCode = 2; return null; }
     flags[name] = argv[index + 1];
+    index += 1;
   }
   try {
     const result = recordFollowUp({ root: path.resolve(flags['--root'] ?? '.'), queuePath: flags['--queue'], spec: flags['--spec'], finding: flags['--finding'],
-      fixed: flags['--fixed'], decided: flags['--decided'], dismissed: flags['--dismissed'], deferred: flags['--deferred'], risk: flags['--risk'] });
+      fixed: flags['--fixed'], decided: flags['--decided'], dismissed: flags['--dismissed'], deferred: flags['--deferred'], risk: flags['--risk'],
+      ownerFalsePositive: Boolean(flags['--owner-false-positive']) });
     process.stdout.write(`${JSON.stringify(result)}\n`);
     return result;
   } catch (error) {

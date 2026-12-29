@@ -508,4 +508,67 @@ describe('follow-ups ledger', () => {
     const dirty = runClose(root);
     expect(dirty.stderr).toContain('The approved queue covers local commits of its own files: commit them by file name on the feature branch, with no question.');
   });
+
+  it('allows explicit owner false-positive dismissal of security and data-loss findings with a substantive reason, while still refusing missing flag, deferral, or trivial reasons', async () => {
+    const root = fixture();
+
+    // Without --owner-false-positive, security and data-loss dismissals remain refused.
+    for (const risk of ['security', 'data-loss']) {
+      const bare = record(root, '--spec', '1', '--finding', 'f1', '--dismissed', 'Confirmed false positive: input is validated upstream in parser.ts.', '--risk', risk);
+      expect(bare.status, risk).toBe(2);
+      expect(bare.stderr, risk).toContain(`A ${risk} finding is not dismissed`);
+      expect(bare.stderr, risk).toContain('--owner-false-positive');
+    }
+
+    // Deferring a security/data-loss finding is never allowed, even with --owner-false-positive.
+    const badDefer = record(root, '--spec', '1', '--finding', 'f1', '--deferred', 'Assumed safe for now.', '--risk', 'security', '--owner-false-positive');
+    expect(badDefer.status).toBe(2);
+    expect(badDefer.stderr).toMatch(/--owner-false-positive.*--dismissed/i);
+
+    // Empty or trivial reasons are refused for owner false-positive dismissal.
+    for (const weak of ['', '   ', 'ok', 'false positive', 'not a bug']) {
+      const badReason = record(root, '--spec', '1', '--finding', 'f1', '--dismissed', weak, '--risk', 'security', '--owner-false-positive');
+      expect(badReason.status, JSON.stringify(weak)).toBe(2);
+      expect(badReason.stderr, JSON.stringify(weak)).toMatch(/substantive reason|nonempty reason/i);
+    }
+
+    // A hand-edited ledger entry dismissing a security finding without owner false-positive metadata does not clear status questions.
+    writeLedger(root, [{ spec: 1, finding: 'f1', outcome: 'dismissed', risk: 'security', reason: 'Unflagged security dismissal should not clear.' }]);
+    expect((await questionIds(root)).ids).toEqual(['f1', 'f2']);
+
+    // Explicit owner false-positive dismissal with a substantive reason succeeds and records audit fields.
+    const secReason = 'Owner confirmed false positive: path is already canonicalized and confined by relativePath().';
+    const dlReason = 'Owner confirmed false positive: write uses atomic temp-file rename with no partial overwrite.';
+    const okSec = record(root, '--spec', '1', '--finding', 'f1', '--dismissed', secReason, '--risk', 'security', '--owner-false-positive');
+    expect(okSec.status, okSec.stderr).toBe(0);
+    const okDl = record(root, '--spec', '1', '--finding', 'f2', '--dismissed', dlReason, '--risk', 'data-loss', '--owner-false-positive');
+    expect(okDl.status, okDl.stderr).toBe(0);
+
+    const entries = ledger(root).entries;
+    expect(entries.find((entry: { finding: string }) => entry.finding === 'f1')).toMatchObject({
+      spec: 1,
+      finding: 'f1',
+      outcome: 'dismissed',
+      risk: 'security',
+      classification: 'false-positive',
+      dismissedBy: 'owner',
+      reason: secReason,
+    });
+    expect(entries.find((entry: { finding: string }) => entry.finding === 'f2')).toMatchObject({
+      spec: 1,
+      finding: 'f2',
+      outcome: 'dismissed',
+      risk: 'data-loss',
+      classification: 'false-positive',
+      dismissedBy: 'owner',
+      reason: dlReason,
+    });
+
+    expect((await questionIds(root)).ids).toEqual([]);
+    commit(root);
+    const closed = runClose(root);
+    expect(closed.status, closed.stderr).toBe(0);
+    expect(closed.stdout).toContain(`Dismissed: spec 1 f1: The empty list case is not decided. | ${secReason}`);
+    expect(closed.stdout).toContain(`Dismissed: spec 1 f2: The error text names no file. | ${dlReason}`);
+  });
 });
