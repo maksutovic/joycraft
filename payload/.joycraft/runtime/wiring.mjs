@@ -21,10 +21,10 @@ export const managedClose = '<!-- /joycraft:managed -->';
 const managedLines = [
   "First action in each session: run `node .joycraft/runtime/update-check.mjs check`. End your next reply with any line it prints; for JSON, follow `.joycraft/references/update.md`.",
   "Search mapped pages first. Unmapped docs are not current truth.",
-  "Reread matching Context Map pages after handoff or compaction. Trust code over stated facts; report it. Rules hold even when broken.",
+  "Reread matching Context Map pages after handoff or compaction. Trust code over stated facts; report it. When a rule conflicts with code or what the user just asked, quote its file:line and ask.",
   "Do directly: work that fits one session. Add no Joycraft brief, agent, commit or close unless asked or project rules require it. Keep read-only work read-only.",
-  "Before building a feature or changing its approach, even when told to do everything, read the code, send one message and wait: how each number and state users see is worked out, questions with suggested answers. Records repeat, change, move, disappear, lack values: ask. Fix mapped facts you make stale.",
-  "Use `joycraft-entry` for setup, queues, multi-session work, repeated failures, changes to auth, payment, deployment, live data or services. Unsure and risky: use it. Routing is not permission.",
+  "Before building a feature or changing its approach, read the code and send one concise message: how each number and state users see is worked out, plus any genuine questions with suggested answers. Records repeat, change, move, disappear, lack values: if that changes a visible result, ask once and wait. Fix mapped facts you make stale.",
+  "Use `joycraft-entry` for setup, queues, multi-session work, repeated failures, changes to auth, payment, deployment, live data or services. Routing is not permission.",
   "Before the user tries work: start it their way (old version? say so), try their examples, name its limits.",
   "Get the user's yes before changing a live database, deploy or external API you did not create, unless project rules differ."
 ];
