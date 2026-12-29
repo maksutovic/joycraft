@@ -75,6 +75,21 @@ it.each(['/a', '/b', '/c', '/d', '/e'])('%s', route => {
     expect(reasons).toHaveLength(7);
   }, 120_000);
 
+  it('ignores GitHub Actions workflow-command lines in failure reasons', () => {
+    const root = project({
+      [PAGE]: page(['| Fast | `node fail.cjs` | x |']),
+      'fail.cjs': [
+        "console.log('wrong: /a took too long');",
+        "console.log('::error file=test/a.test.ts,line=1::AssertionError: duplicate');",
+        "console.log('::warning ::extra');",
+        'process.exit(1);',
+      ].join('\n'),
+    });
+    const [found] = stops(root);
+    const reasons = found.split('\n').slice(1).map(line => line.trim());
+    expect(reasons).toEqual(['wrong: /a took too long']);
+  });
+
   it('keeps the output of a check that runs out of time, ends the server it started and takes the limit from joycraft.yaml', async () => {
     const root = project({ [PAGE]: page(['| Fast | `node start.cjs` | x |']), 'joycraft.yaml': 'standing:\n  timeout: 4\n',
       'start.cjs': `const { spawn } = require('node:child_process');

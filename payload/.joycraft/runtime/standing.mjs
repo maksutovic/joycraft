@@ -186,7 +186,7 @@ const shown = (lines, most) => [...lines.slice(0, most).map(line => line.trim().
  * prints its summary and pieces of code around them.
  */
 function reason(output) {
-  const lines = [...new Set((output ?? '').replace(/\x1b\[[\d;]*m/g, '').split('\n').map(line => line.trim()).filter(line => line && !/^at |^(?:❯.*:|>)?\s*\d+\s*\|/.test(line)))];
+  const lines = [...new Set((output ?? '').replace(/\x1b\[[\d;]*m/g, '').split('\n').map(line => line.trim()).filter(line => line && !/^at |^(?:❯.*:|>)?\s*\d+\s*\||^::(?:error|warning|notice|debug|group|endgroup)(?:\s|:|$)/i.test(line)))];
   const own = lines.filter(line => /^\W*(?:E\s+)?(?:wrong\b|\w*(?:Error|Exception)\b[^:]*:\s*\S)/i.test(line));
   // `expected 'wrong: /a calls an outs…' to be ''` repeats, cut short, a sentence that is there in full.
   const whole = own.filter(line => !/(?:…|\.\.\.)['"]/.test(line));
