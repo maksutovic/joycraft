@@ -81,11 +81,11 @@ describe('shipped entry check', () => {
     expect(lines.slice(1, 8).every(line => line.startsWith('- '))).toBe(true);
     expect(lines[1]).toMatch(/^- Search mapped pages first\. Unmapped docs are not current truth\.$/);
     expect(lines[2]).toContain('Reread matching Context Map pages after handoff or compaction');
-    expect(lines[2]).toMatch(/Trust code over stated facts; report it\. When a rule conflicts with code or what the user just asked, quote its file:line and ask\.$/);
+    expect(lines[2]).toMatch(/Trust code over stated facts; report it\. Rule conflicts with code or user request\? Quote file:line and ask\.$/);
     expect(lines[3]).toContain('Add no Joycraft brief, agent, commit or close unless asked or project rules require it.');
     // Outcome trials of 2026-12-22 + 2026-12-29 anti-paranoia pilot: drop unconditional wait while keeping the data-anomaly ask cue.
-    expect(lines[4]).toContain('read the code and send one concise message: how each number and state users see is worked out, plus any genuine questions with suggested answers');
-    expect(lines[4]).toContain('Before building a feature or changing its approach,');
+    expect(lines[4]).toContain('read the code and send one concise message: how each visible number and state works, plus genuine questions with suggested answers');
+    expect(lines[4]).toContain('Before building a feature or changing approach,');
     expect(lines[4]).not.toContain('even when told to do everything');
     expect(lines[4]).toContain('Records repeat, change, move, disappear, lack values: if that changes a visible result, ask once and wait.');
     // Routing is an explicit list (OpenSpec-style); trials saw risky requests asked about in chat instead.

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "source": "joycraft",
-  "tag": "payload-f698eb8338db",
-  "commit": "f698eb8338dbe7eee6f5bf7b58fd85fcaae5bcc76e8859bf6ac8b024a7a540db",
+  "tag": "payload-3a5b8d75ff53",
+  "commit": "3a5b8d75ff53412dcb0a6ba1cc9d1384dc2ebdd18704d2e6884d3bc067c9f722",
   "files": {
     ".agents/skills/joycraft-beta/SKILL.md": "8309ee0f6ef7a7518000a42224f3f5d1551978cf75a523fb4ae7d09e23112ae2",
     ".agents/skills/joycraft-cleanup/SKILL.md": "5b237ce03cd993a193441aacf23836cc806777a38a11dabeb03d1e9255a513be",
@@ -95,7 +95,7 @@
     ".joycraft/runtime/trace.mjs": "c43526453b9c1a44e9fb78732538728cb8869aa8cb113c69853b90de712e2f9e",
     ".joycraft/runtime/update-check.mjs": "ea4b71f086a066c4057bf380bb2ed6265e83a57cf22848e435ba33c49ac31a86",
     ".joycraft/runtime/wave-ctl.mjs": "c26a1e5f195b4df129346257a29e077c3e1f819a358c199041140f91c7ce64e9",
-    ".joycraft/runtime/wiring.mjs": "c014f8915d1f8dceb5c0be0148bf4286aeb072b1d52a8a4257a7c6e70d6ed938",
+    ".joycraft/runtime/wiring.mjs": "cd79e5424e80c1f07b2fba308cbab1fb579f8004203156035c140430006f93a9",
     ".joycraft/runtime/worktrees.mjs": "78033db0a71df6a726c75f6f8f1b6d7576dc0ceb09a72930afe57f54855749ea",
     ".joycraft/templates/README.md": "7be80970861dbe02573be2099eb090823d31161435a5ef012f36d1ef10b1b3f1",
     ".joycraft/templates/antigravity/joycraft-wave-implementer.md": "b72f16d6ecd2a2907ab610ee09b6706f333bec5f6c3ab912ecb81ba6a58735ad",
