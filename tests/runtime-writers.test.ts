@@ -41,7 +41,7 @@ const writers: Record<string, [number, string]> = {
   'completion.mjs': [8, 'checked'],
   'context/cli.mjs': [1, 'checked'],
   'coordinator.mjs': [12, own],
-  'council.mjs': [42, 'checked'],
+  'council.mjs': [44, 'checked'],
   'delivery.mjs': [7, 'writes only its lock, in the Git folder'],
   'dispatch-preflight.mjs': [1, 'checked'],
   'dispatch-start.mjs': [2, 'makes only a folder in .joycraft/local/; dispatch-preflight.mjs checks and writes --out'],
