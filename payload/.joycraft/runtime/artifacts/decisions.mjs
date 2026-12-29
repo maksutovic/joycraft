@@ -202,9 +202,8 @@ export function saveAnswers(text, request, { allowChange = false } = {}) {
     const note = responseNote(response);
     if (option.requiresNote && !nonempty(note)) throw new Error('This choice requires a note');
     if (sameAnswer(decision, response.answer, note)) continue;
-    const noteOnly = decision.status === 'clarified' && decision.answer === response.answer;
     const changed = allowChange && response.change === true && decision.status === 'clarified';
-    if (!noteOnly && !changed && !['open', 'assigned'].includes(decision.status)) throw new Error('Reopen the decision explicitly before changing its answer. On a served page, the person does this with "Change answer".');
+    if (!changed && !['open', 'assigned'].includes(decision.status)) throw new Error('Reopen the decision explicitly before changing its answer. On a served page, the person does this with "Change answer".');
     const updated = { ...decision, answer: response.answer, status: 'clarified' };
     if (note === undefined || note === '') delete updated.note;
     else updated.note = note;

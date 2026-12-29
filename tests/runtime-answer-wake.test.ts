@@ -65,6 +65,8 @@ describe('open and answer', () => {
     const change = { revision: left.revision, answers: [{ id: 'storage', answer: 'sqlite', change: true }] };
     expect(refuse(change)).toContain('Reopen the decision');
     expect(refuse({ ...change, answers: [{ id: 'storage', answer: 'sqlite' }] }, '--change')).toContain('Reopen the decision');
+    expect(refuse({ revision: left.revision, answers: [{ id: 'storage', answer: 'file', note: 'Silent note edit' }] })).toContain('Reopen the decision');
+    expect(refuse({ revision: left.revision, answers: [{ id: 'storage', answer: 'file', note: 'Silent note edit' }] }, '--change')).toContain('Reopen the decision');
     expect(refuse({ revision: left.revision, answers: [{ id: 'shelf', answer: 'custom' }] })).toContain('requires a note');
     expect(run(root, ['answer', '--brief', BRIEF], 'not json').stderr).toContain('one JSON object on stdin');
     expect(run(root, ['answer', '--brief', BRIEF, '--change'], JSON.stringify(change)).status).toBe(0);
