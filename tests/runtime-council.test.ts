@@ -369,6 +369,7 @@ describe('council isolation per host', () => {
     expect(plan.argv).toEqual(expect.arrayContaining(['--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--disable-slash-commands', '--model', 'claude-opus-5-5', '--effort', 'high']));
     expect(plan.argv[plan.argv.indexOf('--tools') + 1]).toBe('Read,Grep,Glob');
     expect(plan.argv[plan.argv.indexOf('--permission-mode') + 1]).toBe('dontAsk');
+    expect(plan.argv[plan.argv.indexOf('--setting-sources') + 1]).toBe('project');
     expect(plan.env.HOME).toBe(base.scratch);
     for (const key of ['OPENAI_API_KEY', 'ANTHROPIC_API_KEY', 'AWS_SECRET_ACCESS_KEY']) expect(plan.env).not.toHaveProperty(key);
     expect(plan.env.SUPABASE_ACCESS_TOKEN).toBe('council-invalid');

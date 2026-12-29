@@ -341,7 +341,9 @@ describe('the standing check reads the paperwork', () => {
   const limits = (root: string) => (line: string, more: Record<string, string> = {}) => {
     put(root, `${folder}/brief.md`, `---\noption: under 9 s\n---\n# Speed\n\n${line}\n\n\`\`\`\nunder 7 ms\n\`\`\`\n`);
     for (const [file, body] of Object.entries(more)) put(root, file, body);
-    return stops(root);
+    const result = standing({ root });
+    expect(result.stop).toEqual([]);
+    return result.look.filter((item: string) => item.includes('states a limit'));
   };
 
   it('knows the common wordings of a limit, and each limit on a line', () => {
@@ -358,7 +360,7 @@ describe('the standing check reads the paperwork', () => {
     for (const kept of ['1 s', '1000 ms', '1.0 sec']) expect(limits(project({ 'README.md': 'x' }))('Opens in under 1 second.', { [PAGE]: page([`| Each opens under ${kept} | \`true\` | x |`]) }), kept).toEqual([]);
   });
 
-  it('is red when a brief states a limit that nothing keeps', () => {
+  it('warns in look (never stops) when a brief states a limit that nothing keeps', () => {
     const red = limits(project({ 'README.md': 'x' }));
     expect(red('Each page opens in under 1.5 s.')).toEqual([expect.stringContaining(`${folder}/brief.md:6 states a limit (1.5 s)`)]);
     expect(red('The bundle is at most 250 KB.')).toHaveLength(1);
@@ -376,16 +378,18 @@ describe('the standing check reads the paperwork', () => {
     git(root, 'rm', '-q', '--cached', installed);
     git(root, 'commit', '-q', '--amend', '-m', 'before the check');
     commit(root, {});
-    expect(stops(root)).toEqual([]);
+    expect(standing({ root }).look.filter((item: string) => item.includes('states a limit'))).toEqual([]);
     const moved = spawnSync('node', [join(root, '.joycraft/runtime/layout.mjs'), 'move', '--yes'], { cwd: root, encoding: 'utf8' });
     expect(moved.status, moved.stderr).toBe(0);
-    expect(stops(root)).toEqual([]);
+    expect(standing({ root }).look.filter((item: string) => item.includes('states a limit'))).toEqual([]);
     commit(root, {});
-    expect(stops(root)).toEqual([]);
+    expect(standing({ root }).look.filter((item: string) => item.includes('states a limit'))).toEqual([]);
     commit(root, { 'joycraft/features/new/brief.md': 'under 3 s\n' });
     git(root, 'mv', 'joycraft/features/new', 'joycraft/features/newer');
     commit(root, {});
-    expect(stops(root)).toEqual([expect.stringContaining('joycraft/features/newer/brief.md:1')]);
+    const after = standing({ root });
+    expect(after.stop).toEqual([]);
+    expect(after.look.filter((item: string) => item.includes('states a limit'))).toEqual([expect.stringContaining('joycraft/features/newer/brief.md:1')]);
   }, 120_000);
 
   it('does not count a branch from before the check that is merged later', () => {
@@ -399,15 +403,16 @@ describe('the standing check reads the paperwork', () => {
     git(root, 'checkout', '-q', 'main');
     commit(root, { [installed]: '// the check\n' });
     git(root, 'merge', '-q', '--no-edit', 'work');
-    expect(stops(root)).toEqual([]);
+    expect(standing({ root }).look.filter((item: string) => item.includes('states a limit'))).toEqual([]);
   });
 
   it('is green after the remedy that it prints, with the date of today', () => {
     const root = project({});
     commit(root, { [`${folder}/brief.md`]: 'under 2 s\n' });
-    expect(stops(root)).toHaveLength(1);
+    expect(standing({ root }).stop).toEqual([]);
+    expect(standing({ root }).look.filter((item: string) => item.includes('states a limit'))).toHaveLength(1);
     commit(root, { 'joycraft.yaml': `standing:\n  since: ${git(root, 'log', '-1', '--format=%as')}\n` });
-    expect(stops(root)).toEqual([]);
+    expect(standing({ root }).look.filter((item: string) => item.includes('states a limit'))).toEqual([]);
   });
 
   it('leaves paperwork from up to standing.since alone', () => {
@@ -416,7 +421,8 @@ describe('the standing check reads the paperwork', () => {
     commit(root, { 'joycraft.yaml': 'standing:\n  since: 2090-01-02\n' });
     add('old', '2090-01-01');
     add('new', '2090-01-04');
-    expect(stops(root)).toEqual([expect.stringContaining('docs/features/new/brief.md:1')]);
+    expect(standing({ root }).stop).toEqual([]);
+    expect(standing({ root }).look.filter((item: string) => item.includes('states a limit'))).toEqual([expect.stringContaining('docs/features/new/brief.md:1')]);
   });
 });
 

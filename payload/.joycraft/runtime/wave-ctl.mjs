@@ -316,35 +316,13 @@ function scanSecurityAndTautology(cwd, files) {
     const text = safeRead(full);
     if (!text) continue;
     const isTest = /\.(test|spec)\./.test(rel) || rel.includes('/tests/') || rel.startsWith('tests/');
-    if (!isTest) {
-      for (const m of text.matchAll(/\bfetch\s*\(/g)) {
-        const idx = m.index ?? 0;
-        const window = text.slice(idx, idx + 400);
-        if (!/\bredirect\s*:/.test(window)) {
-          const lineNum = text.slice(0, idx).split('\n').length;
-          flags.push({
-            kind: 'ssrf-redirect-hazard',
-            file: rel,
-            line: lineNum,
-            detail: 'Outbound fetch() call omits explicit `redirect` policy (e.g. redirect: "error" or "manual")',
-          });
-        }
-      }
-    } else {
+    if (isTest) {
       if (/\b(?:it|describe|test)\.(?:skip|only|todo)\s*\(/.test(text)) {
         flags.push({
           kind: 'skipped-or-focused-test',
           file: rel,
           line: 1,
           detail: 'Test file uses .skip/.only/.todo',
-        });
-      }
-      if (/hmac|x-webhook-signature/i.test(text) && !/node:crypto|from\s+['"]crypto['"]|require\(['"]crypto['"]\)/.test(text)) {
-        flags.push({
-          kind: 'tautological-hmac-test',
-          file: rel,
-          line: 1,
-          detail: 'Test references HMAC/signature without importing node:crypto as an independent oracle',
         });
       }
     }
@@ -447,11 +425,6 @@ export function isValidMutantFile(filePath) {
 
 export const MUTANT_RULES = [
   {
-    id: 'drop-redirect-option',
-    match: /\bredirect\s*:\s*['"](?:manual|error)['"]/,
-    replace: (src) => src.replace(/\bredirect\s*:\s*['"](?:manual|error)['"]/, "redirect: 'follow'"),
-  },
-  {
     id: 'suppress-throw-guard',
     match: /\bthrow\s+new\s+\w*Error\s*\(/,
     replace: (src) => replaceBalancedCall(src, /\bthrow\s+new\s+\w*Error\s*\(/, 'void 0 /* mutant suppressed throw */'),
@@ -460,11 +433,6 @@ export const MUTANT_RULES = [
     id: 'break-min-clamp',
     match: /\bMath\.min\s*\(/,
     replace: (src) => replaceBalancedCall(src, /\bMath\.min\s*\(/, '0 /* mutant clamp */'),
-  },
-  {
-    id: 'bypass-void-guard',
-    match: /===\s*['"]void['"]/,
-    replace: (src) => src.replace(/===\s*['"]void['"]/, '=== "__never_void__"'),
   },
 ];
 

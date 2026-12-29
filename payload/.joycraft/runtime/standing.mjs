@@ -115,8 +115,8 @@ const size = (number, unit) => {
 
 /** Feature paperwork that claims more than was checked. `fresh(file)` leaves out old files. */
 function claims(root, features, rows, fresh) {
-  const out = [];
-  if (!existsSync(path.join(root, features))) return out;
+  const stop = [], look = [];
+  if (!existsSync(path.join(root, features))) return { stop, look };
   for (const entry of readdirSync(path.join(root, features), { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const folder = `${features}/${entry.name}`, specs = `${folder}/specs`;
@@ -124,7 +124,7 @@ function claims(root, features, rows, fresh) {
     let queued = [];
     try { queued = JSON.parse(read(root, `${specs}/.joycraft-spec-queue.json`)).specs.map(spec => spec.file); } catch { /* no queue; the gate reports one that does not parse */ }
     const bare = files.filter(name => !queued.includes(name) && /^status:\s*["']?done\b/m.test(/^---\r?\n([\s\S]*?)\r?\n---/.exec(read(root, `${specs}/${name}`))?.[1] ?? '') && fresh(`${specs}/${name}`));
-    if (bare.length) out.push(`${specs}: done, but no review is on record: ${bare.join(', ')}. Set ${bare.length === 1 ? 'it' : 'them'} to in-review and get an independent review.`);
+    if (bare.length) stop.push(`${specs}: done, but no review is on record: ${bare.join(', ')}. Set ${bare.length === 1 ? 'it' : 'them'} to in-review and get an independent review.`);
     const brief = `${folder}/brief.md`;
     if (!existsSync(path.join(root, brief)) || !fresh(brief)) continue;
     // Frontmatter holds options that were asked, not limits that were set.
@@ -132,10 +132,10 @@ function claims(root, features, rows, fresh) {
     const kept = new Set([...[...rows.map(row => `${row.promise} ${row.command}`), ...files.flatMap(name => read(root, `${specs}/${name}`).split('\n').filter(line => settled.test(line)))].join('\n').matchAll(measure)].map(match => size(match[1], match[2])));
     text.split('\n').forEach((line, at) => {
       const found = settled.test(line) ? [] : limits.flatMap(limit => [...line.matchAll(limit)]).filter(match => !kept.has(size(match[1], match[2])));
-      if (found.length) out.push(`${brief}:${at + 1} states a limit (${[...new Set(found.map(match => `${match[1]} ${match[2]}`))].join(', ')}) that no check keeps. Add a row to the promises page, or end the line with \`test: <file>\` or \`not checked: <why>\`.`);
+      if (found.length) look.push(`${brief}:${at + 1} states a limit (${[...new Set(found.map(match => `${match[1]} ${match[2]}`))].join(', ')}) that no check keeps. Add a row to the promises page, or end the line with \`test: <file>\` or \`not checked: <why>\`.`);
     });
   }
-  return out;
+  return { stop, look };
 }
 
 /** Everything that is wrong (`stop`), every known problem inside its date (`open`), and what a person should see (`look`). `slow` is printed once, when a check takes long. */
@@ -171,8 +171,10 @@ export function standing({ root = process.cwd(), base = null, today = new Date()
   }
   stop.push(...lostRows(root, page, rows, from));
   const fresh = newWork(root, since);
-  const paper = [...checkGates(root).failures.filter(item => fresh(item.file ?? item.queuePath)).map(item => item.message), ...claims(root, paths.features, rows, fresh)];
+  const foundClaims = claims(root, paths.features, rows, fresh);
+  const paper = [...checkGates(root).failures.filter(item => fresh(item.file ?? item.queuePath)).map(item => item.message), ...foundClaims.stop];
   if (paper.length) stop.push(...paper.slice(0, -1), `${paper.at(-1)}\n    (Old paperwork? standing.since: <date> in joycraft.yaml leaves out what was added up to that day.)`);
+  look.push(...foundClaims.look);
   return { stop, open, look: [...new Set(look)] };
 }
 

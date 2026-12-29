@@ -330,7 +330,7 @@ export function memberArgv({ host, model, effort, write = false, timeout = 900, 
     case 'claude':
       return ['claude', '-p', prompt, '--output-format', 'text', ...m('--model'), ...e, '--no-session-persistence',
         '--tools', write ? 'Read,Grep,Glob,Edit,Write' : 'Read,Grep,Glob', '--permission-mode', write ? 'acceptEdits' : 'dontAsk',
-        '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--setting-sources', 'project,local', '--disable-slash-commands'];
+        '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--setting-sources', 'project', '--disable-slash-commands'];
     case 'codex': {
       // Codex runs its own sandbox; this profile limits what its commands may read to the copy, the system and node.
       // Its `:minimal` set also opens the shared temporary folders for reading and writing, so they are denied.
@@ -436,8 +436,7 @@ general best practice or what most projects do. This project may choose an
 unusual design on purpose. When the spec follows a common pattern that a
 project rule contradicts, that is a finding: quote the rule. Do not report a
 project rule because it looks unusual to you. Also report requirements that
-conflict, criteria nobody can check, decisions the spec leaves open, and risks
-it does not name.`,
+conflict, criteria nobody can check, and decisions the spec leaves open.`,
   code: `## Your job: review the change
 
 Check the change (changes.diff and INPUTS/, when they are there) against the spec and

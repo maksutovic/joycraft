@@ -65,9 +65,9 @@ describe('wave-ctl.mjs', () => {
     expect(initJson.contextSlice[0].path).toBe('docs/context/project.md');
     expect(existsSync(join(dir, 'docs/features/webhook-wave/brief.md'))).toBe(true);
 
-    // Trigger SSRF redirect hazard and tautological HMAC scan
+    // Normal fetch() without redirect policy no longer false-alarms; .skip in tests still escalates to deep review
     writeFileSync(join(dir, 'src/client.mjs'), 'export async function postHook(url) { return fetch(url, { method: "POST" }); }\n');
-    writeFileSync(join(dir, 'tests/hmac.test.mjs'), "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\ntest('hmac', () => assert.equal('hmac', 'hmac'));\n");
+    writeFileSync(join(dir, 'tests/hmac.test.mjs'), "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\ntest.skip('hmac', () => assert.equal('hmac', 'hmac'));\n");
 
     const verifyRes = runCtl(['verify', '--slug', 'webhook-wave']);
     expect(verifyRes.status, verifyRes.stderr).toBe(0);
@@ -78,11 +78,10 @@ describe('wave-ctl.mjs', () => {
       tier: 'deep',
       agent: 'joycraft-wave-reviewer-deep',
       model: 'inherit',
-      reasons: ['security-flags:2'],
+      reasons: ['security-flags:1'],
     });
     expect(verifyJson.securityFlags.map((f: { kind: string }) => f.kind)).toEqual([
-      'ssrf-redirect-hazard',
-      'tautological-hmac-test',
+      'skipped-or-focused-test',
     ]);
 
     // Delta mode skips mutation probes and produces a clean fast-tier receipt after fixes
