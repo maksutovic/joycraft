@@ -243,9 +243,16 @@ export function scratchHome({ host, dir, env = process.env, home = homedir() }) 
     if (existsSync(target) && !existsSync(at)) symlinkSync(target, at);
   };
   if (host === 'claude') {
-    // Claude Code keeps its sign-in in the login keychain (or in .credentials.json) and renews it there.
-    link('Library/Keychains', path.join(home, 'Library/Keychains'));
-    link('.claude/.credentials.json', path.join(claudeConfig(env, home), '.credentials.json'));
+    // Prefer a private copy of .credentials.json inside scratch HOME so the member never touches the
+    // real credentials file or macOS Keychains. Only when .credentials.json is absent, link login.keychain-db
+    // itself (never the whole Library/Keychains folder) for read-only lookup.
+    const creds = path.join(claudeConfig(env, home), '.credentials.json');
+    if (isFile(creds)) {
+      mkdirSync(path.join(dir, '.claude'), { recursive: true });
+      writeFileSync(path.join(dir, '.claude/.credentials.json'), readFileSync(creds), { mode: 0o600 });
+    } else {
+      link('Library/Keychains/login.keychain-db', path.join(home, 'Library/Keychains/login.keychain-db'));
+    }
   }
   if (host === 'codex') link('.codex/auth.json', path.join(env.CODEX_HOME ? path.resolve(env.CODEX_HOME) : path.join(home, '.codex'), 'auth.json'));
   if (host === 'agy') {
@@ -285,8 +292,8 @@ export function sandboxProfile({ home = homedir(), project, denied = [], reads =
     '(deny network*)', '(allow network-outbound (remote tcp "*:443") (literal "/private/var/run/mDNSResponder"))', '(deny network-outbound (remote ip "localhost:*"))'];
   if (listen) lines.push('(allow network-bind network-inbound (local ip "localhost:*"))');
   if (keychain) {
-    const file = `^${keychains.replace(/[^\w/]/g, '\\$&')}/(login\\.keychain-db.*|\\.fl[0-9A-F]+)$`;
-    lines.push(`(allow file-read-data (literal ${quoted(path.join(keychains, 'login.keychain-db'))}))`, `(allow file-write* (regex ${quoted(file)}))`);
+    // Strictly read-only fallback for login.keychain-db; never grant file-write* to Keychains.
+    lines.push(`(allow file-read-data (literal ${quoted(path.join(keychains, 'login.keychain-db'))}))`);
   }
   return `${lines.join('\n')}\n`;
 }
@@ -355,10 +362,11 @@ export function memberLaunch({ member, workdir, scratch, project, tmp, profilePa
   const { wrap } = hostSpecs[host];
   const own = program(cliPath);
   const claude = host === 'claude';
-  // Claude Code reads its sign-in with the keychain tool; agy talks to its own helper on a local port.
-  const profile = wrap ? sandboxProfile({ home, project, denied: tmp ? [tempHome(tmp)] : [], reads: [...own.reads, workdir], starts: [...own.starts, ...(claude ? ['/usr/bin/security'] : [])],
-    writes: [scratch, ...(write ? [path.join(workdir, 'out')] : []), ...(claude ? [path.join(claudeConfig(env, home), '.credentials.json')] : [])],
-    keychain: claude, listen: host === 'agy' }) : null;
+  const needsKeychain = claude && !isFile(path.join(claudeConfig(env, home), '.credentials.json'));
+  // Claude Code uses a private .credentials.json copy when present, falling back to read-only login.keychain-db; agy talks to its own helper on a local port.
+  const profile = wrap ? sandboxProfile({ home, project, denied: tmp ? [tempHome(tmp)] : [], reads: [...own.reads, workdir], starts: [...own.starts, ...(needsKeychain ? ['/usr/bin/security'] : [])],
+    writes: [scratch, ...(write ? [path.join(workdir, 'out')] : [])],
+    keychain: needsKeychain, listen: host === 'agy' }) : null;
   return { argv: wrap ? [SANDBOX, '-f', profilePath, ...raw] : raw, env: memberEnv({ host, scratch, cliPath, env }), cwd: workdir, profile };
 }
 

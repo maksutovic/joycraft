@@ -463,6 +463,36 @@ describe('council isolation per host', () => {
     expect(readdirSync(join(codex, '.codex'))).toEqual(['auth.json']);
     expect(readlinkSync(join(codex, '.codex/auth.json'))).toBe(join(fakeHome, '.codex/auth.json'));
   });
+
+  it('claude prefers a private .credentials.json copy with no keychain exposure, and never mounts writable Keychains', async () => {
+    const { memberLaunch, sandboxProfile, scratchHome } = await import(councilPath);
+    const fakeHome = temp('jc-council-claude-home-');
+    put(join(fakeHome, 'Library/Keychains/login.keychain-db'), 'KEYS');
+    put(join(fakeHome, 'Library/Keychains/other.keychain-db'), 'OTHER-KEYS');
+
+    // Case 1: .credentials.json absent -> fallback links only login.keychain-db (never whole Library/Keychains) and grants read-only access only.
+    const noCredsScratch = scratchHome({ host: 'claude', dir: join(temp('jc-s-'), 'claude-no-creds'), env: {}, home: fakeHome });
+    expect(lstatSync(join(noCredsScratch, 'Library/Keychains')).isSymbolicLink()).toBe(false);
+    expect(readdirSync(join(noCredsScratch, 'Library/Keychains'))).toEqual(['login.keychain-db']);
+    expect(readlinkSync(join(noCredsScratch, 'Library/Keychains/login.keychain-db'))).toBe(join(fakeHome, 'Library/Keychains/login.keychain-db'));
+    const fallbackPlan = memberLaunch({ ...base, home: fakeHome, member: { host: 'claude' }, cliPath: '/opt/bin/claude', env: leaky });
+    expect(fallbackPlan.profile).toContain('(allow file-read-data (literal ');
+    expect(fallbackPlan.profile).toContain('login.keychain-db');
+    expect(fallbackPlan.profile).not.toMatch(/\(allow file-write\*[^)]*keychain/i);
+    expect(sandboxProfile({ home: fakeHome, keychain: true })).not.toMatch(/\(allow file-write\*[^)]*keychain/i);
+
+    // Case 2: .credentials.json present -> private copy inside scratch, zero Library/Keychains mount, zero keychain/security sandbox rules.
+    put(join(fakeHome, '.claude/.credentials.json'), '{"claudeAiOauth":{"accessToken":"tok"}}');
+    const withCredsScratch = scratchHome({ host: 'claude', dir: join(temp('jc-s-'), 'claude-creds'), env: {}, home: fakeHome });
+    expect(lstatSync(join(withCredsScratch, '.claude/.credentials.json')).isSymbolicLink()).toBe(false);
+    expect(readFileSync(join(withCredsScratch, '.claude/.credentials.json'), 'utf8')).toBe('{"claudeAiOauth":{"accessToken":"tok"}}');
+    expect(existsSync(join(withCredsScratch, 'Library/Keychains'))).toBe(false);
+    const credsPlan = memberLaunch({ ...base, home: fakeHome, member: { host: 'claude' }, cliPath: '/opt/bin/claude', env: leaky });
+    expect(credsPlan.profile).not.toContain('login.keychain-db');
+    expect(credsPlan.profile).not.toContain('Keychains');
+    expect(credsPlan.profile).not.toContain('/usr/bin/security');
+    expect(credsPlan.profile).not.toContain(join(fakeHome, '.claude/.credentials.json'));
+  });
 });
 
 // Real sandbox-exec canaries. Skipped where macOS cannot start a sandbox (Linux, or a sandboxed host).
@@ -504,6 +534,10 @@ describe.runIf(canStart)('the member sandbox, for real', () => {
     const claude = await jail({ keychain: true });
     expect(await claude.run(read(join(claude.fakeHome, 'Library/Keychains/login.keychain-db')))).toBe('YES KEYS');
     expect(await claude.run(read(join(claude.fakeHome, '.ssh/id_fake')))).toBe('NO EPERM');
+    // Keychain fallback is strictly read-only: login.keychain-db and lock files are never writable.
+    expect(await claude.run(write(join(claude.fakeHome, 'Library/Keychains/login.keychain-db')))).toBe('NO EPERM');
+    expect(await claude.run(write(join(claude.fakeHome, 'Library/Keychains/.flABCDEF')))).toBe('NO EPERM');
+    expect(readFileSync(join(claude.fakeHome, 'Library/Keychains/login.keychain-db'), 'utf8')).toBe('KEYS');
   });
 
   it('writes its scratch folder and nothing else', async () => {
