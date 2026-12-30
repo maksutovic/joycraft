@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tempDir } from './helpers/temp-dir.js';
 
 import {
   createPromotionPlan,
@@ -27,8 +28,8 @@ const report = {
 const requiredChecks = ['runtime-node22-linux'];
 
 async function verifiedReadiness() {
-  const cacheRoot = mkdtempSync('/tmp/joycraft-promotion-cache-');
-  const consumerRoot = mkdtempSync('/tmp/joycraft-promotion-consumer-');
+  const cacheRoot = tempDir('joycraft-promotion-cache-');
+  const consumerRoot = tempDir('joycraft-promotion-consumer-');
   const descriptor = expected.descriptor;
   const plan = createReadinessPlan({ packageName: 'joycraft', version: expected.version, runtimeLanes: [{ node: '24.20.0', npm: '11.19.0' }] });
   return runRegistryReadiness({

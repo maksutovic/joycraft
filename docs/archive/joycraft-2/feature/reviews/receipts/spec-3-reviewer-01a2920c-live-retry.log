@@ -1,0 +1,222 @@
+uncounted control capture exit 0
+{
+  "command": {
+    "argv": [
+      "node",
+      "grow.test.mjs"
+    ],
+    "exitCode": 0
+  },
+  "receipts": [
+    {
+      "path": "docs/features/grow/reviews/receipts/test-1.log",
+      "sha256": "87e25eb8f57cfcd20449fd140b2f56d801e58629f384c182a3405c421815828e"
+    }
+  ],
+  "timedOut": false,
+  "timeoutMs": 300000,
+  "revision": {
+    "commit": "cbcd1e6680357b63b36cb0c59c07225056d2a14c",
+    "dirty": true
+  },
+  "facts": {
+    "wallMs": 90,
+    "load": [
+      86.53564453125,
+      86.53564453125
+    ],
+    "cores": 14,
+    "loaded": true
+  }
+}
+Captured test output 
+uncounted control exit 0
+{
+  "ok": true,
+  "acceptedReport": {
+    "path": "docs/features/grow/specs/review-1.report.json",
+    "sha256": "a511ebc4925cfafdbace560a864bf6a445b9aa666e52cc57bb5db82929815be2"
+  }
+}
+missing count capture exit 0
+{
+  "command": {
+    "argv": [
+      "node",
+      "grow.test.mjs"
+    ],
+    "exitCode": 0
+  },
+  "receipts": [
+    {
+      "path": "docs/features/grow/reviews/receipts/test-3.log",
+      "sha256": "47b16572654b54fe6e19b00b50987f24f6627553e19ff508d3db7ae99fda4035"
+    }
+  ],
+  "timedOut": false,
+  "timeoutMs": 300000,
+  "revision": {
+    "commit": "cbcd1e6680357b63b36cb0c59c07225056d2a14c",
+    "dirty": true
+  },
+  "facts": {
+    "wallMs": 78,
+    "load": [
+      86.53564453125,
+      86.53564453125
+    ],
+    "cores": 14,
+    "loaded": true
+  }
+}
+Captured test output 
+missing count exit 2
+Dispatch stopped: growth needs executions >= 3 matching one captured joycraft-count line for that path.
+only offline capture exit 0
+{
+  "command": {
+    "argv": [
+      "node",
+      "grow.test.mjs"
+    ],
+    "exitCode": 0
+  },
+  "receipts": [
+    {
+      "path": "docs/features/grow/reviews/receipts/test-5.log",
+      "sha256": "4eda20cb98b4cb63c8353a63aed17a1c27f4a998a8b4dc90475df40552d874a5"
+    }
+  ],
+  "timedOut": false,
+  "timeoutMs": 300000,
+  "revision": {
+    "commit": "cbcd1e6680357b63b36cb0c59c07225056d2a14c",
+    "dirty": true
+  },
+  "facts": {
+    "wallMs": 67,
+    "load": [
+      86.53564453125,
+      86.53564453125
+    ],
+    "cores": 14,
+    "loaded": true
+  }
+}
+Captured test output joycraft-count: {"id":"offline","executions":3}
+
+only offline exit 2
+Dispatch stopped: growth needs executions >= 3 matching one captured joycraft-count line for that path.
+conflicting measurements capture exit 0
+{
+  "command": {
+    "argv": [
+      "node",
+      "grow.test.mjs"
+    ],
+    "exitCode": 0
+  },
+  "receipts": [
+    {
+      "path": "docs/features/grow/reviews/receipts/test-7.log",
+      "sha256": "508acce24158743b7208bdceed3f4f118f6bb6ca413fcb6b9547aa4c3f1bf6bb"
+    }
+  ],
+  "timedOut": false,
+  "timeoutMs": 300000,
+  "revision": {
+    "commit": "cbcd1e6680357b63b36cb0c59c07225056d2a14c",
+    "dirty": true
+  },
+  "facts": {
+    "wallMs": 69,
+    "load": [
+      86.53564453125,
+      86.53564453125
+    ],
+    "cores": 14,
+    "loaded": true
+  }
+}
+Captured test output joycraft-count: {"id":"growth","executions":3}
+joycraft-count: {"id":"growth","executions":0}
+
+conflicting measurements exit 2
+Dispatch stopped: growth needs executions >= 3 matching one captured joycraft-count line for that path.
+overstated measurement capture exit 0
+{
+  "command": {
+    "argv": [
+      "node",
+      "grow.test.mjs"
+    ],
+    "exitCode": 0
+  },
+  "receipts": [
+    {
+      "path": "docs/features/grow/reviews/receipts/test-9.log",
+      "sha256": "dcbf981c197475c41f89b9a3328b16069f10ef2cce81d0e8f4944050ac5cd81a"
+    }
+  ],
+  "timedOut": false,
+  "timeoutMs": 300000,
+  "revision": {
+    "commit": "cbcd1e6680357b63b36cb0c59c07225056d2a14c",
+    "dirty": true
+  },
+  "facts": {
+    "wallMs": 65,
+    "load": [
+      86.53564453125,
+      86.53564453125
+    ],
+    "cores": 14,
+    "loaded": true
+  }
+}
+Captured test output joycraft-count: {"id":"growth","executions":3}
+
+overstated measurement exit 2
+Dispatch stopped: growth needs executions >= 3 matching one captured joycraft-count line for that path.
+matching count capture exit 0
+{
+  "command": {
+    "argv": [
+      "node",
+      "grow.test.mjs"
+    ],
+    "exitCode": 0
+  },
+  "receipts": [
+    {
+      "path": "docs/features/grow/reviews/receipts/test-11.log",
+      "sha256": "df95527c7a35e00fb23cf2dc911eebe3856cbe21bf94d3bd12ed132627448dbf"
+    }
+  ],
+  "timedOut": false,
+  "timeoutMs": 300000,
+  "revision": {
+    "commit": "cbcd1e6680357b63b36cb0c59c07225056d2a14c",
+    "dirty": true
+  },
+  "facts": {
+    "wallMs": 61,
+    "load": [
+      86.53564453125,
+      86.53564453125
+    ],
+    "cores": 14,
+    "loaded": true
+  }
+}
+Captured test output joycraft-count: {"id":"growth","executions":3}
+
+matching count exit 0
+{
+  "ok": true,
+  "acceptedReport": {
+    "path": "docs/features/grow/specs/review-1.report.json",
+    "sha256": "965e6e41fe4b4528eb0b84f5d280f298ab568141131d93c665cf4612685287db"
+  }
+}
+joycraft-evidence: {"wallMs":3689,"load":[86.53564453125,86.53564453125],"cores":14,"loaded":true,"argv":["node",".joycraft/local/verify-proof-01a2920c/live.mjs"],"exitCode":0,"timedOut":false,"revision":"40fbe6ba72c226807a4afd2c911f15387f88b9ab","dirty":true}

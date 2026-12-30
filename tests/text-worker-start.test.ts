@@ -33,7 +33,7 @@ describe('implementer start text', () => {
       'Then `node .joycraft/runtime/completion.mjs submit` and commit by file name.',
       'Keep the final message short: what changed, each command with its exit status, the commit, open gaps.',
       // Review b-look-lost and its follow-ups: rules the skill carried that the worker must keep.
-      'Before submit on a spec that changes what a user sees, run the Look bullet in `AGENTS.md`.',
+      'Before submit on a spec that changes what a user sees, run the Look bullet in `.joycraft/templates/recorded-job.md`.',
       // [AC:spec-13-1] the worker names the counterpart; the coordinator adds the input (the worker never opens the queue).
       'For a change across state, data or producer/consumer boundaries, inspect the counterpart code; name it in your final message.',
       'Record assumptions when context is missing. Stop for a scope-changing contradiction or an unresolved consequential decision.',

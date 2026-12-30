@@ -49,6 +49,4 @@ specific remediation already authorized by the user without asking again; keep
 other candidates for selection. A selected repair needs the failure case and a
 legitimate counterexample checked before becoming guidance. Preserve acceptance,
 archive timing and current human authority; a lesson cannot add a permission
-gate or certify a PASS. Use [recurring failure guidance](../../../.joycraft/references/recurring-failures.md)
-when delivering a chosen lesson to later workers. Claim general benefit only
-after later independent reuse supports it.
+gate or certify a PASS.

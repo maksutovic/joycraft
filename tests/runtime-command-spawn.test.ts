@@ -84,6 +84,8 @@ describe('callers', () => {
     execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: root, env });
     execFileSync('git', ['config', 'user.name', 't'], { cwd: root, env });
     execFileSync('git', ['config', 'user.email', 't@example.com'], { cwd: root, env });
+    // Close tests what it commits, so the named test file is staged.
+    execFileSync('git', ['add', 'tests'], { cwd: root, env });
     const result = spawnSync(process.execPath, [join(runtime, 'close.mjs'), 'title', '-m', 'feat: t', '--root', root], { cwd: root, env, encoding: 'utf8' });
     expect(result.status).toBe(2);
     expect(result.stderr).toContain('Could not start jc-no-such-command');

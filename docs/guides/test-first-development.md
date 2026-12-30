@@ -48,8 +48,8 @@ These come from real autonomous development:
 
 `joycraft-verify` runs in a separate context, without the implementer's
 conversation. It reads the spec, runs the checks, and writes a report with
-receipts: the command, the revision it ran on and the raw output. Only an accepted
-PASS completes the spec. The reviewer also reads every edit to an existing test: a
+receipts: the command, the revision it ran on and the raw output. An accepted
+PASS completes the spec, or your own acceptance or waiver. The reviewer also reads every edit to an existing test: a
 removed assertion, a new skip or a changed expected value with no reason in the
 spec blocks the spec.
 

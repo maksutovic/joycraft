@@ -1,7 +1,7 @@
 # Testing page template
 
 Setup and the test review write the project's own testing page from this
-template, at `<context>/test-practices.md` (`paths.context`, `docs/context/test-practices.md`
+template, at `<context>/test-practices.md` (`paths.context`, `joycraft/context/test-practices.md`
 by default), with one map row: "A test run is slow or flaky". Write each
 principle as the project's decision, in its own stack and its own tools: name
 the real command, flag, folder or helper. Where the project has not decided

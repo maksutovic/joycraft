@@ -1,0 +1,28 @@
+legacy finalize 0 {
+  "ready": true,
+  "status": "done",
+  "unchanged": false,
+  "next": "node .joycraft/runtime/status.mjs --queue docs/features/coffee/specs/.joycraft-spec-queue.json"
+}
+ 
+legacy done []
+legacy done [
+  {
+    feature: 'coffee',
+    specId: 1,
+    paths: [ 'beans.txt' ],
+    unavailable: [],
+    next: 'Inspect the affected claims. Restore missing evidence or rerun their focused checks before relying on the result.'
+  }
+]
+legacy done []
+legacy done [
+  {
+    feature: 'coffee',
+    specId: 1,
+    paths: [],
+    unavailable: [ 'docs/features/coffee/specs/review-1.report.json' ],
+    next: 'Inspect the affected claims. Restore missing evidence or rerun their focused checks before relying on the result.'
+  }
+]
+joycraft-evidence: {"wallMs":6529,"load":[97.15869140625,137.73486328125],"cores":14,"loaded":true,"argv":["node","--input-type=module","-e","import fs from 'node:fs'\nimport {join,resolve,dirname} from 'node:path'\nimport {spawnSync,execFileSync} from 'node:child_process'\nimport {createHash} from 'node:crypto'\nimport assert from 'node:assert/strict'\nconst root=fs.mkdtempSync('.joycraft/local/handoff2-r2-')\nconst cli=(name,...args)=>spawnSync(process.execPath,[resolve('payload/.joycraft/runtime/'+name+'.mjs'),...args],{cwd:root,encoding:'utf8'})\nconst git=(...args)=>execFileSync('git',args,{cwd:root,encoding:'utf8',stdio:'pipe'}).trim()\nconst put=(file,v)=>{fs.mkdirSync(join(root,dirname(file)),{recursive:true});fs.writeFileSync(join(root,file),typeof v==='string'?v:JSON.stringify(v))}\nconst read=file=>fs.readFileSync(join(root,file),'utf8')\nconst hashed=path=>({path,sha256:createHash('sha256').update(read(path)).digest('hex')})\nconst remove=file=>fs.rmSync(join(root,file),{force:true})\nconst home='docs/features/coffee',brief=home+'/brief.md',queuePath=home+'/specs/.joycraft-spec-queue.json',spec=home+'/specs/01-price.md',report=home+'/specs/review-1.report.json'\nconst flags=['--queue',queuePath,'--spec','1'],done=['finalize-review',...flags,'--report',report]\nconst criteria=[{id:'live',requiredKinds:['runtime'],requirement:{path:spec,anchor:'acceptance'},minExecutions:2},{id:'fallback',requiredKinds:['runtime'],requirement:{path:spec,anchor:'acceptance'}}]\nconst inputs=[{kind:'requirement',path:spec},{kind:'requirement',path:brief},{kind:'code',path:'price.cjs'},{kind:'check',path:'run.cjs'},{kind:'fixture',path:'beans.txt'}]\nconst queue={schemaVersion:1,feature:'coffee',specs:[{id:1,file:'01-price.md',status:'in-review',depends_on:[],mode:'batch',verification:{inputs,criteria}}]}\nconst setup=()=>{\n git('init','-q','-b','main');git('config','user.name','Test');git('config','user.email','test@example.org')\n put('.gitignore','.joycraft/local/\\n');put(brief,'# Coffee\\n\\n## Done when\\n\\n- Check the total. test: run.cjs\\n\\nLook: not needed: library\\n')\n put(spec,'---\\nid: 1\\nstatus: in-review\\n---\\n# Price\\n\\n## acceptance\\n\\n- Price twice and fall back once.\\n')\n put(queuePath,queue);put('price.cjs','module.exports = b => b ? 12 : 0');put('beans.txt','Kenya')\n put('run.cjs',\"const price=require('./price.cjs');const b=require('node:fs').readFileSync('beans.txt','utf8');require('node:assert').deepStrictEqual([price(b), price(b), price(null)],[12,12,0]);console.log('prices OK, live 2, fallback 1')\")\n git('add','-A');git('commit','-qm','build')\n}\nconst begin=subject=>({schemaVersion:1,subject,implementerSessionId:'i',reviewer:{sessionId:'r',independent:true,scopeReviewed:true},createdAt:new Date().toISOString(),verdict:'PASS',unresolved:[],flows:criteria.map(({id})=>({id,criteria:[id],subjectIdentity:subject.identity,representativeInput:'prices',expected:'prices returned',limits:['Synthetic price lookup'],observations:[{kind:'runtime',method:'test',result:'PASS',actual:id==='live'?'two prices returned':'one fallback returned',executions:id==='live'?2:1,receipts:[hashed('.joycraft/local/pass.log')],command:{argv:['node','run.cjs'],exitCode:0}}]}))})\ntry{\ndelete criteria[0].minExecutions\nsetup()\nconst {snapshot}=await import('./.joycraft/runtime/identity.mjs')\nconst old=snapshot({root,queuePath,specId:1,bindingVersion:0})\nassert.equal(old.binding,undefined)\nput('.joycraft/local/pass.log','legacy command log, no new footer\\n')\nconst r=begin(old)\nfor(const f of r.flows)delete f.observations[0].executions\nput(report,r)\nconst result=cli('completion',...done)\nconsole.log('legacy finalize',result.status,result.stdout,result.stderr)\nassert.equal(result.status,0)\nconst status=()=>{const out=cli('status');assert.equal(out.status,0);const state=JSON.parse(out.stdout);console.log('legacy',state.features[0].specs[0].queue,state.recheck??[]);return state}\nassert.equal(status().recheck,undefined)\nput('beans.txt','legacy edit')\nassert.deepEqual(status().recheck[0].paths,['beans.txt'])\nput('beans.txt','Kenya')\nassert.equal(status().recheck,undefined)\nremove(report)\nassert.deepEqual(status().recheck[0].unavailable,[report])\n\n}finally{fs.rmSync(root,{force:true,recursive:true})}"],"exitCode":0,"timedOut":false,"revision":"a79d8581ef499ec8c2901c6c5ee2c033a97395d7","dirty":true}

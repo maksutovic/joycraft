@@ -1,0 +1,114 @@
+
+$ council.mjs saved
+[
+ {
+  "name": "release-panel",
+  "stage": "code",
+  "about": "Three reviewers look for what breaks in an update",
+  "question": "Find what fails for a person who updates.",
+  "members": [
+   "skeptic, claude-opus-5-6, high effort",
+   "codex"
+  ]
+ },
+ {
+  "name": "hosts",
+  "stage": "code",
+  "members": [
+   "skeptic, claude-opus-5-6, high effort"
+  ],
+  "contestants": 7
+ },
+ {
+  "name": "cup",
+  "stage": "build",
+  "members": [
+   "quick, claude-haiku-5-5"
+  ],
+  "contestants": 5,
+  "judge": "user"
+ },
+ {
+  "name": "named",
+  "stage": "code",
+  "members": [
+   "outsider"
+  ]
+ }
+]
+exit 0
+
+$ council.mjs prepare --saved release-panel --host claude --files src/a.ts
+{"stage":"code","members":[["skeptic","claude","claude-opus-5-6","high","subagent"],["codex","codex",null,null,"cli"]]}
+exit 0
+
+$ council.mjs prepare --saved release-panel --host claude --diff HEAD
+Council stopped: Nothing to review: pass --queue, --files or --contestant
+
+exit 1
+
+$ council.mjs prepare --stage code --host claude --members agy --files src/a.ts
+{"stage":"code","members":[["agy","agy",null,null,"cli"]]}
+exit 0
+
+$ council.mjs prepare --saved release-panel --host claude --members agy --files src/a.ts
+Council stopped: agy is not a council member in joycraft.yaml (members: skeptic, codex)
+
+exit 1
+
+$ council.mjs prepare --saved release-panel --stage spec --host claude --files src/a.ts
+{"stage":"spec","members":[["skeptic","claude","claude-opus-5-6","high","subagent"],["codex","codex",null,null,"cli"]]}
+exit 0
+
+$ council.mjs prepare --saved hosts --host claude --files src/a.ts
+{"stage":"code","members":[["skeptic","claude","claude-opus-5-6","high","subagent"]]}
+exit 0
+
+$ council.mjs prepare --saved cup --host claude --files src/a.ts
+{"stage":"build","members":[["A-quick","claude","claude-haiku-5-5",null,"subagent"],["B-quick","claude","claude-haiku-5-5",null,"subagent"],["C-quick","claude","claude-haiku-5-5",null,"subagent"],["D-quick","claude","claude-haiku-5-5",null,"subagent"],["E-quick","claude","claude-haiku-5-5",null,"subagent"]]}
+exit 0
+
+$ council.mjs prepare --saved cup --contestants 2 --judge council --host claude --files src/a.ts
+{"stage":"build","members":[["A-quick","claude","claude-haiku-5-5",null,"subagent"],["B-quick","claude","claude-haiku-5-5",null,"subagent"]]}
+exit 0
+
+$ council.mjs prepare --saved nope --host claude --files src/a.ts
+Council stopped: No saved council nope; saved councils: release-panel, hosts, cup, named
+
+exit 1
+
+$ council.mjs prepare --saved constructor --host claude --files src/a.ts
+Council stopped: No saved council constructor; saved councils: release-panel, hosts, cup, named
+
+exit 1
+
+$ council.mjs prepare --saved --host claude --files src/a.ts
+Council stopped: --saved needs a value
+
+exit 1
+
+$ council.mjs prepare --saved release-panel --host claude --files src/a.ts --stage 
+Council stopped: --stage needs a value
+
+exit 1
+
+$ council.mjs saved
+Council stopped: joycraft.yaml: council.saved.release-panel.members item 1.host must be one of claude, codex, agy, opencode, pi, omp, copilot, not "skeptik"
+
+exit 1
+
+$ council.mjs saved
+Council stopped: joycraft.yaml line 16: unsupported YAML syntax: |
+
+exit 1
+
+$ council.mjs prepare --saved cup --host claude --files src/a.ts
+{"stage":"build","members":[["A-claude","claude",null,null,"subagent"],["B-claude","claude",null,null,"subagent"],["C-claude","claude",null,null,"subagent"],["D-claude","claude",null,null,"subagent"],["E-claude","claude",null,null,"subagent"]]}
+exit 0
+
+consent: no file, then run asks
+Council stopped: Ask the user first: "The council will send project files to other vendors, on each tool's own subscription:
+- codex: Codex CLI (/private/tmp/claude-501/s/513536523511/scratchpad/r2/bin/codex), model not set (the default), effort not set (the default). Runs on its own, isolated, on a copy. The project files in the packet go to OpenAI.
+Run outside CLIs in this project?" On yes, run: node .joycraft/runtime/council.mjs consent --yes --run code-2026-12-23T01-35-27-750-b72ace, then run again. To change the list, prepare again with --members.
+exit 3
+joycraft-evidence: {"wallMs":8314,"load":[282.3779296875,301.646484375],"cores":14,"loaded":true,"argv":["bash","/private/tmp/claude-501/s/513536523511/scratchpad/r2/probe.sh","/private/tmp/claude-501/s/513536523511/scratchpad/r2"],"exitCode":0,"timedOut":false,"revision":"820a9c483c7e8534e92882fba3c25007c6fe7205","dirty":true}

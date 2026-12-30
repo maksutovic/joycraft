@@ -1,0 +1,26 @@
+scratch fault completion if (!commandArgv(argv)) => if (false)
+scratch fault status if (paths.length || unavailable.length) => if (false)
+scratch fault evidence observation.executions < minimums.get(id) => false
+[AC:sl1-05-argv] argv [] and a blank first word are still refused fail
+AssertionError expected 'Dispatch stopped: Flow flow-1 needs a…' to contain 'needs the executed command argv' actual Dispatch stopped: Flow flow-1 needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.
+ expected needs the executed command argv
+[AC:handoff] reports exact changed and unavailable paths without reopening, including absence and scoped requirements fail
+AssertionError expected undefined to deeply equal [ ObjectContaining{…} ] actual undefined expected Array [
+  ObjectContaining {
+    "feature": "parts",
+    "next": StringMatching /rerun/i,
+    "paths": Array [
+      "old1.js",
+      "part1.js",
+    ],
+    "specId": 1,
+    "unavailable": Array [
+      "check1.js",
+    ],
+  },
+]
+[AC:actual-exercise] a fallback cannot supply the live count, even with one shared green test run fail
+AssertionError 0: expected +0 not to be +0 // Object.is equality actual 0 expected 0
+reported tests 3 unhandled errors 0
+scratch test exit 1
+joycraft-evidence: {"wallMs":15151,"load":[25.30419921875,111.4716796875],"cores":14,"loaded":true,"argv":["node","--input-type=module","-e","import {cpSync, mkdtempSync, readFileSync, writeFileSync, rmSync} from 'node:fs';\nimport {spawnSync} from 'node:child_process';\nimport {join} from 'node:path';\nconst scratch=mkdtempSync('.joycraft/local/fault-review-');\nconst tests=['tests/runtime-evidence-receipt.test.ts','tests/runtime-handoff.test.ts','tests/runtime-report-gate.test.ts'];\ntry {\nfor (const path of ['package.json','vitest.config.ts','payload/.joycraft/runtime',...tests]) cpSync(path,join(scratch,path),{recursive:true});\nfor(const [name,from,to] of [\n ['completion','if (!commandArgv(argv))','if (false)'],\n ['status','if (paths.length || unavailable.length)', 'if (false)'],\n ['evidence','observation.executions < minimums.get(id)','false']\n]){\n const path=join(scratch,'payload/.joycraft/runtime',name+'.mjs');\n const original=readFileSync(path,'utf8');\n if(!original.includes(from)) throw Error(name);\n writeFileSync(path,original.replace(from,to));\n console.log('scratch fault',name,from,'=>',to);\n}\nwriteFileSync(join(scratch,'results.mjs'),\"export default class Outcomes {\\n  onFinished(files,errors) {\\n    let count=0;\\n    function show(t) {\\n      if(t.type==='test' && t.result?.state){\\n         ++count;\\n         console.log(t.name, t.result.state);\\n         for(const e of t.result.errors??[]) console.log(e.name,e.message,'actual',e.actual,'expected',e.expected);\\n      }\\n      for(const child of t.tasks??[]) show(child);\\n    }\\n    for(const f of files) show(f);\\n    console.log('reported tests',count,'unhandled errors',errors.length);\\n    for(const e of errors) console.log(e.name,e.message);\\n  }\\n}\");\nconst argv=['--silent','run','test',...tests,'--reporter=./results.mjs','--no-cache','--maxWorkers=2','--minWorkers=1','-t','argv \\\\[\\\\] and a blank|reports exact changed|a fallback cannot supply'];\nconst r=spawnSync('pnpm',argv,{cwd:scratch,stdio:'inherit',env:{...process.env,PATH:join(process.cwd(),'node_modules/.bin')+':'+process.env.PATH}});\nconsole.log('scratch test exit',r.status);process.exitCode=r.status??2;\n} finally {rmSync(scratch,{force:true,recursive:true})}\n"],"exitCode":1,"timedOut":false,"revision":"b4c8475619014cba767cece7252035916779a925","dirty":true}

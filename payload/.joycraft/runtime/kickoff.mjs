@@ -1,18 +1,24 @@
+import { isMainModule } from './main.mjs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { defaults, requireWritable, workPaths } from './config.mjs';
 
 // The kickoff captures a founder's context in a bare project. The agent runs the
 // conversation; this helper keeps the parts that must not drift: detection, the
 // verbatim notes, the question budget, and the write rules.
-export const notesPath = 'docs/context/kickoff-notes.md';
+/** The verbatim kickoff notes, in the project's context folder (paths.context). */
+export const notesPath = root => { try { return `${workPaths(root).context}/kickoff-notes.md`; } catch { return `${defaults.paths.context}/kickoff-notes.md`; } };
 export const statePath = '.joycraft/local/kickoff.json';
 export const topics = ['users-and-purpose', 'first-outcome', 'constraints', 'stack', 'non-goals', 'undecided'];
 export const questionsPerRound = 3;
 // Files a kickoff may create: knowledge homes and host entry files, never a manifest or source.
-const knowledgeFile = /^(docs\/.+\.md|AGENTS\.md|CLAUDE\.md|GEMINI\.md|\.github\/copilot-instructions\.md)$/;
+const homes = /^((?:docs|joycraft)\/.+\.md|joycraft\.yaml|AGENTS\.md|CLAUDE\.md|GEMINI\.md|\.github\/copilot-instructions\.md)$/;
+const contextFolder = root => path.posix.dirname(notesPath(root));
+/** A test for one project: the homes above, and Markdown in its own context folder (paths.context). */
+const knowledgeFiles = root => { const context = `${contextFolder(root)}/`; return file => homes.test(file) || (file.startsWith(context) && file.endsWith('.md')); };
 const skipDirs = new Set(['node_modules', '.git']);
 
 const read = file => { try { return readFileSync(file, 'utf8'); } catch { return null; } };
@@ -30,10 +36,11 @@ function files(root, dir = '') {
   return out.sort();
 }
 
-/** Bare: nothing outside docs/, README*, LICENSE*, host entry files and dotfiles. */
+/** Bare: nothing outside docs/, joycraft/, joycraft.yaml, README*, LICENSE*, host entry files and dotfiles. */
 export function detectBare(root) {
-  const source = files(root).filter(file => !file.split('/').some(part => part.startsWith('.'))
-    && !file.startsWith('docs/') && !/^(README|LICENSE|AGENTS\.md$|CLAUDE\.md$|GEMINI\.md$)/i.test(file));
+  const context = `${contextFolder(root)}/`;
+  const source = files(root).filter(file => !file.startsWith(context) && !file.split('/').some(part => part.startsWith('.'))
+    && !file.startsWith('docs/') && !file.startsWith('joycraft/') && file !== 'joycraft.yaml' && !/^(README|LICENSE|AGENTS\.md$|CLAUDE\.md$|GEMINI\.md$)/i.test(file));
   return { bare: source.length === 0, source: source.slice(0, 5) };
 }
 
@@ -75,7 +82,8 @@ export function startKickoff(root) {
 
 /** Append one user message verbatim; summarizing happens elsewhere, at the end. */
 export function appendNote(root, text) {
-  const file = path.join(root, notesPath);
+  requireWritable(root, notesPath(root), 'The note was not saved. ');
+  const file = path.join(root, notesPath(root));
   if (!existsSync(file)) {
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, '# Kickoff notes\n\nThe user\'s own words from the project kickoff, verbatim and in order. Summaries live in the linked context files.\n');
@@ -107,13 +115,14 @@ export function checkKickoff(root) {
   const state = readState(root);
   if (!state) throw new Error('No kickoff in progress; run start first');
   const problems = [];
+  const isKnowledge = knowledgeFiles(root);
   const now = files(root);
   for (const file of now) {
     if (file.split('/').some(part => part.startsWith('.'))) continue;
-    if (!(file in state.before) && !knowledgeFile.test(file)) problems.push(`created ${file}: the kickoff writes knowledge files only, no scaffold or manifest`);
-    if (file in state.before && state.before[file] !== hash(readFileSync(path.join(root, file))) && !knowledgeFile.test(file)) problems.push(`changed ${file}`);
+    if (!(file in state.before) && !isKnowledge(file)) problems.push(`created ${file}: the kickoff writes knowledge files only, no scaffold or manifest`);
+    if (file in state.before && state.before[file] !== hash(readFileSync(path.join(root, file))) && !isKnowledge(file)) problems.push(`changed ${file}`);
   }
-  for (const file of now.filter(name => knowledgeFile.test(name) && !(name in state.before && state.before[name] === hash(readFileSync(path.join(root, name)))))) {
+  for (const file of now.filter(name => isKnowledge(name) && !(name in state.before && state.before[name] === hash(readFileSync(path.join(root, name)))))) {
     const text = readFileSync(path.join(root, file), 'utf8');
     if (!text.trim() || !text.split('\n').some(line => line.trim() && !line.startsWith('#'))) problems.push(`${file} is empty`);
     for (const link of links(text)) {
@@ -139,11 +148,11 @@ export function summary(root) {
   const state = readState(root);
   if (!state) throw new Error('No kickoff in progress; run start first');
   const lines = ['Captured in the kickoff:'];
-  for (const file of files(root).filter(name => knowledgeFile.test(name))) {
+  for (const file of files(root).filter(knowledgeFiles(root))) {
     const text = readFileSync(path.join(root, file), 'utf8');
     if (state.before[file] === hash(text)) continue;
     const headings = [...text.matchAll(/^#{2,3} (.+)$/gm)].map(match => match[1]).filter(heading => heading !== 'Sources');
-    const what = file === notesPath ? [`${text.split('\n---\n').length - 1} message(s), verbatim`]
+    const what = file === notesPath(root) ? [`${text.split('\n---\n').length - 1} message(s), verbatim`]
       : headings.length ? [headings.slice(0, 6).join(', ')] : [text.split('\n').find(line => line.trim() && !line.startsWith('#'))?.slice(0, 100) ?? ''];
     lines.push(`- ${file}${file in state.before ? ' (edited)' : ' (new)'}: ${what.join(' ')}`);
   }
@@ -164,8 +173,8 @@ export async function main(argv = process.argv.slice(2)) {
   requireDir(root);
   let result;
   if (command === 'detect') result = { ...detectBare(root), git: gitState(root).git, offer: shouldOffer(root, { requested: flags['--requested'] === true }) };
-  else if (command === 'start') { startKickoff(root); result = { started: true, notes: notesPath }; }
-  else if (command === 'note') { appendNote(root, readFileSync(0, 'utf8')); result = { appended: notesPath }; }
+  else if (command === 'start') { startKickoff(root); result = { started: true, notes: notesPath(root) }; }
+  else if (command === 'note') { appendNote(root, readFileSync(0, 'utf8')); result = { appended: notesPath(root) }; }
   else if (command === 'round') result = nextRound(root, { answered: (flags['--answered'] ?? '').split(',').filter(Boolean), enough: flags['--enough'] === true });
   else if (command === 'check') {
     const problems = checkKickoff(root);
@@ -181,6 +190,6 @@ function requireDir(root) {
   if (!lstatSync(root).isDirectory()) throw new Error(`Not a directory: ${root}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   main().catch(error => { process.stderr.write(`Kickoff stopped: ${error.message}\n`); process.exitCode = 1; });
 }

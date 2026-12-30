@@ -1,8 +1,11 @@
+import { isMainModule } from './main.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { requireWritable } from './config.mjs';
+import { proseLines } from './wiring.mjs';
 
 // One catalog for detection, the setup plan and the public docs.
 export const catalog = JSON.parse(readFileSync(new URL('./review-tools.json', import.meta.url), 'utf8'));
@@ -133,14 +136,15 @@ function startCommand(dir, root, categories) {
   const script = ['dev', 'start', 'ios', 'android'].find(name => scripts[name]);
   if (script) return `${pm} run ${script} (package.json, unrun)`;
   if (categories.includes('android')) return './gradlew installDebug (unrun)';
-  if (categories.includes('ios')) return 'xcodebuild build (scheme not established)';
+  if (categories.includes('ios')) return 'xcodebuild build (scheme to choose, unrun)';
   if (categories.includes('flutter')) return 'flutter run (unrun)';
-  return 'not established';
+  // A CLI or library has no app to start: say so, never as a to-do that close.mjs reads as a stale fact.
+  return 'n/a (no app to start)';
 }
 
 /** Read-only probe: run a version or list command with no shell. Never installs. */
-export function defaultRun(command, args) {
-  try { return { ok: true, stdout: execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 10000 }) }; }
+export function defaultRun(command, args, timeout = 10000) {
+  try { return { ok: true, stdout: execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout }) }; }
   catch { return { ok: false, stdout: '' }; }
 }
 
@@ -640,10 +644,43 @@ export function installProjectTools(root, plan, { approved, tools = null, run = 
 }
 
 
+const headingLine = line => /^## Review loop[ \t]*$/.test(line);
+const markerLine = line => /^<!-- joycraft:review-loop v\d+ \{.*\} -->[ \t]*$/.test(line);
+
+/**
+ * Joycraft's own range of AGENTS.md: its `## Review loop` heading through its
+ * `<!-- joycraft:review-loop ... -->` marker line, both in prose (never in a code
+ * fence or raw HTML), with only prose and no heading between them. The reader and
+ * the writer use this one range, so text outside it is never read as Joycraft's
+ * or rewritten. `state` is `none` (neither line in prose), `owned` (`start` and
+ * `end` line indexes), `unmarked` (an owner's own heading with no marker) or
+ * `ambiguous` (more than one, a marker without its heading, or something between them).
+ */
+export function reviewLoopRange(text) {
+  const lines = text.replace(/^\uFEFF/, '').split('\n').map(line => line.replace(/\r$/, ''));
+  const prose = proseLines(text);
+  const inProse = index => prose[index] === lines[index];
+  const headings = [], markers = [];
+  lines.forEach((line, index) => {
+    if (!inProse(index)) return;
+    if (headingLine(line)) headings.push(index);
+    else if (markerLine(line)) markers.push(index);
+  });
+  if (!headings.length && !markers.length) return { state: 'none', lines };
+  if (headings.length === 1 && !markers.length) return { state: 'unmarked', lines, line: headings[0] + 1 };
+  if (headings.length > 1 || markers.length > 1) return { state: 'ambiguous', lines, reason: `AGENTS.md has more than one \`## Review loop\` heading or Joycraft marker (lines ${[...headings, ...markers].sort((a, b) => a - b).map(index => index + 1).join(', ')})` };
+  const [start] = headings, [end] = markers;
+  if (start === undefined || end < start) return { state: 'ambiguous', lines, reason: `AGENTS.md line ${end + 1} has Joycraft's review-loop marker with no \`## Review loop\` heading above it` };
+  const between = lines.slice(start + 1, end).findIndex((line, offset) => !inProse(start + 1 + offset) || /^ {0,3}#{1,6}(\s|$)/.test(line));
+  if (between !== -1) return { state: 'ambiguous', lines, reason: `AGENTS.md line ${start + 2 + between} holds a heading, code or raw HTML between \`## Review loop\` (line ${start + 1}) and Joycraft's marker (line ${end + 1})` };
+  return { state: 'owned', lines, start, end };
+}
+
 /** The recorded marker with its version, or null. A v1 marker still reads, so its statuses are kept. */
 function recorded(root) {
   const text = read(path.join(root, 'AGENTS.md'));
-  const match = text && marker.exec(text);
+  const range = text === null ? null : reviewLoopRange(text);
+  const match = range?.state === 'owned' && marker.exec(range.lines[range.end]);
   const data = match && json(match[2]);
   return data ? { ...data, version: Number(match[1]) } : null;
 }
@@ -660,6 +697,32 @@ export function recordedChoices(root) {
   if (!before || before.version < 2) return {};
   return Object.fromEntries(Object.entries(before.packages ?? {})
     .map(([pkg, entry]) => [pkg, (entry.chosen ?? []).filter(item => item.picked)]).filter(([, picks]) => picks.length));
+}
+
+/**
+ * For the preflight: whether each review tool the project recorded still answers, one row per tool of the
+ * packages `touched(folder)` names. A tool the host brings has a `step`: only the agent can try it.
+ */
+export function recordedReviewTools(root, { host = null, touched = () => true, run = (command, args) => defaultRun(command, args, 5000), ...options } = {}) {
+  const before = recorded(root);
+  const packages = Object.keys(before?.packages ?? {}).filter(dir => (dir === '.' || touched(dir)) && existsSync(path.join(root, dir)));
+  if (!packages.length) return [];
+  const local = json(read(path.join(root, localFile)))?.hosts ?? {};
+  const hostTools = (local[host]?.tools ?? []).map(tool => tool.name);
+  const rows = [];
+  const add = row => { if (!rows.some(other => other.label === row.label && other.scope === row.scope)) rows.push(row); };
+  for (const entry of reviewLoopPlan(root, { ...options, run, hostTools, packages }).packages) {
+    const scope = entry.path === '.' ? null : entry.path;
+    for (const tool of entry.tools) if (tool.host) add({ label: `Host ${tool.host}`, step: `open one page or screen with the host's ${tool.host}`, scope });
+    for (const { id, label } of before.packages[entry.path].chosen ?? []) {
+      const found = entry.tools.find(tool => tool.id === id && !tool.host), hint = hints.get(id);
+      // The test command has its own row, and a tool outside the hint list has no known probe.
+      if (hint?.detect.testCommand || (!found && !hint?.detect.commands?.length)) continue;
+      const ok = found ? found.status === 'present' : hint.detect.commands.some(([command, ...args]) => run(command, args).ok);
+      add({ label: label ?? hintLabel(id), scope, ok, ...(ok ? {} : { why: found?.note ?? 'not found on this machine' }) });
+    }
+  }
+  return rows;
 }
 
 /** Differences between this detection and the recorded Review loop; null when nothing is recorded. */
@@ -737,7 +800,7 @@ function picksFor(root, plan, { choose, commands, canShow }) {
       if (unknown) throw new Error(`--can-show ${unknown} is not one of ${catalog.canShow.join(', ')}`);
       return { id, label: hint?.label ?? id, canShow: shows, picked: true, ...(command ? { command } : {}),
         ...(proposal ? { source: proposal.source } : {}), ...(spec.includes('*') ? { shared: spec } : {}),
-        evidence: command ?? (hint.evidence ? hint.evidence.replace('{exec}', pm.exec.join(' ')) : 'not established') };
+        evidence: command ?? (hint.evidence ? hint.evidence.replace('{exec}', pm.exec.join(' ')) : 'no command recorded') };
     }));
   }
   return out;
@@ -830,14 +893,24 @@ export function recordReviewLoop(root, plan, { skipped = [], choose = [], comman
   const file = path.join(root, 'AGENTS.md');
   const text = read(file);
   let created = false;
+  requireWritable(root, 'AGENTS.md', 'Nothing was recorded. ');
   if (text === null) { writeFileSync(file, `${section}`); created = true; } else {
-    const start = text.indexOf(`\n${sectionHeading}\n`);
-    if (start < 0 && !text.startsWith(`${sectionHeading}\n`)) writeFileSync(file, `${text}${text.endsWith('\n') ? '' : '\n'}\n${section}`);
+    const range = reviewLoopRange(text);
+    const eol = text.includes('\r\n') ? '\r\n' : '\n';
+    const proposed = `\nThe section Joycraft would write:\n\n${section}`;
+    if (range.state === 'unmarked') {
+      throw new Error(`AGENTS.md line ${range.line} has a \`## Review loop\` section that Joycraft did not record (no \`<!-- joycraft:review-loop\` marker), so nothing was changed. Show the user that section and this one; with their answer, rename or remove theirs, then record again.${proposed}`);
+    }
+    if (range.state === 'ambiguous') throw new Error(`${range.reason}, so Joycraft cannot tell which range is its own and changed nothing. Show the user these lines; with their answer, keep one Joycraft section, then record again.${proposed}`);
+    if (range.state === 'none') writeFileSync(file, `${text}${text.endsWith('\n') ? '' : eol}${eol}${section.split('\n').join(eol)}`);
     else {
-      const from = text.startsWith(`${sectionHeading}\n`) ? 0 : start + 1;
-      const next = text.slice(from + sectionHeading.length).search(/\n## /);
-      const end = next < 0 ? text.length : from + sectionHeading.length + next + 1;
-      writeFileSync(file, `${text.slice(0, from)}${section}${end < text.length ? `\n${text.slice(end)}` : ''}`);
+      // Only the owned range changes; every other line keeps its bytes, line ends included.
+      const raw = text.split('\n');
+      const own = section.replace(/\n$/, '').split('\n').map(line => (eol === '\r\n' ? `${line}\r` : line));
+      const last = raw[range.end].endsWith('\r') || eol === '\n' ? own : [...own.slice(0, -1), own.at(-1).replace(/\r$/, '')];
+      raw.splice(range.start, range.end - range.start + 1, ...last);
+      const next = raw.join('\n');
+      if (next !== text) writeFileSync(file, next);
     }
   }
   return { created, ...(host ? { local: recordHostTools(root, { host, tools: hostTools }) } : {}) };
@@ -846,10 +919,8 @@ export function recordReviewLoop(root, plan, { skipped = [], choose = [], comman
 function sharedSection(root) {
   const text = read(path.join(root, 'AGENTS.md'));
   if (!text) return null;
-  const start = text.startsWith(`${sectionHeading}\n`) ? 0 : text.indexOf(`\n${sectionHeading}\n`) + 1;
-  if (start === 0 && !text.startsWith(`${sectionHeading}\n`)) return null;
-  const next = text.slice(start + sectionHeading.length).search(/\n## /);
-  return text.slice(start, next < 0 ? undefined : start + sectionHeading.length + next).trim();
+  const range = reviewLoopRange(text);
+  return range.state === 'owned' ? range.lines.slice(range.start, range.end + 1).join('\n').trim() : null;
 }
 
 /** For worker and reviewer packets: the shared section and, when this machine has one, the local host record. Null when neither exists. */
@@ -908,6 +979,6 @@ export async function main(argv = process.argv.slice(2)) {
   throw new Error(usage);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   main().catch(error => { process.stderr.write(`Review tools stopped: ${error.message}\n`); process.exitCode = 1; });
 }

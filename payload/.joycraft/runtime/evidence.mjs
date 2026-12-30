@@ -4,6 +4,7 @@ import { appendFileSync, closeSync, createReadStream, existsSync, readFileSync, 
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { projectEnv } from './main.mjs';
 
 const kinds = new Set(['runtime', 'visual', 'structural']);
 const methods = new Set(['test', 'command', 'browser', 'manual', 'source']);
@@ -12,7 +13,7 @@ const text = value => typeof value === 'string' && value.trim().length > 0;
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const texts = value => Array.isArray(value) && value.every(text);
 // An argv as `run` emits it: a nonempty string array whose first word is not blank. Later words may be empty.
-const commandArgv = value => Array.isArray(value) && value.length > 0
+export const commandArgv = value => Array.isArray(value) && value.length > 0
   && value.every(word => typeof word === 'string') && text(value[0]);
 const hash = value => typeof value === 'string' && /^[a-f0-9]{64}$/i.test(value);
 const relativePath = value => text(value) && !/[\\\0]/.test(value)
@@ -27,6 +28,7 @@ export function validateEvidence(report, criteria) {
   const errors = [];
   const requirements = new Map();
   const covered = new Map();
+  const minimums = new Map();
   const fail = message => errors.push(message);
 
   if (!Array.isArray(criteria) || criteria.length === 0) {
@@ -46,6 +48,12 @@ export function validateEvidence(report, criteria) {
         || new Set(criterion.requiredKinds).size !== criterion.requiredKinds.length) {
         fail(`${label} needs distinct supported requiredKinds`);
         return;
+      }
+      if (criterion.minExecutions !== undefined) {
+        if (!Number.isSafeInteger(criterion.minExecutions) || criterion.minExecutions < 1 || !criterion.requiredKinds.includes('runtime')) {
+          fail(`${label} needs a positive integer minExecutions and runtime evidence`);
+        }
+        minimums.set(criterion.id, criterion.minExecutions);
       }
       requirements.set(criterion.id, criterion.requiredKinds);
       covered.set(criterion.id, new Set());
@@ -136,6 +144,15 @@ export function validateEvidence(report, criteria) {
         if (visual?.inspected !== true) fail(`${at}: a saved but uninspected render is UNVERIFIED`);
         if (!texts(visual?.interactions)) fail(`${at} needs an array of observed interaction outcomes`);
       }
+      // A shared test run is fine. Its fallback count cannot certify the live path.
+      if (observation.kind === 'runtime') {
+        for (const id of references) {
+          if (!minimums.has(id)) continue;
+          if (references.length !== 1 || !Number.isSafeInteger(observation.executions) || observation.executions < minimums.get(id)) {
+            fail(`${at} needs a separate flow for ${id} and executions >= ${minimums.get(id)} on that path, excluding skips and fallback`);
+          }
+        }
+      }
       if (errors.length === before) {
         for (const id of references) covered.get(id)?.add(observation.kind);
       }
@@ -164,14 +181,29 @@ export function gitIgnored(root, relative) {
   } catch { return false; } // 1: not ignored; anything else: git cannot say, so not ignored.
 }
 
+/** The ignore rule that keeps `relative` out of Git, as `{ rule, pattern }` (rule: `.gitignore:3: *.log`), or null. */
+export function ignoreRule(root, relative) {
+  try {
+    const [source, line, pattern] = execFileSync('git', ['check-ignore', '-v', '-z', '--stdin'], { cwd: root, input: relative, encoding: 'utf8', stdio: ['pipe', 'pipe', 'ignore'] }).split('\0');
+    return pattern && !pattern.startsWith('!') ? { rule: `${source}:${line}: ${pattern}`, pattern } : null;
+  } catch { return null; }
+}
+
 /** The HEAD commit (null outside Git or before the first commit) and whether the tree has changes (null when Git cannot say). */
 export function revision(root) {
   const read = args => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   let commit;
   try { commit = read(['rev-parse', '--verify', '-q', 'HEAD^{commit}']).trim(); } catch { return { commit: null, dirty: false }; }
   let dirty = null;
-  try { dirty = read(['status', '--porcelain']).trim() !== ''; } catch { /* git cannot say: null, never a claimed clean tree */ }
-  return { commit: /^[0-9a-f]{40}$/.test(commit) ? commit : null, dirty };
+  try { dirty = read(['status', '--porcelain', '--untracked-files=normal']).trim() !== ''; } catch { /* git cannot say: null, never a claimed clean tree */ }
+  return { commit: /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(commit) ? commit : null, dirty };
+}
+
+/** SHA-256 of the uncommitted changes to tracked files, so two runs at one commit can be told apart; null when Git cannot say. */
+function changesHash(root) {
+  try {
+    return createHash('sha256').update(execFileSync('git', ['diff', '--no-ext-diff', '--no-textconv', '--binary', 'HEAD', '--'], { cwd: root, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] })).digest('hex');
+  } catch { return null; }
 }
 
 /** Signal the process group led by pid; false once the group is gone. */
@@ -201,9 +233,10 @@ async function receiptFile(root, receipt) {
   catch (error) { throw refusal(`Receipt must be a new project-relative path inside the project: ${error.message}`); }
   refuse(!/\.jsonl?$/i.test(relative), `A raw receipt is not JSON; use a .log path: ${relative}`);
   refuse(!existsSync(file), `Receipt already exists: ${relative}; use a fresh receipt path`);
-  const { workPaths } = await import('./config.mjs');
-  let features;
-  try { features = workPaths(root).features.split('/'); } catch (error) { throw refusal(error.message); }
+  const { requireWritable, workPaths } = await import('./config.mjs');
+  let paths;
+  try { paths = workPaths(root); requireWritable(root, relative, 'Use another receipt path. '); } catch (error) { throw refusal(error.message); }
+  const features = paths.features.split('/');
   const parts = relative.split('/');
   const featureFolder = parts.length > features.length + 1 && features.every((part, index) => parts[index] === part)
     && existsSync(path.join(root, ...parts.slice(0, features.length + 1)));
@@ -215,7 +248,45 @@ async function receiptFile(root, receipt) {
   return { relative, file };
 }
 
-const footerTag = 'joycraft-evidence: ';
+// JSON.parse keeps only the last occurrence of a key. Once syntax is known
+// to be valid, scan its string tokens to reject conflicting or repeated keys
+// (including escaped spellings), keeping nested objects independent.
+function captureRecord(text) {
+  try {
+    const value = JSON.parse(text);
+    if (!record(value)) return false;
+    const scopes = [];
+    for (const token of text.matchAll(/("(?:[^"\\]|\\.)*")\s*(:)?|[{}]/g)) {
+      if (token[0] === '{') scopes.push(new Set());
+      else if (token[0] === '}') scopes.pop();
+      else if (token[2]) {
+        const key = JSON.parse(token[1]);
+        if (scopes.at(-1).has(key)) return false;
+        scopes.at(-1).add(key);
+      }
+    }
+    return value;
+  } catch { return false; }
+}
+
+// Count only an explicit measurement in the captured output, never a command in its footer.
+export function measuredCount(bytes, id) {
+  if (!receiptFooter(bytes)) return null;
+  let count;
+  for (const line of bytes.toString('utf8').split(/\r?\n/)) {
+    const marker = /^\s*(?:#\s*)?joycraft-count:\s*(.*)$/.exec(line);
+    if (!marker) continue;
+    const measurement = captureRecord(marker[1]);
+    if (!record(measurement) || typeof measurement.id !== 'string' || !Number.isSafeInteger(measurement.executions)) return null;
+    if (measurement.id !== id) continue;
+    if (count !== undefined || measurement.executions < 1) return null;
+    count = measurement.executions;
+  }
+  return count ?? null;
+}
+
+const footerMarker = 'joycraft-evidence:';
+const footerTag = footerMarker + ' ';
 const tailLines = 40;
 
 /** The 1-minute load average, or null where the platform has none (Windows reports 0). */
@@ -275,9 +346,28 @@ function lastLine(file, step = 65536) {
 
 /** The parsed `joycraft-evidence:` footer on a receipt's last line, or null when it has none. */
 export function readFooter(file) {
-  const last = lastLine(file);
-  if (!last.startsWith(footerTag)) return null;
-  try { const value = JSON.parse(last.slice(footerTag.length)); return record(value) ? value : null; } catch { return null; }
+  return parseFooter(lastLine(file)) || null;
+}
+
+// Null means a legacy log without a footer. A malformed tagged line is distinct.
+function parseFooter(line) {
+  if (!line.startsWith(footerMarker)) return null;
+  return captureRecord(line.slice(footerMarker.length));
+}
+
+/** Read the same bytes whose digest was checked, including long argv. */
+export function receiptFooter(bytes) {
+  // An interrupted or appended footer is not a legacy receipt.
+  if (!bytes.includes(footerMarker)) return null;
+  const text = bytes.toString('utf8').trimEnd();
+  const start = text.lastIndexOf('\n') + 1;
+  // A joined log cannot establish which command produced a count. Keep
+  // supporting controls as separate receipts so their raw output survives.
+  // A reporter can indent, color or prefix a nested run (e.g. TAP "# ").
+  // Reserve a footer (the marker and a JSON value) for the final line of a single capture.
+  // A test title that only names the marker is plain output.
+  if (/joycraft-evidence:\s*[[{]/.test(text.slice(0, start))) return false;
+  return parseFooter(text.slice(start).trimStart()) ?? false;
 }
 
 const sha256File = file => (existsSync(file) ? createHash('sha256').update(readFileSync(file)).digest('hex') : null);
@@ -288,7 +378,7 @@ function preparePatch(root, patch) {
   refuse(relativePath(patch) && existsSync(path.join(root, patch)), `--patch needs an existing project-relative patch file: ${patch}`);
   const git = args => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   let status;
-  try { status = git(['status', '--porcelain']); } catch { throw refusal('--patch needs a Git working tree'); }
+  try { status = git(['status', '--porcelain', '--untracked-files=normal']); } catch { throw refusal('--patch needs a Git working tree'); }
   refuse(status.trim() === '', `--patch refuses a dirty tree; commit or remove these changes first:\n${status.trimEnd()}`);
   // A project in a repository subfolder: Git paths are from the repository top, and
   // git apply run here skips paths outside the subfolder without a word, so list them from the top.
@@ -357,12 +447,17 @@ function readEnvMap(root) {
   return Object.fromEntries(Object.entries(map).filter(([name]) => !['CI', 'JOYCRAFT_EVIDENCE'].includes(name.toUpperCase())));
 }
 
+/** The environment of every Joycraft test run: the machine-local map, then CI=1 and JOYCRAFT_EVIDENCE=1. Refuses as readEnvMap does. */
+export function evidenceEnv(root, base = projectEnv()) {
+  return { ...base, ...(readEnvMap(root) ?? {}), CI: '1', JOYCRAFT_EVIDENCE: '1' };
+}
+
 /**
  * Run the project's own command once, without a shell, with CI=1 and a time
  * limit. The child's stdout and stderr both go straight to one new receipt
  * file, in the order the child wrote them, as `cmd > receipt 2>&1` would.
  * The child also sees JOYCRAFT_EVIDENCE=1. After it exits, one footer line
- * `joycraft-evidence: <JSON>` (run facts, argv, exitCode, revision, dirty)
+ * `joycraft-evidence: <JSON>` (run facts, argv, exitCode, revision, dirty, changes)
  * is appended, and the hash covers it.
  * Returns the observation's `command` and `receipts`, plus `timedOut`,
  * `timeoutMs`, the `revision` it ran on, the run `facts`, the failing `tail`
@@ -425,6 +520,7 @@ export async function runEvidence({ root = process.cwd(), receipt, timeoutMs = d
   const fault = patch === undefined ? null : preparePatch(root, patch);
   const { relative, file } = await receiptFile(root, receipt);
   const commit = revision(root);
+  const changes = changesHash(root);
   let fd;
   try { fd = openSync(file, 'wx', 0o644); }
   catch (error) { throw refusal(error.code === 'EEXIST' ? `Receipt already exists: ${relative}; use a fresh receipt path` : `Cannot create receipt ${relative}: ${error.message}`); }
@@ -455,7 +551,7 @@ export async function runEvidence({ root = process.cwd(), receipt, timeoutMs = d
     }
     try {
       const start = commandSpawn(argv, { cwd: root });
-      child = spawn(start.command, start.args, { ...start.options, cwd: root, env: { ...process.env, ...envMap, CI: '1', JOYCRAFT_EVIDENCE: '1' }, stdio: ['ignore', fd, fd], detached: posix, windowsHide: true });
+      child = spawn(start.command, start.args, { ...start.options, cwd: root, env: { ...projectEnv(), ...envMap, CI: '1', JOYCRAFT_EVIDENCE: '1' }, stdio: ['ignore', fd, fd], detached: posix, windowsHide: true });
       await new Promise((resolve, reject) => { child.once('spawn', resolve); child.once('error', reject); });
     } catch (error) {
       closeSync(fd);
@@ -480,7 +576,7 @@ export async function runEvidence({ root = process.cwd(), receipt, timeoutMs = d
       : { wallMs, load: [loadStart, loadEnd], cores, loaded: loadStart > cores };
     const output = readEnd(file);
     const tail = exitCode === 0 ? undefined : output.replace(/\n$/, '').split('\n').slice(-tailLines).join('\n');
-    const footer = { ...facts, argv: [...argv], exitCode, timedOut, revision: commit.commit, dirty: commit.dirty, ...(applied ? { env: applied } : {}), ...(patchFacts ? { patch: patchFacts } : {}) };
+    const footer = { ...facts, argv: [...argv], exitCode, timedOut, revision: commit.commit, dirty: commit.dirty, ...(changes ? { changes } : {}), ...(applied ? { env: applied } : {}), ...(patchFacts ? { patch: patchFacts } : {}) };
     appendFileSync(file, `${endsAtLineEnd(file) ? '' : '\n'}${footerTag}${JSON.stringify(footer)}\n`);
     const digest = createHash('sha256');
     for await (const chunk of createReadStream(file)) digest.update(chunk);

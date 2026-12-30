@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { hostname, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -49,6 +49,45 @@ describe('delivery lock holder', () => {
     expect(git(remote, 'rev-parse', 'refs/heads/feature').trim()).toBe(result.pushedSha);
     expect(existsSync(lock)).toBe(false);
     expect(existsSync(`${lock}.takeover`)).toBe(false);
+  });
+
+  it('[AC:2.0-hook-env] keeps the Git variables of a hook away from the verifier', async () => {
+    const { root, first, lock } = fixture();
+    rmSync(lock, { recursive: true });
+    const seen = join(root, '..', 'seen.txt');
+    process.env.GIT_DIR = join(root, '.git');
+    try { expect((await push(root, first, [process.execPath, '-e', `require('fs').writeFileSync(${JSON.stringify(seen)}, String(process.env.GIT_DIR))`])).ok).toBe(true); } finally { delete process.env.GIT_DIR; }
+    expect(readFileSync(seen, 'utf8')).toBe('undefined');
+  });
+
+  it('[AC:r4-delivery-links] a tracked link to a folder or to nothing, and a submodule, do not stop a push', async () => {
+    const { root, first, lock } = fixture();
+    rmSync(lock, { recursive: true });
+    mkdirSync(join(root, 'lib'));
+    writeFileSync(join(root, 'lib/x.txt'), 'x\n');
+    symlinkSync('lib', join(root, 'folder-link'));
+    symlinkSync('nowhere', join(root, 'dangling'));
+    git(root, 'init', '-q', 'sub');
+    git(join(root, 'sub'), 'commit', '-q', '--allow-empty', '-m', 'sub');
+    git(root, '-c', 'advice.addEmbeddedRepo=false', 'add', '.');
+    git(root, 'commit', '-q', '-m', 'links');
+    expect((await push(root, first)).ok).toBe(true);
+  });
+
+  it('[AC:r5-delivery-honest] a test log with lines of = and a tsconfig.json with comments pass; a real conflict and broken JSON do not', async () => {
+    const { root, first } = fixture();
+    const { checkDelivery } = await import(runtime);
+    const commit = (file: string, body: string) => { mkdirSync(join(root, '.vscode'), { recursive: true }); writeFileSync(join(root, file), body); git(root, 'add', '.'); git(root, 'commit', '-q', '-m', file); };
+    commit('unittest.log', `${'='.repeat(70)}\nFAIL: test_a\n`);
+    commit('guide.md', 'Title\n=======\n');
+    commit('tsconfig.json', '{\n  // Visit https://aka.ms/tsconfig\n  "compilerOptions": {},\n}\n');
+    commit('.vscode/settings.json', '{ /* team */ }\n');
+    expect((await checkDelivery({ root, base: first })).ok).toBe(true);
+    commit('data.json', '{ // no\n}\n');
+    await expect(checkDelivery({ root, base: first })).rejects.toThrow('malformed-json:data.json');
+    commit('data.json', '{}\n');
+    commit('c.txt', '<<<<<<< HEAD\na\n=======\nb\n>>>>>>> x\n');
+    await expect(checkDelivery({ root, base: first })).rejects.toThrow('introduced-conflict-markers');
   });
 
   it('[AC:lock-dead-takeover-taken] takes over a takeover directory that a dead taker left behind', async () => {

@@ -8,6 +8,10 @@ const statuses = ['todo', 'in-review', 'done'];
 const kinds = ['code', 'requirement', 'check', 'fixture'];
 const evidenceKinds = ['runtime', 'visual', 'structural'];
 export const sha256 = value => createHash('sha256').update(value).digest('hex');
+
+/** True when `bytes` has the recorded digest, also after Git checked the file out with Windows line endings. */
+export const sameDigest = (bytes, expected) => sha256(bytes) === expected
+  || (bytes.includes(13) && sha256(Buffer.from(bytes.toString('utf8').replace(/\r\n/g, '\n'), 'utf8')) === expected);
 export const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 export const nonempty = value => typeof value === 'string' && value.trim().length > 0;
 export const isSha256 = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
@@ -93,8 +97,8 @@ export function canonical(value) {
 }
 
 export function relativePath(value) {
-  requireValue(nonempty(value) && !value.includes('\\') && !value.includes('\0'), 'Expected a nonempty project-relative path such as docs/features/example/brief.md');
-  requireValue(!path.posix.isAbsolute(value) && !/^[a-z]:/i.test(value), `Expected a project-relative path; use a path relative to the project root, such as docs/features/example/brief.md, not absolute path: ${value}`);
+  requireValue(nonempty(value) && !value.includes('\\') && !value.includes('\0'), 'Expected a nonempty project-relative path such as joycraft/features/example/brief.md');
+  requireValue(!path.posix.isAbsolute(value) && !/^[a-z]:/i.test(value), `Expected a project-relative path; use a path relative to the project root, such as joycraft/features/example/brief.md, not absolute path: ${value}`);
   requireValue(!value.split('/').includes('..'), `Parent traversal is not allowed: ${value}`);
   const normalized = path.posix.normalize(value);
   requireValue(normalized !== '.' && !normalized.endsWith('/'), `Expected a file path: ${value}`);
@@ -140,9 +144,15 @@ export function validateCriteria(criteria) {
   for (const criterion of criteria) {
     requireValue(isObject(criterion) && nonempty(criterion.id) && !ids.has(criterion.id), 'Criterion IDs must be nonempty and unique');
     ids.add(criterion.id);
+    if (criterion.minExecutions !== undefined) {
+      requireValue(Number.isSafeInteger(criterion.minExecutions) && criterion.minExecutions > 0
+        && Array.isArray(criterion.requiredKinds) && criterion.requiredKinds.includes('runtime'),
+      `Criterion ${criterion.id} needs a positive integer minExecutions and runtime evidence`);
+    }
     requireValue(isObject(criterion.requirement) && nonempty(criterion.requirement.anchor), `Criterion ${criterion.id} needs a requirement anchor`);
     relativePath(criterion.requirement.path);
     requireValue(Array.isArray(criterion.requiredKinds) && criterion.requiredKinds.length > 0 && criterion.requiredKinds.every(kind => evidenceKinds.includes(kind)) && new Set(criterion.requiredKinds).size === criterion.requiredKinds.length, `Invalid required evidence kinds: ${criterion.id}`);
+    requireValue(criterion.proof === undefined, `Criterion ${criterion.id} declares a formal proof, which this Joycraft version does not check; use a property or bounded test`);
   }
 }
 
@@ -199,6 +209,7 @@ export function validateQueue(queue, { select } = {}) {
     if (spec.execution !== undefined) {
       requireValue(isObject(spec.execution) && Object.keys(spec.execution).every(key => key === 'parallel') && typeof spec.execution.parallel === 'boolean', `Invalid execution plan for spec ${spec.id}; parallel must be a boolean`);
     }
+    requireValue(spec.tools === undefined || (Array.isArray(spec.tools) && spec.tools.every(nonempty)), `Invalid tools for spec ${spec.id}; use a list of names, [] for none`);
     requireValue(Array.isArray(spec.depends_on) && spec.depends_on.every(Number.isSafeInteger) && !spec.depends_on.includes(spec.id) && new Set(spec.depends_on).size === spec.depends_on.length, `Invalid dependencies for spec ${spec.id}`);
     requireValue(isObject(spec.verification) && Array.isArray(spec.verification.inputs), `Missing verification scope for spec ${spec.id}`);
     if (!select || select(spec)) validateCriteria(spec.verification.criteria);
@@ -287,6 +298,7 @@ function queueSpecRequirements(spec) {
   delete requirements.status;
   delete requirements.submitted;
   delete requirements.acceptedReport;
+  delete requirements.tools;
   delete requirements.reopened;
   delete requirements.ownerAcceptance;
   delete requirements.waiver;
@@ -377,6 +389,16 @@ export function briefDecisionRecords(bytes, inputPath) {
   const { records } = jsonArrayAt(frontmatter[1], offset, inputPath);
   requireValue(Array.isArray(records), `decisions must be a JSON array in ${inputPath}`);
   return records;
+}
+
+/** A brief as its `decisions` records and the text around them. */
+export function splitBriefDecisions(bytes, inputPath) {
+  const text = Buffer.from(bytes).toString('utf8');
+  const records = briefDecisionRecords(bytes, inputPath);
+  const marker = /^decisions\s*:/m.exec(text);
+  if (!records.length && (!marker || !/^(?:\uFEFF)?---\r?\n/.test(text) || marker.index > text.search(/\n---(?:\r?\n|$)/))) return { records, rest: text };
+  const { end } = jsonArrayAt(text, marker.index + marker[0].length, inputPath);
+  return { records, rest: text.slice(0, marker.index) + text.slice(end).replace(/^[ \t]*\r?\n/, '') };
 }
 
 function selectDecisionRecords(records, ids, inputPath) {
@@ -484,6 +506,27 @@ function criterionCoveredByScope(scope, anchor) {
   return scope.anchors === undefined || scope.anchors.includes(anchor);
 }
 
+// Hash just the declared input. Handoff checks use the accepted normalization
+// without replaying Git history or reading unrelated files in a change scope.
+/** True when an accepted input is as it was, also after Git checked the file out with Windows line endings. */
+export const sameInput = options => inputDigest(options) === options.input.sha256 || inputDigest({ ...options, lf: true }) === options.input.sha256;
+
+export function inputDigest({ root, queue, specId, input, queueBinding, lf = false }) {
+  const { path, normalization = 'none' } = input;
+  if (normalization === 'absent') {
+    requireAbsent(root, path);
+    return sha256(Buffer.from(`joycraft:absent:${path}\n`));
+  }
+  if (normalization === 'queue-scope') return sha256((queueBinding ?? boundQueueForSubject(queue, specId)).value);
+  if (normalization === 'queue-status') return sha256(normalizedQueueForSubject(queue));
+  const read = readLocal(root, path);
+  const bytes = lf ? Buffer.from(read.toString('utf8').replace(/\r\n/g, '\n'), 'utf8') : read;
+  if (normalization === 'spec-status') return sha256(specStatus(bytes).replace('__review_status__'));
+  if (normalization === 'requirement-scope') return sha256(scopedRequirementForSubject(bytes, input.scope, path));
+  requireValue(normalization === 'none', 'Unknown input normalization');
+  return sha256(bytes);
+}
+
 export function snapshot({ root = process.cwd(), queuePath, specId, implementationRevision, bindingVersion = 1, artifactPaths = [] }) {
   requireValue(bindingVersion === 0 || bindingVersion === 1, 'Unsupported binding version');
   const state = readQueue({ root, queuePath, specId });
@@ -492,7 +535,7 @@ export function snapshot({ root = process.cwd(), queuePath, specId, implementati
   const briefPath = path.posix.join(path.posix.dirname(path.posix.dirname(queuePath)), 'brief.md');
   const declared = spec.verification.inputs.map(input => ({ path: relativePath(input.path), kind: input.kind, ...(input.state === undefined ? {} : { state: input.state }), ...(input.scope === undefined ? {} : { scope: validateScope(input.scope, `Verification input ${input.path}`) }) }));
   for (const required of [specPath, briefPath, ...spec.verification.criteria.map(criterion => relativePath(criterion.requirement.path))]) {
-    requireValue(declared.some(input => input.path === required && input.kind === 'requirement'), `Verification inputs must explicitly bind required ${required === briefPath ? 'brief' : 'requirement'}: ${required}; queues belong at docs/features/<feature>/specs/.joycraft-spec-queue.json, with the brief at docs/features/<feature>/brief.md. Current queue: ${queuePath}`);
+    requireValue(declared.some(input => input.path === required && input.kind === 'requirement'), `Verification inputs must explicitly bind required ${required === briefPath ? 'brief' : 'requirement'}: ${required}; queues belong at <paths.features>/<feature>/specs/.joycraft-spec-queue.json, with the brief at <paths.features>/<feature>/brief.md. Current queue: ${queuePath}`);
   }
   const queueInput = declared.find(input => input.path === queuePath);
   requireValue(!queueInput || queueInput.kind === 'requirement', `The queue input ${queuePath} must use kind requirement; got ${queueInput?.kind}`);
@@ -509,22 +552,13 @@ export function snapshot({ root = process.cwd(), queuePath, specId, implementati
   const changeScope = spec.verification.changeScope === undefined ? undefined : captureChangeScope({ root, changeScope: spec.verification.changeScope, relativePath, inputs: declared, artifactPaths, topologyIgnoredPaths: [queuePath, ...specPaths] });
   const inputs = declared.sort((a, b) => a.path.localeCompare(b.path, 'en')).map(input => {
     requireValue(!(input.path === queuePath || input.path === specPath) || input.scope === undefined, `Queue and own spec inputs cannot narrow their binding: ${input.path}`);
-    const absent = input.state === 'absent';
-    if (absent) requireAbsent(root, input.path);
-    const bytes = absent ? Buffer.from(`joycraft:absent:${input.path}\n`) : readLocal(root, input.path);
-    let normalized = bytes;
-    let normalization = absent ? 'absent' : 'none';
-    if (!absent && input.path === queuePath) {
-      normalized = bindingVersion === 1 ? queueBinding.value : normalizedQueueForSubject(queue);
-      normalization = bindingVersion === 1 ? 'queue-scope' : 'queue-status';
-    } else if (!absent && specPaths.has(input.path)) {
-      normalized = specStatus(bytes).replace('__review_status__');
-      normalization = 'spec-status';
-    } else if (!absent && input.scope !== undefined) {
-      normalized = scopedRequirementForSubject(bytes, input.scope, input.path);
-      normalization = 'requirement-scope';
-    }
-    return { ...input, sha256: sha256(normalized), normalization };
+    let normalization = 'none';
+    if (input.state === 'absent') normalization = 'absent';
+    else if (input.path === queuePath) normalization = bindingVersion === 1 ? 'queue-scope' : 'queue-status';
+    else if (specPaths.has(input.path)) normalization = 'spec-status';
+    else if (input.scope !== undefined) normalization = 'requirement-scope';
+    const digest = inputDigest({ root, queue, specId, input: { ...input, normalization }, queueBinding });
+    return { ...input, sha256: digest, normalization };
   });
   if (implementationRevision === undefined) {
     implementationRevision = execFileSync('git', ['rev-parse', '--verify', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();

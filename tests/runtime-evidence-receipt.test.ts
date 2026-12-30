@@ -56,6 +56,18 @@ describe('evidence.mjs run receipts', () => {
     expect(JSON.parse(dirty.stdout).revision).toEqual({ commit: head, dirty: true });
   });
 
+  it('[AC:r3-sha256] a SHA-256 repository gives its full commit in the receipt and as a change-scope base', async () => {
+    const root = project(false);
+    git(root, 'init', '-q', '--object-format=sha256');
+    git(root, 'add', '.');
+    git(root, 'commit', '-q', '-m', 'init');
+    const head = git(root, 'rev-parse', 'HEAD').trim();
+    expect(head).toHaveLength(64);
+    expect(JSON.parse(run(root, 'docs/features/x/receipts/a.log').stdout).revision).toEqual({ commit: head, dirty: false });
+    const { validateChangeScope } = await import(join(dirname(script), 'scope.mjs'));
+    expect(() => validateChangeScope({ baseRevision: head }, (file: string) => file)).not.toThrow();
+  });
+
   it('[AC:receipt-revision-outside-git] outside Git the commit is null', () => {
     const root = project(false);
     const result = run(root, 'docs/features/x/receipts/a.log');

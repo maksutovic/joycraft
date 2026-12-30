@@ -1,8 +1,9 @@
 # Migrating from Joycraft 0.7
 
-Joycraft 1.0 replaces the 0.7 skill set with one entry skill, a spec queue with
+Joycraft 1.0 and later replace the 0.7 skill set with one entry skill, a spec queue with
 independent review, and a small runtime in `.joycraft/`. Nothing in a 0.7 project
-changes until you run the migration, and you can undo it.
+changes until you run the migration. It is one way: no command goes back to 0.7. It moves the
+old files to a backup folder and deletes none, and `git` still has your last commit.
 
 ## The easy way: paste this into your coding agent
 
@@ -10,7 +11,7 @@ Open your coding agent in your project and paste this prompt. The agent shows yo
 plan first and changes nothing until you say go. The steps below explain what it does.
 
 ```text
-Upgrade this project from Joycraft 0.7 to 1.0. Go one step at a time.
+Upgrade this project from Joycraft 0.7 to the current version. Go one step at a time.
 1. Run `git status`. If there are uncommitted changes, tell me and stop, so I can
    commit them first.
 2. Run `npx joycraft@latest update .`. On a 0.7 project this changes nothing. It shows
@@ -26,7 +27,7 @@ Upgrade this project from Joycraft 0.7 to 1.0. Go one step at a time.
 6. Run `node .joycraft/runtime/review-tools.mjs plan --root .`. Tell me which tools
    you need to check your own work, which ones I have, and which ones are missing.
    Ask me before you install anything.
-7. Tell me that `npx joycraft@latest rollback --yes` undoes the upgrade.
+7. Tell me where the backup folder is.
 Do not commit, publish, or ask me for API keys.
 ```
 
@@ -40,16 +41,18 @@ and exits 1:
   `.omp/skills/`, the Pi and Oh My Pi extensions and scripts, `docs/templates/`, the
   version-check hook and the 0.7 bookkeeping in `docs/.joycraft/`.
 - **Customized**: 0.7 files you changed, listed by path. You choose for each one.
+  A changed file at a path where the new version installs its own file is listed apart: it
+  is always archived.
 - **Kept**: your project knowledge and settings (the list below).
-- **Install**: the 1.0 files.
+- **Install**: the files of the current version.
 
 ## 2. Migrate
 
 On your go, the agent runs `npx joycraft@latest update . --migrate --archive-custom --yes`,
 or `--keep-custom` in place of `--archive-custom` if you chose to keep your customized
-files in place. A customized file at a path where 1.0
-installs a skill of the same name (for example `joycraft-implement`) is always archived,
-so the 1.0 skill can be installed. Nothing is lost.
+files in place. A customized file at a path where the
+new version installs a skill of the same name (for example `joycraft-implement`) is always archived,
+so the new skill can be installed. Nothing is lost.
 
 The migration is one recoverable step:
 
@@ -61,12 +64,12 @@ The migration is one recoverable step:
   whether to remove it or keep it. 1.x does not maintain it. It matches command
   text, so it is not a security boundary, and it blocks vendor installers that pipe
   a script to a shell (`curl ... | bash`). Remove moves the script, the deny list
-  and its settings entry to the backup; `rollback` puts them back. Keep leaves them
+  and its settings entry to the backup. Keep leaves them
   as your files, and update does not ask again. Without a terminal, answer with
   `--legacy-guard remove` or `--legacy-guard keep`. A 1.x project that still has
   the guard gets the same question on its next `update`.
 - `.joycraft-backups/` is added to `.gitignore`.
-- The 1.0 manifest is written last. If the migration is interrupted, the agent runs
+- The new manifest is written last. If the migration is interrupted, the agent runs
   `npx joycraft@latest update . --recover` to put the project back as it was.
 
 ## What stays
@@ -80,29 +83,16 @@ These stay exactly as they are:
 - The 0.7 shell guard, if you answer keep (see above)
 - `.claude/settings.json` (only the two hook changes above)
 
-**0.7 spec queues are read-only history.** 1.0 does not convert them. Finish or close
-0.7 work on 0.7, or start the next piece of work as a new 1.0 brief.
+**0.7 spec queues are read-only history.** The new version does not convert them. Finish or close
+0.7 work on 0.7, or start the next piece of work as a new brief.
 
 After migrating, your `AGENTS.md` may still mention 0.7 skills (for example
-`joycraft-tune`). Ask your agent to update it; the 1.0 entry skill keeps existing
+`joycraft-tune`). Ask your agent to update it; the entry skill keeps existing
 guidance and adds only what is missing.
-
-## 3. Roll back
-
-Paste this into your coding agent:
-
-```text
-Undo this project's upgrade to Joycraft 1.0. Run `npx joycraft@latest rollback` and
-show me what it will put back. Wait until I say go, then run it again with `--yes`.
-```
-
-It restores the 0.7 files and your settings byte for byte and removes the 1.0 files.
-The backup stays in `.joycraft-backups/`. A 1.0 file you edited after the migration is
-kept and reported; ask the agent to remove it too (`--force`).
 
 ## Stay on 0.7
 
 ```text
 Keep this project on Joycraft 0.7. Update it to the newest 0.7 release only
-(`npx joycraft@0.7.17 update`), show me what changed, and do not migrate to 1.0.
+(`npx joycraft@0.7.17 update`), show me what changed, and do not migrate it.
 ```

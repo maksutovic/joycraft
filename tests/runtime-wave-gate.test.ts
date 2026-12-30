@@ -43,19 +43,41 @@ const push = (root: string, first: string, extra: string[]) => node(root, 'deliv
 const remoteRef = (remote: string) => spawnSync('git', ['rev-parse', '--verify', '-q', 'refs/heads/feature'], { cwd: remote, encoding: 'utf8' }).stdout.trim();
 
 describe('delivery needs a green gate receipt', () => {
-  it('[AC:spec-7-1] refuses a missing, non-gate, red or stale receipt with its own code and pushes nothing', () => {
+  it('[AC:command-match] requires an explicit boolean timeout result and leaves the remote untouched', () => {
+    const { root, remote, first, head } = deliveryFixture();
+    for (const timedOut of [undefined, null, 0, 1, 'true', 'false']) {
+      footer(root, 'ambiguous.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: head, dirty: false, timedOut });
+      const result = push(root, first, ['--gate-receipt', 'receipts/ambiguous.log']);
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain('gate-receipt-red');
+      expect(remoteRef(remote)).toBe('');
+    }
+  });
+
+
+  it('[AC:command-match] [AC:gate-original] [AC:spec-7-1] refuses a missing, non-gate, red or stale receipt with its own code and pushes nothing', () => {
     const { root, remote, first, head } = deliveryFixture();
     footer(root, 'other.log', { argv: ['node', 'other.mjs'], exitCode: 0, revision: head, dirty: false });
+    footer(root, 'patched.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: head, dirty: false, patch: { path: 'fault.diff' } });
+    footer(root, 'timeout.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: head, dirty: false, timedOut: true });
     footer(root, 'red.log', { argv: ['node', 'gate.mjs'], exitCode: 1, revision: head, dirty: false });
     footer(root, 'stale.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: first, dirty: false });
     footer(root, 'dirty.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: head, dirty: true });
+    footer(root, 'green.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: head, dirty: false });
+    const green = readFileSync(join(root, 'receipts/green.log'), 'utf8');
+    put(join(root, 'receipts/joined.log'), readFileSync(join(root, 'receipts/red.log'), 'utf8') + green);
+    put(join(root, 'receipts/conflict.log'), green.replace('"exitCode":0', '"exitCode":1,"exitCode":0'));
     put(join(root, 'receipts/plain.log'), 'no footer\n');
     const cases: Array<[string[], string]> = [
       [[], 'gate-receipt-required'],
       [['--', process.execPath, '-e', '0'], 'gate-receipt-required'],
       [['--gate-receipt', 'receipts/other.log'], 'gate-receipt-not-gate'],
+      [['--gate-receipt', 'receipts/joined.log'], 'gate-receipt-not-gate'],
+      [['--gate-receipt', 'receipts/conflict.log'], 'gate-receipt-not-gate'],
       [['--gate-receipt', 'receipts/plain.log'], 'gate-receipt-not-gate'],
       [['--gate-receipt', 'receipts/red.log'], 'gate-receipt-red'],
+      [['--gate-receipt', 'receipts/patched.log'], 'gate-receipt-patched'],
+      [['--gate-receipt', 'receipts/timeout.log'], 'gate-receipt-red'],
       [['--gate-receipt', 'receipts/stale.log'], 'gate-receipt-stale'],
       [['--gate-receipt', 'receipts/dirty.log'], 'gate-receipt-stale'],
     ];
@@ -232,6 +254,22 @@ describe('spec 27 delivery polish', () => {
     expect(notAncestor.stderr.trim()).toBe('gate-receipt-stale');
   }, 30000);
 
+  it('[AC:r4-delivery-subfolder] in a project below the repository root a docs commit keeps the receipt; a change in another package does not', () => {
+    const { root: top, first } = deliveryFixture();
+    const root = join(top, 'apps/web');
+    put(join(root, '.gitignore'), 'receipts/\n');
+    put(join(root, 'joycraft.yaml'), 'tests:\n  gate: node gate.mjs\n');
+    git(top, 'add', '.'); git(top, 'commit', '-q', '-m', 'web');
+    footer(root, 'green.log', { argv: ['node', 'gate.mjs'], exitCode: 0, revision: git(top, 'rev-parse', 'HEAD'), dirty: false });
+    put(join(root, 'joycraft/archive/x/brief.md'), '# X\n');
+    git(top, 'add', '.'); git(top, 'commit', '-q', '-m', 'docs: archive x');
+    const pushed = push(root, first, ['--gate-receipt', 'receipts/green.log']);
+    expect(pushed.status, pushed.stderr).toBe(0);
+    put(join(top, 'joycraft/archive/x/brief.md'), '# Other package\n');
+    git(top, 'add', '.'); git(top, 'commit', '-q', '-m', 'other');
+    expect(push(root, first, ['--gate-receipt', 'receipts/green.log']).stderr).toContain('gate-receipt-stale');
+  });
+
   it('[review-27-7] only Markdown and JSON under the docs root, or a non-symlink record file in a feature or archive folder, keeps an old receipt', () => {
     const cases: Array<[string, (root: string) => void, number]> = [
       ['context record', root => put(join(root, 'docs/context/log.md'), 'x\n'), 0],
@@ -274,9 +312,9 @@ describe('spec 27 delivery polish', () => {
   // Spec: docs/features/2026-11-22-fixes-1-9-1/specs/05-docs-root-manifests.md
   it('[AC:spec-5-1] a manifest or lockfile under the docs root, feature folders too, needs the gate again; other JSON keeps the old receipt', () => {
     const cases: Array<[string, number]> = [
-      ['docs/site/package.json', 1], ['docs/site/tsconfig.build.json', 1], ['docs/features/f/pnpm-lock.yaml', 1],
-      ['docs/archive/f/package-lock.json', 1], ['docs/site/yarn.lock', 1],
-      ['docs/site/data.json', 0], ['docs/features/f/notes.md', 0],
+      ['joycraft/site/package.json', 1], ['joycraft/site/tsconfig.build.json', 1], ['joycraft/features/f/pnpm-lock.yaml', 1],
+      ['joycraft/archive/f/package-lock.json', 1], ['joycraft/site/yarn.lock', 1],
+      ['joycraft/site/data.json', 0], ['joycraft/features/f/notes.md', 0],
     ];
     for (const [path, status] of cases) {
       const { root, remote, first, head } = deliveryFixture();
@@ -304,9 +342,9 @@ describe('spec 27 delivery polish', () => {
   // Spec: docs/features/2026-11-22-followups-1-9-2/specs/03-more-manifests.md
   it('[AC:spec-3-1] jsconfig, deno.json, deno.jsonc and pnpm-workspace.yaml under the docs root need the gate again; other JSON keeps the old receipt', () => {
     const cases: Array<[string, number]> = [
-      ['docs/site/deno.json', 1], ['docs/features/x/pnpm-workspace.yaml', 1], ['docs/site/jsconfig.json', 1],
-      ['docs/archive/f/jsconfig.app.json', 1], ['docs/site/Deno.JSONC', 1], ['docs/site/PNPM-Workspace.yaml', 1],
-      ['docs/notes.json', 0],
+      ['joycraft/site/deno.json', 1], ['joycraft/features/x/pnpm-workspace.yaml', 1], ['joycraft/site/jsconfig.json', 1],
+      ['joycraft/archive/f/jsconfig.app.json', 1], ['joycraft/site/Deno.JSONC', 1], ['joycraft/site/PNPM-Workspace.yaml', 1],
+      ['joycraft/notes.json', 0],
     ];
     for (const [path, status] of cases) {
       const { root, remote, first, head } = deliveryFixture();

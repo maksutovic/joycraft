@@ -1,19 +1,21 @@
+import { isMainModule, projectEnv } from './main.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { boundQueueForSubject, briefDecisionRecords, canonical, featureFolderMatches, isObject, isSha256, localPath, nonempty, normalizedQueueForSubject, parseJson, readLocal, readQueue, relativePath, requireValue, scopedRequirementForSubject, sha256, specStatus, subjectIdentity, validateIndependentReview } from './identity.mjs';
+import { boundQueueForSubject, briefDecisionRecords, canonical, featureFolderMatches, isObject, isSha256, localPath, nonempty, normalizedQueueForSubject, parseJson, readLocal, readQueue, relativePath, requireValue, scopedRequirementForSubject, sha256, specStatus, splitBriefDecisions, subjectIdentity, validateIndependentReview } from './identity.mjs';
 import { validateEvidence } from './evidence.mjs';
 import { validateOwnerAcceptance, validateWaiver } from './completion.mjs';
 import { docsRoot, projectRoot } from './cleanup.mjs';
-import { readConfig, workPaths } from './config.mjs';
+import { readConfig, readOnlyRoot, workPaths } from './config.mjs';
+import { endOfWork } from './scratch.mjs';
 import { isTestPath } from './test-changes.mjs';
 
 const featureName = value => {
   requireValue(typeof value === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(value), 'Feature must be a lowercase slug');
   return value;
 };
-// Folders come from joycraft.yaml (paths.features / paths.archive); defaults are docs/features and docs/archive.
+// Folders come from joycraft.yaml (paths.features / paths.archive); defaults are joycraft/features and joycraft/archive (docs/ in a 1.x project).
 // A feature folder is named for its queue feature, optionally after a YYYY-MM-DD- date.
 const archivePath = (root, folder) => `${workPaths(root).archive}/${folder}`;
 const featurePath = (root, folder) => `${workPaths(root).features}/${folder}`;
@@ -111,7 +113,24 @@ function briefAmendments(root, source, briefPath, later) {
     const after = committedBytes(root, commit, briefPath);
     return parents.length > 1 && after !== null && parents.some(parent => committedBytes(root, parent, briefPath)?.equals(after));
   };
-  later = later.filter(commit => !keepsParentBrief(commit));
+  // A commit that only adds decisions or answers open ones is its own record: the brief keeps
+  // each question and answer. A changed or removed answered decision still needs an entry.
+  const onlyRecordsDecisions = commit => {
+    const before = committedBytes(root, `${commit}^`, briefPath), after = committedBytes(root, commit, briefPath);
+    if (before === null || after === null) return false;
+    try {
+      const old = splitBriefDecisions(before, briefPath), now = splitBriefDecisions(after, briefPath);
+      const same = new Map(now.records.map(record => [record.id, record]));
+      // Only the answer of a decision that waited for one may change: not its question, its options or an earlier "no".
+      const asked = ({ status, answer, note, ...rest }) => canonical(rest);
+      return old.rest === now.rest && same.size === now.records.length && old.records.every(record => {
+        const kept = same.get(record.id);
+        return kept !== undefined && (canonical(kept) === canonical(record) || (['open', 'assigned'].includes(record.status) && !isDecisionAnswered(record) && asked(kept) === asked(record)));
+      });
+    } catch { return false; }
+  };
+  later = later.filter(commit => !keepsParentBrief(commit) && !onlyRecordsDecisions(commit));
+  if (!later.length) return [];
   const recordPath = `${source}/brief-amendments.json`;
   const changed = `Original requirement changed after acceptance: ${briefPath}`;
   // Name what the record needs, so the agent writes it instead of guessing.
@@ -119,7 +138,7 @@ function briefAmendments(root, source, briefPath, later) {
   const hashAt = revision => { const bytes = committedBytes(root, revision, briefPath); return bytes === null ? null : sha256(bytes); };
   const entryFor = commit => `${commit} (fromSha256 ${hashAt(`${commit}^`)}, toSha256 ${hashAt(commit)})`;
   const howTo = 'with the answered owner decision that authorized it, as .joycraft/references/archive.md shows for brief-amendments.json';
-  requireValue(existsSync(localPath(root, recordPath, true)), `${changed} (no ${recordPath} records its amendments; add one entry for each later brief commit, ${howTo}: ${later.map(entryFor).join('; ')})`);
+  requireValue(existsSync(localPath(root, recordPath, true)), `${changed} (no ${recordPath} records its amendments; add one entry for each later brief commit, ${howTo}: ${later.map(entryFor).join('; ')}). While that decision is open, wait for the user's answer. Never add a decision that nobody asked`);
   const record = parseJson(readLocal(root, recordPath), recordPath);
   requireValue(isObject(record) && record.schemaVersion === 1 && record.kind === 'joycraft-brief-amendments' && record.brief === briefPath && Array.isArray(record.amendments), `Brief amendment record is malformed: ${recordPath}`);
   const decisions = briefDecisionRecords(readLocal(root, briefPath), briefPath);
@@ -192,7 +211,7 @@ export function historicalRequirement(root, source, input, project, normalizatio
     // Older versions can predate the selected heading or decision. They are not matches.
     try { return bytes !== null && sha256(project(bytes)) === input.sha256; } catch { return false; }
   });
-  requireValue(accepted !== undefined, `${changed} (no committed version matches the accepted bytes)`);
+  requireValue(accepted !== undefined, `${changed} (no committed version matches the accepted bytes). A squash merge or another rewrite of the history drops that version, and no new review brings it back. Tell the user. On their yes, run archive.mjs archive with --as-is, as .joycraft/references/archive.md shows`);
   const later = gitIn(root, ['log', '--full-history', '--topo-order', '--format=%H', '--reverse', `${accepted}..HEAD`, '--', input.path]).split('\n').filter(Boolean);
   const raw = committedBytes(root, accepted, input.path);
   const record = { path: input.path, normalization: input.normalization ?? 'none', ...(input.scope !== undefined ? { scope: input.scope } : {}), acceptedSha256: input.sha256, acceptedCommit: accepted, restoredSha256: sha256(raw), laterCommits: later };
@@ -420,6 +439,13 @@ export function previewArchiveFeature({ root = process.cwd(), feature, phase, at
   if (asIs) requireValue(Array.isArray(queue.specs) && queue.specs.length > 0, 'The queue has no specs');
   else requireValue(Array.isArray(queue.specs) && queue.specs.length > 0 && queue.specs.every(spec => spec.status === 'done'), 'Every spec must be done before archiving the whole feature');
   if (reconciliation) requireValue(reconciliation.used.size === reconciliation.record.entries.length, 'Archive reconciliation contains unused or stale entries');
+  // A question that only the user can answer is never filed away. --as-is archives on the user's own words.
+  if (!asIs) {
+    const brief = `${source}/brief.md`, bytes = existsSync(localPath(root, brief, true)) ? readLocal(root, brief) : Buffer.from('');
+    requireValue(!/^\uFEFF?---\r?\n/.test(bytes.toString('utf8')) || /\n---(?:\r?\n|$)/.test(bytes.toString('utf8')), `${brief} has no closing --- after its frontmatter, so its open decisions cannot be read`);
+    const open = briefDecisionRecords(bytes, brief).filter(record => record?.status === 'open').map(record => record.id);
+    requireValue(!open.length, `${brief} has an open decision: ${open.join(', ')}. Ask the user and save the answer there, or set it to backlogged or discarded when the user says so`);
+  }
   // Every spec holds its acceptance: as is changes nothing, so this is the normal archive.
   if (asIs && unverified.length === 0) asIs = false;
   const copies = new Map();
@@ -508,6 +534,13 @@ function requirementProjection(bytes, record) {
   return bytes;
 }
 const restoredPath = (destination, record) => `${destination}/evidence/requirements/${sha256(canonical(record))}/${relativePath(record.path)}`;
+
+/** Every path an applied archive writes under its destination, from a preview plan. */
+export function archivedPaths(plan) {
+  if (plan.existing) return [];
+  return [...replayManifest(plan).files.map(file => file.archivedPath), `${plan.destination}/archive-replay.json`, `${plan.destination}/archive-recovery.json`,
+    ...(plan.asIs ? [plan.asIs.path] : [])].sort();
+}
 
 function replayManifest(plan) {
   const map = [
@@ -682,7 +715,8 @@ export function archiveFeature(options) {
   let links;
   try { links = relinkLive(root, plan); } catch (error) { links = { error: error.message }; }
   const afterArchive = runAfterArchive(root, plan);
-  return { status: 'archived', destination: plan.destination, manifest: `${plan.destination}/archive-replay.json`, historical: plan.historical, ...(plan.asIs ? { unverified: plan.asIs.path } : {}), ...notNeeded, ...nextSteps(root, plan), links, ...(afterArchive ? { afterArchive } : {}) };
+  const scratch = endOfWork(root, plan.feature);
+  return { status: 'archived', destination: plan.destination, manifest: `${plan.destination}/archive-replay.json`, historical: plan.historical, ...(plan.asIs ? { unverified: plan.asIs.path } : {}), ...notNeeded, ...nextSteps(root, plan), links, ...(afterArchive ? { afterArchive } : {}), ...(scratch.length ? { scratch } : {}) };
 }
 
 const under = (file, folder) => folder === '.' || file === folder || file.startsWith(`${folder}/`);
@@ -761,7 +795,8 @@ function relinkLive(root, plan) {
       if (names.test(text)) result.namedInOtherFiles.push(file);
       continue;
     }
-    const editable = under(file, docs) && !under(file, features) && !evidence.has(file) && !entryFile(file);
+    // A read-only folder (paths.readOnly) is the owner's: its links are listed, never rewritten.
+    const editable = under(file, docs) && !under(file, features) && !evidence.has(file) && !entryFile(file) && !readOnlyRoot(paths, file, root);
     let changed = false, links = false;
     const lines = markdownLines(text).map(({ line, code }, index) => {
       if (code) return line;
@@ -795,7 +830,7 @@ function runAfterArchive(root, plan) {
   if (!command) return null;
   const result = spawnSync(command, {
     cwd: root, shell: true, encoding: 'utf8', timeout: 600_000, maxBuffer: 16 * 1024 * 1024,
-    env: { ...process.env, JOYCRAFT_FEATURE: plan.feature, JOYCRAFT_ARCHIVE_PATH: plan.destination, JOYCRAFT_SOURCE_PATH: plan.source },
+    env: { ...projectEnv(), JOYCRAFT_FEATURE: plan.feature, JOYCRAFT_ARCHIVE_PATH: plan.destination, JOYCRAFT_SOURCE_PATH: plan.source },
   });
   const tail = text => (text ?? '').split('\n').slice(-20).join('\n').trim();
   return { ran: true, command, exitCode: result.status, ok: result.status === 0 && !result.error,
@@ -884,6 +919,6 @@ export function main(argv = process.argv.slice(2)) {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   try { main(); } catch (error) { process.stderr.write(`Archive stopped: ${error.message}\n`); process.exitCode = error.exitCode ?? 1; }
 }

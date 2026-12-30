@@ -10,16 +10,15 @@ line for each gate finding and exits 2. `entry-size` counts only own text,
 not Joycraft's block or review-loop section.
 
 `missing-path` skips globs, placeholders, URLs, paths outside the
-project, paths that Git ignores and the managed block in `AGENTS.md`. A record rightly names removed paths and
+project, ignored paths, folders no commit had and the managed `AGENTS.md` block. A record rightly names removed paths and
 working material, so it is exempt from `missing-path` and `working-link`: a
 page with `type: log` or `type: history` frontmatter, `decision-log.md` and
-`shipped*.md`. `entry-check.mjs lost --base <rev>` lists the lines
-that a change dropped.
+`shipped*.md`. `entry-check.mjs lost --base <rev>` lists lines
+a change dropped.
 
-`gate-rule` names an entry-file rule line, outside a table, that names the
-recorded `tests.gate` or `tests.full` command, so every agent runs it after
-each change. The line is the owner's rule: `joycraft-cleanup` offers its
-rewrite as one decision, and `update` shows it once.
+`gate-rule` names an entry-file rule line, outside a table, that names the recorded
+`tests.gate` or `tests.full` command and when to run it. The line is the owner's rule: `joycraft-cleanup` offers its
+rewrite as one decision, `update` shows it once, `--record kept` ends it.
 
 ## One pass
 
@@ -31,10 +30,9 @@ row names, the context pages with no row, and the nested entry files.
 
 The aim:
 
-- The entry file is light: just enough for an agent to gather the context
-  that its task needs.
+- The entry file is light: just enough to find the context a task needs.
 - Each page is true, holds one topic, and is no longer than its job needs.
-- Stale data goes. Rules that no longer earn their place go.
+- Stale data and rules that no longer earn their place go.
 - Workers and subagents still get enough context for their task. If a light
   entry file or a split page would starve them, say so.
 
@@ -71,7 +69,7 @@ A permission and its limits stay together: both in the entry file, or both on
 one page with one line in the entry file, "Read `<page>` before <action>."
 Write that line for each rule that a worker must obey.
 
-Aim for at most half of the current word count, or fewer when harmless. The target never outranks a rule that must stay in full.
+Aim for at most half the current words, or fewer when harmless. The target never outranks a rule that must stay in full.
 
 ## Kinds of page
 
@@ -143,13 +141,13 @@ is a recommendation: show them as a page that the owner can veto.
 ## The steps
 
 Above about 20,000 words of pages, first state
-the word count and the cost (about 25 tokens for each word). Then split the
-work into parts: the entry files are one part, and the pages are groups of
+the word count and the cost (about 25 tokens a word). Then split: the entry files are one part, and the pages are groups of
 about 20,000 words. One agent does each part, in parallel when the host has
 subagents. A small set is one part. A coordinator, the session
 that talks to the owner, runs the steps.
 
-1. **List.** Each page with its kind and size. Find what parses these files:
+1. **List.** Each page with its kind, size and use (`map-use.mjs`). Cut a
+   `never-opened` row unless it guards rare work. Find what parses these files:
    `git grep -l` each file name in tests, scripts, open specs and queues, and
    read what each one pins. Make no change that breaks one without saying so.
 2. **Analyze, read only.** Run `cleanup.mjs`. Each part's agent finds the

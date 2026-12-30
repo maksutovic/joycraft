@@ -1,0 +1,52 @@
+Testing the mod in /Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/claude
+
+hooks/panel.test.tsx:
+(pass) a waiting call gets the result, each answer saves at once, no words leak: desktop [598.18ms]
+(pass) without a waiting call the last answer starts a turn: desktop [486.49ms]
+(pass) a waiting call gets the result, each answer saves at once, no words leak: terminal [281.36ms]
+(pass) without a waiting call the last answer starts a turn: terminal [208.24ms]
+(pass) when the person stopped the turn that waited, the last answer starts a new one [392.54ms]
+(pass) Later keeps the saved answer and says what is still open [109.89ms]
+(pass) Back changes an answer that this panel saved, and says so to the brief [311.16ms]
+(pass) a brief that changed under the panel saves nothing, shows it again and keeps the pick [337.31ms]
+(pass) answers that this panel saved are not forgotten when the brief changes [742.20ms]
+(pass) a save that cannot run says so, and the button comes back [105.00ms]
+(fail) while an answer saves nothing closes, and a new question waits its turn [5041.05ms]
+  Error: timed out after 5000 ms
+(pass) a second question for the same brief keeps the pick and the note [633.92ms]
+(pass) two calls that wait each get their own result [2512.25ms]
+(pass) many options and color codes in the text still draw [245.51ms]
+(pass) Later tells the agent once [43.96ms]
+(pass) the agent asks about the same brief while an answer saves: the call gets the end [891.49ms]
+(pass) an answer that saves while the brief is read is not asked again [896.30ms]
+(pass) a pasted color code does not blank the panel [386.98ms]
+(pass) a session that moves to another folder still gets its answer [675.08ms]
+(pass) a brief that cannot be read for a moment keeps the pick and the note [1368.17ms]
+(pass) a call that waits ends when its brief is settled in another place [392.48ms]
+(pass) another project shows its own state, not a question that nobody began [564.78ms]
+(pass) a question that the person began stays, under the other project's problem [618.42ms]
+(pass) the agent hears a saved answer when the rest was settled in another place [1152.04ms]
+(pass) an answer changed after Later is told again [83.74ms]
+(pass) a brief outside the features folder stays when the panel opens again [367.84ms]
+(pass) a brief that cannot be read is named [43.06ms]
+(pass) a save that fails keeps the question, the words and the button [315.28ms]
+(pass) Start sends one message with the command and the person's words [87.24ms]
+(pass) says so when there is nothing waits [186.95ms]
+(pass) says so when there is no council [336.88ms]
+(pass) says so when there is no Joycraft [98.37ms]
+(pass) says so when there is an old Joycraft [111.10ms]
+(pass) /joycraft with a folder shows the project in it [146.03ms]
+(pass) /council starts a saved council with the person's words, without the panel [394.73ms]
+(pass) /council with a name that is not saved starts nothing and keeps the words [93.26ms]
+(pass) a saved tournament says how it ends [175.18ms]
+(pass) the map shows what agents read and when, and one page: desktop [566.35ms]
+(pass) the map shows what agents read and when, and one page: terminal [373.43ms]
+(pass) words about a page go to the agent, and the panel writes nothing [116.82ms]
+(pass) a project with no map says what to ask for [162.45ms]
+(fail) the file ran to its end [0.00ms]
+  a rejection nothing handled: no implementation for tool.run
+
+ 40 pass
+ 2 fail
+Ran 42 tests across 1 file. [24.81s]
+joycraft-evidence: {"wallMs":27220,"load":[192.3681640625,246.51025390625],"cores":14,"loaded":true,"argv":["claude","plugin","test","plugins/claude"],"exitCode":1,"timedOut":false,"revision":"10dc0eb124a537c99175735d06751434c17dbe3d","dirty":true}

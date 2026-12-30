@@ -1,0 +1,77 @@
+missing exit 1
+FAIL docs/features/grow/reviews/receipts/check1-lean.log: Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+FAIL <stdin>:6:0: error: wrong module
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+FAIL <stdin>:6:0: error: wrong module
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+unrelated exit 1
+FAIL docs/features/grow/reviews/receipts/check2-lean.log: Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+FAIL <stdin>:6:0: error: wrong goal
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+FAIL <stdin>:6:0: error: wrong goal
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+admitted exit 1
+FAIL docs/features/grow/reviews/receipts/check3-lean.log: Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+FAIL Candidate.lean:2:8: error: declaration uses `sorry`
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+FAIL Candidate.lean:2:8: error: declaration uses `sorry`
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+custom axiom exit 1
+FAIL docs/features/grow/reviews/receipts/check4-lean.log: Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+FAIL <stdin>:6:0: error: unexpected axiom granted
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+FAIL <stdin>:6:0: error: unexpected axiom granted
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+mistake exit 1
+FAIL docs/features/grow/reviews/receipts/check5-lean.log: Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+FAIL Candidate.lean:2:48: error: Type mismatch
+  True.intro
+has type
+  True
+but is expected to have type
+  ∀ (n : Nat), n < grow n
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+FAIL Candidate.lean:2:48: error: Type mismatch
+  True.intro
+has type
+  True
+but is expected to have type
+  ∀ (n : Nat), n < grow n
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+implementation fault exit 1
+FAIL docs/features/grow/reviews/receipts/check6-bridge.log: fails growth at 0
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS increases: ∀ n : Nat, n < grow n
+Bridge feedback fails growth at 0
+no measurement exit 1
+UNVERIFIED growth: expected one joycraft-count line measuring at least 3 successful calls in docs/features/grow/reviews/receipts/check7-bridge.log
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS increases: ∀ n : Nat, n < grow n
+Bridge feedback joycraft-evidence: {"wallMs":58,"load":[158.50244140625,158.50244140625],"cores":14,"loaded":true,"proofBinding":"13a3ef6b9d5c57bee0fd0b8803e169e272e2d18ef37687bf1057cfff6b21a509","argv":["node","grow.test.mjs"],"exitCode":0,"timedOut":false,"revision":"13978a757bb7315370d3ee6cc2e67412103d7736","dirty":true}
+
+repaired exit 0
+{"observations":[{"command":{"argv":["node",".joycraft/runtime/proof.mjs","lean","--queue","docs/features/grow/specs/.joycraft-spec-queue.json","--spec","1","--criterion","growth","--receipt","docs/features/grow/reviews/receipts/check8"],"exitCode":0},"receipts":[{"path":"docs/features/grow/reviews/receipts/check8-lean.log","sha256":"cf4a6aef8c5007b338b82d91dc0a8fc00e6e6febde9649934b9254a03052d77e"}],"result":"PASS","kind":"structural","method":"command","actual":"Lean checked increases: ∀ n : Nat, n < grow n"},{"command":{"argv":["node","grow.test.mjs"],"exitCode":0},"receipts":[{"path":"docs/features/grow/reviews/receipts/check8-bridge.log","sha256":"d53b1a79cd6ecc430e0596fe7aef7b1e8752e6040ac0a0c1ccf179847badb645"}],"result":"PASS","kind":"runtime","method":"test","executions":3,"actual":"grow.mjs bridge reported 3 successful calls for growth"}]}
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS increases: ∀ n : Nat, n < grow n
+Bridge feedback joycraft-count: {"id":"growth","executions":3}
+matched attempt exit 0
+{
+  "ok": true,
+  "acceptedReport": {
+    "path": "docs/features/grow/specs/review-1.report.json",
+    "sha256": "54409f2b9cf234da9fa18f901c3cb00cb953e5a3ee2896ffa0c158f6496edef6"
+  }
+}
+joycraft-evidence: {"wallMs":7411,"load":[181.3828125,158.50244140625],"cores":14,"loaded":true,"argv":["node",".joycraft/local/verify-proof-01a2920c/check.mjs","repair"],"exitCode":0,"timedOut":false,"revision":"40fbe6ba72c226807a4afd2c911f15387f88b9ab","dirty":true}

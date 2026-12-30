@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -82,13 +82,15 @@ describe('status.mjs load line wording (spec 27)', () => {
 describe('status.mjs --queue and openBriefs (sl1-05)', () => {
   const run = (...args: string[]) => spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' });
 
-  it('[AC:sl1-05-status] openBriefs lists a queue-less brief, and the exit code is unchanged', () => {
+  it('[AC:sl1-05-status] [AC:handoff] openBriefs lists only plain queue-less briefs, and the exit code is unchanged', () => {
     const root = project();
     const before = run('--root', root);
     expect(before.status, before.stderr).toBe(0);
     expect(JSON.parse(before.stdout).openBriefs).toEqual([]);
     put(join(root, 'docs/features/small/brief.md'), '# Add a button\n\n- Done when: the page shows one button.\n');
     put(join(root, 'docs/features/empty/notes.md'), 'no brief here\n');
+    mkdirSync(join(root, 'docs/features/directory/brief.md'), { recursive: true });
+    symlinkSync('../small/brief.md', join(root, 'docs/features/empty/brief.md'));
     const after = run('--root', root);
     expect(after.status, after.stderr).toBe(before.status);
     const report = JSON.parse(after.stdout);

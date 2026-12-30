@@ -1,0 +1,44 @@
+fresh isolated repository exit 0
+candidate install exit 0
+fixture add exit 0
+fixture baseline exit 0
+capture zero exit 0
+snapshot exit 0
+zero exit 2 Dispatch stopped: slots needs executions >= 4 matching one captured joycraft-count line for that path.
+capture wrong-id exit 0
+snapshot exit 0
+wrong-id exit 2 Dispatch stopped: slots needs executions >= 4 matching one captured joycraft-count line for that path.
+capture missing exit 0
+snapshot exit 0
+missing exit 2 Dispatch stopped: slots needs executions >= 4 matching one captured joycraft-count line for that path.
+capture duplicate exit 0
+snapshot exit 0
+duplicate exit 2 Dispatch stopped: slots needs executions >= 4 matching one captured joycraft-count line for that path.
+capture contradiction exit 0
+snapshot exit 0
+contradiction exit 2 Dispatch stopped: slots needs executions >= 4 matching one captured joycraft-count line for that path.
+capture duplicate-field exit 0
+snapshot exit 0
+duplicate-field exit 2 Dispatch stopped: slots needs executions >= 4 matching one captured joycraft-count line for that path.
+capture escaped-repeat exit 0
+snapshot exit 0
+escaped-repeat exit 2 Dispatch stopped: slots needs executions >= 4 matching one captured joycraft-count line for that path.
+capture nested-failed exit 0
+snapshot exit 0
+nested-failed exit 2 Dispatch stopped: Flow check needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.
+capture colored-failed exit 0
+snapshot exit 0
+colored-failed exit 2 Dispatch stopped: Flow check needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.
+capture inflated exit 0
+snapshot exit 0
+inflated exit 2 Dispatch stopped: slots needs executions >= 4 matching one captured joycraft-count line for that path.
+capture matching exit 0
+snapshot exit 0
+matching exit 0 
+capture separate exit 0
+snapshot exit 0
+separate exit 0 
+capture unmeasured exit 0
+snapshot exit 0
+unmeasured exit 0 
+joycraft-evidence: {"wallMs":5521,"load":[565.79541015625,567.9736328125],"cores":14,"loaded":true,"argv":["node","--input-type=module","-e","import {spawnSync} from 'node:child_process';\nimport {mkdtempSync,realpathSync,mkdirSync,rmSync,readFileSync,writeFileSync,existsSync} from 'node:fs';\nimport {tmpdir} from 'node:os';\nimport {join,resolve,dirname,delimiter} from 'node:path';\nimport {strict as assert} from 'node:assert';\nimport {createHash} from 'node:crypto';\nconst cwd=realpathSync(mkdtempSync(join(tmpdir(),'proof-watch-')));\nconst run=(argv,env=process.env)=>spawnSync(argv[0],argv.slice(1),{cwd,env,encoding:'utf8',timeout:120000});\nconst expect=(label,out,status=0)=>{console.log(label, 'exit',out.status); if(out.status!==status)throw new Error('unexpected status at '+label+' '+out.stderr.replaceAll(cwd,'<fixture>').replaceAll(process.cwd(),'<project>'));return out.stdout;};\nconst tool=(name,args,env)=>run(['node','.joycraft/runtime/'+name+'.mjs',...args],env);\nconst put=(p,s)=>{mkdirSync(dirname(join(cwd,p)),{recursive:true});writeFileSync(join(cwd,p),s)};\nconst get=p=>readFileSync(join(cwd,p),'utf8');\nconst hash=s=>createHash('sha256').update(s).digest('hex');\nconst home='docs/features/bounds', queue=home+'/specs/.joycraft-spec-queue.json', req=home+'/specs/01-bounds.md', report=home+'/specs/review-1.report.json';\nconst statement='∀ n : Nat, slots n ≥ n';\nconst def='def slots (n : Nat) := n + 1\\n';\nconst model=def+'theorem monotoneSlots : '+statement+' := by\\n  intro n\\n  exact Nat.le_succ n\\n';\nconst app='export function slots(n) { return n + 1n; }\\n';\nconst bridge=\"import { slots } from './slots.mjs';\\nlet executions=0;\\nfor(const n of [0n,1n,77n,9007199254740993n]){const actual=slots(n);if(actual<n)process.exit(3);console.log(String(n),String(actual));executions++;}\\nconsole.log('# joycraft-count: '+JSON.stringify({id:'slots',executions}));\\n\";\nconst proof={file:'Slots.lean',theorem:'monotoneSlots',statement,implementation:'slots.mjs',bridge:['node','check.mjs']};\nconst criterion={id:'slots',requiredKinds:['structural','runtime'],requirement:{path:req,anchor:'acceptance'},minExecutions:4,proof};\nconst inputs=[[home+'/brief.md','requirement'],[req,'requirement'],[proof.file,'fixture'],[proof.implementation,'code'],['check.mjs','check']].map(([path,kind])=>({path,kind}));\nconst save=()=>put(queue,JSON.stringify({schemaVersion:1,feature:'bounds',specs:[{id:1,file:'01-bounds.md',mode:'batch',depends_on:[],status:'in-review',verification:{inputs,criteria:[criterion]}}]}));\nconst args=['--queue',queue,'--spec','1'];\nconst prefix=home+'/reviews/receipts/';\nconst cmd=name=>['run',...args,'--criterion','slots','--receipt',prefix+name];\nconst prove=(name,env)=>tool('proof',cmd(name),env);\nlet index=0;\nconst snap=()=>JSON.parse(expect('snapshot',tool('completion',['snapshot',...args,'--out','.joycraft/local/check-'+(++index)+'.json'])));\nconst testReport=(label,observations,accept=false)=>{\n  const subject=snap();\n  put(report,JSON.stringify({schemaVersion:1,subject,implementerSessionId:'example-builder',reviewer:{sessionId:'example-observer',independent:true,scopeReviewed:true},verdict:'PASS',unresolved:[],createdAt:new Date().toISOString(),flows:[{subjectIdentity:subject.identity,id:'check',criteria:['slots'],representativeInput:'nonnegative BigInt',expected:'at least input',observations,limits:['four values']}]}));\n  const check=tool('dispatch-preflight',['check-report','--worker-root',cwd,...args,'--report',report]);\n  console.log(label,'exit',check.status,check.stderr.trim());\n  if(accept)assert.equal(check.status,0);else assert.ok(check.status>0);\n};\ntry{\n  expect('fresh isolated repository',run(['git','init','-q','-b','main']));\n  expect('candidate install',run(['node',resolve('dist/cli.js'),'init','.','--harness','codex','--yes']));\n  for(const name of ['identity','completion','proof','dispatch-start','evidence'])assert.equal(get('.joycraft/runtime/'+name+'.mjs'),readFileSync('payload/.joycraft/runtime/'+name+'.mjs','utf8'));\n  put('.gitignore','.joycraft/local/\\n');put(home+'/brief.md','# Slots\\n');\n  put(req,'---\\nid: 1\\nstatus: in-review\\n---\\n# Slots\\n\\n## acceptance\\n\\n- Return at least the requested slots. Check: check.mjs.\\n');\n  put('Slots.lean',model);put('slots.mjs',app);put('check.mjs',bridge);save();\n  expect('fixture add',run(['git','add','.']));\n  expect('fixture baseline',run(['git','-c','user.name=Example','-c','user.email=example@example.com','commit','-qm','fixture']));\n\n  delete criterion.proof;criterion.requiredKinds=['runtime'];save();\n  const submit=(name,data,execs,accept)=>{\n    const check='console.log('+JSON.stringify(data)+');';\n    put('check.mjs',check);\n    const captured=JSON.parse(expect('capture '+name,tool('evidence',['run','--receipt',prefix+name+'.log','--','node','check.mjs'])));\n    const observation={method:'test',kind:'runtime',result:'PASS',actual:'probe',executions:execs,command:captured.command,receipts:captured.receipts};\n    testReport(name,[observation],accept);\n  };\n  const valid='joycraft-count: {\"id\":\"slots\",\"executions\":4}';\n  const legacy=valid.replace('\"slots\"','\"fallback\"');\n  const zero=valid.replace(':4',':0');\n  const nested='joycraft-'+'evidence: '+JSON.stringify({argv:['node','count.mjs'],exitCode:7,timedOut:false});\n  for(const [label,body] of [\n    ['zero',zero],['wrong-id',legacy],['missing','skipped'],['duplicate',valid+'\\n'+valid],\n    ['contradiction',valid+'\\n# '+zero],\n    ['duplicate-field',valid.replace('\"executions\":4','\"executions\":0,\"executions\":4')],\n    ['escaped-repeat',valid.replace('\"id\":','\"\\\\u0069d\":\"fallback\",\"id\":')],\n    ['nested-failed','# '+valid+'\\n   # '+nested+'\\nok 1 - fallback'],\n    ['colored-failed','# '+valid+'\\n\\x1b[32m# '+nested+'\\x1b[0m\\nok 1 - fallback']\n  ])submit(label,body,4,false);\n  submit('inflated',valid,99,false);\n  submit('matching',valid,4,true);\n  submit('separate','TAP version 13\\n# '+legacy+'\\n# '+valid+'\\nok 1 - live',4,true);\n  delete criterion.minExecutions;save();submit('unmeasured','ok 1 - regular',undefined,true);}catch(e){console.error(e.message.replaceAll(cwd,'<fixture>').replaceAll(process.cwd(),'<project>'));process.exitCode=1;}finally{rmSync(cwd,{recursive:true,force:true})}"],"exitCode":0,"timedOut":false,"revision":"c07de2d97836be345a121157fad21779ad5ef088","dirty":true}

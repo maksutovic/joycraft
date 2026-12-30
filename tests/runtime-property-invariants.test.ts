@@ -141,6 +141,28 @@ describe('runtime property invariants (seeded)', () => {
     );
   });
 
+  // Every tag the writer makes has this exact form; anything else in the output is a broken-out attribute or tag.
+  const written = { a: ['href', 'target', 'rel'], span: ['class', 'title'], img: ['class', 'src', 'alt'], code: [], strong: [], em: [], del: [], br: [], p: [], pre: ['class'], h1: ['id'], h2: ['id'], h3: ['id'], h4: ['id'], h5: ['id'], h6: ['id'], ul: [], ol: ['start'], li: [], blockquote: [], hr: [] } as Record<string, string[]>;
+  const strayMarkup = (html: string) => {
+    const problems: string[] = [];
+    const rest = html.replace(/<(\/?)([a-z][a-z0-9]*)((?: [a-z-]+="[^"<>]*")*)>/g, (_, _close, tag, attributes) => {
+      for (const [, name] of attributes.matchAll(/ ([a-z-]+)="/g)) if (!written[tag]?.includes(name)) problems.push(`${tag} ${name}`);
+      return '';
+    });
+    if (/[<>]/.test(rest)) problems.push(rest);
+    return problems;
+  };
+
+  it('[AC:r3-links] a link nested in a URL never ends the attribute it sits in', () => {
+    const payload = "<https://e.com/[docs](https://a/autofocus/onfocus=document.title='SCRIPT-RAN'//)>";
+    expect(strayMarkup(renderDocument(payload).html)).toEqual([]);
+    // Escapes and nested images still work.
+    expect(renderDocument('[a](https://e.com/foo\\_bar)').html).toContain('href="https://e.com/foo_bar"');
+    expect(renderDocument('[![i](x.png)](https://e.com)').html).toContain('<a href="https://e.com" target="_blank" rel="noopener noreferrer"><span class="jca-doc-ref" title="x.png">');
+    const part = fc.constantFrom('<https://e.com/', 'https://a/', 'mailto:b', '[x](', '![y](', '[', ']', '(', ')', '<', '>', '`', '``', '\\', '"', ' ', '/', 'onfocus=alert(1)', ' onclick="x" ', '//', '*', '_', '#', 'a');
+    fc.assert(fc.property(fc.array(part, { minLength: 1, maxLength: 14 }), (parts) => { expect(strayMarkup(renderDocument(parts.join('')).html)).toEqual([]); }), { ...SETTINGS, numRuns: 5000 });
+  });
+
   it('renderDocument keeps emphasis HTML balanced and escapes XSS payloads', () => {
     const inlineArb = fc.string({ unit: fc.constantFrom('a', 'b', '*', '_', '~', '`', '[', ']', '(', ')', ' ', '\n'), minLength: 1, maxLength: 30 });
     fc.assert(

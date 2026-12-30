@@ -1,0 +1,32 @@
+Scratch reversion in payload/.joycraft/runtime/wiring.mjs to count exact markers only. Running pnpm --silent run test tests/install-v1.test.ts --no-cache --maxWorkers=1 --minWorkers=1 --reporter=./review-reporter.mjs -t leaves uncertain ownership for manual inspection
+spec 10: init, update and doctor report an unwired project > init on a bare project prints the findings and the sentence; AGENTS.md and CLAUDE.md bytes are unchanged skipped
+spec 10: init, update and doctor report an unwired project > init with no entry files reports them missing and creates neither skipped
+spec 10: init, update and doctor report an unwired project > a no-change update records the running version, so the update check stops naming an old one skipped
+spec 10: init, update and doctor report an unwired project > update reports an unwired project, also when nothing changes skipped
+spec 10: init, update and doctor report an unwired project > a wired project gets no sentence from init, update or doctor skipped
+spec 10: init, update and doctor report an unwired project > doctor lists each wiring finding as advice and exits 0 when the install is sound skipped
+spec 10: init, update and doctor report an unwired project > doctor exit code reflects only install problems, not wiring skipped
+spec 10: init, update and doctor report an unwired project > --plan --json includes a wiring field and writes nothing skipped
+spec 10: init, update and doctor report an unwired project > checkWiring runs the package copy, never the project copy skipped
+spec 10: init, update and doctor report an unwired project > reports areas setup has not mapped yet as advice without unwiring the project skipped
+sl3-02: update refreshes the managed block > [AC:sl3-02-rewrite] [AC:sl3-02-backup-line] update --yes replaces the 1.9.4 block and keeps every byte outside the markers skipped
+sl3-02: update refreshes the managed block > [AC:sl3-02-rewrite] CRLF line endings stay CRLF, inside and outside the block skipped
+sl3-02: update refreshes the managed block > [AC:sl3-02-noop-update] with no payload change, update still rewrites a stale block and reports it in --json skipped
+sl3-02: update refreshes the managed block > [AC:sl3-02-no-touch] no markers, one marker, a fenced block, a current block, init and --plan leave AGENTS.md as it is skipped
+sl3-02: update refreshes the managed block > [AC:fix-1-10-1-plan] update --plan says what update --yes then does to the block, and a current block plans no change skipped
+sl3-02: update refreshes the managed block > [AC:fix-1-10-1-guard] a project guard that every backticked page in AGENTS.md exists stays green after update from a 1.9 block skipped
+Joycraft 2.0 entry handoff > [AC:native] installs five short context-first instructions with no automatic small-job commands skipped
+Joycraft 2.0 entry handoff > [AC:upgrade] preserves the whole entry file on a duplicate open marker skipped
+Joycraft 2.0 entry handoff > [AC:upgrade] preserves the whole entry file on a duplicate close marker skipped
+Joycraft 2.0 entry handoff > [AC:upgrade] preserves the whole entry file on a duplicate pair marker skipped
+Joycraft 2.0 entry handoff > [AC:upgrade] indented end leaves uncertain ownership for manual inspection failed AssertionError expected true to be false // Object.is equality
+Joycraft 2.0 entry handoff > [AC:upgrade] indented start leaves uncertain ownership for manual inspection failed AssertionError expected true to be false // Object.is equality
+Joycraft 2.0 entry handoff > [AC:upgrade] trailing note leaves uncertain ownership for manual inspection failed AssertionError expected true to be false // Object.is equality
+Joycraft 2.0 entry handoff > [AC:upgrade] keeps a fenced example after "    ~~~" while upgrading the real block skipped
+Joycraft 2.0 entry handoff > [AC:upgrade] keeps a fenced example after "~~~```" while upgrading the real block skipped
+Joycraft 2.0 entry handoff > [AC:upgrade] keeps a fenced example after "\t~~~" while upgrading the real block skipped
+Joycraft 2.0 entry handoff > [AC:upgrade] keeps a fenced example after "~~" while upgrading the real block skipped
+Joycraft 2.0 entry handoff > [AC:upgrade] keeps a fenced example after "```" while upgrading the real block skipped
+Final failed Unhandled errors 0
+Exit 1
+joycraft-evidence: {"wallMs":1753,"load":[8.0048828125,8.0048828125],"cores":14,"loaded":false,"argv":["node","--input-type=module","-e","import {cpSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync} from \"node:fs\";\nimport {join,resolve} from \"node:path\";\nimport {spawnSync} from \"node:child_process\";\nconst root=mkdtempSync(\".joycraft/local/review2-fault-\");\ntry {\n for(const filename of [\"package.json\",\"src\",\"payload\",\"tests/install-v1.test.ts\",\"vitest.config.ts\"]) cpSync(filename,join(root,filename),{recursive:true});\n symlinkSync(resolve(\"node_modules\"),join(root,\"node_modules\"),\"dir\");\n const target=join(root,\"payload/.joycraft/runtime/wiring.mjs\");\n const src=readFileSync(target,\"utf8\");\n const fault=src.replace(/const markers = lines\\.flatMap\\(.*?;/,\"const markers = lines.flatMap((line, index) => line === managedOpen || line === managedClose ? [index] : []);\");\n if(src===fault)throw Error(\"No change\");\n writeFileSync(target,fault);\n writeFileSync(join(root,\"review-reporter.mjs\"),'export default class { onTestCaseResult(t) { const r=t.result(); console.log(t.fullName,r.state,...(r.errors||[]).map(e=>e.name+\" \"+e.message)); } onTestRunEnd(modules,errors,reason) { console.log(\"Final\",reason,\"Unhandled errors\",errors.length); } }');\n const args=[\"--silent\",\"run\",\"test\",\"tests/install-v1.test.ts\",\"--no-cache\",\"--maxWorkers=1\",\"--minWorkers=1\",\"--reporter=./review-reporter.mjs\",\"-t\",\"leaves uncertain ownership for manual inspection\"];\n console.log(\"Scratch reversion in payload/.joycraft/runtime/wiring.mjs to count exact markers only. Running pnpm\",...args);\n const result=spawnSync(\"pnpm\",args,{cwd:root,stdio:\"inherit\"});\n console.log(\"Exit\",result.status);\n process.exitCode=result.status;\n}finally{rmSync(root,{recursive:true,force:true})}"],"exitCode":1,"timedOut":false,"revision":"1f68e0905cb34afc4f210f275432feeefc754355","dirty":true}

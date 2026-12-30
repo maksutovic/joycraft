@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -61,6 +61,18 @@ describe('task startup commands', () => {
     expect(appended.output.commands.focused.command).toBe('npx vitest run tests/a.test.ts tests/b.test.ts');
   });
 
+  it('[AC:rc16-readonly-packet] startup never writes its packet into a read-only folder', () => {
+    const { root, manifest } = fixture({});
+    put(join(root, 'joycraft.yaml'), 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n  readOnly: [Wiki]\n');
+    put(join(root, 'Wiki/a.md'), 'x\n');
+    put(join(root, '.gitignore'), '.joycraft/local/\nWiki/packet.json\n');
+    const result = spawnSync(process.execPath, [join(root, '.joycraft/runtime/dispatch-start.mjs'), '--worker-root', root, '--expected-manifest', manifest, '--queue', queuePath, '--spec', '1', '--role', 'implementer',
+      '--implementer-session', 'impl-1', '--out', 'Wiki/packet.json', '--capabilities', 'filesystem:read,filesystem:write-report', '--native-session', 'impl-1'], { cwd: root, encoding: 'utf8' });
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('read-only folder');
+    expect(existsSync(join(root, 'Wiki/packet.json'))).toBe(false);
+  });
+
   it('[AC:spec-5-2] each step is one plain command with literal paths', () => {
     const implementer = start(fixture({ focused: 'pnpm test {files}' }), 'implementer').output.commands;
     expect(implementer.evidence).toMatch(new RegExp(`^node \\.joycraft/runtime/evidence\\.mjs run --receipt ${folder}/receipts/spec-1-implementer-focused-\\S+\\.log -- pnpm test tests/a\\.test\\.ts tests/b\\.test\\.ts$`));
@@ -75,6 +87,18 @@ describe('task startup commands', () => {
     const receipt = reviewer.evidence.split(' ')[4];
     const run = spawnSync(process.execPath, ['.joycraft/runtime/evidence.mjs', 'run', '--receipt', receipt, '--', process.execPath, '-e', '0'], { cwd: project.root, encoding: 'utf8' });
     expect(run.status, run.stderr).toBe(0);
+  });
+
+  // 2.0 S9: readiness agrees with queue-check: a spec an open decision holds is not ready, and next does not start it.
+  it('[AC:2.0-readiness] an open brief decision that holds the spec makes implementer startup not ready, with the hold in short output', () => {
+    const project = fixture({ focused: 'pnpm test {files}' });
+    put(join(project.root, folder, 'brief.md'), '---\ndecisions: [{"id":"surplus","status":"open"}]\n---\n# Brief\n\n## Goal\n\nText.\n');
+    git(project.root, 'commit', '-q', '-am', 'open decision');
+    const held = start(project, 'implementer');
+    expect(held.status).toBe(2);
+    expect(held.output.ready).toBe(false);
+    expect(held.output.holds).toEqual([expect.stringContaining('open decision surplus')]);
+    expect(held.output.next).not.toContain('--role implementer');
   });
 
   it('[AC:spec-5-3] without tests.focused or without check inputs, focused is null with a note and startup succeeds', () => {
@@ -408,12 +432,13 @@ describe('reviewer agent ID bound at finish (sl2-06c)', () => {
     const out = node(root, 'completion.mjs', ['snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json']);
     expect(out.status, out.stderr).toBe(0);
     const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
-    put(join(root, '.joycraft/local/receipt.log'), 'ok\n');
+    const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
+    put(join(root, '.joycraft/local/receipt.log'), receipt);
     const report = { schemaVersion: 1, subject, implementerSessionId: 'lead-1', implementerActor: { host: 'claude', sessionId: 'lead-1', ...(implementerAgent ? { agentId: implementerAgent } : {}) },
       reviewer: { sessionId: 'lead-1', actor: { host: 'claude', sessionId: 'lead-1', ...(reviewerAgent ? { agentId: reviewerAgent } : {}) }, independent: true, scopeReviewed: true },
       verdict, unresolved: verdict === 'PASS' ? [] : ['the check did not pass'], createdAt: new Date().toISOString(),
       flows: [{ id: 'flow-1', subjectIdentity: subject.identity, representativeInput: 'the fixture', expected: 'the tests pass', limits: ['fixture only'], criteria: ['spec-1-1'],
-        observations: [{ kind: 'runtime', method: 'test', result, ...(cause ? { cause } : {}), actual: 'they ran', receipts: [{ path: '.joycraft/local/receipt.log', sha256: sha('ok\n') }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }] };
+        observations: [{ kind: 'runtime', method: 'test', result, ...(cause ? { cause } : {}), actual: 'they ran', receipts: [{ path: '.joycraft/local/receipt.log', sha256: sha(receipt) }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }] };
     put(join(root, reportPath), JSON.stringify(report, null, 2));
     return root;
   }
@@ -582,6 +607,18 @@ describe('the runtime prints the next command (sl3-04)', () => {
   const lease = (root: string) => JSON.parse(readFileSync(join(root, '.joycraft/local/coordinators/f.json'), 'utf8'));
   const claim = (root: string, session: string, ...extra: string[]) => node(root, 'coordinator.mjs', ['claim', '--queue', queuePath, '--session', session, '--host', 'claude', ...extra]);
 
+  // Group A trial F13: headless Antigravity dispatched the implementer and ended its turn before the
+  // subagent finished, in 5 of 5 queue runs. The implement skill is at its word cap, so the claim says it.
+  it('[AC:2.0-agy-wait] an Antigravity claim tells the coordinator to wait for each subagent reply; other hosts get no such line', () => {
+    const { root } = fixture({ focused: 'node {files}', checks: ['tests/a.mjs'] });
+    const agy = node(root, 'coordinator.mjs', ['claim', '--queue', queuePath, '--session', 'lead-1', '--host', 'antigravity']);
+    expect(agy.status, agy.stderr).toBe(0);
+    expect(JSON.parse(agy.stdout).waitForSubagents).toBe('Antigravity returns from a subagent call before the subagent finishes. Wait for each reply before the next step. Never end your turn while a dispatched spec is open.');
+    const claude = claim(root, 'lead-1');
+    expect(claude.status, claude.stderr).toBe(0);
+    expect(JSON.parse(claude.stdout)).not.toHaveProperty('waitForSubagents');
+  });
+
   it('[AC:sl3-04-base] a first claim records HEAD as baseRevision; a renewal and a take-over keep it', () => {
     const { root } = fixture({ focused: 'node {files}', checks: ['tests/a.mjs'] });
     const head = git(root, 'rev-parse', 'HEAD');
@@ -603,7 +640,15 @@ describe('the runtime prints the next command (sl3-04)', () => {
     const { root } = fixture({ focused: 'node {files}', checks: ['tests/a.mjs'] });
     const claimed = claim(root, 'lead-1');
     expect(claimed.status, claimed.stderr).toBe(0);
-    const afterClaim = JSON.parse(claimed.stdout).next;
+    // The first step of a session on a queue is the preflight; when it is finished, it prints the dispatch.
+    const preflight = JSON.parse(claimed.stdout).next;
+    expect(preflight).toBe(`node .joycraft/runtime/preflight.mjs --queue ${queuePath}`);
+    mkdirSync(join(root, 'docs/context'), { recursive: true });
+    writeFileSync(join(root, 'docs/context/preflight.md'), '| Tool | Check |\n|---|---|\n| node | `node --version` |\n');
+    const tried = sh(root, `${preflight} --result 'Permission prompts=works'`);
+    expect(tried.stdout, tried.stderr).toContain('Preflight: ');
+    const afterClaim = JSON.parse(claim(root, 'lead-1').stdout).next;
+    expect(tried.stdout).toContain(`The worker's first command: ${afterClaim}\n`);
     expect(afterClaim).toBe(`node .joycraft/runtime/dispatch-start.mjs --queue ${queuePath} --spec 1 --role implementer --coordinator-session lead-1`);
     const started = sh(root, afterClaim);
     expect(started.status, started.stderr).toBe(0);
@@ -622,12 +667,13 @@ describe('the runtime prints the next command (sl3-04)', () => {
     // A PASS report from the same session, finalized with the launch-result agent ID.
     expect(node(root, 'completion.mjs', ['snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json']).status).toBe(0);
     const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
-    put(join(root, '.joycraft/local/receipt.log'), 'ok\n');
+    const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['node', 'tests/a.mjs'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
+    put(join(root, '.joycraft/local/receipt.log'), receipt);
     put(join(root, reportPath), JSON.stringify({ schemaVersion: 1, subject, implementerSessionId: 'lead-1', implementerActor: { host: 'claude', sessionId: 'lead-1' },
       reviewer: { sessionId: 'lead-1', actor: { host: 'claude', sessionId: 'lead-1' }, independent: true, scopeReviewed: true },
       verdict: 'PASS', unresolved: [], createdAt: new Date().toISOString(),
       flows: [{ id: 'flow-1', subjectIdentity: subject.identity, representativeInput: 'the fixture', expected: 'the tests pass', limits: ['fixture only'], criteria: ['spec-1-1'],
-        observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'they ran', receipts: [{ path: '.joycraft/local/receipt.log', sha256: sha('ok\n') }], command: { argv: ['node', 'tests/a.mjs'], exitCode: 0 } }] }] }, null, 2));
+        observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'they ran', receipts: [{ path: '.joycraft/local/receipt.log', sha256: sha(receipt) }], command: { argv: ['node', 'tests/a.mjs'], exitCode: 0 } }] }] }, null, 2));
     const finalized = node(root, 'completion.mjs', ['finalize-review', '--queue', queuePath, '--spec', '1', '--report', reportPath, '--reviewer-agent', 'agent-7']);
     expect(finalized.status, finalized.stderr).toBe(0);
     const final = JSON.parse(finalized.stdout);

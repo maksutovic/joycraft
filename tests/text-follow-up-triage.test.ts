@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
 
 // 1.10.2 spec 5: after each review wave the implementer acts on the wave's follow-ups.
 const payload = join(__dirname, '..', 'payload');
@@ -25,6 +25,7 @@ const node = (root: string, script: string, ...args: string[]) => spawnSync(proc
 
 const dirs: string[] = [home];
 afterEach(() => { for (const dir of dirs.splice(1)) rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); });
+afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 /** Feature `x`: spec 1 done, accepted by a PASS report with follow-up f1. Committed, lease claimed. */
 function fixture() {
@@ -38,17 +39,18 @@ function fixture() {
   put(join(root, folder, 'brief.md'), '---\nfeature: x\ndecisions: []\n---\n# Brief\n\n## Goal\n\nText.\n');
   put(join(root, spec1), '---\nid: 1\nstatus: in-review\n---\n# A\n\n## acceptance\n\n- It works. Check: the test passes.\n');
   put(join(root, 'tests/a.test.ts'), 'test\n');
-  put(join(root, receiptPath), 'ok\n');
   put(join(root, queuePath), JSON.stringify({ schemaVersion: 1, feature: 'x', specs: [{ id: 1, file: '01-a.md', depends_on: [], status: 'in-review', mode: 'checkpoint',
     verification: { inputs: [{ path: `${folder}/brief.md`, kind: 'requirement' }, { path: spec1, kind: 'requirement' }, { path: 'tests/a.test.ts', kind: 'check' }],
       criteria: [{ id: 'spec-1-1', requirement: { path: spec1, anchor: 'acceptance' }, requiredKinds: ['runtime'] }] } }] }, null, 2));
   git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
   expect(node(root, 'completion.mjs', 'snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json').status).toBe(0);
   const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
+  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
+  put(join(root, receiptPath), receipt);
   const report = { schemaVersion: 1, subject, implementerSessionId: 'impl-1', reviewer: { sessionId: 'review-1', independent: true, scopeReviewed: true },
     verdict: 'PASS', unresolved: [], createdAt: new Date().toISOString(),
     flows: [{ id: 'flow-1', subjectIdentity: subject.identity, representativeInput: 'the fixture', expected: 'the test passes', limits: ['fixture only'], criteria: ['spec-1-1'],
-      observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'it passed', receipts: [{ path: receiptPath, sha256: hash('ok\n') }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }],
+      observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'it passed', receipts: [{ path: receiptPath, sha256: hash(receipt) }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }],
     findings: [{ id: 'f1', class: 'follow-up', origin: 'new', summary: 'The error text names no file.' }] };
   put(join(root, reportPath), JSON.stringify(report, null, 2));
   const final = node(root, 'completion.mjs', 'finalize-review', '--queue', queuePath, '--spec', '1', '--report', reportPath);
@@ -85,11 +87,12 @@ describe('follow-up triage', () => {
     expect(step).toContain('`follow-up` finding of the accepted reports');
     expect(step).toContain('`node .joycraft/runtime/follow-ups.mjs --queue <queue> --spec <id> --finding <id>`');
     // (a) inside the brief's intent: a fix spec in the same queue, no question.
-    expect(step).toMatch(/A defect or gap inside the brief's intent: append a fix spec to this queue, with no question to the user, then `--fixed <new spec>`\./);
-    // (b) scope change or no safe default: an open brief decision.
-    expect(step).toMatch(/One that changes scope or has no safe default: add an open brief decision, then `--decided <id>`\./);
-    // (c) not a defect: dismissed with a reason.
-    expect(step).toMatch(/One that is not a defect: `--dismissed <reason>`\./);
+    expect(step).toContain('and one outcome, without asking.');
+    expect(step).toContain('A gap inside the brief\'s intent: a fix spec too.');
+    // (b) a security or data-loss problem is fixed, whatever its origin; only one with no safe fix is asked.
+    expect(step).toContain('A security or data-loss problem, old or new: append a fix spec to this queue, then `--fixed <new spec>`; with no safe fix, an open brief decision, then `--decided <id>`.');
+    // (c) not a defect: dismissed with a reason; (d) any other: deferred. Both name the risk and edit no brief.
+    expect(step).toContain('No brief edit, `--risk none`: `--dismissed <reason>` for no defect, else `--deferred <assumption>`.');
     // The skill's own cap (tests/text-wave-gate.test.ts) still holds.
     expect(readFileSync(IMPLEMENT, 'utf8').split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(1309);
   });

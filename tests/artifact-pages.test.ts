@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { runInNewContext } from 'node:vm';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -34,8 +35,15 @@ describe('claude-artifact-pages', () => {
   it('[AC:pages-default] pages default to claude, and a recorded choice wins', async () => {
     const { main } = await load('cli.mjs');
     const dir = project();
-    expect(await main(['pages'], dir)).toEqual({ pages: 'claude', source: 'default' });
-    expect(await main(['pages', '--set', 'local'], dir)).toEqual({ pages: 'local', source: '.joycraft/preferences.json' });
+    const claude = { CLAUDECODE: '1' };
+    expect(await main(['pages'], dir, claude)).toEqual({ pages: 'claude', source: 'default' });
+    // Only Claude Code can publish one: every other app, and a plain shell, gets a local page.
+    for (const env of [{ ANTIGRAVITY_AGENT: '1' }, { CODEX_THREAD_ID: 'x' }, {}]) expect(await main(['pages'], dir, env)).toEqual({ pages: 'local', source: 'default' });
+    // A saved choice for Claude Code stays, and does not count where it cannot work.
+    await main(['pages', '--set', 'claude'], dir, claude);
+    expect(await main(['pages'], dir, { ANTIGRAVITY_AGENT: '1' })).toEqual({ pages: 'local', source: 'Antigravity cannot publish a Claude artifact', saved: 'claude' });
+    expect(await main(['pages'], dir, claude)).toEqual({ pages: 'claude', source: '.joycraft/preferences.json' });
+    expect(await main(['pages', '--set', 'local'], dir, claude)).toEqual({ pages: 'local', source: '.joycraft/preferences.json' });
     expect(await main(['pages'], dir)).toEqual({ pages: 'local', source: '.joycraft/preferences.json' });
     await expect(main(['pages', '--set', 'web'], dir)).rejects.toThrow('claude or local');
     expect(JSON.parse(readFileSync(join(dir, '.joycraft/preferences.json'), 'utf8')).artifacts).toEqual({ pages: 'local' });
@@ -68,6 +76,38 @@ describe('claude-artifact-pages', () => {
     expect(html).toContain('First?');
     expect(html.indexOf('The first finding.')).toBeLessThan(html.indexOf('"First?"'));
     expect(html).toContain('JoycraftArtifactTransports.claude');
+  });
+
+  it('[AC:rc16-jump] a page with a document keeps a link to its questions in view; a page with one of them has none', async () => {
+    const { main } = await load('cli.mjs');
+    const dir = project();
+    const build = async (out: string, ...args: string[]) => { await main(['build', ...args, '--out', out, '--mode', 'claude'], dir); return readFileSync(join(dir, out), 'utf8'); };
+    const both = await build('both.html', '--brief', 'docs/brief.md', '--doc', 'docs/findings.md');
+    expect(both).toMatch(/<nav class="jca-jump"[^>]*><a href="#artifact">Go to the (question|\d+ questions) below<\/a><\/nav>/);
+    expect(both.indexOf('class="jca-jump"')).toBeLessThan(both.indexOf('The first finding.'));
+    expect(await build('doc.html', '--doc', 'docs/findings.md')).not.toContain('<nav');
+    expect(await build('brief.html', '--brief', 'docs/brief.md')).not.toContain('<nav');
+  });
+
+  it('[AC:rc16-rich-text] card text shows paragraphs, lists, code and bold, and HTML in it stays text', () => {
+    // The smallest document the kit needs: elements print as tags, text nodes print escaped.
+    const escape = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const textNode = (value: string) => ({ toString: () => escape(value) });
+    const element = (tag: string) => {
+      const children: unknown[] = []; const attributes: string[] = [];
+      return { append: (...items: unknown[]) => { children.push(...items); }, setAttribute: (key: string, value: string) => { attributes.push(` ${key}="${value}"`); },
+        set textContent(value: string) { children.splice(0, children.length, textNode(value)); }, toString: () => `<${tag}${attributes.join('')}>${children.join('')}</${tag}>` };
+    };
+    const window: { JoycraftArtifacts?: { richText(value?: string): unknown[] } } = {};
+    runInNewContext(readFileSync(join(__dirname, '../payload/.joycraft/assets/artifacts/kit.js'), 'utf8'), { window, document: { createElement: element, createTextNode: textNode } });
+    const show = (value?: string) => window.JoycraftArtifacts!.richText(value).join('');
+    expect(show('One.\nTwo.\n\nThree.')).toBe('<p>One.<br></br>Two.</p><p>Three.</p>');
+    expect(show('Ways:\n- **Fast** with `a **b**`\n* slow,\n  but safe\n\nEnd.')).toBe('<p>Ways:</p><ul><li><b>Fast</b> with <code>a **b**</code></li><li>slow, but safe</li></ul><p>End.</p>');
+    expect(show('1. a\n\n2. b\n- c\n3) d')).toBe('<ol><li>a</li><li>b</li></ol><ul><li>c</li></ul><ol start="3"><li>d</li></ol>');
+    expect(show('It took\n12. December')).toBe('<p>It took<br></br>12. December</p>');
+    expect(show('<img src=x onerror=alert(1)> **<i>** `<b>`')).toBe('<p>&lt;img src=x onerror=alert(1)> <b>&lt;i></b> <code>&lt;b></code></p>');
+    expect(show('2 ** 3, a*b and `open')).toBe('<p>2 ** 3, a*b and `open</p>');
+    expect(show(undefined)).toBe('');
   });
 
   it('[AC:import-list] answers kept one per decision import together; a repeated decision is refused', async () => {

@@ -86,4 +86,18 @@ describe('promises page text', () => {
       expect(text).not.toMatch(/Codex drops/);
     }
   });
+
+  it('the standing check text names its command, where it runs, and how to prove the screens check', () => {
+    const text = flat('.joycraft/references/standing-check.md');
+    expect(text).toContain('`node .joycraft/runtime/standing.mjs`');
+    expect(text).toMatch(/\*\*CI:\*\* each pull request and the main branch/);
+    expect(text).toMatch(/When a push to main deploys by itself/);
+    expect(text).toMatch(/\*\*Before a push, on the user's yes:\*\*.*core\.hooksPath.*commit first/);
+    expect(text).toMatch(/sign-in service are counted apart/);
+    expect(text).toMatch(/Prove that it can fail/);
+    // The Why cell that the text teaches is the one the runtime reads.
+    const why = /`(Known problem until )<YYYY-MM-DD>/.exec(text)?.[1];
+    expect(readFileSync(join(payload, '.joycraft/runtime/cleanup.mjs'), 'utf8').toLowerCase()).toContain((why ?? 'missing').toLowerCase());
+    expect(flat('.joycraft/references/setup.md')).toMatch(/\*\*Standing check\*\*: ask once/);
+  });
 });

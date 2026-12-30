@@ -34,11 +34,12 @@ function fixture(findings?: unknown[]) {
   git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'init');
   execFileSync(process.execPath, [join(runtime, 'completion.mjs'), 'snapshot', '--queue', queuePath, '--spec', '1', '--out', '.joycraft/local/subject.json'], { cwd: root, stdio: 'ignore' });
   const subject = JSON.parse(readFileSync(join(root, '.joycraft/local/subject.json'), 'utf8'));
-  put(join(root, '.joycraft/local/receipt.log'), 'ok\n');
+  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
+  put(join(root, '.joycraft/local/receipt.log'), receipt);
   const report = { schemaVersion: 1, subject, implementerSessionId: 'impl-1', reviewer: { sessionId: 'review-1', independent: true, scopeReviewed: true },
     verdict: 'PASS', unresolved: [], createdAt: new Date().toISOString(),
     flows: [{ id: 'flow-1', subjectIdentity: subject.identity, representativeInput: 'the fixture', expected: 'the test passes', limits: ['fixture only'], criteria: ['spec-1-1'],
-      observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'it passed', receipts: [{ path: '.joycraft/local/receipt.log', sha256: hash('ok\n') }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }],
+      observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'it passed', receipts: [{ path: '.joycraft/local/receipt.log', sha256: hash(receipt) }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }],
     ...(findings === undefined ? {} : { findings }) };
   put(join(root, reportPath), JSON.stringify(report, null, 2));
   return root;
@@ -116,5 +117,41 @@ describe('note findings', () => {
     const types = readFileSync(join(payload, '.joycraft/contracts/types.d.ts'), 'utf8');
     expect(types).toMatch(/class: 'blocking' \| 'decision-needed' \| 'follow-up' \| 'note';/);
     expect(types).toMatch(/\/\*\*[^\n]*note[^\n]*\*\/\n(?:.*\n)*?\s*class:/);
+  });
+
+  it('rejects vague prose or invalid locations in blocking finding .at while accepting valid relative paths, line ranges, and declared receipts', () => {
+    for (const validAt of ['src/a.ts', 'src/a.ts:1', 'src/a.ts:10-25', 'package.json:12', '.joycraft/local/receipt.log']) {
+      const root = fixture([{ id: 'b1', class: 'blocking', origin: 'new', at: validAt, summary: 'Reproduced failure.' }]);
+      const res = checkReport(root);
+      expect(res.status, validAt).toBe(2);
+      expect(res.stderr, validAt).toContain('blocking finding b1');
+      expect(res.stderr, validAt).not.toContain('correct the report');
+    }
+
+    // A blocking finding anchored only by a valid spec criterion (no .at) remains well-formed.
+    const byCriterion = checkReport(fixture([{ id: 'b1', class: 'blocking', origin: 'new', criterion: 'spec-1-1', summary: 'Criterion failed.' }]));
+    expect(byCriterion.status).toBe(2);
+    expect(byCriterion.stderr).toContain('blocking finding b1');
+    expect(byCriterion.stderr).not.toContain('correct the report');
+
+    // Arbitrary prose, bare words, absolute paths, parent traversal, and malformed line numbers fail closed as malformed.
+    for (const badAt of [
+      'the overall architecture seems risky',
+      'somewhere in auth',
+      'architecture',
+      '/etc/passwd:1',
+      '../outside.ts:1',
+      'src/a.ts:0',
+      'src/a.ts:20-10',
+      'src/a.ts:abc',
+      'src\\a.ts:1',
+    ]) {
+      const root = fixture([{ id: 'b1', class: 'blocking', origin: 'new', at: badAt, summary: 'Vague concern.' }]);
+      for (const res of [checkReport(root), finalize(root)]) {
+        expect(res.status, badAt).toBe(2);
+        expect(res.stderr, badAt).toContain('findings[0].at');
+        expect(res.stderr, badAt).toContain('correct the report');
+      }
+    }
   });
 });

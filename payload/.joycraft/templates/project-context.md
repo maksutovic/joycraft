@@ -1,6 +1,6 @@
 # <Project name>
 
-Copy to `docs/context/project.md` during a kickoff or setup. Delete every section that
+Copy to `joycraft/context/project.md` during a kickoff or setup. Delete every section that
 has no content yet; never leave a placeholder. Mark each statement as the
 user's words, a decision, or an assumption.
 
@@ -12,6 +12,12 @@ user's own phrasing for the core idea.
 ## Users
 
 Who uses it, what they are trying to do, and who else has a stake.
+
+## Names and decisions
+
+Record project names, aliases and owners that people use without explanation.
+Link each decision to its source and say when to check it again. Replace stale
+facts here and link the earlier record. Omit secrets and personal details.
 
 ## First outcome
 

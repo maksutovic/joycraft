@@ -1,0 +1,41 @@
+press o-file ok
+wider than the pane question 0
+press answer ok
+press o-custom ok
+wider than the pane note 0
+press answer ok
+--- no message support, last answer: Saved. Send any message, and the agent goes on. | alpha · question 1 of 2 | Which storage? | We are here <img src=x onerror=alert(1)> a. | It matters.
+press tab-map ok
+wider than the pane map 0
+press m-joycraft/context/storage.md ok
+wider than the pane page 0
+press tell ok
+page notice shown
+press tab-councils ok
+press c-page-cup ok
+wider than the pane council 0
+press start ok
+council notice shown; sent []
+--- outside brief: old · question 1 of 2 | Which cloud?
+wider than the pane light 0
+press tab-councils ok
+press tab-questions ok
+--- after the tab refresh: old · question 1 of 2 | Which cloud?
+note kept: KEEP
+press o-file ok
+press answer ok
+--- changed meanwhile: old · question 1 of 2 | Which cloud?
+press answer ok
+press o-file ok
+press answer ok
+--- last one settled elsewhere, Answer pressed: These questions were answered in another place. | alpha · question 1 of 2 | Which storage? | We are here <img src=x onerror=alert(1)> a. | It matters.
+SENT [{"role":"user","content":[{"type":"text","text":"Answers saved in /private/tmp/claude-501/s/513536523511/scratchpad/r5b/p1/docs/old/brief.md: cloud. Read the brief again and go on."}]}]
+press o-file ok
+press answer ok
+--- first settled elsewhere: alpha · question 1 of 1 | Which shelf?
+nothing picked: 0 sent 1
+press o-file ok
+press answer ok
+--- alpha settled elsewhere, nothing saved here: Nothing needs you | These questions were answered in another place.
+sent 1
+joycraft-evidence: {"wallMs":37207,"load":[376.0009765625,365.87744140625],"cores":14,"loaded":true,"argv":["/private/tmp/claude-501/s/513536523511/scratchpad/r5b/run.sh","/Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop","/private/tmp/claude-501/s/513536523511/scratchpad/r5b/p1","s2.mjs"],"exitCode":0,"timedOut":false,"revision":"f9d9a4684b97aa547d97639fca90b4b9aff3ba68","dirty":true}

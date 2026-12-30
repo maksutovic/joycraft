@@ -1,6 +1,6 @@
 ---
-last_updated: 2026-11-29
-last_updated_by: Maximilian Maksutovic
+last_updated: 2026-12-28
+last_updated_by: Codex
 ---
 
 # Dangerous Assumptions
@@ -11,6 +11,8 @@ last_updated_by: Maximilian Maksutovic
 
 | Agent Might Assume | But Actually | Impact If Wrong |
 |-------------------|-------------|----------------|
+| Two matching marker lines prove that an update owns the text between them | A fence within a Markdown list can make a later example look like a real block. Check the plan and the resulting bytes for both examples and owner text. | An update can remove project rules while returning success. |
+| A green fallback test proves an optional runtime path ran | A separate observation and a positive count on the live path are necessary when use matters. The count must match one measured line in a single captured run. A nested failed run can appear inside TAP output. The reviewer still checks where the counter increments. | A feature can appear verified on a machine that cannot run it. |
 | A red gate receipt with every test passing means a real failure | On a loaded Mac the suite can end with `Errors 1 error` (`[vitest-worker]: Timeout calling "onTaskUpdate"`) while every test passes; main does it too. Rerun the gate once with a new receipt name | A clean branch is held, or someone hunts a defect that is not there |
 | Rerunning `evidence.mjs run --receipt <path>` overwrites the old receipt | It refuses an existing receipt path (exit 2) and leaves the old one, so a later read shows the old result. Use a new path for each run | A stale red or green receipt is trusted |
 | `delivery.mjs push` refusing `tracked-or-index-not-clean` means uncommitted work | A test can touch a tracked file's timestamp; `git diff-index` then reports it until `git update-index -q --refresh` runs | A clean tree cannot be pushed |
@@ -28,4 +30,4 @@ last_updated_by: Maximilian Maksutovic
 | A successful `npm publish` means `npm view joycraft@<version>` sees it seconds later | npm returns before the registry lists the version. The registry recorded 1.5.0 and 1.5.2 7 min 11 s after `+ joycraft@<version>` (packument `time` field); a cache-bypassing read sees nothing sooner | A short verification deadline fails a good release and holds back the GitHub release; `scripts/verify-publication.mjs` waits 20 minutes |
 | A test that names a feature folder only cites it | Some tests read files in the feature folder, so archiving the folder breaks them; the archive preview's `namedFiles` lists them | A session-end archive turns the suite red after the move |
 | `pnpm typecheck` checks the test files | `tsconfig.json` covers only `src/`; vitest does not type-check | Type errors in `tests/` pass the gate unseen |
-| The reviewer bench's vacuous floor (3 per run) still fits the reviewer | It was sized for a vacuous catch rate of 0.8; the 2026-11-29 runs caught 0 to 2 of 20 at medium effort with both texts, so a vacuous drop cannot fail a run today | A reviewer-text change that stops finding vacuous tests passes the bench |
+| The reviewer bench's vacuous floor (3 per run) no longer catches drops at medium effort | That held on 2026-11-29 before `claude-opus-5-6`. In `scripts/trial/reviewer-bench.json` (2026-12-23, `claude-opus-5-6`, `medium`), candidate caught `[11, 14, 15]` of 20 and baseline caught `[16, 16, 16]` of 20 (0.8), so the 3-per-run floor (`VACUOUS_RUNS = 20`) catches drops again | A stale assumption causes future runs to ignore a real vacuous-test regression |

@@ -1,0 +1,32 @@
+{
+  evidenceRestoredTo: 'b48f3d5f61b5709fb125ca91dd04d00bbb801d56',
+  currentTest: 'tests/runtime-report-gate.test.ts',
+  rawPath: '.joycraft/local/handoff5-audit/fault/fault.log',
+  sha256: '564f53e0daf1f2d3ba4c8c04e34dc0b50982045443c4820f85f4a463fce795ff',
+  result: {
+    wallMs: 3281,
+    load: [ 254.63720703125, 238.08984375 ],
+    cores: 14,
+    loaded: true,
+    argv: [
+      'pnpm',
+      '--silent',
+      'run',
+      'test',
+      'tests/runtime-report-gate.test.ts',
+      '--no-cache',
+      '--reporter=tap',
+      '--maxWorkers=1',
+      '--minWorkers=1',
+      '-t',
+      'actual-exercise'
+    ],
+    exitCode: 1,
+    timedOut: false,
+    revision: '40fbe6ba72c226807a4afd2c911f15387f88b9ab',
+    dirty: true
+  },
+  assertion: 214,
+  description: 'Reverted evidence parser accepts the joined red count and green fallback. Test expected refusal and received status 0.'
+}
+joycraft-evidence: {"wallMs":303,"load":[81.748046875,81.748046875],"cores":14,"loaded":true,"argv":["node","--input-type=module","-e","import {readFileSync} from \"node:fs\";import {createHash} from \"node:crypto\";import {execFileSync} from \"node:child_process\";import assert from \"node:assert/strict\";\nconst root=\".joycraft/local/handoff5-audit/fault/\";\nconst evidence=\"payload/.joycraft/runtime/evidence.mjs\",test=\"tests/runtime-report-gate.test.ts\",base=\"b48f3d5f61b5709fb125ca91dd04d00bbb801d56\";\nconst raw=readFileSync(root+\"fault.log\",\"utf8\"), lines=raw.trimEnd().split(\"\\n\");\nassert.deepEqual(readFileSync(root+evidence),execFileSync(\"git\",[\"show\",base+\":\"+evidence]));\nassert.deepEqual(readFileSync(root+test),readFileSync(test));\nconst result=JSON.parse(lines.at(-1).slice(\"joycraft-evidence: \".length));\nassert.equal(result.exitCode,1);assert.equal(result.timedOut,false);\nassert.match(raw,/not ok 1 - .+actual-exercise/);assert.match(raw,/runtime-report-gate.test.ts:214:/);assert.match(raw,/fallback only\\n: expected \\+0 not to be \\+0/);\nconsole.log({evidenceRestoredTo:base,currentTest:test,rawPath:root+\"fault.log\",sha256:createHash(\"sha256\").update(raw).digest(\"hex\"),result,assertion:214,description:\"Reverted evidence parser accepts the joined red count and green fallback. Test expected refusal and received status 0.\"});"],"exitCode":0,"timedOut":false,"revision":"40fbe6ba72c226807a4afd2c911f15387f88b9ab","dirty":true}

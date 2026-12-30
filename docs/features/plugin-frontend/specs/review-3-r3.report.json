@@ -1,0 +1,359 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "10dc0eb124a537c99175735d06751434c17dbe3d",
+    "queuePath": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+    "specId": 3,
+    "specPath": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+    "criteria": [
+      {
+        "id": "panel-behavior",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "panel-look",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "visual"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": ".claude-plugin/marketplace.json",
+        "kind": "code",
+        "sha256": "6f97984211745b6ca9e5e1852ba1fca0e54f98c567ede1f1bd172c3cecb511da",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/brief.md",
+        "kind": "requirement",
+        "sha256": "f4f4369c930498ffe303392beb8b362e0ebc830c1de62e262a7c2c5640425ef9",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "a41abafc70f21f5fe98547c12b0b47e60b82bc51b04daa2e6519e8547f3cc465",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+        "kind": "requirement",
+        "sha256": "a4563a1cc16580d1cd98d14b3d7533a8719ac0ff1b190ecdbcdc32316dffe880",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "plugins/claude/.claude-plugin/plugin.json",
+        "kind": "code",
+        "sha256": "bdd2601f21f51b1022b24a8b39ac8db8802adf034daeda9420197c430cd253f0",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/bridge.mjs",
+        "kind": "code",
+        "sha256": "cbd48dca817f690aef8fe296dc3f55687c90dba8cefe57106085580fa81ba15d",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/hooks/panel.test.tsx",
+        "kind": "check",
+        "sha256": "cddeae85266ac19f43c8e13e4bb2df4c8179a2ca6e0fc4a00264a1665b416729",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/hooks/register.tsx",
+        "kind": "code",
+        "sha256": "947a8ccbe8e9d846f2c91d7f8c13f3dbc03375d3dc47bf036242a9b18ce78807",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/types/index.d.ts",
+        "kind": "code",
+        "sha256": "6a0556dff9c323e928076619349cf0f0acccfa185706b115b5a34ec2bf5fa61d",
+        "normalization": "none"
+      },
+      {
+        "path": "README.md",
+        "kind": "code",
+        "sha256": "3629fe5f80bb821ad78e9ab8593a572942d52d35c227ad59806336e67b7bc60e",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/claude-plugin.test.ts",
+        "kind": "check",
+        "sha256": "5adffca4e613f367519dd103f833f2962aaa34cb475f6b92d027b979354deb4d",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3
+        ]
+      },
+      "governing": []
+    },
+    "identity": "eaa6feee5ca6b0597a8de4f8b82c348326b646a9ac03079ab3694bdb3ae5096c"
+  },
+  "implementerSessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "agentId": "main"
+  },
+  "reviewer": {
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "actor": {
+      "host": "claude",
+      "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+      "agentId": "a6a5e81c63e873a84"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "panel-behavior",
+      "criteria": [
+        "panel-behavior"
+      ],
+      "representativeInput": "Both rounds' failing cases, then two projects and two briefs in one session, an answer changed after Later, a second ask, a double press, a note typed during a save, 9 and 12 options, control characters.",
+      "expected": "Every acceptance bullet of spec 3.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "4 of 4 bridge and marketplace cases pass against the real runtime.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r3-focused.log",
+              "sha256": "06c16218d4dfc0a0d54f8e8e40a9f75e558fa347d8d035d034e22d290368d48c"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/claude-plugin.test.ts"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "41 of 41 panel cases pass in the mock engine.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r3-panel.log",
+              "sha256": "cb4f1214d61f17835bfa629bc9aa2b267aa2b23fc4ae5439d6b4dd746b14f088"
+            }
+          ],
+          "command": {
+            "argv": [
+              "claude",
+              "plugin",
+              "test",
+              "plugins/claude"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The marketplace and the plugin are valid, with a warning about a missing author.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r3-validate.log",
+              "sha256": "090815b5eefa2bef76077342dc2edd89eb8bd40c0f88b6f1a8c0b0563c179e4d"
+            }
+          ],
+          "command": {
+            "argv": [
+              "claude",
+              "plugin",
+              "validate",
+              "."
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "33 of 33 of the reviewer's own cases pass. Another project shows its own state; a question that the person began stays under it with its project name; each save and message names its own brief; no message holds an answer or a note.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r3-probe.log",
+              "sha256": "2dc94347a39010e09023e01b1992c2cca519a50ab2b9701be8698fa76de9040d"
+            },
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r3-probe-source.txt",
+              "sha256": "9eeb5389e94e7f720a10fa21f6cf86f09e7c8268fae8b74b282a6fcce981d455"
+            }
+          ],
+          "command": {
+            "argv": [
+              "claude",
+              "plugin",
+              "test",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r34c/claude"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Red run in a scratch copy: 13 behaviors undone one at a time (10 of spec 3, 3 of spec 4), and each made a case fail.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r3-red.log",
+              "sha256": "e4ada0fdbaee8689f91acae1deae455e7ea360cdd281cfca1ffb643bdad0bcd7"
+            }
+          ],
+          "command": {
+            "argv": [
+              "python3",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r34c/red3.py"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "Mock engine of Claude Code 2.1.354; the reviewer drove no live session.",
+        "Gate not run by the reviewer."
+      ],
+      "subjectIdentity": "eaa6feee5ca6b0597a8de4f8b82c348326b646a9ac03079ab3694bdb3ae5096c"
+    },
+    {
+      "id": "panel-look",
+      "criteria": [
+        "panel-look"
+      ],
+      "representativeInput": "The builder's renders of a demo project at this code.",
+      "expected": "The panel draws in the real terminal and can be read.",
+      "observations": [
+        {
+          "kind": "visual",
+          "method": "manual",
+          "result": "PASS",
+          "actual": "The picked option has a colored frame, its example and its trade-off. The buttons say what they do.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-r3-look-picked.png",
+              "sha256": "c56e7d0981a2f0b112a6b1b2b513e3aa635858f261aa8728788130aaa2ebcae3"
+            }
+          ],
+          "visual": {
+            "route": "/joycraft in a terminal session of Claude Code 2.1.354",
+            "state": "an option picked",
+            "viewport": {
+              "width": 200,
+              "height": 56
+            },
+            "inspected": true,
+            "interactions": [
+              "Pressed option 1: example, trade-off and the Answer button showed"
+            ]
+          }
+        },
+        {
+          "kind": "visual",
+          "method": "manual",
+          "result": "PASS",
+          "actual": "The second question of a brief, with \"question 2 of 2\", Back and Later. The chat holds a message with the brief and the question ID only.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-r3-look-second-question.png",
+              "sha256": "ce19da9fabc37a44cd37f6c6546e21a98e7ef654852f52eb0c0a25bb2e98e333"
+            }
+          ],
+          "visual": {
+            "route": "/joycraft in a terminal session of Claude Code 2.1.354",
+            "state": "second question after an answer",
+            "viewport": {
+              "width": 200,
+              "height": 56
+            },
+            "inspected": true,
+            "interactions": [
+              "Pressed Answer on the first question: the second one came and the count went down"
+            ]
+          }
+        },
+        {
+          "kind": "visual",
+          "method": "manual",
+          "result": "PASS",
+          "actual": "The picked council shows its question and members, with the field and Start below.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-r3-look-council.png",
+              "sha256": "e472de8e1308020187bdab3bad705d502861f209970ebdd2e8d48209bf29a564"
+            }
+          ],
+          "visual": {
+            "route": "/joycraft in a terminal session of Claude Code 2.1.354",
+            "state": "a council picked",
+            "viewport": {
+              "width": 200,
+              "height": 56
+            },
+            "inspected": true,
+            "interactions": [
+              "Picked release-panel: members, field and Start showed"
+            ]
+          }
+        }
+      ],
+      "limits": [
+        "The reviewer inspected the builder's renders and did not drive the terminal.",
+        "The Claude desktop app was not looked at: the spec leaves it to the owner."
+      ],
+      "subjectIdentity": "eaa6feee5ca6b0597a8de4f8b82c348326b646a9ac03079ab3694bdb3ae5096c"
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "rounds-1-2-closed",
+      "class": "note",
+      "origin": "new",
+      "criterion": "panel-behavior",
+      "at": "plugins/claude/hooks/register.tsx",
+      "summary": "The blocking findings of rounds 1 and 2 and their follow-ups are closed, each with a test."
+    },
+    {
+      "id": "desktop-owner",
+      "class": "note",
+      "origin": "new",
+      "criterion": "panel-look",
+      "at": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+      "summary": "The look in the Claude desktop app is deferred to the owner."
+    }
+  ],
+  "createdAt": "2026-12-23T03:02:33.000Z"
+}

@@ -1,0 +1,9 @@
+selected false role implementer exit 0 startup undefined packet undefined packet has proof.mjs command false
+selected false role reviewer exit 0 startup undefined packet undefined packet has proof.mjs command false
+selected true role implementer exit 0 startup [
+  'node .joycraft/runtime/proof.mjs run --queue docs/features/bounded/specs/.joycraft-spec-queue.json --spec 1 --criterion twice --receipt docs/features/bounded/receipts/spec-1-implementer-proof-0-20261220T055853021Z-38894-1'
+] packet undefined packet has proof.mjs command false
+selected true role reviewer exit 0 startup [
+  'node .joycraft/runtime/proof.mjs run --queue docs/features/bounded/specs/.joycraft-spec-queue.json --spec 1 --criterion twice --receipt docs/features/bounded/reviews/receipts/spec-1-reviewer-proof-0-20261220T055853201Z-38998-1'
+] packet undefined packet has proof.mjs command false
+joycraft-evidence: {"wallMs":1030,"load":[113.4970703125,113.4970703125],"cores":14,"loaded":true,"argv":["node",".joycraft/local/inspect-proof-01a29205/probe.mjs","dispatch"],"exitCode":0,"timedOut":false,"revision":"b48f3d5f61b5709fb125ca91dd04d00bbb801d56","dirty":true}

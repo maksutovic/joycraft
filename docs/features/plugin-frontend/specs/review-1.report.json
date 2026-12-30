@@ -1,0 +1,364 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "6ff3027b3e6e02232a45b1841a5a9ca5c6d7776f",
+    "queuePath": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+    "specId": 1,
+    "specPath": "docs/features/plugin-frontend/specs/01-answers-wake-the-agent.md",
+    "criteria": [
+      {
+        "id": "open-answer",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/01-answers-wake-the-agent.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "serve-wait",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/01-answers-wake-the-agent.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "artifact-wake",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/01-answers-wake-the-agent.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/plugin-frontend/brief.md",
+        "kind": "requirement",
+        "sha256": "7de584ab3139b10370b18fcaf929ff412987278da895da2c6169a582494b064a",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "2bebdf927730016e9fc02376eff838517519660764bcd72555f3dff171af79c8",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/01-answers-wake-the-agent.md",
+        "kind": "requirement",
+        "sha256": "ad8758e51b33a88c1834cb920ffce0a1a68bc97d91409f4490f4dbc1f22fd12d",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "docs/guides/tool-integration.md",
+        "kind": "code",
+        "sha256": "9b8316f64e871babf79096ab15b8ea7315de51324dd28e636a1f2f05a74cc37a",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/assets/artifacts/transports.js",
+        "kind": "code",
+        "sha256": "690d2b291f1416f752d6af0390855cbd955d30333eb60475458912da0318d5e1",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/references/artifacts.md",
+        "kind": "code",
+        "sha256": "c70fb539efbf103e448d54fb326c590a3b3d7b535a951107c732e51a6e2dbab9",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/artifacts/cli.mjs",
+        "kind": "code",
+        "sha256": "0a4aa481643fedf43ff9a980035078b25b94bfe802851bb2018bea899f9ad1d0",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/artifacts/decisions.mjs",
+        "kind": "code",
+        "sha256": "8d701cea7ab3189ed02bcd43845c291a59c028c52c7861679989e319edf4afca",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/artifacts/model.mjs",
+        "kind": "code",
+        "sha256": "562245135b7fcec8cfa8e24e80fbfec1305127d42785a6aef8b72b83a7d38fa6",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/artifacts/server.mjs",
+        "kind": "code",
+        "sha256": "1dc3e93c059d0876b1c1a8b6e08a36baa86aed7f20e2c68ff7c5aa0d13063978",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-answer-wake.test.ts",
+        "kind": "check",
+        "sha256": "1c1294cce5b3e71c59d3f6e82e9590554dabbb884929e753f81cfc91cc52fd58",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1
+        ]
+      },
+      "governing": []
+    },
+    "identity": "866b7858de6c1016bac397d1488b7a051d72eb5e7a877f7f9e167972d475dbf3"
+  },
+  "implementerSessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "agentId": "main"
+  },
+  "reviewer": {
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "actor": {
+      "host": "claude",
+      "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+      "agentId": "review-spec-1"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "FAIL",
+  "flows": [
+    {
+      "id": "open-answer",
+      "subjectIdentity": "866b7858de6c1016bac397d1488b7a051d72eb5e7a877f7f9e167972d475dbf3",
+      "criteria": [
+        "open-answer"
+      ],
+      "representativeInput": "Two briefs, one broken; one of two questions answered; old revision; change with and without the flag",
+      "expected": "As the spec states",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "The spec test file passed: 7 of 7 tests, exit 0. With three key lines changed in a scratch copy, one test per criterion went red (receipt spec-1-reviewer-red-run.log).",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-focused-20261223T013252896Z-60301-1.log",
+              "sha256": "8e4cd3a236e8a535059c858f9ab1a852d5cda080975ac768abed862b68c27a33"
+            },
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-red-run.log",
+              "sha256": "36dda0fbf3dd69cc1594611606349a3948877d06c000c424bc4d9805a4f5e046"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-answer-wake.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": []
+    },
+    {
+      "id": "serve-wait",
+      "subjectIdentity": "866b7858de6c1016bac397d1488b7a051d72eb5e7a877f7f9e167972d475dbf3",
+      "criteria": [
+        "serve-wait"
+      ],
+      "representativeInput": "A real serve --wait process: questions settled without an answer; a last save on a page with 16 MB of screenshots",
+      "expected": "Prints only the answered decision IDs; the last reply arrives before the exit",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "The spec test file passed: 7 of 7 tests, exit 0. With three key lines changed in a scratch copy, one test per criterion went red (receipt spec-1-reviewer-red-run.log).",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-focused-20261223T013252896Z-60301-1.log",
+              "sha256": "8e4cd3a236e8a535059c858f9ab1a852d5cda080975ac768abed862b68c27a33"
+            },
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-red-run.log",
+              "sha256": "36dda0fbf3dd69cc1594611606349a3948877d06c000c424bc4d9805a4f5e046"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-answer-wake.test.ts"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "FAIL",
+          "actual": "No question was answered (one set to discarded, one to backlogged). The process printed answered: [storage, shelf].",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-answered-ids.log",
+              "sha256": "d67dd8494255a9deaed7d25cab444f71c970a7d32ab546a48aa2101a2575c9ed"
+            },
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-answered-ids-text.log",
+              "sha256": "9b14030f994683ac1f902712921f34b5456bdffa4b9041d9e8e13ea8a08d01a8"
+            }
+          ],
+          "command": {
+            "argv": [
+              "node",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/rv1/misc.mjs"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "FAIL",
+          "actual": "16 MB of screenshots (inside the 16 MB limit), load average about 355: in 2 of 6 runs the connection was cut while the save reply was being sent, although the answer was saved. An earlier run without a receipt: 4 of 6.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-last-reply.log",
+              "sha256": "0dcf24e0311409acae57357f8a90caacf4dcd943f7a0bf1f8a7ec3d60215a829"
+            }
+          ],
+          "command": {
+            "argv": [
+              "node",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/rv1/race.mjs",
+              "big",
+              "6"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "The cut reply was seen only with large screenshots on a very busy computer. Small pages (6 runs) and 4 MB pages (8 runs) were not cut."
+      ]
+    },
+    {
+      "id": "artifact-wake",
+      "subjectIdentity": "866b7858de6c1016bac397d1488b7a051d72eb5e7a877f7f9e167972d475dbf3",
+      "criteria": [
+        "artifact-wake"
+      ],
+      "representativeInput": "The claude transport with a stand-in host: available, no session, failing",
+      "expected": "Fixed comment after the last save; otherwise the plain message",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "The spec test file passed: 7 of 7 tests, exit 0. With three key lines changed in a scratch copy, one test per criterion went red (receipt spec-1-reviewer-red-run.log).",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-focused-20261223T013252896Z-60301-1.log",
+              "sha256": "8e4cd3a236e8a535059c858f9ab1a852d5cda080975ac768abed862b68c27a33"
+            },
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-1-reviewer-red-run.log",
+              "sha256": "36dda0fbf3dd69cc1594611606349a3948877d06c000c424bc4d9805a4f5e046"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-answer-wake.test.ts"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "No real published artifact or real comment was tried. The declared comments API was compared with its published type definitions: names, arguments and results match."
+      ]
+    }
+  ],
+  "unresolved": [
+    "serve --wait reports questions as answered that nobody answered.",
+    "serve --wait can cut the reply of the last save.",
+    "payload/.joycraft/assets/artifacts/kit.js shows the wake-up result on the page and changed for this spec, but it is not a verification input. Add that path before the next review."
+  ],
+  "findings": [
+    {
+      "id": "answered-ids-false",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "serve-wait",
+      "at": "payload/.joycraft/runtime/artifacts/cli.mjs:139",
+      "summary": "The printed IDs are the questions open at the start, not the ones answered. When the open questions are discarded or backlogged in the brief, --wait still prints \"Answers saved in <brief>: storage, shelf\" (JSON: answered [storage, shelf]). Take the IDs from the model that answered() returns, and keep only those with an answer."
+    },
+    {
+      "id": "last-reply-cut",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "serve-wait",
+      "at": "payload/.joycraft/runtime/artifacts/server.mjs:25",
+      "summary": "lastRequest is set when a request starts, and closeAllConnections (cli.mjs:149) then cuts any request that takes longer than the 1200 ms quiet time. The page shows \"Could not save\" for an answer that is in the brief. Reproduced with 16 MB of screenshots on a busy computer, 2 of 6 recorded runs. Count requests in progress and start the quiet time when the last response has finished."
+    },
+    {
+      "id": "kit-not-bound",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "artifact-wake",
+      "at": "payload/.joycraft/assets/artifacts/kit.js:209",
+      "summary": "kit.js is the only code that shows followUp, and it is neither a verification input nor covered by a test of this spec.",
+      "assumption": "\"The page says\" includes the page code, so the path must be bound."
+    },
+    {
+      "id": "wait-gone-brief",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "serve-wait",
+      "at": "payload/.joycraft/runtime/artifacts/server.mjs:62",
+      "summary": "Every load error counts as \"look again\", without a limit. When the feature folder is archived or renamed while the page waits, the process never ends and says nothing (still running after 20 s, no receipt).",
+      "assumption": "The spec does not decide what happens when the brief is gone."
+    },
+    {
+      "id": "wake-text-no-brief",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "artifact-wake",
+      "at": "payload/.joycraft/assets/artifacts/transports.js:183",
+      "summary": "The brief rule says that a wake-up names the brief. The fixed comment says only \"the brief\". model.source.path is available.",
+      "assumption": "The spec asks only for a fixed comment without an answer, so this does not fail the criterion."
+    },
+    {
+      "id": "assigned-not-waited",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "serve-wait",
+      "at": "payload/.joycraft/runtime/artifacts/model.mjs:176",
+      "summary": "An unanswered question with status assigned can be answered on the page, but --wait and open do not count it: --wait exits at once with \"No open question on this page\".",
+      "assumption": "\"Open\" means the status open only."
+    },
+    {
+      "id": "answer-exit-after-save",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "open-answer",
+      "at": "payload/.joycraft/runtime/artifacts/model.mjs:172",
+      "summary": "answer saves first and then reads all open questions. When another open decision in the brief is malformed, it exits 1 after the answer was saved (seen with a revision computed by hand).",
+      "assumption": "open gives no revision for such a brief, so the documented path does not reach this."
+    }
+  ],
+  "createdAt": "2026-12-23T01:41:17.758Z"
+}

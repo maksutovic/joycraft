@@ -1,0 +1,11 @@
+{
+  privateReceipt: '.joycraft/local/spec-2-reviewer-fault-20261220T061311487Z-4940-1.log',
+  sha256: '81ed88c6638e0be8b3deadaf95bde83924c9fcb52146b24d3e747563fafead3e',
+  base: '40fbe6ba',
+  revision: 'c07de2d97836be345a121157fad21779ad5ef088',
+  exit: 1,
+  timedOut: false,
+  assertion: 'tests/runtime-report-gate.test.ts:236',
+  observed: 'Using the old evidence parser allowed a TAP comment with a red nested footer to satisfy a live count. Expected refusal, got 0.'
+}
+joycraft-evidence: {"wallMs":80,"load":[50.7734375,50.7734375],"cores":14,"loaded":true,"argv":["node","--input-type=module","-e","import {readFileSync} from \"node:fs\";import {createHash} from \"node:crypto\";import assert from \"node:assert/strict\";\nconst privateReceipt=\".joycraft/local/spec-2-reviewer-fault-20261220T061311487Z-4940-1.log\";\nconst raw=readFileSync(privateReceipt,\"utf8\"),run=JSON.parse(raw.trimEnd().split(\"\\n\").at(-1).slice(\"joycraft-evidence: \".length));\nassert.equal(run.exitCode,1);assert.equal(run.timedOut,false);\nassert.match(raw,/not ok 3 - .*distinguishes live TAP output/);\nassert.match(raw,/runtime-report-gate.test.ts:236:43/);\nassert.match(raw,/expected \\+0 not to be \\+0/);\nconsole.log({privateReceipt,sha256:createHash(\"sha256\").update(raw).digest(\"hex\"),base:\"40fbe6ba\",revision:run.revision,exit:run.exitCode,timedOut:run.timedOut,assertion:\"tests/runtime-report-gate.test.ts:236\",observed:\"Using the old evidence parser allowed a TAP comment with a red nested footer to satisfy a live count. Expected refusal, got 0.\"});"],"exitCode":0,"timedOut":false,"revision":"c07de2d97836be345a121157fad21779ad5ef088","dirty":true}

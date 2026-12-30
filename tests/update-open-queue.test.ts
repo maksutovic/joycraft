@@ -26,13 +26,15 @@ const installed = () => {
   const dir = project();
   write(dir, 'AGENTS.md', '# App\n');
   expect(run(dir, 'init', '.', '--harness', 'claude', '--yes').status).toBe(0);
+  // A 1.x install: no joycraft.yaml, work folders under docs/.
+  rmSync(join(dir, 'joycraft.yaml'));
   return dir;
 };
 /** An older install: one Joycraft-owned file edited, so update has work to do. */
 const stale = (dir: string) => write(dir, '.joycraft/references/update.md', 'old text\n');
 
 describe('update names unfinished feature queues', () => {
-  it('[AC:open-queue-detect] counts specs not done per feature, skips done and broken queues, and reads paths.features', async () => {
+  it('[AC:open-queue-detect] counts specs not done per feature, skips done and broken queues, and reads paths.features and docs/features', async () => {
     const dir = project();
     write(dir, 'docs/features/search/specs/.joycraft-spec-queue.json', queue('search', ['done', 'in-review', 'todo']));
     write(dir, 'docs/features/finished/specs/.joycraft-spec-queue.json', queue('finished', ['done', 'done']));
@@ -42,8 +44,12 @@ describe('update names unfinished feature queues', () => {
     const moved = project();
     write(moved, 'joycraft.yaml', 'paths:\n  features: work/features\n  archive: work/archive\n  context: work/context\n');
     write(moved, 'work/features/login/specs/.joycraft-spec-queue.json', queue('login', ['todo']));
-    write(moved, 'docs/features/ignored/specs/.joycraft-spec-queue.json', queue('ignored', ['todo']));
-    expect(await openQueues(moved)).toEqual([{ feature: 'login', notDone: 1 }]);
+    write(moved, 'docs/features/old-branch/specs/.joycraft-spec-queue.json', queue('old-branch', ['todo']));
+    // A branch from before the folders changed can bring its queue back to docs/features; status.mjs lists it too.
+    expect(await openQueues(moved)).toEqual([{ feature: 'login', notDone: 1 }, { feature: 'old-branch', notDone: 1 }]);
+    const file = project();
+    write(file, 'docs/features', 'a file, not a folder\n');
+    expect(await openQueues(file)).toEqual([]);
     expect(await openQueues(project())).toEqual([]);
   });
 
@@ -52,7 +58,7 @@ describe('update names unfinished feature queues', () => {
     stale(dir);
     write(dir, 'docs/features/search/specs/.joycraft-spec-queue.json', queue('search', ['done', 'todo']));
     const version = JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')).version;
-    const line = `1 specs in search are not done. If you update now, they follow Joycraft ${version} rules. You can update after the queue.`;
+    const line = `Specs not done in 1 feature: search (1). If you update now, they follow Joycraft ${version} rules. You can update after the queue. If the user already said to update now, do not ask again.`;
     expect(openQueueLines([{ feature: 'search', notDone: 1 }], version)).toEqual([line]);
 
     const text = run(dir, 'update', '.', '--plan');
@@ -74,12 +80,12 @@ describe('update names unfinished feature queues', () => {
     write(dir, 'docs/features/search/specs/.joycraft-spec-queue.json', queue('search', ['todo']));
     const refused = run(dir, 'update', '.');
     expect(refused.status).toBe(1);
-    expect(refused.stdout).toContain('1 specs in search are not done.');
+    expect(refused.stdout).toContain('Specs not done in 1 feature: search (1).');
     expect(readFileSync(join(dir, '.joycraft/references/update.md'), 'utf8')).toBe('old text\n');
 
     const applied = run(dir, 'update', '.', '--yes');
     expect(applied.status).toBe(0);
-    expect(applied.stdout).toContain('1 specs in search are not done.');
+    expect(applied.stdout).toContain('Specs not done in 1 feature: search (1).');
     expect(readFileSync(join(dir, '.joycraft/references/update.md'), 'utf8')).not.toBe('old text\n');
 
     // review-3 f1: --json output stays one JSON object, with the facts in openQueues.
@@ -114,4 +120,12 @@ describe('update names unfinished feature queues', () => {
     const entry = changelog.slice(start, changelog.indexOf('\n## ', start + 4));
     expect(entry).toContain('openQueues');
   });
+});
+
+it('many features with open specs give one line, not one line each', async () => {
+  const { openQueueLines } = await import('../src/open-queues');
+  const lines = openQueueLines(Array.from({ length: 16 }, (_, i) => ({ feature: `f${i + 1}`, notDone: i + 1 })), '2.0.0');
+  expect(lines).toHaveLength(1);
+  expect(lines[0]).toContain('Specs not done in 16 features: f1 (1), f2 (2), f3 (3), f4 (4), f5 (5) and 11 more.');
+  expect(openQueueLines([], '2.0.0')).toEqual([]);
 });

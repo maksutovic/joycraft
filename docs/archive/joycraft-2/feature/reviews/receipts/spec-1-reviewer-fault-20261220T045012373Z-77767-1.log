@@ -1,0 +1,83 @@
+Redacted diagnostic for scratch fault only. Checkout prefix removed. Raw local receipt sha256 cfdda614040ce32d9074d78e70ebc57fe5c9a4f280db32190aecaf07019fbdfa
+Scratch reversion of the duplicate-marker check in src/install-v1.ts. Running pnpm --silent run test tests/install-v1.test.ts --no-cache --maxWorkers=1 --minWorkers=1 --reporter=tap -t preserves the whole entry file on a duplicate
+TAP version 13
+1..1
+not ok 1 - tests/install-v1.test.ts # time=811.89ms {
+    1..3
+    ok 1 - spec 10: init, update and doctor report an unwired project # SKIP {
+        1..10
+        ok 1 - init on a bare project prints the findings and the sentence; AGENTS.md and CLAUDE.md bytes are unchanged # SKIP
+        ok 2 - init with no entry files reports them missing and creates neither # SKIP
+        ok 3 - a no-change update records the running version, so the update check stops naming an old one # SKIP
+        ok 4 - update reports an unwired project, also when nothing changes # SKIP
+        ok 5 - a wired project gets no sentence from init, update or doctor # SKIP
+        ok 6 - doctor lists each wiring finding as advice and exits 0 when the install is sound # SKIP
+        ok 7 - doctor exit code reflects only install problems, not wiring # SKIP
+        ok 8 - --plan --json includes a wiring field and writes nothing # SKIP
+        ok 9 - checkWiring runs the package copy, never the project copy # SKIP
+        ok 10 - reports areas setup has not mapped yet as advice without unwiring the project # SKIP
+    }
+    ok 2 - sl3-02: update refreshes the managed block # SKIP {
+        1..6
+        ok 1 - [AC:sl3-02-rewrite] [AC:sl3-02-backup-line] update --yes replaces the 1.9.4 block and keeps every byte outside the markers # SKIP
+        ok 2 - [AC:sl3-02-rewrite] CRLF line endings stay CRLF, inside and outside the block # SKIP
+        ok 3 - [AC:sl3-02-noop-update] with no payload change, update still rewrites a stale block and reports it in --json # SKIP
+        ok 4 - [AC:sl3-02-no-touch] no markers, one marker, a fenced block, a current block, init and --plan leave AGENTS.md as it is # SKIP
+        ok 5 - [AC:fix-1-10-1-plan] update --plan says what update --yes then does to the block, and a current block plans no change # SKIP
+        ok 6 - [AC:fix-1-10-1-guard] a project guard that every backticked page in AGENTS.md exists stays green after update from a 1.9 block # SKIP
+    }
+    not ok 3 - Joycraft 2.0 entry handoff # time=585.09ms {
+        1..4
+        ok 1 - [AC:native] installs five short context-first instructions with no automatic small-job commands # SKIP
+        not ok 2 - [AC:upgrade] preserves the whole entry file on a duplicate open marker # time=198.22ms
+            ---
+            error:
+                name: "AssertionError"
+                message: "expected { updated: true, …(2) } to match object { updated: false, backup: null }
+(1 matching property omitted from actual)"
+            at: ".joycraft/local/review-native-fault-glF7NF/tests/install-v1.test.ts:310:33"
+            actual: "Object {
+  \"backup\": \".joycraft-backups/update-<time>\",
+  \"updated\": true,
+}"
+            expected: "Object {
+  \"backup\": null,
+  \"updated\": false,
+}"
+            ...
+        not ok 3 - [AC:upgrade] preserves the whole entry file on a duplicate close marker # time=193.29ms
+            ---
+            error:
+                name: "AssertionError"
+                message: "expected { updated: true, …(2) } to match object { updated: false, backup: null }
+(1 matching property omitted from actual)"
+            at: ".joycraft/local/review-native-fault-glF7NF/tests/install-v1.test.ts:310:33"
+            actual: "Object {
+  \"backup\": \".joycraft-backups/update-<time>\",
+  \"updated\": true,
+}"
+            expected: "Object {
+  \"backup\": null,
+  \"updated\": false,
+}"
+            ...
+        not ok 4 - [AC:upgrade] preserves the whole entry file on a duplicate pair marker # time=193.23ms
+            ---
+            error:
+                name: "AssertionError"
+                message: "expected { updated: true, …(2) } to match object { updated: false, backup: null }
+(1 matching property omitted from actual)"
+            at: ".joycraft/local/review-native-fault-glF7NF/tests/install-v1.test.ts:310:33"
+            actual: "Object {
+  \"backup\": \".joycraft-backups/update-<time>\",
+  \"updated\": true,
+}"
+            expected: "Object {
+  \"backup\": null,
+  \"updated\": false,
+}"
+            ...
+    }
+}
+Exit 1
+joycraft-evidence: {"wallMs":1714,"load":[8.39990234375,8.39990234375],"cores":14,"loaded":false,"argv":["node","--input-type=module","-e","import {cpSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync} from \"node:fs\";\nimport {join,resolve} from \"node:path\";\nimport {spawnSync} from \"node:child_process\";\nconst d=mkdtempSync(\".joycraft/local/review-native-fault-\");\ntry {\n for(const file of [\"package.json\",\"src\",\"payload\",\"tests/install-v1.test.ts\",\"vitest.config.ts\"])cpSync(file,join(d,file),{recursive:true});\n symlinkSync(resolve(\"node_modules\"),join(d,\"node_modules\"),\"dir\");\n const f=join(d,\"src/install-v1.ts\");\n const src=readFileSync(f,\"utf8\");\n const fault=src.replace(\" || prose.lastIndexOf(managedOpen) !== open || prose.lastIndexOf(managedClose) !== close\",\"\");\n if(src===fault)throw Error(\"Fault did not apply\");\n writeFileSync(f,fault);\n const args=[\"--silent\",\"run\",\"test\",\"tests/install-v1.test.ts\",\"--no-cache\",\"--maxWorkers=1\",\"--minWorkers=1\",\"--reporter=tap\",\"-t\",\"preserves the whole entry file on a duplicate\"];\n console.log(\"Scratch reversion of the duplicate-marker check in src/install-v1.ts. Running pnpm\",...args);\n const r=spawnSync(\"pnpm\",args,{cwd:d,stdio:\"inherit\"});\n console.log(\"Exit\",r.status);\n process.exitCode=r.status;\n}finally{rmSync(d,{recursive:true,force:true})}"],"exitCode":1,"timedOut":false,"revision":"1f8078f82ce839a808eb1edddaaa381be83276a0","dirty":true}

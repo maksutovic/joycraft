@@ -1,0 +1,40 @@
+status try { localPath(root, brief); return true; } => try { return existsSync(path.join(root, brief)); }
+status catch (error) {
+        unreadDecisions.push => catch (error) {
+        readyToArchive.push({feature:queue.feature,folder,openDecisions:[]});
+        unreadDecisions.push
+completion || matches.length !== 1 || measuredCount(matches[0].bytes, criterion.id) !== observation.executions => || false
+pnpm --silent run test tests/runtime-handoff.test.ts tests/runtime-report-gate.test.ts tests/runtime-status-load.test.ts -t shared brief|fallback cannot supply|openBriefs lists only --reporter=./concise.mjs --no-cache --maxWorkers=1 --minWorkers=1
+[AC:handoff] a shared brief that cannot be read preserves both rechecks and leaves archive readiness unknown fail
+AssertionError expected [ { feature: 'parts', …(2) } ] to deeply equal [] expected Array [] actual Array [
+  Object {
+    "feature": "parts",
+    "folder": "docs/features/parts",
+    "openDecisions": Array [],
+  },
+]
+[AC:measure] [AC:actual-exercise] a fallback cannot supply the live count, even with one shared green test run fail
+AssertionError expected +0 not to be +0 // Object.is equality expected 0 actual 0
+[AC:sl1-05-status] [AC:handoff] openBriefs lists only plain queue-less briefs, and the exit code is unchanged fail
+AssertionError expected [ { …(2) }, { …(2) }, { …(2) } ] to deeply equal [ { …(2) } ] expected Array [
+  Object {
+    "brief": "docs/features/small/brief.md",
+    "folder": "docs/features/small",
+  },
+] actual Array [
+  Object {
+    "brief": "docs/features/directory/brief.md",
+    "folder": "docs/features/directory",
+  },
+  Object {
+    "brief": "docs/features/empty/brief.md",
+    "folder": "docs/features/empty",
+  },
+  Object {
+    "brief": "docs/features/small/brief.md",
+    "folder": "docs/features/small",
+  },
+]
+Unhandled errors 0
+scratch test exit 1
+joycraft-evidence: {"wallMs":4818,"load":[95.5498046875,91.10107421875],"cores":14,"loaded":true,"argv":["node","--input-type=module","-e","import fs from \"node:fs\";\nimport {join} from \"node:path\";\nimport {spawnSync} from \"node:child_process\";\nimport assert from \"node:assert/strict\";\nconst tree=fs.mkdtempSync(\".joycraft/local/review-r4-fault-\");\ntry {\nconst copy=(f)=>fs.cpSync(f,join(tree,f),{recursive:true});\nconst tests=[\"tests/runtime-handoff.test.ts\",\"tests/runtime-report-gate.test.ts\",\"tests/runtime-status-load.test.ts\"];\nfor(const f of [...tests,\"vitest.config.ts\",\"package.json\",\"payload/.joycraft/runtime\"])copy(f);\nfunction change(f,before,after) {\n const file=join(tree,\"payload/.joycraft/runtime\",f+\".mjs\");\n const text=fs.readFileSync(file,\"utf8\");\n assert.ok(text.includes(before));\n fs.writeFileSync(file,text.replace(before,after));\n console.log(f,before,\"=>\",after);\n}\nchange(\"status\",\"try { localPath(root, brief); return true; }\",\"try { return existsSync(path.join(root, brief)); }\");\nchange(\"status\",\"catch (error) {\\n        unreadDecisions.push\",\"catch (error) {\\n        readyToArchive.push({feature:queue.feature,folder,openDecisions:[]});\\n        unreadDecisions.push\");\nchange(\"completion\",\"|| matches.length !== 1 || measuredCount(matches[0].bytes, criterion.id) !== observation.executions\",\"|| false\");\nfs.writeFileSync(join(tree,'concise.mjs'),`export default class Summary {\n onFinished(files,errors) {\n   function describe(task){\n     if(task.type==='test' && task.result?.state){\n       console.log(task.name,task.result.state);\n       for(const error of task.result.errors??[]) console.log(error.name,error.message,\"expected\",error.expected,\"actual\",error.actual);\n     }\n     for(const child of task.tasks??[]) describe(child);\n   }\n   files.forEach(describe);\n   console.log('Unhandled errors',errors.length);\n   for(const error of errors) console.log(error.name,error.message);\n }\n}`);\nconst args=[\"--silent\",\"run\",\"test\",...tests,\"-t\",\"shared brief|fallback cannot supply|openBriefs lists only\",\"--reporter=./concise.mjs\",\"--no-cache\",\"--maxWorkers=1\",\"--minWorkers=1\"];\nconsole.log(\"pnpm\",...args);\nconst result=spawnSync(\"pnpm\",args,{cwd:tree,env:{...process.env,PATH:join(process.cwd(),'node_modules/.bin')+':'+process.env.PATH},stdio:\"inherit\"});\nconsole.log(\"scratch test exit\",result.status);\nprocess.exitCode=result.status??99;\n} finally {fs.rmSync(tree,{recursive:true,force:true})}"],"exitCode":1,"timedOut":false,"revision":"b48f3d5f61b5709fb125ca91dd04d00bbb801d56","dirty":true}

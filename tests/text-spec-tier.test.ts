@@ -62,3 +62,26 @@ describe('spec tier text', () => {
     expect(tests).toEqual({ focused: 'pnpm test {files}', gate: 'pnpm verify', full: 'pnpm test:all', gateRuns: 'wave' });
   });
 });
+
+it('[AC:independent-outcomes] the template and decomposition ask for distinct outcomes and proof of actual use', () => {
+  for (const source of [template, decompose]) {
+    expect(source).toContain('independently');
+    expect(source).toContain('ordinary positive');
+    expect(source).toContain('connected');
+    expect(source).toContain('intermediate');
+    expect(source).toContain('minExecutions');
+    expect(source).toContain('fallback');
+  }
+});
+
+it('[AC:targeted] gives the stronger check a limited scope and a focused handoff', () => {
+  expect(template).toContain('connect the model to production code');
+  expect(decompose).toContain('`check` (runnable test files)');
+  const testing = read('.agents', 'skills', 'joycraft-testing', 'SKILL.md');
+  expect(testing).toContain('persist after confirmation');
+  expect(testing).toContain('vary one field at a time');
+  const session = read('.agents', 'skills', 'joycraft-session-end', 'SKILL.md');
+  expect(session).toContain('For `recheck`, rerun affected checks');
+  expect(session.indexOf('For `recheck`')).toBeLessThan(session.indexOf('close.mjs --feature'));
+  expect(read('.agents', 'skills', 'joycraft-cleanup', 'SKILL.md')).toContain('leave ambiguous markers untouched');
+});

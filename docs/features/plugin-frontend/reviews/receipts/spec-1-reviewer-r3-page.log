@@ -1,0 +1,5 @@
+Built claude page (build --mode claude) in the Browser pane, with a stand-in window.claude. Two questions saved one after the other. Text read from the page.
+host available:  1st save "Saved. 1 question is still open." | 2nd save, 0.7 s "Saved. If nothing happens, send any message." | 3 s later "Saved, and Claude was told. If nothing happens, send any message."
+  sent once: {"anchor":{"path":"p","x":0,"y":0},"text":"The answers for joycraft/features/reading/brief.md are saved on this page. Import them from the page storage into the brief, then go on."}
+host without comments: 2nd save and 3 s later "Saved. If nothing happens, send any message." | sent nothing
+sendToClaude fails:     2nd save and 3 s later "Saved. If nothing happens, send any message." | sent nothing

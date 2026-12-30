@@ -73,6 +73,17 @@ describe('gone-symbol', () => {
 });
 
 describe('gone-symbol review fixes', () => {
+  // Listing every hit searched the rest of the line for the absent name after each hit of the common one.
+  it('a tracked data file with one huge line, full of one name and without the other, does not slow the check down', () => {
+    const root = fixture('src/widget.ts', `${widget}export const loadWidget = 3;\n`, `${guide}Or \`loadWidget\`.\n`);
+    put(root, 'src/widget.ts', 'export const keep = 2;\n');
+    put(root, 'data/pages.json', JSON.stringify(Array(400_000).fill('call getWidget here')));
+    save(root, 'remove both, add data');
+    const start = Date.now();
+    expect(gone(root).map((item: { symbol: string }) => item.symbol)).toEqual(['loadWidget']);
+    expect(Date.now() - start).toBeLessThan(15_000);
+  }, 60_000);
+
   it('[review-a-6] plain words and short capitals in backticks are not reported', () => {
     const code = 'export function get() { return data; }\nconst data = true; // TODO the\nexport function getWidget() { return 1; }\nexport const keep = 2;\n';
     const root = fixture('src/widget.ts', code, '# Guide\n\nUse `get`, `data`, `true`, `the` and `TODO`.\n\nCall `getWidget()` once.\n');

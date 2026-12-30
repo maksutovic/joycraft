@@ -1,18 +1,18 @@
+import { isMainModule } from './main.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { assertReviewAllowed, visibleReports } from './completion.mjs';
 import { readConfig } from './config.mjs';
-import { changedSinceBase, mainTree, readLease, shellQuote } from './coordinator.mjs';
+import { changedSinceBase, mainTree, nextCommand, readLease, shellQuote } from './coordinator.mjs';
 import { gitState, noGitCommit } from './kickoff.mjs';
 import { prepareDispatch } from './dispatch-preflight.mjs';
+import { decisionHolds } from './queue-check.mjs';
 import { testChanges } from './test-changes.mjs';
 import { traceSpec } from './trace.mjs';
 import { readLedger } from './worktrees.mjs';
 import { canonical, isObject, localPath, parseJson, readLocal, readQueue, relativePath, requireValue, sha256, snapshot, validateNativeActor } from './identity.mjs';
-
-export const reviewLimit = 3;
 
 /** A review round is one distinct set of reviewed inputs: each bound input's
  * path and normalized sha256. HEAD is left out (implementationRevision, and so
@@ -218,19 +218,21 @@ export async function startDispatch(options, nativeEvent) {
   requireValue(!lease || options.coordinatorSession === lease.sessionId,
     lease && `Queue ${queue.feature} is coordinated by session ${lease.sessionId}${lease.host ? ` on ${lease.host}` : ''}; pass --coordinator-session ${lease.sessionId} only when that session dispatched this task`);
   const coordinator = lease ? { sessionId: lease.sessionId, ...(lease.host ? { host: lease.host } : {}) } : null;
-  // A spec gets at most three reviews. A done spec keeps its earlier behavior, and
+  // A spec gets at most `review.rounds` reviews (3 by default). A done spec keeps its earlier behavior, and
   // a no-review waiver keeps its own refusal, so both are checked first.
-  let rounds;
+  // The coordinator's tree holds the current setting: a worker tree can be older than a change to it.
+  let rounds, reviewLimit;
   if (options.role === 'reviewer' && spec.status !== 'done') {
     const roots = [root];
     if (options.coordinatorRoot !== undefined && existsSync(options.coordinatorRoot)) {
       const coordinatorRoot = realpathSync(options.coordinatorRoot);
       if (coordinatorRoot !== root) roots.push(coordinatorRoot);
     }
+    reviewLimit = readConfig(roots.at(-1)).review.rounds;
     for (const each of roots) assertReviewAllowed({ root: each, queuePath });
     rounds = earlierReviews({ roots, queuePath, spec });
     if (rounds.size > reviewLimit || (rounds.size === reviewLimit && !rounds.has(reviewRoundKey(snapshot({ root, queuePath, specId: spec.id }))))) {
-      throw new ReviewLimitError(`Review limit reached: ${queue.feature} spec ${spec.id} (${specPath}) has had ${rounds.size} reviews of different reviewed inputs (${[...rounds.values()].flat().join(', ')}); the limit is ${reviewLimit}. Do not start another review. Record the open findings under "## Decision needed" in ${specPath}, leave the spec in-review, and continue with independent ready work.`);
+      throw new ReviewLimitError(`Review limit reached: ${queue.feature} spec ${spec.id} (${specPath}) has had ${rounds.size} reviews of different reviewed inputs (${[...rounds.values()].flat().join(', ')}); the limit is ${reviewLimit}. Do not start another review. When AGENTS.md says what to do after the last failed review, do that; a fix made then still needs a review, so only the user can raise review.rounds in joycraft.yaml or accept the findings. Otherwise record the open findings under "## Decision needed" in ${specPath}, leave the spec in-review, and continue with independent ready work.`);
     }
   }
   // Change scope is opt-in per spec: startup never writes it, and a reviewer
@@ -280,12 +282,19 @@ export async function startDispatch(options, nativeEvent) {
     scope = { diff: ['git', 'diff', lease.baseRevision].join(' '), changed, ...(siblings.length ? { siblings } : {}),
       ...(outside.length ? { outside, note: 'No spec of this queue declares these changed files: file each `outside` path as a `note` finding; it is not a refusal. Do not file `siblings`.' } : {}) };
   }
-  const next = options.role === 'implementer' ? commands.submit : commands.checkReport;
+  // The same holds queue-check reports: an open decision this spec cites stops its implementer until the user settles it.
+  const holds = options.role === 'implementer' ? decisionHolds({ root, queuePath }).filter(item => item.specId === spec.id).map(item => item.message) : [];
+  let next = options.role === 'implementer' ? commands.submit : commands.checkReport;
+  if (holds.length) {
+    let other = null;
+    try { other = nextCommand({ root, queuePath }); } catch { /* an unreadable lease leaves only the hold */ }
+    next = `Do not implement this spec yet: ask the user to settle the open decision once (do not add it to the brief again).${other && other.includes('dispatch-start.mjs') ? ` Meanwhile start independent work: ${other}` : ''}`;
+  }
   // The implementer reads its own entry here instead of opening the whole queue file.
   const queueEntry = options.role === 'implementer'
     ? { id: spec.id, file: spec.file, depends_on: spec.depends_on, verification: spec.verification } : undefined;
   return { schemaVersion: 1, packetPath: outPath, packet, hooks, coordinator, ...(queueEntry ? { queueEntry } : {}), ...review, ...(warnings.length ? { warnings } : {}), ...(trace ? { trace } : {}), ...(changes ? { testChanges: changes } : {}), ...(scope ? { scope } : {}), commands,
-    ready: !hookConfig.enabled || hooks.eligible === true, next };
+    ...(holds.length ? { holds } : {}), ready: (!hookConfig.enabled || hooks.eligible === true) && !holds.length, next };
 }
 
 export const workspaceFlags = coordinatorRoot => ['--coordinator', coordinatorRoot, '--parallel', 'true', '--access', 'mutating'];
@@ -422,7 +431,7 @@ export async function main(argv = process.argv.slice(2)) {
   return result;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (isMainModule(import.meta.url)) {
   main().catch(error => {
     // A missing parallel workspace prints the exact startup to run instead.
     const rerun = error.missingWorkspace

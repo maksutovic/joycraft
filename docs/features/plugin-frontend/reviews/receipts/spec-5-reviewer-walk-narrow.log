@@ -1,0 +1,65 @@
+press o-file ok
+wider than the pane question 0
+press answer ok
+press o-custom ok
+wider than the pane note 0
+press answer ok
+--- mute: after the last answer
+Saved. Send any message, and the agent goes on.
+
+alpha · question 1 of 2
+
+Which storage?
+
+We are here <img src=x onerror=alert(1)> a.
+
+It matters.
+
+One fileSuggested
+Simple
+A database
+Many rows
+Something else
+Say it in your own words in the note.
+
+Why the sugg
+press tab-map ok
+wider than the pane map 0
+press m-joycraft/context/storage.md ok
+wider than the pane page 0
+press tell ok
+--- mute: page
+Back to the map
+Storage
+
+joycraft/context/storage.md · 26 words
+
+Agents read this when: Changing storage
+
+To check
+Line 10: Links to joycraft/context/missing.md, which does not exist.
+Line 16: Links to joycraft/context/nowhere.md, which does not exist.
+Ask the
+press tab-councils ok
+press c-page-cup ok
+wider than the pane council 0
+muted sent []
+wider than the pane question light 0
+press o-file ok
+press answer ok
+press tab-councils ok
+press tab-questions ok
+--- alpha: second question settled elsewhere, tab pressed
+Nothing needs you
+
+When the agent has a question for you, it shows here.
+sent []
+page errors: {"entry":{"source":"security","level":"warning","text":"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.","timestamp":1797992534412.077,"url":"about:blank"}}
+{"entry":{"source":"security","level":"warning","text":"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.","timestamp":1797992534476.717,"url":"about:srcdoc"}}
+{"entry":{"source":"security","level":"warning","text":"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.","timestamp":1797992539768.527,"url":"about:blank"}}
+{"entry":{"source":"security","level":"warning","text":"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.","timestamp":1797992539832.189,"url":"about:srcdoc"}}
+{"entry":{"source":"security","level":"warning","text":"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.","timestamp":1797992545800.259,"url":"about:blank"}}
+{"entry":{"source":"security","level":"warning","text":"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.","timestamp":1797992545879.544,"url":"about:srcdoc"}}
+{"entry":{"source":"security","level":"warning","text":"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.","timestamp":1797992549792.072,"url":"about:blank"}}
+{"entry":{"source":"security","level":"warning","text":"An iframe which has both allow-scripts and allow-same-origin for its sandbox attribute can escape its sandboxing.","timestamp":1797992549877.12,"url":"about:srcdoc"}}
+joycraft-evidence: {"wallMs":21481,"load":[300.67626953125,335.9296875],"cores":14,"loaded":true,"argv":["/private/tmp/claude-501/s/513536523511/scratchpad/r5/run.sh","/Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop","/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1","s2.mjs"],"exitCode":0,"timedOut":false,"revision":"7b4c7c828b311004db284dffb4b133e1bd4e23d4","dirty":true}

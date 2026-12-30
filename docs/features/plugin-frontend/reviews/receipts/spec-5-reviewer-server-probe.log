@@ -1,0 +1,74 @@
+ask_decisions {"resourceUri":"ui://joycraft/panel"}
+open_panel {"resourceUri":"ui://joycraft/panel"}
+panel_state {"visibility":["app"]}
+panel_answer {"visibility":["app"]}
+panel_map {"visibility":["app"]}
+panel_page {"visibility":["app"]}
+no project {"text":"No project is chosen yet. Ask the agent: \"open the Joycraft panel for this project\".","briefs":[],"problem":"No project is chosen yet. Ask the agent: \"open the Joycraft panel for this project\"."}
+elsewhere {"text":"The panel shows 1 open question(s) of elsewhere/brief.md. End your turn now: the last answer starts the next one. Never answer for the person.\nIn a terminal there is no panel: ask these in chat instead.\n- Which cloud? (A database / One file / Something else)","briefs":["joycraft/features/alpha/brief.md:storage,shelf","joycraft/features/beta/brief.md:storage,color"],"first":"elsewhere/brief.md","root":"/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1"}
+beta {"text":"The panel shows 2 open question(s) of joycraft/features/beta/brief.md. End your turn now: the last answer starts the next one. Never answer for the person.\nIn a terminal there is no panel: ask these in chat instead.\n- Which storage? (A database / One file / Something else)\n- Which color? (A database / One file / Something else)","briefs":["joycraft/features/alpha/brief.md:storage,shelf","joycraft/features/beta/brief.md:storage,color"],"first":"joycraft/features/beta/brief.md","root":"/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1"}
+last {"text":"The Joycraft panel shows 4 open question(s) and 2 saved council(s): release-panel, page-cup.","briefs":["joycraft/features/alpha/brief.md:storage,shelf","joycraft/features/beta/brief.md:storage,color"],"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1"}
+ask {} {"text":"Give the brief as an absolute path.","err":true}
+ask {"brief":5} {"text":"Give the brief as an absolute path.","err":true}
+ask {"brief":"/nope/brief.md"} {"text":"The panel cannot show this brief: ENOENT: no such file or directory, lstat '/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1/nope'","err":true,"problem":"ENOENT: no such file or directory, lstat '/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1/nope'"}
+ask {"brief":"/joycraft/features/broken/brief.md"} {"text":"The panel cannot show this brief: Malformed decisions JSON","err":true,"problem":"Malformed decisions JSON"}
+ask {"brief":""} {"text":"The panel cannot show this brief: No Joycraft in this folder. Is the project in a folder below it? Open the panel with its path: in Claude, type /joycraft and the path. Or ask the agent to install Joycraft.","err":true,"problem":"No Joycraft in this folder. Is the project in a folder below it? Open the panel with its path: in Claude, type /joycraft and the path. Or ask the agent to install Joycraft."}
+ask {"brief":"/etc/hosts"} {"text":"The panel cannot show this brief: No Joycraft in this folder. Is the project in a folder below it? Open the panel with its path: in Claude, type /joycraft and the path. Or ask the agent to install Joycraft.","err":true,"problem":"No Joycraft in this folder. Is the project in a folder below it? Open the panel with its path: in Claude, type /joycraft and the path. Or ask the agent to install Joycraft."}
+ask {"brief":"/joycraft/features/alpha/"} {"text":"The panel cannot show this brief: Expected a plain project file: joycraft/features/alpha","err":true,"problem":"Expected a plain project file: joycraft/features/alpha"}
+page ../../../etc/hosts {"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1","problem":"Map view stopped: ../../../etc/hosts is not on the Context Map"}
+page /etc/hosts {"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1","problem":"Map view stopped: /etc/hosts is not on the Context Map"}
+page joycraft/features/alpha/brief.md {"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1","problem":"Map view stopped: joycraft/features/alpha/brief.md is not on the Context Map"}
+page .joycraft/runtime/map-view.mjs {"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1","problem":"Map view stopped: .joycraft/runtime/map-view.mjs is not on the Context Map"}
+page AGENTS.md {"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1","path":"AGENTS.md","text":"# App\n\n## Context Map\n\n| Page | When |\n|---|---|\n| `joycraft/
+page joycraft/context/gone.md {"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1","problem":"Map view stopped: joycraft/context/gone.md is not in this project"}
+page undefined {"text":"Map view stopped: undefined is not on the Context Map","root":"/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1","problem":"Map view stopped: undefined is not on the Context Map"}
+answer other file {"text":"No Joycraft in this folder. Is the project in a folder below it? Open the panel with its path: in Claude, type /joycraft and the path. Or ask the agent to install Joycraft.","problem":"No Joycraft in this folder. Is the project in a folder below it? Open the panel with its path: in Claude, type /joycraft and the path. Or ask the agent to install Joycraft."}
+unknown {"jsonrpc":"2.0","id":22,"error":{"code":-32602,"message":"Unknown tool zip"}}
+alive {"jsonrpc":"2.0","id":23,"result":{}}
+file:///Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop/server.mjs:113
+  if (message.method === undefined) { waiting.get(message.id)?.(message.result); waiting.delete(message.id); return; }
+              ^
+
+TypeError: Cannot read properties of null (reading 'method')
+    at Interface.<anonymous> (file:///Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop/server.mjs:113:15)
+    at Interface.emit (node:events:514:28)
+    at [_onLine] [as _onLine] (node:internal/readline/interface:474:12)
+    at [_normalWrite] [as _normalWrite] (node:internal/readline/interface:669:18)
+    at Socket.ondata (node:internal/readline/interface:268:23)
+    at Socket.emit (node:events:514:28)
+    at addChunk (node:internal/streams/readable:569:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)
+    at Readable.push (node:internal/streams/readable:400:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:194:23)
+
+Node.js v24.22.0
+SERVER EXIT 1
+after null "DEAD"
+error reply {"text":"No project is chosen yet. Ask the agent: \"open the Joycraft panel for this project\".","briefs":[],"problem":"No project is chosen yet. Ask the agent: \"open the Joycraft panel for this project\"."}
+SERVER EXIT null
+http root {"text":"No project is chosen yet. Ask the agent: \"open the Joycraft panel for this project\".","briefs":[],"problem":"No project is chosen yet. Ask the agent: \"open the Joycraft panel for this project\"."}
+SERVER EXIT null
+project root {"text":"The Joycraft panel shows 4 open question(s) and 2 saved council(s): release-panel, page-cup.","briefs":["joycraft/features/alpha/brief.md:storage,shelf","joycraft/features/beta/brief.md:storage,color"],"root":"/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1"}
+SERVER EXIT null
+node:internal/url:1600
+    throw new ERR_INVALID_FILE_URL_HOST(platform);
+          ^
+
+TypeError [ERR_INVALID_FILE_URL_HOST]: File URL host must be "localhost" or empty on darwin
+    at getPathFromURLPosix (node:internal/url:1600:11)
+    at fileURLToPath (node:internal/url:1648:63)
+    at file:///Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop/server.mjs:90:134
+    at Array.map (<anonymous>)
+    at file:///Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop/server.mjs:90:114
+    at Interface.<anonymous> (file:///Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop/server.mjs:113:64)
+    at Interface.emit (node:events:514:28)
+    at [_onLine] [as _onLine] (node:internal/readline/interface:474:12)
+    at [_normalWrite] [as _normalWrite] (node:internal/readline/interface:669:18)
+    at Socket.ondata (node:internal/readline/interface:268:23) {
+  code: 'ERR_INVALID_FILE_URL_HOST'
+}
+
+Node.js v24.22.0
+SERVER EXIT 1
+host uri "DEAD"
+joycraft-evidence: {"wallMs":18809,"load":[335.9296875,358.8115234375],"cores":14,"loaded":true,"argv":["bash","/private/tmp/claude-501/s/513536523511/scratchpad/r5/probe.sh"],"exitCode":0,"timedOut":false,"revision":"7b4c7c828b311004db284dffb4b133e1bd4e23d4","dirty":true}

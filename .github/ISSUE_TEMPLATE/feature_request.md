@@ -15,7 +15,7 @@ Describe what you'd like to happen.
 **Which part of Joycraft does this affect?**
 - [ ] Skills (slash commands)
 - [ ] Templates (specs, briefs, workflows)
-- [ ] CLI (`init`, `update`, `rollback`, `doctor`)
+- [ ] CLI (`init`, `update`, `doctor`)
 - [ ] CLAUDE.md / AGENTS.md generation
 - [ ] Documentation
 - [ ] Other

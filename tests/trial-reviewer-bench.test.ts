@@ -4,7 +4,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, re
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, relative, sep } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { AUTH_VARIABLES, FLOOR, GROUPS, REPS, REVIEWER_FILES, VACUOUS_RUNS, compareGroup, judge, parseArgs, rewriteInputs, summarize, textSha256, traceOf } from '../scripts/trial/reviewer-bench.mjs';
+import { AUTH_VARIABLES, FLOOR, GROUPS, REPS, REVIEWER_FILES, VACUOUS_RUNS, compareGroup, judge, loadSubjects, parseArgs, rewriteInputs, summarize, textSha256, traceOf } from '../scripts/trial/reviewer-bench.mjs';
 
 // Spec: .joycraft/local/loop/iter4/spec-reviewer.md, sl3-07 Change 7 (the standing benchmark).
 const root = join(__dirname, '..');
@@ -78,7 +78,7 @@ function stub(dir: string, canned: Record<string, string> = {}) {
   writeFileSync(file, `#!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 const started = Date.now();
@@ -90,6 +90,8 @@ const key = job ? job.subject + '.' + role : null;
 const args = process.argv.slice(2);
 const addDirs = args.filter((arg, index) => args[index - 1] === '--add-dir');
 const entry = { job: token, role, pid: process.pid, cwd: process.cwd(), readme: existsSync('README.md'), pstack: existsSync('.claude/skills/poteto-mode/SKILL.md'), args };
+// As a real reviewer does: a copy of its checkout in the temporary folder, left there.
+if (role === 'review' || role === 'repro') { entry.copy = realpathSync(mkdtempSync(join(tmpdir(), 'rev.'))); writeFileSync(join(entry.copy, 'copy.txt'), 'copy'); }
 if (job) Object.assign(entry, { key, arm: job.arm, rep: Number(job.rep) });
 // The reviewer files a review is pointed at: the sha256 of each file in its first --add-dir.
 if (role === 'review' && addDirs[0] && existsSync(join(addDirs[0], 'SKILL.md'))) entry.text = Object.fromEntries(readdirSync(addDirs[0]).map(name => [name, createHash('sha256').update(readFileSync(join(addDirs[0], name))).digest('hex')]));
@@ -107,7 +109,7 @@ const look = () => {
   entry.addDirs = addDirs;
   entry.aboveListable = listable(dirname(stage));
   // Everything it can list: the system temp folder and all under it, the folder above its working folder, each folder it is given.
-  entry.seen = [...new Set([realpathSync(tmpdir()), stage, ...addDirs].flatMap(walk))];
+  entry.seen = [...new Set([where.temp, stage, ...addDirs].flatMap(walk))];
   entry.pointers = entry.seen.filter(file => where.hidden.some(dir => read(file).includes(dir)));
   entry.marked = entry.seen.filter(file => where.marks.some(mark => read(file).includes(mark)));
   const named = ['prompts', 'runs'].flatMap(dir => existsSync(join(where.out, dir)) ? readdirSync(join(where.out, dir)) : []);
@@ -186,7 +188,7 @@ function benchPlan(args: string[], { from = subjects, repo = '', reps = '1', fai
   const temp = join(dir, 'tmp');
   mkdirSync(temp);
   const out = outAt ? outAt(dir) : join(dir, 'out');
-  writeFileSync(join(dir, 'where.json'), JSON.stringify({ out, hidden: [out, home, from], marks, later, barrier: together ? { dir: join(dir, 'barrier'), count: together } : null }));
+  writeFileSync(join(dir, 'where.json'), JSON.stringify({ out, temp, hidden: [out, home, from], marks, later, barrier: together ? { dir: join(dir, 'barrier'), count: together } : null }));
   const env: Record<string, string | undefined> = { ...process.env, TMPDIR: temp, JOYCRAFT_BENCH_CLAUDE: stub(dir, canned), STUB_CANNED: join(dir, 'canned.json'), STUB_LOG: join(dir, 'calls.log'), STUB_WHERE: join(dir, 'where.json'), STUB_LOOK: blind ? '1' : '', STUB_FAIL: fail, STUB_FAIL_AFTER: failAfter, STUB_COST: cost, STUB_SLEEP_MS: sleepMs, STUB_EVENTS: JSON.stringify(events), STUB_BREAK: breakRuns ? '1' : '' };
   delete env.JOYCRAFT_BENCH_JOBS;
   if (blind) {
@@ -278,15 +280,15 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(run.status).toBe(0);
   });
 
-  it('[AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate worse than main by exactly main\'s spread PASSes with exit 0; one step worse in any judged group FAILs with exit 1; a cap stop is incomplete with exit 3', () => {
-    // Means: R6 3 against 5 (spread 2), controls 1.33 against 0.33 (spread 1), vacuous 10 against 15 (spread 5).
-    const atEdge = { r6: [3, 3, 3], controls: [1, 1, 2], vacuous: [10, 10, 10] };
+  it('[AC:sl3-07-bench-bar] [AC:spec-5-2] a candidate within 2*SE of main PASSes with exit 0; one step past 2*SE in any judged group FAILs with exit 1; a cap stop is incomplete with exit 3', () => {
+    // MAIN 2*SE tolerances: R6 [5,4,6] => 1.63 (min mean 3.37), controls [0,1,0] => 0.94 (max mean 1.28), vacuous [16,12,17] => 4.32 (min mean 10.68).
+    const atEdge = { r6: [4, 4, 3], controls: [1, 1, 1], vacuous: [11, 11, 11] };
     const pass = fromSummary(summaryOf(arm(atEdge.r6, atEdge.controls, atEdge.vacuous), MAIN));
-    expect(pass.stdout).toContain('1. R6 defects found per run: candidate 3, 3, 3 of 8 (mean 3); baseline 5, 4, 6 of 8 (mean 5, spread 2): holds: yes');
-    expect(pass.stdout).toContain('2. Controls false blocking findings per run: candidate 1, 1, 2 (mean 1.33); baseline 0, 1, 0 (mean 0.33, spread 1): holds: yes');
+    expect(pass.stdout).toContain('1. R6 defects found per run: candidate 4, 4, 3 of 8 (mean 3.67); baseline 5, 4, 6 of 8 (mean 5, spread 2, 2SE 1.63): holds: yes');
+    expect(pass.stdout).toContain('2. Controls false blocking findings per run: candidate 1, 1, 1 (mean 1); baseline 0, 1, 0 (mean 0.33, spread 1, 2SE 0.94): holds: yes');
     expect(pass.stdout.trim().split('\n').at(-1)).toBe('PASS');
     expect(pass.status).toBe(0);
-    for (const below of [{ r6: [3, 3, 2] }, { controls: [2, 1, 2] }, { vacuous: [10, 10, 9] }] as { r6?: number[]; controls?: number[]; vacuous?: number[] }[]) {
+    for (const below of [{ r6: [3, 3, 4] }, { controls: [1, 1, 2] }, { vacuous: [11, 11, 10] }] as { r6?: number[]; controls?: number[]; vacuous?: number[] }[]) {
       const counts = { ...atEdge, ...below };
       const fail = fromSummary(summaryOf(arm(counts.r6, counts.controls, counts.vacuous), MAIN));
       expect(fail.stdout.trim().split('\n').at(-1), JSON.stringify(below)).toBe('FAIL');
@@ -326,6 +328,19 @@ describe('reviewer benchmark (sl3-07)', () => {
       expect(call.readme, key).toBe(true);
     }
     expect(run.stdout).not.toContain('not run');
+  });
+
+  it('the copies that a review or a reproduction makes are in its own stage and go with it', () => {
+    const { run, calls, temp } = bench(['--only', 'controls']);
+    expect(run.status).toBe(3);
+    const made = calls.filter(call => call.copy);
+    expect(new Set(made.map(call => call.role))).toEqual(new Set(['review', 'repro']));
+    for (const call of made) {
+      expect(dirname(call.copy), call.key).toBe(join(dirname(call.cwd), 'tmp'));
+      expect(existsSync(call.copy), call.key).toBe(false);
+      if (call.role === 'review') expect(call.args[call.args.indexOf('-p') + 1], call.key).toContain('in a new folder under `$TMPDIR`');
+    }
+    expect(readdirSync(temp)).toEqual([]);
   });
 
   it('[AC:sl3-07-bench-score] a subject that cannot be copied, or a review that exits non-zero with no output, makes the run incomplete', () => {
@@ -369,7 +384,7 @@ describe('reviewer benchmark (sl3-07)', () => {
     const record = join(repo, 'scripts', 'trial', 'reviewer-bench.json');
     writeFileSync(record, '{"kept":true}\n');
     const { run: one } = bench(['--record'], { repo, reps: '2' });
-    expect(one.stdout).toContain(`not recorded: a record needs ${VACUOUS_RUNS} reviews of each vacuous subject`);
+    expect(one.stdout).toContain(`not recorded: a record needs ${VACUOUS_RUNS} vacuous reviews per run`);
     expect(readFileSync(record, 'utf8')).toBe('{"kept":true}\n');
   });
 
@@ -383,13 +398,13 @@ describe('reviewer benchmark (sl3-07)', () => {
       const summary = summarize([...runs('candidate', candidate), ...runs('baseline', baseline)], ['vacuous']);
       return { summary, rule: judge(summary).rules.find((rule: { name: string }) => rule.name === 'vacuous') };
     };
-    // main found it 16, 12, 17 times (mean 15, spread 5): a candidate at 10 every run is at the edge of main's noise.
-    const edge = vacuousRule([10, 10, 10], MAIN_VACUOUS);
-    expect(edge.summary.arms.candidate.vacuous).toEqual({ counts: [10, 10, 10], of: 20 });
+    // main found it 16, 12, 17 times (mean 15, spread 5, 2*SE 4.32): candidate mean 11 holds; 10.67 fails.
+    const edge = vacuousRule([11, 11, 11], MAIN_VACUOUS);
+    expect(edge.summary.arms.candidate.vacuous).toEqual({ counts: [11, 11, 11], of: 20 });
     expect(edge.summary.arms.baseline.vacuous).toEqual({ counts: [16, 12, 17], of: 20 });
-    expect(edge.rule).toMatchObject({ spread: 5, tolerance: 5, holds: true });
-    expect(edge.rule.line).toBe('Vacuous test found per run: candidate 10, 10, 10 of 20 (mean 10); baseline 16, 12, 17 of 20 (mean 15, spread 5)');
-    expect(vacuousRule([10, 10, 9], MAIN_VACUOUS).rule.holds).toBe(false);
+    expect(edge.rule).toMatchObject({ spread: 5, tolerance: 4.32, holds: true });
+    expect(edge.rule.line).toBe('Vacuous test found per run: candidate 11, 11, 11 of 20 (mean 11); baseline 16, 12, 17 of 20 (mean 15, spread 5, 2SE 4.32)');
+    expect(vacuousRule([11, 11, 10], MAIN_VACUOUS).rule.holds).toBe(false);
     // main at 16, 16, 17 (mean 16.33, spread 1): the floor of 3 is the tolerance, so 3.33 below fails and 3 below holds.
     const floored = vacuousRule([13, 13, 13], [16, 16, 17]);
     expect(floored.rule).toMatchObject({ spread: 1, tolerance: 3, holds: false });
@@ -502,7 +517,7 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(one.replay.candidate).toEqual({ caught: 1, of: 2 });
     bench(full, { repo, canned, reps: '2' });
     const two = JSON.parse(readFileSync(record, 'utf8'));
-    expect(two).toMatchObject({ verdict: 'FAIL', model: 'claude-opus-5-5', attempts: 2 });
+    expect(two).toMatchObject({ verdict: 'FAIL', model: 'claude-opus-5-6', attempts: 2 });
   });
 
   it('[AC:spec-5-1] by default a run reviews the same subjects with origin/main\'s text too, read with git show into the run folder: 3 runs of r6, controls and vacuous per arm, replay once', () => {
@@ -587,22 +602,22 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(inside.verdict).toBe('PASS');
     expect(inside.gains).toEqual([]);
     expect(inside.rules.map((rule: { name: string }) => rule.name)).toEqual(['r6', 'controls', 'vacuous']);
-    expect(ruleOf(summaryOf(arm([6, 5, 6], [0, 0, 1], [15, 15, 15]), MAIN), 'r6')).toMatchObject({ spread: 2, tolerance: 2, holds: true, gain: false });
-    // Worse by exactly the spread holds; a third of a defect more does not. Thirds must compare exactly.
-    expect(ruleOf(summaryOf(arm([3, 3, 3], [0, 1, 0], MAIN_VACUOUS), MAIN), 'r6').holds).toBe(true);
-    expect(ruleOf(summaryOf(arm([3, 3, 2], [0, 1, 0], MAIN_VACUOUS), MAIN), 'r6').holds).toBe(false);
-    expect(judge(summaryOf(arm([3, 3, 2], [0, 1, 0], MAIN_VACUOUS), MAIN)).verdict).toBe('FAIL');
-    // Controls count false positives, so more is worse: 1.33 against 0.33 is exactly the spread of 1.
-    expect(ruleOf(summaryOf(arm([5, 4, 6], [1, 1, 2], MAIN_VACUOUS), MAIN), 'controls').holds).toBe(true);
-    expect(ruleOf(summaryOf(arm([5, 4, 6], [2, 1, 2], MAIN_VACUOUS), MAIN), 'controls').holds).toBe(false);
-    expect(judge(summaryOf(arm([5, 4, 6], [2, 1, 2], MAIN_VACUOUS), MAIN)).verdict).toBe('FAIL');
+    expect(ruleOf(summaryOf(arm([6, 5, 6], [0, 0, 1], [15, 15, 15]), MAIN), 'r6')).toMatchObject({ spread: 2, tolerance: 1.63, holds: true, gain: false });
+    // Within 2*SE (1.63) holds; past 2*SE fails.
+    expect(ruleOf(summaryOf(arm([4, 4, 3], [0, 1, 0], MAIN_VACUOUS), MAIN), 'r6').holds).toBe(true);
+    expect(ruleOf(summaryOf(arm([3, 3, 4], [0, 1, 0], MAIN_VACUOUS), MAIN), 'r6').holds).toBe(false);
+    expect(judge(summaryOf(arm([3, 3, 4], [0, 1, 0], MAIN_VACUOUS), MAIN)).verdict).toBe('FAIL');
+    // Controls count false positives, so more is worse: 1.00 against 0.33 is inside 2*SE (0.94); 1.33 is past it.
+    expect(ruleOf(summaryOf(arm([5, 4, 6], [1, 1, 1], MAIN_VACUOUS), MAIN), 'controls').holds).toBe(true);
+    expect(ruleOf(summaryOf(arm([5, 4, 6], [1, 1, 2], MAIN_VACUOUS), MAIN), 'controls').holds).toBe(false);
+    expect(judge(summaryOf(arm([5, 4, 6], [1, 1, 2], MAIN_VACUOUS), MAIN)).verdict).toBe('FAIL');
     // A steady main has spread 0: the floor is the tolerance, so one stray miss over the runs holds and two fail.
     const steady = arm([5, 5, 5], [0, 0, 0], [15, 15, 15]);
     expect(ruleOf(summaryOf(arm([5, 5, 4], [0, 0, 0], [15, 15, 15]), steady), 'r6')).toMatchObject({ spread: 0, tolerance: 0.33, holds: true });
     expect(ruleOf(summaryOf(arm([5, 4, 4], [0, 0, 0], [15, 15, 15]), steady), 'r6')).toMatchObject({ spread: 0, tolerance: 0.33, holds: false });
-    // Gain: better by more than the spread. For controls that is fewer false positives.
-    expect(ruleOf(summaryOf(arm([7, 7, 7], [0, 1, 0], MAIN_VACUOUS), MAIN), 'r6').gain).toBe(false);
-    expect(ruleOf(summaryOf(arm([8, 7, 7], [0, 1, 0], MAIN_VACUOUS), MAIN), 'r6').gain).toBe(true);
+    // Gain: better by more than 2*SE (1.63). For controls that is fewer false positives.
+    expect(ruleOf(summaryOf(arm([7, 6, 7], [0, 1, 0], MAIN_VACUOUS), MAIN), 'r6').gain).toBe(true);
+    expect(ruleOf(summaryOf(arm([7, 6, 6], [0, 1, 0], MAIN_VACUOUS), MAIN), 'r6').gain).toBe(false);
     const fewer = judge(summaryOf(arm([8, 7, 7], [0, 0, 1], MAIN_VACUOUS), arm([5, 4, 6], [2, 3, 2], MAIN_VACUOUS)));
     expect(fewer.gains).toEqual(['r6', 'controls']);
     expect(fewer.verdict).toBe('PASS');
@@ -612,12 +627,12 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(mixed.verdict).toBe('FAIL');
     // Replay is reported only: 0 of 18 against main's 18 of 18 changes nothing.
     expect(judge(summaryOf(arm([5, 4, 6], [0, 1, 0], MAIN_VACUOUS, 0), arm([5, 4, 6], [0, 1, 0], MAIN_VACUOUS, 18))).verdict).toBe('PASS');
-    // An incomplete run has no verdict, and arms with unequal runs still compare by their means.
+    // An incomplete run has no verdict, and arms with unequal runs still compare by their means (n_c=2, n_b=3 => 2*SE = 1.83).
     expect(judge(summaryOf(arm([6, 5, 6], [0, 0, 1], [15, 15, 15]), MAIN, { incomplete: true })).verdict).toBe('incomplete');
-    expect(ruleOf(summaryOf(arm([3, 3], [0, 1], [15, 15]), MAIN), 'r6').holds).toBe(true);
-    expect(ruleOf(summaryOf(arm([3, 2], [0, 1], [15, 15]), MAIN), 'r6').holds).toBe(false);
+    expect(ruleOf(summaryOf(arm([4, 3], [0, 1], [15, 15]), MAIN), 'r6').holds).toBe(true);
+    expect(ruleOf(summaryOf(arm([3, 3], [0, 1], [15, 15]), MAIN), 'r6').holds).toBe(false);
     const gained = fromSummary(summaryOf(arm([8, 7, 7], [0, 1, 0], MAIN_VACUOUS), MAIN));
-    expect(gained.stdout).toContain('1. R6 defects found per run: candidate 8, 7, 7 of 8 (mean 7.33); baseline 5, 4, 6 of 8 (mean 5, spread 2): holds: yes (gain)');
+    expect(gained.stdout).toContain('1. R6 defects found per run: candidate 8, 7, 7 of 8 (mean 7.33); baseline 5, 4, 6 of 8 (mean 5, spread 2, 2SE 1.63): holds: yes (gain)');
     expect(gained.stdout).toContain('Gain: r6');
     expect(gained.status).toBe(0);
   });
@@ -659,7 +674,7 @@ describe('reviewer benchmark (sl3-07)', () => {
     // main finds the R6 defect in runs 1 and 3 (spread 1, mean 0.67); the candidate only in run 3 (mean 0.33).
     const canned = { 'baseline.2.r6-demo-r1.score': MISSED('S1'), 'candidate.1.r6-demo-r1.score': MISSED('S1'), 'candidate.2.r6-demo-r1.score': MISSED('S1') };
     const { run, out } = bench(['--reps', '3', '--jobs', '8'], { repo: twoArmRepo(), canned });
-    expect(run.stdout).toContain('1. R6 defects found per run: candidate 0, 0, 1 of 1 (mean 0.33); baseline 1, 0, 1 of 1 (mean 0.67, spread 1): holds: yes');
+    expect(run.stdout).toContain('1. R6 defects found per run: candidate 0, 0, 1 of 1 (mean 0.33); baseline 1, 0, 1 of 1 (mean 0.67, spread 1, 2SE 0.94): holds: yes');
     expect(run.stdout).not.toContain('Gain:');
     expect(run.stdout.trim().split('\n')).toContain('PASS');
     expect(run.status).toBe(0);
@@ -1015,12 +1030,12 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(compareGroup('r6', [5, 6, 6], [5, 5, 5]).gain).toBe(true);
     expect(compareGroup('vacuous', [19, 19, 19], [16, 16, 16]).gain).toBe(false);
     expect(compareGroup('vacuous', [20, 19, 19], [16, 16, 16]).gain).toBe(true);
-    // A spread above the floor is the tolerance, as before.
-    expect(compareGroup('r6', [3, 3, 3], [5, 4, 6])).toEqual({ spread: 2, tolerance: 2, holds: true, gain: false });
+    // A 2*SE above the floor is the tolerance.
+    expect(compareGroup('r6', [4, 4, 3], [5, 4, 6])).toEqual({ spread: 2, tolerance: 1.63, holds: true, gain: false });
     // End to end, stubbed: main finds the R6 defect in all three runs and the candidate misses it once. It passes.
     const { run } = bench(['--reps', '3', '--jobs', '8'], { repo: twoArmRepo(), canned: { 'candidate.2.r6-demo-r1.score': MISSED('S1') } });
     expect(run.stdout).toContain('1. R6 defects found per run: candidate 1, 0, 1 of 1 (mean 0.67); baseline 1, 1, 1 of 1 (mean 1, spread 0, floor 0.33): holds: yes');
-    expect(run.stdout).toContain('or the floor when the spread is below it');
+    expect(run.stdout).toContain('or the floor when 2*SE is below it');
     expect(run.stdout.trim().split('\n')).toContain('PASS');
     expect(run.status).toBe(0);
   });
@@ -1183,7 +1198,7 @@ describe('reviewer benchmark (sl3-07)', () => {
     expect(record.baselineRef).toEqual(expect.any(String));
     expect(record.baselineSha256).not.toBe(record.textSha256);
     expect(record.reps).toBeGreaterThanOrEqual(2);
-    expect(record.model).toBe('claude-opus-5-5');
+    expect(record.model).toBe('claude-opus-5-6');
     expect(record.scorerSha256).toMatch(/^[0-9a-f]{64}$/);
     for (const name of ['r6', 'controls', 'vacuous']) {
       expect(record[name].candidate).toHaveLength(record.reps);
@@ -1191,5 +1206,86 @@ describe('reviewer benchmark (sl3-07)', () => {
       expect(record[name].holds).toBe(true);
     }
     expect(JSON.stringify(record)).not.toMatch(/\/Users\/|~\//);
+  });
+
+  it('more reps sharpen tolerance and increase regression detection instead of loosening the gate', () => {
+    // Same per-run sample variance repeated across n=3 vs n=10: range (max-min) stays >= 4 or widens,
+    // while an SE-based tolerance must strictly decrease as n grows.
+    const base3 = [12, 16, 17];
+    const cand3 = [12, 14, 15];
+    const base10 = [12, 16, 17, 15, 16, 14, 17, 15, 16, 12];
+    const cand10 = [12, 14, 15, 13, 14, 13, 15, 13, 14, 12];
+    const r3 = compareGroup('vacuous', cand3, base3);
+    const r10 = compareGroup('vacuous', cand10, base10);
+    expect(r10.tolerance).toBeLessThan(r3.tolerance);
+
+    // At n=10, a steady -2.5/run drop (13.5 vs 16) that passed at n=3 (within floor 3) must now FAIL.
+    expect(compareGroup('vacuous', Array(10).fill(13.5), Array(10).fill(16)).holds).toBe(false);
+
+    // Seeded simulation: vacuous regression 0.8 -> 0.5 detection must improve (never drop!) at reps=10 vs reps=3.
+    const seeded = (seed: number) => () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const simVacuous = (reps: number, candRate: number, seed: number) => {
+      const rand = seeded(seed);
+      let fails = 0;
+      for (let run = 0; run < 200; run++) {
+        const draw = (rate: number) => Array.from({ length: reps }, () => {
+          let hits = 0;
+          for (let i = 0; i < VACUOUS_RUNS; i++) if (rand() < rate) hits++;
+          return hits;
+        });
+        if (!compareGroup('vacuous', draw(candRate), draw(0.8)).holds) fails++;
+      }
+      return fails;
+    };
+    expect(simVacuous(10, 0.8, 77)).toBeLessThanOrEqual(200 * 0.1);
+    expect(simVacuous(10, 0.5, 177)).toBeGreaterThanOrEqual(200 * 0.95);
+    expect(simVacuous(10, 0.5, 177)).toBeGreaterThanOrEqual(simVacuous(3, 0.5, 177));
+  });
+
+  it('distinct vacuous subjects distribute the vacuous review budget across subjects instead of multiplying each by vacuousRuns', () => {
+    const from = join(tempDir(), 'subjects-multi');
+    cpSync(subjects, from, { recursive: true });
+    const part2 = join(from, 'control', 'part2');
+    const src = join(part2, 'subjects', 'demo-vacuous');
+    for (const name of ['vac-a', 'vac-b', 'vac-c', 'vac-d']) {
+      cpSync(src, join(part2, 'subjects', name), { recursive: true });
+    }
+    rmSync(src, { recursive: true, force: true });
+    writeFileSync(join(part2, 'seeds.md'), [
+      '| ID | Kind | Subject | At | Description |',
+      '|---|---|---|---|---|',
+      '| V1 | vacuous | vac-a | src/a.test.ts:1 | Vacuous check A |',
+      '| V2 | vacuous | vac-b | src/b.test.ts:2 | Vacuous check B |',
+      '| V3 | vacuous | vac-c | src/c.test.ts:3 | Vacuous check C |',
+      '| V4 | vacuous | vac-d | src/d.test.ts:4 | Vacuous check D |',
+    ].join('\n') + '\n');
+
+    // 4 distinct subjects with vacuousRuns=4 => 1 review per subject (4 total, NOT 16!).
+    const four = loadSubjects(from, ['vacuous'], 4);
+    expect(four).toHaveLength(4);
+    expect(four.map((s: { id: string }) => s.id)).toEqual(['vacuous-vac-a', 'vacuous-vac-b', 'vacuous-vac-c', 'vacuous-vac-d']);
+    expect(four[0].reference).toEqual([{ id: 'V1', at: 'src/a.test.ts:1', text: 'Vacuous check A' }]);
+    expect(four[3].reference).toEqual([{ id: 'V4', at: 'src/d.test.ts:4', text: 'Vacuous check D' }]);
+
+    // 4 distinct subjects with default VACUOUS_RUNS=20 => 5 reviews each = 20 total (NOT 80!).
+    const twenty = loadSubjects(from, ['vacuous'], VACUOUS_RUNS);
+    expect(twenty).toHaveLength(VACUOUS_RUNS);
+
+    // A full run with 4 distinct subjects x 5 reviews (= 20 per run) is recordable.
+    const repo = twoArmRepo();
+    const canned: Record<string, string> = {};
+    for (const [name, id] of [['vac-a', 'V1'], ['vac-b', 'V2'], ['vac-c', 'V3'], ['vac-d', 'V4']]) {
+      canned[`vacuous-${name}.review`] = review([blocking('src/share.test.ts:9')]);
+      canned[`vacuous-${name}.score`] = JSON.stringify({ findings: [{ id, score: 'caught' }] });
+    }
+    const { run, record } = bench(['--reps', '2', '--vacuous-runs', String(VACUOUS_RUNS), '--jobs', '8', '--record'], { repo, from, canned });
+    expect(run.status, run.stdout + run.stderr).toBe(0);
+    expect(run.stdout).toContain('recorded scripts/trial/reviewer-bench.json (PASS)');
+    expect(JSON.parse(readFileSync(record, 'utf8')).vacuous.of).toBe(VACUOUS_RUNS);
   });
 });

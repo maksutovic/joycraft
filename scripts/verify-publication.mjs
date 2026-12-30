@@ -5,6 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
+import { distTag, releaseVersion } from './release-preparation.mjs';
 import { verifyExactVersionMetadata } from './release-verification.mjs';
 
 const execFileAsync = promisify(execFile);
@@ -13,17 +14,20 @@ const execFileAsync = promisify(execFile);
 export async function readPublishedMetadata({ packageName, version, timeoutMs }) {
   const processTimeout = Math.min(timeoutMs, 30_000);
   const result = await execFileAsync('npm', [
-    'view', `${packageName}@${version}`, 'name', 'version', 'dist.integrity', 'dist-tags.latest',
+    'view', `${packageName}@${version}`, 'name', 'version', 'dist.integrity', `dist-tags.${distTag(version)}`,
     '--json', '--prefer-online', '--fetch-retries=0', `--fetch-timeout=${processTimeout}`,
   ], { encoding: 'utf8', timeout: processTimeout, killSignal: 'SIGKILL', maxBuffer: 1024 * 1024 });
   return JSON.parse(result.stdout);
 }
 
 function newerVersion(actual, expected) {
-  if (typeof actual !== 'string' || !/^\d+\.\d+\.\d+$/.test(actual)) return false;
-  const left = actual.split('.').map(BigInt);
-  const right = expected.split('.').map(BigInt);
-  for (let index = 0; index < 3; index++) {
+  if (!releaseVersion(actual)) return false;
+  // One tag holds one kind of version, so both have the same number of parts: 1.2.3, or 1.2.3 and the beta's number.
+  const parts = version => version.replace('-beta.', '.').split('.').map(BigInt);
+  const left = parts(actual);
+  const right = parts(expected);
+  if (left.length !== right.length) return false;
+  for (let index = 0; index < left.length; index++) {
     if (left[index] !== right[index]) return left[index] > right[index];
   }
   return false;
@@ -54,9 +58,10 @@ export async function verifyPublishedRelease({
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs <= 0) throw new Error('Publication timeout must be a positive integer');
   if (!Number.isSafeInteger(pollIntervalMs) || pollIntervalMs <= 0) throw new Error('Publication polling interval must be a positive integer');
   if (!Number.isSafeInteger(maxPollIntervalMs) || maxPollIntervalMs < pollIntervalMs) throw new Error('Maximum polling interval must be an integer no smaller than the first interval');
-  if (!packageName || typeof version !== 'string' || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(version)) {
-    throw new Error('Publication requires a package name and stable version');
+  if (!packageName || !releaseVersion(version)) {
+    throw new Error('Publication requires a package name and stable or beta version');
   }
+  const tag = distTag(version);
   const identity = { packageName, version, integrity };
   const expectedCheck = verifyExactVersionMetadata({ ...identity, metadata: { name: packageName, version, dist: { integrity } } });
   if (!expectedCheck.ok) throw new Error(`Invalid retained publication identity: ${expectedCheck.errors.join(', ')}`);
@@ -65,7 +70,7 @@ export async function verifyPublishedRelease({
   const deadline = started + timeoutMs;
   let interval = pollIntervalMs;
   let attempts = 0;
-  let observed = 'observed latest=missing, integrity=missing';
+  let observed = `observed ${tag}=missing, integrity=missing`;
   while (now() < deadline) {
     attempts++;
     let metadata;
@@ -75,24 +80,24 @@ export async function verifyPublishedRelease({
     } catch (error) {
       readError = String(error.message ?? error).replace(/\s+/g, ' ').slice(0, 500);
     }
-    const latest = metadata?.['dist-tags.latest'];
+    const latest = metadata?.[`dist-tags.${tag}`];
     const actualIntegrity = metadata?.['dist.integrity'];
-    observed = `observed latest=${latest ?? 'missing'}, integrity=${actualIntegrity === integrity ? 'matches' : actualIntegrity ? 'mismatch' : 'missing'}`;
+    observed = `observed ${tag}=${latest ?? 'missing'}, integrity=${actualIntegrity === integrity ? 'matches' : actualIntegrity ? 'mismatch' : 'missing'}`;
     if (readError) observed += `, registry read failed: ${readError}`;
-    log(`Publication check ${attempts} at ${seconds(now() - started)}: expected latest=${version}; ${observed}`);
+    log(`Publication check ${attempts} at ${seconds(now() - started)}: expected ${tag}=${version}; ${observed}`);
 
     for (const [field, expected] of [['name', packageName], ['version', version], ['dist.integrity', integrity]]) {
       if (metadata?.[field] != null && metadata[field] !== expected) {
         throw new Error(`Published ${field} mismatch: expected ${expected}, observed ${metadata[field]}`);
       }
     }
-    if (latest != null && (typeof latest !== 'string' || !/^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(latest))) {
-      throw new Error(`Registry latest ${String(latest)} is not a stable version; inspect the registry before retrying`);
+    if (latest != null && (!releaseVersion(latest) || distTag(latest) !== tag)) {
+      throw new Error(`Registry ${tag} ${String(latest)} is not a ${tag === 'latest' ? 'stable' : 'beta'} version; inspect the registry before retrying`);
     }
-    if (newerVersion(latest, version)) throw new Error(`Registry latest ${latest} is newer than ${version}; no tag was changed`);
+    if (newerVersion(latest, version)) throw new Error(`Registry ${tag} ${latest} is newer than ${version}; no tag was changed`);
     const verified = verifyExactVersionMetadata({ ...identity, metadata: { name: metadata?.name, version: metadata?.version, dist: { integrity: actualIntegrity } } });
     if (now() < deadline && latest === version && verified.ok) {
-      log(`Publication verified after ${seconds(now() - started)}: ${packageName}@${version} with the retained integrity is latest.`);
+      log(`Publication verified after ${seconds(now() - started)}: ${packageName}@${version} with the retained integrity is ${tag}.`);
       return { version, attempts };
     }
     const remaining = deadline - now();
@@ -100,11 +105,11 @@ export async function verifyPublishedRelease({
     interval = Math.min(maxPollIntervalMs, Math.ceil(interval * 1.5));
   }
   throw new Error([
-    `Publication verification deadline expired after ${seconds(timeoutMs)} and ${attempts} checks: expected latest=${version}; ${observed}.`,
+    `Publication verification deadline expired after ${seconds(timeoutMs)} and ${attempts} checks: expected ${tag}=${version}; ${observed}.`,
     `The publish itself succeeded: this check runs only after npm accepted the retained tarball or the registry already held its integrity.`,
-    `The registry has not shown ${packageName}@${version} with that integrity as latest yet, so the GitHub release was not created.`,
+    `The registry has not shown ${packageName}@${version} with that integrity as ${tag} yet, so the GitHub release was not created.`,
     `Re-running the failed publish job is safe: it reuses the retained tarball, skips npm publish when the registry integrity matches, and npm never overwrites a version.`,
-    `Before re-running, check: npm view ${packageName}@${version} version dist.integrity dist-tags.latest --prefer-online`,
+    `Before re-running, check: npm view ${packageName}@${version} version dist.integrity dist-tags.${tag} --prefer-online`,
   ].join(' '));
 }
 

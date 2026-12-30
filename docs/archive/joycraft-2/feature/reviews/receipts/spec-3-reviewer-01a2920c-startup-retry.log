@@ -1,0 +1,39 @@
+{ role: 'implementer', selected: false, exit: 0, proofs: undefined }
+{ role: 'reviewer', selected: false, exit: 0, proofs: undefined }
+{
+  role: 'implementer',
+  selected: true,
+  exit: 0,
+  proofs: [
+    'node .joycraft/runtime/proof.mjs run --queue docs/features/grow/specs/.joycraft-spec-queue.json --spec 1 --criterion growth --receipt docs/features/grow/receipts/spec-1-implementer-proof-0-20261220T060600619Z-19488-1'
+  ]
+}
+run startup command exit 0
+{"observations":[{"command":{"argv":["node",".joycraft/runtime/proof.mjs","lean","--queue","docs/features/grow/specs/.joycraft-spec-queue.json","--spec","1","--criterion","growth","--receipt","docs/features/grow/receipts/spec-1-implementer-proof-0-20261220T060600619Z-19488-1"],"exitCode":0},"receipts":[{"path":"docs/features/grow/receipts/spec-1-implementer-proof-0-20261220T060600619Z-19488-1-lean.log","sha256":"3d237a54d5ba42c416c59971f8673453b20b06e87d1f6504f4855a4693a67ed5"}],"result":"PASS","kind":"structural","method":"command","actual":"Lean checked increases: ∀ n : Nat, n < grow n"},{"command":{"argv":["node","grow.test.mjs"],"exitCode":0},"receipts":[{"path":"docs/features/grow/receipts/spec-1-implementer-proof-0-20261220T060600619Z-19488-1-bridge.log","sha256":"28cc4b768e839c4b777e67dbf4b0c682ae2175efd43316ee4d4d85b634f483cf"}],"result":"PASS","kind":"runtime","method":"test","executions":3,"actual":"grow.mjs bridge reported 3 successful calls for growth"}]}
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS increases: ∀ n : Nat, n < grow n
+Bridge feedback joycraft-count: {"id":"growth","executions":3}
+implementer captures in reviewer report exit 2
+Dispatch stopped: growth needs both current proof.mjs captures from one review attempt under docs/features/grow/reviews/receipts.
+{
+  role: 'reviewer',
+  selected: true,
+  exit: 0,
+  proofs: [
+    'node .joycraft/runtime/proof.mjs run --queue docs/features/grow/specs/.joycraft-spec-queue.json --spec 1 --criterion growth --receipt docs/features/grow/reviews/receipts/spec-1-reviewer-proof-0-20261220T060602085Z-21168-1'
+  ]
+}
+run startup command exit 0
+{"observations":[{"command":{"argv":["node",".joycraft/runtime/proof.mjs","lean","--queue","docs/features/grow/specs/.joycraft-spec-queue.json","--spec","1","--criterion","growth","--receipt","docs/features/grow/reviews/receipts/spec-1-reviewer-proof-0-20261220T060602085Z-21168-1"],"exitCode":0},"receipts":[{"path":"docs/features/grow/reviews/receipts/spec-1-reviewer-proof-0-20261220T060602085Z-21168-1-lean.log","sha256":"bf37e179c2cdd86a9cc7f62766708dc09b1f501fcae2185780de38304ab607d3"}],"result":"PASS","kind":"structural","method":"command","actual":"Lean checked increases: ∀ n : Nat, n < grow n"},{"command":{"argv":["node","grow.test.mjs"],"exitCode":0},"receipts":[{"path":"docs/features/grow/reviews/receipts/spec-1-reviewer-proof-0-20261220T060602085Z-21168-1-bridge.log","sha256":"16e57c876ddec28029669368235d15402df9bc31c19921d81bb9b02e8e1aa43f"}],"result":"PASS","kind":"runtime","method":"test","executions":3,"actual":"grow.mjs bridge reported 3 successful calls for growth"}]}
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS increases: ∀ n : Nat, n < grow n
+Bridge feedback joycraft-count: {"id":"growth","executions":3}
+reviewer captures in reviewer report exit 0
+{
+  "ok": true,
+  "acceptedReport": {
+    "path": "docs/features/grow/specs/review-1.report.json",
+    "sha256": "3f752c8efd978881a2433c81d2aabe943d012f834e9cf11d62e5b85e6c9b8792"
+  }
+}
+joycraft-evidence: {"wallMs":3845,"load":[222.62744140625,206.6416015625],"cores":14,"loaded":true,"argv":["node",".joycraft/local/verify-proof-01a2920c/check.mjs","startup"],"exitCode":0,"timedOut":false,"revision":"40fbe6ba72c226807a4afd2c911f15387f88b9ab","dirty":true}

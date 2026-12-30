@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "238b258f9dfbaef51ba17394901e6334508a05f8",
+    "queuePath": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+    "specId": 2,
+    "specPath": "docs/features/plugin-frontend/specs/02-saved-councils.md",
+    "criteria": [
+      {
+        "id": "saved-council",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/02-saved-councils.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": "docs/features/plugin-frontend/brief.md",
+        "kind": "requirement",
+        "sha256": "c0f632bd1b4db08986012b113f859708d6e52f1e7adf5302bebcec7763e4f274",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "2c623f041e77b278bb4da37247716ad20ebf74a1710df0cf1fc47a5a22c72371",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/02-saved-councils.md",
+        "kind": "requirement",
+        "sha256": "66a9c44402606237e8559f0fce99d3c2ffd65154e55d3151e6360a851abcafd3",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "payload/.joycraft/references/council.md",
+        "kind": "code",
+        "sha256": "097a0461e4f8a8cfcc8d8294dde5e639c92520903972d6bb7e5c245142bd0beb",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/council-config.mjs",
+        "kind": "code",
+        "sha256": "5eb8ed9f6e7e398cf31964c71fd970da39dc8b5a712535cdd394c99d51983a65",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/runtime/council.mjs",
+        "kind": "code",
+        "sha256": "12ce55f9f066dc63139a8063dc2c6c254da8564b9c48d0ed03c985edc8679251",
+        "normalization": "none"
+      },
+      {
+        "path": "payload/.joycraft/templates/joycraft.yaml",
+        "kind": "code",
+        "sha256": "1e41c823440c9ea5707a9b91f07816e8f2383eb97c7a32af84157d0cd5c0dfca",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/runtime-council.test.ts",
+        "kind": "check",
+        "sha256": "4fe024e38bab6d240f5ae199ab70cc976d5772e2355c9cc0a56935396a894b52",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          2
+        ]
+      },
+      "governing": []
+    },
+    "identity": "013a20b56cc2169ad007390a3260344f9ce2f0b01630149ff95261b8d83fe004"
+  },
+  "implementerSessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "agentId": "main"
+  },
+  "reviewer": {
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "actor": {
+      "host": "claude",
+      "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+      "agentId": "review-spec-2"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "FAIL",
+  "flows": [
+    {
+      "id": "saved-council",
+      "subjectIdentity": "013a20b56cc2169ad007390a3260344f9ce2f0b01630149ff95261b8d83fe004",
+      "criteria": [
+        "saved-council"
+      ],
+      "representativeInput": "Projects with and without council.saved, prepared with --members, --diff alone, a question alone, and a diff that holds only .env; fake CLIs on PATH.",
+      "expected": "Both round 1 findings closed, saved members still resolve first, true messages, and no change without a saved council.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "74 passed, 1 skipped (needs JOYCRAFT_REQUIRE_SANDBOX).",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-2-reviewer-focused-20261223T014909623Z-55929-1.log",
+              "sha256": "bc9ed6f3de4083157f1ea3d151f66193be425e151e56adc818ff18a4dbb3047d"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/runtime-council.test.ts"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "FAIL",
+          "actual": "The script exits 0. Both round 1 cases now prepare. With only .env changed, --diff HEAD says that no committed or tracked file changed.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-2-reviewer-probe-2.log",
+              "sha256": "dbdf2c145f44cee4ebd810610177dbb49e14fb8f41d6803ba1f3ba874325460b"
+            }
+          ],
+          "command": {
+            "argv": [
+              "bash",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r2/probe2.sh",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r2"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "FAIL",
+          "actual": "The script exits 0. --saved release-panel --members codex gave the saved codex (strong-model, high) in round 1 and gives the plain codex of council.members now.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-2-reviewer-probe-3.log",
+              "sha256": "39fbf2672a7bf766ae1e8be8b0f1f46464b5ec4f5984cf271450a9d63056b798"
+            }
+          ],
+          "command": {
+            "argv": [
+              "bash",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r2/probe3.sh"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "No outside model CLI was started."
+      ]
+    }
+  ],
+  "unresolved": [
+    "members-flag-swaps-saved-member",
+    "secret-only-diff-message"
+  ],
+  "findings": [
+    {
+      "id": "members-flag-swaps-saved-member",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "saved-council",
+      "at": "payload/.joycraft/runtime/council.mjs:554",
+      "summary": "Regression of the fix. The two lists are joined before pickMembers, which looks for an exact name in the whole list before a host. With council.members [claude, codex] and a saved { host: codex, model: strong-model, effort: high }, `--saved release-panel --members codex` now runs the plain codex with its default model, silently. Round 1 code gave the saved one, and the comment above the line promises the saved council first. Resolve each word against the saved members (name, then host) before council.members."
+    },
+    {
+      "id": "secret-only-diff-message",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "saved-council",
+      "at": "payload/.joycraft/runtime/council.mjs:605",
+      "summary": "When the only tracked change is a file left out for its name (.env, .npmrc, .mcp.json), `prepare --saved release-panel --diff HEAD` says \"no committed or tracked file changed since HEAD\". That is false, and the left-out file is not named, unlike every other path. Use the \"looks like a secret\" message when files were left out."
+    },
+    {
+      "id": "task-names-missing-inputs",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "saved-council",
+      "at": "payload/.joycraft/runtime/council.mjs:445",
+      "summary": "A build from a question alone, or a review of a diff alone, has no INPUTS folder, but TASK.md says \"Build one version of the interface that INPUTS/ describes\". The person's words follow, so a member can still work.",
+      "assumption": "The spec asks only that the question reaches the task text; a ui run without inputs already had this wording."
+    },
+    {
+      "id": "duplicate-names-in-error",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "saved-council",
+      "at": "payload/.joycraft/runtime/council.mjs:554",
+      "summary": "An unknown --members word lists names twice: \"skeptic, codex, skeptic, quick, codex, agy\".",
+      "assumption": "Cosmetic."
+    },
+    {
+      "id": "red-run-2",
+      "class": "note",
+      "origin": "new",
+      "criterion": "saved-council",
+      "at": "docs/features/plugin-frontend/reviews/receipts/spec-2-reviewer-red-2.log",
+      "summary": "With the --members and --diff fixes undone in a scratch copy, both new cases fail, so they can fail."
+    }
+  ],
+  "createdAt": "2026-12-23T01:52:53.907Z"
+}

@@ -50,6 +50,14 @@ describe('publish gate', () => {
     expect(gate).toMatchObject({ shouldPublish: true, baseline: 'v1.0.0', productFiles: ['payload/a.md', 'src/cli.ts'] });
   });
 
+  it('a beta tag does not stop the stable release from publishing; a push to beta counts it', async () => {
+    const root = repo();
+    const sha = commit(root, { 'payload/a.md': 'b\n' }, 'product');
+    git(root, 'tag', 'v2.0.0-beta.1');
+    expect(await preparation.resolvePublishGate({ cwd: root, currentSha: sha })).toMatchObject({ shouldPublish: true, baseline: 'v1.0.0' });
+    expect(await preparation.resolvePublishGate({ cwd: root, currentSha: sha, beta: true })).toMatchObject({ shouldPublish: false, baseline: 'v2.0.0-beta.1' });
+  });
+
   it('[AC:product-publishes] an unpublished product change still publishes on a later docs-only push', async () => {
     const root = repo();
     commit(root, { 'payload/a.md': 'b\n' }, 'product whose publish failed');

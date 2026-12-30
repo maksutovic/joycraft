@@ -1,0 +1,82 @@
+Local unmodified receipt .joycraft/local/owner-r6-fault-01a29214.log sha256 95f41c8571a9b6720111a6427d5ee0b97b993d9945a046fcf9aa3a153c23ae48 revision c07de2d97836be345a121157fad21779ad5ef088 exit 1 timeout false
+Copy below replaces only the local checkout prefix with a dot
+Disabled the per-component symbolic-link check in a scratch copy. pnpm --silent run test tests/install-v1.test.ts --reporter=tap --no-cache --maxWorkers=1 --minWorkers=1 -t linked directory
+TAP version 13
+1..1
+not ok 1 - tests/install-v1.test.ts # time=573.73ms {
+    1..6
+    ok 1 - spec 10: init, update and doctor report an unwired project # SKIP {
+        1..10
+        ok 1 - init on a bare project prints the findings and the sentence; AGENTS.md and CLAUDE.md bytes are unchanged # SKIP
+        ok 2 - init with no entry files reports them missing and creates neither # SKIP
+        ok 3 - a no-change update records the running version, so the update check stops naming an old one # SKIP
+        ok 4 - update reports an unwired project, also when nothing changes # SKIP
+        ok 5 - a wired project gets no sentence from init, update or doctor # SKIP
+        ok 6 - doctor lists each wiring finding as advice and exits 0 when the install is sound # SKIP
+        ok 7 - doctor exit code reflects only install problems, not wiring # SKIP
+        ok 8 - --plan --json includes a wiring field and writes nothing # SKIP
+        ok 9 - checkWiring runs the package copy, never the project copy # SKIP
+        ok 10 - reports areas setup has not mapped yet as advice without unwiring the project # SKIP
+    }
+    ok 2 - sl3-02: update refreshes the managed block # SKIP {
+        1..6
+        ok 1 - [AC:sl3-02-rewrite] [AC:sl3-02-backup-line] update --yes replaces the 1.9.4 block and keeps every byte outside the markers # SKIP
+        ok 2 - [AC:sl3-02-rewrite] CRLF line endings stay CRLF, inside and outside the block # SKIP
+        ok 3 - [AC:sl3-02-noop-update] with no payload change, update still rewrites a stale block and reports it in --json # SKIP
+        ok 4 - [AC:sl3-02-no-touch] no markers, one marker, a fenced block, a current block, init and --plan leave AGENTS.md as it is # SKIP
+        ok 5 - [AC:fix-1-10-1-plan] update --plan says what update --yes then does to the block, and a current block plans no change # SKIP
+        ok 6 - [AC:fix-1-10-1-guard] a project guard that every backticked page in AGENTS.md exists stays green after update from a 1.9 block # SKIP
+    }
+    ok 3 - Joycraft 2.0 entry handoff # SKIP {
+        1..26
+        ok 1 - [AC:native] installs five short context-first instructions with no automatic small-job commands # SKIP
+        ok 2 - [AC:upgrade] preserves the whole entry file on a duplicate open marker # SKIP
+        ok 3 - [AC:upgrade] preserves the whole entry file on a duplicate close marker # SKIP
+        ok 4 - [AC:upgrade] preserves the whole entry file on a duplicate pair marker # SKIP
+        ok 5 - [AC:upgrade] indented end leaves uncertain ownership for manual inspection # SKIP
+        ok 6 - [AC:upgrade] indented start leaves uncertain ownership for manual inspection # SKIP
+        ok 7 - [AC:upgrade] mixed line endings leaves uncertain ownership for manual inspection # SKIP
+        ok 8 - [AC:upgrade] trailing note leaves uncertain ownership for manual inspection # SKIP
+        ok 9 - [AC:upgrade] damaged end leaves uncertain ownership for manual inspection # SKIP
+        ok 10 - [AC:upgrade] boundaries split by a fence leaves uncertain ownership for manual inspection # SKIP
+        ok 11 - [AC:upgrade] raw HTML leaves uncertain ownership for manual inspection # SKIP
+        ok 12 - [AC:upgrade] escaped backticks in two info strings leaves uncertain ownership for manual inspection # SKIP
+        ok 13 - [AC:upgrade] a bullet fence cannot expose a later example to an update # SKIP
+        ok 14 - [AC:upgrade] a ordered fence cannot expose a later example to an update # SKIP
+        ok 15 - [AC:upgrade] a list continuation fence cannot expose a later example to an update # SKIP
+        ok 16 - [AC:upgrade] a indented list continuation fence cannot expose a later example to an update # SKIP
+        ok 17 - [AC:upgrade] a tildes fence cannot expose a later example to an update # SKIP
+        ok 18 - [AC:upgrade] a quoted fence cannot expose a later example to an update # SKIP
+        ok 19 - [AC:upgrade] a HTML comment fence cannot expose a later example to an update # SKIP
+        ok 20 - [AC:upgrade] keeps a fenced example after "    ~~~" while upgrading the real block # SKIP
+        ok 21 - [AC:upgrade] keeps a fenced example after "~~~```" while upgrading the real block # SKIP
+        ok 22 - [AC:upgrade] keeps a fenced example after "\\t~~~" while upgrading the real block # SKIP
+        ok 23 - [AC:upgrade] keeps a fenced example after "~~" while upgrading the real block # SKIP
+        ok 24 - [AC:upgrade] keeps a fenced example after "```" while upgrading the real block # SKIP
+        ok 25 - [AC:upgrade] respects a BOM before a ~~~ fence or a real block # SKIP
+        ok 26 - [AC:upgrade] respects a BOM before a ``` fence or a real block # SKIP
+    }
+    ok 4 - [AC:upgrade] stale inventory cannot grant ownership of instructions, settings or project files # SKIP
+    not ok 5 - [AC:upgrade] refuses stale inventory below a linked directory before changing either owner file # time=250.49ms
+        ---
+        error:
+            name: "AssertionError"
+            message: "expected +0 not to be +0 // Object.is equality"
+        at: "./.joycraft/local/owner-r6-fault-JoBV9e/tests/install-v1.test.ts:437:31"
+        actual: "0"
+        expected: "0"
+        ...
+    not ok 6 - [AC:upgrade] rejects a linked directory even when installing an absent leaf or applying an earlier plan # time=16.86ms
+        ---
+        error:
+            name: "AssertionError"
+            message: "expected [Function] to throw an error"
+        at: "./.joycraft/local/owner-r6-fault-JoBV9e/tests/install-v1.test.ts:450:46"
+        actual: "undefined"
+        expected: "null"
+        ...
+}
+Fault status 1
+joycraft-evidence: {"wallMs":1811,"load":[48.6201171875,47.689453125],"cores":14,"loaded":true,"argv":["node","--input-type=module","-e","import {spawnSync} from 'node:child_process';\nimport {mkdtempSync,cpSync,symlinkSync,readFileSync,writeFileSync,rmSync} from 'node:fs';\nimport {resolve,join} from 'node:path';\nconst dir=mkdtempSync('.joycraft/local/owner-r6-fault-');\ntry{\n  for(const file of ['src','payload','package.json','vitest.config.ts','tests/install-v1.test.ts'])cpSync(file,join(dir,file),{recursive:true});\n  symlinkSync(resolve('node_modules'),join(dir,'node_modules'),'dir');\n  const target=join(dir,'src/install-v1.ts');\n  const source=readFileSync(target,'utf8');\n  const mutant=source.replace('if (entry.isSymbolicLink()) throw new Error','if (false) throw new Error');\n  if(source===mutant)throw Error('mutation site missing');\n  writeFileSync(target,mutant);\n  const argv=['--silent','run','test','tests/install-v1.test.ts','--reporter=tap','--no-cache','--maxWorkers=1','--minWorkers=1','-t','linked directory'];\n  console.log('Disabled the per-component symbolic-link check in a scratch copy. pnpm',...argv);\n  const r=spawnSync('pnpm',argv,{cwd:dir,stdio:'inherit'});\n  console.log('Fault status',r.status);process.exitCode=r.status??2;\n}finally{rmSync(dir,{recursive:true,force:true});}"],"exitCode":1,"timedOut":false,"revision":"c07de2d97836be345a121157fad21779ad5ef088","dirty":true}
+
+joycraft-evidence: {"wallMs":79,"load":[45.69287109375,45.69287109375],"cores":14,"loaded":true,"argv":["node","--input-type=module","-e","import {readFileSync} from \"node:fs\";\nimport {createHash} from \"node:crypto\";\nconst source=\".joycraft/local/owner-r6-fault-01a29214.log\";\nconst raw=readFileSync(source,\"utf8\");\nconst info=JSON.parse(raw.trimEnd().split(\"\\n\").at(-1).slice(\"joycraft-evidence: \".length));\nconsole.log(\"Local unmodified receipt\",source,\"sha256\",createHash(\"sha256\").update(raw).digest(\"hex\"),\"revision\",info.revision,\"exit\",info.exitCode,\"timeout\",info.timedOut);\nconsole.log(\"Copy below replaces only the local checkout prefix with a dot\");\nconsole.log(raw.replaceAll(process.cwd(),\".\"));\nif(info.exitCode!==1||info.timedOut||!raw.includes(\"expected +0 not to be +0\")||!raw.includes(\"expected [Function] to throw an error\"))process.exitCode=1;"],"exitCode":0,"timedOut":false,"revision":"c07de2d97836be345a121157fad21779ad5ef088","dirty":true}

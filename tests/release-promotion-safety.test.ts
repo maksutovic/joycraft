@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { tempDir } from './helpers/temp-dir.js';
 import { createPromotionPlan } from '../scripts/release-promotion.mjs';
 import { createReadinessPlan, MIN_FRESHNESS_MS, runRegistryReadiness } from '../scripts/release-verification.mjs';
 
@@ -11,8 +12,8 @@ const expected = { releaseSha: 'a'.repeat(40), version: '1.2.3', integrity: `sha
 const requiredChecks = ['node22-linux', 'node24-windows'];
 const report = { schemaVersion: 1, complete: true, ...expected, requiredChecks, checks: requiredChecks.map(id => ({ id, status: 'passed' })) };
 async function verifiedReadiness() {
-  const cacheRoot = mkdtempSync('/tmp/joycraft-promotion-safety-cache-');
-  const consumerRoot = mkdtempSync('/tmp/joycraft-promotion-safety-consumer-');
+  const cacheRoot = tempDir('joycraft-promotion-safety-cache-');
+  const consumerRoot = tempDir('joycraft-promotion-safety-consumer-');
   const plan = createReadinessPlan({ packageName: 'joycraft', version: expected.version, runtimeLanes: [{ node: '24.20.0', npm: '11.19.0' }] });
   return runRegistryReadiness({
     packageName: 'joycraft', version: expected.version, integrity: expected.integrity, descriptor, plan,

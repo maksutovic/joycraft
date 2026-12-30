@@ -1,0 +1,38 @@
+
+> joycraft@2.0.0 test /Users/compiler/Developer/Joycraft/projects/joycraft-panel
+> vitest tests/desktop-plugin.test.ts
+
+
+[1m[46m RUN [49m[22m [36mv3.2.4 [39m[90m/Users/compiler/Developer/Joycraft/projects/joycraft-panel[39m
+
+ [31m❯[39m tests/desktop-plugin.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 30230[2mms[22m[39m
+   [32m✓[39m the desktop plugin[2m > [22m[AC:desktop-server] both apps find the package, and it holds the same reader as the Claude panel[32m 3[2mms[22m[39m
+   [33m[2m✓[22m[39m the desktop plugin[2m > [22m[AC:desktop-server] the page stands alone, and project text never becomes HTML in it [33m 347[2mms[22m[39m
+[31m   [31m×[31m the desktop plugin[2m > [22m[AC:desktop-server] the agent can ask and open; only the page can save an answer[39m[33m 20288[2mms[22m[39m
+[31m     → Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+   [33m[2m✓[22m[39m the desktop plugin[2m > [22m[AC:desktop-server] opened from the app's own menu, it finds the project or says how to name it [33m 9591[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m tests/desktop-plugin.test.ts[2m > [22mthe desktop plugin[2m > [22m[AC:desktop-server] the agent can ask and open; only the page can save an answer
+[31m[1mError[22m: Test timed out in 20000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".[39m
+[36m [2m❯[22m tests/desktop-plugin.test.ts:[2m77:3[22m[39m
+    [90m 75| [39m  })[33m;[39m
+    [90m 76| [39m
+    [90m 77| [39m  it('[AC:desktop-server] the agent can ask and open; only the page ca…
+    [90m   | [39m  [31m^[39m
+    [90m 78| [39m    [35mconst[39m root [33m=[39m [34mproject[39m()[33m;[39m
+    [90m 79| [39m    [35mconst[39m { ask[33m,[39m call } [33m=[39m [35mawait[39m [34mapp[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m3 passed[39m[22m[90m (4)[39m
+[2m   Start at [22m 18:55:36
+[2m   Duration [22m 32.43s[2m (transform 274ms, setup 0ms, collect 612ms, tests 30.23s, environment 0ms, prepare 165ms)[22m
+
+ ELIFECYCLE  Test failed. See above for more details.
+joycraft-evidence: {"wallMs":43154,"load":[690.81005859375,717.107421875],"cores":14,"loaded":true,"argv":["pnpm","test","tests/desktop-plugin.test.ts"],"exitCode":1,"timedOut":false,"revision":"10dc0eb124a537c99175735d06751434c17dbe3d","dirty":false}

@@ -30,7 +30,8 @@ describe('README.md — 1.0 prompt-first structure', () => {
 
   it('opens with a paste-into-your-agent install prompt that plans first', () => {
     expect(firstScreen).toMatch(/##\s+Install: paste this into your coding agent/);
-    expect(firstScreen).toContain('npx joycraft@latest init . --plan --json');
+    // The plan is for the hosts the user picked, so the agent asks for them first.
+    expect(firstScreen).toContain('npx joycraft@latest init . --harness <agents> --plan --json');
     expect(firstScreen.indexOf('--plan --json')).toBeLessThan(firstScreen.indexOf('--yes'));
   });
 
@@ -64,7 +65,8 @@ describe('1.0 guides', () => {
       expect(block).toMatch(/Do not (commit|post)/);
       expect(block).toMatch(/API keys/);
     }
-    expect(prompts.indexOf('--plan --json')).toBeLessThan(prompts.indexOf('init . --harness'));
+    expect(prompts.indexOf('--plan --json')).toBeGreaterThan(-1);
+    expect(prompts.indexOf('--plan --json')).toBeLessThan(prompts.indexOf('--yes'));
   });
 
   it("the migration guide's kept list matches the migration code", async () => {
@@ -161,4 +163,16 @@ describe('intra-repo links resolve', () => {
     }
     expect(broken).toEqual([]);
   });
+});
+
+it('[AC:major] keeps the native workflow release opt-in across major updates', () => {
+  const pkg = JSON.parse(read('package.json'));
+  const descriptor = JSON.parse(read('src/joycraft-release.json'));
+  expect(Number(pkg.version.split('.')[0])).toBeGreaterThanOrEqual(2);
+  expect(pkg.joycraft.release).toBe(pkg.version);
+  expect(descriptor.releaseVersion).toBe(pkg.version);
+  expect(descriptor.manifestSchemas).toContain(1);
+  if (pkg.version === '2.0.0') expect([pkg.joycraft.autoSafeEligible, descriptor.autoSafeEligible]).toEqual([false, false]);
+  expect(read('CHANGELOG.md')).toContain('## 2.0.0 — ');
+  expect(read('payload/.joycraft/references/update.md')).toContain('Only 0.7');
 });

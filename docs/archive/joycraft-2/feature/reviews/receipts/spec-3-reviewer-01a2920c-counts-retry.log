@@ -1,0 +1,47 @@
+ambiguous count exit 1
+UNVERIFIED growth: expected one joycraft-count line measuring at least 3 successful calls in docs/features/grow/reviews/receipts/check1-bridge.log
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS increases: ∀ n : Nat, n < grow n
+Bridge feedback joycraft-count: {"id":"growth","executions":0,"executions":3}
+ambiguous count exit 1
+UNVERIFIED growth: expected one joycraft-count line measuring at least 3 successful calls in docs/features/grow/reviews/receipts/check2-bridge.log
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS increases: ∀ n : Nat, n < grow n
+Bridge feedback joycraft-count: {"id":"offline","id":"growth","executions":3}
+ambiguous count exit 1
+UNVERIFIED growth: expected one joycraft-count line measuring at least 3 successful calls in docs/features/grow/reviews/receipts/check3-bridge.log
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS increases: ∀ n : Nat, n < grow n
+Bridge feedback joycraft-count: {"id":"offline","\u0069d":"growth","executions":3}
+ambiguous count exit 1
+UNVERIFIED growth: expected one joycraft-count line measuring at least 3 successful calls in docs/features/grow/reviews/receipts/check4-bridge.log
+Repair the check, proof or implementation and retry with a fresh receipt prefix. Preserve the agreed statement.
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS increases: ∀ n : Nat, n < grow n
+Bridge feedback joycraft-count: {"id":"growth","executions":0}
+joycraft-count: {"id":"growth","executions":3}
+clean output exit 0
+{"observations":[{"command":{"argv":["node",".joycraft/runtime/proof.mjs","lean","--queue","docs/features/grow/specs/.joycraft-spec-queue.json","--spec","1","--criterion","growth","--receipt","docs/features/grow/reviews/receipts/check5"],"exitCode":0},"receipts":[{"path":"docs/features/grow/reviews/receipts/check5-lean.log","sha256":"745034ca0f240d375562f9a2606dbfefcb1ac87ab658a95a7842d65d9ed2560e"}],"result":"PASS","kind":"structural","method":"command","actual":"Lean checked increases: ∀ n : Nat, n < grow n"},{"command":{"argv":["node","grow.test.mjs"],"exitCode":0},"receipts":[{"path":"docs/features/grow/reviews/receipts/check5-bridge.log","sha256":"8cffed46bf3f1d6eaf64cef376770dcfab3674e72c455d92cc1e3a71d71e6f25"}],"result":"PASS","kind":"runtime","method":"test","executions":3,"actual":"grow.mjs bridge reported 3 successful calls for growth"}]}
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS increases: ∀ n : Nat, n < grow n
+Bridge feedback joycraft-count: {"id":"growth","executions":3}
+repeated count exit 2
+Dispatch stopped: growth needs executions >= 3 matching one captured joycraft-count line for that path.
+escaped duplicate id exit 2
+Dispatch stopped: growth needs executions >= 3 matching one captured joycraft-count line for that path.
+joined receipts exit 2
+Dispatch stopped: Flow check-0 needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.
+duplicate exit status exit 2
+Dispatch stopped: Flow check-0 needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.
+clean capture exit 0
+{
+  "ok": true,
+  "acceptedReport": {
+    "path": "docs/features/grow/specs/review-1.report.json",
+    "sha256": "cf112053d6130c759a1bbf4fc4710722bc6618990eeecf8a1608d737004bf890"
+  }
+}
+joycraft-evidence: {"wallMs":7444,"load":[193.77734375,181.3828125],"cores":14,"loaded":true,"argv":["node",".joycraft/local/verify-proof-01a2920c/check.mjs","counts"],"exitCode":0,"timedOut":false,"revision":"40fbe6ba72c226807a4afd2c911f15387f88b9ab","dirty":true}

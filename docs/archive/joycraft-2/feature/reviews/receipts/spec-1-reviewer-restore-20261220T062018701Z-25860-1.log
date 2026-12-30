@@ -1,0 +1,20 @@
+Forced interruption before manifest rename, exit 77, replaced runtime and real update journal, saved [
+  '.joycraft/runtime/wiring.mjs',
+  '.joycraft/installation.json',
+  '.gitignore'
+]
+update --plan --json exit 0, all files unchanged including recovery journal
+plan with recovery init --plan --recover --json exit 1 all files identical, Error: --plan cannot be combined with --recover. Recovery changes files.
+plan with recovery init --recover --plan --json exit 1 all files identical, Error: --plan cannot be combined with --recover. Recovery changes files.
+plan with recovery update --plan --recover --json exit 1 all files identical, Error: --plan cannot be combined with --recover. Recovery changes files.
+plan with recovery update --recover --plan --json exit 1 all files identical, Error: --plan cannot be combined with --recover. Recovery changes files.
+saved and created owner entries update --recover --json exit 1 all files identical, Error: Invalid update journal or backup. Review the interrupted update before recovery.
+created owner entry update --recover exit 1 all files identical, Error: Invalid update journal or backup. Review the interrupted update before recovery.
+linked owner ancestor update --recover exit 1 all files identical, Error: Refusing symbolic link in install path: .joycraft/runtime/retired/AGENTS.md
+migration with owner move and genuine update journal update --recover exit 1 all files identical, Error: Invalid migration paths. Review the migration backup before restoring files.
+Real journal restored by update --recover --json exit 0, original runtime and manifest, owner files byte-identical, journal cleared.
+unexpected owner path in rollback inventory rollback --yes exit 1 all files identical, Error: Unexpected restoration path: CLAUDE.md
+linked inventory entry update --plan exit 1 all files identical, Error: Refusing symbolic link in install path: .joycraft/runtime/retired/AGENTS.md
+linked inventory entry update --yes exit 1 all files identical, Error: Refusing symbolic link in install path: .joycraft/runtime/retired/AGENTS.md
+Interrupted migration before manifest rename exit 77 with both generated journals. update --recover --json exit 0, old state restored, owner files byte-identical, journals cleared.
+joycraft-evidence: {"wallMs":1614,"load":[38.39990234375,38.39990234375],"cores":14,"loaded":true,"argv":["node",".joycraft/local/v2loop/r7-rec/recovery.mjs"],"exitCode":0,"timedOut":false,"revision":"70ec70074bce6c35cd943a550d23d9fac393d009","dirty":true}

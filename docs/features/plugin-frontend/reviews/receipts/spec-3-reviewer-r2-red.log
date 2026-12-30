@@ -1,0 +1,25 @@
+## hotkey on each card: exit 1, 1 failed
+(fail) many options and color codes in the text still draw [115.45ms]
+## control characters kept: exit 1, 1 failed
+(fail) many options and color codes in the text still draw [150.01ms]
+## Later tells each time: exit 1, 1 failed
+(fail) Later tells the agent once [339.86ms]
+## an asked brief is forgotten: exit 1, 1 failed
+(fail) a brief outside the features folder stays when the panel opens again [550.69ms]
+## saved here, settled elsewhere: not told: exit 0, 0 failed
+
+## note leaks into the wake text: exit 1, 9 failed
+(fail) a waiting call gets the result, each answer saves at once, no words leak: desktop [306.27ms]
+(fail) without a waiting call the last answer starts a turn: desktop [213.18ms]
+(fail) a waiting call gets the result, each answer saves at once, no words leak: terminal [499.77ms]
+(fail) without a waiting call the last answer starts a turn: terminal [151.05ms]
+(fail) when the person stopped the turn that waited, the last answer starts a new one [373.72ms]
+(fail) Later keeps the saved answer and says what is still open [515.66ms]
+(fail) answers that this panel saved are not forgotten when the brief changes [135.43ms]
+(fail) while an answer saves nothing closes, and a new question waits its turn [273.40ms]
+(fail) Later tells the agent once [85.19ms]
+## project code at session start: exit 1, 3 failed
+(fail) a waiting call gets the result, each answer saves at once, no words leak: desktop [154.82ms]
+(fail) a waiting call gets the result, each answer saves at once, no words leak: terminal [281.88ms]
+(fail) /joycraft with a folder shows the project in it [32.22ms]
+joycraft-evidence: {"wallMs":64513,"load":[372.4677734375,449.47705078125],"cores":14,"loaded":true,"argv":["python3","/private/tmp/claude-501/s/513536523511/scratchpad/r34b/red2.py"],"exitCode":0,"timedOut":false,"revision":"f9d9a4684b97aa547d97639fca90b4b9aff3ba68","dirty":true}

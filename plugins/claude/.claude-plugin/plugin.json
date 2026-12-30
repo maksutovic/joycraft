@@ -1,0 +1,9 @@
+{
+  "name": "joycraft",
+  "version": "0.1.0",
+  "description": "Answer your agent's questions and start your saved councils in a panel beside the chat.",
+  "homepage": "https://github.com/maksutovic/joycraft",
+  "repository": "https://github.com/maksutovic/joycraft",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

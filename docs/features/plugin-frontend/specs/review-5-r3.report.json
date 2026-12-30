@@ -1,0 +1,369 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "10dc0eb124a537c99175735d06751434c17dbe3d",
+    "queuePath": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+    "specId": 5,
+    "specPath": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+    "criteria": [
+      {
+        "id": "desktop-server",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "desktop-page",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "desktop-look",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "visual"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": ".agents/plugins/marketplace.json",
+        "kind": "code",
+        "sha256": "85fa7909c28c9961db9641db1b3fdd57e9e237665236c03e9311631a536d3aa2",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/brief.md",
+        "kind": "requirement",
+        "sha256": "f4f4369c930498ffe303392beb8b362e0ebc830c1de62e262a7c2c5640425ef9",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "dd0f2590e6ce5bca285ceeb70bc8abf35de591b654ac9b90d774e63c4f2db5d7",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+        "kind": "requirement",
+        "sha256": "e254c1f08d1aec47fe249fb8ef68fa182862e89f0a23da7d4a44a6ce1f626819",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "plugins/claude/bridge.mjs",
+        "kind": "code",
+        "sha256": "cbd48dca817f690aef8fe296dc3f55687c90dba8cefe57106085580fa81ba15d",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/desktop/.codex-plugin/plugin.json",
+        "kind": "code",
+        "sha256": "ec910571592372ccf1266095f1c9d88f702fa9daa82bf6fb02cf2588d16b0159",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/desktop/bridge.mjs",
+        "kind": "code",
+        "sha256": "cbd48dca817f690aef8fe296dc3f55687c90dba8cefe57106085580fa81ba15d",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/desktop/codex.mcp.json",
+        "kind": "code",
+        "sha256": "9bf0834247c09bc50b4dfca1ee5d01358fcc4a8ac999f8e8a86ee8f7f565f0b3",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/desktop/mcp_config.json",
+        "kind": "code",
+        "sha256": "537eb01ee502244b3d13dd623c2ae6ebae9c384e1f7bc3d21ddf8d57d959c8de",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/desktop/page.html",
+        "kind": "code",
+        "sha256": "c22137742748a0540440b535a030c4f82f3ca041739fe7276f551940b9d72257",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/desktop/plugin.json",
+        "kind": "code",
+        "sha256": "391f6e2d33cf158c1638fe190cebd9da5079022b01087c62c99fb2e83274f76c",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/desktop/server.mjs",
+        "kind": "code",
+        "sha256": "2f3742779bb1c1c3236970c8a3dea65d6334b91bdc83d2cb7be43a0d9fedc88c",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/desktop-plugin.test.ts",
+        "kind": "check",
+        "sha256": "6bb8bbe5106c40fc2014a50db0287732ecee6a4c19426335b06c317bb15f959b",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          5
+        ]
+      },
+      "governing": []
+    },
+    "identity": "b289ea961cc1e0182abc9ae7fe90759aa5e3e09fdc1da98d9cf2f23c4f419cbc"
+  },
+  "implementerSessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "agentId": "main"
+  },
+  "reviewer": {
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "actor": {
+      "host": "claude",
+      "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+      "agentId": "a0a73c306fe58c2d9"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "PASS",
+  "flows": [
+    {
+      "id": "desktop-server",
+      "subjectIdentity": "b289ea961cc1e0182abc9ae7fe90759aa5e3e09fdc1da98d9cf2f23c4f419cbc",
+      "criteria": [
+        "desktop-server"
+      ],
+      "representativeInput": "Throwaway projects with briefs in and outside paths.features, one unreadable, saved councils and a map; the real server over stdio with and without roots.",
+      "expected": "The package, server, asking and project bullets of spec 5.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "4 tests passed on the second run. The first run hit the 20 s test limit at a machine load of about 700 (note slow-first-run).",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-5-reviewer-r3-focused-2.log",
+              "sha256": "fe47fd85cc51799fc89c555035066b33241d5ae2e33ca49b16f9e8053adcc8d3"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/desktop-plugin.test.ts"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Two tools for the agent, four for the page only. The asked outside brief is in the data for the page. No project, relative path, last project, app folder and a wrong folder give the right answer. Wrong briefs, unmapped pages and lines that are no request are refused, and the server goes on.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-5-reviewer-r3-server-probe.log",
+              "sha256": "54fe97e9d7ea4220e4c0e7af9f9a8be4729e88f79b6b6a05f396b7aaad8e53dc"
+            }
+          ],
+          "command": {
+            "argv": [
+              "node",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5c/probe.mjs",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5c/p1"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "Real ChatGPT and Antigravity apps: deferred to the owner.",
+        "Gate not run by the reviewer."
+      ]
+    },
+    {
+      "id": "desktop-page",
+      "subjectIdentity": "b289ea961cc1e0182abc9ae7fe90759aa5e3e09fdc1da98d9cf2f23c4f419cbc",
+      "criteria": [
+        "desktop-page"
+      ],
+      "representativeInput": "The real server behind the stand-in app under a no-network CSP, with several open briefs, and with a second tool result in the same view.",
+      "expected": "The page as in the Claude panel; the asked question stays; wake messages without answers or notes; no project text as HTML.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Asked about beta and docs/old/brief.md, the same question, pick and note show 9 s after a press on Councils and Questions. Main steps pressed in all three tabs. Wake messages name the brief path and question IDs only; council and page messages add only what the person typed for the agent. Project text makes no element.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-5-reviewer-r3-walk.log",
+              "sha256": "7220dccfc76c5e093b2f07176f29546e8d4fb46c32fddedbb06cfa6021d9480f"
+            }
+          ],
+          "command": {
+            "argv": [
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5c/run.sh",
+              "/Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5c/p1",
+              "s1.mjs"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "All seven checks of steps-outside.mjs print ok, with one wake message.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-5-reviewer-r3-outside.log",
+              "sha256": "734239a5a1e142ed0d5f02bbbce03e3a39b8666dc08aa3f57bfb1c5106740d01"
+            }
+          ],
+          "command": {
+            "argv": [
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5c/run.sh",
+              "/Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5c/p1",
+              "steps-outside.mjs"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Without message support each view says what to do and nothing is sent. Questions settled elsewhere give true notices. A brief of a second project in the same view is answered and told under its own path.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-5-reviewer-r3-walk-odd.log",
+              "sha256": "77fbcc6b60baa536d50c1e7e29810ff6fe669b4ac452112fe100ef290c6e4e6f"
+            }
+          ],
+          "command": {
+            "argv": [
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5c/run.sh",
+              "/Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5c/p1",
+              "s2.mjs"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "A stand-in app, not the real ones."
+      ]
+    },
+    {
+      "id": "desktop-look",
+      "subjectIdentity": "b289ea961cc1e0182abc9ae7fe90759aa5e3e09fdc1da98d9cf2f23c4f419cbc",
+      "criteria": [
+        "desktop-look"
+      ],
+      "representativeInput": "Questions, councils, map and page views at 320 px dark and light and 420 px light.",
+      "expected": "Reads well in light and dark, from 320 px wide.",
+      "observations": [
+        {
+          "kind": "visual",
+          "method": "browser",
+          "result": "PASS",
+          "actual": "Text, cards, tabs, notes, notices and buttons are readable in both themes. Nothing is wider than the pane at 320 px, also with a 160-letter word in the note.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-5-reviewer-r3-renders.jpg",
+              "sha256": "7bad5dc6a70a478f57b711cdc80e4466a5e2a70cc9b543ea69b4eec63b570725"
+            }
+          ],
+          "visual": {
+            "route": "http://127.0.0.1:4895/ (stand-in app) with ui://joycraft/panel",
+            "state": "Questions, picked option, long note, no-message notice, settled-elsewhere notice, map, page with findings, chosen council; dark and light",
+            "viewport": {
+              "width": 320,
+              "height": 700
+            },
+            "inspected": true,
+            "interactions": [
+              "Picked an option: its example and tradeoff opened",
+              "Typed a long word in the note: it wrapped",
+              "Pressed the last Answer without message support: the page said to send any message",
+              "Opened Map and a page with findings: both fit the width",
+              "Chose a council: its question, members and Start button showed"
+            ]
+          }
+        }
+      ],
+      "limits": [
+        "Stand-in app theme only, with no host color variables."
+      ]
+    }
+  ],
+  "unresolved": [],
+  "findings": [
+    {
+      "id": "broken-brief-words",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "desktop-page",
+      "at": "plugins/desktop/page.html:113",
+      "summary": "When a brief with one saved answer becomes unreadable, a tab press says \"These questions were answered in another place\", though a question is still open. The same screen names the unreadable brief, and the agent gets a true message about the saved answer (receipt r3-broken-brief.log).",
+      "assumption": "The spec does not decide this case. No answer is lost, and the notice about the unreadable brief is right."
+    },
+    {
+      "id": "second-project-order",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "desktop-page",
+      "at": "plugins/desktop/page.html:106",
+      "summary": "When the agent asks about a second project in the same view, a begun brief of the first project goes behind all open briefs of the second one. Its saved answer reaches the agent only when the person gets back to it (r3-walk-odd.log).",
+      "assumption": "An MCP App gets one view for each tool call, so two projects in one view are rare."
+    },
+    {
+      "id": "round-2-closed",
+      "class": "note",
+      "origin": "new",
+      "criterion": "desktop-page",
+      "summary": "tab-swaps-asked-question and later-result-drops-outside-brief are fixed."
+    },
+    {
+      "id": "red-run",
+      "class": "note",
+      "origin": "new",
+      "criterion": "desktop-page",
+      "summary": "With the round 3 sort undone in a scratch copy, steps-outside.mjs prints FAIL for \"back in the project\" and for the message. Its tab check stayed ok, probably because it waits 4 s and the refresh was slower at that load."
+    },
+    {
+      "id": "slow-first-run",
+      "class": "note",
+      "origin": "unknown",
+      "criterion": "desktop-server",
+      "at": "docs/features/plugin-frontend/reviews/receipts/spec-5-reviewer-focused-20261223T025432619Z-24833-1.log",
+      "summary": "The first focused run failed: one test passed the 20 s limit at a machine load of about 700. The rerun took 8.6 s for that test and passed."
+    }
+  ],
+  "createdAt": "2026-12-23T03:01:10.454Z"
+}

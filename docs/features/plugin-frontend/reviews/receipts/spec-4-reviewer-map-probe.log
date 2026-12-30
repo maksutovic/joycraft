@@ -1,0 +1,70 @@
+== | Document | When |\n|---|---|\n| `docs/a.md` | Changing `docs/b.md` |\n| `docs/adr/*.md` | why |\n| `docs/link/x.md` | outside link |\n| `../x.md` | outside |\n| `docs/gone.md` | never |\n| `docs/` | folder |\n| [Big](docs/big.md) | big |\n
+hasMap true unchecked undefined
+   {"path":"docs/a.md","when":"Changing docs/b.md","title":"a","words":2,"changed":"2026-12-22","findings":[]}
+   {"path":"docs/adr/*.md","when":"why","folder":true,"findings":[]}
+   {"path":"docs/link/x.md","when":"outside link","missing":true,"findings":[]}
+   {"path":"../x.md","when":"outside","missing":true,"findings":[]}
+   {"path":"docs/gone.md","when":"never","missing":true,"findings":[]}
+   {"path":"docs/","when":"folder","folder":true,"findings":[]}
+   {"path":"docs/big.md","when":"big","title":"Big","words":3,"changed":"2026-12-22","findings":[]}
+== | When | Page |\n|---|---|\n| Changing `docs/b.md` | `docs/a.md` |\n
+hasMap true unchecked undefined
+   {"path":"docs/a.md","when":"Changing docs/b.md","title":"a","words":2,"changed":"2026-12-22","findings":[]}
+== | Document (and when to read it) | Notes |\n|---|---|\n| `docs/a.md` | x |\n
+hasMap true unchecked undefined
+   {"path":"docs/a.md","when":"x","title":"a","words":2,"changed":"2026-12-22","findings":[]}
+== | Document | Covers | Read it when |\n|---|---|---|\n| `docs/a.md` | Prices and tiers | Changing prices |\n
+hasMap true unchecked undefined
+   {"path":"docs/a.md","when":"Prices and tiers Changing prices","title":"a","words":2,"changed":"2026-12-22","findings":[]}
+== | Document | Owner | Read it when |\n|---|---|---|\n| `docs/a.md` | Ana | |\n
+hasMap true unchecked undefined
+   {"path":"docs/a.md","when":"Ana","title":"a","words":2,"changed":"2026-12-22","findings":[]}
+== - `docs/a.md`: a list, not a table\n
+hasMap true unchecked undefined
+== no map
+hasMap false unchecked undefined
+--page AGENTS.md
+{
+  "path": "AGENTS.md",
+  "text": "# App\n\n## Context Map\n\n| D | When |\n|---|---|\n| `docs/a.md` | x |\n| `docs/link/x.md` | y |\n| `docs/adr/*.md` | w |\n| `docs/big.md` | w |\n| 
+}
+--page docs/a.md
+{
+  "path": "docs/a.md",
+  "text": "# a\n"
+}
+--page ./docs/../docs/a.md
+{
+  "path": "docs/a.md",
+  "text": "# a\n"
+}
+--page docs/link/x.md
+Map view stopped: docs/link/x.md is not in this project
+--page ../out/x.md
+Map view stopped: ../out/x.md is not on the Context Map
+--page docs/adr/1.md
+Map view stopped: docs/adr/1.md is not on the Context Map
+--page docs/adr/*.md
+Map view stopped: docs/adr/*.md is not in this project
+--page docs/big.md
+Map view stopped: docs/big.md is too long to show here
+--page joycraft.yaml
+Map view stopped: joycraft.yaml is not on the Context Map
+--page docs/gone.md
+Map view stopped: docs/gone.md is not on the Context Map
+--page /etc/hosts
+Map view stopped: /etc/hosts is not on the Context Map
+--page 
+Map view stopped: Use map-view.mjs [--root <dir>] [--page <path>]
+== broken joycraft.yaml
+hasMap true unchecked joycraft.yaml: council must be a map
+   {"path":"docs/a.md","when":"x","title":"a","words":2,"changed":"2026-12-22","findings":[]}
+   {"path":"docs/link/x.md","when":"y","missing":true,"findings":[]}
+   {"path":"docs/adr/*.md","when":"w","folder":true,"findings":[]}
+   {"path":"docs/big.md","when":"w","title":"Big","words":3,"changed":"2026-12-22","findings":[]}
+   {"path":"docs/yamllink.md","when":"z","words":2,"changed":"2026-12-22","findings":[]}
+== no AGENTS.md
+Map view stopped: This project has no AGENTS.md, so agents get no map. Ask the agent: "set up Joycraft's context map".
+
+Map view stopped: This project has no AGENTS.md, so agents get no map. Ask the agent: "set up Joycraft's context map".
+joycraft-evidence: {"wallMs":56423,"load":[246.51025390625,258.78759765625],"cores":14,"loaded":true,"argv":["bash","/private/tmp/claude-501/s/513536523511/scratchpad/r34c/map4.sh"],"exitCode":0,"timedOut":false,"revision":"10dc0eb124a537c99175735d06751434c17dbe3d","dirty":true}

@@ -1,3 +1,4 @@
+import { realpathSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { lstatSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -83,7 +84,7 @@ export async function startPreview({ briefPath, slicePath, decisionId, port = 0 
   return { server, url: origin, close: () => new Promise((accept, reject) => server.close(error => error ? reject(error) : accept())) };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(resolve(process.argv[1]))).href) {
   try {
     const args = process.argv.slice(2), values = {};
     for (let index = 0; index < args.length; index += 2) {

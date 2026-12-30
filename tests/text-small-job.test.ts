@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { applyInstall, planInstall } from '../src/install-v1.js';
 import { filesForHosts, type Host } from '../src/payload.js';
 
-// sl1-01: the small-job path lives inline in the managed block. These tests pin
+// sl1-01: the small-job path is an opt-in template. These tests pin
 // its rules, the routing in the entry and implement skills, the kickoff step,
 // both template lines, and that a queue-less brief adds no runtime report.
 const repo = join(__dirname, '..');
@@ -18,14 +18,15 @@ const git = (cwd: string, ...args: string[]) => execFileSync('git', ['-c', 'user
 const put = (file: string, body: string) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, body); };
 
 const block = spawnSync(process.execPath, [join(payload, '.joycraft/runtime/entry-check.mjs'), 'block'], { encoding: 'utf8' }).stdout;
-const workLines = block.split('\n').filter(line => line.startsWith('- Work:') || line.startsWith('  - '));
+const recorded = text('.joycraft/templates/recorded-job.md');
+const workLines = recorded.split('\n').filter(line => line.startsWith('- Work:') || line.startsWith('  - '));
 
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
-describe('small-job rules in the managed block', () => {
+describe('small-job rules in the opt-in template', () => {
   it('[AC:sl2-03] the Work line names both paths and its four parts', () => {
-    expect(workLines[0]).toBe('- Work: first, before any question, page or edit, say `Path: small job` or `Path: feature`.');
+    expect(workLines[0]).toBe('- Work: say `Path: small job` for an eligible recorded job. Otherwise use `Path: feature`.');
     expect(workLines.slice(1).map(line => line.slice(4, line.indexOf(':')))).toEqual(['Small job', 'Look, before you close', 'Close', 'Feature']);
   });
 
@@ -35,12 +36,12 @@ describe('small-job rules in the managed block', () => {
 
   it.each([
     // Small job: the line, the first commit, the brief, the guesses.
-    'it fits one session (several goals can), every open choice has a safe default (`Assumed:` line, never ask), and has no auth, payment, deploy or data-migration change.',
-    'With no Git commit, first commit what is there as `chore: set up Joycraft`.',
-    'Write brief.md in a slug folder under `paths.features` in `joycraft.yaml` (default docs/features):',
+    'it fits one session (several goals can), every open choice is answered or safely assumed (`Assumed:` line), and it changes no auth, payment, deployment or live data.',
+    'With no Git commit, get permission for a scoped baseline first.',
+    'Write brief.md in a slug folder under `paths.features` in `joycraft.yaml` (default joycraft/features):',
     "the user's request word for word, then a \"Done when\" list with one group per goal.",
     'Each line: a state or input, its expected result and its check (`test: <file>` or `seen: <render>`).',
-    'Write one line per thing the user asked for, in their words, and one for a missing input.',
+    'Write one line per thing the user asked for, in their words, one per example they gave, and one for a missing input.',
     // spec-2: the answer rules and the look hold only for output a person reads.
     // spec-8: the screen, "there" and the reasons scope come back from the 1.11 wording.
     "The first line gives the screen's or output's one answer, also in each repeated item there, when its inputs disagree.",
@@ -56,11 +57,11 @@ describe('small-job rules in the managed block', () => {
     'With no separate agent, read the renders yourself and say it was not independent.',
     // Close: marks, docs, traps, rules, close.mjs, final message.
     'Close: mark each line `test: <file>`, `seen: <render>` or `not checked: <why>`, and add a `Look:` line with the result.',
-    'Update what the change makes stale, here and in the mapped page, with how to run and look at the result.',
-    "Add a trap (it cost you a retry) to the map's troubleshooting page, else make one (traps.md in `paths.context`, default docs/context) with a map row.",
+    'Update what the change makes stale, here and in the mapped page, with how to run and see it.',
+    "Add a trap (it cost you a retry) to the map's troubleshooting page, else make one (traps.md in `paths.context`) with a map row.",
     'Put a standing instruction from the user under `## Rules` in their words.',
     'Stage your work, then run `node .joycraft/runtime/close.mjs <slug> -m "<message>"`, which runs the `test:` files, archives the brief and commits.',
-    'Final message, at most 120 words: how to run the result, each guess that changes the answer, then the line the command printed.',
+    'Final message, at most 120 words: how to open it their way, what it cannot do, each guess that changes the answer, then the line the command printed.',
     // Feature: the full loop, and when a small job escalates.
     'Feature: all other work, or when the user asks for the full loop: use the `joycraft-entry` skill.',
     'A small job becomes a feature when a choice has no safe default, meets one of those changes, or fails the same check twice: keep the brief and add specs.',
@@ -85,7 +86,7 @@ describe('small-job rules in the managed block', () => {
 
   it('[AC:spec-2-1] [AC:spec-2-3] [AC:spec-8-1] a job that changes no output a person reads skips the answer rules and the look', () => {
     const small = workLines.find(line => line.startsWith('  - Small job:')) ?? '';
-    const skip = 'Skip these rules and the look when no output a person reads changes (a refactor, a flag with no output change): write `Look: not needed: <why>`.';
+    const skip = 'Skip these rules and the look when no output a person reads changes (a refactor): write `Look: not needed: <why>`.';
     expect(small).toContain(skip);
     // The skip comes right after the three answer rules that it names.
     expect(small).toContain('with no gap. ' + skip);
@@ -107,11 +108,17 @@ describe('small-job rules in the managed block', () => {
 });
 
 describe('small-job routing in the skills, setup and templates', () => {
-  it('[AC:sl1-01] [AC:sl3-01-entry-text] the entry skill is for setup and features, and a small job skips it', () => {
+  it('[AC:sl1-01] [AC:sl3-01-entry-text] [AC:choice] native edits skip entry and recorded jobs have a separate template', () => {
     const entry = text('.agents/skills/joycraft-entry/SKILL.md');
     expect(entry).toMatch(/^description: Set up Joycraft or start a feature\./m);
     const body = entry.split(/^---$/m)[2].trim();
-    expect(body.split('\n\n')[0].replace(/\s+/g, ' ')).toBe('A small job by the `Work` line in `AGENTS.md` does not use this skill and reads nothing here. Start your reply with `Path: feature`.');
+    expect(body).toContain('Native edits and questions skip this skill.');
+    expect(body).toContain('Resume existing queues with `joycraft-implement`');
+    expect(body).toContain('[recorded jobs](../../../.joycraft/templates/recorded-job.md)');
+    expect(body).not.toMatch(/prefer `joycraft-wave`/);
+    expect(recorded).toContain('Never use for an existing spec queue');
+    expect(recorded).toContain('Without permission, leave the brief open');
+    expect(block).not.toMatch(/^- Work:|joycraft-look|close\.mjs/m);
     // [AC:sl3-01-entry-text] the close runs the tests, and the skill stays within 1,287 words.
     expect(entry.replace(/\s+/g, ' ')).toContain('A small job has no code review: its look and the tests that its close runs are its checks.');
     expect(entry.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(1287);
@@ -135,13 +142,13 @@ describe('small-job routing in the skills, setup and templates', () => {
   });
 
   it('[AC:sl1-01] the implement skill scopes out a small job', () => {
-    expect(text('.agents/skills/joycraft-implement/SKILL.md')).toContain('A small job (the `Work` line in `AGENTS.md`) has no queue and does not use this skill.');
+    expect(text('.agents/skills/joycraft-implement/SKILL.md')).toContain('Native edits and recorded small jobs have no queue and skip this skill.');
   });
 
-  it('[AC:sl1-01] kickoff step 7 starts the first outcome by the Work line', () => {
+  it('[AC:sl1-01] kickoff step 7 routes by risk', () => {
     const setup = text('.joycraft/references/setup.md');
     const step = /^7\. [\s\S]*?(?=\n\n)/m.exec(setup)?.[0].replace(/\s+/g, ' ');
-    expect(step).toContain('start the first outcome by the `Work` line in `AGENTS.md`');
+    expect(step).toContain('Follow `AGENTS.md` for the first outcome. Use native work for reversible edits.');
     expect(step).not.toContain('a brief, specs and review');
   });
 
@@ -215,8 +222,8 @@ describe('a queue-less brief in the runtime', () => {
     expect(blockPages()).toEqual([]);
     // A deliberately bad block: the 1.10.0 Close line, which named a fixed traps page.
     const agents = readFileSync(join(root, 'AGENTS.md'), 'utf8');
-    const close = agents.split('\n').findIndex(line => line.startsWith('  - Close:'));
-    put(join(root, 'AGENTS.md'), agents.replace(/^  - Close: .*$/m, '  - Close: Add a trap to `docs/context/traps.md`, with a map row. Write `docs/features/<slug>/brief.md`.'));
+    const close = agents.split('\n').findIndex(line => line.startsWith('- Do work directly '));
+    put(join(root, 'AGENTS.md'), agents.replace(/^- Do work directly .*$/m, '  - Close: Add a trap to `docs/context/traps.md`, with a map row. Write `docs/features/<slug>/brief.md`.'));
     expect(blockPages()).toEqual([
       expect.objectContaining({ level: 'advisory', line: close + 1, detail: "Joycraft's block names docs/context/traps.md, which this project does not have." }),
       expect.objectContaining({ level: 'advisory', line: close + 1, detail: "Joycraft's block names docs/features/<slug>/brief.md, which this project does not have." }),
@@ -267,7 +274,7 @@ describe('the joycraft-look agent', () => {
     expect(body).toContain('Reply in at most 8 lines.');
   });
 
-  it('[AC:sl1-02] the managed block names joycraft-look', () => {
+  it('[AC:sl1-02] the recorded-job template names joycraft-look', () => {
     expect(workLines.join('\n')).toContain('agent type `joycraft-look`');
   });
 

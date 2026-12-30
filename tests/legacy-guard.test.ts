@@ -1,13 +1,12 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import installInventory from '../src/data/install-inventory.json';
 import { applyInstall, planInstall, readManifest, recoverInstall } from '../src/install-v1.js';
-import { detectGuard, GUARD_LIST, GUARD_SCRIPT, withoutGuard } from '../src/legacy-guard.js';
+import { detectGuard, guardEntries, GUARD_LIST, GUARD_SCRIPT, withoutGuard } from '../src/legacy-guard.js';
 import { migrateLegacy, planLegacy } from '../src/legacy-07.js';
-import { applyRollback, planRollback } from '../src/rollback.js';
 import { sha256 } from '../src/payload.js';
 
 // Feature legacy-guard-retire, spec 1: update and migrate ask the owner to
@@ -150,20 +149,71 @@ describe('legacy-guard-retire spec 1', () => {
     expect(JSON.parse(withoutGuard(text))).toEqual({ model: 'x' });
   });
 
+  it('[AC:r5-backslash] a guard entry written with backslashes is found and removed; another hook stays', () => {
+    const windows = { type: 'command', command: 'bash ".\\.claude\\hooks\\joycraft\\block-dangerous.sh"' };
+    const text = JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [windows, OTHER_HOOK] }] } });
+    expect(guardEntries(text)).toBe(1);
+    expect(JSON.parse(withoutGuard(text)).hooks.PreToolUse).toEqual([{ matcher: 'Bash', hooks: [OTHER_HOOK] }]);
+  });
+
+  it('[AC:r6-guard-path] only the guard\'s complete script path counts: a script whose name goes on is the user\'s', () => {
+    const mine = ['bash ".\\.claude\\hooks\\joycraft\\block-dangerous.sh.local"', `bash ${GUARD_SCRIPT}.local`, `bash my${GUARD_SCRIPT}`].map((command) => ({ type: 'command', command }));
+    const guards = [GUARD_SCRIPT, `"$CLAUDE_PROJECT_DIR"/${GUARD_SCRIPT}`, `sh -c "\\"${GUARD_SCRIPT}\\""`, `${GUARD_SCRIPT}; true`].map((command) => ({ type: 'command', command }));
+    const text = JSON.stringify({ hooks: { PreToolUse: [{ matcher: 'Bash', hooks: [...mine, ...guards] }] } });
+    expect(guardEntries(text)).toBe(guards.length);
+    expect(JSON.parse(withoutGuard(text)).hooks.PreToolUse).toEqual([{ matcher: 'Bash', hooks: mine }]);
+  });
+
+  it('[AC:r4-bom] remove also works on settings with a byte order mark, and keeps the mark', () => {
+    const dir = installedWithGuard();
+    write(dir, '.claude/settings.json', `\uFEFF${SETTINGS}`);
+    expect(run(dir, 'update', '.', '--yes', '--legacy-guard', 'remove').status).toBe(0);
+    const text = read(dir, '.claude/settings.json')!;
+    expect(text.startsWith('\uFEFF')).toBe(true);
+    expect(text).not.toContain(GUARD_SCRIPT);
+    expect(text).toContain('keep-me.mjs');
+    expect(read(dir, GUARD_SCRIPT)).toBe(null);
+  });
+
+  it('[AC:r4-bom] remove is refused when the registrations cannot be read; keep still works', () => {
+    const dir = installedWithGuard();
+    write(dir, '.claude/settings.json', `// mine\n${SETTINGS}`);
+    const before = guardFiles(dir);
+    const result = run(dir, 'update', '.', '--yes', '--legacy-guard', 'remove');
+    expect(result.status).toBe(1);
+    expect(result.stdout).toMatch(/settings\.json is not valid JSON.*--legacy-guard keep\. Nothing changed\./);
+    expect(guardFiles(dir)).toEqual(before);
+    expect(run(dir, 'update', '.', '--yes', '--legacy-guard', 'keep').status).toBe(0);
+  });
+
   it('[AC:remove] an interrupted remove is recovered byte for byte', () => {
     const dir = installedWithGuard();
     const plan = planInstall(dir, ['claude']);
     plan.guardAnswer = 'remove';
-    // Settings that stop being JSON after the plan make the settings step fail mid-apply.
-    write(dir, '.claude/settings.json', '{ not json');
     const before = guardFiles(dir);
-    expect(() => applyInstall(plan)).toThrow();
+    // A write-protected .joycraft/ makes the last step, the manifest, fail.
+    chmodSync(join(dir, '.joycraft'), 0o500);
+    try { expect(() => applyInstall(plan)).toThrow(/update \. --recover/); } finally { chmodSync(join(dir, '.joycraft'), 0o755); }
     expect(existsSync(join(dir, GUARD_SCRIPT))).toBe(false);
     recoverInstall(dir);
     expect(guardFiles(dir)).toEqual(before);
   });
 
-  it('[AC:migrate] migration asks the same question; remove is undone by rollback', () => {
+  it('[AC:r3-old-hooks] recovery puts the guard entry back into settings edited after the stop', () => {
+    const dir = installedWithGuard();
+    const plan = planInstall(dir, ['claude']);
+    plan.guardAnswer = 'remove';
+    chmodSync(join(dir, '.joycraft'), 0o500);
+    try { expect(() => applyInstall(plan)).toThrow(/--recover/); } finally { chmodSync(join(dir, '.joycraft'), 0o755); }
+    write(dir, '.claude/settings.json', JSON.stringify({ model: 'mine', ...JSON.parse(read(dir, '.claude/settings.json')!) }));
+    expect(recoverInstall(dir).kept).toEqual(['.claude/settings.json']);
+    const after = JSON.parse(read(dir, '.claude/settings.json')!);
+    expect(after.model).toBe('mine');
+    expect(JSON.stringify(after.hooks.PreToolUse)).toContain(GUARD_SCRIPT);
+    expect(detectGuard(dir)).toMatchObject({ settingsEntries: 1 });
+  });
+
+  it('[AC:migrate] migration asks the same question; remove takes the guard out and the backup keeps it', () => {
     const dir = mkdtempSync(join(tmpdir(), 'joycraft-guard-07-'));
     dirs.push(dir);
     execFileSync('tar', ['-xzf', fixture017, '-C', dir]);
@@ -178,12 +228,12 @@ describe('legacy-guard-retire spec 1', () => {
     const plan = planLegacy(dir);
     expect(plan.guard?.files).toEqual([GUARD_SCRIPT, GUARD_LIST]);
     expect(plan.kept).not.toContain(GUARD_SCRIPT);
-    migrateLegacy(plan, { guardAnswer: 'remove' });
+    const { backup } = migrateLegacy(plan, { guardAnswer: 'remove' });
     expect(detectGuard(dir)).toBe(null);
     expect(read(dir, '.claude/settings.json')).not.toContain('block-dangerous');
 
-    applyRollback(planRollback(dir));
-    expect(guardFiles(dir)).toEqual(before);
+    expect([GUARD_SCRIPT, GUARD_LIST].map((path) => read(join(dir, backup, 'install/files'), path))).toEqual([GUARD_SCRIPT, GUARD_LIST].map((path, i) => before[i]));
+    expect(read(join(dir, backup, 'files'), '.claude/settings.json')).toBe(before[2]);
   });
 
   it('[AC:migrate] migration with keep records the answer', () => {

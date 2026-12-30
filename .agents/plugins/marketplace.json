@@ -1,0 +1,12 @@
+{
+  "name": "joycraft",
+  "interface": { "displayName": "Joycraft" },
+  "plugins": [
+    {
+      "name": "joycraft",
+      "source": { "source": "local", "path": "./plugins/desktop" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}

@@ -39,7 +39,7 @@ test looks wrong, report a spec gap.
 
 Render and inspect a user-facing change as `joycraft-testing` describes. Before
 submit on a spec that changes what a user sees, run the Look bullet in
-`AGENTS.md`. Run tests as `.joycraft/references/testing.md#running-tests` says.
+`.joycraft/templates/recorded-job.md`. Run tests as `.joycraft/references/testing.md#running-tests` says.
 Run only the spec's focused tests, never the project gate. Then
 `node .joycraft/runtime/completion.mjs submit` and commit by file name. If a
 tool break holds the spec, repair once, leave it in-review and report spec,

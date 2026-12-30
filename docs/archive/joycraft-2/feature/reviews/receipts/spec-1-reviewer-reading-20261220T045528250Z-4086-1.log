@@ -1,0 +1,49 @@
+payload/.agents/skills/joycraft-entry/SKILL.md 1210 words
+7 Native edits and questions skip this skill. Resume existing queues with `joycraft-implement`.
+8 For an explicit or existing small job without a queue, follow [recorded jobs](../../../.joycraft/templates/recorded-job.md).
+9 Escalate risk, ambiguity or repeated failures to a feature. Start features with `Path: feature`.
+11 Run `node .joycraft/runtime/update-check.mjs check` first, once per session. If it
+48 scope, restate it in your own words in chat before you write the brief: the
+52 restatement, with each correction in the user's words, in the brief's context
+54 request with nothing assumed skips it. When in doubt, restate.
+67 can resolve from decisions that need the user's intent. Continue understood authorized
+71 `decisions:` frontmatter holds the decision state; keep the project's context
+118 brief with no open decision gets no page. The artifact engine builds each page: decisions from the brief, documents with
+119 `--doc`, both on one page when a document has questions. Never write your own HTML page. Show it as
+payload/.agents/skills/joycraft-implement/SKILL.md 1305 words
+9 Carry out already-authorized specs in `docs/features/<slug>/specs/.joycraft-spec-queue.json`. Native edits and recorded small jobs have no queue and skip this skill.
+51 Implement the spec; run checks and any rendered inspection as you go, in the tiers of [running tests](../../../.joycraft/references/testing.md#running-tests). Tests come from the spec, tagged `[AC:<criterion-id>]`. Add a test only when it can fail for a reason no existing test can; one test may carry several `[AC:]` tags and cover several checks; extend the existing test file first. A new acceptance test fails before the code exists. Do not commit tests of one-off run state. Before `submit` on a spec that changes what a user sees, run the Look bullet in `.joycraft/templates/recorded-job.md`. When the implementation is finished, set it `in-review` with `node .joycraft/runtime/completion.mjs submit --queue <queue> --spec <id>`. A passing suite, commit or empty ready set accepts nothing.
+payload/.claude/agents/joycraft-implementer.md 428 words
+41 submit on a spec that changes what a user sees, run the Look bullet in
+42 `.joycraft/templates/recorded-job.md`. Run tests as `.joycraft/references/testing.md#running-tests` says.
+payload/.joycraft/references/setup.md 3344 words
+185 7. Follow `AGENTS.md` for the first outcome. Use native work for reversible
+186    edits. Start a feature for multi-session work or consequential choices.
+payload/.joycraft/references/update.md 678 words
+46 2. Explain major changes and get consent first. Run `npx joycraft@<latest> update . --yes`.
+47    Only 0.7 needs a separate migration plan and approval.
+49    Update backs up and rewrites one intact marked block in `AGENTS.md`.
+50    If `managed-block` remains, inspect it. Report ambiguous markers without
+payload/.joycraft/templates/recorded-job.md 668 words
+3 Use only for a requested record or an existing small-job brief. Never use for an existing spec queue. Respect project rules. A request for a record alone gives no permission to commit. Without permission, leave the brief open and say why.
+7 - Work: say `Path: small job` for an eligible recorded job. Otherwise use `Path: feature`.
+8   - Small job: it fits one session (several goals can), every open choice has a safe default (`Assumed:` line, never ask), and has no auth, payment, deploy or data-migration change. With no Git commit, get permission for a scoped baseline first. Write brief.md in a slug folder under `paths.features` in `joycraft.yaml` (default docs/features): the user's request word for word, then a "Done when" list with one group per goal. Each line: a state or input, its expected result and its check (`test: <file>` or `seen: <render>`). Write one line per thing the user asked for, in their words, and one for a missing input. The first line gives the screen's or output's one answer, also in each repeated item there, when its inputs disagree. Every other statement there is a reason. Answers name the hours, days or items covered, with no gap. Skip these rules and the look when no output a person reads changes (a refactor, a flag with no output change): write `Look: not needed: <why>`. Test an outside source through its caller, network stubbed, for a good and a failed reply. Build no page for this brief. Build and check each line.
+9   - Look, before you close: give a fresh agent (Claude Code: agent type `joycraft-look`) only the user's words and renders (under `.joycraft/local/looks/`) of the default state and one where the first line's inputs disagree. A switch that fakes data says so on screen. Give it no brief or code. Ask: "Quote any two statements on this screen that disagree about the main answer, or reply OK. At most 8 lines." Two such quotes block the close: fix, then look again once. With no separate agent, read the renders yourself and say it was not independent.
+10   - Close: mark each line `test: <file>`, `seen: <render>` or `not checked: <why>`, and add a `Look:` line with the result. Update what the change makes stale, here and in the mapped page, with how to run and look at the result. Add a trap (it cost you a retry) to the map's troubleshooting page, else make one (traps.md in `paths.context`, default docs/context) with a map row. Put a standing instruction from the user under `## Rules` in their words. Stage your work, then run `node .joycraft/runtime/close.mjs <slug> -m "<message>"`, which runs the `test:` files, archives the brief and commits. Final message, at most 120 words: how to run the result, each guess that changes the answer, then the line the command printed.
+11   - Feature: all other work, or when the user asks for the full loop: use the `joycraft-entry` skill. A small job becomes a feature when a choice has no safe default, meets one of those changes, or fails the same check twice: keep the brief and add specs.
+13 - Ask a person to choose between options only through Joycraft's decision artifact (`node .joycraft/runtime/artifacts/cli.mjs`, see `.joycraft/references/artifacts.md#asking-questions`), in the project's question style. Plain chat with no decision is only for one quick yes/no or an open question with no options. Every page that shows a person a document, a question or a decision comes from that engine: never write your own HTML page for one. Show every other document a person must read (a plan, spec set, report or review) as an engine page (`--doc`), never only as Markdown in chat, where the person works (see `.joycraft/references/artifacts.md#showing-a-page`), and say where it is.
+19 Treat a blank label as missing.
+23 - A whitespace-only label returns the missing value. `test: tests/label.test.ts`
+24 - A missing input still returns the missing value. `test: tests/label.test.ts`
+26 Look: not needed: internal normalization only
+payload/.joycraft/templates/project-context.md 259 words
+16 ## Names and decisions
+19 Link each decision to its source and say when to check it again. Replace stale
+README.md 5533 words
+43 - **Ask a question or request a local, reversible edit.** The agent reads the relevant
+46 - **Ask for a recorded small job** to keep a brief, checks and a close record for an
+509 **Moving from 1.x to 2.0.** Review the update plan and any unfinished queues.
+CHANGELOG.md 19180 words
+10 ## 2.0.0 — Project context with native everyday work
+Evaluator reads Quote any two statements on this screen that disagree about the main answer, or reply OK. At most 8 lines.
+joycraft-evidence: {"wallMs":71,"load":[6.83935546875,6.83935546875],"cores":14,"loaded":false,"argv":["node","--input-type=module","-e","import {readFileSync} from \"node:fs\";\nimport {lookQuestion} from \"./scripts/trial/look-eval.mjs\";\nconst read=file=>readFileSync(file,\"utf8\");\nfor(const [file,match] of [\n [\"payload/.agents/skills/joycraft-entry/SKILL.md\",/Native edits|explicit or existing|Escalate risk|update-check|restat|decisions|--doc|wave/],\n [\"payload/.agents/skills/joycraft-implement/SKILL.md\",/Native edits|Look bullet/],\n [\"payload/.claude/agents/joycraft-implementer.md\",/Look bullet|recorded-job/],\n [\"payload/.joycraft/references/setup.md\",/^7\\.|edits\\. Start a feature/],\n [\"payload/.joycraft/references/update.md\",/Only 0.7|consent|ambiguous|intact/],\n [\"payload/.joycraft/templates/recorded-job.md\",/^[^#]/],\n [\"payload/.joycraft/templates/project-context.md\",/Names and decisions|Link each decision/],\n [\"README.md\",/local, reversible|recorded small job|Moving from 1.x/],\n [\"CHANGELOG.md\",/^## 2\\.0\\.0/]\n]){\n const s=read(file);\n const count=s.trim().split(/\\s+/).length;\n console.log(file,count,\"words\");\n s.split(\"\\n\").forEach((line,i)=>{if(match.test(line))console.log(i+1,line)});\n}\nconsole.log(\"Evaluator reads\",await lookQuestion())"],"exitCode":0,"timedOut":false,"revision":"1f68e0905cb34afc4f210f275432feeefc754355","dirty":true}

@@ -1,0 +1,142 @@
+list CommonMark render 0 <ul>
+<li><pre class="sh"><code>make verify</code></pre></li>
+</ul>
+<p>Canonical example</p>
+<pre><code>&lt;!-- joycraft:managed --&gt;
+Owner rule goes here
+&lt;!-- /joycraft:managed --&gt;</code></pre>
+ [WARNING] Deprecated: --no-highlight. Use --syntax-highlighting=none instead.
+
+{
+  name: 'list',
+  real: false,
+  plannedWithoutWrite: true,
+  planned: true,
+  planExit: 0,
+  applied: true,
+  applyExit: 0,
+  preserved: false,
+  ownerPresent: false,
+  expected: false,
+  unchangedReal: false
+}
+{
+  name: 'list',
+  real: true,
+  plannedWithoutWrite: true,
+  planned: true,
+  planExit: 0,
+  applied: true,
+  applyExit: 0,
+  preserved: false,
+  ownerPresent: false,
+  expected: false,
+  unchangedReal: true
+}
+ordered CommonMark render 0 <ol type="1">
+<li><pre class="sh"><code>make verify</code></pre></li>
+</ol>
+<p>Canonical example</p>
+<pre><code>&lt;!-- joycraft:managed --&gt;
+Owner rule goes here
+&lt;!-- /joycraft:managed --&gt;</code></pre>
+ [WARNING] Deprecated: --no-highlight. Use --syntax-highlighting=none instead.
+
+{
+  name: 'ordered',
+  real: false,
+  plannedWithoutWrite: true,
+  planned: true,
+  planExit: 0,
+  applied: true,
+  applyExit: 0,
+  preserved: false,
+  ownerPresent: false,
+  expected: false,
+  unchangedReal: false
+}
+{
+  name: 'ordered',
+  real: true,
+  plannedWithoutWrite: true,
+  planned: true,
+  planExit: 0,
+  applied: true,
+  applyExit: 0,
+  preserved: false,
+  ownerPresent: false,
+  expected: false,
+  unchangedReal: true
+}
+continuation CommonMark render 0 <ul>
+<li><p>Run tests</p>
+<pre class="sh"><code>make verify</code></pre></li>
+</ul>
+<p>Canonical example</p>
+<pre><code>&lt;!-- joycraft:managed --&gt;
+Owner rule goes here
+&lt;!-- /joycraft:managed --&gt;</code></pre>
+ [WARNING] Deprecated: --no-highlight. Use --syntax-highlighting=none instead.
+
+{
+  name: 'continuation',
+  real: false,
+  plannedWithoutWrite: true,
+  planned: true,
+  planExit: 0,
+  applied: true,
+  applyExit: 0,
+  preserved: false,
+  ownerPresent: false,
+  expected: false,
+  unchangedReal: false
+}
+{
+  name: 'continuation',
+  real: true,
+  plannedWithoutWrite: true,
+  planned: true,
+  planExit: 0,
+  applied: true,
+  applyExit: 0,
+  preserved: false,
+  ownerPresent: false,
+  expected: false,
+  unchangedReal: true
+}
+tildes CommonMark render 0 <ul>
+<li><pre class="sh"><code>make verify</code></pre></li>
+</ul>
+<p>Canonical example</p>
+<pre><code>&lt;!-- joycraft:managed --&gt;
+Owner rule goes here
+&lt;!-- /joycraft:managed --&gt;</code></pre>
+ [WARNING] Deprecated: --no-highlight. Use --syntax-highlighting=none instead.
+
+{
+  name: 'tildes',
+  real: false,
+  plannedWithoutWrite: true,
+  planned: true,
+  planExit: 0,
+  applied: true,
+  applyExit: 0,
+  preserved: false,
+  ownerPresent: false,
+  expected: false,
+  unchangedReal: false
+}
+{
+  name: 'tildes',
+  real: true,
+  plannedWithoutWrite: true,
+  planned: true,
+  planExit: 0,
+  applied: true,
+  applyExit: 0,
+  preserved: false,
+  ownerPresent: false,
+  expected: false,
+  unchangedReal: true
+}
+joycraft-evidence: {"wallMs":1830,"load":[12.74462890625,12.74462890625],"cores":14,"loaded":false,"argv":["node","--input-type=module","-e","import {spawnSync} from \"node:child_process\";\nimport {mkdtempSync,readFileSync,mkdirSync,writeFileSync,rmSync,existsSync} from \"node:fs\";\nimport {join,dirname} from \"node:path\";\nimport assert from \"node:assert/strict\";\nconst dir=mkdtempSync(\".joycraft/local/native-review3-\");\nconst path=file=>join(dir,file);\nconst get=file=>readFileSync(path(file),\"utf8\");\nconst put=(file,s)=>{mkdirSync(dirname(path(file)),{recursive:true});writeFileSync(path(file),s)};\nconst run=(...args)=>{const r=spawnSync(process.execPath,args,{encoding:\"utf8\", input:\"\"});if(r.status!==0)throw Error(\"node \"+args[0]+\" exit \"+r.status);return r.stdout};\nconst cli=(cmd,...args)=>JSON.parse(run(\".test-dist-wiring/cli.js\",cmd,dir,...args,\"--json\"));\nconst file=\"AGENTS.md\",o=\"<!-- joycraft:managed -->\",c=\"<!-- /joycraft:managed -->\",x=\"Owner rule goes here\",single=[o,\"old\",c].join(\"\\n\");\nconst entry=path(\".joycraft/runtime/entry-check.mjs\");\nconst inspect=()=>JSON.parse(run(entry,\"--root\",dir)||'{\"findings\":[]}').findings;\ntry{\nconst fence=\"```\";\nconst example=[fence,o,x,c,fence].join(\"\\n\");\nconst cases={\n  list:[\"- ```sh\",\"  make verify\",\"  ```\"],\n  ordered:[\"1. ```sh\",\"   make verify\",\"   ```\"],\n  continuation:[\"- Run tests\",\"\",\"    ```sh\",\"    make verify\",\"  ```\"],\n  tildes:[\"- ~~~sh\",\"  make verify\",\"  ~~~\"]\n};\ncli(\"init\",\"--harness\",\"codex\",\"--yes\");\nconst current=run(entry,\"block\").trimEnd();\nfor(const [name,lines] of Object.entries(cases)){\nconst sample=name===\"tildes\"?example.replaceAll(fence,\"~~~\"):example;\nconst original=[...lines,\"\",\"Canonical example\",\"\",sample,\"\"].join(\"\\n\");\nconst rendered=spawnSync(\"pandoc\",[\"-f\",\"commonmark\",\"-t\",\"html\",\"--no-highlight\"],{input:original,encoding:\"utf8\"});\nconsole.log(name,\"CommonMark render\",rendered.status,rendered.stdout,rendered.stderr);\nif(rendered.status!==0 || !rendered.stdout.includes(\"<pre><code>&lt;!-- joycraft:managed --&gt;\")){process.exitCode=2;break}\nfor (const real of [false,true]){\n  const input=original+(real?\"\\n\"+single+\"\\n\":\"\");\n  put(file,input);\n  const plan=cli(\"update\",\"--plan\");\n  const plannedWithoutWrite=get(file)===input;\n  const applied=cli(\"update\",\"--yes\");\n  const output=get(file);\n  const preserved=output.startsWith(original);\n  const expected=output===original+(real?\"\\n\"+current+\"\\n\":\"\");\n  console.log({name,real,plannedWithoutWrite,planned:plan.managedBlock.updated,planExit:0,applied:applied.managedBlock.updated,applyExit:0,preserved,ownerPresent:output.includes(x),expected,unchangedReal:real&&output.endsWith(single+\"\\n\")});\n  if(!preserved || !plannedWithoutWrite) process.exitCode=1;\n}\n}\n}finally{rmSync(dir,{recursive:true,force:true})}"],"exitCode":1,"timedOut":false,"revision":"1a8e2dc04d82960a686543dc611217e25b8b4a5a","dirty":true}

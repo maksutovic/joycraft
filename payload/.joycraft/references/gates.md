@@ -26,8 +26,9 @@ A spec held at `in-review` is never a problem. Queues older than
 For now the hook is Claude Code only: it runs the gate check whenever
 Claude Code is about to stop. On exit 2, the agent gets the
 message and must do the step it names. A repeated stop where only a person
-can act (a pending journal, a missing or changed legacy decision file) exits 0
-and shows them to the user; every other problem still blocks. The hook is not a
+can act (a pending journal, a missing or changed legacy decision file or
+accepted report) exits 0
+and shows them to the user; every other problem still blocks. Not a
 sandbox: shell commands can write the queue file.
 
 ## Turn the gates on

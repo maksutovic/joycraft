@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "f9d9a4684b97aa547d97639fca90b4b9aff3ba68",
+    "queuePath": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+    "specId": 3,
+    "specPath": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+    "criteria": [
+      {
+        "id": "panel-behavior",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "panel-look",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "visual"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": ".claude-plugin/marketplace.json",
+        "kind": "code",
+        "sha256": "6f97984211745b6ca9e5e1852ba1fca0e54f98c567ede1f1bd172c3cecb511da",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/brief.md",
+        "kind": "requirement",
+        "sha256": "f4f4369c930498ffe303392beb8b362e0ebc830c1de62e262a7c2c5640425ef9",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "a41abafc70f21f5fe98547c12b0b47e60b82bc51b04daa2e6519e8547f3cc465",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+        "kind": "requirement",
+        "sha256": "a4563a1cc16580d1cd98d14b3d7533a8719ac0ff1b190ecdbcdc32316dffe880",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "plugins/claude/.claude-plugin/plugin.json",
+        "kind": "code",
+        "sha256": "bdd2601f21f51b1022b24a8b39ac8db8802adf034daeda9420197c430cd253f0",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/bridge.mjs",
+        "kind": "code",
+        "sha256": "cbd48dca817f690aef8fe296dc3f55687c90dba8cefe57106085580fa81ba15d",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/hooks/panel.test.tsx",
+        "kind": "check",
+        "sha256": "c85d47a668a6d3d27f7d31b14485aadac878fbd999191783ad66c556bbd44e9f",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/hooks/register.tsx",
+        "kind": "code",
+        "sha256": "628237a7fdbbe6ce2e0a542bf9152f1055fb3cd09b33776efa83465cb1c11584",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/claude/types/index.d.ts",
+        "kind": "code",
+        "sha256": "7a820627fc313c4b8e7da4fd35957abee997761c0c58daf336eb1924ebca124c",
+        "normalization": "none"
+      },
+      {
+        "path": "README.md",
+        "kind": "code",
+        "sha256": "3629fe5f80bb821ad78e9ab8593a572942d52d35c227ad59806336e67b7bc60e",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/claude-plugin.test.ts",
+        "kind": "check",
+        "sha256": "5adffca4e613f367519dd103f833f2962aaa34cb475f6b92d027b979354deb4d",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          1,
+          2,
+          3
+        ]
+      },
+      "governing": []
+    },
+    "identity": "5f818fac40f038d25796ca25f19a07fba4e8eea6b95642442fa3038fc219e905"
+  },
+  "implementerSessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "agentId": "main"
+  },
+  "reviewer": {
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "actor": {
+      "host": "claude",
+      "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+      "agentId": "a6a5e81c63e873a84"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "FAIL",
+  "flows": [
+    {
+      "id": "panel-behavior",
+      "subjectIdentity": "5f818fac40f038d25796ca25f19a07fba4e8eea6b95642442fa3038fc219e905",
+      "criteria": [
+        "panel-behavior"
+      ],
+      "representativeInput": "The round 1 cases again, then /joycraft with a second folder after a project with open questions, an answer changed after Later, and questions settled in another place.",
+      "expected": "Every acceptance bullet of spec 3, and no new defect in the fix.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "The bridge and marketplace cases pass.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r2-focused.log",
+              "sha256": "4b6b9b52fd5497a9cdf7fa98290bfdb22129e699421717369786f7f2ddb2a810"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/claude-plugin.test.ts"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "All panel cases pass in the mock engine.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r2-panel.log",
+              "sha256": "18b2c5541c6e3a690a430619757bcf5a966b8c4cc654a00e0fb0679a7bd31cdc"
+            }
+          ],
+          "command": {
+            "argv": [
+              "claude",
+              "plugin",
+              "test",
+              "plugins/claude"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "The marketplace and the plugin are valid, with a warning about a missing author.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r2-validate.log",
+              "sha256": "dcc01d954a3658f77efa03392cf1dc73d5f60bea87cf02f870f23d79128c0c70"
+            }
+          ],
+          "command": {
+            "argv": [
+              "claude",
+              "plugin",
+              "validate",
+              "."
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "FAIL",
+          "actual": "9 and 12 options and every tried control character now draw. Four spec 3 cases fail: /joycraft <folder> after a project with open questions shows that project's question for a folder with no Joycraft, a folder that is not there, and a project with no question; and an answer changed after Later is never told. A fifth failure is the same folder case on the Map tab.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r2-probe.log",
+              "sha256": "199fea93789dda6158fd9e16d1adcf0f872a6aca099cea82d0036a2989690e93"
+            },
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r2-probe-source.txt",
+              "sha256": "9a275d9796eb91fc996224f1d62fd6621fb9e756ddf1546d86f060fe9372f60d"
+            }
+          ],
+          "command": {
+            "argv": [
+              "claude",
+              "plugin",
+              "test",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r34b/claude"
+            ],
+            "exitCode": 1
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Red run: 6 of 7 undone behaviors make a case fail. The seventh, telling the agent what was saved here when the rest was settled elsewhere, has no test.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-reviewer-r2-red.log",
+              "sha256": "3ad2e9e64055b1a99e102ae8b87bcf2b23d79fed0430b8dd3951f8c298def959"
+            }
+          ],
+          "command": {
+            "argv": [
+              "python3",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r34b/red2.py"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "Mock engine of Claude Code 2.1.354; not repeated in a live session.",
+        "Gate not run by the reviewer."
+      ]
+    },
+    {
+      "id": "panel-look",
+      "subjectIdentity": "5f818fac40f038d25796ca25f19a07fba4e8eea6b95642442fa3038fc219e905",
+      "criteria": [
+        "panel-look"
+      ],
+      "representativeInput": "The builder's new renders of a demo project.",
+      "expected": "The panel draws in the real terminal and can be read.",
+      "observations": [
+        {
+          "kind": "visual",
+          "method": "manual",
+          "result": "PASS",
+          "actual": "The picked option has a colored frame with its example and trade-off, without raw asterisks. The button says that it tells the agent.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-r2-look-picked.png",
+              "sha256": "c56e7d0981a2f0b112a6b1b2b513e3aa635858f261aa8728788130aaa2ebcae3"
+            }
+          ],
+          "visual": {
+            "route": "/joycraft in a terminal session of Claude Code 2.1.354",
+            "state": "an option picked",
+            "viewport": {
+              "width": 200,
+              "height": 56
+            },
+            "inspected": true,
+            "interactions": [
+              "Pressed option 1: example, trade-off and the Answer button showed"
+            ]
+          }
+        },
+        {
+          "kind": "visual",
+          "method": "manual",
+          "result": "PASS",
+          "actual": "The picked council shows its question and members, with the field and Start below.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-3-r2-look-council.png",
+              "sha256": "ae745b1fd710740c9ccf596fb8bfed39c26a49aaac1239d03994bdcd7877eedc"
+            }
+          ],
+          "visual": {
+            "route": "/joycraft in a terminal session of Claude Code 2.1.354",
+            "state": "a council picked",
+            "viewport": {
+              "width": 200,
+              "height": 56
+            },
+            "inspected": true,
+            "interactions": [
+              "Picked release-panel: members, field and Start showed"
+            ]
+          }
+        }
+      ],
+      "limits": [
+        "The reviewer inspected the builder's renders and did not drive the terminal.",
+        "The Claude desktop app was not looked at: the spec leaves it to the owner."
+      ]
+    }
+  ],
+  "unresolved": [
+    "other-project-question",
+    "changed-answer-silent"
+  ],
+  "findings": [
+    {
+      "id": "other-project-question",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "panel-behavior",
+      "at": "plugins/claude/hooks/register.tsx:66",
+      "summary": "New in this fix. refresh() now keeps every open sheet that the new state does not list, also untouched ones of another project. /joycraft a (open questions), then /joycraft b: when b has no Joycraft, does not exist or has no question, the panel shows a's question and never says so, and nothing on screen names the project. Keep only a sheet that was asked about or begun, and show the problem of the asked folder above it."
+    },
+    {
+      "id": "changed-answer-silent",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "panel-behavior",
+      "at": "plugins/claude/hooks/register.tsx:129",
+      "summary": "New in this fix. Answer storage, Later (told), /joycraft, Back, change storage, Answer, Later: the change is in the brief, but no message goes out, because its ID is already in told. The agent goes on with the old answer. Take the ID out of told when an answer saves."
+    },
+    {
+      "id": "settled-elsewhere-untested",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "panel-behavior",
+      "at": "plugins/claude/hooks/register.tsx:70",
+      "summary": "With this line removed all tests stay green. It works in the probe, also with the Map tab open.",
+      "assumption": "The behavior is right; only its test is missing."
+    },
+    {
+      "id": "spec-4-early",
+      "class": "note",
+      "origin": "new",
+      "criterion": "panel-behavior",
+      "at": "payload/.joycraft/runtime/map-view.mjs:43",
+      "summary": "For spec 4, each reproduced: (1) a table whose page column has \"when\" in its header, such as \"Document (and when to read it)\", or a table with one column, now gives no pages, because the \"when\" column is never used: fall back to it when no other cell names a page; (2) a row with a pattern such as docs/adr/*.md says \"This page is not there\", while the files exist and cleanup.mjs finds nothing wrong; (3) /joycraft <folder that is not there> with the Map tab open shows the session project's map and no problem (register.tsx loadMap); (4) one page without read permission stops the whole map; (5) --page with no AGENTS.md prints a raw ENOENT."
+    },
+    {
+      "id": "round-1-closed",
+      "class": "note",
+      "origin": "new",
+      "criterion": "panel-behavior",
+      "at": "plugins/claude/hooks/register.tsx",
+      "summary": "The round 1 blocking finding and its three follow-ups are closed."
+    }
+  ],
+  "createdAt": "2026-12-23T02:34:39.000Z"
+}

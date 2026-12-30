@@ -9,22 +9,14 @@ node .joycraft/runtime/delivery.mjs check --root . --base <reviewed-base>
 node .joycraft/runtime/delivery.mjs push --root . --base <reviewed-base> --remote origin --branch feature/example -- ./verify.sh
 ```
 
-The base resolves to a commit SHA that must be an ancestor of, or equal to,
-the captured `HEAD`. The check observes the
-committed `base..HEAD` range, rejects new conflict-marker lines, and parses
-only changed, nondeleted `.json` and `.jsonl` files from `HEAD`. It also rejects
-an unresolved index or active merge/cherry-pick/rebase state. Output is one JSON
-receipt with paths and SHAs; a successful push receipt adds the verifier's exit
-status, byte count and digest. Verifier output is drained, never kept or printed.
+The base must be an ancestor of, or equal to, the captured `HEAD`. The check
+rejects new conflict-marker lines, changed `.json` and `.jsonl` files that do not
+parse, an unresolved index, and an active merge, cherry-pick or rebase. Output is
+one JSON receipt.
 
-For `push`, a cooperative lock per remote and branch in Git's common directory
-records PID and host; a held lock is taken only when that PID is not running
-here. It requires a clean tracked/index
-state, captures `HEAD`, the semantic index tree and tracked-file hashes, runs
-the verifier argv without a shell, and rejects a nonzero result. It
-then proves those captured sources are unchanged before pushing the captured SHA
-without force. An index cache refresh (from `git status`,
-say) does not change the semantic index tree.
+`push` holds a lock per remote and branch, needs a clean tracked state, runs the
+verifier argv without a shell and stops on a nonzero result. It pushes the captured
+SHA without force, and only when the sources did not change meanwhile.
 
 An exit-zero verifier is an observed result, not an independent
 PASS or review. This helper is no sandbox and cannot make external writers

@@ -36,7 +36,7 @@ lines of instructions costs almost nothing until the agent uses it. A plugin wit
 
 `AGENTS.md` loads in every session, so every line in it costs tokens on every turn.
 Joycraft keeps it short: a few managed lines and a context map that links out to the
-pages in `docs/context/`. The agent reads a page only when its row applies.
+pages in `joycraft/context/`. The agent reads a page only when its row applies.
 
 When `AGENTS.md` grows, ask for a cleanup. `joycraft-cleanup` removes false, stale
 and dated text, moves detail to the page that owns it, and changes no rule without

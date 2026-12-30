@@ -59,6 +59,37 @@ and for a `workflow_dispatch` retry, the gate always publishes. Before this gate
 docs-only merges (PRs #107, #109, #110) ran `pack` with stale release fields and
 failed `[AC:release-fields]`.
 
+## Betas
+
+A push to the `beta` branch publishes a beta through the same workflow:
+
+```bash
+git push origin <branch>:beta
+```
+
+When Git refuses the push, the branch lacks the last beta's commits: merge
+`origin/beta` into it first.
+
+- The version comes from `package.json` and npm: 2.0.0 gives `2.0.0-beta.1`, then
+  `-beta.2`. `package.json` keeps `2.0.0`; the runner sets the beta version. When npm
+  already has that stable version, the run stops.
+- The version decides the npm tag. A version with `-beta.` goes to `beta`, so
+  `npx joycraft@latest` never gives a beta. The GitHub release is a prerelease.
+- The tests run on the source before the beta version is set, because they pin messages
+  of the source version. The release gates, the consumer check and the compatibility
+  matrix run on the packed beta.
+- A beta installs one more skill, `joycraft-beta`, and `.joycraft/runtime/beta.mjs`. A
+  stable version leaves them out, so the first stable update removes them. The word cap
+  for that skill is its own, in `tests/payload-guard.test.ts`.
+- `.joycraft/installation.json` records the version before the beta, so
+  `npx joycraft@beta beta leave .` works in every clone. When a version adds a setting
+  that an older one stops on, add it to `NEW_SECTIONS` in `src/beta.ts`.
+- The release to `main` publishes the stable version. The publish gate does not count
+  beta tags there.
+
+To see how the betas do on this machine: `npx joycraft@beta beta status`, and
+`npx joycraft@beta beta report` for all problem notes. Nothing is sent.
+
 ## What runs automatically
 
 1. Check out the exact event commit and verify it belongs to `main`. Stop here,
@@ -139,7 +170,8 @@ replace those consumer tests with another package installation.
 
 The update check installs the current npm `latest` into an empty consumer project
 with plain `init . --yes`, then runs the candidate's
-`update . --migrate --archive-custom --yes` on it. The consumer holds only files the
+`update . --migrate --archive-custom --yes --major` on it: the fixture gives the yes that
+a major version needs. The consumer holds only files the
 previous package generated, so archiving custom files changes nothing a user wrote.
 Real projects keep the default ownership-conflict check and need a person's review
 before an edited Joycraft file is replaced.

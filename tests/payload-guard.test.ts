@@ -82,10 +82,20 @@ function treeBundle(): Bundle {
   };
 }
 
+/** Instructions kept as a template: checked for dead links and unshipped terms, with a cap of their own. */
+const RECORDED_JOB = '.joycraft/templates/recorded-job.md';
+// Its size in 2.0. The entry skill reads it only for a recorded job. It may not grow.
+const RECORDED_JOB_CAP = 738;
+
+// Only a beta installs this skill, so it is not in the text every project carries. Its own cap keeps it short.
+const BETA_SKILL = '.agents/skills/joycraft-beta/SKILL.md';
+const BETA_SKILL_CAP = 360;
+
 /** Shipped skills, agent files and references: the text an agent reads. */
 const isPayloadText = (path: string) => /^\.agents\/skills\/joycraft-[^/]+\/SKILL\.md$/.test(path)
   || /^\.claude\/agents\/[^/]+\.md$/.test(path)
-  || /^\.joycraft\/references\/.+\.md$/.test(path);
+  || /^\.joycraft\/references\/.+\.md$/.test(path)
+  || path === RECORDED_JOB;
 
 const payloadText = (bundle: Bundle) => [...bundle.files].filter(isPayloadText).sort()
   .map((path) => ({ path, text: bundle.read(path) }));
@@ -146,10 +156,14 @@ const payloadWords = (bundle: Bundle, keep: (path: string) => boolean = () => tr
 /** Every-spec and on-demand word counts, and the caps each one breaks. */
 function splitCap(bundle: Bundle) {
   const everySpec = payloadWords(bundle, (path) => !isOnDemand(path));
-  const onDemand = payloadWords(bundle, isOnDemand);
+  const onDemand = payloadWords(bundle, (path) => isOnDemand(path) && path !== RECORDED_JOB && path !== BETA_SKILL);
+  const recordedJob = payloadWords(bundle, (path) => path === RECORDED_JOB);
   const over: string[] = [];
   if (everySpec > EVERY_SPEC_CAP) over.push(`every-spec ${everySpec} > ${EVERY_SPEC_CAP}`);
   if (onDemand > ON_DEMAND_CAP) over.push(`on-demand ${onDemand} > ${ON_DEMAND_CAP}`);
+  if (recordedJob > RECORDED_JOB_CAP) over.push(`recorded-job ${recordedJob} > ${RECORDED_JOB_CAP}`);
+  const beta = payloadWords(bundle, (path) => path === BETA_SKILL);
+  if (beta > BETA_SKILL_CAP) over.push(`beta skill ${beta} > ${BETA_SKILL_CAP}`);
   return { everySpec, onDemand, over };
 }
 

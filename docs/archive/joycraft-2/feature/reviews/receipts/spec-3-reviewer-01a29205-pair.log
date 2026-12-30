@@ -1,0 +1,33 @@
+First exit 0
+{"observations":[{"command":{"argv":["node",".joycraft/runtime/proof.mjs","lean","--queue","docs/features/bounded/specs/.joycraft-spec-queue.json","--spec","1","--criterion","twice","--receipt","docs/features/bounded/reviews/receipts/r1"],"exitCode":0},"receipts":[{"path":"docs/features/bounded/reviews/receipts/r1-lean.log","sha256":"905b24839c4c787b8868f37e5bb793167217107569f9b211ea055c07dc6ae720"}],"result":"PASS","kind":"structural","method":"command","actual":"Lean checked twiceWorks: ∀ n : Nat, twice n = n + n"},{"command":{"argv":["node","app.test.mjs"],"exitCode":0},"receipts":[{"path":"docs/features/bounded/reviews/receipts/r1-bridge.log","sha256":"798f5d44eecc6d35289a50bbab8763de45be5898dfa737e53d2cca08735579d5"}],"result":"PASS","kind":"runtime","method":"test","executions":2,"actual":"app.mjs bridge reported 2 successful calls for twice"}]}
+Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS twiceWorks: ∀ n : Nat, twice n = n + n
+joycraft-evidence: {"wallMs":1570,"load":[107.451171875,107.451171875],"cores":14,"loaded":true,"proofBinding":"78ba5fa2016cef685a767c8930fa6032ee56013424307ff01b0523095c3f8c52","argv":["node",".joycraft/runtime/proof.mjs","lean","--queue","docs/features/bounded/specs/.joycraft-spec-queue.json","--spec","1","--criterion","twice","--receipt","docs/features/bounded/reviews/receipts/r1"],"exitCode":0,"timedOut":false,"revision":"f73b4eb3b9efe4afd259b839bfeacd8415a7d314","dirty":false}
+
+Second exit 0
+{"observations":[{"command":{"argv":["node",".joycraft/runtime/proof.mjs","lean","--queue","docs/features/bounded/specs/.joycraft-spec-queue.json","--spec","1","--criterion","twice","--receipt","docs/features/bounded/reviews/receipts/r2"],"exitCode":0},"receipts":[{"path":"docs/features/bounded/reviews/receipts/r2-lean.log","sha256":"30fd4f5a41bd9dad256b2ff60904ec202bcaba206413675ed5c9bfaacb483957"}],"result":"PASS","kind":"structural","method":"command","actual":"Lean checked twiceWorks: ∀ n : Nat, twice n = n + n"},{"command":{"argv":["node","app.test.mjs"],"exitCode":0},"receipts":[{"path":"docs/features/bounded/reviews/receipts/r2-bridge.log","sha256":"89f56da1fba906d2d46019abc44a22b9a10f76bee7af9ca9e828d2d353430489"}],"result":"PASS","kind":"runtime","method":"test","executions":2,"actual":"app.mjs bridge reported 2 successful calls for twice"}]}
+Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS twiceWorks: ∀ n : Nat, twice n = n + n
+joycraft-evidence: {"wallMs":708,"load":[107.451171875,107.451171875],"cores":14,"loaded":true,"proofBinding":"f75ea37f19988a50d9beb4aa3f48937a6689dc1878424cd5ce8c40c953b0d229","argv":["node",".joycraft/runtime/proof.mjs","lean","--queue","docs/features/bounded/specs/.joycraft-spec-queue.json","--spec","1","--criterion","twice","--receipt","docs/features/bounded/reviews/receipts/r2"],"exitCode":0,"timedOut":false,"revision":"f73b4eb3b9efe4afd259b839bfeacd8415a7d314","dirty":true}
+
+complete attempt exit 0
+{
+  "ok": true,
+  "acceptedReport": {
+    "path": "docs/features/bounded/specs/review-1.report.json",
+    "sha256": "2996d4b0bac528900c8ed4c76a565ec0279c846e26f3f6adbb114d22c3e4cd63"
+  }
+}
+missing bridge exit 2
+Dispatch stopped: twice needs both current proof.mjs captures from one review attempt under docs/features/bounded/reviews/receipts.
+mixed attempts exit 2
+Dispatch stopped: twice needs both current proof.mjs captures from one review attempt under docs/features/bounded/reviews/receipts.
+mixed attempts across duplicate observations exit 0
+{
+  "ok": true,
+  "acceptedReport": {
+    "path": "docs/features/bounded/specs/review-1.report.json",
+    "sha256": "e210d72eb540a29944cae75607cb04e72a360ec28dc79fa4bea2d9932f7df51a"
+  }
+}
+joycraft-evidence: {"wallMs":4396,"load":[107.451171875,107.451171875],"cores":14,"loaded":true,"argv":["node",".joycraft/local/inspect-proof-01a29205/probe.mjs","pair"],"exitCode":1,"timedOut":false,"revision":"b48f3d5f61b5709fb125ca91dd04d00bbb801d56","dirty":true}

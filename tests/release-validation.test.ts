@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tempDir } from './helpers/temp-dir.js';
 import {
   COMPATIBILITY_STACKS,
   HARNESS_SELECTIONS,
@@ -21,8 +22,8 @@ const identity = {
 async function verifiedReadiness({ packageName, version, integrity, descriptor }: {
   packageName: string; version: string; integrity: string; descriptor: object;
 }) {
-  const cacheRoot = mkdtempSync('/tmp/joycraft-validation-cache-');
-  const consumerRoot = mkdtempSync('/tmp/joycraft-validation-consumer-');
+  const cacheRoot = tempDir('joycraft-validation-cache-');
+  const consumerRoot = tempDir('joycraft-validation-consumer-');
   const plan = createReadinessPlan({ packageName, version, runtimeLanes: [{ node: '24.20.0', npm: '11.19.0' }] });
   return runRegistryReadiness({
     packageName, version, integrity, descriptor, plan, cacheRoot, consumerRoot,

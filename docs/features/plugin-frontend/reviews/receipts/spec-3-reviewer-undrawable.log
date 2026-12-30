@@ -1,0 +1,66 @@
+Testing the mod in /private/tmp/claude-501/s/513536523511/scratchpad/r34/claude
+
+hooks/panel.test.tsx:
+(pass) 8 options: a waiting question can be answered or closed: desktop [234.53ms]
+(fail) 9 options: a waiting question can be answered or closed: desktop [174.71ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: { drawn: true }
+  Received: { drawn: false }
+  
+  the engine reported:
+    joycraft's ui.render hook was skipped: joycraft: JSX element <Button key="o-storage-custom"> hotkey must be one digit 0-9, one lowercase letter a-z or one ASCII punctuation mark (/ ? . [ -)
+(pass) tab and newline in the question: a waiting question can be answered or closed: desktop [396.25ms]
+(fail) color code in the context: a waiting question can be answered or closed: desktop [200.65ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: { drawn: true }
+  Received: { drawn: false }
+  
+  the engine reported:
+    ui.render (Pane): a hook returned a tree that does not validate (Markdown text holds a control character)
+    joycraft's ui.render hook was skipped: joycraft: returned a tree Pane refuses: Markdown text holds a control character
+(fail) color code in an option: a waiting question can be answered or closed: desktop [345.16ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: { drawn: true }
+  Received: { drawn: false }
+  
+  the engine reported:
+    ui.render (Pane): a hook returned a tree that does not validate (a text child holds a control character (an escape sequence))
+    joycraft's ui.render hook was skipped: joycraft: returned a tree Pane refuses: a text child holds a control character (an escape sequence)
+(pass) carriage return in the question: a waiting question can be answered or closed: desktop [194.29ms]
+(pass) 8 options: a waiting question can be answered or closed: terminal [401.50ms]
+(fail) 9 options: a waiting question can be answered or closed: terminal [167.74ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: { drawn: true }
+  Received: { drawn: false }
+  
+  the engine reported:
+    joycraft's ui.render hook was skipped: joycraft: JSX element <Button key="o-storage-custom"> hotkey must be one digit 0-9, one lowercase letter a-z or one ASCII punctuation mark (/ ? . [ -)
+(pass) tab and newline in the question: a waiting question can be answered or closed: terminal [283.50ms]
+(fail) color code in the context: a waiting question can be answered or closed: terminal [179.86ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: { drawn: true }
+  Received: { drawn: false }
+  
+  the engine reported:
+    ui.render (Pane): a hook returned a tree that does not validate (Markdown text holds a control character)
+    joycraft's ui.render hook was skipped: joycraft: returned a tree Pane refuses: Markdown text holds a control character
+(fail) color code in an option: a waiting question can be answered or closed: terminal [344.89ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: { drawn: true }
+  Received: { drawn: false }
+  
+  the engine reported:
+    ui.render (Pane): a hook returned a tree that does not validate (a text child holds a control character (an escape sequence))
+    joycraft's ui.render hook was skipped: joycraft: returned a tree Pane refuses: a text child holds a control character (an escape sequence)
+(pass) carriage return in the question: a waiting question can be answered or closed: terminal [291.54ms]
+
+ 6 pass
+ 6 fail
+Ran 12 tests across 1 file. [3.67s]
+joycraft-evidence: {"wallMs":4300,"load":[306.1474609375,320.22900390625],"cores":14,"loaded":true,"argv":["claude","plugin","test","/private/tmp/claude-501/s/513536523511/scratchpad/r34/claude"],"exitCode":1,"timedOut":false,"revision":"7b4c7c828b311004db284dffb4b133e1bd4e23d4","dirty":true}

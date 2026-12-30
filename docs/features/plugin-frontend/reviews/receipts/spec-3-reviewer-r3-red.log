@@ -1,0 +1,57 @@
+## untouched questions of another project stay: exit 1, 1 failed
+(fail) another project shows its own state, not a question that nobody began [27.93ms]
+## the other project's problem is hidden: exit 1, 1 failed
+(fail) a question that the person began stays, under the other project's problem [416.52ms]
+## a changed answer is not told: exit 1, 1 failed
+(fail) an answer changed after Later is told again [283.84ms]
+## settled elsewhere: not told: exit 1, 2 failed
+(fail) a call that waits ends when its brief is settled in another place [5041.86ms]
+(fail) the agent hears a saved answer when the rest was settled in another place [847.43ms]
+## an older reading wins over a save: exit 1, 3 failed
+(fail) while an answer saves nothing closes, and a new question waits its turn [5013.61ms]
+(fail) an answer that saves while the brief is read is not asked again [485.43ms]
+(fail) the file ran to its end [0.00ms]
+## the last answer starts no turn: exit 1, 7 failed
+(fail) without a waiting call the last answer starts a turn: desktop [669.63ms]
+(fail) without a waiting call the last answer starts a turn: terminal [1899.56ms]
+(fail) when the person stopped the turn that waited, the last answer starts a new one [1744.49ms]
+(fail) while an answer saves nothing closes, and a new question waits its turn [1099.81ms]
+(fail) Later tells the agent once [705.68ms]
+(fail) the agent hears a saved answer when the rest was settled in another place [907.74ms]
+(fail) the file ran to its end [0.00ms]
+## note leaks into the wake text: exit 1, 13 failed
+(fail) a waiting call gets the result, each answer saves at once, no words leak: desktop [206.41ms]
+(fail) without a waiting call the last answer starts a turn: desktop [714.04ms]
+(fail) a waiting call gets the result, each answer saves at once, no words leak: terminal [418.28ms]
+(fail) without a waiting call the last answer starts a turn: terminal [131.67ms]
+(fail) when the person stopped the turn that waited, the last answer starts a new one [536.48ms]
+(fail) Later keeps the saved answer and says what is still open [263.23ms]
+(fail) answers that this panel saved are not forgotten when the brief changes [180.26ms]
+(fail) while an answer saves nothing closes, and a new question waits its turn [485.31ms]
+(fail) Later tells the agent once [564.30ms]
+(fail) the agent asks about the same brief while an answer saves: the call gets the end [430.06ms]
+(fail) an answer that saves while the brief is read is not asked again [245.89ms]
+(fail) the agent hears a saved answer when the rest was settled in another place [475.01ms]
+(fail) the file ran to its end [0.00ms]
+## the changed brief is not loaded again: exit 1, 1 failed
+(fail) a brief that changed under the panel saves nothing, shows it again and keeps the pick [59.37ms]
+## project code at session start: exit 1, 3 failed
+(fail) a waiting call gets the result, each answer saves at once, no words leak: desktop [51.68ms]
+(fail) a waiting call gets the result, each answer saves at once, no words leak: terminal [30.67ms]
+(fail) /joycraft with a folder shows the project in it [159.40ms]
+## an unsaved council name starts the first: exit 1, 3 failed
+(fail) a pasted color code does not blank the panel [276.14ms]
+(fail) /council with a name that is not saved starts nothing and keeps the words [85.27ms]
+(fail) the file ran to its end [0.00ms]
+## spec 4: finding text goes to the agent: exit 1, 2 failed
+(fail) the map shows what agents read and when, and one page: desktop [151.46ms]
+(fail) the map shows what agents read and when, and one page: terminal [135.07ms]
+## spec 4: the map is read when the agent asks: exit 1, 3 failed
+(fail) a waiting call gets the result, each answer saves at once, no words leak: desktop [117.04ms]
+(fail) a waiting call gets the result, each answer saves at once, no words leak: terminal [78.91ms]
+(fail) the file ran to its end [0.00ms]
+## spec 4: the folder problem is not shown on the map: exit 1, 2 failed
+(fail) another project shows its own state, not a question that nobody began [208.71ms]
+(fail) a project with no map says what to ask for [7256.69ms]
+stayed green: 0
+joycraft-evidence: {"wallMs":285810,"load":[797.72509765625,304.7333984375],"cores":14,"loaded":true,"argv":["python3","/private/tmp/claude-501/s/513536523511/scratchpad/r34c/red3.py"],"exitCode":0,"timedOut":false,"revision":"10dc0eb124a537c99175735d06751434c17dbe3d","dirty":true}

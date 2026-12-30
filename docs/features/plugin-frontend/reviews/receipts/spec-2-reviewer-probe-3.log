@@ -1,0 +1,21 @@
+council:
+  members: [claude, codex]
+  saved:
+    release-panel:
+      stage: code
+      members:
+        - claude
+        - host: codex
+          model: strong-model
+          effort: high
+
+[/private/tmp/claude-501/s/513536523511/scratchpad/r2/old] prepare --saved release-panel --members codex --files src/a.ts
+codex-strong-model: Codex CLI (/private/tmp/claude-501/s/513536523511/scratchpad/r2/bin/codex), model strong-model, effort high. Runs on its own, isolated, on a copy. The project files in the packet go to OpenAI.
+
+[/Users/compiler/Developer/Joycraft/projects/joycraft-panel] prepare --saved release-panel --members codex --files src/a.ts
+codex: Codex CLI (/private/tmp/claude-501/s/513536523511/scratchpad/r2/bin/codex), model not set (the default), effort not set (the default). Runs on its own, isolated, on a copy. The project files in the packet go to OpenAI.
+
+[current] no --members
+claude: a subagent of the agent you are in, model not set (the default), effort not set (the default). The project files in the packet go to that agent's own model provider.
+codex-strong-model: Codex CLI (/private/tmp/claude-501/s/513536523511/scratchpad/r2/bin/codex), model strong-model, effort high. Runs on its own, isolated, on a copy. The project files in the packet go to OpenAI.
+joycraft-evidence: {"wallMs":3356,"load":[184.68896484375,184.4736328125],"cores":14,"loaded":true,"argv":["bash","/private/tmp/claude-501/s/513536523511/scratchpad/r2/probe3.sh"],"exitCode":0,"timedOut":false,"revision":"a2d832794a52eb5fc270e2419548d4d381d2f483","dirty":true}

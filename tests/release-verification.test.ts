@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tempDir } from './helpers/temp-dir.js';
 
 import {
   DEFAULT_RUNTIME_LANES,
@@ -86,7 +87,7 @@ describe('release verification', () => {
         return { stdout: JSON.stringify({ version: '1.2.3', dist: { integrity } }), stderr: '' };
       },
     });
-    const cache = join(mkdtempSync(join(tmpdir(), 'joycraft-cache-')), 'with spaces');
+    const cache = join(tempDir('joycraft-cache-'), 'with spaces');
     mkdirSync(cache, { recursive: true });
     await adapter.viewExactMetadata({ packageName: 'joycraft', version: '1.2.3', cacheDir: cache, preferOnline: true });
     await adapter.install({ spec: '/tmp/retained artifact.tgz', cwd: '/tmp/consumer project', cacheDir: cache, preferOnline: true, attempt: 1 });
@@ -96,13 +97,17 @@ describe('release verification', () => {
   });
 
   it('runs fresh and previous-version consumer installs from retained local tarballs', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'joycraft-consumer-'));
+    const root = tempDir('joycraft-consumer-');
     const calls: Array<{ command: string; args: string[]; options?: any }> = [];
     const adapter = createNpmVerificationAdapter({
       run: async (command: string, args: string[], options: any) => {
         calls.push({ command, args, options });
         if (args.includes(`--package=${join(root, 'prior.tgz')}`) && args.includes('--non-interactive')) {
           throw new Error("legacy CLI: unknown option '--non-interactive'");
+        }
+        if (args.includes('init') || args.includes('update')) {
+          mkdirSync(join(options.cwd, '.joycraft'), { recursive: true });
+          writeFileSync(join(options.cwd, '.joycraft/installation.json'), JSON.stringify({ joycraft: args.includes(`--package=${join(root, 'prior.tgz')}`) ? '0.9.0' : '1.2.3' }));
         }
         return { stdout: '', stderr: '' };
       },
@@ -119,14 +124,44 @@ describe('release verification', () => {
     expect(result.previousVersionUpdate).toBe(true);
     expect(calls).toHaveLength(6);
     expect(calls[3].args.slice(-3)).toEqual(['init', '.', '--yes']);
-    expect(calls[5].args.slice(-5)).toEqual(['update', '.', '--migrate', '--archive-custom', '--yes']);
+    expect(calls[5].args.slice(-6)).toEqual(['update', '.', '--migrate', '--archive-custom', '--yes', '--major']);
     expect(calls.every(call => call.args.includes('--prefer-online'))).toBe(true);
     expect(calls.every(call => call.args.includes('--cache'))).toBe(true);
     expect(calls.some(call => call.args.includes(join(root, 'prior.tgz')))).toBe(true);
   });
 
+  it('fails when the update exits 0 but leaves the previous version installed', async () => {
+    const root = tempDir('joycraft-consumer-');
+    const adapter = {
+      install: async () => {},
+      exec: async ({ cwd, args }: any) => {
+        if (args[0] === 'update') return;
+        mkdirSync(join(cwd, '.joycraft'), { recursive: true });
+        writeFileSync(join(cwd, '.joycraft/installation.json'), JSON.stringify({ joycraft: cwd.endsWith('consumer-update') ? '1.14.3' : '2.0.0' }));
+      },
+    };
+    await expect(verifyConsumerInstallations({ packageName: 'joycraft', version: '2.0.0', tarball: 'a.tgz', previousTarball: 'b.tgz', root, adapter, attempts: 1 }))
+      .rejects.toThrow(/Update from the previous version left Joycraft 1\.14\.3 in the project, not 2\.0\.0/);
+  });
+
+  it.each([['1.14.3', '2.0.0', false], ['2.0.0', '2.0.1', true], ['1.14.3', '1.15.0', true], ['3.0.0', '2.9.0', true]])(
+    "main's upgrade test (main %s, branch %s) runs in CI: %s", (main, branch, runs) => {
+      const root = tempDir('joycraft-holdout-');
+      for (const dir of ['bin', 'base/tests', 'tests']) mkdirSync(join(root, dir), { recursive: true });
+      writeFileSync(join(root, 'package.json'), JSON.stringify({ version: branch }));
+      writeFileSync(join(root, 'base/package.json'), JSON.stringify({ version: main }));
+      writeFileSync(join(root, 'base/tests/upgrade-from-published.test.ts'), '');
+      writeFileSync(join(root, 'bin/pnpm'), '#!/bin/sh\necho "$@" > ran\n');
+      chmodSync(join(root, 'bin/pnpm'), 0o755);
+      const step = readFileSync('.github/workflows/test.yml', 'utf8').split("      - name: Main's upgrade test on this tarball\n")[1].split('\n\n')[0];
+      const script = step.split('        run: |\n')[1].split('\n').map((line) => line.replace(/^ {10}/, '')).join('\n');
+      const output = execFileSync('bash', ['-e', '-o', 'pipefail', '-c', script], { cwd: root, env: { ...process.env, PATH: `${join(root, 'bin')}:${process.env.PATH}` }, encoding: 'utf8' });
+      expect(existsSync(join(root, 'ran'))).toBe(runs);
+      if (!runs) expect(output).toContain("Skipped: main is 1.14.3 and this branch is 2.0.0");
+    });
+
   it('installs an exact registry version and compares its descriptor to the retained bytes', async () => {
-    const root = mkdtempSync(join(tmpdir(), 'joycraft-registry-consumer-'));
+    const root = tempDir('joycraft-registry-consumer-');
     const descriptor = { schemaVersion: 1, releaseVersion: '1.2.3', manifestSchemas: [1], autoSafeEligible: false };
     const installed = join(root, 'node_modules', 'joycraft', 'dist');
     mkdirSync(installed, { recursive: true });
@@ -151,7 +186,7 @@ describe('release verification', () => {
     let now = 0;
     let calls = 0;
     const descriptor = { schemaVersion: 1, releaseVersion: '1.2.3', manifestSchemas: [1], autoSafeEligible: false };
-    const cacheRoot = mkdtempSync(join(tmpdir(), 'joycraft-readiness-'));
+    const cacheRoot = tempDir('joycraft-readiness-');
     const result = await runRegistryReadiness({
       packageName: 'joycraft', version: '1.2.3', integrity, descriptor,
       adapter: {

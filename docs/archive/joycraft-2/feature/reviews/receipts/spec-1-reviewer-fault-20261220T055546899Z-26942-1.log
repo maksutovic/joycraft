@@ -1,0 +1,46 @@
+Scratch copy: revert the uncertainFrom guard only. pnpm --silent run test tests/install-v1.test.ts --reporter=./assertions.mjs --no-cache --maxWorkers=1 --minWorkers=1 -t fence cannot expose a later example
+[AC:upgrade] a bullet fence cannot expose a later example to an update fail [
+  [
+    'AssertionError',
+    'expected { updated: true, …(2) } to deeply equal { updated: false, backup: null, …(1) }'
+  ]
+]
+[AC:upgrade] a ordered fence cannot expose a later example to an update fail [
+  [
+    'AssertionError',
+    'expected { updated: true, …(2) } to deeply equal { updated: false, backup: null, …(1) }'
+  ]
+]
+[AC:upgrade] a list continuation fence cannot expose a later example to an update fail [
+  [
+    'AssertionError',
+    'expected { updated: true, …(2) } to deeply equal { updated: false, backup: null, …(1) }'
+  ]
+]
+[AC:upgrade] a indented list continuation fence cannot expose a later example to an update fail [
+  [
+    'AssertionError',
+    'expected { updated: true, …(2) } to deeply equal { updated: false, backup: null, …(1) }'
+  ]
+]
+[AC:upgrade] a tildes fence cannot expose a later example to an update fail [
+  [
+    'AssertionError',
+    'expected { updated: true, …(2) } to deeply equal { updated: false, backup: null, …(1) }'
+  ]
+]
+[AC:upgrade] a quoted fence cannot expose a later example to an update fail [
+  [
+    'AssertionError',
+    'expected [ { …(4) }, …(1) ] to deep equally contain ObjectContaining{…}'
+  ]
+]
+[AC:upgrade] a HTML comment fence cannot expose a later example to an update fail [
+  [
+    'AssertionError',
+    'expected { updated: true, …(2) } to deeply equal { updated: false, backup: null, …(1) }'
+  ]
+]
+{ failed: 7, unhandled: 0 }
+Vitest exit 1
+joycraft-evidence: {"wallMs":2943,"load":[184.38134765625,175.6220703125],"cores":14,"loaded":true,"argv":["node","--input-type=module","-e","import * as fs from \"node:fs\";\nimport {spawnSync} from \"node:child_process\";\nimport {tmpdir} from \"node:os\";\nimport {join,resolve} from \"node:path\";\nconst dir=fs.mkdtempSync(join(tmpdir(),\"jc-readonly-fault-\"));\ntry{\nfor(const p of [\"package.json\",\"vitest.config.ts\",\"src\",\"payload\",\"tests/install-v1.test.ts\"])fs.cpSync(p,join(dir,p),{recursive:true});\nfs.symlinkSync(resolve(\"node_modules\"),join(dir,\"node_modules\"),\"dir\");\nconst target=join(dir,\"payload/.joycraft/runtime/wiring.mjs\");\nconst source=fs.readFileSync(target,\"utf8\");\nconst mutant=source.replace(\"candidates.at(-1) >= uncertainFrom || \",\"\");\nif(source===mutant)throw Error(\"No mutation\");\nfs.writeFileSync(target,mutant);\nfs.writeFileSync(join(dir,\"assertions.mjs\"),'export default class Assertions { onFinished(files,errors) { let failed=0; const visit=t=>{if(t.tasks)t.tasks.forEach(visit);else if(t.result?.state===\"fail\"){failed++;console.log(t.name,t.result.state,t.result.errors.map(e=>[e.name,e.message]))}};files.forEach(visit); console.log({failed,unhandled:errors.length}) } }');\nconst args=[\"--silent\",\"run\",\"test\",\"tests/install-v1.test.ts\",\"--reporter=./assertions.mjs\",\"--no-cache\",\"--maxWorkers=1\",\"--minWorkers=1\",\"-t\",\"fence cannot expose a later example\"];\nconsole.log(\"Scratch copy: revert the uncertainFrom guard only.\",\"pnpm\",...args);\nconst r=spawnSync(\"pnpm\",args,{cwd:dir,stdio:\"inherit\"});console.log(\"Vitest exit\",r.status);process.exitCode=r.status??2;\n}finally{fs.rmSync(dir,{recursive:true,force:true})}"],"exitCode":1,"timedOut":false,"revision":"b48f3d5f61b5709fb125ca91dd04d00bbb801d56","dirty":true}

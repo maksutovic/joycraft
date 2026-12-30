@@ -1,9 +1,9 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 
 // sl3-05: close.mjs --feature ends the session of a queue whose specs are all done.
 const runtime = join(__dirname, '..', 'payload', '.joycraft', 'runtime');
@@ -19,6 +19,7 @@ const context = 'docs/context/decision-log.md';
 
 const dirs: string[] = [home];
 afterEach(() => { vi.useRealTimers(); for (const dir of dirs.splice(1)) rmSync(dir, { recursive: true, force: true, maxRetries: 5 }); });
+afterAll(() => rmSync(home, { recursive: true, force: true }));
 
 /** A feature `x` with two legacy-accepted done specs; spec 2's frontmatter lags (status --fix repairs it). */
 function fixture({ inReview = false } = {}) {
@@ -52,6 +53,35 @@ const files = (dir: string, base = dir): string[] => readdirSync(dir).flatMap(na
 }).sort();
 
 describe('close.mjs --feature', () => {
+  it('removes the review copies of the feature when its queue ends, and leaves those of another one', () => {
+    const root = fixture();
+    const temp = realpathSync(mkdtempSync(join(tmpdir(), 'jc-close-feature-tmp-')));
+    dirs.push(temp);
+    const run = (script: string, ...args: string[]) => {
+      const result = spawnSync(process.execPath, [join(runtime, script), ...args], { cwd: root, env: { ...env, TMPDIR: temp, TEMP: temp, TMP: temp }, encoding: 'utf8' });
+      expect(result.status, result.stderr).toBe(0);
+      return result.stdout.trim();
+    };
+    // Two reviewers forgot to release their copy.
+    const forgotten = [run('scratch.mjs', 'take', 'x'), run('scratch.mjs', 'take', 'x')], other = run('scratch.mjs', 'take', 'y');
+    expect(run('close.mjs', '--feature', 'x', '--session', 's1', '--context', context, '--root', root)).toMatch(/^Note: Removed 2 review copies, /m);
+    expect([...forgotten, other].map(copy => existsSync(copy))).toEqual([false, false, true]);
+  });
+
+  it('repeats what the preflight found broken, when it refuses and when it closes', () => {
+    const root = fixture();
+    const fails = (tool: string) => ({ tool, result: 'fails', why: 'it does not answer', fix: `Repair ${tool}.`, specs: [] });
+    put(join(root, '.joycraft/local/preflight/x.json'), JSON.stringify({ schemaVersion: 1, queue: queuePath, runs: [{ at: '2026-12-23T00:00:00Z', rows: [fails('ledger'), fails('Git')], waiting: [] }] }));
+    put(join(root, 'todo.txt'), 'x');
+    expect(runClose(root, '--context', context).stderr).toContain('- ledger: it does not answer. To do: Repair ledger.\n- Git: ');
+    rmSync(join(root, 'todo.txt'));
+    const closed = runClose(root, '--context', context);
+    expect(closed.status, closed.stderr).toBe(0);
+    // It closed on a clean tree, so what was said about Git is settled.
+    expect(closed.stdout).toContain('- ledger: it does not answer. To do: Repair ledger.');
+    expect(closed.stdout).not.toContain('- Git: ');
+  });
+
   // Spec: docs/features/2026-11-29-promises-trial-fixes/specs/02-hold-order.md
   const brokenPromise = (root: string) => {
     const counter = join(realpathSync(mkdtempSync(join(tmpdir(), 'jc-close-promise-'))), 'runs.txt');
@@ -90,6 +120,43 @@ describe('close.mjs --feature', () => {
     expect(git(root, 'log', '-1', '--format=%s')).toBe('docs: archive x');
   });
 
+  it('[AC:r4-race] a file written while the checks run is not taken into the archive commit', () => {
+    const root = fixture();
+    put(join(root, 'docs/context/promises.md'), '# Promises\n\n| Promise | Check | Why |\n|---|---|---|\n| It holds | `echo idea > secret-idea.js` | Writes |\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'promises');
+    const result = runClose(root, '--context', context);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('nothing was moved. These files changed while the checks ran: secret-idea.js');
+    expect(existsSync(join(root, folder, 'brief.md'))).toBe(true);
+    expect(git(root, 'status', '--porcelain')).toBe('?? secret-idea.js');
+  });
+
+  it('[AC:r5-race-name] a tracked file that a check changes is named in full, with the .gitignore hint', () => {
+    const root = fixture();
+    put(join(root, 'docs/context/promises.md'), '# Promises\n\n| Promise | Check | Why |\n|---|---|---|\n| It holds | `echo new > a-report.txt` | Writes |\n');
+    put(join(root, 'a-report.txt'), 'old\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'promises');
+    const result = runClose(root, '--context', context);
+    expect(result.status).toBe(2);
+    expect(result.stderr).toContain('These files changed while the checks ran: a-report.txt.');
+    expect(result.stderr).toContain('let Git ignore that file or change the check');
+  });
+
+  it('[AC:r4-plain-docs] a plain file at docs/features does not crash status, gate, cleanup or close', () => {
+    const root = realpathSync(mkdtempSync(join(tmpdir(), 'jc-close-plain-')));
+    dirs.push(root);
+    git(root, 'init', '-q', '-b', 'main');
+    put(join(root, 'joycraft.yaml'), 'paths:\n  features: joycraft/features\n  archive: joycraft/archive\n  context: joycraft/context\n');
+    put(join(root, 'docs/features'), 'mine\n');
+    git(root, 'add', '.'); git(root, '-c', 'user.name=t', '-c', 'user.email=t@example.com', 'commit', '-q', '-m', 'init');
+    for (const [script, ...args] of [['status.mjs'], ['gate.mjs', 'check'], ['cleanup.mjs'], ['close.mjs', '--feature', 'x', '--session', 's', '--context', 'a.md']]) {
+      const result = spawnSync(process.execPath, [join(runtime, script), ...args], { cwd: root, env, encoding: 'utf8' });
+      expect(result.stderr, script).not.toMatch(/ENOTDIR/);
+      if (script !== 'close.mjs') expect(result.status, `${script} ${result.stderr}`).toBe(0);
+      else expect(result.stderr).toContain('There is no queue at joycraft/features/x');
+    }
+  });
+
   it('[AC:spec-2-3] a passing promise closes as today with exit 0', () => {
     const root = fixture();
     put(join(root, 'docs/context/promises.md'), '# Promises\n\n| Promise | Check | Why |\n|---|---|---|\n| It holds | `true` | Passes |\n');
@@ -117,7 +184,7 @@ describe('close.mjs --feature', () => {
     expect(added).toBeGreaterThan(0);
     expect(added).toBeLessThanOrEqual(2);
     const hashes = git(root, 'log', `-${added}`, '--format=%h').split('\n').reverse();
-    expect(lines[0]).toBe(`Path: feature. 2 of 2 specs done. Commits: ${hashes.join(', ')}. Archive: docs/archive/x.`);
+    expect(lines[0]).toBe(`Path: feature. 2 of 2 specs done (spec 1, 2 accepted by the user without a PASS review). Commits: ${hashes.join(', ')}. Archive: docs/archive/x.`);
     expect(git(root, 'log', `-${added}`, '--format=%s').split('\n').reverse()).toEqual(['docs: session-end records', 'docs: archive x']);
     expect(existsSync(join(root, folder))).toBe(false);
     expect(existsSync(join(root, 'docs/archive/x/feature/brief.md'))).toBe(true);
@@ -139,6 +206,48 @@ describe('close.mjs --feature', () => {
     expect(result.stderr).toMatch(/The tree has 1 uncommitted change/);
     expect(result.stderr).toContain('Context page docs/context/missing.md does not exist.');
     expect(state()).toEqual(before);
+  });
+
+  it('[AC:rc16-readonly-commit] a commit of the queue that changed a read-only folder is named at close', () => {
+    const root = fixture();
+    put(join(root, 'joycraft.yaml'), 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n  readOnly: [Wiki]\n');
+    put(join(root, 'Wiki/pricing.md'), 'agent text\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'feat: spec 1');
+    const hash = git(root, 'rev-parse', '--short', 'HEAD');
+    put(join(root, 'src/a.js'), '1\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'feat: spec 2');
+    const result = runClose(root, '--context', context);
+    expect(result.status, result.stderr).toBe(0);
+    const notes = result.stdout.split('\n').filter(line => line.includes('read-only folder'));
+    expect(notes).toEqual([expect.stringContaining(`commit ${hash} changed Wiki/pricing.md`)]);
+  });
+
+  it('[AC:rc16-readonly-commit] the commit is named also when the lease starts after it, or is gone', () => {
+    const root = fixture();
+    put(join(root, 'joycraft.yaml'), 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\n  readOnly: [Wiki]\n');
+    put(join(root, 'Wiki/pricing.md'), 'agent text\n');
+    git(root, 'add', '.'); git(root, 'commit', '-q', '-m', 'feat: spec 1');
+    rmSync(lease(root));
+    const result = runClose(root, '--context', context);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('changed Wiki/pricing.md in a read-only folder');
+  });
+
+  it('[AC:r3-hook-refusal] a commit hook that refuses the archive commit: the printed git commit finishes the close', () => {
+    const root = fixture();
+    const hook = join(root, '.git/hooks/pre-commit');
+    put(hook, '#!/bin/sh\nif git diff --cached --name-only | grep -q docs/archive/; then echo "no archive today" >&2; exit 1; fi\n');
+    chmodSync(hook, 0o755);
+    const result = runClose(root, '--context', context);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('no archive today');
+    expect(result.stderr).toContain('The feature is already moved to docs/archive/x and staged: do not close again.');
+    const command = /then run (git commit -m '[^']+')/.exec(result.stderr)![1];
+    rmSync(hook);
+    execFileSync('sh', ['-c', command], { cwd: root, env, stdio: 'ignore' });
+    expect(git(root, 'status', '--porcelain')).toBe('');
+    expect(git(root, 'log', '-1', '--format=%s')).toBe('docs: archive x');
+    expect(git(root, 'ls-tree', '-r', '--name-only', 'HEAD')).toContain('docs/archive/x/feature/brief.md');
   });
 
   it('[AC:sl3-05-refuse] another session\'s lease stops the close', () => {
@@ -177,4 +286,37 @@ describe('close.mjs --feature', () => {
       expect(readFileSync(join(archived(command), file)).equals(readFileSync(join(archived(manual), file))), file).toBe(true);
     }
   }, 20000);
+
+  // 2.0 B3: an archive commit never holds only deletions.
+  for (const [name, pattern, shown] of [['the archive folder', 'docs/archive/', 'docs/archive/x/feature/brief.md'], ['a log pattern', '*.log', 'docs/archive/x/feature/specs/run.log']]) {
+    it(`[AC:2.0-ignored-archive] ${name} in .gitignore refuses before the move; after the fix a clone holds every archived byte`, () => {
+      const root = fixture();
+      put(join(root, `${folder}/specs/run.log`), 'receipt\n');
+      git(root, 'add', '-f', `${folder}/specs/run.log`);
+      put(join(root, '.gitignore'), `${pattern}\n`);
+      git(root, 'add', '.gitignore');
+      git(root, 'commit', '-q', '-m', 'ignore');
+      const head = git(root, 'rev-parse', 'HEAD');
+      const refused = runClose(root, '--context', context);
+      expect(refused.status, refused.stderr).toBe(2);
+      expect(refused.stderr).toContain('Git ignores');
+      expect(refused.stderr).toContain(shown);
+      expect(git(root, 'rev-parse', 'HEAD')).toBe(head);
+      expect(existsSync(join(root, folder, 'brief.md'))).toBe(true);
+      expect(existsSync(join(root, 'docs/archive/x'))).toBe(false);
+      expect(existsSync(lease(root))).toBe(true);
+
+      put(join(root, '.gitignore'), '');
+      git(root, 'commit', '-q', '-am', 'keep the archive');
+      const result = runClose(root, '--context', context);
+      expect(result.status, result.stderr).toBe(0);
+      const clone = realpathSync(mkdtempSync(join(tmpdir(), 'jc-close-clone-')));
+      dirs.push(clone);
+      git(clone, 'clone', '-q', root, '.');
+      const archived = files(join(root, 'docs/archive/x'));
+      expect(files(join(clone, 'docs/archive/x'))).toEqual(archived);
+      for (const file of archived) expect(readFileSync(join(clone, 'docs/archive/x', file)).equals(readFileSync(join(root, 'docs/archive/x', file))), file).toBe(true);
+    }, 20000);
+  }
 });
+

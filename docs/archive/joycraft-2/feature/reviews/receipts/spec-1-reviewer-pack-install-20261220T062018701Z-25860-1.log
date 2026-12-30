@@ -1,0 +1,20 @@
+Pack dry-run file set 105 files staged. CLI source map matches all 8 sources. CLI, package and both descriptors agree on 2.0.0 schema [ 1 ] autoSafeEligible false
+init --plan/--yes exit 0, owner files unchanged, old checkout block matches installed 1.14.3 fresh block words 181
+<!-- joycraft:managed -->
+- Search the mapped pages first. A doc that no map row reaches is working material, not current truth.
+- Read matching Context Map pages again after a handoff or compaction. Use current decisions for names and rules. Search history only when needed. When a fact conflicts with code, trust the code and report it. A rule holds even when the code breaks it.
+- Default to the native workflow for questions and local, reversible edits. Run a focused check for changes. Skip Joycraft startup, briefs, agents, commits and closing unless requested or required by project rules. Keep read-only work read-only.
+- When wording, identity or timing matters, check an ordinary variation or intermediate state that could expose a wrong result. Report anything unverified. Correct stale mapped facts you change, citing their source.
+- Use `joycraft-entry` for setup, a requested recorded job, full workflow, formal proof requests, queues, multi-session delivery, consequential ambiguity, repeated failed checks, or changes to auth, payments, deployment or data migration. Resume existing queued work through Joycraft. Never infer authorization from routing.
+<!-- /joycraft:managed -->
+doctor, update --plan, update --yes, doctor, repeat --yes exit 0. Original 1.14.3 files checked by hash 109 hosts retained claude, codex, pi, omp, copilot, antigravity openQueue [ { feature: 'blue', notDone: 2 } ] read-only plan, unchanged queue + owner bytes outside block, byte-exact backup, CRLF and BOM retained, then no rewrite.
+reverse update --plan and --yes exit 0, all bytes retained (manual inspection)
+duplicate update --plan and --yes exit 0, all bytes retained (manual inspection)
+indent update --plan and --yes exit 0, all bytes retained (manual inspection)
+missing update --plan and --yes exit 0, all bytes retained (manual inspection)
+shifted update --plan and --yes exit 0, all bytes retained (manual inspection)
+fenced update --plan and --yes exit 0, all bytes retained (example)
+mixed update --plan and --yes exit 0, all bytes retained (manual inspection)
+entry-check exit 0, unclosed block counted 1001
+0.7.17 plain update exit 1, update --migrate --plan exit 0, both read-only. Explicit migration and rollback exit 0, legacy state returned, owner text preserved, new manifest removed.
+joycraft-evidence: {"wallMs":3588,"load":[55.01171875,55.01171875],"cores":14,"loaded":true,"argv":["node",".joycraft/local/v2loop/r7-rec/probe.mjs"],"exitCode":0,"timedOut":false,"revision":"70ec70074bce6c35cd943a550d23d9fac393d009","dirty":true}

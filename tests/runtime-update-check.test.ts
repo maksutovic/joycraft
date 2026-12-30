@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -62,6 +62,19 @@ describe('update notice', () => {
     expect(update.snoozed).toEqual({ version: '1.9.4', until: start + 7 * day });
   });
 
+  it('names the open known problems in the same line, also with updates off, and never stops on a bad page', async () => {
+    const root = project('1.9.3');
+    mkdirSync(join(root, 'docs', 'context'), { recursive: true });
+    writeFileSync(join(root, 'docs', 'context', 'promises.md'), '| Promise | Check | Why |\n|---|---|---|\n| Reports open fast | `touch ran.txt` | Known problem until 2999-01-31: "after the demo" |\n');
+    const open = 'Known problem: Reports open fast (until 2999-01-31). Say "fix it" or "leave it until <date>".';
+    const { fetcher } = registry('1.9.4');
+    expect((await check(root, fetcher, start)).printed).toEqual([expect.stringMatching(/^Known problem: Reports open fast .* Joycraft 1\.9\.4 is available/)]);
+    expect((await check(root, fetcher, start + 1000)).printed).toEqual([open]);
+    expect(existsSync(join(root, 'ran.txt'))).toBe(false);
+    writeFileSync(join(root, 'joycraft.yaml'), 'standing:\n  stage: nonsense\n');
+    expect((await check(root, fetcher, start + 2000)).printed).toEqual([]);
+  });
+
   it('[AC:sl2-04] a minor release is a plain line too', async () => {
     const { printed } = await check(project('1.8.1'), registry('1.9.4').fetcher, start);
     expect(printed).toEqual([expect.stringMatching(/^Joycraft 1\.9\.4 is available \(you have 1\.8\.1\)\. Say "update Joycraft"/)]);
@@ -95,6 +108,14 @@ describe('update notice', () => {
     const { fetcher, calls } = registry('1.9.4');
     const { printed, result } = await check(project('1.9.3', { policy: 'off' }), fetcher, start);
     expect([printed, result, calls]).toEqual([[], null, []]);
+  });
+
+  it('[AC:r6-pin-major] a pinned project hears of a new major once in seven days, not in every session', async () => {
+    const root = project('1.9.3', { pin: true });
+    const { fetcher } = registry('2.0.0');
+    expect((await check(root, fetcher, start)).printed).toEqual(['Joycraft 2.0.0 is available. This project stays on 1.9.3 by choice.']);
+    expect((await check(root, fetcher, start + day)).printed).toEqual([]);
+    expect((await check(root, fetcher, start + 8 * day)).printed).toHaveLength(1);
   });
 
   it('[AC:sl2-04] a pinned project gets its note as one plain line, once', async () => {
@@ -285,5 +306,83 @@ describe('settings saved earlier in a linked worktree', () => {
     expect((await check(linked, registry('1.9.5').fetcher, start)).printed).toHaveLength(1);
     expect((await check(linked, registry('1.9.5').fetcher, start + 1000)).printed).toEqual([]);
     expect((await check(linked, registry('1.9.5').fetcher, start + 2 * day)).printed).toEqual([]);
+  });
+});
+
+// rc11: a UI host (an IDE side panel) reads the update state without changing it.
+function tree(root: string): Record<string, string> {
+  const files: Record<string, string> = {};
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) { files[`${path}/`] = ''; walk(path); } else files[path] = readFileSync(path).toString('base64');
+    }
+  };
+  walk(root);
+  return files;
+}
+
+describe('update-check status --json', () => {
+  it('[AC:rc11-status-json] reports versions from the cache and leaves the file tree byte-identical', async () => {
+    const root = project('1.9.3', { policy: 'notify' });
+    writeFileSync(join(root, '.joycraft', 'local', 'update-check.json'), JSON.stringify({ fetchedAt: start, version: '2.0.0', summary: 'Big change.' }));
+    const before = tree(root);
+    const { main } = await load();
+    const printed: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((...args: unknown[]) => { printed.push(args.join(' ')); });
+    const fetcher = (async () => { throw new Error('status must not read the registry'); }) as unknown as typeof fetch;
+    await main(['status', '--json'], root, { fetcher, now: start + 10 * day });
+    vi.restoreAllMocks();
+    expect(printed).toHaveLength(1);
+    expect(JSON.parse(printed[0])).toEqual({
+      schemaVersion: 1, installed: '1.9.3', latest: '2.0.0', updateAvailable: true, kind: 'migration', major: true,
+      summary: 'Big change.', checkedAt: new Date(start).toISOString(), policy: 'notify', pinned: false, snoozedUntil: null,
+    });
+    expect(tree(root)).toEqual(before);
+  });
+
+  it('[AC:rc11-status-json] with no cache and no local folder it reports nulls and creates nothing', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'jc-update-'));
+    dirs.push(root);
+    mkdirSync(join(root, '.joycraft'));
+    writeFileSync(join(root, '.joycraft', 'installation.json'), JSON.stringify({ joycraft: '1.9.3' }));
+    const before = tree(root);
+    const { main } = await load();
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const result = await main(['status', '--json'], root, { fetcher: registry('1.9.4').fetcher, now: start });
+    vi.restoreAllMocks();
+    expect(result).toMatchObject({ installed: '1.9.3', latest: null, updateAvailable: false, kind: null, major: false, checkedAt: null });
+    expect(existsSync(join(root, '.joycraft', 'local'))).toBe(false);
+    expect(tree(root)).toEqual(before);
+  });
+
+  it('[AC:rc11-status-json] --refresh reads the registry and saves only the cache', async () => {
+    const root = project('1.9.3');
+    const { fetcher, calls } = registry('1.9.4');
+    const { main } = await load();
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    const result = await main(['status', '--json', '--refresh'], root, { fetcher, now: start });
+    vi.restoreAllMocks();
+    expect(calls).toHaveLength(1);
+    expect(result).toMatchObject({ latest: '1.9.4', updateAvailable: true, kind: 'patch', major: false });
+    expect(existsSync(join(root, '.joycraft', 'local', 'preferences.json'))).toBe(false);
+  });
+});
+
+describe('a project that tests a beta', () => {
+  const tags = (latest: string, beta: string) => (async () => ({ ok: true, status: 200, json: async () => ({ 'dist-tags': { latest, beta },
+    versions: Object.fromEntries([latest, beta].map((version) => [version, { joycraft: { release: version, summary: `About ${version}.` } }])) }) })) as unknown as typeof fetch;
+  it.each([
+    ['2.0.0-beta.2', '1.14.3', '2.0.0-beta.10', '2.0.0-beta.10'],
+    ['2.0.0-beta.2', '2.0.0', '2.0.0-beta.2', '2.0.0'],
+    ['2.0.0-beta.2', '1.14.3', '2.0.0-beta.2', null],
+    ['1.14.3', '1.14.3', '2.0.0-beta.2', null],
+  ])('%s with latest %s and beta %s hears of %s', async (installed, latest, beta, told) => {
+    const { check, notice, status } = await import(modulePath);
+    const root = project(installed), options = { fetcher: tags(latest, beta), now: start };
+    const result = await check(root, options);
+    expect(result?.latest ?? null).toBe(told);
+    if (told) expect(notice(result)).toBe(`Joycraft ${told} is available (this project tests ${installed}). Say "update Joycraft" to update, or "leave the Joycraft beta" to go back.`);
+    expect(await status(root, options)).toMatchObject({ installed, updateAvailable: told !== null });
   });
 });

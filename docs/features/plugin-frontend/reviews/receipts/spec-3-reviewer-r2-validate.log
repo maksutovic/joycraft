@@ -1,0 +1,23 @@
+Validating marketplace manifest: /Users/compiler/Developer/Joycraft/projects/joycraft-panel/.claude-plugin/marketplace.json
+
+⚠ Found 1 warning:
+
+  ❯ plugins[0] plugin.json → author: No author information provided. Consider adding author details for plugin attribution
+
+Validating hooks: /Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/claude/hooks/hooks.json
+
+  ❯ ./register.tsx hooks: session.start, tool.run{tool=mcp__joycraft__ask_decisions}, tool.run{tool=mcp__joycraft__open_panel}, command.run{command=joycraft}, command.run{command=council}, ui.render{component=Pane, requestId=joycraft} (default matcher key: plugin)
+  ❯ ./register.tsx answers its own command: command.run{command=joycraft}
+  ❯ ./register.tsx answers its own command: command.run{command=council}
+  ❯ ./register.tsx gating hook with .catch: tool.run{tool=mcp__joycraft__ask_decisions}
+  ❯ ./register.tsx gating hook with .catch: tool.run{tool=mcp__joycraft__open_panel}
+  ❯ ./register.tsx calls: $.clock.after (via councilCommand, refresh), $.clock.sleep (via later, tell), $.command.register, $.process.run (via bridge), $.prompt.submit (via later, startCouncil, tell, tellAboutPage), $.session.root, $.state.get, $.state.set, $.tool.register, $.ui.close (via later, tell), $.ui.open, $.ui.resolve
+  ❯ ./register.tsx spelled at $.command.register: council, joycraft
+  ❯ ./register.tsx spelled at $.tool.register: ask_decisions, open_panel
+  ❯ ./register.tsx may use terminal on $.process
+  ❯ ./register.tsx may use sandbox on $.process
+  ❯ ./register.tsx state writes: joycraft.atlas, joycraft.board, joycraft.heard, joycraft.said, joycraft.sheets, joycraft.start, joycraft.tab
+  ❯ ./register.tsx state reads: joycraft.atlas, joycraft.board, joycraft.heard, joycraft.said, joycraft.sheets, joycraft.start, joycraft.tab
+
+✔ Validation passed with warnings
+joycraft-evidence: {"wallMs":1107,"load":[400.52880859375,400.52880859375],"cores":14,"loaded":true,"argv":["claude","plugin","validate","."],"exitCode":0,"timedOut":false,"revision":"f9d9a4684b97aa547d97639fca90b4b9aff3ba68","dirty":true}

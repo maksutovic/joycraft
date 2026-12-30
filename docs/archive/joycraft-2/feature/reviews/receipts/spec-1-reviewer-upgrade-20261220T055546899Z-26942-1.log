@@ -1,0 +1,26 @@
+update . --plan --json exit 0
+update . --yes --json exit 0
+update . --plan --json exit 0
+{
+  old: '1.14.3',
+  checkoutMatchesInstalled: true,
+  new: '2.0.0',
+  schema: 1,
+  oldBlockDetected: true,
+  readOnly: true,
+  applied: true,
+  lineAgreement: true,
+  exactBackup: true,
+  preserved: true,
+  nextUpdate: false,
+  words: 181,
+  bullets: 5
+}
+<!-- joycraft:managed -->
+- Search the mapped pages first. A doc that no map row reaches is working material, not current truth.
+- Read matching Context Map pages again after a handoff or compaction. Use current decisions for names and rules. Search history only when needed. When a fact conflicts with code, trust the code and report it. A rule holds even when the code breaks it.
+- Default to the native workflow for questions and local, reversible edits. Run a focused check for changes. Skip Joycraft startup, briefs, agents, commits and closing unless requested or required by project rules. Keep read-only work read-only.
+- When wording, identity or timing matters, check an ordinary variation or intermediate state that could expose a wrong result. Report anything unverified. Correct stale mapped facts you change, citing their source.
+- Use `joycraft-entry` for setup, a requested recorded job, full workflow, formal proof requests, queues, multi-session delivery, consequential ambiguity, repeated failed checks, or changes to auth, payments, deployment or data migration. Resume existing queued work through Joycraft. Never infer authorization from routing.
+<!-- /joycraft:managed -->
+joycraft-evidence: {"wallMs":613,"load":[246.89697265625,246.89697265625],"cores":14,"loaded":true,"argv":["node","--input-type=module","-e","import * as fs from \"node:fs\";\nimport {spawnSync} from \"node:child_process\";\nimport {tmpdir} from \"node:os\";\nimport {join,resolve,dirname} from \"node:path\";\nimport {createHash} from \"node:crypto\";\nconst dir=fs.mkdtempSync(join(tmpdir(),\"jc-entry-review-\"));\nconst read=p=>fs.readFileSync(join(dir,p),\"utf8\");\nconst write=(p,t)=>{fs.mkdirSync(dirname(join(dir,p)),{recursive:true});fs.writeFileSync(join(dir,p),t)};\nconst digest=s=>createHash(\"sha256\").update(s).digest(\"hex\");\nconst cli=(...args)=>{const r=spawnSync(process.execPath,[resolve(\"dist/cli.js\"),...args,\"--json\"],{cwd:dir,encoding:\"utf8\",input:\"\"}); console.log(args.join(\" \"),\"--json exit\",r.status); if(r.status!==0)throw Error(\"CLI stopped\");return JSON.parse(r.stdout)};\nconst markers=[\"<!-- joycraft:managed -->\",\"<!-- /joycraft:managed -->\"];\nconst block=s=>[markers[0],s,markers[1]].join(\"\\n\");\nconst manifest=\".joycraft/installation.json\";\nconst owner=\"AGENTS.md\";\nconst claude=\"CLAUDE.md\";\ntry{\nconst current=JSON.parse(fs.readFileSync(manifest,\"utf8\"));\nfor(const {path,sha256} of current.files) {\n const bytes=fs.readFileSync(path);\n if(digest(bytes)!==sha256)throw Error(\"Changed installed input\");\n write(path,bytes);\n}\nwrite(manifest,JSON.stringify(current));\nconst entry=\".joycraft/runtime/entry-check.mjs\";\nconst runBlock=()=>spawnSync(process.execPath,[entry,\"block\"],{cwd:dir,encoding:\"utf8\"}).stdout.trimEnd();\nconst old=runBlock();\nconst prefix=\"\\uFEFF# Owner’s rules 🌻\\r\\n\\r\\n\";\nconst suffix=\"\\n## Context Map\\n\\n| Read | When |\\n|---|---|\\n| `docs/project.md` | Doing work |\\nPreserve tabs\\t🌼 \\n\";\nconst before=prefix+old.replaceAll(\"\\n\",\"\\r\\n\")+suffix;\nconst checkout=fs.readFileSync(owner,\"utf8\");\nconst instructions=\"@AGENTS.md\\nKeep my writing rules.\\n\";\nwrite(owner,before);write(claude,instructions);\nconst files=()=>fs.readdirSync(dir,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>[join(f.parentPath,f.name),digest(fs.readFileSync(join(f.parentPath,f.name)))]).sort();\nconst initial=files();\nconst plan=cli(\"update\",\".\",\"--plan\");\nconst readOnly=JSON.stringify(initial)===JSON.stringify(files());\nconst update=cli(\"update\",\".\",\"--yes\");\nconst now=runBlock();\nconst meta=JSON.parse(read(manifest));\nconst exactBackup=read(join(update.managedBlock.backup,\"files\",owner))===before;\nconst preserved=read(owner)===prefix+now.replaceAll(\"\\n\",\"\\r\\n\")+suffix&&read(claude)===instructions;\nconst again=cli(\"update\",\".\",\"--plan\");\nconst words=now.split(/\\s+/).length, bullets=now.match(/^- /gm)?.length;\nconsole.log({old:current.joycraft,checkoutMatchesInstalled:checkout.includes(old),new:meta.joycraft,schema:meta.schemaVersion,oldBlockDetected:plan.managedBlock.updated,readOnly,applied:update.managedBlock.updated,lineAgreement:JSON.stringify(plan.managedBlock.lines)===JSON.stringify(update.managedBlock.lines),exactBackup,preserved,nextUpdate:again.managedBlock.updated,words,bullets});\nconsole.log(now);\nif(!checkout.includes(old)||meta.joycraft!==\"2.0.0\"||meta.schemaVersion!==1||!readOnly||!exactBackup||!preserved||!update.managedBlock.updated||!plan.managedBlock.updated||again.managedBlock.updated||words>185||bullets!==5)process.exitCode=1;\n}finally{fs.rmSync(dir,{recursive:true,force:true})}"],"exitCode":0,"timedOut":false,"revision":"b48f3d5f61b5709fb125ca91dd04d00bbb801d56","dirty":true}

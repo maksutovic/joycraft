@@ -80,7 +80,7 @@ describe('session end names a commit for every edit', () => {
   };
 
   it('[AC:spec-29-8] the archive commit takes every archive edit, cleanup fixes go in the records commit, and a dirty tree holds gate messages, cleanup fixes and the lease', () => {
-    const archive = sentence('That commit takes every archive edit');
+    const archive = sentence('then commit the move');
     expect(archive).toContain('relinked');
     expect(archive).toContain('preview listed');
     expect(flat).not.toContain('--rewrite');

@@ -57,6 +57,16 @@ describe('evidence.mjs machine-local environment map', () => {
   });
 });
 
+describe('evidence.mjs in a Git hook', () => {
+  it('[AC:2.0-hook-env] keeps the Git variables of a hook away from the command it runs', () => {
+    const root = project();
+    const result = spawnSync(process.execPath, [script, 'run', '--receipt', 'receipts/a.log', '--', process.execPath, '-e', 'console.log(String(process.env.GIT_DIR), process.env.OTHER)'],
+      { cwd: root, encoding: 'utf8', env: { ...process.env, GIT_DIR: join(root, '.git'), OTHER: 'kept' } });
+    expect(result.status, result.stderr).toBe(0);
+    expect(readFileSync(join(root, 'receipts/a.log'), 'utf8').split('\n')[0]).toBe('undefined kept');
+  });
+});
+
 describe('evidence.mjs environment map checks (spec 27)', () => {
   it('[AC:spec-27-9] refuses bad names and NULs, never applies CI or JOYCRAFT_EVIDENCE in any case, and needs an ignored map', () => {
     for (const body of [JSON.stringify({ '': '1' }), JSON.stringify({ 'A=B': '1' }), JSON.stringify({ A: 'x\u0000y' })]) {

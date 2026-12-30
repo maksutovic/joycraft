@@ -46,11 +46,12 @@ function passReport(root: string, reportPath: string, createdAt = new Date().toI
   const out = `.joycraft/local/subject-${Math.random().toString(36).slice(2)}.json`;
   execFileSync(process.execPath, [join(runtime, 'completion.mjs'), 'snapshot', '--queue', queuePath, '--spec', '1', '--out', out], { cwd: root, stdio: 'ignore' });
   const subject = JSON.parse(readFileSync(join(root, out), 'utf8'));
-  put(join(root, '.joycraft/local/receipt.log'), 'ok\n');
+  const receipt = 'ok\njoycraft-evidence: ' + JSON.stringify({ argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0, timedOut: false, revision: subject.implementationRevision }) + '\n';
+  put(join(root, '.joycraft/local/receipt.log'), receipt);
   put(join(root, reportPath), JSON.stringify({ schemaVersion: 1, subject, implementerSessionId: 'impl-1', reviewer: { sessionId: 'review-1', independent: true, scopeReviewed: true },
     verdict: 'PASS', unresolved: [], createdAt,
     flows: [{ id: 'flow-1', subjectIdentity: subject.identity, representativeInput: 'the fixture', expected: 'the test passes', limits: ['fixture only'], criteria: ['spec-1-1'],
-      observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'it passed', receipts: [{ path: '.joycraft/local/receipt.log', sha256: hash('ok\n') }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }] }, null, 2));
+      observations: [{ kind: 'runtime', method: 'test', result: 'PASS', actual: 'it passed', receipts: [{ path: '.joycraft/local/receipt.log', sha256: hash(receipt) }], command: { argv: ['pnpm', 'test', 'tests/a.test.ts'], exitCode: 0 } }] }] }, null, 2));
 }
 
 /** Spec 1 accepted on review-1.report.json, then its check input edited and committed. */
@@ -108,6 +109,8 @@ describe('reopen a done spec (1.9.4)', () => {
     expect(submit.status, submit.stderr).toBe(0);
     expect(JSON.parse(submit.stdout).acceptedInputsChanged).toEqual([{ specId: 1, paths: ['tests/a.test.ts'], next: `node .joycraft/runtime/completion.mjs reopen --queue ${queuePath} --spec 1 --reason <why it changed>` }]);
     expect(submit.stderr).toContain("Warning: done spec 1's accepted input changed: tests/a.test.ts");
+    // The queue goes on; each reopen waits for its end, else every later spec would send spec 1 back again.
+    expect(JSON.parse(submit.stdout).next).not.toContain('reopen');
     // No warning when nothing changed.
     const clean = fixture();
     passReport(clean, `${folder}/specs/review-1.report.json`);
@@ -140,6 +143,38 @@ describe('reopen a done spec (1.9.4)', () => {
     expect(existsSync(join(root, `${folder}/specs/review-1.report.json`))).toBe(true);
   }, 60000);
 
+  it('review.rounds in joycraft.yaml sets the review limit; the refusal names the project\'s own rule first', () => {
+    const root = fixture({ install: true });
+    const pinned = realpathSync(mkdtempSync(join(tmpdir(), 'jc-rounds-pin-')));
+    dirs.push(pinned);
+    copyFileSync(join(root, '.joycraft/installation.json'), join(pinned, 'installation.json'));
+    for (const round of [1, 2, 3]) {
+      put(join(root, `${folder}/specs/review-1-old${round}.report.json`), JSON.stringify({ schemaVersion: 1, verdict: 'FAIL', createdAt: '2026-11-22T09:00:00.000Z',
+        subject: { queuePath, specId: 1, inputs: [{ path: `x${round}`, sha256: 'a'.repeat(64) }] } }));
+    }
+    const start = () => spawnSync(process.execPath, [join(root, '.joycraft/runtime/dispatch-start.mjs'), '--worker-root', root, '--expected-manifest', join(pinned, 'installation.json'),
+      '--queue', queuePath, '--spec', '1', '--role', 'reviewer', '--implementer-session', 'impl-1', '--out', `.joycraft/local/packets/${Math.random().toString(36).slice(2)}.json`,
+      '--capabilities', 'filesystem:read,filesystem:write-report,agent:separate-context', '--native-session', 'review-4'], { cwd: root, encoding: 'utf8' });
+    const refused = start();
+    expect(refused.status).toBe(2);
+    expect(refused.stderr).toContain('the limit is 3. Do not start another review. When AGENTS.md says what to do after the last failed review, do that; a fix made then still needs a review');
+    put(join(root, 'joycraft.yaml'), 'paths:\n  features: docs/features\n  archive: docs/archive\n  context: docs/context\nreview:\n  rounds: 4\n');
+    git(root, 'add', '-A'); git(root, 'commit', '-q', '-m', 'four rounds');
+    const allowed = start();
+    expect(allowed.status, allowed.stderr).toBe(0);
+    expect(JSON.parse(allowed.stdout)).toMatchObject({ reviewRound: 4, reviewLimit: 4 });
+    // A worker tree made before the change follows the coordinator's current setting.
+    const worker = join(pinned, 'worker');
+    git(root, 'worktree', 'add', '-q', worker, 'HEAD~1');
+    const args = (coordinator: string[]) => [join(worker, '.joycraft/runtime/dispatch-start.mjs'), '--worker-root', worker, '--expected-manifest', join(pinned, 'installation.json'),
+      '--queue', queuePath, '--spec', '1', '--role', 'reviewer', '--implementer-session', 'impl-1', '--out', `.joycraft/local/packets/${Math.random().toString(36).slice(2)}.json`,
+      '--capabilities', 'filesystem:read,filesystem:write-report,agent:separate-context', '--native-session', 'review-4', ...coordinator];
+    for (const round of [1, 2, 3]) copyFileSync(join(root, `${folder}/specs/review-1-old${round}.report.json`), join(worker, `${folder}/specs/review-1-old${round}.report.json`));
+    const linked = spawnSync(process.execPath, args(['--coordinator', root, '--parallel', 'true', '--access', 'mutating']), { cwd: worker, encoding: 'utf8' });
+    expect(linked.status, linked.stderr).toBe(0);
+    expect(JSON.parse(linked.stdout)).toMatchObject({ reviewRound: 4, reviewLimit: 4 });
+  }, 60000);
+
   // Spec: docs/archive/2026-11-22-fixes-1-9-4/feature/specs/05-missing-report.md
   it('[AC:spec-5-1] reopen and submit say when a done spec\'s accepted report is missing or unreadable', () => {
     const root = acceptedThenChanged();
@@ -160,6 +195,31 @@ describe('reopen a done spec (1.9.4)', () => {
     expect(unreadable.status).toBe(2);
     expect(unreadable.stderr).toContain(`Accepted report ${report} of spec 1 is missing or unreadable`);
     expect(queue(root).specs[0].status).toBe('done');
+  });
+
+  // 2.0 S8: one verified reader for an accepted report: submit, reopen, status and the gate agree.
+  it('[AC:2.0-report-integrity] a valid but changed accepted report is named by submit (every time), reopen, status and the gate', async () => {
+    const root = acceptedThenChanged();
+    const report = `${folder}/specs/review-1.report.json`;
+    put(join(root, report), '{}');
+    const submit = completion(root, 'submit', '--queue', queuePath, '--spec', '2');
+    expect(submit.status, submit.stderr).toBe(0);
+    const first = JSON.parse(submit.stdout);
+    expect(first.acceptedInputsChanged).toEqual([expect.objectContaining({ specId: 1, paths: [], reportChanged: report })]);
+    expect(first.next).toBe(first.acceptedInputsChanged[0].next);
+    expect(first.next).toContain(`git diff HEAD -- ${report}`);
+    expect(submit.stderr).toContain(`accepted report ${report} changed since its acceptance`);
+    const again = completion(root, 'submit', '--queue', queuePath, '--spec', '2');
+    expect(again.status, again.stderr).toBe(0);
+    expect(JSON.parse(again.stdout)).toMatchObject({ unchanged: true, acceptedInputsChanged: [expect.objectContaining({ reportChanged: report })] });
+    expect(again.stderr).toContain(`accepted report ${report} changed since its acceptance`);
+    const reopen = completion(root, 'reopen', '--queue', queuePath, '--spec', '1', '--reason', 'x');
+    expect(reopen.status).toBe(2);
+    expect(reopen.stderr).toContain(`Accepted report ${report} of spec 1 changed since its acceptance`);
+    const { projectStatus } = await import(join(runtime, 'status.mjs'));
+    const { checkGates } = await import(join(runtime, 'gate.mjs'));
+    expect(projectStatus({ root, worktrees: false }).unreadReports).toEqual([expect.objectContaining({ specId: 1, path: report, state: 'changed' })]);
+    expect(checkGates(root).failures).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'accepted-report', specId: 1, file: report, person: true, message: expect.stringContaining('a commit hook that formats JSON') })]));
   });
 
   it('[AC:spec-5-2] reviewer startup in a worker tree skips a report path that exists only in the coordinator tree', () => {

@@ -1,0 +1,393 @@
+{
+  "schemaVersion": 1,
+  "subject": {
+    "schemaVersion": 1,
+    "implementationRevision": "7b4c7c828b311004db284dffb4b133e1bd4e23d4",
+    "queuePath": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+    "specId": 5,
+    "specPath": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+    "criteria": [
+      {
+        "id": "desktop-server",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "desktop-page",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "runtime"
+        ]
+      },
+      {
+        "id": "desktop-look",
+        "requirement": {
+          "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+          "anchor": "acceptance"
+        },
+        "requiredKinds": [
+          "visual"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "path": ".agents/plugins/marketplace.json",
+        "kind": "code",
+        "sha256": "85fa7909c28c9961db9641db1b3fdd57e9e237665236c03e9311631a536d3aa2",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/brief.md",
+        "kind": "requirement",
+        "sha256": "f4f4369c930498ffe303392beb8b362e0ebc830c1de62e262a7c2c5640425ef9",
+        "normalization": "none"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/.joycraft-spec-queue.json",
+        "kind": "requirement",
+        "sha256": "dd0f2590e6ce5bca285ceeb70bc8abf35de591b654ac9b90d774e63c4f2db5d7",
+        "normalization": "queue-scope"
+      },
+      {
+        "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+        "kind": "requirement",
+        "sha256": "e254c1f08d1aec47fe249fb8ef68fa182862e89f0a23da7d4a44a6ce1f626819",
+        "normalization": "spec-status"
+      },
+      {
+        "path": "plugins/claude/bridge.mjs",
+        "kind": "code",
+        "sha256": "2eca32ebc42ff6362ea33eb09e0034b9f1778766d6c3402651d8b3e2952d4d6d",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/desktop/.codex-plugin/plugin.json",
+        "kind": "code",
+        "sha256": "ec910571592372ccf1266095f1c9d88f702fa9daa82bf6fb02cf2588d16b0159",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/desktop/bridge.mjs",
+        "kind": "code",
+        "sha256": "2eca32ebc42ff6362ea33eb09e0034b9f1778766d6c3402651d8b3e2952d4d6d",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/desktop/codex.mcp.json",
+        "kind": "code",
+        "sha256": "9bf0834247c09bc50b4dfca1ee5d01358fcc4a8ac999f8e8a86ee8f7f565f0b3",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/desktop/mcp_config.json",
+        "kind": "code",
+        "sha256": "537eb01ee502244b3d13dd623c2ae6ebae9c384e1f7bc3d21ddf8d57d959c8de",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/desktop/page.html",
+        "kind": "code",
+        "sha256": "9729bea5f2e4aa8a5dece88b9c658874ac74df2df542b236ad507d01411ebff9",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/desktop/plugin.json",
+        "kind": "code",
+        "sha256": "391f6e2d33cf158c1638fe190cebd9da5079022b01087c62c99fb2e83274f76c",
+        "normalization": "none"
+      },
+      {
+        "path": "plugins/desktop/server.mjs",
+        "kind": "code",
+        "sha256": "e5976bac9aeb457a2da944828be4ad7810153b671705c325952212551172000e",
+        "normalization": "none"
+      },
+      {
+        "path": "tests/desktop-plugin.test.ts",
+        "kind": "check",
+        "sha256": "95d1a037be160df0c043c39c1457a7709509f5213795b4b899e90b77249d0a92",
+        "normalization": "none"
+      }
+    ],
+    "binding": {
+      "version": 1,
+      "queue": {
+        "specIds": [
+          5
+        ]
+      },
+      "governing": []
+    },
+    "identity": "b0f8453ee5fcafa12334f89f5057854d7e0198f90fec746551157c0e1e8854d7"
+  },
+  "implementerSessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+  "implementerActor": {
+    "host": "claude",
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "agentId": "main"
+  },
+  "reviewer": {
+    "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4",
+    "actor": {
+      "host": "claude",
+      "sessionId": "6868503f-1551-4a0c-8a41-40a8495879b4"
+    },
+    "independent": true,
+    "scopeReviewed": true
+  },
+  "verdict": "FAIL",
+  "flows": [
+    {
+      "id": "desktop-server",
+      "subjectIdentity": "b0f8453ee5fcafa12334f89f5057854d7e0198f90fec746551157c0e1e8854d7",
+      "criteria": [
+        "desktop-server"
+      ],
+      "representativeInput": "A throwaway project with four briefs (one unreadable, one outside paths.features), two saved councils and a map; the real server over stdio with and without roots.",
+      "expected": "The package, server, asking and project bullets of spec 5.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "test",
+          "result": "PASS",
+          "actual": "4 tests passed.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-5-reviewer-focused-20261223T021754025Z-94817-1.log",
+              "sha256": "f917c7e9614aa5ee0e5979a50d0b8a6dbd9f1d2e9f7e9030530ab02c937bfa60"
+            }
+          ],
+          "command": {
+            "argv": [
+              "pnpm",
+              "test",
+              "tests/desktop-plugin.test.ts"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Six tools: ask_decisions and open_panel for the agent, the four panel_ tools with visibility app. No project, the last project, a root inside a project, and an error reply to roots/list each give the right project or say how to name one. Wrong briefs and pages outside the map are refused. The same log shows the two crashes in the follow-up odd-input-ends-server.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-5-reviewer-server-probe.log",
+              "sha256": "d8f6120117f581c59cd9e79d1476bcc0c569d0a144a074b3bbda62d2a717cfbd"
+            }
+          ],
+          "command": {
+            "argv": [
+              "bash",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5/probe.sh"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "FAIL",
+          "actual": "ask_decisions with docs/features/old/brief.md (paths.features is joycraft/features) tells the agent \"The panel shows 1 open question(s) of docs/features/old/brief.md. End your turn now\", but the data for the page holds only the alpha and beta briefs, and the page shows the first question of alpha. \"Which cloud?\" is not on the page.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-5-reviewer-asked-brief-missing.log",
+              "sha256": "4744d6a1c5677e1a74bc469c43c1bd7b39e457fe2868426a69c29c7252d40730"
+            }
+          ],
+          "command": {
+            "argv": [
+              "bash",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5/blocking.sh"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "Real ChatGPT and Antigravity apps: deferred to the owner.",
+        "Gate not run by the reviewer."
+      ]
+    },
+    {
+      "id": "desktop-page",
+      "subjectIdentity": "b0f8453ee5fcafa12334f89f5057854d7e0198f90fec746551157c0e1e8854d7",
+      "criteria": [
+        "desktop-page"
+      ],
+      "representativeInput": "The real server behind the stand-in app under a no-network CSP: every button pressed in Questions, Councils and Map, with and without message support.",
+      "expected": "The page as in the Claude panel; wake messages without answers or notes; no project text as HTML.",
+      "observations": [
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Each step pressed. Wake messages name the brief path, the saved question IDs and the open IDs only. Council and page messages carry only the words that the person typed for the agent. Project text with img, script, b and i tags makes no element.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-5-reviewer-walk.log",
+              "sha256": "d466c02483bc51934bd2987d6a08c5532221ebcd9dbee93fd2db5d042399fa39"
+            }
+          ],
+          "command": {
+            "argv": [
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5/run.sh",
+              "/Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1",
+              "s1.mjs"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "PASS",
+          "actual": "Without message support the page says \"Send any message, and the agent goes on\", and the page view says to say it in the chat. Nothing was sent.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-5-reviewer-walk-narrow.log",
+              "sha256": "8f0e91fafa663b30ebe87f88a8dc3d5cbe403cd11b9793a43158a295f3da6246"
+            }
+          ],
+          "command": {
+            "argv": [
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5/run.sh",
+              "/Users/compiler/Developer/Joycraft/projects/joycraft-panel/plugins/desktop",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5/p1",
+              "s2.mjs"
+            ],
+            "exitCode": 0
+          }
+        },
+        {
+          "kind": "runtime",
+          "method": "command",
+          "result": "FAIL",
+          "actual": "ask_decisions with docs/features/old/brief.md (paths.features is joycraft/features) tells the agent \"The panel shows 1 open question(s) of docs/features/old/brief.md. End your turn now\", but the data for the page holds only the alpha and beta briefs, and the page shows the first question of alpha. \"Which cloud?\" is not on the page.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-5-reviewer-asked-brief-missing.log",
+              "sha256": "4744d6a1c5677e1a74bc469c43c1bd7b39e457fe2868426a69c29c7252d40730"
+            }
+          ],
+          "command": {
+            "argv": [
+              "bash",
+              "/private/tmp/claude-501/s/513536523511/scratchpad/r5/blocking.sh"
+            ],
+            "exitCode": 0
+          }
+        }
+      ],
+      "limits": [
+        "A stand-in app, not the real ones."
+      ]
+    },
+    {
+      "id": "desktop-look",
+      "subjectIdentity": "b0f8453ee5fcafa12334f89f5057854d7e0198f90fec746551157c0e1e8854d7",
+      "criteria": [
+        "desktop-look"
+      ],
+      "representativeInput": "Questions, councils, map and page views at 320 px dark and light, 420 px and 760 px light.",
+      "expected": "Reads well in light and dark, from 320 px wide.",
+      "observations": [
+        {
+          "kind": "visual",
+          "method": "browser",
+          "result": "PASS",
+          "actual": "Text, cards, tabs, notes and buttons are readable in both themes. Nothing is cut off or wider than the pane at 320 px, also with a 160-letter word in the note.",
+          "receipts": [
+            {
+              "path": "docs/features/plugin-frontend/reviews/receipts/spec-5-reviewer-renders.jpg",
+              "sha256": "aacef283ab2d204c0a0aee3a90032d6e5354842b6a47dd2afad04ed05c4db7d7"
+            }
+          ],
+          "visual": {
+            "route": "http://127.0.0.1:4895/ (stand-in app) with ui://joycraft/panel",
+            "state": "Questions, picked option, long note, no-message notice, map, page with findings, chosen council; dark and light",
+            "viewport": {
+              "width": 320,
+              "height": 700
+            },
+            "inspected": true,
+            "interactions": [
+              "Picked an option: its example and tradeoff opened",
+              "Chose Something else and typed a long word: it wrapped",
+              "Pressed the last Answer without message support: the page said to send any message",
+              "Opened Map and a page with findings: both fit the width",
+              "Chose a council: its question, members and Start button showed"
+            ]
+          }
+        }
+      ],
+      "limits": [
+        "Stand-in app theme only, with no host color variables."
+      ]
+    }
+  ],
+  "unresolved": [
+    "ask_decisions says that it shows a brief that the page does not show."
+  ],
+  "findings": [
+    {
+      "id": "asked-brief-not-shown",
+      "class": "blocking",
+      "origin": "new",
+      "criterion": "desktop-server",
+      "at": "plugins/desktop/server.mjs:69",
+      "summary": "ask_decisions loads the asked brief (`got`), but sends the page only read(got.root), which lists the briefs under paths.features. A readable brief elsewhere in the project (docs/features/old/brief.md after the paths changed) never reaches the page: the agent hears \"The panel shows 1 open question(s) of ...\" and ends its turn, while the person sees another brief or \"Nothing needs you\". The Claude panel shows the asked brief (plugins/claude/hooks/register.tsx, ask_decisions puts `got` first). Put `got` first in the briefs that the page gets, and keep it over the tab refresh and the \"Brief changed\" read, which both use panel_state. Add a test."
+    },
+    {
+      "id": "answered-elsewhere-no-message",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "desktop-page",
+      "at": "plugins/desktop/page.html:321",
+      "summary": "After one answer saved here, the other question of the brief is settled in another place. A press on a tab then drops the brief: the page says \"Nothing needs you\" and sends no message about the answer that was saved here.",
+      "assumption": "The last answer was not given on this page, so the bullet does not decide it. The place that settled it tells the agent."
+    },
+    {
+      "id": "odd-input-ends-server",
+      "class": "follow-up",
+      "origin": "new",
+      "criterion": "desktop-server",
+      "at": "plugins/desktop/server.mjs:90",
+      "summary": "The server process ends when an app folder is file://server/share (fileURLToPath throws outside the try) or when a line is the JSON value null (line 113).",
+      "assumption": "Local desktop apps on macOS send neither; the spec does not decide malformed app input."
+    },
+    {
+      "id": "untraced-criteria",
+      "class": "note",
+      "origin": "new",
+      "criterion": "desktop-page",
+      "summary": "desktop-page and desktop-look have no tagged test. The spec asks for a stand-in app and renders, which were run."
+    },
+    {
+      "id": "red-runs",
+      "class": "note",
+      "origin": "new",
+      "criterion": "desktop-server",
+      "summary": "In scratch copies: without visibility app on the four tools the test \"only the page can save an answer\" fails; without the check of a refused message the walk times out on \"Send any message\"."
+    },
+    {
+      "id": "codex-scratch-install",
+      "class": "note",
+      "origin": "new",
+      "criterion": "desktop-server",
+      "summary": "With an empty CODEX_HOME, codex-cli 0.177.3 found the marketplace, installed joycraft@joycraft and listed its server. agy 1.6.2 plugin validate --strict passed with an empty HOME."
+    }
+  ],
+  "createdAt": "2026-12-23T02:23:41.535Z"
+}

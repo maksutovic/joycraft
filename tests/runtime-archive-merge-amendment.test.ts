@@ -117,4 +117,47 @@ describe('archive brief amendments across a merge commit', () => {
     const check = () => historicalRequirement(root, source, { path: brief, kind: 'requirement', sha256: hash(v1) }, (bytes: Buffer) => bytes);
     expect(check).toThrow(`: ${amendment} (fromSha256 ${hash(v1)}, toSha256 ${hash(v2)}); ${second} (fromSha256 ${hash(v2)}, toSha256 ${hash(v3)}))`);
   });
+
+  it('[AC:decision-commits-need-no-record] a commit that only adds or answers a decision needs no record; a changed answer or changed text does', async () => {
+    const { root, accepted } = fixture();
+    git(root, 'checkout', '-q', '-B', 'work', accepted);
+    const { historicalRequirement } = await import(runtime);
+    const check = () => historicalRequirement(root, source, { path: brief, kind: 'requirement', sha256: hash(v1) }, (bytes: Buffer) => bytes);
+    const d1 = { id: 'D1', status: 'clarified', answer: 'yes' }, open = { id: 'D2', status: 'open', question: 'Links?', answer: null };
+    const write = (records: unknown[], body = '# Brief v1\n') => { put(join(root, brief), `---\ndecisions: ${JSON.stringify(records, null, 2)}\n---\n${body}`); git(root, 'commit', '-q', '-am', 'brief'); };
+    write([d1, open]);
+    expect(check().amendments).toEqual([]);
+    write([d1, { ...open, status: 'clarified', answer: 'limited' }]);
+    expect(check().amendments).toEqual([]);
+    expect(check().laterCommits).toHaveLength(2);
+    const no = { id: 'D3', status: 'discarded', question: 'E-mail it too?', answer: null }, both = [d1, { ...open, status: 'clarified', answer: 'limited' }];
+    write([...both, no]);
+    expect(check().amendments).toEqual([]);
+    // Each of these changes what the user already settled, so each needs a record: a "no" and a doubled ID too.
+    const settled = git(root, 'rev-parse', 'HEAD');
+    for (const [records, body] of [[[...both, { ...no, status: 'clarified', answer: 'yes' }]], [[{ ...d1, answer: 'no' }, ...both, no]], [[d1, { ...open, status: 'clarified', answer: 'offline' }]], [[d1]], [[d1, { ...open, status: 'clarified', answer: 'limited' }], '# Brief v2\n']] as [unknown[], string?][]) {
+      write(records, body);
+      expect(check).toThrow('add one entry for each later brief commit');
+      git(root, 'reset', '-q', '--hard', settled);
+    }
+  });
+
+  it('[AC:decision-commits-need-no-record] a brief with no decisions list can gain one', async () => {
+    const { root, accepted } = fixture();
+    git(root, 'checkout', '-q', '-B', 'work', accepted);
+    const plain = '---\nfeature: f\n---\n# Brief\ndecisions: none yet\n';
+    put(join(root, brief), plain); git(root, 'commit', '-q', '-am', 'plain');
+    put(join(root, brief), plain.replace('feature: f\n', 'feature: f\ndecisions: [{"id":"D2","status":"open","question":"Links?"}]\n')); git(root, 'commit', '-q', '-am', 'question');
+    const { historicalRequirement } = await import(runtime);
+    expect(historicalRequirement(root, source, { path: brief, kind: 'requirement', sha256: hash(plain) }, (bytes: Buffer) => bytes).amendments).toEqual([]);
+  });
+
+  it('[AC:r6-squash] after a squash merge dropped the accepted brief, the refusal names the way out', async () => {
+    const { root, accepted } = fixture();
+    git(root, 'checkout', '-q', '-B', 'work', accepted);
+    put(join(root, brief), '# Brief, changed\n'); git(root, 'commit', '-q', '-am', 'changed');
+    git(root, 'checkout', '-q', '--orphan', 'squashed'); git(root, 'commit', '-q', '-m', 'feat: x (#1)');
+    const { historicalRequirement } = await import(runtime);
+    expect(() => historicalRequirement(root, source, { path: brief, kind: 'requirement', sha256: hash(v1) }, (bytes: Buffer) => bytes)).toThrow(/A squash merge .* --as-is/);
+  });
 });

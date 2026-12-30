@@ -1,13 +1,12 @@
 ---
 name: joycraft-entry
-description: Set up Joycraft or start a feature. After Joycraft is installed, when asked to "set up Joycraft", "check the context map", change Joycraft settings or remove Joycraft, read the project, interview the user and build the context map in AGENTS.md. Then turn a repair, feature, or mixed request into a context-backed brief and the next useful action.
+description: Set up Joycraft or start a feature. Use for recorded jobs, queues, multi-session work, consequential risk or ambiguity, repeated failures, map checks, settings and removal. Skip ordinary questions and reversible edits.
 compatibility: Setup helpers need Node.js 22+ and the .joycraft runtime; briefs and context navigation need no project stack.
 ---
 
-A small job by the `Work` line in `AGENTS.md` does not use this skill and reads
-nothing here. Start your reply with `Path: feature`.
-
-On Antigravity (`.joycraft/runtime/wave-ctl.mjs`), prefer `joycraft-wave` for single-session work.
+Native edits and questions skip this skill. Resume existing queues with `joycraft-implement`.
+For an explicit or existing small job without a queue, follow [recorded jobs](../../../.joycraft/templates/recorded-job.md).
+Escalate risk, ambiguity or repeated failures to a feature. Start features with `Path: feature`.
 
 Run `node .joycraft/runtime/update-check.mjs check` first, once per session. If it
 prints nothing, say nothing. If it prints one line, end your next reply with it.
@@ -62,8 +61,7 @@ behavior in the brief, and record only durable, source-backed navigation in the
 project's existing context homes. A simple local edit gets no architecture stage,
 certification or separate map.
 
-Keep the user's goals together. A request to repair saving and add a collection
-view keeps both goals in one brief, or links their briefs. Do not force
+Keep the user's goals together. Do not force
 the user to choose “bugfix or feature.” Separate what code inspection
 can resolve from decisions that need the user's intent. Continue understood authorized
 work while a disjoint choice is pending.
@@ -102,9 +100,9 @@ English. Save every answer to the brief. Follow
 Plain chat with no decision is only for one quick yes/no or an open question
 with no options.
 
-**Use the project's folders.** If `joycraft.yaml` exists, run
+**Use the project's folders.** Run
 `node .joycraft/runtime/config.mjs` and use its `paths` wherever Joycraft guidance
-says `docs/features`, `docs/archive` or `docs/context`.
+says `joycraft/features`, `joycraft/archive` or `joycraft/context`.
 
 **Change settings when asked.** To move Joycraft's folders, run something after
 archive (a wiki sync), map code to a context page, connect
@@ -128,9 +126,10 @@ theme stays on the render command.
 
 Choose the next action from what is missing: inspect code for facts, use
 `joycraft-ui-slice` for a consequential visual doubt, or `joycraft-decompose`
-for understood authorized work. Ask a short question only when a consequential
-answer is missing, usually one choice. Do not ask again about settled
-intent or routine implementation detail.
+for understood authorized work. Before the brief is final, send the
+question message from `AGENTS.md` for the whole feature. Open it with what
+you think the result is for (mark it `Assumed:`), and any better way to get there. Do not ask
+again about settled intent or implementation detail.
 
 Use `joycraft-context` to find files beyond the context map; read each source
 before you rely on it.

@@ -1,0 +1,285 @@
+payload/.joycraft/templates/spec.md-15-of copying open decisions here; quote settled rulings with their ID.
+payload/.joycraft/templates/spec.md-16-
+payload/.joycraft/templates/spec.md:17:Give outcomes that can fail independently separate criterion IDs. For language,
+payload/.joycraft/templates/spec.md:18:keep an ordinary positive for the reviewer to phrase independently. For a
+payload/.joycraft/templates/spec.md:19:journey, specify a connected check through the relevant intermediate state,
+payload/.joycraft/templates/spec.md-20-persistence or recovery. If a fallback could pass with no live use, separate it
+payload/.joycraft/templates/spec.md:21:and set `minExecutions` on the required runtime criterion. Assert a positive
+payload/.joycraft/templates/spec.md:22:count on the real path and report `executions` in its own flow.
+payload/.joycraft/templates/spec.md-23-
+payload/.joycraft/templates/spec.md-24-For a precise invariant, consider a counterexample search, property test or
+payload/.joycraft/templates/spec.md:25:bounded model first. Use a formal proof only when the stronger guarantee
+payload/.joycraft/templates/spec.md-26-matters. State the assumptions, connect the model to production code and
+payload/.joycraft/templates/spec.md-27-test that connection. Keep user journeys as separate evidence.
+payload/.joycraft/templates/spec.md:28:Declare `proof` for that criterion per `node .joycraft/runtime/proof.mjs --help`.
+payload/.joycraft/templates/spec.md-29-Pin the proposition before implementation. Name a counterexample the real
+payload/.joycraft/templates/spec.md-30-application check should catch. Keep the model small and self-contained.
+--
+payload/.joycraft/templates/spec.md-38-One bullet per test file the spec changes: path, class and the requiring line.
+payload/.joycraft/templates/spec.md-39-Classes: 1 spec-mandated (the acceptance line states the new value); 2 same
+payload/.joycraft/templates/spec.md:40:claim, changed test (a fault proof per file); 3 deleted, skipped or out of the
+payload/.joycraft/templates/spec.md-41-gate (a ledger row and an owner yes per batch).
+payload/.joycraft/templates/spec.md-42-
+--
+payload/.joycraft/references/completion.md-21-`scope` checks declared change scope. `snapshot` also creates a subject at a new `--out` path, preserving status. It binds the implementation revision, queue/spec identity, criteria, and SHA-256 values for exact relevant inputs. The shared record shapes are defined in [.joycraft/contracts/types.d.ts](../contracts/types.d.ts). New subjects carry `binding.version: 1`: their queue projection contains the reviewed spec and its transitive dependencies, with completion metadata (`status`, `submitted`, `acceptedReport`, `ownerAcceptance`, `waiver`) removed from those records. An unrelated queue record can change without staling that subject; a selected spec's other metadata and dependency edges remain bound. A spec binding preserves raw bytes except for its top-level `status:` value.
+payload/.joycraft/references/completion.md-22-
+payload/.joycraft/references/completion.md:23:An optional `verification.changeScope` records an explicit full Git commit SHA in `baseRevision`; a branch name, `origin/main`, or inferred base is rejected. Changed verification inputs are captured from NUL-delimited Git status records, including staged, unstaged, rename, and deletion topology. Any changed path outside the verification inputs must be named exactly in `exclusions` with its reason. Store temporary packets and subjects in the project's ignored local-artifact home when it has one; otherwise add each exact untracked snapshot packet output to `exclusions`. `complete` filters only its exact report, receipt, owner-decision, and pending-journal paths while rechecking scope. A deliberate deletion needs a non-requirement verification input with `state: "absent"`; requirement inputs cannot be absent. A rename needs the new present input and the old non-requirement input declared absent.
+payload/.joycraft/references/completion.md-24-
+payload/.joycraft/references/completion.md-25-A requirement input may optionally declare exact `scope.anchors` or `scope.decisionIds`. Anchors bind complete named heading subtrees together with their ancestor context and non-decision document context; decision IDs bind complete stable JSON decision records. They may be combined for a canonical brief whose frontmatter contains a `decisions:` JSON array. A criterion may name such a record as `frontmatter.decisions.<id>`; an explicit `decisionIds` selector must include that ID. Heading-only scopes keep all frontmatter decisions governing. Pure JSON decision records support `decisionIds` only, so unsupported JSON heading anchors fail instead of being ignored. Anchor selection supports ATX (`#`) headings outside fenced code blocks; setext and linked headings are not selectors. A required criterion anchor must be included by an anchored scope. Missing or ambiguous selections stop the snapshot. Omit `scope` to bind the entire requirement file. Queue and reviewed-spec inputs cannot be narrowed. A heading or decision record is evidence of governing context, never a grant of human authority.
+payload/.joycraft/references/completion.md-26-
+payload/.joycraft/references/completion.md:27:Older reports without `subject.binding` retain their original whole-queue, whole-file freshness behavior. New reports must keep receipts in independently captured files: a mutable verification input cannot double as a receipt.
+payload/.joycraft/references/completion.md-28-
+payload/.joycraft/references/completion.md-29-Use the original `implementationRevision` as provenance on a re-check while recomputing the bound current inputs. A report-only commit can therefore be compatible; changed, missing, or renamed inputs are not. The snapshot includes no permission to accept the work.
+--
+payload/.joycraft/references/completion.md-148-## Evidence and reporting
+payload/.joycraft/references/completion.md-149-
+payload/.joycraft/references/completion.md:150:For `minExecutions`, isolate the runtime criterion. After asserting live use,
+payload/.joycraft/references/completion.md:151:emit one `joycraft-count: {"id":"live","executions":2}` line with the actual
+payload/.joycraft/references/completion.md:152:criterion ID and successful count. Match `executions` to that captured count.
+payload/.joycraft/references/completion.md-153-Exclude skips and fallback. Record environment and limits.
+payload/.joycraft/references/completion.md-154-
+payload/.joycraft/references/completion.md:155:Run `commands.proofs` independently. Check assumptions and the real application
+payload/.joycraft/references/completion.md-156-bridge. Report both observations together for that criterion alone. Repair and
+payload/.joycraft/references/completion.md-157-rerun with a fresh prefix. Never weaken a claim to pass.
+payload/.joycraft/references/completion.md-158-
+payload/.joycraft/references/completion.md:159:Captured PASS requires argv and a matching successful unpatched receipt.
+payload/.joycraft/references/completion.md-160-Keep raw output. Separate manual notes. Avoid pipelines that hide failures.
+payload/.joycraft/references/completion.md-161-Inspect source for structural claims and renders for visual claims, recording
+--
+payload/.joycraft/runtime/dispatch-start.mjs-162-  const line = words => words.map(shellQuote).join(' ');
+payload/.joycraft/runtime/dispatch-start.mjs-163-  const steps = {};
+payload/.joycraft/runtime/dispatch-start.mjs:164:  const proofs = spec.verification.criteria.filter(criterion => criterion.proof);
+payload/.joycraft/runtime/dispatch-start.mjs:165:  if (proofs.length) steps.proofs = proofs.map((criterion, index) => line([
+payload/.joycraft/runtime/dispatch-start.mjs:166:    'node', '.joycraft/runtime/proof.mjs', 'run', '--queue', queuePath, '--spec', spec.id, '--criterion', criterion.id,
+payload/.joycraft/runtime/dispatch-start.mjs:167:    '--receipt', path.posix.join(receiptFolder, `spec-${spec.id}-${role}-proof-${index}-${stamp}`),
+payload/.joycraft/runtime/dispatch-start.mjs-168-  ]));
+payload/.joycraft/runtime/dispatch-start.mjs-169-  if (focused) steps.evidence = `${line(['node', '.joycraft/runtime/evidence.mjs', 'run', '--receipt', receipt, '--'])} ${focused.command}`;
+--
+payload/.joycraft/runtime/completion.mjs-7-import { changedSinceBase, nextCommand } from './coordinator.mjs';
+payload/.joycraft/runtime/completion.mjs-8-import { gitState, noGitCommit } from './kickoff.mjs';
+payload/.joycraft/runtime/completion.mjs:9:import { briefDecisionRecords, canonical, isObject, isSha256, localPath, nonempty, parseJson, proofPlan, readLocal, readQueue, relativePath, requireValue, sha256, snapshot, subjectIdentity, validateIndependentReview, validateNativeActor } from './identity.mjs';
+payload/.joycraft/runtime/completion.mjs-10-
+payload/.joycraft/runtime/completion.mjs-11-export { snapshot } from './identity.mjs';
+--
+payload/.joycraft/runtime/completion.mjs-64-  for (const flow of report.flows) {
+payload/.joycraft/runtime/completion.mjs-65-    requireValue(isObject(flow) && flow.subjectIdentity === subject.identity && Array.isArray(flow.observations), 'Flow evidence must match the reviewed subject');
+payload/.joycraft/runtime/completion.mjs:66:    let proofPrefix;
+payload/.joycraft/runtime/completion.mjs-67-    for (const observation of flow.observations) {
+payload/.joycraft/runtime/completion.mjs-68-      requireValue(isObject(observation) && Array.isArray(observation.receipts), 'Observation needs receipt references');
+--
+payload/.joycraft/runtime/completion.mjs-87-      if (footers.length) {
+payload/.joycraft/runtime/completion.mjs-88-        if (!commandArgv(argv)) throw refused(new Error(`Flow ${flow.id} needs the executed command argv.`));
+payload/.joycraft/runtime/completion.mjs:89:        if (!matches.length) throw refused(new Error(`Flow ${flow.id} needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.`));
+payload/.joycraft/runtime/completion.mjs-90-      }
+payload/.joycraft/runtime/completion.mjs-91-      for (const criterion of subject.criteria) {
+payload/.joycraft/runtime/completion.mjs-92-        if (!Array.isArray(flow.criteria) || !flow.criteria.includes(criterion.id)) continue;
+payload/.joycraft/runtime/completion.mjs:93:        if (criterion.proof) {
+payload/.joycraft/runtime/completion.mjs-94-          const structural = observation.kind === 'structural';
+payload/.joycraft/runtime/completion.mjs-95-          const suffix = structural ? '-lean.log' : '-bridge.log';
+--
+payload/.joycraft/runtime/completion.mjs-97-          const directory = path.posix.join(path.posix.dirname(path.posix.dirname(state.queuePath)), 'reviews', 'receipts');
+payload/.joycraft/runtime/completion.mjs-98-          const prefix = receipt?.slice(0, -suffix.length);
+payload/.joycraft/runtime/completion.mjs:99:          const plan = proofPlan(subject, criterion, prefix);
+payload/.joycraft/runtime/completion.mjs-100-          if (flow.criteria.length !== 1 || flow.observations.length !== 2 || matches.length !== 1
+payload/.joycraft/runtime/completion.mjs-101-            || !flow.observations.some(item => item?.kind === (structural ? 'runtime' : 'structural') && item.result === 'PASS')
+payload/.joycraft/runtime/completion.mjs:102:            || !receipt.endsWith(suffix) || path.posix.dirname(receipt) !== directory || (proofPrefix && prefix !== proofPrefix)
+payload/.joycraft/runtime/completion.mjs:103:            || matches[0].run.proofBinding !== plan.binding || canonical(argv) !== canonical(structural ? plan.lean : plan.bridge)) {
+payload/.joycraft/runtime/completion.mjs:104:            throw refused(new Error(`${criterion.id} needs both current proof.mjs captures from one review attempt under ${directory}.`));
+payload/.joycraft/runtime/completion.mjs-105-          }
+payload/.joycraft/runtime/completion.mjs:106:          proofPrefix = prefix;
+payload/.joycraft/runtime/completion.mjs-107-        }
+payload/.joycraft/runtime/completion.mjs:108:        if (observation.kind !== 'runtime' || (!criterion.proof && !criterion.minExecutions)) continue;
+payload/.joycraft/runtime/completion.mjs:109:        const minimum = criterion.minExecutions ?? 1;
+payload/.joycraft/runtime/completion.mjs:110:        if (flow.criteria.length !== 1 || !Number.isSafeInteger(observation.executions) || observation.executions < minimum
+payload/.joycraft/runtime/completion.mjs:111:          || matches.length !== 1 || measuredCount(matches[0].bytes, criterion.id) !== observation.executions) {
+payload/.joycraft/runtime/completion.mjs:112:          throw refused(new Error(`${criterion.id} needs executions >= ${minimum} matching one captured joycraft-count line for that path.`));
+payload/.joycraft/runtime/completion.mjs-113-        }
+payload/.joycraft/runtime/completion.mjs-114-      }
+--
+payload/.joycraft/runtime/completion.mjs-532- * The native host attests the instruction text before this helper runs.  Local
+payload/.joycraft/runtime/completion.mjs-533- * JSON cannot authenticate that a human said it, so this validates only the
+payload/.joycraft/runtime/completion.mjs:534: * scoped binding and deliberately never treats the text as cryptographic proof.
+payload/.joycraft/runtime/completion.mjs-535- */
+payload/.joycraft/runtime/completion.mjs-536-export function validateOwnerAcceptance({ decision, decisionPath, state, report, reportPath, reportBytes, legacy = false }) {
+--
+payload/.joycraft/runtime/identity.mjs-135-}
+payload/.joycraft/runtime/identity.mjs-136-
+payload/.joycraft/runtime/identity.mjs:137:function validateProof({ id, proof, requiredKinds }, inputs) {
+payload/.joycraft/runtime/identity.mjs-138-  const needs = message => `Proof criterion ${id} needs ${message}`;
+payload/.joycraft/runtime/identity.mjs:139:  requireValue(isObject(proof) && Object.keys(proof).every(key =>
+payload/.joycraft/runtime/identity.mjs:140:    ['file', 'theorem', 'statement', 'implementation', 'bridge'].includes(key)), needs('a supported proof plan'));
+payload/.joycraft/runtime/identity.mjs-141-  requireValue(requiredKinds.length === 2 && requiredKinds.includes('structural') && requiredKinds.includes('runtime'),
+payload/.joycraft/runtime/identity.mjs-142-    needs('structural and runtime evidence in its own flow'));
+payload/.joycraft/runtime/identity.mjs:143:  requireValue(nonempty(proof.theorem) && /^[A-Za-z_][A-Za-z0-9_']*(?:\.[A-Za-z_][A-Za-z0-9_']*)*$/.test(proof.theorem)
+payload/.joycraft/runtime/identity.mjs:144:    && nonempty(proof.statement) && !/[\r\n\0]/.test(proof.statement), needs('a named theorem and single-line proposition'));
+payload/.joycraft/runtime/identity.mjs-145-  const bound = (kind, file) => !inputs || inputs.some(input =>
+payload/.joycraft/runtime/identity.mjs-146-    input.kind === kind && input.state !== 'absent' && relativePath(input.path) === file);
+payload/.joycraft/runtime/identity.mjs:147:  const file = relativePath(proof.file);
+payload/.joycraft/runtime/identity.mjs:148:  const implementation = relativePath(proof.implementation);
+payload/.joycraft/runtime/identity.mjs-149-  requireValue(file.endsWith('.lean') && bound('fixture', file) && bound('code', implementation) && file !== implementation,
+payload/.joycraft/runtime/identity.mjs-150-    needs('a .lean fixture and separate implementation code input'));
+payload/.joycraft/runtime/identity.mjs:151:  requireValue(Array.isArray(proof.bridge) && proof.bridge.every(word => nonempty(word) && !word.includes('\0'))
+payload/.joycraft/runtime/identity.mjs:152:    && proof.bridge.slice(1).some(word => bound('check', word)), needs('a focused bridge argv naming a check input'));
+payload/.joycraft/runtime/identity.mjs-153-}
+payload/.joycraft/runtime/identity.mjs-154-
+payload/.joycraft/runtime/identity.mjs-155-// Revisions and lifecycle fields can change between running a check and recording its review.
+payload/.joycraft/runtime/identity.mjs:156:export function proofPlan({ queuePath, specId, inputs }, criterion, prefix) {
+payload/.joycraft/runtime/identity.mjs-157-  return {
+payload/.joycraft/runtime/identity.mjs-158-    binding: sha256(canonical({ queuePath, specId, inputs, criterion, prefix })),
+payload/.joycraft/runtime/identity.mjs:159:    lean: ['node', '.joycraft/runtime/proof.mjs', 'lean', '--queue', queuePath, '--spec', String(specId), '--criterion', criterion.id, '--receipt', prefix],
+payload/.joycraft/runtime/identity.mjs:160:    bridge: criterion.proof.bridge,
+payload/.joycraft/runtime/identity.mjs-161-  };
+payload/.joycraft/runtime/identity.mjs-162-}
+--
+payload/.joycraft/runtime/identity.mjs-168-    requireValue(isObject(criterion) && nonempty(criterion.id) && !ids.has(criterion.id), 'Criterion IDs must be nonempty and unique');
+payload/.joycraft/runtime/identity.mjs-169-    ids.add(criterion.id);
+payload/.joycraft/runtime/identity.mjs:170:    if (criterion.minExecutions !== undefined) {
+payload/.joycraft/runtime/identity.mjs:171:      requireValue(Number.isSafeInteger(criterion.minExecutions) && criterion.minExecutions > 0
+payload/.joycraft/runtime/identity.mjs-172-        && Array.isArray(criterion.requiredKinds) && criterion.requiredKinds.includes('runtime'),
+payload/.joycraft/runtime/identity.mjs:173:      `Criterion ${criterion.id} needs a positive integer minExecutions and runtime evidence`);
+payload/.joycraft/runtime/identity.mjs-174-    }
+payload/.joycraft/runtime/identity.mjs-175-    requireValue(isObject(criterion.requirement) && nonempty(criterion.requirement.anchor), `Criterion ${criterion.id} needs a requirement anchor`);
+payload/.joycraft/runtime/identity.mjs-176-    relativePath(criterion.requirement.path);
+payload/.joycraft/runtime/identity.mjs-177-    requireValue(Array.isArray(criterion.requiredKinds) && criterion.requiredKinds.length > 0 && criterion.requiredKinds.every(kind => evidenceKinds.includes(kind)) && new Set(criterion.requiredKinds).size === criterion.requiredKinds.length, `Invalid required evidence kinds: ${criterion.id}`);
+payload/.joycraft/runtime/identity.mjs:178:    if (criterion.proof !== undefined) validateProof(criterion, inputs);
+payload/.joycraft/runtime/identity.mjs-179-  }
+payload/.joycraft/runtime/identity.mjs-180-}
+--
+payload/.agents/skills/joycraft-decompose/SKILL.md-13-Never add statuses or request existing approval.
+payload/.agents/skills/joycraft-decompose/SKILL.md-14-
+payload/.agents/skills/joycraft-decompose/SKILL.md:15:Split outcomes that fail independently. Choose a case where a plausible shortcut
+payload/.agents/skills/joycraft-decompose/SKILL.md:16:gives the wrong answer. For language, reserve an ordinary positive phrased by
+payload/.agents/skills/joycraft-decompose/SKILL.md:17:the reviewer. For journeys, require a connected check through the critical
+payload/.agents/skills/joycraft-decompose/SKILL.md:18:intermediate state and any promised persistence or recovery. When a fallback
+payload/.agents/skills/joycraft-decompose/SKILL.md-19-can hide zero use of a required capability, separate the two criteria.
+payload/.agents/skills/joycraft-decompose/SKILL.md:20:Give the live criterion `minExecutions: 1` or the agreed higher minimum.
+payload/.agents/skills/joycraft-decompose/SKILL.md:21:For requested proofs or consequential universal rules, isolate the invariant.
+payload/.agents/skills/joycraft-decompose/SKILL.md:22:Follow `node .joycraft/runtime/proof.mjs --help` to declare `proof` when applicable.
+payload/.agents/skills/joycraft-decompose/SKILL.md-23-Surface unsupported requests.
+payload/.agents/skills/joycraft-decompose/SKILL.md-24-
+payload/.agents/skills/joycraft-decompose/SKILL.md-25-Use `.joycraft/templates/spec.md` and `queue.json` as small starting
+payload/.agents/skills/joycraft-decompose/SKILL.md:26:points. Keep each spec independently testable and put requirement text in stable
+payload/.agents/skills/joycraft-decompose/SKILL.md-27-brief/spec anchors. Each queued criterion points to its source and declares the
+payload/.agents/skills/joycraft-decompose/SKILL.md-28-needed runtime, visual or structural evidence. Write each criterion so the
+--
+payload/.agents/skills/joycraft-cleanup/SKILL.md-26-- **Session end calls this skill, or nobody asked** (a queue, a hook). Run
+payload/.agents/skills/joycraft-cleanup/SKILL.md-27-  `node .joycraft/runtime/cleanup.mjs`. Fix only what a script can check:
+payload/.agents/skills/joycraft-cleanup/SKILL.md:28:  leave ambiguous markers untouched. Replace a single intact Joycraft block with
+payload/.agents/skills/joycraft-cleanup/SKILL.md-29-  `node .joycraft/runtime/entry-check.mjs block` and remove an older Joycraft
+payload/.agents/skills/joycraft-cleanup/SKILL.md-30-  line beside it, and re-point a dead path that has one unique Git rename.
+--
+payload/.agents/skills/joycraft-testing/SKILL.md-8-
+payload/.agents/skills/joycraft-testing/SKILL.md-9-Read requirements and related tests. Choose the smallest check that establishes
+payload/.agents/skills/joycraft-testing/SKILL.md:10:each claim. Exercise arithmetic with representative inputs, state with connected
+payload/.agents/skills/joycraft-testing/SKILL.md-11-transitions and UI through rendered interaction. Assert observable results.
+payload/.agents/skills/joycraft-testing/SKILL.md-12-Reserve source checks for structural requirements.
+payload/.agents/skills/joycraft-testing/SKILL.md-13-
+payload/.agents/skills/joycraft-testing/SKILL.md:14:Check what must stay unchanged during preview and what must persist after confirmation.
+payload/.agents/skills/joycraft-testing/SKILL.md:15:For compound keys, vary one field at a time. Include separator characters.
+payload/.agents/skills/joycraft-testing/SKILL.md-16-Check for mutation with fresh inputs so test order cannot hide it.
+payload/.agents/skills/joycraft-testing/SKILL.md-17-
+--
+payload/.agents/skills/joycraft-session-end/SKILL.md-20-
+payload/.agents/skills/joycraft-session-end/SKILL.md-21-Before closing a finished queue, run `node .joycraft/runtime/status.mjs`.
+payload/.agents/skills/joycraft-session-end/SKILL.md:22:For `recheck`, rerun affected checks or report what remains unverified.
+payload/.agents/skills/joycraft-session-end/SKILL.md:23:Keep historical acceptance.
+payload/.agents/skills/joycraft-session-end/SKILL.md-24-
+payload/.agents/skills/joycraft-session-end/SKILL.md-25-When every spec of the queue is done, run `node .joycraft/runtime/close.mjs --feature <slug> --session <id> --context <pages>`
+--
+payload/.joycraft/runtime/status.mjs-70-// This is a file comparison, not a new verdict. Preserve accepted follow-ups
+payload/.joycraft/runtime/status.mjs-71-// even when an old report has no supported input binding.
+payload/.joycraft/runtime/status.mjs:72:function acceptedEvidence({ root, queue, queuePath, spec, unread, handled, recheck }) {
+payload/.joycraft/runtime/status.mjs-73-  const { feature } = queue;
+payload/.joycraft/runtime/status.mjs-74-  const receipt = spec.acceptedReport;
+--
+payload/.joycraft/runtime/status.mjs-95-  }
+payload/.joycraft/runtime/status.mjs-96-  if (paths.length || unavailable.length) {
+payload/.joycraft/runtime/status.mjs:97:    recheck.push({ feature, specId: spec.id, paths, unavailable,
+payload/.joycraft/runtime/status.mjs-98-      next: 'Inspect the affected claims. Restore missing evidence or rerun their focused checks before relying on the result.' });
+payload/.joycraft/runtime/status.mjs-99-  }
+--
+payload/.joycraft/runtime/status.mjs-176-  const unreadReports = [];
+payload/.joycraft/runtime/status.mjs-177-  const unreadDecisions = [];
+payload/.joycraft/runtime/status.mjs:178:  const recheck = [];
+payload/.joycraft/runtime/status.mjs-179-  const legacyDecisions = [];
+payload/.joycraft/runtime/status.mjs-180-  const named = only === null ? null : path.posix.normalize((path.isAbsolute(only) ? path.relative(root, only) : only).split(path.sep).join('/'));
+--
+payload/.joycraft/runtime/status.mjs-206-        } else drift.push({ feature: queue.feature, specId: spec.id, file: specPath, queue: spec.status, frontmatter, fixable, reason });
+payload/.joycraft/runtime/status.mjs-207-      }
+payload/.joycraft/runtime/status.mjs:208:      if (spec.status === 'done' && isObject(spec.acceptedReport)) questions.push(...acceptedEvidence({ root, queue, queuePath, spec, unread: unreadReports, handled, recheck }));
+payload/.joycraft/runtime/status.mjs-209-      if (spec.status === 'done' && spec.ownerAcceptance?.legacy === true && !legacyIntact(root, queuePath, spec)) {
+payload/.joycraft/runtime/status.mjs-210-        legacyDecisions.push({ feature: queue.feature, specId: spec.id, file: specPath, path: spec.ownerAcceptance.path, reason: 'The legacy decision file is missing or changed.' });
+--
+payload/.joycraft/runtime/status.mjs-225-    }
+payload/.joycraft/runtime/status.mjs-226-  }
+payload/.joycraft/runtime/status.mjs:227:  return { features, drift, fixed, readyToArchive, ...(unreadDecisions.length ? { unreadDecisions } : {}), ...(recheck.length ? { recheck } : {}),
+payload/.joycraft/runtime/status.mjs-228-    worktrees: worktrees ? worktreeCounts(root) : null, problems, questions, unreadReports, legacyDecisions, openBriefs: openBriefs(root) };
+payload/.joycraft/runtime/status.mjs-229-}
+--
+payload/.joycraft/contracts/types.d.ts-44-  requiredKinds: EvidenceKind[];
+payload/.joycraft/contracts/types.d.ts-45-  /** Optional positive minimum for the live path in one runtime observation. */
+payload/.joycraft/contracts/types.d.ts:46:  minExecutions?: number;
+payload/.joycraft/contracts/types.d.ts-47-  /** Optional self-contained Lean 4 theorem and separate application check. */
+payload/.joycraft/contracts/types.d.ts:48:  proof?: {
+payload/.joycraft/contracts/types.d.ts-49-    file: string;
+payload/.joycraft/contracts/types.d.ts-50-    theorem: string;
+--
+payload/.joycraft/contracts/types.d.ts-118-  actual: string;
+payload/.joycraft/contracts/types.d.ts-119-  /** Successful exercises of the named capability, excluding fallbacks and skips. */
+payload/.joycraft/contracts/types.d.ts:120:  executions?: number;
+payload/.joycraft/contracts/types.d.ts-121-  receipts: Receipt[];
+payload/.joycraft/contracts/types.d.ts-122-  /** Set only on an UNVERIFIED observation whose recorded tool did not work during the run. */
+--
+payload/.joycraft/runtime/evidence.mjs-49-        return;
+payload/.joycraft/runtime/evidence.mjs-50-      }
+payload/.joycraft/runtime/evidence.mjs:51:      if (criterion.minExecutions !== undefined) {
+payload/.joycraft/runtime/evidence.mjs:52:        if (!Number.isSafeInteger(criterion.minExecutions) || criterion.minExecutions < 1 || !criterion.requiredKinds.includes('runtime')) {
+payload/.joycraft/runtime/evidence.mjs:53:          fail(`${label} needs a positive integer minExecutions and runtime evidence`);
+payload/.joycraft/runtime/evidence.mjs-54-        }
+payload/.joycraft/runtime/evidence.mjs:55:        minimums.set(criterion.id, criterion.minExecutions);
+payload/.joycraft/runtime/evidence.mjs-56-      }
+payload/.joycraft/runtime/evidence.mjs-57-      requirements.set(criterion.id, criterion.requiredKinds);
+--
+payload/.joycraft/runtime/evidence.mjs-148-        for (const id of references) {
+payload/.joycraft/runtime/evidence.mjs-149-          if (!minimums.has(id)) continue;
+payload/.joycraft/runtime/evidence.mjs:150:          if (references.length !== 1 || !Number.isSafeInteger(observation.executions) || observation.executions < minimums.get(id)) {
+payload/.joycraft/runtime/evidence.mjs:151:            fail(`${at} needs a separate flow for ${id} and executions >= ${minimums.get(id)} on that path, excluding skips and fallback`);
+payload/.joycraft/runtime/evidence.mjs-152-          }
+payload/.joycraft/runtime/evidence.mjs-153-        }
+--
+payload/.joycraft/runtime/evidence.mjs-257-  let count;
+payload/.joycraft/runtime/evidence.mjs-258-  for (const line of bytes.toString('utf8').split(/\r?\n/)) {
+payload/.joycraft/runtime/evidence.mjs:259:    const marker = /^\s*(?:#\s*)?joycraft-count:\s*(.*)$/.exec(line);
+payload/.joycraft/runtime/evidence.mjs-260-    if (!marker) continue;
+payload/.joycraft/runtime/evidence.mjs-261-    const measurement = captureRecord(marker[1]);
+payload/.joycraft/runtime/evidence.mjs:262:    if (!record(measurement) || typeof measurement.id !== 'string' || !Number.isSafeInteger(measurement.executions)) return null;
+payload/.joycraft/runtime/evidence.mjs-263-    if (measurement.id !== id) continue;
+payload/.joycraft/runtime/evidence.mjs:264:    if (count !== undefined || measurement.executions < 1) return null;
+payload/.joycraft/runtime/evidence.mjs:265:    count = measurement.executions;
+payload/.joycraft/runtime/evidence.mjs-266-  }
+payload/.joycraft/runtime/evidence.mjs-267-  return count ?? null;
+--
+payload/.joycraft/runtime/evidence.mjs-488-const killWindowsTree = child => { if (spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' }).status !== 0) child.kill('SIGKILL'); };
+payload/.joycraft/runtime/evidence.mjs-489-
+payload/.joycraft/runtime/evidence.mjs:490:export async function runEvidence({ root = process.cwd(), receipt, timeoutMs = defaultTimeoutMs, argv, patch, proofBinding }) {
+payload/.joycraft/runtime/evidence.mjs-491-  refuse(commandArgv(argv), `A command is needed after --. ${usage}`);
+payload/.joycraft/runtime/evidence.mjs-492-  refuse(Number.isSafeInteger(timeoutMs) && timeoutMs > 0 && timeoutMs <= 2 ** 31 - 1, `--timeout-ms must be a whole number of milliseconds from 1 to ${2 ** 31 - 1}`);
+--
+payload/.joycraft/runtime/evidence.mjs-551-    const output = readEnd(file);
+payload/.joycraft/runtime/evidence.mjs-552-    const tail = exitCode === 0 ? undefined : output.replace(/\n$/, '').split('\n').slice(-tailLines).join('\n');
+payload/.joycraft/runtime/evidence.mjs:553:    const footer = { ...facts, ...(proofBinding ? { proofBinding } : {}), argv: [...argv], exitCode, timedOut, revision: commit.commit, dirty: commit.dirty, ...(applied ? { env: applied } : {}), ...(patchFacts ? { patch: patchFacts } : {}) };
+payload/.joycraft/runtime/evidence.mjs-554-    appendFileSync(file, `${endsAtLineEnd(file) ? '' : '\n'}${footerTag}${JSON.stringify(footer)}\n`);
+payload/.joycraft/runtime/evidence.mjs-555-    const digest = createHash('sha256');
+--
+payload/.joycraft/runtime/close.mjs-345-    }
+payload/.joycraft/runtime/close.mjs-346-  }
+payload/.joycraft/runtime/close.mjs:347:  return { problems: found, attestation, folder, queuePath, queue, specs, recheck: status.recheck ?? [], namedTests: (preview?.namedFiles ?? []).filter(file => file.test) };
+payload/.joycraft/runtime/close.mjs-348-}
+payload/.joycraft/runtime/close.mjs-349-
+--
+payload/.joycraft/runtime/close.mjs-364-  const { folder, queuePath, queue, specs, attestation, namedTests } = found;
+payload/.joycraft/runtime/close.mjs-365-  const commits = [];
+payload/.joycraft/runtime/close.mjs:366:  const notes = found.recheck.map(item => {
+payload/.joycraft/runtime/close.mjs-367-    const changed = item.paths.length ? `changed ${item.paths.join(', ')}` : '';
+payload/.joycraft/runtime/close.mjs-368-    const missing = item.unavailable.length ? `unavailable ${item.unavailable.join(', ')}` : '';
+joycraft-evidence: {"wallMs":240,"load":[81.748046875,81.748046875],"cores":14,"loaded":true,"argv":["rg","-n","-C","2","independently|ordinary positive|connected|intermediate|proof|ambiguous markers|persist after|one field|recheck|minExecutions|joycraft-count|unpatched|executions|historical acceptance","payload/.agents/skills/joycraft-decompose/SKILL.md","payload/.agents/skills/joycraft-testing/SKILL.md","payload/.agents/skills/joycraft-session-end/SKILL.md","payload/.agents/skills/joycraft-cleanup/SKILL.md","payload/.joycraft/templates/spec.md","payload/.joycraft/references/completion.md","payload/.joycraft/contracts/types.d.ts","payload/.joycraft/runtime/status.mjs","payload/.joycraft/runtime/identity.mjs","payload/.joycraft/runtime/completion.mjs","payload/.joycraft/runtime/dispatch-start.mjs","payload/.joycraft/runtime/evidence.mjs","payload/.joycraft/runtime/close.mjs"],"exitCode":0,"timedOut":false,"revision":"40fbe6ba72c226807a4afd2c911f15387f88b9ab","dirty":true}

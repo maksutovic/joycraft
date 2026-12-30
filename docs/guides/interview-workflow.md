@@ -19,16 +19,16 @@ You do not call a skill by name. Describe the work and the agent picks the step.
 
 1. **You say what you want.** The `joycraft-entry` skill reads the project's context
    map, then asks you only what the code and the docs cannot tell it.
-2. **The agent writes a brief.** The brief is in `docs/features/<slug>/brief.md`. It
+2. **The agent writes a brief.** The brief is in `joycraft/features/<slug>/brief.md`. It
    says what you want, why, and ends with "Done when": the result you will accept.
    Each open choice is a decision in the brief, and the agent asks it on a page.
    You approve the brief.
 3. **The agent splits the brief into specs.** `joycraft-decompose` writes small specs
-   and a queue (`docs/features/<slug>/specs/.joycraft-spec-queue.json`). Each spec is
+   and a queue (`joycraft/features/<slug>/specs/.joycraft-spec-queue.json`). Each spec is
    one step that an agent can build and test alone.
 4. **The agent builds each spec.** `joycraft-implement` builds the queue with tests.
 5. **A second agent checks each spec.** `joycraft-verify` runs in a separate context.
-   Only its PASS completes a spec.
+   Its accepted PASS completes a spec, or your own acceptance or waiver.
 6. **The agent wraps up.** `joycraft-session-end` reports the real state of each spec,
    records what the work taught, and archives a feature when all of it is accepted.
 
@@ -58,7 +58,7 @@ and start saying what must be built.
 ```mermaid
 flowchart LR
     A["You say what you want"] --> B["joycraft-entry<br/>(questions + brief)"]
-    B --> C["Brief<br/>docs/features/&lt;slug&gt;/"]
+    B --> C["Brief<br/>joycraft/features/&lt;slug&gt;/"]
     C --> D["joycraft-decompose"]
     D --> E["Specs + queue"]
     E --> F["joycraft-implement<br/>(tests while it builds)"]

@@ -1,0 +1,427 @@
+{
+  "schemaVersion": 1,
+  "feature": "plugin-frontend",
+  "specs": [
+    {
+      "id": 1,
+      "file": "01-answers-wake-the-agent.md",
+      "depends_on": [],
+      "status": "done",
+      "mode": "checkpoint",
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/plugin-frontend/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/plugin-frontend/specs/01-answers-wake-the-agent.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/artifacts/cli.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/artifacts/model.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/artifacts/decisions.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/artifacts/server.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/assets/artifacts/transports.js",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/artifacts.md",
+            "kind": "code"
+          },
+          {
+            "path": "docs/guides/tool-integration.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-answer-wake.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "payload/.joycraft/assets/artifacts/kit.js",
+            "kind": "code"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "open-answer",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/01-answers-wake-the-agent.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "serve-wait",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/01-answers-wake-the-agent.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "artifact-wake",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/01-answers-wake-the-agent.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-23T01:32:28.092Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/plugin-frontend/specs/review-1-r3.report.json",
+        "sha256": "aa44dd2b1d33b54c1bb1d8d0f70de4caec8c3b6adf38166a727004d84f85c467"
+      }
+    },
+    {
+      "id": 2,
+      "file": "02-saved-councils.md",
+      "depends_on": [],
+      "status": "done",
+      "mode": "checkpoint",
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/plugin-frontend/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/plugin-frontend/specs/02-saved-councils.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/council.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/runtime/council-config.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "payload/.joycraft/references/council.md",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-council.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "payload/.joycraft/templates/joycraft.yaml",
+            "kind": "code"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "saved-council",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/02-saved-councils.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-23T01:32:29.725Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/plugin-frontend/specs/review-2-r3.report.json",
+        "sha256": "9a72160baaec5d8ecc6254e738b79e95aafbd8dc5beeb15e62887cee2fd0fa7f"
+      }
+    },
+    {
+      "id": 3,
+      "file": "03-claude-panel.md",
+      "depends_on": [
+        1,
+        2
+      ],
+      "status": "done",
+      "mode": "checkpoint",
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/plugin-frontend/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "plugins/claude/hooks/register.tsx",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/claude/bridge.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/claude/types/index.d.ts",
+            "kind": "code"
+          },
+          {
+            "path": ".claude-plugin/marketplace.json",
+            "kind": "code"
+          },
+          {
+            "path": "README.md",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/claude/hooks/panel.test.tsx",
+            "kind": "check"
+          },
+          {
+            "path": "tests/claude-plugin.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "plugins/claude/.claude-plugin/plugin.json",
+            "kind": "code"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "panel-behavior",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "panel-look",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/03-claude-panel.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "visual"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-23T02:16:37.078Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/plugin-frontend/specs/review-3-r3.report.json",
+        "sha256": "9e0d32e457783f3a112db3b6773a3f55f7b1161a6a93f03b26063a6b4ec76fc3"
+      }
+    },
+    {
+      "id": 4,
+      "file": "04-context-map.md",
+      "depends_on": [
+        3
+      ],
+      "status": "done",
+      "mode": "checkpoint",
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/plugin-frontend/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/plugin-frontend/specs/04-context-map.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "payload/.joycraft/runtime/map-view.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/claude/bridge.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/claude/hooks/register.tsx",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/claude/types/index.d.ts",
+            "kind": "code"
+          },
+          {
+            "path": "tests/runtime-map-view.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "tests/claude-plugin.test.ts",
+            "kind": "check"
+          },
+          {
+            "path": "plugins/claude/hooks/panel.test.tsx",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "map-data",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/04-context-map.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "map-tab",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/04-context-map.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "map-look",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/04-context-map.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "visual"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-23T03:02:49.255Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/plugin-frontend/specs/review-4.report.json",
+        "sha256": "753d4c4cd9bbc5db6b0141d8c9787951ca122f2ac62e3b6cbe529b0df8aa7d77"
+      }
+    },
+    {
+      "id": 5,
+      "file": "05-desktop-apps.md",
+      "depends_on": [],
+      "status": "done",
+      "mode": "checkpoint",
+      "verification": {
+        "inputs": [
+          {
+            "path": "docs/features/plugin-frontend/brief.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+            "kind": "requirement"
+          },
+          {
+            "path": "plugins/desktop/server.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/desktop/page.html",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/desktop/bridge.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/desktop/plugin.json",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/desktop/mcp_config.json",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/desktop/codex.mcp.json",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/desktop/.codex-plugin/plugin.json",
+            "kind": "code"
+          },
+          {
+            "path": ".agents/plugins/marketplace.json",
+            "kind": "code"
+          },
+          {
+            "path": "plugins/claude/bridge.mjs",
+            "kind": "code"
+          },
+          {
+            "path": "tests/desktop-plugin.test.ts",
+            "kind": "check"
+          }
+        ],
+        "criteria": [
+          {
+            "id": "desktop-server",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "desktop-page",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "runtime"
+            ]
+          },
+          {
+            "id": "desktop-look",
+            "requirement": {
+              "path": "docs/features/plugin-frontend/specs/05-desktop-apps.md",
+              "anchor": "acceptance"
+            },
+            "requiredKinds": [
+              "visual"
+            ]
+          }
+        ]
+      },
+      "submitted": {
+        "at": "2026-12-23T02:16:38.269Z"
+      },
+      "acceptedReport": {
+        "path": "docs/features/plugin-frontend/specs/review-5-r3.report.json",
+        "sha256": "3e1a5a671c48071b115479f1968ed91028745f6a8821ff09d5973b5f879fa051"
+      }
+    }
+  ]
+}

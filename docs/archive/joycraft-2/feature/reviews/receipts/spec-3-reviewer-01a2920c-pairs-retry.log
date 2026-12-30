@@ -1,0 +1,45 @@
+attempt 1 exit 0
+{"observations":[{"command":{"argv":["node",".joycraft/runtime/proof.mjs","lean","--queue","docs/features/grow/specs/.joycraft-spec-queue.json","--spec","1","--criterion","growth","--receipt","docs/features/grow/reviews/receipts/check1"],"exitCode":0},"receipts":[{"path":"docs/features/grow/reviews/receipts/check1-lean.log","sha256":"6f9583416fb8b666f01f142b8341816d96fd012d9b77c61fbecae26fcea210cc"}],"result":"PASS","kind":"structural","method":"command","actual":"Lean checked increases: ∀ n : Nat, n < grow n"},{"command":{"argv":["node","grow.test.mjs"],"exitCode":0},"receipts":[{"path":"docs/features/grow/reviews/receipts/check1-bridge.log","sha256":"98578529013fd86dc9f5151e09f2706d9d8d4d31fc4ffc26b69099ccc15a988b"}],"result":"PASS","kind":"runtime","method":"test","executions":3,"actual":"grow.mjs bridge reported 3 successful calls for growth"}]}
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS increases: ∀ n : Nat, n < grow n
+Bridge feedback joycraft-count: {"id":"growth","executions":3}
+attempt 2 exit 0
+{"observations":[{"command":{"argv":["node",".joycraft/runtime/proof.mjs","lean","--queue","docs/features/grow/specs/.joycraft-spec-queue.json","--spec","1","--criterion","growth","--receipt","docs/features/grow/reviews/receipts/check2"],"exitCode":0},"receipts":[{"path":"docs/features/grow/reviews/receipts/check2-lean.log","sha256":"501c9430d3a9561a88e010a2be42c88253c985b0d3cda205a1db6d61a84cbc57"}],"result":"PASS","kind":"structural","method":"command","actual":"Lean checked increases: ∀ n : Nat, n < grow n"},{"command":{"argv":["node","grow.test.mjs"],"exitCode":0},"receipts":[{"path":"docs/features/grow/reviews/receipts/check2-bridge.log","sha256":"5e7640b61c06935a0535f16351eaa4a3c83cf35abda5173e6ed89b7788091436"}],"result":"PASS","kind":"runtime","method":"test","executions":3,"actual":"grow.mjs bridge reported 3 successful calls for growth"}]}
+Lean feedback Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+PASS increases: ∀ n : Nat, n < grow n
+Bridge feedback joycraft-count: {"id":"growth","executions":3}
+split attempts across two flows exit 2
+Dispatch stopped: growth needs both current proof.mjs captures from one review attempt under docs/features/grow/reviews/receipts.
+crossed attempt exit 2
+Dispatch stopped: growth needs both current proof.mjs captures from one review attempt under docs/features/grow/reviews/receipts.
+proof missing exit 2
+Dispatch stopped: growth needs both current proof.mjs captures from one review attempt under docs/features/grow/reviews/receipts.
+bridge missing exit 2
+Dispatch stopped: growth needs both current proof.mjs captures from one review attempt under docs/features/grow/reviews/receipts.
+only the two successful runs in reverse order exit 0
+{
+  "ok": true,
+  "acceptedReport": {
+    "path": "docs/features/grow/specs/review-1.report.json",
+    "sha256": "affad286d0a25034901086be813fde5ea4abca7722567a586b2375a34d1e8459"
+  }
+}
+overreported exit 2
+Dispatch stopped: growth needs executions >= 3 matching one captured joycraft-count line for that path.
+wrong command exit 2
+Dispatch stopped: Flow check-0 needs a successful unpatched receipt for the reported argv. Check for a timeout, failed run or mismatched command.
+stale Grow.lean exit 2
+Dispatch stopped: growth needs both current proof.mjs captures from one review attempt under docs/features/grow/reviews/receipts.
+stale grow.mjs exit 2
+Dispatch stopped: growth needs both current proof.mjs captures from one review attempt under docs/features/grow/reviews/receipts.
+stale grow.test.mjs exit 2
+Dispatch stopped: growth needs both current proof.mjs captures from one review attempt under docs/features/grow/reviews/receipts.
+restored exit 0
+{
+  "ok": true,
+  "acceptedReport": {
+    "path": "docs/features/grow/specs/review-1.report.json",
+    "sha256": "9066ee79319e163a9e82531186ca4f1aafc51bcd14044b868005733771320198"
+  }
+}
+joycraft-evidence: {"wallMs":6166,"load":[206.6416015625,193.77734375],"cores":14,"loaded":true,"argv":["node",".joycraft/local/verify-proof-01a2920c/check.mjs","pairs"],"exitCode":0,"timedOut":false,"revision":"40fbe6ba72c226807a4afd2c911f15387f88b9ab","dirty":true}

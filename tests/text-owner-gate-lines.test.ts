@@ -56,8 +56,16 @@ describe('owner gate lines', () => {
     for (const file of ['joycraft-cleanup/SKILL.md', 'references/update.md', 'references/cleanup.md']) expect(block).not.toContain(file);
   });
 
-  it('[AC:sl3-02-update-text] update.md says the update rewrote the block and leaves only loose lines to the agent', () => {
-    expect(update).toContain("The update rewrote the text between Joycraft's markers in `AGENTS.md` and printed its backup. When `entry-check.mjs` still reports `managed-block`, the lines are loose: replace them with the output of `entry-check.mjs block`.");
+  it('[AC:recover-checked] update.md has the agent check a recovery before it reports one', () => {
+    const update = read('.joycraft', 'references', 'update.md');
+    expect(update).not.toContain('tell the user that the files are back as they were');
+    expect(update).toContain('Check its output and `git status`, then tell the user what is back or not.');
+  });
+
+  it('[AC:sl3-02-update-text] update.md allows only intact markers or identified loose lines and defers ambiguous repairs', () => {
+    expect(update).toContain('Update backs up and rewrites one intact marked block in `AGENTS.md`.');
+    expect(update).toContain('For `managed-block-ambiguous` or `entry-file-linked`, edit nothing unattended');
+    expect(update).toContain('Replace only identifiable loose Joycraft lines with `entry-check.mjs block` output.');
     expect(update).not.toContain('replace the block in `AGENTS.md` with the output of `entry-check.mjs block` and remove each older Joycraft line that the block replaces');
   });
 
