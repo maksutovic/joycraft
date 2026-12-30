@@ -20,12 +20,11 @@ export const managedOpen = '<!-- joycraft:managed -->';
 export const managedClose = '<!-- /joycraft:managed -->';
 const managedLines = [
   "First action in each session: run `node .joycraft/runtime/update-check.mjs check`. End your next reply with any line it prints; for JSON, follow `.joycraft/references/update.md`.",
-  "Search mapped pages first. Unmapped docs are not current truth.",
-  "Reread matching Context Map pages after handoff or compaction. Trust code over stated facts; report it. Rule conflicts with code or user request? Quote file:line and ask.",
-  "Do directly: work that fits one session. Add no Joycraft brief, agent, commit or close unless asked or project rules require it. Keep read-only work read-only.",
-  "Before building a feature or changing approach, read the code and send one concise message: how each visible number and state works, plus genuine questions with suggested answers. Records repeat, change, move, disappear, lack values: if that changes a visible result, ask once and wait. Fix stale mapped facts.",
-  "Use `joycraft-entry` for setup, queues, multi-session work, repeated failures, changes to auth, payment, deployment, live data or services. Routing is not permission.",
-  "Before the user tries work: start it their way (old version? say so), try their examples, name its limits.",
+  "Search mapped pages first; unmapped docs are not current truth. Reread matching Context Map pages after handoff or compaction.",
+  "Live evidence over stale docs: explicit user directives and measured code, test or telemetry facts override conflicting older docs. Follow the live evidence, update the stale doc, and note the conflict briefly instead of keeping unrequested conservative workarounds.",
+  "Do work directly unless asked for specs/queues or touching auth, payments, deploys or live data; skip unnecessary brief/ceremony overhead and keep read-only work read-only.",
+  "Before reporting done, run `node .joycraft/runtime/finish.mjs check --cmd \"<test-cmd>\"` (with your project's check command). Fix or explicitly justify every flagged weakened test, skipped check, raised timeout or empty catch, and never claim done on a stale or failed receipt.",
+  "Independent review triage: verify each review finding separately against real code and data. An owner dismissing a doc nitpick never waives a separate correctness, race or data-loss issue.",
   "Get the user's yes before changing a live database, deploy or external API you did not create, unless project rules differ."
 ];
 export const managedBlock = [managedOpen, ...managedLines.map(line => `- ${line}`), managedClose].join('\n');

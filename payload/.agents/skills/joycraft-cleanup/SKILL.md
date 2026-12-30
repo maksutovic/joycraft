@@ -32,8 +32,8 @@ Read [cleanup reference](../../../.joycraft/references/cleanup.md) first.
   and no other line, a `gate-rule` line included, and do not start the pass.
 - **"Tidy now".** Run `node .joycraft/runtime/cleanup.mjs tidy` and do the
   session-end tidy step.
-- **Setup calls this skill.** Do steps 1 and 2 of the pass and hand the
-  findings back to setup: no report page and no stop.
+- **Setup calls this skill.** Run steps 1–2; hand findings to setup.
+- **Auto-memory audit.** Run `node .joycraft/runtime/finish.mjs memory` (read-only); ask separately before disabling `autoMemoryEnabled`.
 
 ## The pass
 

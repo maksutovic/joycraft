@@ -10,6 +10,7 @@ import { oldVersionNote, readLease, release, shellQuote, stillBroken } from './c
 import { visibleReports } from './completion.mjs';
 import { templateArgv } from './dispatch-start.mjs';
 import { commandSpawn, evidenceEnv } from './evidence.mjs';
+import { auditRepoHazards, computeWorktreeHash, loadReceipt } from './finish.mjs';
 import { readLedger } from './follow-ups.mjs';
 import { checkGates } from './gate.mjs';
 import { briefDecisionRecords, parseJson, readLocal, sha256 } from './identity.mjs';
@@ -352,6 +353,15 @@ function problems(root, { slug, accept }, paths, git, born) {
   }
   if (git && !hasIdentity(root)) hard.push('Git has no user name and email. Set them with `git config user.name` and `git config user.email`.');
   for (const number of notEstablished(root)) soft.push(`AGENTS.md line ${number} says "not established" outside the managed block. Update it.`);
+  const receipt = loadReceipt(root);
+  const currentTree = computeWorktreeHash(root).treeSha256;
+  const acks = receipt?.acks || {};
+  for (const hazard of auditRepoHazards(root)) {
+    if (!acks[hazard.id]) soft.push(`Finish diff hazard (${hazard.id}): ${hazard.detail}. Fix it or acknowledge with \`node .joycraft/runtime/finish.mjs check --ack ${hazard.id}="<reason>"\`.`);
+  }
+  if (receipt && receipt.command && receipt.command.treeSha256 !== currentTree) {
+    soft.push('The recorded finish receipt is stale (files changed after the last check). Re-run `node .joycraft/runtime/finish.mjs check --cmd "<test-cmd>"`.');
+  }
   // The tests run last, and only when nothing hard stops the close and every named file exists.
   const tests = hard.length ? null
     : missingTest ? { tests: 'not-run', files: 0, segment: 'Tests not run: a named test file does not exist.' }

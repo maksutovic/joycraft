@@ -46,6 +46,7 @@ const writers: Record<string, [number, string]> = {
   'dispatch-preflight.mjs': [1, 'checked'],
   'dispatch-start.mjs': [2, 'makes only a folder in .joycraft/local/; dispatch-preflight.mjs checks and writes --out'],
   'evidence.mjs': [5, 'checked'],
+  'finish.mjs': [3, own],
   'follow-ups.mjs': [3, 'checked'],
   'gate.mjs': [11, 'checked'],
   'kickoff.mjs': [6, 'checked'],

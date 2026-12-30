@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 // drift-tidy spec 5: the managed block tells agents which docs to trust.
 const repo = join(__dirname, '..');
 const entryCheck = join(repo, 'payload', '.joycraft', 'runtime', 'entry-check.mjs');
-const sentence = 'Search mapped pages first. Unmapped docs are not current truth.';
+const sentence = 'Search mapped pages first; unmapped docs are not current truth. Reread matching Context Map pages after handoff or compaction.';
 const oldSentence = 'Search the mapped pages first. A doc that no map row reaches is working material, not current truth.';
 const git = (cwd: string, ...args: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const put = (file: string, body: string) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, body); };

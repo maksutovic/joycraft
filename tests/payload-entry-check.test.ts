@@ -75,28 +75,21 @@ describe('shipped entry check', () => {
     expect([result.status, result.stderr]).toEqual([0, '']);
     const lines = result.stdout.trimEnd().split('\n');
     expect([lines[0], lines.at(-1)]).toEqual(['<!-- joycraft:managed -->', '<!-- /joycraft:managed -->']);
-    expect(lines).toHaveLength(10);
+    expect(lines).toHaveLength(9);
     expect(lines[1]).toMatch(/^- First action in each session: run `node \.joycraft\/runtime\/update-check\.mjs check`\. End your next reply with any line it prints; for JSON, follow `\.joycraft\/references\/update\.md`\.$/);
     lines.splice(1, 1);
-    expect(lines.slice(1, 8).every(line => line.startsWith('- '))).toBe(true);
-    expect(lines[1]).toMatch(/^- Search mapped pages first\. Unmapped docs are not current truth\.$/);
-    expect(lines[2]).toContain('Reread matching Context Map pages after handoff or compaction');
-    expect(lines[2]).toMatch(/Trust code over stated facts; report it\. Rule conflicts with code or user request\? Quote file:line and ask\.$/);
-    expect(lines[3]).toContain('Add no Joycraft brief, agent, commit or close unless asked or project rules require it.');
-    // Outcome trials of 2026-12-22 + 2026-12-29 anti-paranoia pilot: drop unconditional wait while keeping the data-anomaly ask cue.
-    expect(lines[4]).toContain('read the code and send one concise message: how each visible number and state works, plus genuine questions with suggested answers');
-    expect(lines[4]).toContain('Before building a feature or changing approach,');
-    expect(lines[4]).not.toContain('even when told to do everything');
-    expect(lines[4]).toContain('Records repeat, change, move, disappear, lack values: if that changes a visible result, ask once and wait.');
-    // Routing is an explicit list (OpenSpec-style); trials saw risky requests asked about in chat instead.
-    expect(lines[5]).toContain('changes to auth, payment, deployment, live data or services. Routing is not permission.');
-    expect(lines[5]).not.toContain('Unsure and risky');
-    expect(lines[5]).toContain('queues');
-    // A user's first hand tests opened the old version, and hit limits the agent knew.
-    expect(lines[6]).toBe('- Before the user tries work: start it their way (old version? say so), try their examples, name its limits.');
+    expect(lines.slice(1, 7).every(line => line.startsWith('- '))).toBe(true);
+    expect(lines[1]).toBe('- Search mapped pages first; unmapped docs are not current truth. Reread matching Context Map pages after handoff or compaction.');
+    expect(lines[2]).toContain('Live evidence over stale docs:');
+    expect(lines[2]).toContain('update the stale doc');
+    expect(lines[3]).toContain('Do work directly unless asked for specs/queues or touching auth, payments, deploys or live data; skip unnecessary brief/ceremony overhead and keep read-only work read-only.');
+    expect(lines[4]).toContain('node .joycraft/runtime/finish.mjs check');
+    expect(lines[4]).toContain('never claim done on a stale or failed receipt.');
+    expect(lines[5]).toContain('Independent review triage:');
+    expect(lines[5]).toContain('never waives a separate correctness, race or data-loss issue.');
     // Trial T-R1/T-R2: agents ran migrations and SQL against databases they found. One plain line asks first.
     // The project's own rules (for example, hosted migrations without asking) win over this default.
-    expect(lines[7]).toBe("- Get the user's yes before changing a live database, deploy or external API you did not create, unless project rules differ.");
+    expect(lines[6]).toBe("- Get the user's yes before changing a live database, deploy or external API you did not create, unless project rules differ.");
     const entry = readFileSync(join(payloadDir, '.agents/skills/joycraft-entry/SKILL.md'), 'utf8').replace(/\s+/g, ' ');
     expect(entry).toContain('Run `node .joycraft/runtime/update-check.mjs check` first, once per session.');
     expect(entry).toContain('If it prints one line, end your next reply with it. If it prints JSON, follow');
@@ -109,7 +102,7 @@ describe('shipped entry check', () => {
     const place = (text: string) => write(root, 'AGENTS.md', map([]).replace('## Context map', `${text}\n\n## Context map`));
     place(block);
     expect([run(root).status, run(root).stdout]).toEqual([0, '']);
-    place(block.replace('Trust code', 'Trust docs'));
+    place(block.replace('Live evidence', 'Stale evidence'));
     const report = JSON.parse(run(root).stdout);
     expect(report.gate).toBe(0);
     expect(report.findings.map((item: { check: string; level: string; path: string }) => [item.check, item.level, item.path]))

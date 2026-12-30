@@ -299,17 +299,17 @@ describe('sl3-02: update refreshes the managed block', () => {
 });
 
 describe('Joycraft 2.0 entry handoff', () => {
-  it('[AC:native] installs eight short context-first instructions: the session update check, the live-change yes, and no automatic small-job commands', () => {
+  it('[AC:native] installs seven short context-first instructions: the session update check, live evidence, finish receipt, independent triage, and the live-change yes', () => {
     const dir = project();
     expect(run(dir, 'init', '.', '--harness', 'codex', '--yes').status).toBe(0);
     const text = execFileSync(process.execPath, [join(dir, '.joycraft/runtime/entry-check.mjs'), 'block'], { encoding: 'utf8' });
     expect(text.trim().split(/\s+/).length).toBeLessThanOrEqual(210);
-    expect(text.match(/^- /gm)).toHaveLength(8);
+    expect(text.match(/^- /gm)).toHaveLength(7);
     expect(text).toContain("- Get the user's yes before changing a live database, deploy or external API you did not create, unless project rules differ.\n<!-- /joycraft:managed -->");
     expect(text).toContain('First action in each session: run `node .joycraft/runtime/update-check.mjs check`');
-    expect(text).toContain('Do directly: work that fits one session.');
-    expect(text).toContain('Keep read-only work read-only');
-    expect(text).toContain('Routing is not permission.');
+    expect(text).toContain('Do work directly unless asked for specs/queues');
+    expect(text).toContain('keep read-only work read-only');
+    expect(text).toContain('node .joycraft/runtime/finish.mjs check');
     expect(text).not.toMatch(/close\.mjs|Path: small job|brief\.md/);
     expect(bytes(dir, '.joycraft/templates/recorded-job.md')).toContain('close.mjs');
   });
